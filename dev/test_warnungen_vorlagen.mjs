@@ -1,6 +1,7 @@
 // Text-Orakel für Baustein 0 (Z-020): Die Vorlagen der Blueprints aus 1.x rechnen im Wegwerf-HA, warnungen_kern.py
 // rechnet dieselben Fälle – beide müssen Zeichen für Zeichen gleich sein (Titel, Befunde, Meldung, schwächste Zelle).
 //   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_warnungen_vorlagen.mjs <Ordner>
+//   ECHT=<Fälle.json> zusätzlich echte Zustände (nie ins Repository).
 // Die Blueprints kommen aus dem Karten-Paket (Commit unten, nur gelesen). Fremde Zustände (sensor.orakel_…) setzt der Test
 // über die REST-Schnittstelle; Zahlen mit „.0“ werden als Kommazahl geschickt ({ f: "12.0" }).
 import fs from "node:fs";
@@ -63,6 +64,8 @@ for (const lang of ["de", "en"]) {
   FRUEH.push({ name: `Kommazahlen ${lang}`, lang, quellen: q2, einstellungen: { ...E0, module_limit_mv: { f: "-150.0" }, capacity_limit_pct: 60 }, url: "" });
   FRUEH.push({ name: `leer ${lang}`, lang, quellen: { modul_zustand: "unavailable", modul: {}, sprung: {}, kapazitaet_zustand: "unknown", kapazitaet: {} }, einstellungen: E0, url: "" });
 }
+// echte Fälle (ECHT=<Datei>, außerhalb des Repositorys): Zustände aus dem Verlauf eines echten HA, Kommazahlen als { f: "…" }
+if (process.env.ECHT) FRUEH.push(...JSON.parse(fs.readFileSync(process.env.ECHT, "utf8")));
 // ---- Zellwarnung ----
 const M1 = { "1.1": [3300, 3290, 3301], "1.2": [3310, 3280, 3280] }, M2 = { "1.1": [3300, 3290], "1.2": [3300, 3299], "2.1": [3250, 3400], "2.2": [3250, 3251] };
 const W = { tief: "2.79", spreizung: "412", abweichung: "-38", soc: "8", fehler: "5", fehler_text: "Cells voltage error" };
