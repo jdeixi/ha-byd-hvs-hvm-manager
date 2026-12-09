@@ -1,0 +1,164 @@
+// Umzug 1.x → 2.0 im Wegwerf-HA (Z-005), in einem FRISCHEN Ordner (2.0 war dort nie eingerichtet):
+//   sh dev/wegwerf_ha.sh <neuer Ordner> start mit-alt ; node dev/test_umzug.mjs <neuer Ordner>
+// Ablauf: 1.x mit eigenen Einstellungen und Zustand → 1.x deaktivieren → 2.0 hinzufügen mit „übernehmen“ → gleiche IDs,
+// Plattform 2.0, Einstellungen, Zustand, Verlauf → Rückweg gemessen (2.0 löschen, 1.x an) → zweiter Umzug → Sperre, wenn
+// 1.x wieder angeht → 1.x löschen → Neustart. Startet den Container dreimal neu. Nur Testdaten (Adresse aus TEST-NET-1).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { haTest } from "./ha_test.mjs";
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
+const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+const messung = [];  // Rückweg: was herauskommt, nicht was herauskommen soll
+
+let ha;
+async function verbinden() {
+  for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
+  ha = await haTest(dir);
+  for (let i = 0; i < 120; i++) { if ((await ha.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+  await sleep(3000);
+}
+async function neustart() { ha.close(); execFileSync("docker", ["restart", CONTAINER]); await verbinden(); }
+await verbinden();
+const flow = (handler) => ha.api("/api/config/config_entries/flow", { handler, show_advanced_options: false });
+const step = (id, data) => ha.api(`/api/config/config_entries/flow/${id}`, data);
+const eintraege = (domain) => ha.callWS({ type: "config_entries/get", domain });
+const zustandE = async (domain) => (await eintraege(domain)).map((e) => e.state).join(",");
+const warteAuf = async (domain, soll, s = 40) => { for (let i = 0; i < s; i++) { if ((await zustandE(domain)) === soll) return true; await sleep(1000); } return false; };
+const sperren = (entry_id, aus) => ha.callWS({ type: "config_entries/disable", entry_id, disabled_by: aus ? "user" : null });
+const loeschen = (entry_id) => ha.fetchWithAuth(`/api/config/config_entries/entry/${entry_id}`, { method: "DELETE" });
+const register = () => ha.callWS({ type: "config/entity_registry/list" });
+const geraete = () => ha.callWS({ type: "config/device_registry/list" });
+const zustaende = async () => Object.fromEntries((await ha.callWS({ type: "get_states" })).map((s) => [s.entity_id, s.state]));
+
+if ((await eintraege(NEU)).length) { console.error("Ordner nicht frisch: 2.0 ist schon eingerichtet"); process.exit(2); }
+
+// 1) Nachbau byd_hvs und 1.x mit eigenen Einstellungen
+if (!(await eintraege("byd_hvs")).length) await ha.api("/api/config/config_entries/flow", { handler: "byd_hvs" });
+await sleep(3000);
+const OPT1 = { abfrage_s: 45, bmslog_h: 3, akku_adresse: "192.0.2.10", akku_port: 8081 };
+let f = await flow(ALT), r = await step(f.flow_id, OPT1);
+check("1.x eingerichtet (Abfrage 45 s, BMS-Log 3 h, Adresse, Port 8081)", r.type === "create_entry", r.type);
+check("1.x läuft", await warteAuf(ALT, "loaded"));
+await sleep(5000);  // Kennzahl-Sensoren legt 1.x erst nach dem Start an
+const alt1 = (await eintraege(ALT))[0];
+const von1 = (await register()).filter((e) => e.config_entry_id === alt1.entry_id);
+const ids = von1.map((e) => e.entity_id).sort(), schluessel = Object.fromEntries(von1.map((e) => [e.entity_id, e.unique_id.slice(alt1.entry_id.length + 1)]));
+check("1.x hat Entitäten, darunter die Kennzahlen", ids.length >= 14 && ids.includes("sensor.akku_tiefste_zellspannung"), `${ids.length}`);
+const vomNutzerAus = ids.find((i) => i.startsWith("button.") && i.includes("tageslogs"));
+await ha.callWS({ type: "config/entity_registry/update", entity_id: vomNutzerAus, disabled_by: "user" });
+const zVorher = await zustaende();
+check("Kennzahl von 1.x zeigt den Nachbau (3,3 V)", zVorher["sensor.akku_tiefste_zellspannung"] === "3.3", zVorher["sensor.akku_tiefste_zellspannung"]);
+const t0 = new Date().toISOString();
+await sleep(2000);
+
+// 2) 1.x deaktivieren, Zustand des BMS-Logs setzen (zuletzt vor 1 h), neu starten (HA liest .storage beim Start)
+await sperren(alt1.entry_id, true);
+await sleep(2000);
+const regAus = await register();
+check("deaktiviert: Entitäten von 1.x „vom Eintrag“ aus, eine „vom Nutzer“", regAus.filter((e) => ids.includes(e.entity_id)).every((e) => e.disabled_by === (e.entity_id === vomNutzerAus ? "user" : "config_entry")));
+const zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3);
+const datei = path.join(dir, ".storage", `${ALT}.bmslog`);
+const inhalt = fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, "utf8")) : { version: 1, minor_version: 1, key: `${ALT}.bmslog`, data: {} };
+inhalt.data.last = zuletzt.toISOString();
+fs.writeFileSync(datei, J(inhalt));
+await neustart();
+
+// 3) 2.0 hinzufügen: Schritt „Von 1.x übernehmen“
+async function umziehen(name) {
+  f = await flow(NEU);
+  check(`${name}: Dialog fragt „Von 1.x übernehmen“ mit Zahl der Entitäten`, f.type === "form" && f.step_id === "umzug" && f.description_placeholders && f.description_placeholders.anzahl === String(ids.length), `${f.type} ${f.step_id || f.reason || ""} ${J(f.description_placeholders || {})}`);
+  r = await step(f.flow_id, { uebernehmen: true });
+  check(`${name}: eingerichtet`, r.type === "create_entry", r.type);
+  check(`${name}: 2.0 läuft`, await warteAuf(NEU, "loaded"));
+  await sleep(4000);
+  return (await eintraege(NEU))[0];
+}
+async function pruefen(name, neu, mitAlt = true) {
+  const reg = await register(), z = await zustaende(), dev = (await geraete()).find((d) => d.config_entries.includes(neu.entry_id));
+  const meine = ids.map((i) => reg.find((e) => e.entity_id === i));
+  check(`${name}: alle ${ids.length} IDs noch da`, meine.every(Boolean), ids.filter((i, k) => !meine[k]).join(", "));
+  check(`${name}: gehören jetzt 2.0 (Plattform, Eintrag, unique_id)`, meine.every((e) => e && e.platform === NEU && e.config_entry_id === neu.entry_id && e.unique_id === `${neu.entry_id}_${schluessel[e.entity_id]}`),
+    J(meine.filter((e) => e && (e.platform !== NEU || e.unique_id !== `${neu.entry_id}_${schluessel[e.entity_id]}`)).map((e) => [e.entity_id, e.platform, e.unique_id])));
+  check(`${name}: eingeschaltet, nur die vom Nutzer ausgeschaltete bleibt aus`, meine.every((e) => e && e.disabled_by === (e.entity_id === vomNutzerAus ? "user" : null)), J(meine.filter((e) => e && e.disabled_by).map((e) => [e.entity_id, e.disabled_by])));
+  check(`${name}: am Gerät „Fronius Battery Manager“`, !!dev && dev.name === "Fronius Battery Manager" && meine.filter((e) => e && !e.disabled_by).every((e) => e.device_id === dev.id), dev ? dev.name : "kein Gerät");
+  check(`${name}: keine ID mit „_2“ von 2.0`, !reg.some((e) => e.platform === NEU && /_2$/.test(e.entity_id)), reg.filter((e) => e.platform === NEU && /_2$/.test(e.entity_id)).map((e) => e.entity_id).join(", "));
+  check(`${name}: Werte da (Kennzahl 3,3 V)`, z["sensor.akku_tiefste_zellspannung"] === "3.3" && ids.filter((i) => i !== vomNutzerAus).every((i) => z[i] !== undefined && z[i] !== "unavailable"),
+    J(ids.filter((i) => i !== vomNutzerAus && (z[i] === undefined || z[i] === "unavailable"))));
+  const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
+  check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);
+  if (mitAlt) check(`${name}: 1.x-Eintrag bleibt, deaktiviert`, (await eintraege(ALT)).length === 1 && (await eintraege(ALT))[0].disabled_by === "user");
+}
+let neu = await umziehen("Umzug");
+await pruefen("Umzug", neu);
+// Einstellungen: im Formular „Allgemein“ von 2.0 stehen die Werte von 1.x
+f = await ha.api("/api/config/config_entries/options/flow", { handler: neu.entry_id });
+const allg = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "allgemein" });
+const wert = (name) => { const s = (allg.data_schema || []).find((x) => x.name === name); return s ? (s.description && s.description.suggested_value !== undefined ? s.description.suggested_value : s.default) : undefined; };
+const gesehen = Object.fromEntries(Object.keys(OPT1).map((k) => [k, wert(k)]));
+check("Umzug: Einstellungen von 1.x im Formular von 2.0", Object.keys(OPT1).every((k) => String(gesehen[k]) === String(OPT1[k])), J(gesehen));
+await ha.fetchWithAuth(`/api/config/config_entries/options/flow/${allg.flow_id}`, { method: "DELETE" });
+// Verlauf: dieselbe ID hat Werte von vor dem Umzug
+const verlauf = await ha.callWS({ type: "history/history_during_period", start_time: t0.replace(/\.\d+Z$/, "Z"), entity_ids: ["sensor.akku_tiefste_zellspannung"], minimal_response: true, no_attributes: true });
+const zeilen = (verlauf["sensor.akku_tiefste_zellspannung"] || []);
+check("Umzug: Verlauf der Kennzahl reicht über den Umzug zurück", zeilen.length >= 1 && zeilen.some((z) => z.s === "3.3"), `${zeilen.length} Zeilen`);
+
+// 4) Rückweg (gemessen): 2.0 löschen, 1.x wieder einschalten
+await loeschen(neu.entry_id);
+await sleep(2000);
+await sperren(alt1.entry_id, false);
+check("Rückweg: 1.x läuft wieder", await warteAuf(ALT, "loaded"));
+await sleep(5000);
+{
+  const reg = await register(), z = await zustaende();
+  const von = reg.filter((e) => e.config_entry_id === alt1.entry_id), gleich = ids.filter((i) => von.some((e) => e.entity_id === i));
+  messung.push(`Rückweg: 1.x hat ${von.length} Entitäten, ${gleich.length} von ${ids.length} mit der alten ID; `
+    + `andere: ${von.filter((e) => !ids.includes(e.entity_id)).map((e) => e.entity_id).join(", ") || "–"}; `
+    + `Kennzahl ${z["sensor.akku_tiefste_zellspannung"]}; vom Nutzer aus: ${(von.find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by ?? "nicht da"}`);
+}
+
+// 5) zweiter Umzug (nach dem Rückweg)
+await sperren(alt1.entry_id, true);
+await sleep(2000);
+neu = await umziehen("Zweiter Umzug");
+const vomNutzerNachRueckweg = ((await register()).find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by;
+if (vomNutzerNachRueckweg !== "user") messung.push(`Zweiter Umzug: „${vomNutzerAus}“ ist ${vomNutzerNachRueckweg ?? "an"} (nach dem Rückweg)`);
+await ha.callWS({ type: "config/entity_registry/update", entity_id: vomNutzerAus, disabled_by: "user" });
+await sleep(1000);
+await pruefen("Zweiter Umzug", neu);
+
+// 6) Sperre: 1.x wird eingeschaltet, während 2.0 läuft → 2.0 hält an; 1.x aus, 2.0 neu laden → läuft
+await sperren(alt1.entry_id, false);
+check("Sperre: 2.0 hält an, wenn 1.x eingeschaltet wird", await warteAuf(NEU, "setup_error", 30), await zustandE(NEU));
+await sleep(4000);
+{
+  const reg = await register();
+  const zwei = reg.filter((e) => e.config_entry_id === alt1.entry_id);
+  messung.push(`1.x wieder an nach dem Umzug: ${zwei.length} neue Entitäten von 1.x, z. B. ${zwei.slice(0, 3).map((e) => e.entity_id).join(", ") || "–"}`);
+}
+await sperren(alt1.entry_id, true);
+await sleep(2000);
+await ha.api(`/api/config/config_entries/entry/${neu.entry_id}/reload`, {});
+check("Sperre: 1.x aus, 2.0 neu geladen → läuft", await warteAuf(NEU, "loaded"));
+
+// 7) 1.x löschen → die übernommenen Entitäten bleiben; Neustart → alles noch da, Umzug nicht wiederholt
+await loeschen(alt1.entry_id);
+await sleep(3000);
+check("1.x gelöscht", (await eintraege(ALT)).length === 0);
+check("nach dem Löschen kein Gerät von 1.x mehr", !(await geraete()).some((d) => d.identifiers.some((i) => i[0] === ALT)));
+await pruefen("Nach dem Löschen von 1.x", neu, false);
+check("Reste von 1.x („_2“) mit 1.x verschwunden", !(await register()).some((e) => e.platform === ALT));
+await neustart();
+await pruefen("Nach dem Neustart", neu, false);
+
+ha.close();
+console.log("\nGemessen:\n" + messung.map((m) => "  · " + m).join("\n"));
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);

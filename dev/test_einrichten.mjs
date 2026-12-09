@@ -44,6 +44,8 @@ check("2.0 bricht ab, solange 1.x läuft", f.type === "abort" && f.reason === "a
 await sperren(alt.entry_id, true);
 check("1.x deaktiviert", (await eintraege(ALT))[0].disabled_by === "user");
 f = await flow(NEU);
+check("2.0 fragt zuerst „Von 1.x übernehmen“", f.type === "form" && f.step_id === "umzug", `${f.type} ${f.step_id || f.reason || ""}`);
+f = await step(f.flow_id, { uebernehmen: false });  // Umzug prüft dev/test_umzug.mjs; hier neu einrichten
 check("2.0 zeigt den Dialog", f.type === "form" && f.step_id === "user", `${f.type} ${f.step_id || f.reason || ""}`);
 let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
 check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "Fronius Battery Manager", `${r.type} ${r.title || ""}`);
@@ -66,7 +68,7 @@ check("Gerät heißt „Fronius Battery Manager“", ger.length === 1 && ger[0].
 // 6) 1.x wieder an → 2.0 neu laden → Fehler statt Start
 await sperren(alt.entry_id, false);
 check("1.x wieder an", await warteAuf(ALT, "loaded"), await zustand(ALT));
-await neuLaden(neu.entry_id);
+// kein Neuladen von Hand: 2.0 merkt das Einschalten von 1.x selbst und lädt sich neu (Lücke aus Z-005 geschlossen)
 check("2.0 startet nicht neben 1.x", await warteAuf(NEU, "setup_error"), await zustand(NEU));
 const grund = (await eintraege(NEU))[0].reason || "";
 check("Grund in Klartext", /1\.x/.test(grund), grund.slice(0, 90));

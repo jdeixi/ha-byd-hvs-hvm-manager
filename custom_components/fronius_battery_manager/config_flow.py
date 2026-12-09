@@ -18,7 +18,7 @@ from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig
                                             NumberSelectorMode, SelectOptionDict, SelectSelector, SelectSelectorConfig,
                                             SelectSelectorMode, TextSelector, TimeSelector)
 
-from . import adresse, nebeneinander, pruefung, warnungen_kern
+from . import adresse, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
                     CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
                     CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX,
@@ -133,9 +133,13 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 2  # 1.2 (ab 0.9.0): Adresse des Akkus in den eigenen Optionen – Umstieg in async_migrate_entry
 
+    _ohne_umzug = False  # im Schritt „umzug“ abgewählt: neu einrichten
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if nebeneinander.alt_aktiv(self.hass):  # 1.x läuft noch: nicht einrichten (Z-005)
             return self.async_abort(reason="alt_aktiv")
+        if user_input is None and not self._ohne_umzug and umzug.alt_eintrag(self.hass) is not None:
+            return await self.async_step_umzug()
         errors: dict[str, str] = {}
         if user_input is not None:
             errors = _check(user_input)
@@ -148,6 +152,20 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                                                         _akku(self.hass, {}, user_input)),
                                     description_placeholders={**pruefung.zeichen(pruefung.pruefen(self.hass)),
                                                               **pruefung.links(self.hass)})
+
+    async def async_step_umzug(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """1.x ist deaktiviert: Einstellungen, Zustand und Entitäten übernehmen (Vorgabe) oder neu anfangen (Z-005)."""
+        alt = umzug.alt_eintrag(self.hass)
+        if alt is None or nebeneinander.alt_aktiv(self.hass):
+            return await self.async_step_user()
+        if user_input is not None:
+            if user_input.get("uebernehmen", True):
+                return self.async_create_entry(title=NAME, data={umzug.VON: alt.entry_id}, options=umzug.einstellungen(alt))
+            self._ohne_umzug = True
+            return await self.async_step_user()
+        return self.async_show_form(step_id="umzug", data_schema=vol.Schema({vol.Required("uebernehmen", default=True): bool}),
+                                    description_placeholders={"anzahl": str(len(umzug.entitaeten(self.hass, alt.entry_id))),
+                                                              "titel": alt.title})
 
     @staticmethod
     @callback

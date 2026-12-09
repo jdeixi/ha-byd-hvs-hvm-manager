@@ -1,0 +1,112 @@
+"""Umzug von 1.x nach 2.0 (Z-005 im Backlog 2.0): Einstellungen, Zustand und Entitäten der Begleit-Integration aus
+1.x (``byd_hvs_logger``) übernehmen.
+
+Nur aus einem **deaktivierten** 1.x-Eintrag (dann ist keine seiner Entitäten geladen), nur wenn der Nutzer es im Dialog
+so wählt, und nur einmal (Marke im Eintrag). Die bewusste Ausnahme von R9 („nichts Fremdes schreiben“): 1.x ist der
+Vorgänger derselben Integration.
+
+- **Einstellungen:** Optionen des 1.x-Eintrags (Abfrage, BMS-Log, Adresse, Akku-Zähler, Tageslogs, Quellen); gleiche
+  Schlüssel, gleiche Fassung 1.2.
+- **Zustand:** ``.storage/byd_hvs_logger.bmslog`` und ``.archiv`` → ``fronius_battery_manager.…``, nur wenn 2.0 dort
+  noch nichts hat. Damit gilt die Pause nach dem letzten Lesen des BMS-Logs von 1.x weiter (kein sofortiges Lesen).
+- **Entitäten:** über ``async_update_entity_platform`` (öffentlich, „für den Umzug zwischen Integrationen“). Die
+  Entitäts-ID bleibt, damit auch Verlauf, Statistik, Dashboards und Automationen. Neue unique_id ``<Eintrag 2.0>_<Schlüssel>``
+  (gleiche Schlüssel wie in 1.x). Vom 1.x-Gerät gelöst: Bis HA 2024.x löscht das Entfernen eines Geräts alle
+  Entitäten daran, auch fremde. „Deaktiviert, weil der Eintrag deaktiviert ist“ wird aufgehoben, „vom Nutzer
+  deaktiviert“ bleibt.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_RESTORED
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import entity_sources
+from homeassistant.helpers.storage import Store
+
+from .const import DOMAIN, LEGACY_DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
+
+VON = "umzug_von"  # in entry.data: entry_id des 1.x-Eintrags
+ERLEDIGT = "umzug_erledigt"  # in entry.data: Ergebnis (Zahlen), gesetzt nach dem ersten Start
+STORES = ("bmslog", "archiv")
+
+
+def alt_eintrag(hass: HomeAssistant) -> ConfigEntry | None:
+    """Der deaktivierte 1.x-Eintrag, aus dem 2.0 übernehmen kann (sonst None)."""
+    return next((e for e in hass.config_entries.async_entries(LEGACY_DOMAIN) if e.disabled_by), None)
+
+
+def einstellungen(alt: ConfigEntry) -> dict[str, Any]:
+    """Optionen für den neuen Eintrag: die von 1.x (ab 1.2 steht dort alles, auch die Adresse)."""
+    return {**alt.data, **alt.options}
+
+
+def entitaeten(hass: HomeAssistant, alt_id: str) -> list[er.RegistryEntry]:
+    """Die Entitäten des 1.x-Eintrags, die 2.0 übernehmen kann (auch deaktivierte)."""
+    return [e for e in er.async_entries_for_config_entry(er.async_get(hass), alt_id)
+            if e.platform == LEGACY_DOMAIN and e.unique_id.startswith(f"{alt_id}_")]
+
+
+async def _stores(hass: HomeAssistant) -> list[str]:
+    out = []
+    for name in STORES:
+        neu: Store = Store(hass, 1, f"{DOMAIN}.{name}")
+        if await neu.async_load() is not None:
+            continue  # 2.0 hat schon eigenen Zustand
+        alt = await Store(hass, 1, f"{LEGACY_DOMAIN}.{name}").async_load()
+        if alt is not None:
+            await neu.async_save(alt)
+            out.append(name)
+    return out
+
+
+@callback
+def _entitaeten(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> tuple[list[str], list[str]]:
+    reg = er.async_get(hass)
+    geladen = entity_sources(hass)
+    uebernommen, uebersprungen = [], []
+    for e in entitaeten(hass, alt_id):
+        schluessel = e.unique_id[len(alt_id) + 1:]
+        neu_uid = f"{entry.entry_id}_{schluessel}"
+        if reg.async_get_entity_id(e.domain, DOMAIN, neu_uid) is not None:
+            uebersprungen.append(f"{e.entity_id} (2.0 hat schon eine)")
+            continue
+        if e.entity_id in geladen:
+            uebersprungen.append(f"{e.entity_id} (läuft noch)")
+            continue
+        alt_zustand = hass.states.get(e.entity_id)
+        if alt_zustand is not None and alt_zustand.attributes.get(ATTR_RESTORED):
+            # Platzhalter „nicht verfügbar“, den HA beim Entladen von 1.x schreibt. Bis HA 2024.x hält der Umzug ihn für
+            # eine laufende Entität (Prüfung über den Zustand statt über die geladenen Entitäten). HA räumt solche
+            # Platzhalter selbst genauso weg (entity_registry: cleanup_restored_states).
+            hass.states.async_remove(e.entity_id)
+        try:
+            reg.async_update_entity_platform(e.entity_id, DOMAIN, new_config_entry_id=entry.entry_id,
+                                             new_unique_id=neu_uid, new_device_id=None)
+        except (ValueError, KeyError) as err:  # geladen (sollte bei deaktiviertem 1.x nicht sein) oder schon weg
+            uebersprungen.append(f"{e.entity_id} ({err})")
+            continue
+        if e.disabled_by is er.RegistryEntryDisabler.CONFIG_ENTRY:
+            reg.async_update_entity(e.entity_id, disabled_by=None)  # ab HA 2026.x leitet HA das selbst ab; schadet nicht
+        uebernommen.append(e.entity_id)
+    return uebernommen, uebersprungen
+
+
+async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any] | None:
+    """Beim ersten Start eines übernommenen Eintrags, vor dem Laden des Zustands und vor den Plattformen."""
+    alt_id = entry.data.get(VON)
+    if not alt_id or entry.data.get(ERLEDIGT):
+        return None
+    stores = await _stores(hass)
+    uebernommen, uebersprungen = _entitaeten(hass, entry, alt_id)
+    ergebnis = {"entitaeten": len(uebernommen), "uebersprungen": uebersprungen, "zustand": stores}
+    _LOGGER.info("Umzug von 1.x: %s Entitäten übernommen (IDs bleiben), Zustand %s, übersprungen %s",
+                 len(uebernommen), stores or "–", uebersprungen or "–")
+    hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
+    return ergebnis

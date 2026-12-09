@@ -60,7 +60,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, bmslog_core, bmslog_reader, health, karten, nebeneinander,
-               pruefung, recorder_lesen)
+               pruefung, recorder_lesen, umzug)
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -102,6 +102,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="alt_aktiv")
     data_dir = Path(hass.config.path(DATA_DIR))
     await hass.async_add_executor_job(_make_dirs, data_dir)
+    await umzug.async_ausfuehren(hass, entry)  # aus 1.x übernommen (Dialog): einmal, vor dem Zustand und den Plattformen
     if not hass.data.get(_VIEWS):  # Ansichten lassen sich nicht wieder abmelden – nur einmal registrieren
         hass.http.register_view(ArchivView(hass, data_dir))
         hass.http.register_view(ArchivImportView(hass, data_dir))
@@ -127,6 +128,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     # Home Assistant fährt herunter: laufendes Lesen sofort beenden (Wartezeiten bis 150 s; Archiv: Warten auf die Datenbank)
     entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, _stop_reading))
+    # 1.x wird wieder eingeschaltet (oder neu eingerichtet), während 2.0 läuft: 2.0 neu laden – dann greift die Sperre
+    # oben, und es fragen nie beide den Akku ab (Lücke aus Z-005)
+    entry.async_on_unload(nebeneinander.async_beobachten(hass, entry))
     kennzahlen.async_start()  # Kennzahl-Sensoren (ab 0.9.0): Quellen von byd_hvs verfolgen, vor den Plattformen
     warnungen.async_start()  # Zell- und Frühwarnung (2.0): beginnt, wenn Home Assistant fertig gestartet ist
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

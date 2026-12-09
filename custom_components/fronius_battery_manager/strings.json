@@ -16,6 +16,16 @@
           "akku_adresse": "Optional. IP address or host name of the battery on your network – the same as in byd_hvs, e.g. 192.168.16.254. The integration uses it to read the BMS log from the battery itself. If byd_hvs is set up, its address is already suggested here; what you submit is what gets saved. Empty = no address (add it later under \"Configure\").",
           "akku_port": "Default 8080."
         }
+      },
+      "umzug": {
+        "title": "Take over from 1.x",
+        "description": "The companion integration from 1.x (\"{titel}\") is disabled. Fronius Battery Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
+        "data": {
+          "uebernehmen": "Take over settings, state and entities"
+        },
+        "data_description": {
+          "uebernehmen": "Off = set up fresh (new entities, 1.x keeps its own)."
+        }
       }
     },
     "error": {
@@ -24,7 +34,7 @@
     },
     "abort": {
       "single_instance_allowed": "Already configured.",
-      "alt_aktiv": "The companion integration from 1.x (BYD HVS/HVM Logger) is still set up. Both would query the battery and write to the same folder. Remove or disable it first, then set up Fronius Battery Manager."
+      "alt_aktiv": "The companion integration from 1.x (BYD HVS/HVM Logger) is still running. Both would query the battery and write to the same folder. Disable it first – do not delete it, so Fronius Battery Manager can take over its settings and entities with the same IDs – then add Fronius Battery Manager."
     }
   },
   "options": {
@@ -275,7 +285,7 @@
   },
   "exceptions": {
     "alt_aktiv": {
-      "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is still set up. Both would query the battery and write to the same folder. Remove or disable it first, then set up Fronius Battery Manager."
+      "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is running. Both would query the battery and write to the same folder, so Fronius Battery Manager stays stopped. Disable 1.x – do not delete it – then reload Fronius Battery Manager."
     }
   }
 }

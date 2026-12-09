@@ -15,3 +15,7 @@
   notify.mobile_app_… oder Meldung in HA), Link und allen Schwellen der Blueprints. Neu: Sensoren „Zellwarnung zuletzt“ und
   „Frühwarnung zuletzt“, Knopf „Test-Push“. Fehlt das Handy, kommt die Meldung in HA und ein Hinweis unter „Reparaturen“.
 - Behoben (nur 2.0): „BMS-Log jetzt lesen“ und „Tagesarchiv jetzt schreiben“ brachen beim Drücken ab (DOMAIN fehlte).
+- Umzug von 1.x (Z-005): Ist die Begleit-Integration aus 1.x deaktiviert (nicht gelöscht), fragt das Hinzufügen
+  „Von 1.x übernehmen“. Übernommen werden die Einstellungen, der Zustand (wann das BMS-Log zuletzt gelesen wurde) und
+  alle Entitäten mit denselben IDs, also mit Verlauf, Statistik, Dashboards und Automationen. Wird 1.x wieder
+  eingeschaltet, hält 2.0 an, damit nie beide den Akku abfragen.

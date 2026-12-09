@@ -16,6 +16,16 @@
           "akku_adresse": "Optional. IP-Adresse oder Name des Akkus im Netzwerk – dieselbe wie in byd_hvs, z. B. 192.168.16.254. Damit liest die Integration das BMS-Log selbst aus dem Akku. Ist byd_hvs eingerichtet, steht dessen Adresse hier schon als Vorschlag; gespeichert wird, was abgeschickt wird. Leer = keine Adresse (später unter „Konfigurieren“ nachtragen).",
           "akku_port": "Standard 8080."
         }
+      },
+      "umzug": {
+        "title": "Von 1.x übernehmen",
+        "description": "Die Begleit-Integration aus 1.x („{titel}“) ist deaktiviert. Fronius Battery Manager kann sie übernehmen:\n\n- **Einstellungen:** Abfrage, BMS-Log, Adresse des Akkus, Akku-Zähler, Tageslogs, Quellen\n- **Zustand:** wann das BMS-Log zuletzt gelesen wurde (damit es nicht gleich wieder liest), Tagesarchiv\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n\n1.x danach nicht wieder einschalten, später unter Geräte & Dienste löschen. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind.",
+        "data": {
+          "uebernehmen": "Einstellungen, Zustand und Entitäten übernehmen"
+        },
+        "data_description": {
+          "uebernehmen": "Aus = neu einrichten (neue Entitäten, 1.x behält seine)."
+        }
       }
     },
     "error": {
@@ -24,7 +34,7 @@
     },
     "abort": {
       "single_instance_allowed": "Ist schon eingerichtet.",
-      "alt_aktiv": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) ist noch eingerichtet. Beide würden den Akku abfragen und in denselben Ordner schreiben. Erst sie entfernen oder deaktivieren, dann Fronius Battery Manager einrichten."
+      "alt_aktiv": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) läuft noch. Beide würden den Akku abfragen und in denselben Ordner schreiben. Erst 1.x deaktivieren – nicht löschen, dann übernimmt Fronius Battery Manager Einstellungen und Entitäten mit denselben IDs –, dann Fronius Battery Manager hinzufügen."
     }
   },
   "options": {
@@ -275,7 +285,7 @@
   },
   "exceptions": {
     "alt_aktiv": {
-      "message": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) ist noch eingerichtet. Beide würden den Akku abfragen und in denselben Ordner schreiben. Erst sie entfernen oder deaktivieren, dann Fronius Battery Manager einrichten."
+      "message": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) läuft. Beide würden den Akku abfragen und in denselben Ordner schreiben, darum bleibt Fronius Battery Manager stehen. 1.x deaktivieren – nicht löschen –, dann Fronius Battery Manager neu laden."
     }
   }
 }
