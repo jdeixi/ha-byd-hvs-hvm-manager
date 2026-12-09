@@ -108,3 +108,35 @@ WARN_ZAHLEN = {
     "frueh_modul_mv": (-1000, 0, 10, "mV"), "frueh_aenderung_mv": (0, 500, 5, "mV"), "frueh_sprung": (0, 50, 1, "%"),
     "frueh_kapazitaet_pct": (0, 100, 1, "%"), "frueh_max_tage": (7, 365, 1, "d"), "frueh_wiederholen_tage": (1, 60, 1, "d"),
 }
+
+# Akku-Steuerung (2.0, Baustein 1 – steuerung.py, steuerung_kern.py). Vorgabe „aus“: Ein Eintrag ohne diese Optionen
+# (z. B. aus 2.0.0b1) tut nichts. Im Übergang arbeitet sie auf den Helfern von 1.x (die anderen 1.x-Blueprints lesen
+# und schreiben dieselben); welche, steht in den Optionen (Vorgabe: die Namen aus der Helfer-Datei von 1.x).
+CONF_STEUER_STUFE = "steuerung_stufe"
+CONF_STEUER_ZIEL = "steuerung_ziel"  # wie CONF_WARN_ZIEL
+CONF_STEUER_ERLAUBT = "steuerung_erlaubt"  # Benutzer-IDs, durch Komma getrennt; leer = keine Sperre
+CONF_STEUER_SKRIPT = "steuerung_skript"  # script.<…>, läuft 3 s nach „auto“ (optional)
+STEUER_ROLLEN = {  # Option → (Feld in steuerung_kern.SteuerRollen, Vorgabe, Pflicht)
+    "st_modus": ("modus", "input_select.akku_modus", True),
+    "st_leistung": ("leistung", "input_number.akku_ladeleistung", True),
+    "st_ziel": ("ziel", "input_number.akku_ziel_ladestand", True),
+    "st_dauer": ("dauer", "input_number.akku_hochstdauer", True),
+    "st_ende": ("ende", "input_datetime.akku_steuerung_ende", True),
+    "st_soc": ("soc", "sensor.byd_state_of_charge", True),
+    "st_steuermodus": ("steuermodus", None, True),
+    "st_netz_laden": ("netz_laden", None, True),
+    "st_netz_entladen": ("netz_entladen", None, True),
+    "st_halten": ("halten", "input_boolean.akku_laden_halten", False),
+    "st_merker": ("merker", "input_boolean.akku_halten_sperre_eingriff", False),
+    "st_bremse": ("bremse", "input_boolean.akku_bremse_eingriff", False),
+}
+STEUER_OPTIONEN = {"st_opt_auto": ("auto", "auto"), "st_opt_laden": ("laden", "charge_from_grid"),
+                   "st_opt_entladen": ("entladen", "discharge_to_grid"), "st_opt_sperren": ("sperren", "block_discharging")}
+# Eingaben des Blueprints fronius_akku_steuerung (1.x) → Option (für die Vorgaben aus der alten Automation)
+STEUER_BP_EINGABEN = {"mode_entity": "st_modus", "power_entity": "st_leistung", "target_entity": "st_ziel",
+                      "duration_entity": "st_dauer", "end_entity": "st_ende", "soc_entity": "st_soc",
+                      "storage_mode_entity": "st_steuermodus", "grid_charge_entity": "st_netz_laden",
+                      "grid_discharge_entity": "st_netz_entladen", "hold_entity": "st_halten",
+                      "block_marker_entity": "st_merker", "brake_active_entity": "st_bremse", "option_auto": "st_opt_auto",
+                      "option_charge": "st_opt_laden", "option_discharge": "st_opt_entladen", "option_block": "st_opt_sperren",
+                      "allowed_users": CONF_STEUER_ERLAUBT}

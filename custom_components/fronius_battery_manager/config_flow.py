@@ -21,8 +21,10 @@ from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig
 from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
                     CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
-                    CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX,
-                    POLL_MIN, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_WARN_LINK,
+                    CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
+                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -92,6 +94,51 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
         vol.Required("zellwarnung"): section(vol.Schema(zell), {"collapsed": True}),
         vol.Required("fruehwarnung"): section(vol.Schema(frueh), {"collapsed": True}),
     })
+
+
+# Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter
+_ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
+          "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
+_ST_HELFER = {"st_modus": "input_select", "st_leistung": "input_number", "st_ziel": "input_number", "st_dauer": "input_number",
+              "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean"}
+
+
+def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Akku-Steuerung“, sonst Vorgabe des Blueprints."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    def entitaet(opt: str, domain: str, integration: str | None = None) -> tuple:
+        cfg = EntitySelectorConfig(domain=domain, integration=integration) if integration else EntitySelectorConfig(domain=domain)
+        return vol.Optional(opt, description={"suggested_value": wert(opt, STEUER_ROLLEN[opt][1])}), EntitySelector(cfg)
+
+    wr = dict(entitaet(opt, dom, integ) for opt, (dom, integ) in _ST_WR.items())
+    helfer = dict(entitaet(opt, dom) for opt, dom in _ST_HELFER.items())
+    erweitert = {vol.Required(opt, default=str(wert(opt, vorgabe))): TextSelector() for opt, (_f, vorgabe) in STEUER_OPTIONEN.items()}
+    erweitert[vol.Optional(CONF_STEUER_ERLAUBT, description={"suggested_value": wert(CONF_STEUER_ERLAUBT, "")})] = TextSelector()
+    erweitert[vol.Optional(CONF_STEUER_SKRIPT, description={"suggested_value": wert(CONF_STEUER_SKRIPT, "")})] = \
+        EntitySelector(EntitySelectorConfig(domain="script"))
+    ziel = str(wert(CONF_STEUER_ZIEL, WARN_SEITENLEISTE))
+    return vol.Schema({
+        vol.Required(CONF_STEUER_STUFE, default=o.get(CONF_STEUER_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required(CONF_STEUER_ZIEL, default=ziel): SelectSelector(SelectSelectorConfig(
+            options=_ziele(hass, ziel), translation_key=CONF_WARN_ZIEL, mode=SelectSelectorMode.DROPDOWN)),
+        vol.Required("wechselrichter"): section(vol.Schema(wr), {"collapsed": False}),
+        vol.Required("helfer"): section(vol.Schema(helfer), {"collapsed": True}),
+        vol.Required("erweitert"): section(vol.Schema(erweitert), {"collapsed": True}),
+    })
+
+
+def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, wert in user_input.items():
+        if isinstance(wert, dict):  # Abschnitte
+            out.update(wert)
+        else:
+            out[key] = wert
+    return out
 
 
 def _check(user_input: dict[str, Any]) -> dict[str, str]:
@@ -182,7 +229,31 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen"])
+        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung"])
+
+    async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben, _notizen = altbestand.steuer_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
+                neu[opt] = str(neu.get(opt) or "").strip()
+            if neu.get(CONF_STEUER_STUFE) != STUFE_AUS and any(  # wie steuerung.rollen(): leer = Vorgabe
+                    pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in STEUER_ROLLEN.items()):
+                errors["base"] = "steuer_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        alte = altbestand.alte_steuerung(self.hass)
+        return self.async_show_form(
+            step_id="steuerung", data_schema=_steuer_schema(self.hass, {**o, **_flach(user_input)} if user_input else dict(o),
+                                                            vorgaben),
+            errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–"})
 
     async def async_step_warnungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._entry.options

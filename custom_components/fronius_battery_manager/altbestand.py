@@ -9,6 +9,11 @@
   an genau einen Dienst notify.<…>, gilt der Dienst (2.0 kennt nur ein Ziel). Die Stufe bleibt „Nur
   beobachten“: auf „Aktiv“ stellt der Nutzer selbst, wenn er die alten ausschaltet (sonst kommt jede Meldung doppelt).
 - Handgeschriebene Automationen (ohne Blueprint) werden für die Übernahme nicht ausgewertet.
+- **Steuerung** (Baustein 1): Automationen aus dem Blueprint „Akku-Steuerung“ (``fronius_akku_steuerung``). Ihre
+  Eingaben werden Vorgaben im Dialog „Akku-Steuerung“ (``steuer_vorgaben``), und solange eine davon an ist, arbeitet die
+  Steuerung in 2.0 höchstens als „Nur beobachten“ (``alte_steuerung``, Z-031). Eine handgeschriebene Steuerung erkennt
+  2.0 nicht: Bezüge auf den Steuermodus haben auch alle anderen Steuer-Blueprints (Vollladen, Zeitplan …), die neben
+  2.0 weiterlaufen sollen.
 - **Doppelt** (``alte_warnungen``, für den Hinweis unter „Reparaturen“): eingeschaltete Automationen aus einem der
   beiden Warn-Blueprints, dazu für die Zellwarnung alle **ohne Blueprint**, die laut HA die Kennzahl-Sensoren „tiefste
   Zellspannung“ oder „Zellen-Spreizung“ lesen (so findet HA auch eine handgeschriebene). Automationen aus anderen
@@ -24,8 +29,8 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 
-from .const import (CONF_WARN_LINK, CONF_WARN_ZIEL, FRUEH_OPTIONEN, KENNZAHL_IDS, WARN_SEITENLEISTE, WARN_ZAHLEN,
-                    ZELL_OPTIONEN)
+from .const import (CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL, FRUEH_OPTIONEN, KENNZAHL_IDS,
+                    STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -155,4 +160,83 @@ def alte_warnungen(hass: HomeAssistant) -> dict[str, list[str]]:
         return {ZELL: [], FRUEH: []}
     return {a: sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
             for a, ids in gefunden.items()}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Akku-Steuerung (Baustein 1)
+
+STEUER_BLUEPRINTS = ("fronius_akku_steuerung.yaml", "fronius_akku_steuerung_en.yaml")
+
+
+@callback
+def steuer_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in STEUER_BLUEPRINTS]
+
+
+@callback
+def alte_steuerung(hass: HomeAssistant) -> list[str]:
+    """Eingeschaltete Automationen aus dem Blueprint „Akku-Steuerung“ (dann bleibt 2.0 bei „Nur beobachten“)."""
+    try:
+        ids = [e for e, _ in steuer_automationen(hass)]
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.debug("Alte Steuer-Automationen nicht prüfbar", exc_info=True)
+        return []
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+def _skript(aktionen: Any) -> str | None:
+    """„Zusätzliche Aktionen nach Automatik“ als ein Skript-Aufruf: ``script.x`` direkt oder ``script.turn_on`` auf
+    genau ein Skript. Leer → "" (keins). Alles andere → None (nicht übernehmbar)."""
+    if aktionen in (None, []):
+        return ""
+    if isinstance(aktionen, dict):
+        aktionen = [aktionen]
+    if not isinstance(aktionen, list) or len(aktionen) != 1 or not isinstance(aktionen[0], dict):
+        return None
+    a = aktionen[0]
+    dienst = str(a.get("action") or a.get("service") or "")
+    if set(a) - {"action", "service", "target", "data", "metadata"} or a.get("data"):
+        return None
+    if dienst.startswith("script.") and dienst != "script.turn_on" and not a.get("target"):
+        return dienst
+    ziel = (a.get("target") or {}).get("entity_id") if isinstance(a.get("target"), dict) else None
+    if dienst == "script.turn_on" and isinstance(ziel, str) and ziel.startswith("script."):
+        return ziel
+    return None
+
+
+@callback
+def steuer_vorgaben(hass: HomeAssistant) -> tuple[dict[str, Any], list[str]]:
+    """Vorgaben für den Dialog „Akku-Steuerung“ aus der alten Automation (nur, wenn es genau eine gibt).
+
+    Nur, was in ihren Eingaben steht; Lücken füllen die Vorgaben des Blueprints (const.STEUER_ROLLEN). Nie eine Ausnahme."""
+    try:
+        liste = steuer_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Steuer-Automation von 1.x nicht lesbar – keine Vorgaben")
+        return {}, ["Steuer-Automation nicht lesbar"]
+    if len(liste) != 1:
+        return {}, ([f"{len(liste)} Steuer-Automationen ({', '.join(e for e, _ in liste)}) – nichts übernommen"]
+                    if liste else [])
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    notizen: list[str] = []
+    for feld, opt in STEUER_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+    ziel = _ziel(eingaben)
+    if ziel is not None:
+        optionen[CONF_STEUER_ZIEL] = ziel
+    else:
+        notizen.append("Meldung: nicht eindeutig – Vorgabe bleibt")
+    skript = _skript(eingaben.get("auto_actions"))
+    if skript:
+        optionen[CONF_STEUER_SKRIPT] = skript
+    elif skript is None:
+        notizen.append("Zusätzliche Aktionen nach „Automatik“: kein einzelnes Skript – nicht übernommen")
+    return optionen, notizen
 

@@ -179,6 +179,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         if getattr(rt, "warnungen", None) is not None:
             # Stufen, Zeiten, Schwellen – keine Texte (die nennen Zellwerte, aber auch nichts Persönliches)
             data["warnungen"] = rt.warnungen.diagnose()
+        if getattr(rt, "steuerung", None) is not None:
+            data["steuerung"] = rt.steuerung.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

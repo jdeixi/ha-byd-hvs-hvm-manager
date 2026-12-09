@@ -2,7 +2,7 @@
 # Wegwerf-Home-Assistant für 2.0 (nur auf diesem Rechner): sh dev/wegwerf_ha.sh <Ordner> [start|stop] [mit-alt]
 # Container zwei-null-ha, Port 8200. Bindet die Integration aus diesem Repository schreibgeschützt ein.
 # „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72) – für die Prüfung „nebeneinander“.
-# Immer dabei: Nachbau byd_hvs und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
+# Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
 D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=zwei-null-ha; P=${HA_PORT:-8200}
@@ -26,12 +26,13 @@ logger:
     custom_components.fronius_battery_manager: debug
 Y
 grep -q "^nachbau_handy:" "$D/configuration.yaml" || printf '\nnachbau_handy:\n' >> "$D/configuration.yaml"
+grep -q "^fronius_modbus:" "$D/configuration.yaml" || printf '\nfronius_modbus:\n' >> "$D/configuration.yaml"
 # Automationen aus dem UI-Editor laden (für die Prüfung der alten Warn-Automationen, Z-038)
 grep -q "^automation:" "$D/configuration.yaml" || printf '\nautomation: !include automations.yaml\n' >> "$D/configuration.yaml"
 [ -f "$D/automations.yaml" ] || echo "[]" > "$D/automations.yaml"
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
-rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy"
-cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$D/custom_components/"
+rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus"
+cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius_modbus" "$D/custom_components/"
 set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_components/fronius_battery_manager:ro"
 if [ "$M" = mit-alt ]; then
   # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner

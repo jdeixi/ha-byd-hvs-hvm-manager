@@ -119,6 +119,7 @@ class Hinweise:
             self._timer = None
         self.befund = b = pruefung.pruefen(self.hass)
         soll = pruefung.hinweise(b)
+        _LOGGER.debug("Prüfung: Befund %s, gemeldet %s, zuvor gesehen %s", sorted(soll), sorted(self.aktiv), sorted(self._gesehen))
         for key in pruefung.HINWEISE:
             if key in soll and (key in self.aktiv or key in self._gesehen):
                 ir.async_create_issue(
@@ -131,6 +132,8 @@ class Hinweise:
                                               "kopf_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kopf_aus),
                                               # ab 2.0: alte Warn-Automationen, die noch laufen (Z-038)
                                               "warn_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.warn_doppelt),
+                                              # ab 2.0, Baustein 1: alte Automationen „Akku-Steuerung“, die noch laufen (Z-031)
+                                              "steuer_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.steuer_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

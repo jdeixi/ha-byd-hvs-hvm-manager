@@ -43,7 +43,8 @@
         "title": "Fronius Battery Manager",
         "menu_options": {
           "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
-          "warnungen": "Zell- und Frühwarnung"
+          "warnungen": "Zell- und Frühwarnung",
+          "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)"
         }
       },
       "allgemein": {
@@ -122,6 +123,65 @@
             }
           }
         }
+      },
+      "steuerung": {
+        "title": "Akku-Steuerung",
+        "description": "Schaltet den Akku nach dem Akku-Modus (Automatik, Laden aus Netz, Entladen) über fronius_modbus – wie die Automation „Akku-Steuerung“ aus 1.x, mit Ziel, Höchstdauer, Wiederholen bei Modbus-Fehlern und Abgleich alle 5 Minuten.\n\n**Nur beobachten** schreibt nichts und schickt nichts. Ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Akku-Steuerung“ aus ist; bis dahin bleibt es beim Beobachten. Gerade an: {alte}.\n\nIm Übergang arbeitet 2.0 auf den Helfern von 1.x, weil die anderen Automationen (Vollladen, Zeitplan …) sie auch benutzen. Vorgaben kommen aus der alten Automation.",
+        "data": {
+          "steuerung_stufe": "Stufe",
+          "steuerung_ziel": "Meldung an"
+        },
+        "data_description": {
+          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und gesperrte Änderungen. Fehlt das Handy, kommt die Meldung in Home Assistant."
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Wechselrichter und Akku",
+            "data": {
+              "st_steuermodus": "Speicher-Steuermodus",
+              "st_netz_laden": "Netz-Ladeleistung",
+              "st_netz_entladen": "Netz-Entladeleistung",
+              "st_soc": "Ladestand"
+            },
+            "data_description": {
+              "st_steuermodus": "Auswahl-Entität von fronius_modbus.",
+              "st_soc": "Für das Ziel. Geht auch mit dem Ladezustand-Sensor von fronius_modbus."
+            }
+          },
+          "helfer": {
+            "name": "Helfer (aus 1.x)",
+            "data": {
+              "st_modus": "Akku-Modus",
+              "st_leistung": "Leistung (W)",
+              "st_ziel": "Ziel-Ladestand (%)",
+              "st_dauer": "Höchstdauer (h)",
+              "st_ende": "Ende (setzt die Steuerung)",
+              "st_halten": "Schalter „Laden & Halten“",
+              "st_merker": "Merker „hält über Entladesperre“",
+              "st_bremse": "Merker „Lade-Bremse greift ein“"
+            },
+            "data_description": {
+              "st_modus": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“."
+            }
+          },
+          "erweitert": {
+            "name": "Erweitert",
+            "data": {
+              "st_opt_auto": "Option „Automatik“ des Steuermodus",
+              "st_opt_laden": "Option „Laden aus Netz“",
+              "st_opt_entladen": "Option „Entladen ins Netz“",
+              "st_opt_sperren": "Option „Entladen sperren“",
+              "steuerung_erlaubt": "Erlaubte Benutzer-IDs (optional)",
+              "steuerung_skript": "Skript nach „Automatik“ (optional)"
+            },
+            "data_description": {
+              "st_opt_auto": "Nur ändern, wenn fronius_modbus andere Optionsnamen liefert.",
+              "steuerung_erlaubt": "Durch Komma getrennt. Ändert ein anderer Benutzer Modus, Leistung, Ziel, Höchstdauer oder den Steuermodus, nimmt die Steuerung das zurück. Abbrechen (Automatik) darf jeder. Leer = keine Sperre.",
+              "steuerung_skript": "Läuft 3 s nach dem Umschalten auf „auto“, z. B. eines, das die Lade-/Entladeraten auf 100 % zurücksetzt."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -133,7 +193,8 @@
       "logs_pfad": "Tageslogs: Bitte einen vollständigen Pfad eintippen, der mit / beginnt – z. B. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: Pfad im Container) oder /config/byd_hvs_logger/tage.",
       "logs_nur_hvs": "Tageslogs nicht möglich: Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
       "logs_tuerme": "Tageslogs nicht möglich: Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
-      "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port."
+      "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port.",
+      "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer)."
     }
   },
   "issues": {
@@ -168,6 +229,10 @@
     "warn_doppelt": {
       "title": "Alte Warn-Automation läuft noch",
       "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
+    },
+    "steuer_doppelt": {
+      "title": "Alte Automation „Akku-Steuerung“ läuft noch",
+      "description": "Die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x sind noch an: {steuer_links}. Damit nie zwei Stellen den Wechselrichter schalten, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {
@@ -284,6 +349,13 @@
     "warn_ziel": {
       "options": {
         "seitenleiste": "Meldung in Home Assistant"
+      }
+    },
+    "steuer_stufe": {
+      "options": {
+        "aus": "Aus",
+        "beobachten": "Nur beobachten (nichts schreiben)",
+        "aktiv": "Aktiv"
       }
     }
   },

@@ -43,7 +43,8 @@
         "title": "Fronius Battery Manager",
         "menu_options": {
           "allgemein": "General (polling, BMS log, daily archive)",
-          "warnungen": "Cell and early warning"
+          "warnungen": "Cell and early warning",
+          "steuerung": "Battery control (mode, charge from grid)"
         }
       },
       "allgemein": {
@@ -122,6 +123,65 @@
             }
           }
         }
+      },
+      "steuerung": {
+        "title": "Battery control",
+        "description": "Switches the battery according to the battery mode (Automatic, Charge from grid, Discharge) via fronius_modbus – like the 1.x automation \"Battery control\", with target, maximum duration, retries on Modbus errors and a check every 5 minutes.\n\n**Observe only** writes nothing and sends nothing. The logbook shows what 2.0 would have done. **Active** takes effect only when the old \"Battery control\" automation is off; until then it keeps observing. Switched on right now: {alte}.\n\nDuring the transition 2.0 works on the 1.x helpers, because the other automations (full charge, schedule …) use them too. Defaults come from the old automation.",
+        "data": {
+          "steuerung_stufe": "Level",
+          "steuerung_ziel": "Notify"
+        },
+        "data_description": {
+          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and blocked changes. If the phone is missing, the message appears in Home Assistant."
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Inverter and battery",
+            "data": {
+              "st_steuermodus": "Storage control mode",
+              "st_netz_laden": "Grid charge power",
+              "st_netz_entladen": "Grid discharge power",
+              "st_soc": "State of charge"
+            },
+            "data_description": {
+              "st_steuermodus": "Select entity of fronius_modbus.",
+              "st_soc": "For the target. The state of charge sensor of fronius_modbus works too."
+            }
+          },
+          "helfer": {
+            "name": "Helpers (from 1.x)",
+            "data": {
+              "st_modus": "Battery mode",
+              "st_leistung": "Power (W)",
+              "st_ziel": "Target state of charge (%)",
+              "st_dauer": "Maximum duration (h)",
+              "st_ende": "End (set by the control)",
+              "st_halten": "Switch \"Charge & hold\"",
+              "st_merker": "Marker \"holding via discharge block\"",
+              "st_bremse": "Marker \"charge brake active\""
+            },
+            "data_description": {
+              "st_modus": "Empty = default from the 1.x helper file.",
+              "st_halten": "If \"Charge & hold\" holds via the discharge block, the control switches directly to \"block discharging\" when charging from grid ends."
+            }
+          },
+          "erweitert": {
+            "name": "Advanced",
+            "data": {
+              "st_opt_auto": "Option \"automatic\" of the control mode",
+              "st_opt_laden": "Option \"charge from grid\"",
+              "st_opt_entladen": "Option \"discharge to grid\"",
+              "st_opt_sperren": "Option \"block discharging\"",
+              "steuerung_erlaubt": "Allowed user IDs (optional)",
+              "steuerung_skript": "Script after \"automatic\" (optional)"
+            },
+            "data_description": {
+              "st_opt_auto": "Change only if fronius_modbus uses other option names.",
+              "steuerung_erlaubt": "Comma-separated. If another user changes mode, power, target, maximum duration or the control mode, the control reverts it. Anyone may cancel (Automatic). Empty = no lock.",
+              "steuerung_skript": "Runs 3 s after switching to \"auto\", e.g. one that resets the charge/discharge rates to 100 %."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -133,7 +193,8 @@
       "logs_pfad": "Daily logs: please type a full path starting with / – e.g. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: the path inside the container) or /config/byd_hvs_logger/tage.",
       "logs_nur_hvs": "Daily logs are not possible: the BYD logger format exists only for HVS so far (here {typ}).",
       "logs_tuerme": "Daily logs are not possible: the BYD logger format has room for at most {max} towers (here {n}).",
-      "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port."
+      "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port.",
+      "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers)."
     }
   },
   "issues": {
@@ -168,6 +229,10 @@
     "warn_doppelt": {
       "title": "Old warning automation is still running",
       "description": "The cell warning or the early warning of Fronius Battery Manager is set to \"Active\", and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors \"lowest cell voltage\" or \"cell spread\". If one of them is not an old cell warning, ignore this notice."
+    },
+    "steuer_doppelt": {
+      "title": "Old \"Battery control\" automation is still running",
+      "description": "The battery control of Fronius Battery Manager is set to \"Active\", but these automations from the 1.x blueprint \"Battery control\" are still switched on: {steuer_links}. So that never two places switch the inverter, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {
@@ -284,6 +349,13 @@
     "warn_ziel": {
       "options": {
         "seitenleiste": "Notification in Home Assistant"
+      }
+    },
+    "steuer_stufe": {
+      "options": {
+        "aus": "Off",
+        "beobachten": "Observe only (write nothing)",
+        "aktiv": "Active"
       }
     }
   },
