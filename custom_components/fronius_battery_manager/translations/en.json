@@ -45,7 +45,7 @@
           "allgemein": "General (polling, BMS log, daily archive)",
           "warnungen": "Cell and early warning",
           "steuerung": "Battery control (mode, charge from grid)",
-          "laden_halten": "Charge & hold (backup reserve)"
+          "laden_halten": "Charge & hold (backup reserve, charge block)"
         }
       },
       "allgemein": {
@@ -186,7 +186,7 @@
       },
       "laden_halten": {
         "title": "Charge & hold",
-        "description": "Charges the battery to the target and holds it until a given time – via the backup reserve or the discharge block, like the 1.x automation \"Charge & hold\".\n\nBattery mode, target state of charge, state of charge, the \"charge & hold\" switch and where notifications go are set in the \"Battery control\" dialog. Charging from the grid is done by the battery control.\n\n**Observe only** writes nothing and sends nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when the old \"Charge & hold\" automation is off. Switched on right now: {alte}.",
+        "description": "Charges the battery to the target and holds it until a given time – via the backup reserve or the discharge block, like the 1.x automation \"Charge & hold\".\n\nBattery mode, target state of charge, state of charge, the \"charge & hold\" switch and where notifications go are set in the \"Battery control\" dialog. Charging from the grid is done by the battery control.\n\n**Observe only** writes nothing and sends nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when the old \"Charge & hold\" automation is off. Switched on right now: {alte}.\n\n**Charge block while holding** (own section, own level): while charge & hold is running and the \"charge block\" switch is on, the storage control mode is set to \"block charging\" – like the 1.x automation \"Charge block while holding\". Switched on right now: {alte_ls}.",
         "data": {
           "halten_stufe": "Level"
         },
@@ -231,6 +231,20 @@
               "lh_sperre": "Needs the storage control mode and the flag \"holding via discharge block\" in the battery control. Behaviour during a power outage is untested.",
               "lh_reserve_max": "Charge & hold never writes more than this as backup reserve (a GEN24 refused anything above 95 %)."
             }
+          },
+          "ladesperre": {
+            "name": "Charge block while holding",
+            "data": {
+              "ladesperre_stufe": "Level",
+              "ls_merker": "Flag \"charge block active\"",
+              "ls_ziel_vorher": "Target state of charge before the start",
+              "ls_opt_sperren": "Option \"block charging\""
+            },
+            "data_description": {
+              "ls_merker": "Empty = default from the 1.x helper file.",
+              "ls_ziel_vorher": "Set by the \"add a module\" card; 0 = nothing to restore. Empty = default from the 1.x helper file.",
+              "ls_opt_sperren": "Option of the storage control mode that blocks charging (fronius_modbus: block_charging)."
+            }
           }
         }
       }
@@ -246,7 +260,8 @@
       "logs_tuerme": "Daily logs are not possible: the BYD logger format has room for at most {max} towers (here {n}).",
       "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port.",
       "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers).",
-      "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch."
+      "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch.",
+      "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch."
     }
   },
   "issues": {
@@ -293,6 +308,10 @@
     "halten_ohne_steuerung": {
       "title": "Charge & hold: nobody charges from the grid",
       "description": "Charge & hold is set to \"Active\", but neither the battery control of Fronius Battery Manager is \"Active\" nor is a 1.x \"Battery control\" automation switched on. Charge & hold then sets the battery mode to \"Charge from grid\", but nobody switches the inverter. Set the battery control to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure). This notice disappears by itself."
+    },
+    "ladesperre_doppelt": {
+      "title": "Old \"Charge block while holding\" automation is still running",
+      "description": "The charge block of Fronius Battery Manager is set to \"Active\", but these automations from the 1.x blueprint \"Charge block while holding\" are still switched on: {ladesperre_links}. So that never two places switch the storage control mode, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {

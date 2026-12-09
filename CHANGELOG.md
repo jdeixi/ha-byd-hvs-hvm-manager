@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.0.0b3 (in Arbeit)
+
+- Ladesperre beim Halten in der Integration (Baustein 2, ersetzt den Blueprint „Ladesperre“): eigener Abschnitt im
+  Dialog „Laden & Halten“ mit eigener Stufe (Vorgabe Aus). Wie der Blueprint aus 1.x v1.44.5 (33 Abläufe × DE/EN
+  verglichen). Läuft die alte Automation noch, bleibt sie beim Beobachten, und „Reparaturen“ zeigt einen Hinweis.
+
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 - Akku-Steuerung in der Integration (Baustein 1, ersetzt den Blueprint „Akku-Steuerung“): Einstellungen →

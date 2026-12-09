@@ -30,7 +30,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 
 from .const import (CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL, FRUEH_OPTIONEN, KENNZAHL_IDS,
-                    HALTEN_BP_EINGABEN, STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    HALTEN_BP_EINGABEN, LADESPERRE_BP_EINGABEN, STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -291,3 +292,46 @@ def halten_vorgaben(hass: HomeAssistant) -> tuple[dict[str, Any], list[str]]:
         elif isinstance(wert, list) and all(isinstance(w, str) for w in wert):
             optionen[opt] = [w.strip() for w in wert if w.strip()]
     return optionen, []
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Ladesperre beim Halten (Baustein 2)
+
+LADESPERRE_BLUEPRINTS = ("fronius_akku_ladesperre.yaml", "fronius_akku_ladesperre_en.yaml")
+
+
+@callback
+def ladesperre_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Ladesperre“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in LADESPERRE_BLUEPRINTS]
+
+
+@callback
+def alte_ladesperre(hass: HomeAssistant) -> list[str] | None:
+    """Eingeschaltete Automationen aus dem Blueprint „Ladesperre“ (dann bleibt 2.0 bei „Nur beobachten“).
+    None = nicht prüfbar (dann ebenfalls „Nur beobachten“)."""
+    try:
+        ids = [e for e, _ in ladesperre_automationen(hass)]
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Ladesperre“ nicht prüfbar – die Ladesperre schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def ladesperre_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Abschnitt „Ladesperre“ aus der alten Automation (nur, wenn es genau eine gibt): Merker, „Ziel
+    vorher“ und die Option „Laden sperren“. Nie eine Ausnahme."""
+    try:
+        liste = ladesperre_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Ladesperre“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    return {opt: wert.strip() for feld, opt in LADESPERRE_BP_EINGABEN.items()
+            if isinstance(wert := eingaben.get(feld), str) and wert.strip()}
+

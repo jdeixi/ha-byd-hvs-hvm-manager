@@ -1,0 +1,703 @@
+"""Prüfstand S-1 für Baustein 2: eine allgemeine Welt, die einen alten Blueprint oder einen neuen Python-Ablauf treibt.
+
+Aufgebaut wie ``halten_welt.py`` (die ``Sim`` aus 1.x), aber ohne festen Blueprint: Eine Unterklasse je Funktion legt
+die Anfangszustände fest, bildet Wechselrichter und Akku nach (``physik``) und nimmt Dienste an (``_dienst``).
+
+- ``BlueprintAusfuehrer``: der Blueprint (YAML + Jinja) – Auslöser, Variablen und Bedingung beim Auslösen,
+  ``choose``/``if``/``repeat`` mit inneren Variablen, ``continue_on_error``, ``mode``/``max`` aus dem Blueprint.
+- ``KernAusfuehrer``: ein Ablauf aus ``custom_components`` – dieselben Auslöser als Beschreibung, ``MODUS``/``MAX`` aus
+  der Klasse.
+
+Beide schreiben dieselbe Spur (jeder Dienstaufruf, jede Meldung, jeder Logbuch-Eintrag, jeder Fehlversuch, Abbruch und
+verworfene Lauf, mit Sekunde). Texte kommen mit zusammengezogenem Leerraum in die Spur (YAML bricht sie um).
+
+Wie Home Assistant: Ein Lauf über ``max`` (Lauf + Wartende) wird verworfen; bei ``mode: single`` jeder, solange einer
+läuft. Ein Zeit-Auslöser löst in der Sekunde aus, in der er fällig wird; eine Vorlage löst beim Wechsel auf wahr aus
+(mit ``for:`` erst, wenn sie so lange wahr blieb).
+"""
+from __future__ import annotations
+
+import ast
+import functools
+import json
+import math
+from datetime import datetime, time as dtime, timedelta, timezone
+from pathlib import Path
+import re
+import sys
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from welt import kern_laden  # noqa: E402
+
+A = kern_laden("ablauf")
+
+T0 = datetime(2026, 12, 9, 15, 30, tzinfo=timezone.utc)
+U = "nutzer"
+NOTIFY = [{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}", "anlass": "{{ anlass }}"}}]
+
+
+def St(**kw):
+    return SimpleNamespace(**kw)
+
+
+class DienstFehler(Exception):
+    """Fehler eines Dienstaufrufs (wie ``HomeAssistantError``): ``continue_on_error`` bzw. ``Aufruf.weiter`` fangen ihn."""
+
+
+def zeit(x):
+    return x if isinstance(x, datetime) or x is None else T0 + timedelta(seconds=x)
+
+
+def text(t):
+    return " ".join(str(t).split())
+
+
+class Welt:
+    """Zustände, Zeit, Schlange und Spur. Unterklassen: ``anfang``, ``physik``, ``_dienst``."""
+
+    def __init__(self, aus, ereignisse=(), neustart=(), ha_aus=(), eingaben=None, **kw):
+        self.now = T0
+        self.kw = kw
+        self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
+        self.ereignisse = [(zeit(t), e, v, u) for t, e, v, u in ereignisse]
+        self.ha_aus = [(zeit(a), zeit(b)) for a, b in ha_aus]
+        self.neustart = [zeit(t) for t in neustart] + [b for _, b in self.ha_aus]
+        self.spur, self.notes, self.logbuch, self.fehlversuche, self.errors, self.verworfen = [], [], [], [], [], []
+        self.queue, self.cur, self.pending = [], None, []
+        self.aus = None  # vor dem Setzen der Anfangszustände: keine Auslöser
+        self.anfang()
+        self.aus = aus
+        aus.binden(self, dict(eingaben or {}))
+
+    # ---- für Unterklassen ----
+    def anfang(self):
+        raise NotImplementedError
+
+    def physik(self):
+        pass
+
+    def _dienst(self, a, ent, data):
+        raise AssertionError("unbekannte Aktion " + a)
+
+    def eingaben_vorgabe(self):
+        return {}
+
+    def ende(self):
+        return {"zustaende": {k: self.st[k] for k in sorted(self.st)}}
+
+    # ---- Zustände ----
+    def set(self, e, v, user=None, init=False, parent=None, attrs=None):
+        old = self.st.get(e)
+        self.st[e] = str(v)
+        if attrs is not None:
+            self.attrs[e] = dict(attrs)
+        if init or old != str(v):
+            self.changed[e] = self.now
+            self.ctx[e] = (user, parent)
+        if not init and old != str(v) and self.aus is not None:
+            self.neu(self.aus.auf_zustand(e, old, str(v), user, parent))
+            self.nach_zustand(e, old, str(v), user, parent)
+
+    def nach_zustand(self, e, old, new, user, parent):
+        """Für Unterklassen: andere Teilnehmer (z. B. die Akku-Steuerung) reagieren."""
+
+    def zeit(self):
+        return int((self.now - T0).total_seconds())
+
+    # ---- Dienste und Ausgaben (gemeinsam für beide Ausführer) ----
+    def dienst(self, a, ent, data):
+        self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
+        try:
+            self._dienst(a, ent, data)
+        except AssertionError:
+            raise
+        except Exception as e:  # noqa: BLE001 – wie HA: Fehler des Dienstes
+            raise DienstFehler(f"{type(e).__name__}: {e}") from e
+
+    def melde(self, anlass, titel, txt):
+        self.spur.append((self.zeit(), "meldung", anlass, titel, text(txt)))
+        self.notes.append((self.now, anlass, text(txt)))
+
+    def log(self, name, txt, ent):
+        self.spur.append((self.zeit(), "logbuch", name, text(txt), ent))
+        self.logbuch.append((self.now, text(txt)))
+
+    def fehlversuch(self, txt):
+        self.spur.append((self.zeit(), "fehlversuch", txt))
+        self.fehlversuche.append((self.now, txt))
+
+    def abbruch(self, txt):
+        self.spur.append((self.zeit(), "abbruch", txt))
+        self.errors.append((self.now, txt))
+
+    # ---- Schlange (mode/max wie HA) ----
+    def neu(self, items):
+        for it in items:
+            laufend = (1 if self.cur is not None else 0) + len(self.queue)
+            if laufend and (self.aus.modus == "single" or laufend >= self.aus.max):
+                self.spur.append((self.zeit(), "verworfen", self.aus.item_id(it)))
+                self.verworfen.append((self.now, self.aus.item_id(it)))
+                continue
+            self.queue.append(it)
+
+    def step(self):
+        prev = self.now
+        self.now += timedelta(seconds=1)
+        self.physik()
+        for t, e, v, u in [x for x in self.ereignisse if x[0] == self.now]:
+            u, parent = tuple(u) if isinstance(u, (tuple, list)) else (u, None)  # (None, "x"): von einer Automation
+            if isinstance(v, dict):  # {"state": ..., "attrs": {...}}
+                self.set(e, v["state"], u, parent=parent, attrs=v.get("attrs"))
+            else:
+                self.set(e, v, u, parent=parent)
+        if any(a <= self.now < b for a, b in self.ha_aus):
+            self.queue, self.cur = [], None
+            self.aus.ha_aus()
+            return
+        self.neu(self.aus.takt(prev))
+        while True:
+            if self.cur is None:
+                if not self.queue:
+                    return
+                self.cur = self.aus.lauf(self.queue.pop(0))
+            try:
+                next(self.cur)
+                return
+            except StopIteration:
+                self.cur = None
+            except AssertionError:
+                raise
+            except DienstFehler as e:  # ein Dienst ohne continue_on_error: der Lauf bricht ab
+                self.abbruch(str(e))
+                self.cur = None
+            except Exception as e:  # noqa: BLE001 – wie HA: der Lauf bricht ab
+                self.abbruch(f"{type(e).__name__}: {e}")
+                self.cur = None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Zeit-Muster wie homeassistant/components/homeassistant/triggers/time_pattern.py
+
+
+def _muster(t):
+    h, m, s = t.get("hours"), t.get("minutes"), t.get("seconds")
+    if s is None:
+        s = 0 if (h is not None or m is not None) else "*"
+    if m is None:
+        m = 0 if h is not None else "*"
+    if h is None:
+        h = "*"
+    return h, m, s
+
+
+def _passt(feld, wert):
+    f = str(feld).strip()
+    if f == "*":
+        return True
+    if f.startswith("/"):
+        return wert % int(f[1:]) == 0
+    return wert == int(f)
+
+
+def muster_passt(h, m, s, now):
+    return _passt(h, now.hour) and _passt(m, now.minute) and _passt(s, now.second)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Kern-Ausführer
+
+
+class KernWelt:
+    def __init__(self, welt):
+        self.w = welt
+
+    def jetzt(self):
+        return self.w.now
+
+    def zustand(self, e):
+        return self.w.st.get(e, "unknown") if e else "unknown"
+
+    def gibt_es(self, e):
+        return bool(e) and e in self.w.st
+
+    def attribut(self, e, name):
+        return self.w.attrs.get(e, {}).get(name) if e else None
+
+    def geaendert(self, e):
+        return self.w.changed.get(e) if e in self.w.st else None
+
+    def person(self, user_id):
+        return None
+
+
+class KernAusfuehrer:
+    """``fabrik(eingaben, sprache)`` baut den Kern (mit ``ausloeser``, ``schnappschuss``, ``lauf``, ``MODUS``, ``MAX``)."""
+
+    def __init__(self, fabrik, sprache="de"):
+        self.fabrik, self.sprache = fabrik, sprache
+
+    def binden(self, welt, eingaben):
+        self.welt, self.kw = welt, KernWelt(welt)
+        self.kern = self.fabrik(eingaben, self.sprache)
+        self.modus, self.max = self.kern.MODUS, self.kern.MAX
+        self.specs = self.kern.ausloeser()
+        self.tpl_prev = {}
+
+    def item_id(self, a):
+        return a.id
+
+    def _fire(self, a):
+        x = self.kern.schnappschuss(self.kw, a)
+        return [x] if x is not None else []
+
+    def auf_zustand(self, e, old, new, user, parent):
+        out = []
+        for t in self.specs:
+            if isinstance(t, A.AufZustand) and e in t.entitaeten and A.passt_zustand(t, old, new, False):
+                out += self._fire(A.Ausloeser(t.id, e, old, new, e, user, parent))
+        return out
+
+    def ha_aus(self):
+        self.tpl_prev = {}
+
+    def takt(self, prev):
+        now, out = self.welt.now, []
+        for i, t in enumerate(self.specs):
+            if isinstance(t, A.AufVorlage):
+                v = bool(t.bedingung(self.kw))
+                if not v:
+                    self.tpl_prev[i] = None
+                elif self.tpl_prev.get(i) is None:
+                    self.tpl_prev[i] = [now, False]
+                p = self.tpl_prev.get(i)
+                if p and not p[1] and (now - p[0]).total_seconds() >= t.dauer:
+                    p[1] = True
+                    out += self._fire(A.Ausloeser(t.id))
+            elif isinstance(t, A.AufUhrzeit):
+                ts = self.kw.attribut(t.entity_id, "timestamp")
+                if ts and prev.timestamp() < ts <= now.timestamp():
+                    out += self._fire(A.Ausloeser(t.id))
+            elif isinstance(t, A.AufTakt):
+                sek = getattr(t, "sekunden", None)
+                if (muster_passt("*", "*", f"/{sek}", now) if sek else muster_passt("*", f"/{t.minuten}", 0, now)):
+                    out += self._fire(A.Ausloeser(t.id))
+            elif isinstance(t, A.AufStart):
+                if now in self.welt.neustart:
+                    out += self._fire(A.Ausloeser(t.id))
+        return out
+
+    def lauf(self, a):
+        gen = self.kern.lauf(self.kw, a)
+        wert = None
+        while True:
+            try:
+                req = gen.send(wert)
+            except StopIteration:
+                return
+            wert = None
+            if isinstance(req, A.Aufruf):
+                try:
+                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten))
+                    wert = True
+                except DienstFehler as e:
+                    if not req.weiter:
+                        self.welt.abbruch(str(e))
+                        gen.close()
+                        return
+                    self.welt.fehlversuch(str(e))
+                    wert = False
+            elif isinstance(req, A.Pause):
+                for _ in range(int(req.sekunden)):
+                    yield 1
+            elif isinstance(req, A.Warte):  # gibt zurück, ob die Bedingung erfüllt wurde (wie ``wait.completed``)
+                wert = False
+                for _ in range(int(req.timeout)):
+                    if req.bedingung():
+                        wert = True
+                        break
+                    yield 1
+            elif isinstance(req, A.Meldung):
+                self.welt.melde(req.anlass, req.titel, req.text)
+            elif isinstance(req, A.Logbuch):
+                self.welt.log(req.name, req.text, req.entity_id)
+            else:
+                raise AssertionError(f"unbekannter Schritt {req!r}")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Blueprint-Ausführer
+
+
+class _Stop(Exception):
+    pass
+
+
+def _flt(v, d="__x"):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        if d == "__x":
+            raise
+        return d
+
+
+def _int(v, d=0):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        try:
+            return int(float(v))
+        except (TypeError, ValueError, OverflowError):
+            return d
+
+
+def _rnd(v, p=0, method="common", default="__x"):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        if default == "__x":
+            raise ValueError(f"round got invalid input '{v}' but no default was specified")
+        return default
+    if method == "ceil":
+        x = math.ceil(x * 10 ** int(p)) / 10 ** int(p)
+    elif method == "floor":
+        x = math.floor(x * 10 ** int(p)) / 10 ** int(p)
+    elif method == "half":
+        x = round(x * 2) / 2.0
+    else:
+        x = round(x, int(p))
+    return int(x) if int(p) == 0 else x
+
+
+def _is_number(v):
+    try:
+        float(v)
+        return not isinstance(v, bool)
+    except (TypeError, ValueError):
+        return False
+
+
+class _DictText(dict):
+    """Wie ``ResultWrapper`` von HA: ein Wörterbuch, das als Text das ursprüngliche Ergebnis bleibt (z. B. JSON für
+    ``input_text.set_value``)."""
+
+    def __init__(self, v, text):
+        super().__init__(v)
+        self.text = text
+
+    def __str__(self):
+        return self.text
+
+
+class _ListText(list):
+    def __init__(self, v, text):
+        super().__init__(v)
+        self.text = text
+
+    def __str__(self):
+        return self.text
+
+
+def _native(r):
+    s = r.strip()
+    try:
+        v = ast.literal_eval(s)
+    except Exception:  # noqa: BLE001
+        return {"True": True, "False": False, "None": None}.get(s, s)
+    if isinstance(v, set):
+        return s
+    if isinstance(v, dict):
+        return _DictText(v, s)
+    if isinstance(v, list):
+        return _ListText(v, s)
+    return v
+
+
+def _strptime(text, fmt, default="__x"):
+    try:
+        return datetime.strptime(text, fmt)
+    except (ValueError, TypeError):
+        if default == "__x":
+            raise
+        return default
+
+
+def _vorgaben(node):
+    out = {}
+    for k, v in (node or {}).items():
+        if isinstance(v, dict) and "input" in v:
+            out.update(_vorgaben(v["input"]))
+        elif isinstance(v, dict) and "default" in v:
+            out[k] = v["default"]
+    return out
+
+
+_AKTUELL = [None]  # Welt des laufenden Blueprint-Ausführers (für den Filter ``states``)
+
+
+@functools.lru_cache(None)
+def _blueprint(pfad):
+    """YAML und Jinja-Umgebung je Datei nur einmal (jede Vorlage wird nur einmal übersetzt)."""
+    import jinja2
+    import yaml
+
+    class L(yaml.SafeLoader):
+        pass
+
+    L.add_constructor("!input", lambda l, n: {"__input__": l.construct_scalar(n)})
+    D = yaml.load(Path(pfad).read_text(encoding="utf-8"), Loader=L)
+    env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols"])
+    env.from_string = functools.lru_cache(None)(env.from_string)
+    env.filters["float"] = _flt
+    env.filters["int"] = _int
+    env.filters["round"] = _rnd
+    env.filters["is_number"] = _is_number
+    env.tests["is_number"] = _is_number
+    env.filters["timestamp_custom"] = lambda ts, fmt="%Y-%m-%d %H:%M:%S", local=True: datetime.fromtimestamp(float(ts), timezone.utc).strftime(fmt)
+    env.filters["states"] = lambda e: _AKTUELL[0].st.get(e, "unknown")
+    env.filters["from_json"] = lambda v: json.loads(v)
+    # wie HA (orjson): ohne Leerzeichen
+    env.filters["to_json"] = lambda v, ensure_ascii=False, pretty_print=False, sort_keys=False: json.dumps(
+        v, ensure_ascii=ensure_ascii, sort_keys=sort_keys, separators=(",", ":"))
+    env.tests["match"] = lambda v, pat, ignorecase=False: re.match(pat, str(v), re.I if ignorecase else 0) is not None
+    env.filters["regex_search"] = lambda v, pat, ignorecase=False: re.search(pat, str(v), re.I if ignorecase else 0) is not None
+    return D, env
+
+
+class BlueprintAusfuehrer:
+    def __init__(self, pfad):
+        self.D, self.env = _blueprint(str(pfad))
+        self.vorg = _vorgaben(self.D["blueprint"]["input"])
+        self.modus = self.D.get("mode", "single")
+        self.max = int(self.D.get("max", 10))
+
+    def binden(self, welt, eingaben):
+        self.welt = welt
+        _AKTUELL[0] = welt
+        d = dict(welt.eingaben_vorgabe(), notify_actions=NOTIFY)
+        d.update(eingaben)
+        self.BLUE = self._resolve({k: v for k, v in self.D.items() if k != "blueprint"}, d)
+        self.tpl_prev = {}
+
+    def item_id(self, item):
+        return item[0]["id"]
+
+    def _resolve(self, x, inputs):
+        if isinstance(x, dict) and "__input__" in x:
+            n = x["__input__"]
+            return inputs[n] if n in inputs else self.vorg[n]
+        if isinstance(x, dict):
+            return {k: self._resolve(v, inputs) for k, v in x.items()}
+        if isinstance(x, list):
+            return [self._resolve(v, inputs) for v in x]
+        return x
+
+    def g(self, extra=None):
+        w = self.welt
+
+        def gueltig(e):
+            if not isinstance(e, str) or "." not in e:
+                raise ValueError(f"Invalid entity ID '{e}'")
+            return e
+
+        def objekt(e):
+            return St(entity_id=e, state=w.st[e], last_changed=w.changed[e], attributes=w.attrs.get(e, {}))
+
+        class States:
+            def __call__(self, e):
+                return w.st.get(gueltig(e), "unknown")
+
+            def __getitem__(self, e):
+                return objekt(e) if gueltig(e) in w.st else None
+
+        def expand(*args):
+            ids = []
+            for a in args:
+                ids += a if isinstance(a, (list, tuple)) else [a]
+            return sorted((objekt(e) for e in ids if isinstance(e, str) and e in w.st), key=lambda s: s.entity_id)
+
+        g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e)) == v, state_attr=lambda e, a: w.attrs.get(gueltig(e), {}).get(a),
+                 now=lambda: w.now, timedelta=timedelta, none=None, expand=expand, strptime=_strptime,
+                 today_at=lambda t="": (datetime.combine(w.now.date(), dtime.fromisoformat(t), w.now.tzinfo) if t
+                                        else w.now.replace(hour=0, minute=0, second=0, microsecond=0)),
+                 as_timestamp=lambda d: d.timestamp())
+        if extra:
+            g.update(extra)
+        return g
+
+    def render(self, t, ctx):
+        if isinstance(t, str) and ("{{" in t or "{%" in t):
+            return _native(self.env.from_string(t).render(**ctx))
+        return t
+
+    # ---- Auslöser ----
+    def _fire(self, trig):
+        try:
+            ctx = self.base_ctx(trig)
+        except Exception:  # noqa: BLE001 – wie HA: Fehler in den Variablen → die Automation läuft nicht
+            return []
+        if all(self.cond(c, ctx) for c in self.BLUE.get("conditions") or []):
+            return [(trig, ctx)]
+        return []
+
+    def auf_zustand(self, e, old, new, user, parent):
+        out = []
+        to = St(state=new, name=e, context=St(user_id=user, parent_id=parent))
+        for t in self.BLUE["triggers"]:
+            if t["trigger"] != "state":
+                continue
+            ids = t["entity_id"] if isinstance(t["entity_id"], list) else [t["entity_id"]]
+            if e not in ids:
+                continue
+            if "from" in t and old != t["from"]:
+                continue
+            if "to" in t and new != t["to"]:
+                continue
+            if new in (t.get("not_to") or []):
+                continue
+            if old in (t.get("not_from") or []):
+                continue
+            out += self._fire({"id": t["id"], "entity_id": e, "from_state": St(state=old), "to_state": to})
+        return out
+
+    def ha_aus(self):
+        self.tpl_prev = {}
+
+    def trig_ctx(self):
+        ctx = self.g({})
+        for k, v in self.BLUE.get("trigger_variables", {}).items():
+            ctx[k] = self.render(v, ctx) if isinstance(v, str) else v
+        return ctx
+
+    def takt(self, prev):
+        now, out = self.welt.now, []
+        for i, t in enumerate(self.BLUE["triggers"]):
+            if t["trigger"] in ("template", "numeric_state"):
+                if t["trigger"] == "template":
+                    try:
+                        v = self.render(t["value_template"], self.trig_ctx()) is True
+                    except Exception:  # noqa: BLE001 – Fehler in der Vorlage: hier wie „falsch“ (der Kern ebenso)
+                        v = False
+                else:  # wie HA: nur eine Zahl zählt; ``above``/``below`` als Grenzen ohne Gleichheit
+                    x = _flt(self.welt.st.get(t["entity_id"]), None)
+                    v = (x is not None and ("above" not in t or x > float(t["above"]))
+                         and ("below" not in t or x < float(t["below"])))
+                dauer = sum(int((t.get("for") or {}).get(k, 0)) * n for k, n in (("seconds", 1), ("minutes", 60), ("hours", 3600)))
+                if not v:
+                    self.tpl_prev[i] = None
+                elif self.tpl_prev.get(i) is None:
+                    self.tpl_prev[i] = [now, False]
+                p = self.tpl_prev.get(i)
+                if p and not p[1] and (now - p[0]).total_seconds() >= dauer:
+                    p[1] = True
+                    out += self._fire({"id": t["id"]})
+            elif t["trigger"] == "time":
+                ts = self.welt.attrs.get(t["at"], {}).get("timestamp")
+                if ts and prev.timestamp() < ts <= now.timestamp():
+                    out += self._fire({"id": t["id"]})
+            elif t["trigger"] == "time_pattern":
+                if muster_passt(*_muster(t), now):
+                    out += self._fire({"id": t["id"]})
+            elif t["trigger"] == "homeassistant" and now in self.welt.neustart:
+                out += self._fire({"id": t["id"]})
+            elif t["trigger"] not in ("state", "homeassistant"):
+                raise AssertionError("Auslöser " + t["trigger"])
+        return out
+
+    def base_ctx(self, trig):
+        ctx = self.g({"trigger": trig})
+        for part in ("trigger_variables", "variables"):
+            for k, v in self.BLUE.get(part, {}).items():
+                ctx[k] = self.render(v, ctx) if isinstance(v, str) else v
+        return ctx
+
+    # ---- Ablauf ----
+    def lauf(self, item):
+        trig, ctx = item
+        try:
+            yield from self.seq(self.BLUE["actions"], ctx)
+        except _Stop:
+            return
+
+    def cond(self, c, ctx):
+        k = c["condition"]
+        if k == "template":
+            return self.render(c["value_template"], ctx) is True
+        if k == "trigger":
+            return ctx["trigger"]["id"] in (c["id"] if isinstance(c["id"], list) else [c["id"]])
+        raise AssertionError("Bedingung " + k)
+
+    def _sekunden(self, x, ctx):
+        if isinstance(x, dict):
+            return sum(int(float(self.render(x.get(k, 0), ctx))) * n for k, n in (("seconds", 1), ("minutes", 60), ("hours", 3600)))
+        h, m, s = (int(v) for v in str(self.render(x, ctx)).split(":"))
+        return h * 3600 + m * 60 + s
+
+    def seq(self, seq, ctx):
+        for step in seq:
+            if "choose" in step:
+                for opt in step["choose"]:
+                    if all(self.cond(c, ctx) for c in opt["conditions"]):
+                        yield from self.seq(opt["sequence"], dict(ctx))
+                        break
+                else:
+                    if step.get("default"):
+                        yield from self.seq(step["default"], dict(ctx))
+            elif "if" in step:
+                if all(self.cond(c, ctx) for c in step["if"]):
+                    yield from self.seq(step["then"], dict(ctx))
+                elif step.get("else"):
+                    yield from self.seq(step["else"], dict(ctx))
+            elif "repeat" in step:
+                r, i = step["repeat"], 0
+                while True:
+                    i += 1
+                    assert i <= 50, "repeat ohne Ende"
+                    innen = dict(ctx, repeat=St(index=i, first=i == 1))
+                    yield from self.seq(r["sequence"], innen)
+                    if "until" in r and all(self.cond(c, innen) for c in r["until"]):
+                        break
+                    if "count" in r and i >= int(self.render(r["count"], ctx)):
+                        break
+            elif "variables" in step:
+                for k, t in step["variables"].items():
+                    ctx[k] = self.render(t, ctx)
+            elif "delay" in step:
+                for _ in range(self._sekunden(step["delay"], ctx)):
+                    yield 1
+            elif "wait_template" in step:
+                fertig = False
+                for _ in range(self._sekunden(step["timeout"], ctx)):
+                    if self.render(step["wait_template"], ctx) is True:
+                        fertig = True
+                        break
+                    yield 1
+                ctx["wait"] = St(completed=fertig)
+                if not fertig and step.get("continue_on_timeout", True) is False:
+                    raise _Stop()
+            elif "stop" in step:
+                raise _Stop()
+            elif "action" in step:
+                if step.get("continue_on_error"):
+                    try:
+                        self.action(step, ctx)
+                    except DienstFehler as e:
+                        self.welt.fehlversuch(str(e))
+                else:
+                    self.action(step, ctx)
+            else:
+                raise AssertionError("unbekannter Schritt " + str(step))
+
+    def action(self, step, ctx):
+        a = step["action"]
+        data = {k: self.render(v, ctx) for k, v in (step.get("data") or {}).items()}
+        if a == "input_text.set_value" and "value" in data:  # Schema cv.string: ein Wörterbuch bleibt sein Text (HA)
+            data["value"] = str(data["value"])
+        ent = self.render((step.get("target") or {}).get("entity_id"), ctx)
+        if a == "logbook.log":
+            self.welt.log(data.get("name"), data.get("message"), data.get("entity_id"))
+        elif a == "notify.handy":
+            self.welt.melde(data.get("anlass"), data.get("title"), data.get("message"))
+        else:
+            self.welt.dienst(a, ent, data)

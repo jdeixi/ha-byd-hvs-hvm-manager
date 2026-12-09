@@ -183,6 +183,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["steuerung"] = rt.steuerung.diagnose()
         if getattr(rt, "halten", None) is not None:
             data["halten"] = rt.halten.diagnose()
+        if getattr(rt, "ladesperre", None) is not None:
+            data["ladesperre"] = rt.ladesperre.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

@@ -45,7 +45,7 @@
           "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
           "warnungen": "Zell- und Frühwarnung",
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
-          "laden_halten": "Laden & Halten (Notstromreserve)"
+          "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)"
         }
       },
       "allgemein": {
@@ -186,7 +186,7 @@
       },
       "laden_halten": {
         "title": "Laden & Halten",
-        "description": "Lädt den Akku bis zum Ziel und hält ihn bis zu einer Uhrzeit – über die Notstromreserve oder die Entladesperre, wie die Automation „Laden & Halten“ aus 1.x.\n\nAkku-Modus, Ziel-Ladestand, Ladestand, den Schalter „Laden & Halten“ und wohin Meldungen gehen, stellst du im Dialog „Akku-Steuerung“ ein. Das Laden aus dem Netz macht die Akku-Steuerung.\n\n**Nur beobachten** schreibt nichts und schickt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Laden & Halten“ aus ist. Gerade an: {alte}.",
+        "description": "Lädt den Akku bis zum Ziel und hält ihn bis zu einer Uhrzeit – über die Notstromreserve oder die Entladesperre, wie die Automation „Laden & Halten“ aus 1.x.\n\nAkku-Modus, Ziel-Ladestand, Ladestand, den Schalter „Laden & Halten“ und wohin Meldungen gehen, stellst du im Dialog „Akku-Steuerung“ ein. Das Laden aus dem Netz macht die Akku-Steuerung.\n\n**Nur beobachten** schreibt nichts und schickt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Laden & Halten“ aus ist. Gerade an: {alte}.\n\n**Ladesperre beim Halten** (eigener Abschnitt, eigene Stufe): Solange Laden & Halten läuft und der Schalter „Ladesperre“ an ist, steht der Speicher-Steuermodus auf „Laden sperren“ – wie die Automation „Ladesperre beim Halten“ aus 1.x. Gerade an: {alte_ls}.",
         "data": {
           "halten_stufe": "Stufe"
         },
@@ -231,6 +231,20 @@
               "lh_sperre": "Braucht in der Akku-Steuerung den Speicher-Steuermodus und den Merker „hält über Entladesperre“. Verhalten bei Stromausfall nicht getestet.",
               "lh_reserve_max": "Mehr schreibt Laden & Halten nie als Notstromreserve (ein GEN24 lehnte über 95 % ab)."
             }
+          },
+          "ladesperre": {
+            "name": "Ladesperre beim Halten",
+            "data": {
+              "ladesperre_stufe": "Stufe",
+              "ls_merker": "Merker „Ladesperre Eingriff“",
+              "ls_ziel_vorher": "Ziel-Ladestand vor dem Start",
+              "ls_opt_sperren": "Option „Laden sperren“"
+            },
+            "data_description": {
+              "ls_merker": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ls_ziel_vorher": "Setzt die Karte „Modul nachrüsten“; 0 = nichts zurückzustellen. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ls_opt_sperren": "Option des Speicher-Steuermodus, die das Laden sperrt (fronius_modbus: block_charging)."
+            }
           }
         }
       }
@@ -246,7 +260,8 @@
       "logs_tuerme": "Tageslogs nicht möglich: Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
       "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port.",
       "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
-      "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“."
+      "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“.",
+      "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“."
     }
   },
   "issues": {
@@ -293,6 +308,10 @@
     "halten_ohne_steuerung": {
       "title": "Laden & Halten: niemand lädt aus dem Netz",
       "description": "Laden & Halten steht auf „Aktiv“, aber weder die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“ noch ist eine Automation „Akku-Steuerung“ von 1.x an. Dann stellt Laden & Halten zwar den Akku-Modus auf „Laden aus Netz“, aber niemand schaltet den Wechselrichter um. Stelle die Akku-Steuerung auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren). Dieser Hinweis verschwindet von selbst."
+    },
+    "ladesperre_doppelt": {
+      "title": "Alte Automation „Ladesperre beim Halten“ läuft noch",
+      "description": "Die Ladesperre von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Ladesperre beim Halten“ von 1.x sind noch an: {ladesperre_links}. Damit nie zwei Stellen den Speicher-Steuermodus umstellen, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

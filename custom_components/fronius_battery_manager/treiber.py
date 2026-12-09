@@ -1,6 +1,6 @@
 """Treiber für die Abläufe der Akku-Steuerung in Home Assistant (Baustein 1, Z-032 im Backlog 2.0).
 
-Ein Treiber je Ablauf (Grundsteuerung, Laden & Halten, später weitere): eigene Schlange wie „queued, max: 10“, eine
+Ein Treiber je Ablauf (Grundsteuerung, Laden & Halten, Ladesperre …): eigene Schlange wie „mode“/„max“, eine
 Stelle, die schreibt (``_aufruf``), Warten auf Zustände, Meldungen. So wartet Laden & Halten auf die Steuerung, wie zwei
 Automationen aufeinander warten. Gemeinsam ist nur der **Verbund**: ein Zuhörer für Zustandsänderungen und der Schatten.
 
@@ -145,6 +145,8 @@ class Verbund:
             attrs["timestamp"] = ts
         elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
             neu = "on" if s.dienst.endswith("_on") else "off"
+        elif s.dienst == "input_text.set_value":  # Merker (JSON): sonst fände der Probelauf nie zum Lösen
+            neu = str(d["value"])
         else:
             return
         alt = vorher.zustand if vorher else (st.state if st is not None else None)
@@ -225,6 +227,9 @@ class Treiber:
         self._gestartet_mit: tuple = ()
         self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
         self.verworfen = 0
+        self.modus = "queued"  # wie „mode“ des Blueprints (queued oder single)
+        self.max_laeufe = MAX_SCHLANGE  # wie „max“: laufender Lauf und wartende zusammen
+        self._im_lauf = False
 
     # ---- von den Unterklassen ---------------------------------------------------------------------------------------
 
@@ -293,6 +298,7 @@ class Treiber:
             self._task.cancel()
         self._task = None
         self._schlange.clear()
+        self._im_lauf = False
         self.verbund.abmelden(self)
         self.kern = None
         self.beobachtet = set()
@@ -342,9 +348,12 @@ class Treiber:
     def ausloesen(self, a: Ausloeser) -> None:
         if self.kern is None:
             return
-        if len(self._schlange) >= MAX_SCHLANGE:  # wie „queued, max: 10“: weitere verfallen
+        laufend = len(self._schlange) + (1 if self._im_lauf else 0)
+        if laufend and (self.modus == "single" or laufend >= self.max_laeufe):
+            # wie HA: „single“ verwirft, solange einer läuft; „queued, max: n“ zählt den laufenden mit
             self.verworfen += 1
-            _LOGGER.warning("%s: schon %s Läufe in der Schlange – Auslöser „%s“ verfällt", self.NAME, MAX_SCHLANGE, a.id)
+            if self.modus != "single":
+                _LOGGER.warning("%s: schon %s Läufe – Auslöser „%s“ verfällt", self.NAME, laufend, a.id)
             return
         self._schlange.append(a)
         if self._task is None or self._task.done():
@@ -354,6 +363,7 @@ class Treiber:
     async def _abarbeiten(self) -> None:
         while self._schlange and self.kern is not None:
             a = self._schlange.popleft()
+            self._im_lauf = True
             try:
                 await self._lauf(a)
             except asyncio.CancelledError:
@@ -361,6 +371,8 @@ class Treiber:
             except Exception:  # noqa: BLE001 – ein Fehler im Ablauf darf die Schlange nicht anhalten
                 _LOGGER.exception("%s: Lauf „%s“ abgebrochen", self.NAME, a.id)
                 self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "lauf": a.id}
+            finally:
+                self._im_lauf = False
 
     # ---- Einen Lauf treiben -----------------------------------------------------------------------------------------
 

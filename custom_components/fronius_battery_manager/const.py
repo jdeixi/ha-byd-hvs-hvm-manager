@@ -170,3 +170,21 @@ HALTEN_BP_EINGABEN = {"until_entity": "lh_bis", "before_entity": "lh_vorher", "r
                       "power_positive": "lh_vorzeichen", "backup_entities": "lh_backup", "grid_status_entities": "lh_netzstatus",
                       "grid_charge": "lh_netzladen", "hold_block": "lh_sperre", "max_days": "lh_max_tage",
                       "reserve_max": "lh_reserve_max"}
+
+# Ladesperre beim Halten (2.0, Baustein 2 – ladesperre.py, ladesperre_kern.py). Eigene Stufe (Vorgabe „aus“), eigener
+# Abschnitt im Dialog „Laden & Halten“. Gemeinsame Entitäten aus der Steuerung (Schalter „Laden & Halten“, Akku-Modus,
+# Ziel-Ladestand, Speicher-Steuermodus, Merker der Entladesperre, Option „auto“) und aus Laden & Halten (Schalter
+# „Ladesperre“, Akku-Leistung und ihr Vorzeichen) – wie in 1.x lesen alle dieselben Helfer.
+CONF_LADESPERRE_STUFE = "ladesperre_stufe"
+LADESPERRE_GEMEINSAM = {"st_halten": "halten", "st_modus": "modus", "st_ziel": "ziel", "st_steuermodus": "steuermodus",
+                        "st_merker": "halten_merker", "lh_ladesperre": "sperre", "lh_leistung": "leistung"}
+LADESPERRE_PFLICHT_GEMEINSAM = ("st_halten", "st_modus", "st_ziel", "st_steuermodus", "lh_ladesperre")
+LADESPERRE_ROLLEN = {  # Option → (Feld in ladesperre_kern.LadesperreRollen, Vorgabe, Pflicht)
+    "ls_merker": ("merker", "input_boolean.akku_ladesperre_eingriff", True),
+    "ls_ziel_vorher": ("ziel_vorher", "input_number.akku_halten_ziel_vorher", True),
+}
+# Option „Laden sperren“ – nicht st_opt_sperren: das ist die Entladesperre der Steuerung
+LADESPERRE_OPTIONEN = {"ls_opt_sperren": "block_charging"}
+# Eingaben des Blueprints fronius_akku_ladesperre (1.x) → Option (nur die eigenen; die gemeinsamen stehen in den Dialogen
+# „Akku-Steuerung“ und „Laden & Halten“)
+LADESPERRE_BP_EINGABEN = {"marker_entity": "ls_merker", "target_before_entity": "ls_ziel_vorher", "option_block": "ls_opt_sperren"}

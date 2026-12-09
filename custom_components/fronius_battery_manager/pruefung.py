@@ -33,7 +33,8 @@ from homeassistant.helpers import entity_registry as er
 
 from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
-from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_STEUER_STUFE,
+from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
+                    CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -51,8 +52,9 @@ WARN_DOPPELT = "warn_doppelt"  # ab 2.0
 STEUER_DOPPELT = "steuer_doppelt"  # ab 2.0, Baustein 1 (Z-031)
 HALTEN_DOPPELT = "halten_doppelt"  # ab 2.0, Baustein 1 (Z-031)
 HALTEN_OHNE_STEUERUNG = "halten_ohne_steuerung"  # ab 2.0, Baustein 1: niemand führt „Laden aus Netz“ aus
+LADESPERRE_DOPPELT = "ladesperre_doppelt"  # ab 2.0, Baustein 2 (Z-031)
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
-            HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG)
+            HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -88,12 +90,15 @@ class Befund:
     # ab 2.0: Laden & Halten steht auf „Aktiv“, aber weder die Steuerung von 2.0 („Aktiv“) noch eine alte Automation
     # „Akku-Steuerung“ führt „Laden aus Netz“ aus – das Laden vor dem Halten fände nie statt
     halten_ohne_steuerung: bool = False
+    # ab 2.0: eingeschaltete alte Automationen „Ladesperre“, während die Ladesperre in 2.0 auf „Aktiv“ steht
+    ladesperre_doppelt: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
         return {**asdict(self), "balancing_aus": list(self.balancing_aus), "kennzahlen_verwaist": list(self.kennzahlen_verwaist),
                 "kopf_aus": list(self.kopf_aus), "warn_doppelt": len(self.warn_doppelt),
-                "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt)}
+                "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt),
+                "ladesperre_doppelt": len(self.ladesperre_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -180,6 +185,15 @@ def halten_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
 
 
 @callback
+def ladesperre_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Ladesperre“, die noch laufen, obwohl die Ladesperre in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_LADESPERRE_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_ladesperre(hass) or ())
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -201,7 +215,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
     verwaist = kennzahlen_verwaist(hass)
     doppelt = warn_doppelt(hass)
     steuer = steuer_doppelt(hass)
-    halten = {"halten_doppelt": halten_doppelt(hass), "halten_ohne_steuerung": halten_ohne_steuerung(hass)}
+    halten = {"halten_doppelt": halten_doppelt(hass), "halten_ohne_steuerung": halten_ohne_steuerung(hass),
+              "ladesperre_doppelt": ladesperre_doppelt(hass)}
     if not eintraege:
         return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
                       **halten)
@@ -247,7 +262,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
 def hinweise(b: Befund) -> set[str]:
     """Welche Hinweise unter „Reparaturen“ zu diesem Befund gehören – nur was sicher ist."""
     doppelt = (({WARN_DOPPELT} if b.warn_doppelt else set()) | ({STEUER_DOPPELT} if b.steuer_doppelt else set())
-               | ({HALTEN_DOPPELT} if b.halten_doppelt else set()) | ({HALTEN_OHNE_STEUERUNG} if b.halten_ohne_steuerung else set()))
+               | ({HALTEN_DOPPELT} if b.halten_doppelt else set()) | ({HALTEN_OHNE_STEUERUNG} if b.halten_ohne_steuerung else set())
+               | ({LADESPERRE_DOPPELT} if b.ladesperre_doppelt else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

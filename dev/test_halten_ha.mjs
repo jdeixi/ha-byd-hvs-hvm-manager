@@ -92,7 +92,8 @@ const steuerung = (stufe, wr = WR) => optionen("steuerung", { steuerung_stufe: s
   erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
 const halten = (stufe, { entitaeten = { lh_reserve: RES }, notstrom = {}, erweitert = {} } = {}) => optionen("laden_halten", {
   halten_stufe: stufe, entitaeten, notstrom,
-  erweitert: { lh_netzladen: true, lh_sperre: false, lh_max_tage: 3, lh_reserve_max: 95, lh_vorzeichen: "discharge", ...erweitert } });
+  erweitert: { lh_netzladen: true, lh_sperre: false, lh_max_tage: 3, lh_reserve_max: 95, lh_vorzeichen: "discharge", ...erweitert },
+  ladesperre: { ladesperre_stufe: "aus" } });  // ab b3: Abschnitt „Ladesperre“ im selben Dialog (hier aus)
 const notstrom = (s) => ha.fetchWithAuth(`/api/states/${NOT}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ state: s }) });
 const bisIn = (s) => svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(Date.now() / 1000) + s });
 const BP = path.join(dir, "blueprints", "automation", "test");

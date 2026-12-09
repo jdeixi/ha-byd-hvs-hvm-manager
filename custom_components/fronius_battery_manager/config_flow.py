@@ -20,10 +20,12 @@ from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, Ent
 
 from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
-                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
+                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LOGS_DIR, CONF_POLL,
+                    CONF_PORT,
                     CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_WARN_LINK,
                     CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
-                    HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
+                    HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN,
+                    LADESPERRE_PFLICHT_GEMEINSAM, LADESPERRE_ROLLEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     ZELL_OPTIONEN)
 
@@ -137,6 +139,13 @@ def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Sch
 _LH_ENT = {"lh_reserve": ("number", "fronius_modbus"), "lh_bis": ("input_datetime", None), "lh_vorher": ("input_number", None),
            "lh_ladesperre": ("input_boolean", None), "lh_werte": ("input_text", None), "lh_leistung": ("sensor", None)}
 _LH_LISTEN = {"lh_backup": "binary_sensor", "lh_netzstatus": "sensor"}
+# Ladesperre (Baustein 2): eigener Abschnitt im selben Dialog, eigene Stufe
+_LS_ENT = {"ls_merker": "input_boolean", "ls_ziel_vorher": "input_number"}
+
+
+def _gemeinsam_vorgabe(opt: str) -> str | None:
+    """Vorgabe einer Entität, die die Ladesperre mit der Steuerung oder mit Laden & Halten teilt."""
+    return STEUER_ROLLEN[opt][1] if opt in STEUER_ROLLEN else HALTEN_ROLLEN[opt][1]
 
 
 def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
@@ -163,12 +172,20 @@ def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
         vol.Required("lh_vorzeichen", default=str(e["lh_vorzeichen"])): SelectSelector(SelectSelectorConfig(
             options=["discharge", "charge"], translation_key="lh_vorzeichen", mode=SelectSelectorMode.DROPDOWN)),
     }
+    ls = {vol.Required(CONF_LADESPERRE_STUFE, default=o.get(CONF_LADESPERRE_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+        options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST))}
+    for opt, dom in _LS_ENT.items():
+        ls[vol.Optional(opt, description={"suggested_value": wert(opt, LADESPERRE_ROLLEN[opt][1])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom))
+    for opt, vorgabe in LADESPERRE_OPTIONEN.items():
+        ls[vol.Required(opt, default=str(wert(opt, vorgabe)))] = TextSelector()
     return vol.Schema({
         vol.Required(CONF_HALTEN_STUFE, default=o.get(CONF_HALTEN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
             options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
         vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
         vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
         vol.Required("erweitert"): section(vol.Schema(erweitert), {"collapsed": True}),
+        vol.Required("ladesperre"): section(vol.Schema(ls), {"collapsed": True}),
     })
 
 
@@ -274,14 +291,19 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
-        „Laden & Halten“. Akku-Modus, Ziel, Ladestand, Schalter und Meldung kommen aus dem Dialog „Akku-Steuerung“."""
+        „Laden & Halten“. Akku-Modus, Ziel, Ladestand, Schalter und Meldung kommen aus dem Dialog „Akku-Steuerung“.
+        Dazu die Ladesperre (Baustein 2) in einem eigenen Abschnitt mit eigener Stufe; Vorgaben aus der alten Automation
+        „Ladesperre“."""
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben, _notizen = altbestand.halten_vorgaben(self.hass)
+        vorgaben = {**vorgaben, **altbestand.ladesperre_vorgaben(self.hass)}
         if user_input is not None:
             neu = _flach(user_input)
-            for opt in HALTEN_ROLLEN:
+            for opt in (*HALTEN_ROLLEN, *LADESPERRE_ROLLEN):
                 neu[opt] = str(neu.get(opt) or "").strip()
+            for opt, vorgabe in LADESPERRE_OPTIONEN.items():
+                neu[opt] = str(neu.get(opt) or "").strip() or vorgabe
             for opt in HALTEN_LISTEN:
                 neu[opt] = [str(e) for e in (neu.get(opt) or []) if str(e).strip()]
             for opt in ("lh_max_tage", "lh_reserve_max"):
@@ -292,16 +314,22 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in HALTEN_ROLLEN.items())
                     or any(not (gemeinsam.get(opt) or STEUER_ROLLEN[opt][1]) for opt in HALTEN_PFLICHT_GEMEINSAM)):
                 errors["base"] = "halten_unvollstaendig"
+            elif neu.get(CONF_LADESPERRE_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in LADESPERRE_ROLLEN.items())
+                    or any(not ({**o, **neu}.get(opt) or _gemeinsam_vorgabe(opt)) for opt in LADESPERRE_PFLICHT_GEMEINSAM)):
+                errors["base"] = "ladesperre_unvollstaendig"
             else:
                 data = {**o, **neu}
-                for opt in HALTEN_ROLLEN:
+                for opt in (*HALTEN_ROLLEN, *LADESPERRE_ROLLEN):
                     if not data.get(opt):
                         data.pop(opt, None)
                 return self.async_create_entry(data=data)
         alte = altbestand.alte_halten(self.hass) or []
+        alte_ls = altbestand.alte_ladesperre(self.hass) or []
         return self.async_show_form(
             step_id="laden_halten", data_schema=_halten_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben),
-            errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–"})
+            errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–",
+                                                     "alte_ls": ", ".join(alte_ls) if alte_ls else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""
