@@ -11,6 +11,8 @@ on:
 jobs:
   hacs:
     name: HACS-Prüfung
+    # Die HACS-Prüfung kann nur öffentliche Repositories prüfen; solange 2.0 privat ist, entfällt sie
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
