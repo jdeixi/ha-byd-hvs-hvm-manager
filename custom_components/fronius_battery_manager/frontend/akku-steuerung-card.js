@@ -150,7 +150,7 @@ const AKS_YIELD = { zp: ["full"], full: ["hold"], res: ["charge", "hold", "dis",
 const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["charge"], full: ["charge"] }, AKS_SLOW = { gr: ["charge"], peaks: ["charge"] };
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.37.0";
+const AKS_VERSION = "0.37.1";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -2223,7 +2223,7 @@ class AkkuSteuerungCard extends HTMLElement {
     // letzte echte Kalibrierung laut BMS-Ereignislog (Paketteil bmslog), falls vorhanden
     let bms = "";
     // Sensor des Paketteils bmslog, sonst der der Begleit-Integration (ab 0.2.0 liest sie das BMS-Log selbst)
-    const lg = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => e.platform === "byd_hvs_logger" && e.translation_key === "letzte_kalibrierung") : null;
+    const lg = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => ["byd_hvs_logger", "fronius_battery_manager"].includes(e.platform) && e.translation_key === "letzte_kalibrierung") : null; // 2.0: fronius_battery_manager (B-072)
     const bs = (k.bms && this._s(k.bms)) || (lg && this._s(lg.entity_id)), bt = bs ? Date.parse(bs.state) : NaN;
     // ab 0.30.1 übersetzt aus den Zahlen: Bei der Feinkalibrierung springt der Ladestand nicht („angezeigt … · Ziel …“);
     // ohne Liste (ältere Fassung) der fertige Text des Skripts

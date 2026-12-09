@@ -78,9 +78,19 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.33.0";
+const AZ_VERSION = "0.33.1";
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
+// ab B-072: Die Begleit-Integration heißt in 2.0 fronius_battery_manager – gleiche Pfade unter /api/<Domain>/, gleiche
+// translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
+// eingerichtet – Home Assistant führt 1.x bis zum Neustart weiter als geladen), gilt die mit Entitäten, sonst byd_hvs_logger.
+const AZ_LOGGERS = [AZ_LOGGER, "fronius_battery_manager"];
+const azLgDom = (h) => {
+  const c = h && h.config && h.config.components;
+  if (!Array.isArray(c)) return null;
+  const da = AZ_LOGGERS.filter((d) => c.includes(d)), E = da.length > 1 && h.entities ? Object.values(h.entities) : [];
+  return da.find((d) => E.some((e) => e.platform === d)) || da[0] || null;
+};
 const AZ_BMS = { sensor: "sensor.akku_letzte_kalibrierung_bms" };
 // feste Skalen (mV) für die Zellbalken
 const AZ_SCALES = { work: [3000, 3500], full: [2700, 3750] };
@@ -662,7 +672,9 @@ class AkkuZellenCard extends HTMLElement {
   /* ---------- Abfrageintervall: über die Begleit-Integration byd_hvs_logger (ändert nichts an byd_hvs) ---------- */
   _isAdmin() { return !!(this._hass && this._hass.user && this._hass.user.is_admin); }
   // Begleit-Integration geladen?
-  _hasLogger() { const c = this._hass && this._hass.config; return !!(c && Array.isArray(c.components) && c.components.includes(AZ_LOGGER)); }
+  _hasLogger() { return !!this._lgDom(); }
+  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 fronius_battery_manager) oder null
+  _lgDom() { return azLgDom(this._hass); }
   // Hinweis für Admins im Fenster „Akku-Info“, wenn die Begleit-Integration nicht geladen ist (nicht installiert, kein Neustart
   // oder nicht unter Geräte & Dienste hinzugefügt) – sonst sucht man BMS-Log, Verlauf und ältere Tage vergeblich
   _noLoggerHtml() {
@@ -703,7 +715,7 @@ class AkkuZellenCard extends HTMLElement {
   _moreHintsHtml() { return ""; }
   // Entität der Begleit-Integration über ihren Übersetzungsschlüssel (Entitäten-Registry des Frontends)
   _lgEnt(key) {
-    const h = this._hass, E = h && h.entities ? Object.values(h.entities).find((e) => e.platform === AZ_LOGGER && e.translation_key === key) : null;
+    const h = this._hass, d = this._lgDom() || AZ_LOGGER, E = h && h.entities ? Object.values(h.entities).find((e) => e.platform === d && e.translation_key === key) : null;
     return E ? E.entity_id : null;
   }
   // ihre Zahl-Entität „Abfrageintervall“ (sonst über den Namen)
@@ -711,7 +723,7 @@ class AkkuZellenCard extends HTMLElement {
     const h = this._hass;
     if (!h) return null;
     return this._lgEnt("abfrageintervall")
-      || Object.keys(h.states || {}).find((id) => /^number\.byd_hvs_hvm_logger_(abfrageintervall|polling_interval)$/.test(id)) || null;
+      || Object.keys(h.states || {}).find((id) => /^number\.(byd_hvs_hvm_logger|fronius_battery_manager)_(abfrageintervall|polling_interval)$/.test(id)) || null;
   }
   _pollCur() { const id = this._pollEnt(), st = id && this._s(id), v = st ? Math.round(parseFloat(st.state)) : NaN; return isFinite(v) ? v : null; }
   _pollHtml() {
@@ -1458,7 +1470,7 @@ const AZ_MON = ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "
 Object.assign(AkkuZellenCard.prototype, {
   _rpOn() { return this._config.replay !== false; },
   // Tagesarchiv nur über die Begleit-Integration (mit Anmeldung); archive: false = ohne Archiv
-  _rpBase() { const a = this._config.archive; return a === false || a === "false" || !this._hasLogger() ? null : `${AZ_LOGGER}/archiv`; },
+  _rpBase() { const a = this._config.archive; return a === false || a === "false" || !this._hasLogger() ? null : `${this._lgDom()}/archiv`; },
   async _apiGet(path) { return this._hass.callApi("GET", path); }, // wirft bei 404 – Aufrufer fangen ab
   _rpSample() { const r = this._rp; return r && r.samples && r.samples.length ? r.samples[Math.max(0, Math.min(r.idx, r.samples.length - 1))] : null; },
   // Datumsnamen: Deutsch wie bisher (AZ_WD/AZ_MON, „Jänner“), andere Sprachen über Intl in der Kartensprache
@@ -2121,7 +2133,7 @@ const AZ_BMS_CATS = ["all", "cal", "chg", "bal", "err", "sys"];
 const AZ_BMS_DAYS = ["7", "30", "90", "all"];
 
 Object.assign(AkkuZellenCard.prototype, {
-  _bmsCfg() { const b = this._config.bmslog; return b === false || !this._hasLogger() ? null : { ...AZ_BMS, ...(b && typeof b === "object" ? b : {}), path: `${AZ_LOGGER}/bmslog` }; },
+  _bmsCfg() { const b = this._config.bmslog; return b === false || !this._hasLogger() ? null : { ...AZ_BMS, ...(b && typeof b === "object" ? b : {}), path: `${this._lgDom()}/bmslog` }; },
   _bmsBtnHtml() {
     const b = this._bmsCfg();
     // Sensor des Paketteils bmslog oder – ab Begleit-Integration 0.2.0, die selbst liest – ihr Sensor „letzte Kalibrierung“

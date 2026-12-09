@@ -84,6 +84,9 @@ const banner = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
 check("Karte meldet sich einmal", banner === 1, String(banner));
 const doppelteAuswahl = `(() => { const t = (window.customCards || []).map((c) => c.type); return t.filter((x, i) => t.indexOf(x) !== i); })()`;
 check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));
+// B-072 (ab v1.44.1): Die Karten finden die Begleit-Integration auch unter dem Namen von 2.0 (1.x ist hier aus)
+const domain = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; return c._lgDom(); })()`;
+check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "fronius_battery_manager", await ev(domain));
 // gezählt wird der import(…): die Seite nennt die Adresse ein zweites Mal in ihrer Fehlermeldung
 const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;
 check("Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));

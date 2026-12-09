@@ -17,7 +17,7 @@
  *   lowest: sensor.akku_tiefste_zellspannung
  *   highest: sensor.akku_hochste_zellspannung
  */
-const DI_VERSION = "0.3.2";
+const DI_VERSION = "0.3.3";
 
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in daten-import.i18n.json ändern)
 const DI_I18N = {
@@ -780,10 +780,17 @@ async function diUndoItem(ha, it, name) {
 }
 
 /* ---------- Tagesarchiv: nimmt die Begleit-Integration an (ab 0.6.0) ---------- */
-const DI_ARCH = "/api/byd_hvs_logger/archiv_import";
+// ab 0.3.3 (B-072): in 2.0 heißt die Begleit-Integration fronius_battery_manager (gleicher Pfad dahinter). Sind beide geladen
+// (Umstieg ohne Neustart), gilt die mit Entitäten; ist nichts bekannt, byd_hvs_logger
+const DI_LOGGERS = ["byd_hvs_logger", "fronius_battery_manager"];
+const DI_ARCH = (ha) => {
+  const c = ha && ha.config && ha.config.components, da = Array.isArray(c) ? DI_LOGGERS.filter((d) => c.includes(d)) : [];
+  const E = da.length > 1 && ha.entities ? Object.values(ha.entities) : [];
+  return `/api/${da.find((d) => E.some((e) => e.platform === d)) || da[0] || DI_LOGGERS[0]}/archiv_import`;
+};
 async function diArchiveDays(ha) { // Tage, die es schon gibt; null = Integration fehlt oder ist zu alt
   if (!ha.fetchWithAuth) return null;
-  const r = await ha.fetchWithAuth(DI_ARCH).catch(() => null);
+  const r = await ha.fetchWithAuth(DI_ARCH(ha)).catch(() => null);
   if (!r || !r.ok) return null;
   const j = await r.json(), s = new Set(j.days);
   s.tw = j.tw === true; // Integration nimmt Ladestand und Link-Spannung je Turm an (ab 1.1.0); ältere lehnen den Tag sonst ab
@@ -792,7 +799,7 @@ async function diArchiveDays(ha) { // Tage, die es schon gibt; null = Integratio
 // Tag → Text für die Integration; ohne „tw“ ohne die Listen je Turm
 const diDayBlob = (a, tw) => new Blob([JSON.stringify(tw || !("ts" in a.file || "ul" in a.file) ? a : { ...a, file: Object.fromEntries(Object.entries(a.file).filter(([k]) => k !== "ts" && k !== "ul")) })]);
 async function diArchivePost(ha, body) {
-  const r = await ha.fetchWithAuth(DI_ARCH, { method: "POST", headers: { "Content-Type": "application/json" }, body }), t = await r.text();
+  const r = await ha.fetchWithAuth(DI_ARCH(ha), { method: "POST", headers: { "Content-Type": "application/json" }, body }), t = await r.text();
   let j = {};
   try { j = JSON.parse(t); } catch (e) { /* Fehlerseite */ }
   if (!r.ok) throw new DiError("err.archive", { why: j.message || `HTTP ${r.status}` });

@@ -44,8 +44,18 @@
  *   default_tab: euro           # euro | life | fit
  *   language: auto              # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  */
-const AB_VERSION = "0.3.2";
+const AB_VERSION = "0.3.3";
 const AB_LOGGER = "byd_hvs_logger";
+// ab B-072: Die Begleit-Integration heißt in 2.0 fronius_battery_manager – gleiche Pfade unter /api/<Domain>/, gleiche
+// translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
+// eingerichtet – Home Assistant führt 1.x bis zum Neustart weiter als geladen), gilt die mit Entitäten, sonst byd_hvs_logger.
+const AB_LOGGERS = [AB_LOGGER, "fronius_battery_manager"];
+const abLgDom = (h) => {
+  const c = h && h.config && h.config.components;
+  if (!Array.isArray(c)) return null;
+  const da = AB_LOGGERS.filter((d) => c.includes(d)), E = da.length > 1 && h.entities ? Object.values(h.entities) : [];
+  return da.find((d) => E.some((e) => e.platform === d)) || da[0] || null;
+};
 const AB_KWH = { HVS: 2.56, HVM: 2.76, LVS: 4.0 }; // Modulkapazität je BYD-Typ
 const AB_TABS = [["euro", "tab.euro"], ["life", "tab.life"], ["fit", "tab.fit"]]; // Werte nicht übersetzen
 const AB_RANGES = [12, 24, 0];          // Monate im Diagramm (0 = alle)
@@ -416,7 +426,9 @@ class AkkuBilanzCard extends HTMLElement {
   _mLabel(mk, year) { const [y, m] = mk.split("-").map(Number); return year ? `${this._mons[m - 1]} ${String(y).slice(2)}` : this._mons[m - 1]; }
   _dLabel(ms) { return new Date(ms).toLocaleDateString(this._lang, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: this._tz }); }
   _ent(key) { const c = this._config; return c[key] || `sensor.${c.prefix}_${{ soc: "state_of_charge", soh: "state_of_health", charge_total: "charge_total", discharge_total: "discharge_total" }[key]}`; }
-  _hasLogger() { const c = this._hass && this._hass.config; return !!(c && Array.isArray(c.components) && c.components.includes(AB_LOGGER)); }
+  _hasLogger() { return !!this._lgDom(); }
+  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 fronius_battery_manager) oder null
+  _lgDom() { return abLgDom(this._hass); }
   // Nennkapazität: capacity_kwh oder Typ × Module × Türme (byd_hvs)
   _nom() {
     const c = this._config;
@@ -515,7 +527,7 @@ class AkkuBilanzCard extends HTMLElement {
       const hM = meanIds.length ? await this._statChunks(meanIds, "hour", from, ["mean"], null, "msg.what_price") : {};
       // 4) gemessene nutzbare Kapazität aus dem Tagesarchiv (Begleit-Integration), wenn vorhanden
       let idx = null;
-      if (this._config.archive !== false && this._hasLogger()) { try { idx = await this._hass.callApi("GET", `${AB_LOGGER}/archiv/index.json`); } catch (e) { /* ohne Archiv */ } }
+      if (this._config.archive !== false && this._hasLogger()) { try { idx = await this._hass.callApi("GET", `${this._lgDom()}/archiv/index.json`); } catch (e) { /* ohne Archiv */ } }
       this._D = this._compute({ ids, first, mon, daySoc: daySoc[socId] || [], sohM: sohM[sohId] || [], hE, hS: hS[socId] || [], idx, plan, hM, meanUnit });
       this._err = null;
     } catch (e) {
@@ -541,7 +553,10 @@ class AkkuBilanzCard extends HTMLElement {
     const soc = new Map();
     for (const r of R.hS) if (r.min != null && r.max != null) soc.set(r.start, { mn: r.min, mx: r.max, mean: r.mean != null ? r.mean : (r.min + r.max) / 2 });
     const nom = this._nom();
-    const nu = this._s(`sensor.${AB_LOGGER}_nutzbare_kapazitat`) || this._s("sensor.byd_hvs_hvm_logger_nutzbare_kapazitat");
+    // Sensor „nutzbare Kapazität“ der Begleit-Integration: über Plattform + translation_key (die Entitäts-ID hängt am Gerätenamen
+    // und an der Sprache beim Anlegen), sonst die üblichen IDs
+    const d = this._lgDom() || AB_LOGGER, E = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => e.platform === d && e.translation_key === "nutzbare_kapazitaet") : null;
+    const nu = (E && this._s(E.entity_id)) || this._s("sensor.byd_hvs_hvm_logger_nutzbare_kapazitat") || this._s(`sensor.${AB_LOGGER}_nutzbare_kapazitat`) || this._s("sensor.fronius_battery_manager_nutzbare_kapazitat");
     const soh = this._v(this._ent("soh"));
     const k100 = abKwh100(hours, soc, res) || (nu && Number(nu.attributes.kwh_je_100_soc)) || (nom ? (nom * (soh || 100)) / 100 : null) || 10;
     const mk = (t) => abKey(t, tz).slice(0, 7);
