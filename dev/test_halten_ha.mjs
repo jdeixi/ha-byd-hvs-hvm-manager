@@ -10,7 +10,11 @@
 // 25 Minuten.
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
+// Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
+const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
+const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
 const NEU = "fronius_battery_manager";
@@ -296,15 +300,26 @@ await ruhe();
 
 // ---- 7) Umgekehrte Mischung: Laden & Halten (2.0) aktiv, Steuerung 2.0 „aktiv“ aber die alte läuft → nur die alte lädt ----
 fs.mkdirSync(BP, { recursive: true });
-const BP_1X = path.join("..", "ha-byd-hvs-hvm-logger", "blueprints", "automation");
-fs.copyFileSync(path.join(BP_1X, "fronius_akku_steuerung.yaml"), path.join(BP, "fronius_akku_steuerung.yaml"));
-fs.copyFileSync(path.join(BP_1X, "fronius_akku_laden_halten.yaml"), path.join(BP, "fronius_akku_laden_halten.yaml"));
+for (const n of ["fronius_akku_steuerung.yaml", "fronius_akku_laden_halten.yaml"]) fs.writeFileSync(path.join(BP, n), bp1x(n));
 await svc("automation", "reload");
 check("alte Steuerung angelegt", (await automation("test_alte_steuerung", { alias: "Test alte Akku-Steuerung", use_blueprint: { path: "test/fronius_akku_steuerung.yaml",
   input: { storage_mode_entity: SM, grid_charge_entity: NL, grid_discharge_entity: NE, soc_entity: SOC } } })) === 200);
+// Alte Automation sicher einschalten: erst die echte (Attribut id; nach einem Start steht vorher ein Platzhalter da), dann
+// so lange „an“ schalten, bis sie an ist – ein späteres Neuladen stellt sonst „aus“ vom letzten Lauf wieder her
+const automationAn = async (eid, id) => {
+  let erster, n = 0;
+  const s = await bis(async () => {
+    const x = await zustand(eid);
+    if (erster === undefined) erster = x ? `${x.state}${x.attributes?.restored ? " (Platzhalter)" : ""}${x.attributes?.id ? "" : " ohne id"}` : "fehlt";
+    if (!x || x.attributes?.id !== id || x.state === "unavailable") return null;
+    if (x.state !== "on") { n++; await svc("automation", "turn_on", { entity_id: eid }); return null; }
+    return x;
+  }, 30000);
+  console.log(`  (${eid}: zuerst ${erster}, ${n}× eingeschaltet)`);
+  return s;
+};
 const ALT_ST = "automation.test_alte_akku_steuerung";
-await bis(async () => (await zustand(ALT_ST)), 15000);
-await svc("automation", "turn_on", { entity_id: ALT_ST });
+check("alte Steuerung an", (await automationAn(ALT_ST, "test_alte_steuerung")) !== null, J(await zustand(ALT_ST)));
 check("Steuerung 2.0 wirksam beobachten", (await bis(async () => (await diagAlle()).steuerung?.wirksam === "beobachten", 10000)) !== null);
 await bisIn(7200);
 await svc("input_boolean", "turn_on", { entity_id: HALTEN });
@@ -328,11 +343,11 @@ const HALTEN_EIN = { hold_entity: HALTEN, until_entity: BIS, before_entity: VORH
 check("alte Laden & Halten angelegt", (await automation("test_alte_halten", { alias: "Test alte Laden Halten", use_blueprint: { path: "test/fronius_akku_laden_halten.yaml",
   input: HALTEN_EIN } })) === 200);
 const ALT_LH = "automation.test_alte_laden_halten";
-await bis(async () => (await zustand(ALT_LH)), 15000);
-await svc("automation", "turn_on", { entity_id: ALT_LH });
+check("alte Laden & Halten an", (await automationAn(ALT_LH, "test_alte_halten")) !== null, J(await zustand(ALT_LH)));
 await svc("automation", "turn_off", { entity_id: ALT_ST });
 await steuerung("aus");
-check("alte Laden & Halten an: 2.0 wirksam beobachten", (await bis(async () => { const x = await diag(); return x.wirksam === "beobachten" && x.alte_an === 1; }, 10000)) !== null, J(await diag()));
+check("alte Laden & Halten an: 2.0 wirksam beobachten", (await bis(async () => { const x = await diag(); return x.wirksam === "beobachten" && x.alte_an === 1; }, 10000)) !== null,
+  J({ diag: await diag(), alt: await zustand(ALT_LH) }));
 const i8 = await bis(async () => (await issue("halten_doppelt")) && (await issue("halten_ohne_steuerung")), 200000);
 check("Hinweise „Laden & Halten läuft noch“ und „niemand lädt“", !!i8, J((await diagAlle()).hinweise));
 check("Hinweis nennt die alte Automation", ((await issue("halten_doppelt"))?.translation_placeholders?.halten_links || "").includes(ALT_LH));

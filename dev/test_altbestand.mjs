@@ -9,6 +9,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
+// Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
+const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
+const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
 const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
@@ -38,7 +41,7 @@ if ((await eintraege(NEU)).length) { console.error("Ordner nicht frisch: 2.0 ist
 // Blueprints von 1.x wie bei einem Nutzer, der sie importiert hat (Ordner egal, es zählt der Dateiname)
 const BP = path.join(dir, "blueprints", "automation", "test");
 fs.mkdirSync(BP, { recursive: true });
-for (const n of ["byd_akku_zellwarnung.yaml", "byd_akku_fruehwarnung.yaml"]) fs.copyFileSync(path.join("..", "ha-byd-hvs-hvm-logger", "blueprints", "automation", n), path.join(BP, n));
+for (const n of ["byd_akku_zellwarnung.yaml", "byd_akku_fruehwarnung.yaml"]) fs.writeFileSync(path.join(BP, n), bp1x(n));
 // ein anderer Blueprint (wie die Steuerung), der dieselbe Kennzahl liest: darf nie als alte Warnung gelten
 fs.writeFileSync(path.join(BP, "andere_steuerung.yaml"), `blueprint:
   name: Andere Steuerung (Test)

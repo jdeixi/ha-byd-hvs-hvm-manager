@@ -8,6 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
+// Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
+const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
+const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "fronius_battery_manager";
@@ -49,6 +52,8 @@ if (eintrag && eintrag.state !== "loaded" && !eintrag.disabled_by) {
 }
 if (!check("2.0 läuft (sonst erst test_einrichten.mjs)", eintrag && eintrag.state === "loaded", eintrag ? eintrag.state : "kein Eintrag")) process.exit(1);
 const diag = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data.steuerung;
+// Startzeit fürs Logbuch nach der Uhr von HA (HA filtert nach seiner Uhr; die Uhr des Rechners geht leicht anders)
+const haJetzt = async () => (await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ template: "{{ utcnow().isoformat() }}" }) })).text()).trim();
 
 const HELFER = [
   ["input_select", { name: "akku_modus", options: ["Automatik", "Laden aus Netz", "Entladen"] }],
@@ -100,7 +105,7 @@ let r = await steuerOptionen({ ...eingabe("aktiv"), wechselrichter: {} });
 check("Dialog: ohne Wechselrichter-Entitäten Fehler", r.type === "form" && r.errors?.base === "steuer_unvollstaendig", J(r.errors));
 
 // ---- 3) Nur beobachten: kein Dienst, Probelauf im Schatten ----
-const t3 = new Date().toISOString();
+const t3 = await haJetzt();
 r = await steuerOptionen(eingabe("beobachten"));
 check("Dialog: Beobachten gespeichert", r.type === "create_entry", r.type);
 await sleep(1500);
@@ -130,15 +135,27 @@ await sleep(2000);
 // ---- 4) Aktiv, aber die alte Automation „Akku-Steuerung“ läuft noch: 2.0 beobachtet, nur die alte schreibt ----
 const BP = path.join(dir, "blueprints", "automation", "test");
 fs.mkdirSync(BP, { recursive: true });
-fs.copyFileSync(path.join("..", "ha-byd-hvs-hvm-logger", "blueprints", "automation", "fronius_akku_steuerung.yaml"), path.join(BP, "fronius_akku_steuerung.yaml"));
+fs.writeFileSync(path.join(BP, "fronius_akku_steuerung.yaml"), bp1x("fronius_akku_steuerung.yaml"));
 await svc("automation", "reload");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 check("alte Automation angelegt", (await automation("test_alte_steuerung", { alias: "Test alte Akku-Steuerung", use_blueprint: { path: "test/fronius_akku_steuerung.yaml",
   input: { storage_mode_entity: SM, grid_charge_entity: NL, grid_discharge_entity: NE, soc_entity: SOC } } })) === 200);
+// Alte Automation sicher einschalten: erst die echte (Attribut id; nach einem Start steht vorher ein Platzhalter da), dann
+// so lange „an“ schalten, bis sie an ist – ein späteres Neuladen stellt sonst „aus“ vom letzten Lauf wieder her
+const automationAn = async (eid, id) => {
+  let erster, n = 0;
+  const s = await bis(async () => {
+    const x = await zustand(eid);
+    if (erster === undefined) erster = x ? `${x.state}${x.attributes?.restored ? " (Platzhalter)" : ""}${x.attributes?.id ? "" : " ohne id"}` : "fehlt";
+    if (!x || x.attributes?.id !== id || x.state === "unavailable") return null;
+    if (x.state !== "on") { n++; await svc("automation", "turn_on", { entity_id: eid }); return null; }
+    return x;
+  }, 30000);
+  console.log(`  (${eid}: zuerst ${erster}, ${n}× eingeschaltet)`);
+  return s;
+};
 const ALT = "automation.test_alte_akku_steuerung";
-await bis(async () => (await zustand(ALT)), 15000);
-await svc("automation", "turn_on", { entity_id: ALT });  // HA stellt sonst „aus“ vom letzten Lauf wieder her
-check("alte Automation an", (await bis(async () => (await wert(ALT)) === "on", 15000)) !== null, await wert(ALT));
+check("alte Automation an", (await automationAn(ALT, "test_alte_steuerung")) !== null, J(await zustand(ALT)));
 r = await steuerOptionen(eingabe("aktiv"));
 await sleep(1500);
 d = await diag();
@@ -147,7 +164,7 @@ const issue = await bis(async () => (await ha.callWS({ type: "repairs/list_issue
 check("Hinweis „Alte Automation Akku-Steuerung läuft noch“", !!issue, issue ? issue.translation_placeholders?.steuer_links
       : J((await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data.hinweise));
 await nachbau({ liste_leeren: true });
-const t4 = new Date().toISOString();
+const t4 = await haJetzt();
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
 await sleep(5000);
 let liste = await geschrieben();

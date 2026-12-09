@@ -1,5 +1,24 @@
 # Änderungen
 
+## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+
+- Akku-Steuerung in der Integration (Baustein 1, ersetzt den Blueprint „Akku-Steuerung“): Einstellungen →
+  „Akku-Steuerung“ mit Stufe Aus / Nur beobachten / Aktiv (Vorgabe Aus: tut nichts), den Entitäten von fronius_modbus
+  (Pflicht), den Helfern von 1.x als Vorgabe, Ziel der Meldung, Sperre für Benutzer und Skript nach „Automatik“.
+  Verhält sich wie der Blueprint aus 1.x v1.44.2 (37 Abläufe × DE/EN Sekunde für Sekunde verglichen).
+- Laden & Halten in der Integration (ersetzt den Blueprint „Laden & Halten“): eigene Stufe (Vorgabe Aus), Halten über
+  die Notstromreserve oder die Entladesperre, Stromausfall-Sensoren, Feinwerte. Wie der Blueprint aus v1.44.2
+  (110 Abläufe × DE/EN verglichen). Einzige Abweichung: Scheitert am Ende über die Uhrzeit das Zurückschreiben, kommt
+  eine Fehlermeldung statt zwei.
+- „Nur beobachten“ schreibt nichts. Im Logbuch steht, was 2.0 getan hätte („Nur beobachten – würde …“).
+- Schutz vor doppelter Steuerung: Läuft die alte Automation derselben Art noch (oder lässt sich das nicht prüfen),
+  bleibt „Aktiv“ beim Beobachten. „Reparaturen“ zeigt dann einen Hinweis, ebenso wenn Laden & Halten aktiv ist, aber
+  niemand das „Laden aus Netz“ ausführt.
+- Im Übergang arbeitet 2.0 auf den Helfern von 1.x (Akku-Modus, Ladeleistung, Ziel-Ladestand …), weil die anderen
+  Blueprints von 1.x darüber laden lassen.
+- Karten aus dem Karten-Paket v1.44.5 (Akku-Zellen 0.33.4: Modul-Fenster springt nicht mehr). Die Blueprints
+  „Akku-Steuerung“ und „Laden & Halten“ sind bis v1.44.5 unverändert.
+
 ## 2.0.0b1 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 - Neues Repository, Domain `fronius_battery_manager`.

@@ -78,7 +78,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.33.1";
+const AZ_VERSION = "0.33.4";
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
 // ab B-072: Die Begleit-Integration heißt in 2.0 fronius_battery_manager – gleiche Pfade unter /api/<Domain>/, gleiche
@@ -552,7 +552,7 @@ class AkkuZellenCard extends HTMLElement {
       for (const id of ids) for (const x of r[id] || []) { const a = x.a || {}; if (Array.isArray(a.cell_voltages)) azMmAcc(map, id, a.cell_voltages.map(Number)); }
       this._mmD = { key, at: Date.now(), map };
     } catch (e) { console.warn("[akku-zellen-card] Min/Max", e); this._mmD = { key, at: Date.now(), map: {} }; }
-    finally { this._mmLoading = false; this._sig = ""; this._draw(); }
+    finally { this._mmLoading = false; this._sig = ""; this._draw(); if (this._dlg && this._dlg.open && !this._rp) this._renderDetail(false); }
   }
   _mmLabel(RP) {
     const s = this._mmSel();
@@ -1097,14 +1097,14 @@ class AkkuZellenCard extends HTMLElement {
 const azDlgHtml = (T) => `<div class="dh">
   <button class="dn" data-nav="-1" aria-label="${T("dlg.prev")}">‹</button><div class="dtl"></div><button class="dn" data-nav="1" aria-label="${T("dlg.next")}">›</button>
   <span class="dst"></span><button class="dx" aria-label="${T("dlg.close")}">✕</button></div>
-<div class="dbody">
+<div class="dbody dkeep"><div class="din">
   <div class="dk"></div>
   <div class="dsec"><div class="dsh"><span>${T("dlg.cells")}</span><span class="dsel"></span></div><div class="dbars"></div><div class="dmml"></div></div>
   <div class="dsec"><div class="dsh"><span>${T("dlg.hist24")}</span><span class="dleg"></span></div><div class="ddays" hidden></div><div class="dtime"></div>
     <div class="dslider"><input type="range" min="0" max="0" value="0" step="1" aria-label="${T("dlg.pick_time")}"><button class="dlive">${T("dlg.now_btn")}</button></div></div>
   <div class="dsec"><div class="dsh"><span>${T("dlg.grid")}</span><span class="dhint">${T("dlg.grid_hint")}</span></div><div class="dgrid"></div></div>
   <div class="dsec"><div class="dsh"><span>${T("dlg.temps")}</span><span class="dtsum"></span></div><div class="dtemp"></div></div>
-</div>`;
+</div></div>`;
 const AZ_LINE_COLORS = ["#e53935", "#fb8c00", "#8e24aa", "#00897b"];
 const azHHMM = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 
@@ -1119,6 +1119,9 @@ Object.assign(AkkuZellenCard.prototype, {
       this._dlgLng = this._lng || "de";
       this.shadowRoot.appendChild(d);
       d.querySelector(".dx").addEventListener("click", () => d.close());
+      // was zuletzt berührt wurde, bleibt beim Neuzeichnen an seiner Stelle (_dKeep)
+      const anc = (ev) => { const t = ev.target && ev.target.closest && ev.target.closest(".ddays, .dtime, .dslider, .dgrid"); this._dAnc = !t ? null : t.matches(".ddays") ? ".ddays" : t.matches(".dgrid") ? ".dgrid" : ".dslider"; };
+      d.addEventListener("pointerdown", anc, true); d.addEventListener("keydown", anc, true);
       d.addEventListener("click", (ev) => {
         if (ev.target === d) { d.close(); return; } // Klick auf den Hintergrund
         const tip = ev.target.closest(AZ_TIP_SEL);
@@ -1154,7 +1157,7 @@ Object.assign(AkkuZellenCard.prototype, {
     }
     this._dm = i; this._dc = null;
     this._dt = this._rp ? this._rp.idx : null;
-    if (!this._dlg.open) this._dlg.showModal();
+    if (!this._dlg.open) { this._dAnc = null; this._dlg.showModal(); }
     this._renderDetail(true);
     if (!this._rp) this._loadHist(false);
   },
@@ -1255,7 +1258,14 @@ Object.assign(AkkuZellenCard.prototype, {
     const cur = this._dmod(), mi = cur.m - 1, S = this._rp ? this._rpSeriesFor(cur.t) : this._seriesT === cur.t ? this._series : null;
     if (this._rp && S && S.length) this._dt = Math.min(this._rp.idx, S.length - 1);
     if (this._dt != null && S && S[this._dt]) {
-      const x = S[this._dt];
+      // Zeitpunkt ohne Werte dieses Moduls (Modul aus, Lücke im Verlauf): den nächsten Zeitpunkt mit Werten zeigen –
+      // sonst wäre das Fenster beim Ziehen kurz leer und niedriger, und alles darunter (auch der Zeitschieber) spränge
+      let x = S[this._dt];
+      const has = (y) => y && y.cv[mi] && y.cv[mi].length;
+      for (let k = 1; !has(x) && k < S.length; k++) {
+        if (has(S[this._dt - k])) x = S[this._dt - k]; else if (has(S[this._dt + k])) x = S[this._dt + k];
+        else if (this._dt - k < 0 && this._dt + k >= S.length) break;
+      }
       return { t: x.t, live: false, cv: x.cv[mi] || [], ct: x.ct[mi] || [], med: x.med, bal: this._balSet(x.bal), soc: x.soc, tw: cur.t, m: cur.m };
     }
     const D = this._data(), m = D.mods.find((x) => x.gi === cur.gi) || { cv: [], ct: [] };
@@ -1266,7 +1276,39 @@ Object.assign(AkkuZellenCard.prototype, {
   },
   _twSeries(t) { if (this._rp) return this._rpSeriesFor(t); return this._seriesT === t ? this._series || [] : []; },
 
-  _renderDetail(full) {
+  // Fenster neu zeichnen, ohne dass es springt: Safari und die HA-App gleichen Höhenänderungen über dem sichtbaren
+  // Bereich nicht aus (keine Scroll-Verankerung) – der Zeitschieber rutschte weg, am unteren Ende sprang die Ansicht
+  // nach oben. Darum Höhe bis nach dem Zeichnen festhalten und das zuletzt berührte Teil (Tag-Leiste, Zeitschieber/
+  // Verlauf, Zellraster) an seiner Stelle auf dem Bildschirm halten, wenn es zu sehen ist – sonst wie die Verankerung
+  // von Chrome das oberste sichtbare Teil.
+  _dKeep(fn) {
+    const d = this._dlg, b = d && d.querySelector(".dbody"), din = d && d.querySelector(".din");
+    if (this._dKeepOn || !d || !d.open || !b || !din) return fn();
+    this._dKeepOn = true;
+    const br = b.getBoundingClientRect(), vis = (e) => { const t = e && e.getBoundingClientRect().top; return e && t >= br.top && t < br.bottom; };
+    let a = this._dAnc && d.querySelector(this._dAnc);
+    if (!vis(a)) a = [...d.querySelectorAll(".dk, .dbars, .ddays, .dtime, .dslider, .dgrid, .dtemp")].find(vis) || null;
+    const y0 = a && b.scrollTop > 0 ? a.getBoundingClientRect().top : null;
+    // Tag-Leiste berührt: ein sichtbarer Zeitschieber soll sichtbar bleiben, auch wenn darüber etwas dazukommt (‹ ▶ ›)
+    const sl = this._dAnc === ".ddays" ? d.querySelector(".dslider") : null, s0 = sl && sl.getBoundingClientRect();
+    // 2 px Spiel: nach dem ersten Mitrücken steht er oft Bruchteile eines Pixels unter dem Rand (scrollTop in halben px)
+    const sVis = !!(s0 && s0.height && s0.top >= br.top - 2 && s0.bottom <= br.bottom + 2);
+    din.style.minHeight = `${din.offsetHeight}px`;
+    try { return fn(); } finally {
+      this._dKeepOn = false;
+      if (y0 != null && a.isConnected) { const dy = a.getBoundingClientRect().top - y0; if (Math.abs(dy) >= 1) b.scrollTop += dy; }
+      // … höchstens so weit, dass die Tag-Leiste oben im Bild bleibt; nicht beim offenen Kalender (der darf ihn verdecken)
+      if (sVis && !this._dCal && sl.isConnected) {
+        const over = sl.getBoundingClientRect().bottom - br.bottom, dd = d.querySelector(".ddays");
+        const k = over > 0.5 && dd ? Math.min(Math.ceil(over), Math.floor(dd.getBoundingClientRect().top - br.top)) : 0;
+        if (k >= 1) b.scrollTop += k;
+      }
+      const tok = (this._dKeepTok = (this._dKeepTok || 0) + 1);
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (this._dKeepTok === tok) din.style.minHeight = ""; }));
+    }
+  },
+  _renderDetail(full) { this._dKeep(() => this._renderDetail0(full)); },
+  _renderDetail0(full) {
     const d = this._dlg;
     if (!d || !d.open) return;
     if (!this._rp) this._dSig = this._detailSig(); // Stand merken: gleiche Werte → beim nächsten hass-Update nicht neu zeichnen
@@ -1278,12 +1320,11 @@ Object.assign(AkkuZellenCard.prototype, {
     d.querySelector(".dst").textContent = X.live ? this._t("dlg.live") : X.soc != null ? this._t("dlg.at_soc", { time: azHHMM(X.t), soc: this._n(X.soc) }) : this._t("dlg.at", { time: azHHMM(X.t) });
     const cv = X.cv.filter((v) => isFinite(v));
     if (!cv.length) {
-      // nichts vom vorher gezeigten Modul stehen lassen
+      // nichts vom vorher gezeigten Modul stehen lassen; Zeitschieber und Verlauf bleiben bedienbar
       d.querySelector(".dk").innerHTML = `<div class="msg">${this._e("dlg.no_cells", { id: this._dmod().id || "" })}</div>`;
-      for (const s of [".dbars", ".dgrid", ".dtemp", ".dtime", ".dleg"]) d.querySelector(s).innerHTML = "";
+      for (const s of [".dbars", ".dmml", ".dgrid", ".dtemp"]) d.querySelector(s).innerHTML = "";
       d.querySelector(".dsel").textContent = ""; d.querySelector(".dtsum").textContent = "";
-      const sl = d.querySelector('input[type="range"]'); sl.max = "0"; sl.value = "0"; sl.disabled = true;
-      d.querySelector(".dlive").hidden = true; this._tl = null;
+      this._dTail(full);
       return;
     }
     const mn = Math.min(...cv), mx = Math.max(...cv), avg = cv.reduce((a, b) => a + b, 0) / cv.length;
@@ -1312,7 +1353,9 @@ Object.assign(AkkuZellenCard.prototype, {
     const wrap = d.querySelector(".dbars"), W = Math.max(300, wrap.clientWidth || 700), H = 230, padL = 44, padR = 8, padT = 18, padB = 22;
     const SR = this._scaleRange(); // feste Skala aus der Skala-Wahl, sonst Auto
     // Min/Max je Zelle (wie in der Karte): Zeitraum aus der Skala-Wahl, beim Abspielen der ganze Tag
-    const MMd = this._mmSel().m === "off" ? null : this._rp ? this._rp._mm : this._mmD && this._mmD.map, ME = MMd && MMd[this._dmod().id];
+    // beim Abspielen gleich hier rechnen: bisher erst beim nächsten Zeichnen der Karte – die Min/Max-Zeile kam dann beim
+    // ersten Ziehen dazu und schob den Zeitschieber nach unten
+    const mmOn = this._mmSel().m !== "off", MMd = !mmOn ? null : this._rp ? this._mmMap(null, true) : this._mmD && this._mmD.map, ME = MMd && MMd[this._dmod().id];
     const mmV = (A) => (A || []).filter((v) => v > 1000), mmL = ME && mmV(ME.lo).length ? Math.min(...mmV(ME.lo)) : Infinity, mmH = ME && mmV(ME.hi).length ? Math.max(...mmV(ME.hi)) : -Infinity;
     const lo0 = SR ? SR[0] : Math.min(mn, X.med, mmL) - 15, hi0 = SR ? SR[1] : Math.max(mx, X.med, mmH) + 10;
     const stepT = (hi0 - lo0) > 300 ? 100 : (hi0 - lo0) > 120 ? 50 : (hi0 - lo0) > 50 ? 20 : 10;
@@ -1346,7 +1389,10 @@ Object.assign(AkkuZellenCard.prototype, {
     const medL = `<line x1="${padL}" x2="${W - padR}" y1="${Y(X.med).toFixed(1)}" y2="${Y(X.med).toFixed(1)}" class="medl"/><text x="${W - padR}" y="${(Y(X.med) - 4).toFixed(1)}" text-anchor="end" class="ml">${this._e(this._multi ? "dlg.median_tower" : "dlg.median", { v: this._n(X.med / 1000, 3) })}</text>`;
     const avgL = `<line x1="${padL}" x2="${W - padR}" y1="${Y(avg).toFixed(1)}" y2="${Y(avg).toFixed(1)}" class="avgl"/>`;
     wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px">${g}${avgL}${medL}${bars}</svg>`;
-    d.querySelector(".dmml").innerHTML = ME ? `<span class="lg"><i class="b mlo"></i>${this._e("mm.lo")}</span><span class="lg"><i class="b mcur"></i><span class="mmx"><span${X.live ? "" : " hidden"}>${this._e("mm.cur")}</span><span${X.live ? " hidden" : ""}>${azEsc(azHHMM(X.t))}</span></span></span><span class="lg"><i class="b mhi"></i>${this._e("mm.hi")}</span><span class="lg">${azEsc(this._mmLabel(this._rp ? true : null))}</span>` : "";
+    // solange Min/Max noch lädt: Zeile unsichtbar, aber mit Platz – sonst rückt beim Eintreffen alles darunter nach unten
+    const mml = d.querySelector(".dmml");
+    mml.style.visibility = ME ? "" : "hidden";
+    mml.innerHTML = ME || mmOn ? `<span class="lg"><i class="b mlo"></i>${this._e("mm.lo")}</span><span class="lg"><i class="b mcur"></i><span class="mmx"><span${X.live ? "" : " hidden"}>${this._e("mm.cur")}</span><span${X.live ? " hidden" : ""}>${azEsc(azHHMM(X.t))}</span></span></span><span class="lg"><i class="b mhi"></i>${this._e("mm.hi")}</span><span class="lg">${azEsc(this._mmLabel(this._rp ? true : null))}</span>` : "";
 
     // Auswahl-Info
     const selEl = d.querySelector(".dsel"), TS = this._twSeries(tw);
@@ -1376,8 +1422,11 @@ Object.assign(AkkuZellenCard.prototype, {
     d.querySelector(".dtemp").innerHTML = X.ct.map((t, j) => `<span class="tc ${tcol(t)}"><small>T${j + 1}</small>${this._n(t)} °C</span>`).join("");
     d.querySelector(".dtsum").textContent = X.ct.length ? this._t("dlg.sensors", { n: X.ct.length }) : "";
 
-    // --- Zeitschieber ---
-    const sl = d.querySelector('input[type="range"]');
+    this._dTail(full);
+  },
+  // Zeitschieber, Knopf „Jetzt“/„Live“, Überschrift und Verlauf (auch, wenn das Modul gerade keine Zellwerte hat)
+  _dTail(full) {
+    const d = this._dlg, TS = this._twSeries(this._dmod().t), sl = d.querySelector('input[type="range"]');
     sl.max = String(TS.length);
     sl.value = String(this._dt == null ? TS.length : this._dt);
     sl.disabled = TS.length < 2;
@@ -1385,7 +1434,6 @@ Object.assign(AkkuZellenCard.prototype, {
     d.querySelector(".dlive").textContent = this._t(this._rp ? "rp.live" : "dlg.now_btn");
     const vh = d.querySelectorAll(".dsec .dsh > span:first-child")[1];
     if (vh) vh.textContent = this._rp ? this._t("dlg.hist_day", { day: this._rpLabel(new Date(this._rp.day + "T12:00:00").getTime(), true) }) : this._t("dlg.hist24");
-
     if (full) this._renderTime();
     else this._moveCursor();
   },
@@ -1696,9 +1744,10 @@ Object.assign(AkkuZellenCard.prototype, {
   _renderDDays() {
     const d = this._dlg, box = d && d.open && d.querySelector(".ddays");
     if (!box) return;
+    // mit dem zuletzt gesetzten Text vergleichen: innerHTML kommt vom Browser anders geschrieben zurück, die Leiste
+    // wurde sonst bei jedem Schritt am Zeitschieber neu gebaut
     const html = this._dDaysHtml();
-    if (box.innerHTML !== html) box.innerHTML = html;
-    box.hidden = !html;
+    if (box._h !== html) this._dKeep(() => { box._h = html; box.innerHTML = html; box.hidden = !html; });
   },
   _dDaysClick(ev) {
     const el = ev.target.closest(".ddays [data-dd], .ddays [data-rpday], .ddays [data-rpcalnav]");
@@ -1860,6 +1909,8 @@ dialog.azd::backdrop { background: rgba(0,0,0,.5); }
 .dn:hover, .dx:hover { background: rgba(127,127,127,.1); }
 .dst { margin-left: auto; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dbody { box-sizing: border-box; padding: 12px 14px 16px; overflow: auto; overscroll-behavior: contain; max-height: calc(92vh - 62px); }
+/* Modul-Fenster hält den Zeitschieber selbst an seiner Stelle (_dKeep) – die Verankerung von Chrome/Firefox würde doppelt ausgleichen */
+.dbody.dkeep { overflow-anchor: none; }
 .dk { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
 .dk .msg { grid-column: 1 / -1; }
 .dsec { margin-top: 14px; }
