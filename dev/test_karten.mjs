@@ -87,6 +87,15 @@ check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).leng
 // B-072 (ab v1.44.1): Die Karten finden die Begleit-Integration auch unter dem Namen von 2.0 (1.x ist hier aus)
 const domain = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; return c._lgDom(); })()`;
 check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "fronius_battery_manager", await ev(domain));
+// … und holt ihre Daten wirklich dort: Tagesarchiv-Index über den eigenen Weg der Karte (_rpBase/_apiGet, mit Anmeldung)
+const idx = path.join(dir, "byd_hvs_logger", "archiv", "index.json"), idxVorher = fs.existsSync(idx) ? fs.readFileSync(idx) : null;
+fs.mkdirSync(path.dirname(idx), { recursive: true });
+fs.writeFileSync(idx, J([{ day: "2026-01-02", ml: [[-1, 0]], msoc: 5 }]));
+const abruf = `(async () => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; c._config = {};
+  const base = c._rpBase(); try { const r = await c._apiGet(base + "/index.json"); return { base, tage: (r || []).map((e) => e.day) }; } catch (e) { return { base, fehler: String(e && (e.status_code || e.message || e.error || e)) }; } })()`;
+const ab = await ev(abruf);
+check("Karte holt das Tagesarchiv bei 2.0 (/api/fronius_battery_manager/archiv/…)", ab.base === "fronius_battery_manager/archiv" && J(ab.tage) === J(["2026-01-02"]), J(ab));
+if (idxVorher) fs.writeFileSync(idx, idxVorher); else fs.rmSync(idx, { force: true });
 // gezählt wird der import(…): die Seite nennt die Adresse ein zweites Mal in ihrer Fehlermeldung
 const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;
 check("Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));

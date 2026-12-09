@@ -1,8 +1,8 @@
 // Baustein 0 im Wegwerf-HA (Z-020): Zell- und Frühwarnung der Integration mit Nachbau byd_hvs und Test-Handy.
 //   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_warnungen_ha.mjs <Ordner>
 // Prüft: Dialog „Zell- und Frühwarnung“, Push mit Text und Link, gemeinsame Sperrzeit, BMS-Fehler immer, „Beobachten“
-// sendet nicht, Test-Push, fehlendes Handy → Meldung in HA + Reparatur, Neustart behält die Sperrzeit, Prüfzeit der
-// Frühwarnung. Startet den Container einmal neu (docker restart zwei-null-ha).
+// sendet nicht, Test-Push, fehlendes Handy → Meldung in HA + Reparatur, Neustart behält die Sperrzeit, Frühwarnung mit
+// künstlichem Tagesarchiv (Push, gleich wie der Kern, Wiederholzeit). Startet den Container einmal neu (docker restart zwei-null-ha).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -49,6 +49,14 @@ await sleep(2000);
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: "user" });
 await sleep(2000);
 fs.rmSync(path.join(dir, ".storage", `${NEU}.warnungen`), { force: true });
+// künstliches Tagesarchiv (nur Felder der Frühwarnung): Modul 1.1 an 9 Tagen bei -200,4 mV, 30–40 Tage davor -150 mV
+// → zwei Befunde (Grenze -150 mV, 50 mV schlechter). Das Archiv liest die Integration beim Laden des Eintrags.
+const archiv = path.join(dir, "byd_hvs_logger", "archiv"), index = path.join(archiv, "index.json");
+const indexVorher = fs.existsSync(index) ? fs.readFileSync(index) : null;
+const tag = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+fs.mkdirSync(archiv, { recursive: true });
+fs.writeFileSync(index, J([...[40, 39, 38, 37, 36, 35, 34].map((n) => ({ day: tag(n), ml: [[-150, 0, -2]], msoc: 4 })),
+  ...[9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => ({ day: tag(n), ml: [[-200.4, 0.6, -3]], msoc: 3 }))]));
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: null });
 await bis(async () => (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0].state === "loaded");
 await svc("nachbau_handy", "anmelden");
@@ -76,8 +84,6 @@ const r0 = await einstellen({});
 check("Dialog speichert", r0.type === "create_entry", r0.type + (r0.errors ? J(r0.errors) : ""));
 eintrag = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
 check("Stufe Zellwarnung jetzt aktiv", (await bis(async () => (await zustand(E.zs)).state === "aktiv")) === true);
-const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
-check("Diagnose: Warnungen drin, Name des Handys geschwärzt", diag.includes('"warnungen"') && !diag.includes("testhandy"), diag.includes("testhandy") ? "Handy-Name steht drin" : "");
 
 // A: Zelle 1.1 Nr. 3 auf 2700 mV → Zellwarnung „tief“; Spreizung kommt gleichzeitig, aber in der Sperrzeit
 await svc("byd_hvs", "nachbau_setzen", { zellen: { "1.1": [3300, 3300, 2700, ...Array(13).fill(3300)] } });
@@ -110,6 +116,10 @@ check("C: Beobachten schickt nichts", (await pushes()).length === 2, String((awa
 await svc("button", "press", { entity_id: E.test });
 const pD = await bis(async () => { const p = await pushes(); return p.length >= 3 ? p : null; });
 check("D: Test-Push kam", !!pD && pD[2].title === "Fronius Battery Manager: Test", pD ? J(pD[2]) : "");
+// Diagnose nach echten Pushes: Der Handy-Dienst trägt meist den Vornamen und darf nirgends drinstehen (Option, Attribute, Speicher)
+const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
+check("Diagnose: Warnungen drin, Name des Handys nirgends", diag.includes('"warnungen"') && !/testhandy/i.test(diag),
+  /testhandy/i.test(diag) ? diag.slice(Math.max(0, diag.search(/testhandy/i) - 120), diag.search(/testhandy/i) + 40) : "");
 
 // E: Handy weg → Meldung in HA und Reparatur; wieder da → Reparatur weg
 await svc("nachbau_handy", "abmelden");
@@ -124,12 +134,40 @@ await svc("button", "press", { entity_id: E.test });
 await sleep(1500);
 check("E: Handy wieder da – Hinweis weg", (await issues()).length === 0);
 
-// G: Prüfzeit der Frühwarnung (Stufe beobachten, ohne Archiv-Daten: keine Befunde)
-const [h, m] = (await haZeit()).split(":").map(Number);
-const zeit = `${String((h + (m === 59 ? 1 : 0)) % 24).padStart(2, "0")}:${String((m + 1) % 60).padStart(2, "0")}:00`;
-await einstellen({ zellwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
+// G: Frühwarnung „Aktiv“ mit dem künstlichen Archiv: Push zur Prüfzeit; Befunde gleich wie der Kern auf den Zuständen
+// der 2.0-Sensoren in HA (so hat der Abgleich mit echten Tagen gerechnet); zweite Prüfung in der Wiederholzeit ohne Push
+const inMinute = async () => {
+  const [h, m] = (await haZeit()).split(":").map(Number);
+  return `${String((h + (m === 59 ? 1 : 0)) % 24).padStart(2, "0")}:${String((m + 1) % 60).padStart(2, "0")}:00`;
+};
+const sensorId = (suffix) => (reg.find((e) => e.platform === NEU && e.unique_id === `${eintrag.entry_id}_${suffix}`) || {}).entity_id;
+const quelle = async (suffix) => { const s = await zustand(sensorId(suffix)); return s ? { s: s.state, a: s.attributes } : { s: "unknown", a: {} }; };
+const vorG = (await pushes()).length;
+let zeit = await inMinute();
+await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
 const fG = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung ? z : null; }, 95000);
-check(`G: Frühwarnung prüft um ${zeit}`, !!fG && J(fG.attributes.befunde_letzte_pruefung) === "[]", fG ? J(fG.attributes) : "nicht geprüft");
+const pG = (await pushes()).slice(vorG);
+check(`G: Frühwarnung prüft um ${zeit} und schickt einmal`, !!fG && pG.length === 1, fG ? J(pG) : "nicht geprüft");
+if (fG && pG.length === 1) {
+  const q = { modul: await quelle("schwaechstes_modul"), sprung: await quelle("soc_sprung_unten"), kap: await quelle("nutzbare_kapazitaet") };
+  const py = `import json,sys,importlib.util,datetime
+spec=importlib.util.spec_from_file_location("warnungen_kern",sys.argv[1]); K=importlib.util.module_from_spec(spec); sys.modules["warnungen_kern"]=K; spec.loader.exec_module(K)
+d=json.load(sys.stdin); weg={"friendly_name","icon","unit_of_measurement","device_class","state_class"}
+a=lambda x:{k:v for k,v in x["a"].items() if k not in weg}
+q=K.FruehQuellen(modul_zustand=d["modul"]["s"],modul=a(d["modul"]),sprung=a(d["sprung"]),kapazitaet_zustand=d["kap"]["s"],kapazitaet=a(d["kap"]))
+b=K.frueh_befunde(q,K.FruehEinstellungen(),datetime.datetime.now(),"de")
+print(json.dumps({"befunde":b,"meldung":K.frueh_meldung(b,"/lovelace/akku","de")},ensure_ascii=False))`;
+  const kern = JSON.parse(execFileSync("python3", ["-c", py, path.resolve("custom_components/fronius_battery_manager/warnungen_kern.py")], { input: J(q) }).toString());
+  check("G: zwei Befunde (Grenze und Verschlechterung)", fG.attributes.befunde_letzte_pruefung.length === 2, J(fG.attributes.befunde_letzte_pruefung));
+  check("G: Befunde gleich wie der Kern auf den Sensorwerten", J(fG.attributes.befunde_letzte_pruefung) === J(kern.befunde), J({ ha: fG.attributes.befunde_letzte_pruefung, kern: kern.befunde }));
+  check("G: Push-Text gleich wie der Kern", pG[0].title === kern.meldung[0] && pG[0].message === kern.meldung[1], J({ push: pG[0], kern: kern.meldung }));
+  const erste = fG.attributes.letzte_pruefung;
+  zeit = await inMinute();
+  await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
+  const fG2 = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung !== erste ? z : null; }, 95000);
+  check(`G: zweite Prüfung um ${zeit} in der Wiederholzeit ohne Push`, !!fG2 && (await pushes()).length === vorG + 1, String((await pushes()).length - vorG));
+}
+await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "beobachten" });
 
 // F: Neustart – Sperrzeit bleibt (Zelle immer noch tief: kein Push), anstehender BMS-Fehler kommt (immer gemeldet)
 const vorher = (await pushes()).length, zVorher = (await zustand(E.z)).state;
@@ -142,7 +180,8 @@ check("F: nach Neustart nur der anstehende BMS-Fehler", nachher.length === 1 && 
 check("F: Sensor überlebt den Neustart", (await zustand(E.z)).state !== "unknown" && (await zustand(E.z)).state >= zVorher, `${zVorher} → ${(await zustand(E.z)).state}`);
 console.log(`   (vor dem Neustart ${vorher} Pushes; das Test-Handy zählt nach dem Neustart von vorn)`);
 
-// aufräumen: gesunde Werte, Stufen zurück auf beobachten
+// aufräumen: Archiv wie vorher, gesunde Werte, Stufen zurück auf beobachten
+if (indexVorher) fs.writeFileSync(index, indexVorher); else fs.rmSync(index, { force: true });
 await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "0", error_string: "No error" }, zellen: { "1.1": Array(16).fill(3300) } });
 await svc("select", "select_option", { entity_id: E.zs, option: "beobachten" });
 ha.close();
