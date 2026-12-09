@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import ast
 import importlib
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import types
 from types import SimpleNamespace
 
-KOMPONENTE = Path(__file__).resolve().parents[2] / "custom_components" / "fronius_battery_manager"
+KOMPONENTE = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[2] / "custom_components" / "fronius_battery_manager")
 
 
 def kern_laden(name: str):

@@ -1,0 +1,100 @@
+"""Fehlerprobe für S-1 Laden & Halten: Jede absichtliche Änderung am Kern muss mindestens eine Spur kippen.
+
+  python3 dev/s1/halten_fehlerprobe.py
+
+Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
+Stand 09.12.: 48 von 50 gefangen. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
+Abgleich läuft nur zu vollen 5 Minuten) und „geladen“ ohne ``not_to`` (ein Lauf bei „unavailable“ tut nichts).
+"""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = Path(__file__).resolve().parents[2]
+SRC = REPO / "custom_components" / "fronius_battery_manager"
+GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt",
+                'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)'}
+M = [
+ ('m_bis <= jetzt + 60)', 'm_bis <= jetzt + 30)'),
+ ('fall = "laden"', 'fall = "abgleich"'),
+ ('if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:', 'if w.zustand(r.steuermodus) == e.opt_sperren and i < 4:'),
+ ('yield Pause(i * 10)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5', 'yield Pause(i * 5)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5'),
+ ('w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt', 'w.jetzt().minute % 30 < 4:\n                if frei and nachgeholt'),
+ ('if m_bis <= w.jetzt().timestamp() + 300:', 'if m_bis <= w.jetzt().timestamp() + 200:'),
+ ('yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 20)', 'yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 15)'),
+ ('(w.jetzt() - seit).total_seconds() > 120', '(w.jetzt() - seit).total_seconds() > 100'),
+ ('(a.id == "aus" and s.vorher >= 5 and a.eltern is None)', '(a.id == "aus" and s.vorher >= 5)'),
+ ('or (a.id == "ausfall" and s.an)', 'or (a.id == "ausfall" and s.an and False)'),
+ ('yield Pause(20)\n        if s.vorher >= 5:', 'yield Pause(25)\n        if s.vorher >= 5:'),
+ ('yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)', 'yield Warte(lambda: self._reserve_gleich(w, s.vorher), 60)'),
+ ('if a.id != "nachholen" or ok:', 'if True:'),
+ ('hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest', 'hoch = not ok and halten > 94 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest'),
+ ('if ok or a.id not in ("nachholen", "start"):', 'if True:'),
+ ('reserve_max = min(max(ganz(zahl(x, 95)), 50), 100)', 'reserve_max = min(max(ganz(zahl(x, 95)), 40), 100)'),
+ ('AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 30)', 'AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 20)'),
+ ('AufVorlage("entlaedt", self._entlaedt, 300)', 'AufVorlage("entlaedt", self._entlaedt, 240)'),
+ ('and (p if e.vorzeichen == "discharge" else 0 - p) > 150)', 'and (p if e.vorzeichen == "discharge" else p) > 150)'),
+ ('AufTakt("nachholen", 15)', 'AufTakt("nachholen", 10)'),
+ ('if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:', 'if a.id in ("abgleich", "entlaedt", "ausfall_sofort") and not s.merker_an:'),
+ ('max_tage = min(max(float(v), 1), 14)', 'max_tage = min(max(float(v), 2), 14)'),
+ ('yield self._melde("halten" if ok else "fehler", t["titel"], text)\n\n    # ---------- Laden beendet', 'yield self._melde("halten", t["titel"], text)\n\n    # ---------- Laden beendet'),
+ ('vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""', 'vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 1 else ""'),
+ ('"s_bremse": "wartet mit der Entladesperre', '"s_bremse": "wartet auf die Entladesperre'),
+ ('yield Pause(3)\n                    yield from self._skript()\n            if (m_merker', 'yield Pause(2)\n                    yield from self._skript()\n            if (m_merker'),
+ ('if umgestellt:\n                yield self._modus(w, AUTOMATIK)\n            if m_wr_da', 'if umgestellt and False:\n                yield self._modus(w, AUTOMATIK)\n            if m_wr_da'),
+ ('stop_charge = a.id in ("aus", "ende", "bis", "ausfall") or (a.id == "start" and s.an)', 'stop_charge = a.id in ("aus", "ende", "ausfall") or (a.id == "start" and s.an)'),
+ ('or (a.id == "geladen" and s.an and a.neu == ENTLADEN)', 'or (a.id == "geladen" and a.neu == ENTLADEN)'),
+ ('if a.id == "bis" and s.an and s.bis_ts > s.grenze_ts:\n            yield self._bis_setzen(s.grenze_ts)', 'if a.id == "bis" and s.an and s.bis_ts > s.grenze_ts + 1e9:\n            yield self._bis_setzen(s.grenze_ts)'),
+ ('"r_bei": " at {max} % (highest backup reserve)"', '"r_bei": " at {max} % (highest reserve)"'),
+ ('"datum": "%d %b %H:%M"', '"datum": "%d.%m. %H:%M"'),
+ ('return Logbuch(self.t["log"], text, self.r.halten)', 'return Logbuch(self.t["log"], text, self.r.modus)'),
+ ('return r.steuermodus in ("", None) or w.zustand(r.steuermodus) not in ("charge_from_grid", "discharge_to_grid", *FEHLT)', 'return r.steuermodus in ("", None) or w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)'),
+ ('halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max))', 'halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)) + 1'),
+ ('if not WERTE_MUSTER.match(t):', 'if False:'),
+ ('netzladen = _schalter(werte.get("n"), e.netzladen)', 'netzladen = e.netzladen'),
+ ('sperre=_schalter(werte.get("s"), e.sperre)', 'sperre=e.sperre'),
+ ('yield Aufruf("input_number.set_value", r.vorher, {"value": max(5, ganz(zahl(w.zustand(r.reserve), 5), 5))})', 'yield Aufruf("input_number.set_value", r.vorher, {"value": max(5, ganz(zahl(w.zustand(r.reserve), 5), 5)) + 1})'),
+ ('bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else ""', 'bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) >= s.reserve_max else ""'),
+ ('yield Warte(lambda: self._steuermodus_fertig(w), 180)\n            yield Pause(20)\n            if w.zustand(r.halten) != "on":', 'yield Warte(lambda: self._steuermodus_fertig(w), 150)\n            yield Pause(20)\n            if w.zustand(r.halten) != "on":'),
+ ('if m_wr_da and not m_ausfall and (umgestellt or a.id in ("geladen", "entladen")):', 'if m_wr_da and (umgestellt or a.id in ("geladen", "entladen")):'),
+ ('if bremse:\n            if ist != e.opt_sperren:', 'if bremse:\n            if True:'),
+ ('elif a.id == "geladen":\n            fall = "halten"', 'elif a.id in ("geladen", "nachholen"):\n            fall = "halten"'),
+ ('nachgeholt = not m_an and a.id != "aus"', 'nachgeholt = not m_an'),
+ ('if m_an and w.zustand(r.halten) == "on":\n                yield Aufruf("input_boolean.turn_off", r.halten)', 'if w.zustand(r.halten) == "on":\n                yield Aufruf("input_boolean.turn_off", r.halten)'),
+ ('AufZustand("ziel", (r.ziel,), nicht_nach=FEHLT)', 'AufZustand("ziel", (r.ziel,))'),
+ ('AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)', 'AufZustand("geladen", (r.modus,), von=LADEN)'),
+ ('(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) == e.opt_auto', '(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) != e.opt_sperren'),
+ ('elif r.merker in ("", None) or w.zustand(r.merker) in FEHLT:', 'elif r.merker in ("", None):'),
+]
+
+
+def main():
+    ueberlebt = []
+    for i, (a, b) in enumerate(M):
+        d = tempfile.mkdtemp()
+        try:
+            shutil.copytree(SRC, d + "/k")
+            p = Path(d) / "k" / "laden_halten_kern.py"
+            t = p.read_text(encoding="utf-8")
+            if t.count(a) != 1:
+                print(f"{i:2d} PASST NICHT ({t.count(a)}×): {a[:60]!r}")
+                ueberlebt.append(a)
+                continue
+            p.write_text(t.replace(a, b), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / "halten_s1.py"), "pruefen"],
+                               env=dict(os.environ, FBM_KOMPONENTE=d + "/k"), capture_output=True, text=True)
+            gefangen = r.returncode != 0
+            if not gefangen and a not in GLEICHWERTIG:
+                ueberlebt.append(a)
+            print(f"{i:2d} {'gefangen' if gefangen else 'ÜBERLEBT' + (' (gleichwertig)' if a in GLEICHWERTIG else '')}  ← {a[:60]!r}")
+        finally:
+            shutil.rmtree(d)
+    print(f"\n{len(M) - len(ueberlebt)}/{len(M)} gefangen oder gleichwertig")
+    return not ueberlebt
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() else 1)

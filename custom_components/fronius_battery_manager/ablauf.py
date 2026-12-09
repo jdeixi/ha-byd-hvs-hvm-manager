@@ -21,6 +21,7 @@ from __future__ import annotations
 from collections.abc import Callable, Generator
 from dataclasses import dataclass, field
 from datetime import datetime
+import math
 from typing import Any, Protocol
 
 FEHLT = ("unavailable", "unknown")
@@ -89,9 +90,72 @@ class Ausloeser:
     neu: str | None = None  # to_state.state; None = kein neuer Zustand (Entität entfernt)
     name: str | None = None  # to_state.name (Anzeigename)
     user_id: str | None = None  # to_state.context.user_id
+    eltern: str | None = None  # to_state.context.parent_id (gesetzt = von einer Automation geschaltet)
+    daten: Any = None  # Schnappschuss beim Auslösen (oberste Variablen des Blueprints), je Ablauf eigene Form
 
 
 Lauf = Generator[Any, Any, None]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Auslöser als Beschreibung (ab Laden & Halten): der Treiber hängt sie in Home Assistant ein, der Prüfstand rechnet sie
+# sekundenweise. Reihenfolge = Reihenfolge im Blueprint.
+
+
+@dataclass(frozen=True)
+class AufZustand:
+    """``trigger: state``. Ohne von/nach/nicht_nach löst auch eine Änderung nur der Attribute aus (wie in HA)."""
+
+    id: str
+    entitaeten: tuple[str, ...]
+    von: str | None = None
+    nach: str | None = None
+    nicht_nach: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class AufVorlage:
+    """``trigger: template`` – löst beim Wechsel von falsch auf wahr aus, mit ``dauer`` erst, wenn es so lange wahr
+    blieb. Beim Einhängen (Start von HA) übernimmt sie den Wert, ohne auszulösen."""
+
+    id: str
+    bedingung: Callable[[Welt], bool]
+    dauer: int = 0  # Sekunden (``for:``)
+
+
+@dataclass(frozen=True)
+class AufUhrzeit:
+    """``trigger: time`` mit ``at: input_datetime``: der Zeitstempel der Entität."""
+
+    id: str
+    entity_id: str
+
+
+@dataclass(frozen=True)
+class AufTakt:
+    """``trigger: time_pattern`` mit ``minutes: "/n"`` (Sekunde 0)."""
+
+    id: str
+    minuten: int
+
+
+@dataclass(frozen=True)
+class AufStart:
+    """``trigger: homeassistant``, ``event: start``."""
+
+    id: str = "start"
+
+
+def passt_zustand(t: AufZustand, alt: str | None, neu: str | None, nur_attribute: bool) -> bool:
+    """Ob ein Zustands-Auslöser zu einer Änderung passt (``homeassistant/triggers/state.py``)."""
+    if t.von is None and t.nach is None and not t.nicht_nach:
+        return True
+    if nur_attribute:
+        return False
+    if t.von is not None and alt != t.von:
+        return False
+    if t.nach is not None and neu != t.nach:
+        return False
+    return neu not in t.nicht_nach
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Werte wie die Filter in Vorlagen von Home Assistant
@@ -111,6 +175,32 @@ def runden(wert: Any, sonst: Any = None) -> Any:
         return int(round(float(wert), 0))
     except (TypeError, ValueError):
         return sonst
+
+
+def ganz(wert: Any, sonst: int = 0) -> int:
+    """Filter ``int(sonst)``: Zahl abschneiden (wie ``int(float(x))``), sonst ``sonst``."""
+    try:
+        return int(wert)
+    except (TypeError, ValueError):
+        try:
+            return int(float(wert))
+        except (TypeError, ValueError, OverflowError):
+            return sonst
+
+
+def ist_zahl(wert: Any) -> bool:
+    """Test/Filter ``is_number`` von Home Assistant: als Zahl lesbar und endlich."""
+    if isinstance(wert, bool):
+        return False
+    try:
+        return math.isfinite(float(wert))
+    except (TypeError, ValueError):
+        return False
+
+
+def zeit_text(w: Welt, ts: float, fmt: str) -> str:
+    """Filter ``timestamp_custom(fmt)`` (Ortszeit wie ``now()``)."""
+    return datetime.fromtimestamp(float(ts), w.jetzt().tzinfo).strftime(fmt)
 
 
 def sprache(code: str | None) -> str:
