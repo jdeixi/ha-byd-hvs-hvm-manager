@@ -4,7 +4,8 @@ In configuration.yaml: ``fronius_modbus:``. Legt an (Plattform fronius_modbus, a
 fronius_modbus“ der Dialoge zu finden):
 
 - ``select.nachbau_wr_speicher_steuermodus`` – Optionen wie fronius_modbus (auto, charge_from_grid, …)
-- ``number.nachbau_wr_netz_ladeleistung``, ``number.nachbau_wr_netz_entladeleistung``, ``number.nachbau_wr_notstromreserve``
+- ``number.nachbau_wr_netz_ladeleistung``, ``number.nachbau_wr_netz_entladeleistung``, ``number.nachbau_wr_notstromreserve``,
+  ``number.nachbau_wr_pv_ladegrenze`` (Lade-Bremse; Vorgabe 12800 W)
 - ``sensor.nachbau_wr_ladestand``
 
 Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
@@ -30,7 +31,7 @@ class Zustand:
         self.weg = False
         self.soc = 50.0
         self.modus = "auto"
-        self.zahlen = {"netz_ladeleistung": 0.0, "netz_entladeleistung": 0.0, "notstromreserve": 5.0}
+        self.zahlen = {"netz_ladeleistung": 0.0, "netz_entladeleistung": 0.0, "notstromreserve": 5.0, "pv_ladegrenze": 12800.0}
         self.liste: list = []
         self.entitaeten: list = []
 

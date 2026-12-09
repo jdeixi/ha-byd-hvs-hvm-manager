@@ -34,7 +34,8 @@ from homeassistant.helpers import entity_registry as er
 from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
-                    CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
+                    CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE, LADE_BREMSE_EINSTELLUNGEN,
+                    STEUER_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -53,8 +54,10 @@ STEUER_DOPPELT = "steuer_doppelt"  # ab 2.0, Baustein 1 (Z-031)
 HALTEN_DOPPELT = "halten_doppelt"  # ab 2.0, Baustein 1 (Z-031)
 HALTEN_OHNE_STEUERUNG = "halten_ohne_steuerung"  # ab 2.0, Baustein 1: niemand führt „Laden aus Netz“ aus
 LADESPERRE_DOPPELT = "ladesperre_doppelt"  # ab 2.0, Baustein 2 (Z-031)
+LADE_BREMSE_DOPPELT = "lade_bremse_doppelt"  # ab 2.0, Baustein 2 (Z-031)
+LADE_BREMSE_HAENGT = "lade_bremse_haengt"  # ab 2.0, Baustein 2: die Bremse greift, aber niemand löst sie
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
-            HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT)
+            HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -92,13 +95,18 @@ class Befund:
     halten_ohne_steuerung: bool = False
     # ab 2.0: eingeschaltete alte Automationen „Ladesperre“, während die Ladesperre in 2.0 auf „Aktiv“ steht
     ladesperre_doppelt: tuple[str, ...] = ()
+    # ab 2.0: eingeschaltete alte Lade-Bremsen (Blueprint oder handgeschrieben), während sie in 2.0 auf „Aktiv“ steht
+    lade_bremse_doppelt: tuple[str, ...] = ()
+    # ab 2.0: der Merker „Bremse greift ein“ ist an und der Wechselrichter begrenzt, aber weder 2.0 („Aktiv“) noch eine
+    # alte Lade-Bremse läuft – die PV-Ladeleistung bliebe begrenzt
+    lade_bremse_haengt: bool = False
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
         return {**asdict(self), "balancing_aus": list(self.balancing_aus), "kennzahlen_verwaist": list(self.kennzahlen_verwaist),
                 "kopf_aus": list(self.kopf_aus), "warn_doppelt": len(self.warn_doppelt),
                 "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt),
-                "ladesperre_doppelt": len(self.ladesperre_doppelt)}
+                "ladesperre_doppelt": len(self.ladesperre_doppelt), "lade_bremse_doppelt": len(self.lade_bremse_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -194,6 +202,34 @@ def ladesperre_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
 
 
 @callback
+def lade_bremse_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Lade-Bremsen, die noch laufen, obwohl die Lade-Bremse in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_LADE_BREMSE_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_lade_bremse(hass, eigen.options) or ())
+
+
+@callback
+def lade_bremse_haengt(hass: HomeAssistant) -> bool:
+    """Die Bremse greift (Merker an, Steuermodus „PV-Ladebegrenzung“), aber niemand kann sie lösen: 2.0 steht nicht auf
+    „Aktiv“ (z. B. im Dialog ausgeschaltet, während sie bremste) und keine alte Lade-Bremse ist an. Unklar = kein
+    Hinweis. Nur gelesen."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_LADE_BREMSE_STUFE) == STUFE_AKTIV:
+        return False
+    o = eigen.options
+    merker = str(o.get("st_bremse") or STEUER_ROLLEN["st_bremse"][1] or "")
+    steuermodus = str(o.get("st_steuermodus") or "")
+    opt = str(o.get("lb_opt_pv") or LADE_BREMSE_EINSTELLUNGEN["lb_opt_pv"][1])
+    m, s = hass.states.get(merker), hass.states.get(steuermodus) if steuermodus else None
+    if m is None or m.state != "on" or s is None or s.state != opt:
+        return False
+    alte = altbestand.alte_lade_bremse(hass, o)
+    return alte is not None and not alte
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -216,7 +252,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
     doppelt = warn_doppelt(hass)
     steuer = steuer_doppelt(hass)
     halten = {"halten_doppelt": halten_doppelt(hass), "halten_ohne_steuerung": halten_ohne_steuerung(hass),
-              "ladesperre_doppelt": ladesperre_doppelt(hass)}
+              "ladesperre_doppelt": ladesperre_doppelt(hass), "lade_bremse_doppelt": lade_bremse_doppelt(hass),
+              "lade_bremse_haengt": lade_bremse_haengt(hass)}
     if not eintraege:
         return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
                       **halten)
@@ -263,7 +300,8 @@ def hinweise(b: Befund) -> set[str]:
     """Welche Hinweise unter „Reparaturen“ zu diesem Befund gehören – nur was sicher ist."""
     doppelt = (({WARN_DOPPELT} if b.warn_doppelt else set()) | ({STEUER_DOPPELT} if b.steuer_doppelt else set())
                | ({HALTEN_DOPPELT} if b.halten_doppelt else set()) | ({HALTEN_OHNE_STEUERUNG} if b.halten_ohne_steuerung else set())
-               | ({LADESPERRE_DOPPELT} if b.ladesperre_doppelt else set()))
+               | ({LADESPERRE_DOPPELT} if b.ladesperre_doppelt else set())
+               | ({LADE_BREMSE_DOPPELT} if b.lade_bremse_doppelt else set()) | ({LADE_BREMSE_HAENGT} if b.lade_bremse_haengt else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

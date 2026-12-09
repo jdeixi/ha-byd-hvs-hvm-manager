@@ -4,7 +4,8 @@ from . import DOMAIN
 
 ZAHLEN = {"netz_ladeleistung": ("Nachbau WR Netz-Ladeleistung", 0, 12800, 100, "W"),
           "netz_entladeleistung": ("Nachbau WR Netz-Entladeleistung", 0, 12800, 100, "W"),
-          "notstromreserve": ("Nachbau WR Notstromreserve", 5, 100, 1, "%")}
+          "notstromreserve": ("Nachbau WR Notstromreserve", 5, 100, 1, "%"),
+          "pv_ladegrenze": ("Nachbau WR PV-Ladegrenze", 0, 12800, 100, "W")}
 
 
 async def async_setup_platform(hass, config, add, discovery_info=None):

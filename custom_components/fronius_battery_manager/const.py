@@ -188,3 +188,31 @@ LADESPERRE_OPTIONEN = {"ls_opt_sperren": "block_charging"}
 # Eingaben des Blueprints fronius_akku_ladesperre (1.x) → Option (nur die eigenen; die gemeinsamen stehen in den Dialogen
 # „Akku-Steuerung“ und „Laden & Halten“)
 LADESPERRE_BP_EINGABEN = {"marker_entity": "ls_merker", "target_before_entity": "ls_ziel_vorher", "option_block": "ls_opt_sperren"}
+
+# Lade-Bremse (2.0, Baustein 2 – lade_bremse.py, lade_bremse_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Bremsen“.
+# Die Stufe aus 1.x (Helfer „Stufe der Lade-Bremse“: Aus / Nur beobachten / Aktiv, die Karte schaltet ihn) bleibt eine
+# Rolle: Die Stufe der Integration sagt nur, wer ausführt (1.x oder 2.0) und ob 2.0 schreibt. Gemeinsam mit der
+# Steuerung: Akku-Modus, Speicher-Steuermodus, Ladestand, Merker „Bremse greift ein“, Option „auto“.
+CONF_LADE_BREMSE_STUFE = "lade_bremse_stufe"
+CONF_LADE_BREMSE_SKRIPT = "lb_skript"  # script.<…> nach dem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)
+LADE_BREMSE_GEMEINSAM = {"st_modus": "modus", "st_steuermodus": "steuermodus", "st_soc": "soc", "st_bremse": "eingriff"}
+LADE_BREMSE_PFLICHT_GEMEINSAM = ("st_modus", "st_steuermodus", "st_soc", "st_bremse")
+LADE_BREMSE_ROLLEN = {  # Option → (Feld in lade_bremse_kern.LadeBremseRollen, Vorgabe, Pflicht)
+    "lb_pv_grenze": ("pv_grenze", None, True),
+    "lb_zelle_max": ("zelle_max", KENNZAHL_IDS["hoechste_zellspannung"], True),
+    "lb_leistung": ("leistung", "sensor.byd_power", True),
+    "lb_zelle_nr": ("zelle_nr", "sensor.byd_tower_1_voltage_max_cell_no", False),
+    "lb_zellen": ("zellen_je_modul", "sensor.byd_modulecellcount", False),
+    "lb_stufe": ("stufe", "input_select.akku_lade_bremse", True),
+    "lb_start": ("start", "input_number.akku_bremse_start", True),
+    "lb_frei": ("frei", "input_number.akku_bremse_freigabe", True),
+    "lb_mindest": ("mindest", "input_number.akku_bremse_mindestleistung", True),
+    "lb_grenze": ("grenze", "input_number.akku_bremse_grenze", True),
+}
+LADE_BREMSE_EINSTELLUNGEN = {"lb_freigabe": ("freigabe", 12800), "lb_opt_pv": ("opt_pv_grenze", "pv_charge_limit")}
+# Eingaben des Blueprints fronius_akku_lade_bremse (1.x) → Option (nur die eigenen)
+LADE_BREMSE_BP_EINGABEN = {"pv_limit_entity": "lb_pv_grenze", "cell_max_entity": "lb_zelle_max", "power_entity": "lb_leistung",
+                           "cell_max_no_entity": "lb_zelle_nr", "cells_per_module_entity": "lb_zellen",
+                           "brake_mode_entity": "lb_stufe", "brake_start_entity": "lb_start", "brake_release_entity": "lb_frei",
+                           "brake_min_power_entity": "lb_mindest", "brake_limit_entity": "lb_grenze",
+                           "release_power": "lb_freigabe", "option_pv_limit": "lb_opt_pv"}

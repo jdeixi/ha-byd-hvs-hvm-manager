@@ -1,0 +1,8630 @@
+{
+ "blueprint_de": "fronius_akku_lade_bremse.yaml",
+ "blueprint_en": "fronius_akku_lade_bremse_en.yaml",
+ "szenarien": [
+  {
+   "name": "1 Zelle steigt: bremsen, weiter senken, unter Freigabe lösen",
+   "minuten": 6,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      250,
+      "sensor.zelle_max",
+      "3.36",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      273,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      276,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      276,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      276,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.360 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.36",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      273,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      276,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      276,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      276,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.360 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.36",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "2 Nur beobachten: Grenze im Helfer, Wechselrichter unberührt",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.47",
+      null
+     ],
+     [
+      200,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 3.2 kW · Zelle M2.8 bei 3.470 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.6 kW · Zelle M2.8 bei 3.470 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.1 kW · Zelle M2.8 bei 3.470 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 1.8 kW · Zelle M2.8 bei 3.470 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      210,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      210,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 3.2 kW · cell M2.8 at 3.470 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.6 kW · cell M2.8 at 3.470 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.1 kW · cell M2.8 at 3.470 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 1.8 kW · cell M2.8 at 3.470 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      210,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      210,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "3 Stufe auf Aus während des Bremsens",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "input_select.akku_lade_bremse",
+      "Aus",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      106,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (Bremse ausgeschaltet) · höchste Zelle M2.8 3.460 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      106,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Battery charge brake",
+      "released (brake switched off) · highest cell M2.8 3.460 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "4 Aktiv → Nur beobachten während des Bremsens",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "input_select.akku_lade_bremse",
+      "Nur beobachten",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      106,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (auf Beobachten umgestellt) · höchste Zelle M2.8 3.460 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      150,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      150,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "2100.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      106,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Battery charge brake",
+      "released (changed to observing) · highest cell M2.8 3.460 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      150,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      150,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.6 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.1 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "2100.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "5 anderer Akku-Modus: Merker weg, Wechselrichter bleibt",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "lh"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (anderer Akku-Modus gewählt) · höchste Zelle M2.8 3.460 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "logbuch",
+      "Battery charge brake",
+      "released (other battery mode selected) · highest cell M2.8 3.460 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "6 Akku voll",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.byd_soc",
+      "99.5",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (Akku voll) · höchste Zelle M2.8 3.460 V · Ladestand 100 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "99.5",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (battery full) · highest cell M2.8 3.460 V · state of charge 100 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "99.5",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "7 lädt nicht mehr (Wolke)",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ],
+    "pv_ab": [
+     [
+      100,
+      20
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (lädt nicht mehr) · höchste Zelle M2.8 3.460 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (no longer charging) · highest cell M2.8 3.460 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "8 Wechselrichter von außen umgestellt (Grenze schon am Minimum): zurücksetzen, neu bremsen",
+   "minuten": 6,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      200,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "steuerung"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      210,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      210,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "Wechselrichter wurde anderweitig umgestellt (auto) – Bremse zurückgesetzt",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      240,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      242,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      242,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      270,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      330,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      330,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      210,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      210,
+      "logbuch",
+      "Battery charge brake",
+      "Inverter was changed by something else (auto) – brake reset",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      240,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      242,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      242,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      270,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      330,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      330,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "9 Zelle niedrig: der Takt läuft gar nicht",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.3",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.3",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "10 Neustart während des Bremsens",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      80
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      80,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      80,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      80,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      80,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "11 Modbus weg beim Umschalten: Lauf bricht ab, nächster Takt holt nach",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "modbus_verloren": [
+     [
+      25,
+      50
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      62,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      62,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "12 Lösen: Freigabeleistung scheitert, auto klappt trotzdem",
+   "minuten": 4,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "modbus_verloren": [
+     [
+      119,
+      121
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      120,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      120,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "13 Lösen mit Aktion danach (Skript)",
+   "minuten": 4,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "eingaben": {
+     "release_actions": [
+      {
+       "action": "script.raten_zuruecksetzen"
+      }
+     ]
+    },
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "script.raten_zuruecksetzen",
+      null,
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "script.raten_zuruecksetzen",
+      null,
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "14 Zellnummer: 25 bei 16 je Modul, dann unbekannt",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "nr": 25,
+    "zellen": 16,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      50,
+      "sensor.zelle_nr",
+      "unknown",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.9 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle ? bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle ? bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle ? 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "unknown",
+     "sensor.zellen_je_modul": "16"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.9 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell ? at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell ? at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell ? 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "unknown",
+     "sensor.zellen_je_modul": "16"
+    }
+   }
+  },
+  {
+   "name": "15 Einstellung geändert, während ein Lauf läuft: verfällt",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ],
+     [
+      121,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      121,
+      "verworfen",
+      "einstellung"
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Entladen",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      121,
+      "verworfen",
+      "einstellung"
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Entladen",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "16 Steuermodus nicht verfügbar: bremst trotzdem (Aufruf wird übersprungen)",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "wr": "unavailable",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      62,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      92,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      92,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      122,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      122,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "unavailable",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      62,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      92,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      92,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      122,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      122,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "unavailable",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "17 lädt nur mit Mindestleistung: keine Bremse",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 1800,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "18 Start mit hoher Zelle: Start-Auslöser bremst sofort",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "zelle": 3.46,
+    "neustart": [
+     5
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      7,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      7,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "19 lädt knapp über Mindestleistung: gleich auf Minimum",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 2000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "20 eigener Freigabewert",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      10,
+      "input_number.akku_bremse_freigabe",
+      "3.4",
+      "nutzer"
+     ],
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.39",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.4 V) · höchste Zelle M2.8 3.390 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.4",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.39",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      126,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      126,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.4 V) · highest cell M2.8 3.390 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.4",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.39",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "21 Bremse greift, Grenze 0 im Helfer: Takt läuft weiter",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      80,
+      "input_number.akku_bremse_grenze",
+      "0.0",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "22 Merker liegengeblieben, Zelle niedrig: Takt setzt zurück",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "eingriff": "on"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "Wechselrichter wurde anderweitig umgestellt (auto) – Bremse zurückgesetzt",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.3",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Battery charge brake",
+      "Inverter was changed by something else (auto) – brake reset",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.3",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "23 Zellen je Modul unbekannt: 32 angenommen",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "zellen": "unknown",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "unknown"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "unknown"
+    }
+   }
+  },
+  {
+   "name": "24 80 % sind genau die Mindestleistung",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 2250,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "25 Steuermodus beim Lösen nicht verfügbar: erst danach lösen",
+   "minuten": 6,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      130,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ],
+     [
+      250,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      122,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      122,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      273,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      276,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      276,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      276,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      122,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      122,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      270,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      273,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      276,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      276,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      276,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "26 Nur beobachten, Steuermodus steht schon auf PV-Ladebegrenzung",
+   "minuten": 4,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "pv": 4000,
+    "wr": "pv_charge_limit",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "würde bremsen (nur beobachtet) auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.6 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "would brake (observed only) to 2.1 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "27 Lösen: auto scheitert, der nächste Takt löst",
+   "minuten": 4,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "modbus_verloren": [
+     [
+      122,
+      125
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.30",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      123,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      150,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      153,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      156,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      156,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      156,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "gelöst (höchste Zelle unter 3.37 V) · höchste Zelle M2.8 3.300 V · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      123,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      123,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      150,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      153,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      156,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      156,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      156,
+      "logbuch",
+      "Battery charge brake",
+      "released (highest cell below 3.37 V) · highest cell M2.8 3.300 V · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.30",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "28 Ladestand 99,2 %: bremst weiter",
+   "minuten": 3,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.46",
+      null
+     ],
+     [
+      100,
+      "sensor.byd_soc",
+      "99.2",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.460 V · Ladeleistung 2.1 kW · Ladestand 99 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "99.2",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.460 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.460 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.460 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.460 V · charging power 2.1 kW · state of charge 99 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1800.0",
+     "sensor.byd_soc": "99.2",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "29 Zelle genau auf dem Startwert",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.45",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 3.2 kW · Zelle M2.8 bei 3.450 V · Ladeleistung 4.0 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.6 kW · Zelle M2.8 bei 3.450 V · Ladeleistung 3.2 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 2.1 kW · Zelle M2.8 bei 3.450 V · Ladeleistung 2.6 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "bremst auf 1.8 kW · Zelle M2.8 bei 3.450 V · Ladeleistung 2.1 kW · Ladestand 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.45",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      32,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3200
+      }
+     ],
+     [
+      32,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 3.2 kW · cell M2.8 at 3.450 V · charging power 4.0 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.6 kW · cell M2.8 at 3.450 V · charging power 3.2 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 2100
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 2.1 kW · cell M2.8 at 3.450 V · charging power 2.6 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 1800.0
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery charge brake",
+      "brakes to 1.8 kW · cell M2.8 at 3.450 V · charging power 2.1 kW · state of charge 60 %",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1800.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "2100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-2100.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.45",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "30 Grenze 40 W über dem Minimum: nicht weiter senken",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "zelle": 3.46,
+    "grenze": 1840,
+    "eingriff": "on",
+    "wr": "pv_charge_limit",
+    "pvl": 1840
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1840.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1840.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1840.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "1840.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "number.pv_ladegrenze": "1840.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-1840.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "31 Merker an, Grenze 0, anderer Akku-Modus: zurücksetzen",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "pv": 4000,
+    "zelle": 3.46,
+    "eingriff": "on",
+    "wr": "pv_charge_limit",
+    "modus": "Laden aus Netz"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Akku Lade-Bremse",
+      "Wechselrichter wurde anderweitig umgestellt (pv_charge_limit) – Bremse zurückgesetzt",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_bremse_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_bremse_grenze",
+      {
+       "value": 0
+      }
+     ],
+     [
+      30,
+      "logbuch",
+      "Battery charge brake",
+      "Inverter was changed by something else (pv_charge_limit) – brake reset",
+      "input_select.akku_lade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_freigabe": "3.37",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_number.akku_bremse_mindestleistung": "1800.0",
+     "input_number.akku_bremse_start": "3.45",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4000.0",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.46",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  }
+ ]
+}

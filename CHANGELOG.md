@@ -5,6 +5,10 @@
 - Ladesperre beim Halten in der Integration (Baustein 2, ersetzt den Blueprint „Ladesperre“): eigener Abschnitt im
   Dialog „Laden & Halten“ mit eigener Stufe (Vorgabe Aus). Wie der Blueprint aus 1.x v1.44.5 (33 Abläufe × DE/EN
   verglichen). Läuft die alte Automation noch, bleibt sie beim Beobachten, und „Reparaturen“ zeigt einen Hinweis.
+- Lade-Bremse in der Integration (ersetzt den Blueprint „Lade-Bremse“): neuer Dialog „Bremsen“ mit eigener Stufe
+  (Vorgabe Aus). Die Karte schaltet die Bremse weiter mit dem Stufen-Helfer von 1.x; die Stufe der Integration sagt nur,
+  wer ausführt. Wie der Blueprint aus v1.44.5 (31 Abläufe × DE/EN verglichen). Erkennt auch eine handgeschriebene alte
+  Lade-Bremse. Neuer Hinweis, wenn die Bremse den Wechselrichter begrenzt, aber niemand sie löst.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

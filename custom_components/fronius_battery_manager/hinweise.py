@@ -137,6 +137,8 @@ class Hinweise:
                                               "halten_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.halten_doppelt),
                                               # ab 2.0, Baustein 2: alte Automationen „Ladesperre“
                                               "ladesperre_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.ladesperre_doppelt),
+                                              # ab 2.0, Baustein 2: alte Lade-Bremsen (auch handgeschriebene)
+                                              "lade_bremse_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lade_bremse_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

@@ -132,10 +132,12 @@ class AufUhrzeit:
 
 @dataclass(frozen=True)
 class AufTakt:
-    """``trigger: time_pattern`` mit ``minutes: "/n"`` (Sekunde 0)."""
+    """``trigger: time_pattern`` mit ``minutes: "/n"`` (Sekunde 0) – oder mit ``sekunden``: ``seconds: "/n"`` (jede
+    Minute, Ortszeit; ``minuten`` zählt dann nicht)."""
 
     id: str
     minuten: int
+    sekunden: int = 0
 
 
 @dataclass(frozen=True)

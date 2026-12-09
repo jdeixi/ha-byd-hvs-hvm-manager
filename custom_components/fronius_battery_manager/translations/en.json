@@ -45,7 +45,8 @@
           "allgemein": "General (polling, BMS log, daily archive)",
           "warnungen": "Cell and early warning",
           "steuerung": "Battery control (mode, charge from grid)",
-          "laden_halten": "Charge & hold (backup reserve, charge block)"
+          "laden_halten": "Charge & hold (backup reserve, charge block)",
+          "bremsen": "Brakes (charge brake)"
         }
       },
       "allgemein": {
@@ -247,6 +248,42 @@
             }
           }
         }
+      },
+      "bremsen": {
+        "title": "Brakes",
+        "description": "**Charge brake:** when the highest cell rises above the start value while charging, the PV charging power is limited (storage control mode \"PV charge limit\") to 80 % of the charging power, never below the minimum power, and lowered further every 30 s. Below the release value, with a full battery, when it no longer charges, in another battery mode or when its level helper goes to \"Off\", the brake is released – like the 1.x automation \"Charge brake\".\n\nThe card still switches the brake with the level helper from 1.x (Off / Observe only / Active). The level here only says who carries it out. Battery mode, storage control mode, state of charge, the flag \"brake active\" and the option \"auto\" are set in the \"Battery control\" dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old charge brake is switched on – also not a hand-written one that names the limit or the level helper. Switched on right now: {alte_lb}.",
+        "sections": {
+          "lade_bremse": {
+            "name": "Charge brake",
+            "data": {
+              "lade_bremse_stufe": "Level",
+              "lb_pv_grenze": "PV charge limit (inverter)",
+              "lb_zelle_max": "Highest cell voltage",
+              "lb_leistung": "Battery power",
+              "lb_zelle_nr": "Number of the highest cell",
+              "lb_zellen": "Cells per module",
+              "lb_stufe": "Level helper of the charge brake",
+              "lb_start": "Start value",
+              "lb_frei": "Release value",
+              "lb_mindest": "Minimum power",
+              "lb_grenze": "Current limit",
+              "lb_freigabe": "Release power",
+              "lb_opt_pv": "Option \"PV charge limit\"",
+              "lb_skript": "Script after releasing"
+            },
+            "data_description": {
+              "lb_pv_grenze": "Number entity of fronius_modbus that limits PV charging (W).",
+              "lb_leistung": "Negative while charging (byd_hvs: sensor.byd_power). Empty = default.",
+              "lb_zelle_nr": "Optional, for the logbook (e.g. M2.8).",
+              "lb_zellen": "Optional; without it 32 cells per module are assumed.",
+              "lb_stufe": "Off / Observe only / Active – switched by the card. Empty = default from the 1.x helper file.",
+              "lb_grenze": "Written by the brake; 0 = not braking. Empty = default from the 1.x helper file.",
+              "lb_freigabe": "Set before switching back to \"auto\" (1.x default 12800 W).",
+              "lb_opt_pv": "Option of the storage control mode that limits PV charging (fronius_modbus: pv_charge_limit).",
+              "lb_skript": "Optional, runs after every release (in 1.x \"Additional actions after releasing\")."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -261,7 +298,8 @@
       "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port.",
       "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers).",
       "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch.",
-      "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch."
+      "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch.",
+      "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed."
     }
   },
   "issues": {
@@ -312,6 +350,14 @@
     "ladesperre_doppelt": {
       "title": "Old \"Charge block while holding\" automation is still running",
       "description": "The charge block of Fronius Battery Manager is set to \"Active\", but these automations from the 1.x blueprint \"Charge block while holding\" are still switched on: {ladesperre_links}. So that never two places switch the storage control mode, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "lade_bremse_doppelt": {
+      "title": "Old \"Charge brake\" automation is still running",
+      "description": "The charge brake of Fronius Battery Manager is set to \"Active\", but these automations still switch the same helpers or the PV charge limit: {lade_bremse_links}. So that never two places limit the inverter, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "lade_bremse_haengt": {
+      "title": "Charge brake: nobody releases the brake",
+      "description": "The flag \"brake active\" is on and the inverter limits PV charging, but neither the charge brake of Fronius Battery Manager is \"Active\" nor is an old charge brake switched on. The PV charging power would stay limited. Set the charge brake to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Brakes) – it then releases the brake by itself when the cell is low enough. This notice disappears by itself."
     }
   },
   "entity": {

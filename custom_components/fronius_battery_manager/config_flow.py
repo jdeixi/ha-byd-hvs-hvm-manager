@@ -20,14 +20,14 @@ from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, Ent
 
 from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
-                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LOGS_DIR, CONF_POLL,
-                    CONF_PORT,
+                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_HOST, CONF_LADE_BREMSE_SKRIPT,
+                    CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
                     CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_WARN_LINK,
                     CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
-                    HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN,
-                    LADESPERRE_PFLICHT_GEMEINSAM, LADESPERRE_ROLLEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
-                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
-                    ZELL_OPTIONEN)
+                    HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM,
+                    LADE_BREMSE_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM, LADESPERRE_ROLLEN, NAME,
+                    PORT_DEFAULT, POLL_MAX, POLL_MIN, STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS, STUFE_DEFAULT, STUFEN,
+                    WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -189,6 +189,33 @@ def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Lade-Bremse (Baustein 2): Dialog „Bremsen“, eigener Abschnitt, eigene Stufe
+_LB_ENT = {"lb_pv_grenze": ("number", "fronius_modbus"), "lb_zelle_max": ("sensor", None), "lb_leistung": ("sensor", None),
+           "lb_zelle_nr": ("sensor", None), "lb_zellen": ("sensor", None), "lb_stufe": ("input_select", None),
+           "lb_start": ("input_number", None), "lb_frei": ("input_number", None), "lb_mindest": ("input_number", None),
+           "lb_grenze": ("input_number", None)}
+
+
+def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Lade-Bremse“ (aus dem Blueprint), sonst Vorgabe."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    lb: dict[Any, Any] = {vol.Required(CONF_LADE_BREMSE_STUFE, default=o.get(CONF_LADE_BREMSE_STUFE, STUFE_AUS)): SelectSelector(
+        SelectSelectorConfig(options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST))}
+    for opt, (dom, integ) in _LB_ENT.items():
+        cfg = EntitySelectorConfig(domain=dom, integration=integ) if integ else EntitySelectorConfig(domain=dom)
+        lb[vol.Optional(opt, description={"suggested_value": wert(opt, LADE_BREMSE_ROLLEN[opt][1])})] = EntitySelector(cfg)
+    e = {opt: wert(opt, vorgabe) for opt, (_f, vorgabe) in LADE_BREMSE_EINSTELLUNGEN.items()}
+    lb[vol.Required("lb_freigabe", default=e["lb_freigabe"])] = NumberSelector(NumberSelectorConfig(
+        min=0, max=30000, step=100, unit_of_measurement="W", mode=NumberSelectorMode.BOX))
+    lb[vol.Required("lb_opt_pv", default=str(e["lb_opt_pv"]))] = TextSelector()
+    lb[vol.Optional(CONF_LADE_BREMSE_SKRIPT, description={"suggested_value": wert(CONF_LADE_BREMSE_SKRIPT)})] = \
+        EntitySelector(EntitySelectorConfig(domain="script"))
+    return vol.Schema({vol.Required("lade_bremse"): section(vol.Schema(lb), {"collapsed": False})})
+
+
 def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, wert in user_input.items():
@@ -287,7 +314,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten"])
+        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
+                                                                      "bremsen"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -330,6 +358,34 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
             step_id="laden_halten", data_schema=_halten_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben),
             errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–",
                                                      "alte_ls": ", ".join(alte_ls) if alte_ls else "–"})
+
+    async def async_step_bremsen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Bremsen (Baustein 2): Lade-Bremse mit eigener Stufe. Akku-Modus, Steuermodus, Ladestand, Merker „Bremse greift
+        ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“. Vorgaben aus der alten Automation (Blueprint)."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.lade_bremse_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT):
+                neu[opt] = str(neu.get(opt) or "").strip()
+            neu["lb_opt_pv"] = str(neu.get("lb_opt_pv") or "").strip() or LADE_BREMSE_EINSTELLUNGEN["lb_opt_pv"][1]
+            if "lb_freigabe" in neu:
+                neu["lb_freigabe"] = int(neu["lb_freigabe"])
+            if neu.get(CONF_LADE_BREMSE_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in LADE_BREMSE_ROLLEN.items())
+                    or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in LADE_BREMSE_PFLICHT_GEMEINSAM)):
+                errors["base"] = "lade_bremse_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT):
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        alte = altbestand.alte_lade_bremse(self.hass, {**o, **(_flach(user_input) if user_input else {})}) or []
+        return self.async_show_form(
+            step_id="bremsen", data_schema=_bremsen_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben),
+            errors=errors, description_placeholders={"alte_lb": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

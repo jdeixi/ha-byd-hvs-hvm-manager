@@ -8,7 +8,8 @@ Blueprints auswertet (gelesen in 2024.11.3 und 2026.12.0):
 - **Vorlage:** löst beim Wechsel auf wahr aus – aber nur, wenn sie vorher falsch war („scharf“). Beim Einhängen ist sie
   nur scharf, wenn sie falsch ist (was beim Start schon wahr ist, löst also nicht aus). Mit Dauer (``for:``) erst nach
   Ablauf; wird sie vorher falsch, verfällt das.
-- **Uhrzeit** aus einem ``input_datetime``, **Takt** alle n Minuten (Sekunde 0, Ortszeit), **Start**.
+- **Uhrzeit** aus einem ``input_datetime``, **Takt** alle n Minuten (Sekunde 0, Ortszeit) oder alle n Sekunden,
+  **Start**.
 
 Die obersten Variablen und die Bedingung rechnet der Kern beim Auslösen (``schnappschuss``), noch im Rückruf – ein
 Auslöser, den die Bedingung verwirft, belegt keinen Platz in der Schlange. Fallen Uhrzeit und Takt in dieselbe Sekunde,
@@ -64,8 +65,11 @@ class AusloeserTreiber(Treiber):
                 self._scharf[i] = not v
             elif isinstance(t, AufUhrzeit):
                 self._uhr_planen(i, t)
-        for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt)}):
+        for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt) and not t.sekunden}):
             self._ab.append(async_track_time_change(self.hass, self._takt, minute=f"/{n}", second=0))
+        for n in sorted({t.sekunden for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
+            # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig
+            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=f"/{n}"))
 
     @callback
     def async_stop(self) -> None:
@@ -175,6 +179,11 @@ class AusloeserTreiber(Treiber):
         self._zeit(dt_util.as_local(now).replace(second=0, microsecond=0))
 
     @callback
+    def _takt_sekunden(self, now: datetime) -> None:
+        """Zeitgeber „alle n Sekunden“."""
+        self._zeit(dt_util.as_local(now).replace(microsecond=0))
+
+    @callback
     def _uhrzeit(self, now: datetime) -> None:
         """Zeitgeber aus einem input_datetime (HA gibt den geplanten Zeitpunkt mit)."""
         self._zeit(dt_util.as_local(now))
@@ -200,6 +209,11 @@ class AusloeserTreiber(Treiber):
                     faellig.append(t)
                 else:
                     self._uhr_planen(i, t)
+            elif isinstance(t, AufTakt) and t.sekunden:
+                sekunde = lokal.replace(microsecond=0)
+                if lokal.second % t.sekunden == 0 and self._takt_zuletzt.get(i) != sekunde:
+                    self._takt_zuletzt[i] = sekunde
+                    faellig.append(t)
             elif isinstance(t, AufTakt):
                 if lokal.second == 0 and lokal.minute % t.minuten == 0 and self._takt_zuletzt.get(i) != minute:
                     self._takt_zuletzt[i] = minute

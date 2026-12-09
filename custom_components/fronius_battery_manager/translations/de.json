@@ -45,7 +45,8 @@
           "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
           "warnungen": "Zell- und Frühwarnung",
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
-          "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)"
+          "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
+          "bremsen": "Bremsen (Lade-Bremse)"
         }
       },
       "allgemein": {
@@ -247,6 +248,42 @@
             }
           }
         }
+      },
+      "bremsen": {
+        "title": "Bremsen",
+        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.",
+        "sections": {
+          "lade_bremse": {
+            "name": "Lade-Bremse",
+            "data": {
+              "lade_bremse_stufe": "Stufe",
+              "lb_pv_grenze": "PV-Ladebegrenzung (Wechselrichter)",
+              "lb_zelle_max": "Höchste Zellspannung",
+              "lb_leistung": "Akku-Leistung",
+              "lb_zelle_nr": "Nummer der höchsten Zelle",
+              "lb_zellen": "Zellen je Modul",
+              "lb_stufe": "Stufen-Helfer der Lade-Bremse",
+              "lb_start": "Startwert",
+              "lb_frei": "Freigabewert",
+              "lb_mindest": "Mindestleistung",
+              "lb_grenze": "Aktuelle Grenze",
+              "lb_freigabe": "Freigabeleistung",
+              "lb_opt_pv": "Option „PV-Ladebegrenzung“",
+              "lb_skript": "Skript nach dem Lösen"
+            },
+            "data_description": {
+              "lb_pv_grenze": "Zahl-Entität von fronius_modbus, die das PV-Laden begrenzt (W).",
+              "lb_leistung": "Beim Laden negativ (byd_hvs: sensor.byd_power). Leer = Vorgabe.",
+              "lb_zelle_nr": "Freiwillig, fürs Logbuch (z. B. M2.8).",
+              "lb_zellen": "Freiwillig; ohne gelten 32 Zellen je Modul.",
+              "lb_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "lb_grenze": "Schreibt die Bremse; 0 = bremst nicht. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "lb_freigabe": "Wird vor dem Zurückstellen auf „auto“ gesetzt (Vorgabe in 1.x: 12800 W).",
+              "lb_opt_pv": "Option des Speicher-Steuermodus, die das PV-Laden begrenzt (fronius_modbus: pv_charge_limit).",
+              "lb_skript": "Freiwillig, läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -261,7 +298,8 @@
       "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port.",
       "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
       "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“.",
-      "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“."
+      "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“.",
+      "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus."
     }
   },
   "issues": {
@@ -312,6 +350,14 @@
     "ladesperre_doppelt": {
       "title": "Alte Automation „Ladesperre beim Halten“ läuft noch",
       "description": "Die Ladesperre von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Ladesperre beim Halten“ von 1.x sind noch an: {ladesperre_links}. Damit nie zwei Stellen den Speicher-Steuermodus umstellen, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+    },
+    "lade_bremse_doppelt": {
+      "title": "Alte Automation „Lade-Bremse“ läuft noch",
+      "description": "Die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer oder die PV-Ladebegrenzung: {lade_bremse_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "lade_bremse_haengt": {
+      "title": "Lade-Bremse: niemand löst die Bremse",
+      "description": "Der Merker „Bremse greift ein“ ist an und der Wechselrichter begrenzt das PV-Laden, aber weder die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“ noch ist eine alte Lade-Bremse an. Die PV-Ladeleistung bliebe begrenzt. Stelle die Lade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – dann löst sie die Bremse von selbst, sobald die Zelle tief genug ist. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {
