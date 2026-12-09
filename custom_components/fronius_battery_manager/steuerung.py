@@ -167,14 +167,18 @@ class Steuerung:
     def stufe(self) -> str:
         return stufe(self.entry.options)
 
-    def alte(self) -> list[str]:
+    def alte(self) -> list[str] | None:
+        """Eingeschaltete alte Automationen „Akku-Steuerung“; None = nicht prüfbar."""
         return altbestand.alte_steuerung(self.hass)
 
     def wirksam(self) -> str:
-        """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031)."""
+        """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031) – und nur, wenn sich das
+        prüfen lässt."""
         s = self.stufe
-        if s == STUFE_AKTIV and self.alte():
-            return STUFE_BEOBACHTEN
+        if s == STUFE_AKTIV:
+            alte = self.alte()
+            if alte is None or alte:
+                return STUFE_BEOBACHTEN
         return s
 
     # ---- Ein- und Aushängen -----------------------------------------------------------------------------------------
@@ -440,5 +444,5 @@ class Steuerung:
 
     def diagnose(self) -> dict[str, Any]:
         return {"stufe": self.stufe, "wirksam": self.wirksam() if self.kern else STUFE_AUS, "laeuft": self.kern is not None,
-                "alte_an": len(self.alte()), "schlange": len(self._schlange), "verworfen": self.verworfen,
+                "alte_an": (lambda a: -1 if a is None else len(a))(self.alte()), "schlange": len(self._schlange), "verworfen": self.verworfen,
                 "letzte": dict(self.letzte)}

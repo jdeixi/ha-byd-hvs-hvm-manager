@@ -159,7 +159,7 @@ def steuer_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
     eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
     if eigen is None or eigen.options.get(CONF_STEUER_STUFE) != STUFE_AKTIV:
         return ()
-    return tuple(altbestand.alte_steuerung(hass))
+    return tuple(altbestand.alte_steuerung(hass) or ())
 
 
 @callback

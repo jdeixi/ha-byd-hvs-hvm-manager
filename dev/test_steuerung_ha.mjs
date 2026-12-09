@@ -3,7 +3,7 @@
 // Prüft: Eintrag ohne Steuer-Optionen tut nichts, Dialog (Pflichtfelder), „Nur beobachten“ ruft keinen Dienst auf und
 // spielt im Schatten durch, „Aktiv“ bleibt beobachten, solange die alte Automation „Akku-Steuerung“ an ist (Hinweis unter
 // „Reparaturen“, nur die alte schreibt), Laden bis zum Ziel mit Push, Modbus-Aussetzer, Sperre für andere Benutzer,
-// Neustart mit abgelaufenem Ende. Startet den Container einmal neu. Räumt die alte Automation und den Blueprint wieder weg.
+// Neustart mit abgelaufenem Ende, Neustart mit „Aktiv“ und alter Automation an. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -226,6 +226,32 @@ eintrag = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
 check("Neustart: Modus zurück auf Automatik", (await bis(async () => (await wert(MODUS)) === "Automatik", 30000)) !== null, await wert(MODUS));
 const p8 = await bis(async () => (await pushes()).find((m) => (m.message || "").includes("Höchstdauer")), 15000);
 check("Neustart: Push „… Höchstdauer abgelaufen“", !!p8, J(await pushes()));
+
+// ---- 9) Neustart mit „Aktiv“, während die alte Automation an ist: 2.0 schreibt beim Start nichts, die alte beendet ----
+await svc("automation", "turn_on", { entity_id: ALT });
+check("vor Neustart: wirksam beobachten", (await bis(async () => (await diag()).wirksam === "beobachten", 10000)) !== null, J(await diag()));
+await nachbau({ liste_leeren: true, soc: 40 });
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
+await bis(async () => (await wert(SM)) === "charge_from_grid", 15000);
+await sleep(2000);
+const bald9 = Math.floor(Date.now() / 1000) + 20;
+await svc("input_datetime", "set_datetime", { entity_id: ENDE, timestamp: bald9 });
+await sleep(1000);
+await svc("nachbau_handy", "leeren");
+execFileSync("docker", ["stop", "-t", "30", CONTAINER]);
+await sleep(Math.max(0, bald9 * 1000 - Date.now()) + 3000);
+execFileSync("docker", ["start", CONTAINER]);
+ha.close();
+ha = await verbinden();
+const t9 = new Date(Date.now() - 120e3).toISOString();
+d = await bis(async () => { const x = await diag(); return x && x.laeuft ? x : null; }, 30000);
+check("Neustart (alte an): 2.0 gleich nach dem Start nur beobachtend", d && d.wirksam === "beobachten" && d.alte_an === 1, J(d));
+check("Neustart (alte an): die alte stellt auf Automatik", (await bis(async () => (await wert(MODUS)) === "Automatik", 30000)) !== null, await wert(MODUS));
+await sleep(8000);
+check("Neustart (alte an): kein Push von 2.0", (await pushes()).length === 0, J(await pushes()));
+const log9 = (await ha.callWS({ type: "logbook/get_events", start_time: t9 })).map((e) => e.message || "").filter((m) => m.startsWith("Nur beobachten"));
+console.log(`  (Logbuch 2.0 nach dem Neustart: ${J(log9)})`);
+await svc("automation", "turn_off", { entity_id: ALT });
 
 // ---- aufräumen: alte Automation und Blueprint weg, Stufe aus ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_steuerung", { method: "DELETE" });

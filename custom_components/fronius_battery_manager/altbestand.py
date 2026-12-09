@@ -177,13 +177,14 @@ def steuer_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]
 
 
 @callback
-def alte_steuerung(hass: HomeAssistant) -> list[str]:
-    """Eingeschaltete Automationen aus dem Blueprint „Akku-Steuerung“ (dann bleibt 2.0 bei „Nur beobachten“)."""
+def alte_steuerung(hass: HomeAssistant) -> list[str] | None:
+    """Eingeschaltete Automationen aus dem Blueprint „Akku-Steuerung“ (dann bleibt 2.0 bei „Nur beobachten“).
+    None = nicht prüfbar (dann gilt für die Steuerung ebenfalls „Nur beobachten“ – lieber nichts schreiben)."""
     try:
         ids = [e for e, _ in steuer_automationen(hass)]
     except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
-        _LOGGER.debug("Alte Steuer-Automationen nicht prüfbar", exc_info=True)
-        return []
+        _LOGGER.warning("Alte Automationen „Akku-Steuerung“ nicht prüfbar – die Steuerung schreibt nicht", exc_info=True)
+        return None
     return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
 
 

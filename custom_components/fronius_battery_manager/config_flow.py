@@ -249,7 +249,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     if not data.get(opt):
                         data.pop(opt, None)
                 return self.async_create_entry(data=data)
-        alte = altbestand.alte_steuerung(self.hass)
+        alte = altbestand.alte_steuerung(self.hass) or []
         return self.async_show_form(
             step_id="steuerung", data_schema=_steuer_schema(self.hass, {**o, **_flach(user_input)} if user_input else dict(o),
                                                             vorgaben),
