@@ -33,7 +33,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
-from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_STEUER_STUFE,
+from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_STEUER_STUFE,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -49,7 +49,10 @@ KENNZAHL_VERWAIST = "kennzahl_verwaist"  # ab 0.9.0
 KOPF_AUS = "kopf_aus"  # ab 1.0.1
 WARN_DOPPELT = "warn_doppelt"  # ab 2.0
 STEUER_DOPPELT = "steuer_doppelt"  # ab 2.0, Baustein 1 (Z-031)
-HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT)
+HALTEN_DOPPELT = "halten_doppelt"  # ab 2.0, Baustein 1 (Z-031)
+HALTEN_OHNE_STEUERUNG = "halten_ohne_steuerung"  # ab 2.0, Baustein 1: niemand führt „Laden aus Netz“ aus
+HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
+            HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -80,12 +83,17 @@ class Befund:
     warn_doppelt: tuple[str, ...] = ()
     # ab 2.0: eingeschaltete alte Automationen „Akku-Steuerung“, während die Steuerung in 2.0 auf „Aktiv“ steht
     steuer_doppelt: tuple[str, ...] = ()
+    # ab 2.0: eingeschaltete alte Automationen „Laden & Halten“, während Laden & Halten in 2.0 auf „Aktiv“ steht
+    halten_doppelt: tuple[str, ...] = ()
+    # ab 2.0: Laden & Halten steht auf „Aktiv“, aber weder die Steuerung von 2.0 („Aktiv“) noch eine alte Automation
+    # „Akku-Steuerung“ führt „Laden aus Netz“ aus – das Laden vor dem Halten fände nie statt
+    halten_ohne_steuerung: bool = False
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
         return {**asdict(self), "balancing_aus": list(self.balancing_aus), "kennzahlen_verwaist": list(self.kennzahlen_verwaist),
                 "kopf_aus": list(self.kopf_aus), "warn_doppelt": len(self.warn_doppelt),
-                "steuer_doppelt": len(self.steuer_doppelt)}
+                "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -163,6 +171,28 @@ def steuer_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
 
 
 @callback
+def halten_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Laden & Halten“, die noch laufen, obwohl Laden & Halten in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_HALTEN_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_halten(hass) or ())
+
+
+@callback
+def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
+    """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
+    2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_HALTEN_STUFE) != STUFE_AKTIV:
+        return False
+    if eigen.options.get(CONF_STEUER_STUFE) == STUFE_AKTIV:
+        return False
+    alte = altbestand.alte_steuerung(hass)
+    return alte is not None and not alte
+
+
+@callback
 def pruefen(hass: HomeAssistant) -> Befund:
     """Der Stand jetzt. Ändert nichts."""
     eintraege = [e for e in hass.config_entries.async_entries(BYD_DOMAIN) if not e.disabled_by]
@@ -171,8 +201,10 @@ def pruefen(hass: HomeAssistant) -> Befund:
     verwaist = kennzahlen_verwaist(hass)
     doppelt = warn_doppelt(hass)
     steuer = steuer_doppelt(hass)
+    halten = {"halten_doppelt": halten_doppelt(hass), "halten_ohne_steuerung": halten_ohne_steuerung(hass)}
     if not eintraege:
-        return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer)
+        return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
+                      **halten)
     sensoren = lebend = module = balancing = tuerme = 0
     aus: list[str] = []
     kopf_aus: dict[str, list[str]] = {}  # Kennung → deaktivierte Entitäten
@@ -209,12 +241,13 @@ def pruefen(hass: HomeAssistant) -> Befund:
                         for eid in ids)) if lebend else ()
     return Befund(True, any(e.state is ConfigEntryState.LOADED for e in eintraege), sensoren, lebend,
                   module if lebend else None, balancing, tuple(sorted(aus)), grund is None, grund, adr, verwaist, dialekt(hass),
-                  kopf_ids, doppelt, steuer)
+                  kopf_ids, doppelt, steuer, **halten)
 
 
 def hinweise(b: Befund) -> set[str]:
     """Welche Hinweise unter „Reparaturen“ zu diesem Befund gehören – nur was sicher ist."""
-    doppelt = ({WARN_DOPPELT} if b.warn_doppelt else set()) | ({STEUER_DOPPELT} if b.steuer_doppelt else set())
+    doppelt = (({WARN_DOPPELT} if b.warn_doppelt else set()) | ({STEUER_DOPPELT} if b.steuer_doppelt else set())
+               | ({HALTEN_DOPPELT} if b.halten_doppelt else set()) | ({HALTEN_OHNE_STEUERUNG} if b.halten_ohne_steuerung else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

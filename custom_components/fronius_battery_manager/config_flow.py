@@ -14,15 +14,16 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig, NumberSelector, NumberSelectorConfig,
-                                            NumberSelectorMode, SelectOptionDict, SelectSelector, SelectSelectorConfig,
-                                            SelectSelectorMode, TextSelector, TimeSelector)
+from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, EntitySelectorConfig, NumberSelector,
+                                            NumberSelectorConfig, NumberSelectorMode, SelectOptionDict, SelectSelector,
+                                            SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
 
 from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
-                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
+                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
                     CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_WARN_LINK,
-                    CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
+                    CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
+                    HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, NAME, PORT_DEFAULT, POLL_MAX, POLL_MIN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     ZELL_OPTIONEN)
 
@@ -131,6 +132,46 @@ def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Sch
     })
 
 
+# Laden & Halten (Baustein 1): eigene Entitäten; die gemeinsamen (Akku-Modus, Ziel, Ladestand, Schalter …) stehen im
+# Dialog „Akku-Steuerung“
+_LH_ENT = {"lh_reserve": ("number", "fronius_modbus"), "lh_bis": ("input_datetime", None), "lh_vorher": ("input_number", None),
+           "lh_ladesperre": ("input_boolean", None), "lh_werte": ("input_text", None), "lh_leistung": ("sensor", None)}
+_LH_LISTEN = {"lh_backup": "binary_sensor", "lh_netzstatus": "sensor"}
+
+
+def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Laden & Halten“, sonst Vorgabe des Blueprints."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    def entitaet(opt: str, domain: str, integration: str | None) -> tuple:
+        cfg = EntitySelectorConfig(domain=domain, integration=integration) if integration else EntitySelectorConfig(domain=domain)
+        return vol.Optional(opt, description={"suggested_value": wert(opt, HALTEN_ROLLEN[opt][1])}), EntitySelector(cfg)
+
+    ent = dict(entitaet(opt, dom, integ) for opt, (dom, integ) in _LH_ENT.items())
+    notstrom = {vol.Optional(opt, default=list(wert(opt, []) or [])): EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+                for opt, dom in _LH_LISTEN.items()}
+    e = {opt: wert(opt, vorgabe) for opt, (_f, vorgabe) in HALTEN_EINSTELLUNGEN.items()}
+    erweitert = {
+        vol.Required("lh_netzladen", default=bool(e["lh_netzladen"])): BooleanSelector(),
+        vol.Required("lh_sperre", default=bool(e["lh_sperre"])): BooleanSelector(),
+        vol.Required("lh_max_tage", default=e["lh_max_tage"]): NumberSelector(NumberSelectorConfig(
+            min=1, max=14, step=1, unit_of_measurement="d", mode=NumberSelectorMode.BOX)),
+        vol.Required("lh_reserve_max", default=e["lh_reserve_max"]): NumberSelector(NumberSelectorConfig(
+            min=50, max=100, step=1, unit_of_measurement="%", mode=NumberSelectorMode.BOX)),
+        vol.Required("lh_vorzeichen", default=str(e["lh_vorzeichen"])): SelectSelector(SelectSelectorConfig(
+            options=["discharge", "charge"], translation_key="lh_vorzeichen", mode=SelectSelectorMode.DROPDOWN)),
+    }
+    return vol.Schema({
+        vol.Required(CONF_HALTEN_STUFE, default=o.get(CONF_HALTEN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
+        vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
+        vol.Required("erweitert"): section(vol.Schema(erweitert), {"collapsed": True}),
+    })
+
+
 def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, wert in user_input.items():
@@ -229,7 +270,38 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung"])
+        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten"])
+
+    async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
+        „Laden & Halten“. Akku-Modus, Ziel, Ladestand, Schalter und Meldung kommen aus dem Dialog „Akku-Steuerung“."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben, _notizen = altbestand.halten_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in HALTEN_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in HALTEN_LISTEN:
+                neu[opt] = [str(e) for e in (neu.get(opt) or []) if str(e).strip()]
+            for opt in ("lh_max_tage", "lh_reserve_max"):
+                if opt in neu:
+                    neu[opt] = int(neu[opt])
+            gemeinsam = {**o}
+            if neu.get(CONF_HALTEN_STUFE) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in HALTEN_ROLLEN.items())
+                    or any(not (gemeinsam.get(opt) or STEUER_ROLLEN[opt][1]) for opt in HALTEN_PFLICHT_GEMEINSAM)):
+                errors["base"] = "halten_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in HALTEN_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        alte = altbestand.alte_halten(self.hass) or []
+        return self.async_show_form(
+            step_id="laden_halten", data_schema=_halten_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben),
+            errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

@@ -68,7 +68,9 @@ from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARC
                     POLL_MIN)
 from .hinweise import Hinweise, alle_entfernen
 from .kennzahlen import Kennzahlen
+from .halten import LadenHaltenTreiber
 from .steuerung import Steuerung
+from .treiber import Verbund
 from .warnungen import Warnungen
 
 _LOGGER = logging.getLogger(__name__)
@@ -122,8 +124,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     kennzahlen = Kennzahlen(hass, entry)
     warnungen = Warnungen(hass, entry, kennzahlen, hl, bms)
     await warnungen.async_load()
-    steuerung = Steuerung(hass, entry)
-    entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung)
+    verbund = Verbund(hass)  # Akku-Steuerung und Laden & Halten: ein Zuhörer, gemeinsamer Schatten
+    steuerung = Steuerung(hass, entry, verbund)
+    halten = LadenHaltenTreiber(hass, entry, verbund)
+    entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
+                                 halten=halten)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -138,6 +143,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hinweise.async_start()  # Hinweise unter „Reparaturen“ (ab 0.8.0): prüft erst nach dem Start von HA
     steuerung.async_start()  # Akku-Steuerung (2.0, Baustein 1): Stufe „aus“ = tut nichts
+    halten.async_start()  # Laden & Halten (2.0, Baustein 1): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -154,6 +160,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.kennzahlen.async_stop()
     if entry.runtime_data.warnungen is not None:
         entry.runtime_data.warnungen.async_stop()
+    if entry.runtime_data.halten is not None:
+        entry.runtime_data.halten.async_stop()
     if entry.runtime_data.steuerung is not None:
         entry.runtime_data.steuerung.async_stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
@@ -172,6 +180,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.warnungen.apply()
     if entry.runtime_data.steuerung is not None:
         entry.runtime_data.steuerung.apply()
+    if entry.runtime_data.halten is not None:
+        entry.runtime_data.halten.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -631,6 +641,7 @@ class Runtime:
     karten_url: str | None = None  # Lader der Karten im Frontend (Z-006)
     warnungen: Warnungen | None = None  # Zell- und Frühwarnung (2.0, Baustein 0)
     steuerung: Steuerung | None = None  # Akku-Steuerung (2.0, Baustein 1)
+    halten: LadenHaltenTreiber | None = None  # Laden & Halten (2.0, Baustein 1)
 
 
 class Poller:

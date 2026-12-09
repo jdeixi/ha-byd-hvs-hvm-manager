@@ -44,7 +44,8 @@
         "menu_options": {
           "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
           "warnungen": "Zell- und Frühwarnung",
-          "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)"
+          "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
+          "laden_halten": "Laden & Halten (Notstromreserve)"
         }
       },
       "allgemein": {
@@ -182,6 +183,56 @@
             }
           }
         }
+      },
+      "laden_halten": {
+        "title": "Laden & Halten",
+        "description": "Lädt den Akku bis zum Ziel und hält ihn bis zu einer Uhrzeit – über die Notstromreserve oder die Entladesperre, wie die Automation „Laden & Halten“ aus 1.x.\n\nAkku-Modus, Ziel-Ladestand, Ladestand, den Schalter „Laden & Halten“ und wohin Meldungen gehen, stellst du im Dialog „Akku-Steuerung“ ein. Das Laden aus dem Netz macht die Akku-Steuerung.\n\n**Nur beobachten** schreibt nichts und schickt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Laden & Halten“ aus ist. Gerade an: {alte}.",
+        "data": {
+          "halten_stufe": "Stufe"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Wechselrichter und Helfer",
+            "data": {
+              "lh_reserve": "Notstromreserve",
+              "lh_bis": "Halten bis",
+              "lh_vorher": "Gemerkte Notstromreserve",
+              "lh_ladesperre": "Schalter „Ladesperre“",
+              "lh_werte": "Feineinstellungen (Text)",
+              "lh_leistung": "Akku-Leistung (W)"
+            },
+            "data_description": {
+              "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus Speicherreserve“ und nicht „SoC-Minimum“.",
+              "lh_vorher": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "lh_leistung": "Nur für „Halten über Entladesperre“: erkennt, wenn der Akku trotz Sperre entlädt."
+            }
+          },
+          "notstrom": {
+            "name": "Stromausfall erkennen (optional)",
+            "data": {
+              "lh_backup": "Schalt-Sensoren (an = Notstrom)",
+              "lh_netzstatus": "Netzstatus (off_grid)"
+            },
+            "data_description": {
+              "lh_backup": "Binärsensoren, die im Notstrombetrieb „an“ sind.",
+              "lh_netzstatus": "Sensoren, die im Notstrom „off_grid“ melden, z. B. „Netzstatus“ von fronius_modbus. Nach 30 s endet das Halten."
+            }
+          },
+          "erweitert": {
+            "name": "Erweitert",
+            "data": {
+              "lh_netzladen": "Vorher aus dem Netz bis zum Ziel laden",
+              "lh_sperre": "Halten über Entladesperre statt Notstromreserve",
+              "lh_max_tage": "Höchstens halten (Tage)",
+              "lh_reserve_max": "Höchste Notstromreserve (%)",
+              "lh_vorzeichen": "Vorzeichen der Akku-Leistung"
+            },
+            "data_description": {
+              "lh_sperre": "Braucht in der Akku-Steuerung den Speicher-Steuermodus und den Merker „hält über Entladesperre“. Verhalten bei Stromausfall nicht getestet.",
+              "lh_reserve_max": "Mehr schreibt Laden & Halten nie als Notstromreserve (ein GEN24 lehnte über 95 % ab)."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -194,7 +245,8 @@
       "logs_nur_hvs": "Tageslogs nicht möglich: Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
       "logs_tuerme": "Tageslogs nicht möglich: Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
       "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port.",
-      "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer)."
+      "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
+      "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“."
     }
   },
   "issues": {
@@ -233,6 +285,14 @@
     "steuer_doppelt": {
       "title": "Alte Automation „Akku-Steuerung“ läuft noch",
       "description": "Die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x sind noch an: {steuer_links}. Damit nie zwei Stellen den Wechselrichter schalten, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+    },
+    "halten_doppelt": {
+      "title": "Alte Automation „Laden & Halten“ läuft noch",
+      "description": "Laden & Halten von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Laden & Halten“ von 1.x sind noch an: {halten_links}. Damit nie zwei Stellen die Notstromreserve schreiben, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+    },
+    "halten_ohne_steuerung": {
+      "title": "Laden & Halten: niemand lädt aus dem Netz",
+      "description": "Laden & Halten steht auf „Aktiv“, aber weder die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“ noch ist eine Automation „Akku-Steuerung“ von 1.x an. Dann stellt Laden & Halten zwar den Akku-Modus auf „Laden aus Netz“, aber niemand schaltet den Wechselrichter um. Stelle die Akku-Steuerung auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren). Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {
@@ -356,6 +416,12 @@
         "aus": "Aus",
         "beobachten": "Nur beobachten (nichts schreiben)",
         "aktiv": "Aktiv"
+      }
+    },
+    "lh_vorzeichen": {
+      "options": {
+        "discharge": "+ = Entladen (byd_hvs)",
+        "charge": "+ = Laden"
       }
     }
   },

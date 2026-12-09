@@ -18,7 +18,8 @@ Zwei Wege zu halten, wie im Blueprint:
   Meldungen“ (Baustein 5). Was mit einer Meldung passiert, entscheidet der Treiber.
 - „Von einer Automation geschaltet“ (``parent_id``): Der Treiber gibt jedem eigenen Schreiben eine ``parent_id``. In HA
   fehlt sie bei Läufen aus Zeit-Auslösern; dann löste das eigene Ausschalten nach misslungenem Zurückschreiben einen
-  zweiten Ende-Lauf aus (doppelte Fehlermeldung). Der 1.x-Prüfstand rechnete schon wie hier.
+  zweiten Ende-Lauf aus (doppelte Fehlermeldung; im Wegwerf-HA mit dem Blueprint nachgemessen, dev/test_halten_ha.mjs
+  Fall 9: 2 Meldungen, 2.0: 1). Der 1.x-Prüfstand rechnete schon wie hier.
 """
 
 from __future__ import annotations

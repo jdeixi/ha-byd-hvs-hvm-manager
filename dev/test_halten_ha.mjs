@@ -1,0 +1,374 @@
+// Baustein 1 im Wegwerf-HA (Z-032): Laden & Halten der Integration mit Nachbau fronius_modbus und den Helfern von 1.x.
+//   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_halten_ha.mjs <Ordner>
+// Prüft: Stufe aus tut nichts, Dialog (Pflichtfeld Notstromreserve), Probelauf mit beiden Teilen auf „Nur beobachten“
+// (Laden & Halten → Steuerung → Laden & Halten nur im Schatten), Mischung „Laden & Halten beobachtet, Steuerung aktiv“
+// schreibt nie, ganzer Ablauf aktiv (laden, halten, ausschalten), Ende über die Uhrzeit mit misslungenem Zurückschreiben
+// gibt genau eine Fehlermeldung (parent_id), umgekehrte Mischung mit der alten Automation „Akku-Steuerung“, alte
+// Automation „Laden & Halten“ an (nur beobachten, Hinweise unter „Reparaturen“), Halten über die Entladesperre mit beiden
+// Teilen aktiv, Stromausfall als Vorlage mit 30 s (und: steht er beim Einhängen schon an, löst er nicht aus). Zum Schluss
+// der Vergleich mit dem Blueprint von 1.x (nur Ausgabe). Räumt alte Automationen und Blueprints wieder weg. Dauert etwa
+// 25 Minuten.
+import fs from "node:fs";
+import path from "node:path";
+import { haTest } from "./ha_test.mjs";
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
+const NEU = "fronius_battery_manager";
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+
+async function verbinden() {
+  for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
+  const h = await haTest(dir);
+  for (let i = 0; i < 120; i++) { if ((await h.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+  return h;
+}
+const ha = await verbinden();
+const svc = (domain, service, service_data = {}) => ha.callWS({ type: "call_service", domain, service, service_data });
+const zustand = async (id) => (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === id);
+const wert = async (id) => (await zustand(id))?.state;
+const bis = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(300); } return null; };
+const pushes = async () => ((await zustand("sensor.nachbau_handy")) || { attributes: { meldungen: [] } }).attributes.meldungen;
+const geschrieben = async () => ((await zustand("sensor.nachbau_wr_schreiben")) || { attributes: { liste: [] } }).attributes.liste;
+const nachbau = (d) => svc("fronius_modbus", "nachbau_setzen", d);
+const logbuch = async (seit) => (await ha.callWS({ type: "logbook/get_events", start_time: seit })).map((e) => e.message || "");
+const logbuchRoh = async (seit) => ha.callWS({ type: "logbook/get_events", start_time: seit });
+// Startzeit fürs Logbuch nach der Uhr von HA (HA filtert nach seiner Uhr; die Uhr des Rechners kann abweichen)
+const haJetzt = async () => (await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ template: "{{ utcnow().isoformat() }}" }) })).text()).trim();
+
+const SM = "select.nachbau_wr_speicher_steuermodus", NL = "number.nachbau_wr_netz_ladeleistung";
+const NE = "number.nachbau_wr_netz_entladeleistung", SOC = "sensor.nachbau_wr_ladestand", RES = "number.nachbau_wr_notstromreserve";
+const MODUS = "input_select.akku_modus", HALTEN = "input_boolean.akku_laden_halten", BIS = "input_datetime.akku_halten_bis";
+const VORHER = "input_number.akku_halten_reserve_vorher", ZIEL = "input_number.akku_ziel_ladestand";
+const MERKER = "input_boolean.akku_halten_sperre_eingriff", NOT = "binary_sensor.test_notstrom";
+
+// ---- Vorbereitung: 1.x aus, Eintrag, Helfer wie in 1.x, Nachbau ----
+for (const alt of await ha.callWS({ type: "config_entries/get", domain: "byd_hvs_logger" })) {
+  if (!alt.disabled_by) await ha.callWS({ type: "config_entries/disable", entry_id: alt.entry_id, disabled_by: "user" });
+}
+let eintrag = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
+if (!check("2.0 läuft (sonst erst test_einrichten.mjs)", eintrag && eintrag.state === "loaded", eintrag ? eintrag.state : "kein Eintrag")) process.exit(1);
+const diagAlle = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data;
+const diag = async () => (await diagAlle()).halten;
+
+const HELFER = [
+  ["input_select", { name: "akku_modus", options: ["Automatik", "Laden aus Netz", "Entladen"] }],
+  ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100, mode: "slider", unit_of_measurement: "W" }],
+  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" }],
+  ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5, mode: "slider", unit_of_measurement: "h" }],
+  ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
+  ["input_boolean", { name: "akku_laden_halten" }], ["input_boolean", { name: "akku_halten_sperre_eingriff" }],
+  ["input_boolean", { name: "akku_bremse_eingriff" }], ["input_boolean", { name: "akku_halten_ladesperre" }],
+  ["input_datetime", { name: "akku_halten_bis", has_date: true, has_time: true }],
+  ["input_number", { name: "akku_halten_reserve_vorher", min: 0, max: 100, step: 1, mode: "box" }],
+  ["input_text", { name: "akku_halten_werte", max: 255 }],
+];
+for (const [dom, cfg] of HELFER) {
+  if (!(await zustand(`${dom}.${cfg.name}`))) await ha.callWS({ type: `${dom}/create`, ...cfg });
+}
+check("Helfer wie in 1.x da", (await bis(async () => (await zustand(MODUS)) && (await zustand(BIS)) && (await zustand(VORHER)), 10000)) !== null);
+await svc("input_number", "set_value", { entity_id: "input_number.akku_ladeleistung", value: 2500 });
+await svc("input_number", "set_value", { entity_id: ZIEL, value: 60 });
+await svc("input_number", "set_value", { entity_id: "input_number.akku_hochstdauer", value: 1 });
+await svc("input_number", "set_value", { entity_id: VORHER, value: 0 });
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+
+async function optionen(schritt, eingabe) {
+  let f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: schritt });
+  if (f.type !== "form") return f;
+  return ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, eingabe);
+}
+const WR = { st_steuermodus: SM, st_netz_laden: NL, st_netz_entladen: NE, st_soc: SOC };
+const steuerung = (stufe, wr = WR) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy", wechselrichter: wr, helfer: {},
+  erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
+const halten = (stufe, { entitaeten = { lh_reserve: RES }, notstrom = {}, erweitert = {} } = {}) => optionen("laden_halten", {
+  halten_stufe: stufe, entitaeten, notstrom,
+  erweitert: { lh_netzladen: true, lh_sperre: false, lh_max_tage: 3, lh_reserve_max: 95, lh_vorzeichen: "discharge", ...erweitert } });
+const notstrom = (s) => ha.fetchWithAuth(`/api/states/${NOT}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ state: s }) });
+const bisIn = (s) => svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(Date.now() / 1000) + s });
+const BP = path.join(dir, "blueprints", "automation", "test");
+const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
+const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);
+
+async function ruhe() {  // alles zurück: Halten aus, Reserve 5, gemerkt 0, Modus Automatik, Listen leer
+  await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+  await sleep(1500);
+  await nachbau({ fehler: false, weg: false, modus: "auto" });
+  await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+  await svc("number", "set_value", { entity_id: RES, value: 5 });
+  await svc("input_number", "set_value", { entity_id: VORHER, value: 0 });
+  await sleep(1500);
+  await nachbau({ liste_leeren: true });
+  await svc("nachbau_handy", "leeren");
+}
+
+// sauber anfangen
+for (const id of ["test_alte_steuerung", "test_alte_halten"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
+await halten("aus");
+await steuerung("aus");
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 1) Stufe „aus“: nichts läuft ----
+let d = await diag();
+check("Stufe aus: Laden & Halten läuft nicht", d && d.laeuft === false && d.stufe === "aus", J(d));
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+await sleep(3000);
+check("Stufe aus: kein Schreiben, Modus bleibt", (await geschrieben()).length === 0 && (await wert(MODUS)) === "Automatik", J(await geschrieben()));
+await ruhe();
+
+// ---- 2) Dialog: Notstromreserve ist Pflicht ----
+let r = await halten("aktiv", { entitaeten: {} });
+check("Dialog: ohne Notstromreserve Fehler", r.type === "form" && r.errors?.base === "halten_unvollstaendig", J(r.errors));
+await steuerung("aus", {});  // Akku-Steuerung ohne Speicher-Steuermodus gespeichert
+r = await halten("aktiv");
+check("Dialog: ohne Speicher-Steuermodus (Akku-Steuerung) Fehler", r.type === "form" && r.errors?.base === "halten_unvollstaendig", J(r.errors));
+await steuerung("aus");
+
+// ---- 3) Probelauf: beide „Nur beobachten“ – Laden & Halten → Steuerung → Laden & Halten im Schatten ----
+check("Dialog: Steuerung beobachten", (await steuerung("beobachten")).type === "create_entry");
+check("Dialog: Laden & Halten beobachten", (await halten("beobachten")).type === "create_entry");
+await sleep(1500);
+d = await diag();
+check("Beobachten: läuft, wirksam beobachten", d.laeuft && d.wirksam === "beobachten", J(d));
+const t3 = await haJetzt();
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+await sleep(4000);
+await nachbau({ soc: 60.5 });
+// Steuerung beendet im Schatten, Laden & Halten wartet 20 s und hält im Schatten
+await bis(async () => (await logbuch(t3)).some((m) => m.includes("würde melden: Akku – Laden & Halten: Hält")), 60000);
+let log = await logbuch(t3);
+check("Probelauf: „würde Akku-Modus auf Laden aus Netz“", log.some((m) => m.startsWith("Nur beobachten – würde") && m.includes("„Laden aus Netz“")), J(log.slice(0, 12)));
+check("Probelauf: Steuerung folgt im Schatten („charge_from_grid“)", log.some((m) => m.includes("„charge_from_grid“")));
+check("Probelauf: Laden & Halten „würde melden … Laden & Halten“", log.some((m) => m.includes("würde melden: Akku – Laden & Halten:")));
+check("Probelauf: am Ziel „würde Notstromreserve auf 60“", log.some((m) => m.includes("Notstromreserve") && m.includes("„60“")), J(log));
+check("Probelauf: Wechselrichter und Helfer unberührt", (await geschrieben()).length === 0 && (await wert(MODUS)) === "Automatik"
+      && Number(await wert(VORHER)) === 0 && Number(await wert(RES)) === 5, J(await geschrieben()));
+check("Probelauf: kein Push", (await pushes()).length === 0, J(await pushes()));
+const t3b = await haJetzt();
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+// das Logbuch kommt aus der Datenbank (Recorder schreibt gesammelt) – warten statt fester Pause
+const aus5 = (l) => l.some((m) => m.includes("Notstromreserve") && m.includes("„5“"));
+const t3c = Date.now();
+await bis(async () => aus5(await logbuch(t3b)), 30000);
+log = await logbuch(t3b);
+{ // wie spät hat Laden & Halten nach dem Ausschalten reagiert (Zeit nach HA)?
+  const roh = await logbuchRoh(t3b), aus = (await zustand(HALTEN)).last_changed;
+  const e = roh.find((x) => (x.message || "").includes("Notstromreserve") && (x.message || "").includes("„5“"));
+  const ms = e ? Math.round((Number(e.when) * 1000) - Date.parse(aus)) : null;
+  console.log(`  (ausschalten: Logbuch nach ${((Date.now() - t3c) / 1000).toFixed(1)} s, Laden & Halten ${ms} ms nach dem Schalter)`);
+}
+check("Probelauf: ausschalten „würde Notstromreserve auf 5“", aus5(log), J(log));
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 4) Mischung: Laden & Halten beobachtet, Steuerung aktiv → nie ein echtes Schreiben ----
+await steuerung("aktiv");
+await sleep(1500);
+const t4 = await haJetzt();
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+await sleep(8000);
+log = await logbuch(t4);
+check("Mischung: Laden & Halten nur „würde …“", log.some((m) => m.startsWith("Nur beobachten – würde") && m.includes("„Laden aus Netz“")), J(log.slice(0, 6)));
+check("Mischung: Steuerung (aktiv) schreibt nichts", (await geschrieben()).length === 0 && (await wert(MODUS)) === "Automatik", J(await geschrieben()));
+await ruhe();
+
+// ---- 5) Beide aktiv: laden, am Ziel halten, ausschalten ----
+check("Dialog: Laden & Halten aktiv", (await halten("aktiv")).type === "create_entry");
+await sleep(1500);
+d = await diag();
+check("Aktiv: wirksam aktiv", d.wirksam === "aktiv", J(d));
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("Aktiv: Modus „Laden aus Netz“", (await bis(async () => (await wert(MODUS)) === "Laden aus Netz", 10000)) !== null, await wert(MODUS));
+check("Aktiv: Steuerung lädt", (await bis(async () => (await geschrieben()).length >= 2, 15000)) !== null, J(await geschrieben()));
+check("Aktiv: Reserve vorher gemerkt (5)", Number(await wert(VORHER)) === 5, await wert(VORHER));
+const p5 = await bis(async () => (await pushes()).find((m) => m.title === "Akku – Laden & Halten"), 10000);
+check("Aktiv: Push „Lädt aus dem Netz bis 60 % …“", !!p5 && p5.message.startsWith("Lädt aus dem Netz bis 60 %"), p5?.message);
+await nachbau({ soc: 60.5 });
+check("Ziel: Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 45000)) !== null, await wert(RES));
+let liste = await geschrieben();
+check("Ziel: Reihenfolge laden → auto → Reserve", J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
+      ["steuermodus", "auto"], ["notstromreserve", 60]]), J(liste));
+const p5b = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Hält 60 %")), 10000);
+check("Ziel: Push „Hält 60 % bis …“", !!p5b, J((await pushes()).map((m) => m.message)));
+await svc("nachbau_handy", "leeren");
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+check("Aus: Reserve zurück auf 5", (await bis(async () => Number(await wert(RES)) === 5, 15000)) !== null, await wert(RES));
+check("Aus: gemerkter Wert 0", (await bis(async () => Number(await wert(VORHER)) === 0, 10000)) !== null, await wert(VORHER));
+const p5c = await bis(async () => (await pushes()).find((m) => m.title === "Akku – Laden & Halten beendet"), 10000);
+check("Aus: Push „Beendet (ausgeschaltet). Notstromreserve wieder 5 % …“", !!p5c && p5c.message.startsWith("Beendet (ausgeschaltet). Notstromreserve wieder 5 %"), p5c?.message);
+await ruhe();
+
+// ---- 6) Ende über die Uhrzeit, Zurückschreiben scheitert: genau eine Fehlermeldung (eigenes Ausschalten hat parent_id) ----
+await nachbau({ soc: 70 });  // über dem Ziel: hält sofort
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("sofort halten: Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 15000)) !== null, await wert(RES));
+const ende6 = Date.now() + 75e3;
+await svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(ende6 / 1000) });
+await sleep(2000);
+check("„Halten bis“ in 75 s: hält weiter", (await wert(HALTEN)) === "on" && Number(await wert(RES)) === 60);
+await nachbau({ fehler: true, liste_leeren: true });
+await svc("nachbau_handy", "leeren");
+const fehlerMeldungen = async () => (await pushes()).filter((m) => (m.message || "").includes("aber die Notstromreserve steht noch auf"));
+check("Ende: Fehlermeldung nach Ablauf und 2 min Warten", (await bis(async () => (await fehlerMeldungen()).length > 0, ende6 - Date.now() + 140e3)) !== null,
+      J((await pushes()).map((m) => m.message)));
+check("Ende: Schalter aus", (await bis(async () => (await wert(HALTEN)) === "off", 10000)) !== null);
+await nachbau({ fehler: false });
+await sleep(12000);
+check("Ende: genau eine Fehlermeldung", (await fehlerMeldungen()).length === 1, J((await pushes()).map((m) => m.message)));
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 6b) Stromausfall (Vorlage, 30 s): löst erst nach 30 s aus ----
+await notstrom("off");
+check("Dialog: Notstrom-Sensor", (await halten("aktiv", { notstrom: { lh_backup: [NOT] } })).type === "create_entry");
+await sleep(1500);
+await nachbau({ soc: 70 });
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("Ausfall: hält 60", (await bis(async () => Number(await wert(RES)) === 60, 15000)) !== null, await wert(RES));
+await svc("nachbau_handy", "leeren");
+const t6b = Date.now();
+await notstrom("on");
+await sleep(20000);
+check("Ausfall: nach 20 s hält es noch", (await wert(HALTEN)) === "on" && Number(await wert(RES)) === 60);
+check("Ausfall: nach 30 s beendet, Reserve 5", (await bis(async () => Number(await wert(RES)) === 5 && (await wert(HALTEN)) === "off", 25000)) !== null,
+      `${Math.round((Date.now() - t6b) / 1000)} s`);
+const p6b = (await pushes()).find((m) => (m.message || "").startsWith("Beendet (Stromausfall erkannt"));
+check("Ausfall: Push „Beendet (Stromausfall erkannt …)“", !!p6b, J((await pushes()).map((m) => m.message)));
+await notstrom("off");
+await ruhe();
+
+// ---- 6c) Ausfall steht beim Einhängen schon an: löst nicht aus; erst nach aus → an ----
+await nachbau({ soc: 70 });
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+await bis(async () => Number(await wert(RES)) === 60, 15000);
+await notstrom("on");
+await halten("aktiv", { notstrom: { lh_backup: [NOT] }, erweitert: { lh_max_tage: 4 } });  // neu einhängen, während er ansteht
+await sleep(40000);
+check("Ausfall beim Einhängen schon da: löst nicht aus", (await wert(HALTEN)) === "on" && Number(await wert(RES)) === 60);
+await notstrom("off");
+await sleep(1000);
+await notstrom("on");
+check("danach aus → an: löst wieder aus", (await bis(async () => (await wert(HALTEN)) === "off", 45000)) !== null);
+await notstrom("off");
+await halten("aktiv");
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 6d) Halten über die Entladesperre, beide aktiv: Steuerung sperrt am Ziel direkt, Laden & Halten löst am Ende ----
+check("Dialog: Entladesperre", (await halten("aktiv", { erweitert: { lh_sperre: true } })).type === "create_entry");
+await sleep(1500);
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("Sperre: Merker an, lädt", (await bis(async () => (await wert(MERKER)) === "on" && (await wert(SM)) === "charge_from_grid", 15000)) !== null,
+      `${await wert(MERKER)} ${await wert(SM)}`);
+await nachbau({ soc: 60.5 });
+check("Sperre: am Ziel Entladen gesperrt", (await bis(async () => (await wert(SM)) === "block_discharging", 20000)) !== null, await wert(SM));
+const p6d = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Hält 60 %")), 45000);
+check("Sperre: Push „Hält 60 % … (Entladen gesperrt)“", !!p6d && p6d.message.includes("Entladen gesperrt"), J((await pushes()).map((m) => m.message)));
+liste = await geschrieben();
+check("Sperre: Schreiben laden → sperren (Steuerung) → sperren (Laden & Halten), nie „auto“ dazwischen",
+      J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500], ["steuermodus", "block_discharging"],
+                      ["steuermodus", "block_discharging"]]), J(liste));
+await nachbau({ liste_leeren: true });
+await svc("nachbau_handy", "leeren");
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+check("Sperre aus: Steuermodus auto, Merker aus", (await bis(async () => (await wert(SM)) === "auto" && (await wert(MERKER)) === "off", 20000)) !== null,
+      `${await wert(SM)} ${await wert(MERKER)}`);
+const p6e = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Beendet (ausgeschaltet). Entladesperre gelöst.")), 10000);
+check("Sperre aus: Push „Beendet (ausgeschaltet). Entladesperre gelöst. …“", !!p6e, J((await pushes()).map((m) => m.message)));
+check("Sperre aus: genau ein Schreiben „auto“", J(await geschrieben()) === J([["steuermodus", "auto"]]), J(await geschrieben()));
+await halten("aktiv");
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 7) Umgekehrte Mischung: Laden & Halten (2.0) aktiv, Steuerung 2.0 „aktiv“ aber die alte läuft → nur die alte lädt ----
+fs.mkdirSync(BP, { recursive: true });
+const BP_1X = path.join("..", "ha-byd-hvs-hvm-logger", "blueprints", "automation");
+fs.copyFileSync(path.join(BP_1X, "fronius_akku_steuerung.yaml"), path.join(BP, "fronius_akku_steuerung.yaml"));
+fs.copyFileSync(path.join(BP_1X, "fronius_akku_laden_halten.yaml"), path.join(BP, "fronius_akku_laden_halten.yaml"));
+await svc("automation", "reload");
+check("alte Steuerung angelegt", (await automation("test_alte_steuerung", { alias: "Test alte Akku-Steuerung", use_blueprint: { path: "test/fronius_akku_steuerung.yaml",
+  input: { storage_mode_entity: SM, grid_charge_entity: NL, grid_discharge_entity: NE, soc_entity: SOC } } })) === 200);
+const ALT_ST = "automation.test_alte_akku_steuerung";
+await bis(async () => (await zustand(ALT_ST)), 15000);
+await svc("automation", "turn_on", { entity_id: ALT_ST });
+check("Steuerung 2.0 wirksam beobachten", (await bis(async () => (await diagAlle()).steuerung?.wirksam === "beobachten", 10000)) !== null);
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("umgekehrt: die alte lädt", (await bis(async () => (await wert(SM)) === "charge_from_grid", 15000)) !== null, await wert(SM));
+await nachbau({ soc: 60.5 });
+check("umgekehrt: am Ziel Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 60000)) !== null, await wert(RES));
+liste = await geschrieben();
+check("umgekehrt: jeder Schritt genau einmal", J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
+      ["steuermodus", "auto"], ["notstromreserve", 60]]), J(liste));
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+check("umgekehrt: aus → Reserve 5", (await bis(async () => Number(await wert(RES)) === 5, 15000)) !== null, await wert(RES));
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- 8) Alte Automation „Laden & Halten“ an: 2.0 beobachtet; Hinweise „läuft noch“ und „niemand lädt“ ----
+const HALTEN_EIN = { hold_entity: HALTEN, until_entity: BIS, before_entity: VORHER, mode_entity: MODUS, target_entity: ZIEL,
+  block_marker_entity: "input_boolean.akku_halten_sperre_eingriff", charge_lock_entity: "input_boolean.akku_halten_ladesperre",
+  brake_active_entity: "input_boolean.akku_bremse_eingriff", values_entity: "input_text.akku_halten_werte", soc_entity: SOC,
+  reserve_entity: RES, storage_mode_entity: SM,
+  notify_actions: [{ action: "notify.mobile_app_testhandy", data: { title: "{{ title }}", message: "{{ message }}" } }] };
+check("alte Laden & Halten angelegt", (await automation("test_alte_halten", { alias: "Test alte Laden Halten", use_blueprint: { path: "test/fronius_akku_laden_halten.yaml",
+  input: HALTEN_EIN } })) === 200);
+const ALT_LH = "automation.test_alte_laden_halten";
+await bis(async () => (await zustand(ALT_LH)), 15000);
+await svc("automation", "turn_on", { entity_id: ALT_LH });
+await svc("automation", "turn_off", { entity_id: ALT_ST });
+await steuerung("aus");
+check("alte Laden & Halten an: 2.0 wirksam beobachten", (await bis(async () => { const x = await diag(); return x.wirksam === "beobachten" && x.alte_an === 1; }, 10000)) !== null, J(await diag()));
+const i8 = await bis(async () => (await issue("halten_doppelt")) && (await issue("halten_ohne_steuerung")), 200000);
+check("Hinweise „Laden & Halten läuft noch“ und „niemand lädt“", !!i8, J((await diagAlle()).hinweise));
+check("Hinweis nennt die alte Automation", ((await issue("halten_doppelt"))?.translation_placeholders?.halten_links || "").includes(ALT_LH));
+await svc("automation", "turn_off", { entity_id: ALT_LH });
+await steuerung("aktiv");
+check("alte aus, Steuerung aktiv: beide Hinweise weg", (await bis(async () => !(await issue("halten_doppelt")) && !(await issue("halten_ohne_steuerung")), 30000)) !== null);
+check("alte aus: wirksam aktiv", (await diag()).wirksam === "aktiv", J(await diag()));
+
+// ---- 9) Vergleich mit 1.x (nur Ausgabe): gleicher Fall wie 6) mit dem Blueprint ----
+await halten("beobachten");
+await steuerung("aus");
+await svc("automation", "turn_on", { entity_id: ALT_LH });
+await ruhe();
+await nachbau({ soc: 70 });
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+if (await bis(async () => Number(await wert(RES)) === 60, 45000)) {
+  const ende9 = Date.now() + 75e3;
+  await svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(ende9 / 1000) });
+  await sleep(2000);
+  await nachbau({ fehler: true, liste_leeren: true });
+  await svc("nachbau_handy", "leeren");
+  await bis(async () => (await fehlerMeldungen()).length > 0, ende9 - Date.now() + 140e3);
+  await sleep(140e3);  // ein zweiter Ende-Lauf bräuchte noch einmal 2 min
+  console.log(`  (1.x-Blueprint: ${(await fehlerMeldungen()).length} Fehlermeldung(en) bei misslungenem Zurückschreiben nach Ablauf – 2.0: 1)`);
+} else console.log("  (1.x-Blueprint: hielt nicht – Vergleich übersprungen)");
+await svc("automation", "turn_off", { entity_id: ALT_LH });
+await nachbau({ soc: 40 });
+await ruhe();
+
+// ---- aufräumen ----
+for (const id of ["test_alte_steuerung", "test_alte_halten"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
+for (const f of ["fronius_akku_steuerung.yaml", "fronius_akku_laden_halten.yaml"]) fs.rmSync(path.join(BP, f), { force: true });
+await svc("automation", "reload");
+await halten("aus");
+await steuerung("aus");
+ha.close();
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);

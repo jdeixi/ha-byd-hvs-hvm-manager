@@ -30,7 +30,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 
 from .const import (CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL, FRUEH_OPTIONEN, KENNZAHL_IDS,
-                    STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    HALTEN_BP_EINGABEN, STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -241,3 +241,53 @@ def steuer_vorgaben(hass: HomeAssistant) -> tuple[dict[str, Any], list[str]]:
         notizen.append("Zusätzliche Aktionen nach „Automatik“: kein einzelnes Skript – nicht übernommen")
     return optionen, notizen
 
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Laden & Halten (Baustein 1)
+
+HALTEN_BLUEPRINTS = ("fronius_akku_laden_halten.yaml", "fronius_akku_laden_halten_en.yaml")
+
+
+@callback
+def halten_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Laden & Halten“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in HALTEN_BLUEPRINTS]
+
+
+@callback
+def alte_halten(hass: HomeAssistant) -> list[str] | None:
+    """Eingeschaltete Automationen aus dem Blueprint „Laden & Halten“ (dann bleibt 2.0 bei „Nur beobachten“).
+    None = nicht prüfbar (dann ebenfalls „Nur beobachten“)."""
+    try:
+        ids = [e for e, _ in halten_automationen(hass)]
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Laden & Halten“ nicht prüfbar – Laden & Halten schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def halten_vorgaben(hass: HomeAssistant) -> tuple[dict[str, Any], list[str]]:
+    """Vorgaben für den Dialog „Laden & Halten“ aus der alten Automation (nur, wenn es genau eine gibt). Nur die eigenen
+    Entitäten und Einstellungen; die gemeinsamen kommen aus dem Dialog der Steuerung. Nie eine Ausnahme."""
+    try:
+        liste = halten_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Laden & Halten“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}, ["Automation „Laden & Halten“ nicht lesbar"]
+    if len(liste) != 1:
+        return {}, ([f"{len(liste)} Automationen „Laden & Halten“ ({', '.join(e for e, _ in liste)}) – nichts übernommen"]
+                    if liste else [])
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in HALTEN_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, bool) or (isinstance(wert, (int, float)) and not isinstance(wert, bool)):
+            optionen[opt] = wert
+        elif isinstance(wert, list) and all(isinstance(w, str) for w in wert):
+            optionen[opt] = [w.strip() for w in wert if w.strip()]
+    return optionen, []

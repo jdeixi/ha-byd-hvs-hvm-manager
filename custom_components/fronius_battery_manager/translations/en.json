@@ -44,7 +44,8 @@
         "menu_options": {
           "allgemein": "General (polling, BMS log, daily archive)",
           "warnungen": "Cell and early warning",
-          "steuerung": "Battery control (mode, charge from grid)"
+          "steuerung": "Battery control (mode, charge from grid)",
+          "laden_halten": "Charge & hold (backup reserve)"
         }
       },
       "allgemein": {
@@ -182,6 +183,56 @@
             }
           }
         }
+      },
+      "laden_halten": {
+        "title": "Charge & hold",
+        "description": "Charges the battery to the target and holds it until a given time – via the backup reserve or the discharge block, like the 1.x automation \"Charge & hold\".\n\nBattery mode, target state of charge, state of charge, the \"charge & hold\" switch and where notifications go are set in the \"Battery control\" dialog. Charging from the grid is done by the battery control.\n\n**Observe only** writes nothing and sends nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when the old \"Charge & hold\" automation is off. Switched on right now: {alte}.",
+        "data": {
+          "halten_stufe": "Level"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Inverter and helpers",
+            "data": {
+              "lh_reserve": "Backup reserve",
+              "lh_bis": "Hold until",
+              "lh_vorher": "Remembered backup reserve",
+              "lh_ladesperre": "Switch \"charge block\"",
+              "lh_werte": "Fine settings (text)",
+              "lh_leistung": "Battery power (W)"
+            },
+            "data_description": {
+              "lh_reserve": "Number entity \"backup reserve\" of fronius_modbus (web access) – not \"Modbus storage reserve\" and not \"SoC minimum\".",
+              "lh_vorher": "Empty = default from the 1.x helper file.",
+              "lh_leistung": "Only for \"hold via discharge block\": detects when the battery discharges despite the block."
+            }
+          },
+          "notstrom": {
+            "name": "Detect a power outage (optional)",
+            "data": {
+              "lh_backup": "Binary sensors (on = backup power)",
+              "lh_netzstatus": "Grid status (off_grid)"
+            },
+            "data_description": {
+              "lh_backup": "Binary sensors that are \"on\" in backup operation.",
+              "lh_netzstatus": "Sensors that report \"off_grid\" in backup operation, e.g. \"grid status\" of fronius_modbus. Holding ends after 30 s."
+            }
+          },
+          "erweitert": {
+            "name": "Advanced",
+            "data": {
+              "lh_netzladen": "Charge from the grid up to the target first",
+              "lh_sperre": "Hold via discharge block instead of the backup reserve",
+              "lh_max_tage": "Hold for at most (days)",
+              "lh_reserve_max": "Highest backup reserve (%)",
+              "lh_vorzeichen": "Sign of the battery power"
+            },
+            "data_description": {
+              "lh_sperre": "Needs the storage control mode and the flag \"holding via discharge block\" in the battery control. Behaviour during a power outage is untested.",
+              "lh_reserve_max": "Charge & hold never writes more than this as backup reserve (a GEN24 refused anything above 95 %)."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -194,7 +245,8 @@
       "logs_nur_hvs": "Daily logs are not possible: the BYD logger format exists only for HVS so far (here {typ}).",
       "logs_tuerme": "Daily logs are not possible: the BYD logger format has room for at most {max} towers (here {n}).",
       "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port.",
-      "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers)."
+      "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers).",
+      "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch."
     }
   },
   "issues": {
@@ -233,6 +285,14 @@
     "steuer_doppelt": {
       "title": "Old \"Battery control\" automation is still running",
       "description": "The battery control of Fronius Battery Manager is set to \"Active\", but these automations from the 1.x blueprint \"Battery control\" are still switched on: {steuer_links}. So that never two places switch the inverter, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "halten_doppelt": {
+      "title": "Old \"Charge & hold\" automation is still running",
+      "description": "Charge & hold of Fronius Battery Manager is set to \"Active\", but these automations from the 1.x blueprint \"Charge & hold\" are still switched on: {halten_links}. So that never two places write the backup reserve, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "halten_ohne_steuerung": {
+      "title": "Charge & hold: nobody charges from the grid",
+      "description": "Charge & hold is set to \"Active\", but neither the battery control of Fronius Battery Manager is \"Active\" nor is a 1.x \"Battery control\" automation switched on. Charge & hold then sets the battery mode to \"Charge from grid\", but nobody switches the inverter. Set the battery control to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure). This notice disappears by itself."
     }
   },
   "entity": {
@@ -356,6 +416,12 @@
         "aus": "Off",
         "beobachten": "Observe only (write nothing)",
         "aktiv": "Active"
+      }
+    },
+    "lh_vorzeichen": {
+      "options": {
+        "discharge": "+ = discharging (byd_hvs)",
+        "charge": "+ = charging"
       }
     }
   },

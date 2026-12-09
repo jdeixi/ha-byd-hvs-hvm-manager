@@ -140,3 +140,33 @@ STEUER_BP_EINGABEN = {"mode_entity": "st_modus", "power_entity": "st_leistung", 
                       "block_marker_entity": "st_merker", "brake_active_entity": "st_bremse", "option_auto": "st_opt_auto",
                       "option_charge": "st_opt_laden", "option_discharge": "st_opt_entladen", "option_block": "st_opt_sperren",
                       "allowed_users": CONF_STEUER_ERLAUBT}
+
+# Laden & Halten (2.0, Baustein 1 – halten.py, laden_halten_kern.py). Eigene Stufe (Vorgabe „aus“). Gemeinsame Entitäten
+# kommen aus den Optionen der Steuerung (st_modus, st_ziel, st_soc, st_steuermodus, st_halten, st_merker, st_bremse), dazu
+# Option der Sperre und „auto“, Skript nach „auto“ und Ziel der Meldung – so schreibt Laden & Halten nie einen Helfer, den
+# die Steuerung nicht liest.
+CONF_HALTEN_STUFE = "halten_stufe"
+HALTEN_GEMEINSAM = {"st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_steuermodus": "steuermodus",
+                    "st_halten": "halten", "st_merker": "merker", "st_bremse": "bremse"}
+# Speicher-Steuermodus ist Pflicht (im Blueprint nur „empfohlen“): ohne ihn wartet Laden & Halten nicht, bis die Steuerung
+# umgeschaltet hat, und schreibt die Reserve, während Modbus noch schaltet (01.12.2026: Akku lud bis 100 %)
+HALTEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_soc", "st_halten", "st_steuermodus")
+HALTEN_ROLLEN = {  # Option → (Feld in laden_halten_kern.HaltenRollen, Vorgabe, Pflicht)
+    "lh_bis": ("bis", "input_datetime.akku_halten_bis", True),
+    "lh_vorher": ("vorher", "input_number.akku_halten_reserve_vorher", True),
+    "lh_reserve": ("reserve", None, True),
+    "lh_ladesperre": ("ladesperre", "input_boolean.akku_halten_ladesperre", False),
+    "lh_werte": ("werte", "input_text.akku_halten_werte", False),
+    "lh_leistung": ("leistung", "sensor.byd_power", False),
+}
+HALTEN_LISTEN = {"lh_backup": "backup", "lh_netzstatus": "netzstatus"}  # Option → Feld (Liste von Entitäten)
+HALTEN_EINSTELLUNGEN = {  # Option → (Feld in HaltenEinstellungen, Vorgabe)
+    "lh_netzladen": ("netzladen", True), "lh_sperre": ("sperre", False), "lh_max_tage": ("max_tage", 3),
+    "lh_reserve_max": ("reserve_max", 95), "lh_vorzeichen": ("vorzeichen", "discharge"),
+}
+# Eingaben des Blueprints fronius_akku_laden_halten (1.x) → Option (für die Vorgaben aus der alten Automation)
+HALTEN_BP_EINGABEN = {"until_entity": "lh_bis", "before_entity": "lh_vorher", "reserve_entity": "lh_reserve",
+                      "charge_lock_entity": "lh_ladesperre", "values_entity": "lh_werte", "power_entity": "lh_leistung",
+                      "power_positive": "lh_vorzeichen", "backup_entities": "lh_backup", "grid_status_entities": "lh_netzstatus",
+                      "grid_charge": "lh_netzladen", "hold_block": "lh_sperre", "max_days": "lh_max_tage",
+                      "reserve_max": "lh_reserve_max"}

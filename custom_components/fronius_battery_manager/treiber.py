@@ -1,0 +1,502 @@
+"""Treiber für die Abläufe der Akku-Steuerung in Home Assistant (Baustein 1, Z-032 im Backlog 2.0).
+
+Ein Treiber je Ablauf (Grundsteuerung, Laden & Halten, später weitere): eigene Schlange wie „queued, max: 10“, eine
+Stelle, die schreibt (``_aufruf``), Warten auf Zustände, Meldungen. So wartet Laden & Halten auf die Steuerung, wie zwei
+Automationen aufeinander warten. Gemeinsam ist nur der **Verbund**: ein Zuhörer für Zustandsänderungen und der Schatten.
+
+**Stufen** (je Treiber):
+
+- **Aus:** Nichts hängt sich an, nichts läuft.
+- **Nur beobachten:** Kein Dienst wird aufgerufen, keine Meldung verschickt. Ins Logbuch kommt, was 2.0 getan hätte
+  („würde …“). Was ein beobachtender Treiber schreiben würde, gilt für **alle beobachtenden** Treiber als geschrieben
+  (Schatten), bis sich die echte Entität ändert – so läuft ein Probelauf ganz durch, und Laden & Halten sieht im Probelauf
+  das „Laden aus Netz“, das die beobachtende Steuerung weiterführt. Ein **aktiver** Treiber sieht nur echte Zustände:
+  Was ein anderer nur gedacht hat, darf nie zu einem echten Schreiben führen.
+- **Aktiv:** wie der Blueprint – aber nur, solange keine alte Automation derselben Art aus 1.x an ist und sich das prüfen
+  lässt (Z-031); sonst gilt „Nur beobachten“.
+
+Geht ein Treiber auf „Aktiv“ oder hört er auf, fällt **sein** Schatten weg. Die anderen beobachtenden Treiber sehen dann
+wieder den echten Wert; dabei lösen keine Zustands-Auslöser aus, nur Wartende und Vorlagen prüfen neu.
+
+**Eigene Schreibvorgänge tragen immer eine ``parent_id``** (Kennung des Verbunds), auch im Schatten. In Home Assistant
+fehlt sie bei Automationen, die über die Uhrzeit ausgelöst wurden – bewusste Abweichung (siehe laden_halten_kern.py).
+
+**Fehler wie in einer Automation:** Ein Dienst, der fehlt, oder falsche Daten beenden den Lauf immer. Andere Fehler von
+Home Assistant (z. B. „Writing to the inverter failed“) beenden ihn nur, wo der Blueprint kein ``continue_on_error``
+hat. Eine nicht verfügbare Entität überspringt Home Assistant selbst ohne Fehler (gelesen in 2024.11.3 und 2026.12.0).
+Eine Meldung, die nicht ankommt, beendet keinen Lauf (sie geht dann in Home Assistant, wie bei den Warnungen).
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+import logging
+from typing import Any
+
+from homeassistant.components.logbook import async_log_entry
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, callback
+from homeassistant.exceptions import (HomeAssistantError, InvalidEntityFormatError, NoEntitySpecifiedError,
+                                      ServiceNotFound, TemplateError)
+from homeassistant.helpers.start import async_at_started
+from homeassistant.util import dt as dt_util
+from homeassistant.util.ulid import ulid_now
+
+from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte, sprache
+from .const import CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
+
+_LOGGER = logging.getLogger(__name__)
+MAX_SCHLANGE = 10
+try:  # voluptuous heißt ab 2026 intern probatio; beide Namen fangen
+    import voluptuous as _vol
+    _UNGUELTIG: tuple[type[BaseException], ...] = (_vol.Invalid,)
+except ImportError:  # pragma: no cover
+    _UNGUELTIG = ()
+_KONFIGURATIONSFEHLER = (ServiceNotFound, InvalidEntityFormatError, NoEntitySpecifiedError, TemplateError, *_UNGUELTIG)
+
+
+class _Abbruch(Exception):
+    pass
+
+
+@dataclass
+class _Schatten:
+    zustand: str
+    attrs: dict[str, Any]
+    seit: datetime
+    wer: Treiber
+
+
+class Verbund:
+    """Ein Zuhörer für alle Treiber eines Eintrags und der gemeinsame Schatten der beobachtenden Treiber."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.kennung = ulid_now()  # parent_id der eigenen Schreibvorgänge
+        self.schatten: dict[str, _Schatten] = {}
+        self.treiber: list[Treiber] = []
+        self._ab: CALLBACK_TYPE | None = None
+
+    @callback
+    def anmelden(self, t: Treiber) -> None:
+        if t not in self.treiber:
+            self.treiber.append(t)
+        if self._ab is None:
+            self._ab = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._zustand, event_filter=self._filter)
+
+    @callback
+    def abmelden(self, t: Treiber) -> None:
+        self.schatten_weg(t)
+        if t in self.treiber:
+            self.treiber.remove(t)
+        if not self.treiber and self._ab is not None:
+            self._ab()
+            self._ab = None
+
+    @callback
+    def _filter(self, data: Any) -> bool:
+        eid = data.get("entity_id")
+        return any(eid in t.beobachtet for t in self.treiber)
+
+    def sichtbar(self, t: Treiber, entity_id: str | None) -> _Schatten | None:
+        return self.schatten.get(entity_id) if entity_id and self.schatten and t.sieht_schatten() else None
+
+    @callback
+    def _zustand(self, event: Event) -> None:
+        """Eine echte Änderung: Der Schatten dieser Entität fällt (die echte gilt wieder), dann sieht jeder Treiber die
+        Änderung aus seiner Sicht (beobachtende vom Schattenwert aus)."""
+        eid = event.data["entity_id"]
+        alt, neu = event.data.get("old_state"), event.data.get("new_state")
+        sichten = {id(t): (s.zustand if (s := self.sichtbar(t, eid)) is not None else None) for t in self.treiber}
+        self.schatten.pop(eid, None)
+        neu_zustand = neu.state if neu is not None else None
+        for t in list(self.treiber):
+            if eid not in t.beobachtet or t.kern is None:
+                continue
+            alt_t = sichten.get(id(t))
+            if alt_t is None:
+                alt_t = alt.state if alt is not None else None
+            t.verarbeiten(eid, alt_t, neu_zustand, neu.name if neu is not None else None,
+                          neu.context.user_id if neu is not None else None, neu.context.parent_id if neu is not None else None,
+                          alt_t is not None and neu_zustand is not None and alt_t == neu_zustand)
+
+    @callback
+    def schatten_setzen(self, t: Treiber, s: Aufruf) -> None:
+        """Was der Aufruf schreiben würde, in den Schatten legen und den beobachtenden Treibern als Änderung zeigen."""
+        eid = s.entity_id
+        if not eid:
+            return
+        st = self.hass.states.get(eid)
+        vorher = self.schatten.get(eid)
+        attrs = dict(vorher.attrs) if vorher else (dict(st.attributes) if st is not None else {})
+        d = s.daten
+        if s.dienst in ("select.select_option", "input_select.select_option"):
+            neu = str(d["option"])
+        elif s.dienst in ("number.set_value", "input_number.set_value"):
+            neu = str(float(d["value"]))
+        elif s.dienst == "input_datetime.set_datetime" and "timestamp" in d:
+            ts = float(d["timestamp"])
+            neu = dt_util.as_local(dt_util.utc_from_timestamp(ts)).strftime("%Y-%m-%d %H:%M:%S")
+            attrs["timestamp"] = ts
+        elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
+            neu = "on" if s.dienst.endswith("_on") else "off"
+        else:
+            return
+        alt = vorher.zustand if vorher else (st.state if st is not None else None)
+        seit = vorher.seit if vorher else (st.last_changed if st is not None else dt_util.utcnow())
+        self.schatten[eid] = _Schatten(neu, attrs, dt_util.utcnow() if alt != neu else seit, t)
+        name = st.name if st is not None else eid
+        for b in list(self.treiber):
+            if (b is t or eid in b.beobachtet) and b.kern is not None and b.sieht_schatten():
+                b.verarbeiten(eid, alt, neu, name, None, self.kennung, alt == neu)
+
+    @callback
+    def schatten_weg(self, t: Treiber) -> None:
+        weg = [eid for eid, s in self.schatten.items() if s.wer is t]
+        for eid in weg:
+            del self.schatten[eid]
+        if weg:
+            for b in list(self.treiber):
+                if b is not t and b.kern is not None and b.sieht_schatten():
+                    b.neu_pruefen()
+
+
+class HAWelt:
+    """Die Sicht eines Treibers auf Home Assistant (Protokoll ``ablauf.Welt``); beobachtend mit dem Schatten."""
+
+    def __init__(self, verbund: Verbund, treiber: Treiber) -> None:
+        self.hass = verbund.hass
+        self.verbund = verbund
+        self.treiber = treiber
+
+    def jetzt(self) -> datetime:
+        return dt_util.now()  # Ortszeit wie now() in Vorlagen (zählt für „volle und halbe Stunde“)
+
+    def zustand(self, entity_id: str | None) -> str:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.zustand
+        st = self.hass.states.get(entity_id) if entity_id else None
+        return st.state if st is not None else "unknown"
+
+    def gibt_es(self, entity_id: str | None) -> bool:
+        return bool(entity_id) and (self.verbund.sichtbar(self.treiber, entity_id) is not None
+                                    or self.hass.states.get(entity_id) is not None)
+
+    def attribut(self, entity_id: str | None, name: str) -> Any:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.attrs.get(name)
+        st = self.hass.states.get(entity_id) if entity_id else None
+        return st.attributes.get(name) if st is not None else None
+
+    def geaendert(self, entity_id: str | None) -> datetime | None:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.seit
+        st = self.hass.states.get(entity_id) if entity_id else None
+        return st.last_changed if st is not None else None
+
+    def person(self, user_id: str | None) -> str | None:
+        if not user_id:
+            return None
+        return next((st.name for st in self.hass.states.async_all("person") if st.attributes.get("user_id") == user_id), None)
+
+
+class Treiber:
+    """Schlange, Schreiber, Warten und Meldungen für einen Ablauf. Unterklassen bauen den Kern und hängen die Auslöser an."""
+
+    NAME = "Akku-Steuerung"  # für das Protokoll
+    MELDUNG = "akku_steuerung"  # Kennung der Meldung in der Seitenleiste; Fehler: …_fehler
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.verbund = verbund
+        self.welt = HAWelt(verbund, self)
+        self.kern: Any = None
+        self.beobachtet: set[str] = set()
+        self._ab: list[CALLBACK_TYPE] = []
+        self._schlange: deque[Ausloeser] = deque()
+        self._task: asyncio.Task | None = None
+        self._wach: set[asyncio.Event] = set()
+        self._gestartet_mit: tuple = ()
+        self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
+        self.verworfen = 0
+
+    # ---- von den Unterklassen ---------------------------------------------------------------------------------------
+
+    @property
+    def stufe(self) -> str:
+        raise NotImplementedError
+
+    def alte(self) -> list[str] | None:
+        """Eingeschaltete alte Automationen derselben Art; None = nicht prüfbar."""
+        return []
+
+    def _stand(self) -> tuple:
+        """Die Optionen, die diesen Treiber betreffen (ändern sie sich, hängt er sich neu an)."""
+        raise NotImplementedError
+
+    def _bauen(self) -> bool:
+        """Kern und ``beobachtet`` aus den Optionen. False = bleibt aus."""
+        raise NotImplementedError
+
+    def _einhaengen(self) -> None:
+        """Zeit-Auslöser anmelden (Zustände kommen über den Verbund)."""
+
+    def _ausloeser(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
+                   eltern: str | None, nur_attribute: bool) -> None:
+        """Zustands- und Vorlagen-Auslöser zu einer Änderung."""
+
+    def _vorlagen(self) -> None:
+        """Nur die Vorlagen-Auslöser neu prüfen."""
+
+    def _log_ziel(self) -> tuple[str, str | None]:
+        """(Name, Entität) für das Logbuch."""
+        return self.NAME, None
+
+    def _neu_einplanen(self) -> None:
+        """Der eigene Schatten ist weg: Zeit-Auslöser nach den echten Zuständen planen, Vorlagen neu prüfen."""
+
+    # ---- Stufe ------------------------------------------------------------------------------------------------------
+
+    def wirksam(self) -> str:
+        """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031) – und nur, wenn sich das
+        prüfen lässt."""
+        s = self.stufe
+        if s == STUFE_AKTIV:
+            alte = self.alte()
+            if alte is None or alte:
+                return STUFE_BEOBACHTEN
+        return s
+
+    def sieht_schatten(self) -> bool:
+        return self.kern is not None and self.wirksam() != STUFE_AKTIV
+
+    # ---- Ein- und Aushängen -----------------------------------------------------------------------------------------
+
+    @callback
+    def async_start(self) -> None:
+        """Nach dem Start von Home Assistant einhängen (sofort, wenn er schon läuft)."""
+        self._gestartet_mit = self._stand()
+        self._ab.append(async_at_started(self.hass, self._beim_start))
+
+    @callback
+    def async_stop(self) -> None:
+        for ab in self._ab:
+            ab()
+        self._ab.clear()
+        if self._task and not self._task.done():
+            self._task.cancel()
+        self._task = None
+        self._schlange.clear()
+        self.verbund.abmelden(self)
+        self.kern = None
+        self.beobachtet = set()
+
+    @callback
+    def apply(self) -> None:
+        """Optionen geändert: neu einhängen, wenn sie diesen Treiber betreffen (ein laufender Lauf endet; der Abgleich
+        holt nach). Andere Optionen lassen ihn in Ruhe."""
+        if self._stand() == self._gestartet_mit:
+            return
+        self.async_stop()
+        self.async_start()
+
+    @callback
+    def _beim_start(self, _hass: HomeAssistant) -> None:
+        if not self._bauen():
+            return
+        self.verbund.anmelden(self)
+        self._einhaengen()
+        self.ausloesen(Ausloeser("start"))
+        _LOGGER.info("%s läuft (Stufe %s, wirksam %s)", self.NAME, self.stufe, self.wirksam())
+
+    # ---- Auslöser ---------------------------------------------------------------------------------------------------
+
+    @callback
+    def verarbeiten(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
+                    eltern: str | None, nur_attribute: bool) -> None:
+        """Eine Änderung (echt oder im Schatten): Wartende wecken, Auslöser prüfen."""
+        if self.kern is None:
+            return
+        self._wecken()
+        self._ausloeser(eid, alt, neu, name, user_id, eltern, nur_attribute)
+
+    @callback
+    def neu_pruefen(self) -> None:
+        """Der Schatten eines anderen Treibers ist weg: Wartende und Vorlagen prüfen neu, keine Zustands-Auslöser."""
+        if self.kern is None:
+            return
+        self._wecken()
+        self._vorlagen()
+
+    def _wecken(self) -> None:
+        for w in list(self._wach):
+            w.set()
+
+    @callback
+    def ausloesen(self, a: Ausloeser) -> None:
+        if self.kern is None:
+            return
+        if len(self._schlange) >= MAX_SCHLANGE:  # wie „queued, max: 10“: weitere verfallen
+            self.verworfen += 1
+            _LOGGER.warning("%s: schon %s Läufe in der Schlange – Auslöser „%s“ verfällt", self.NAME, MAX_SCHLANGE, a.id)
+            return
+        self._schlange.append(a)
+        if self._task is None or self._task.done():
+            self._task = self.entry.async_create_background_task(self.hass, self._abarbeiten(),
+                                                                 f"{DOMAIN}_{type(self).__name__.lower()}")
+
+    async def _abarbeiten(self) -> None:
+        while self._schlange and self.kern is not None:
+            a = self._schlange.popleft()
+            try:
+                await self._lauf(a)
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 – ein Fehler im Ablauf darf die Schlange nicht anhalten
+                _LOGGER.exception("%s: Lauf „%s“ abgebrochen", self.NAME, a.id)
+                self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "lauf": a.id}
+
+    # ---- Einen Lauf treiben -----------------------------------------------------------------------------------------
+
+    async def _lauf(self, a: Ausloeser) -> None:
+        kern = self.kern
+        if kern is None:
+            return
+        self.letzte["lauf"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "id": a.id}
+        self._schatten_pruefen()
+        ctx = Context(parent_id=self.verbund.kennung)
+        gen = kern.lauf(self.welt, a)
+        wert: Any = None
+        while True:
+            try:
+                schritt = gen.send(wert)
+            except StopIteration:
+                return
+            wert = None
+            if isinstance(schritt, Aufruf):
+                try:
+                    wert = await self._aufruf(schritt, ctx)
+                except _Abbruch:
+                    gen.close()
+                    return
+            elif isinstance(schritt, Pause):
+                await asyncio.sleep(schritt.sekunden)
+            elif isinstance(schritt, Warte):
+                await self._warte(schritt.bedingung, schritt.timeout)
+            elif isinstance(schritt, Meldung):
+                await self._melde(schritt)
+            elif isinstance(schritt, Logbuch):
+                self._log(schritt.name, schritt.text, schritt.entity_id)
+
+    @callback
+    def _schatten_pruefen(self) -> None:
+        """Wirksam aktiv (z. B. die alte Automation ist jetzt aus): was dieser Treiber nur gedacht hat, fällt weg – und was
+        er danach geplant hatte (Uhrzeit, Vorlage mit Dauer), richtet sich wieder nach den echten Zuständen."""
+        if self.wirksam() == STUFE_AKTIV and any(s.wer is self for s in self.verbund.schatten.values()):
+            self.verbund.schatten_weg(self)
+            self._wecken()
+            self._neu_einplanen()
+
+    async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
+        """Die eine Stelle, die schreibt."""
+        if self.wirksam() != STUFE_AKTIV:
+            name, ent = self._log_ziel()
+            self._log(name, self._wuerde(s), ent)
+            self.verbund.schatten_setzen(self, s)
+            return True
+        self._schatten_pruefen()
+        domain, _, dienst = s.dienst.partition(".")
+        daten = dict(s.daten)
+        if s.entity_id:
+            daten["entity_id"] = s.entity_id
+        try:
+            await self.hass.services.async_call(domain, dienst, daten, blocking=True, context=ctx)
+        except _KONFIGURATIONSFEHLER as err:
+            _LOGGER.error("%s: %s (%s) – Lauf beendet", self.NAME, s.dienst, err)
+            raise _Abbruch from err
+        except HomeAssistantError as err:
+            self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "dienst": s.dienst, "text": str(err)}
+            if not s.weiter:
+                _LOGGER.warning("%s: %s ging nicht (%s) – Lauf beendet", self.NAME, s.dienst, err)
+                raise _Abbruch from err
+            _LOGGER.info("%s: %s ging nicht (%s)", self.NAME, s.dienst, err)
+            return False
+        except Exception as err:  # noqa: BLE001 – wie Home Assistant: andere Fehler beenden den Lauf
+            _LOGGER.exception("%s: %s – Lauf beendet", self.NAME, s.dienst)
+            raise _Abbruch from err
+        return True
+
+    def _wuerde(self, s: Aufruf) -> str:
+        de = sprache(self.hass.config.language) == "de"
+        name = self._name(s.entity_id) if s.entity_id else s.dienst
+        wert = s.daten.get("option", s.daten.get("value"))
+        if s.dienst == "input_datetime.set_datetime":
+            wert = dt_util.as_local(dt_util.utc_from_timestamp(float(s.daten["timestamp"]))).strftime("%d.%m. %H:%M:%S")
+        elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
+            wert = ("an" if de else "on") if s.dienst.endswith("_on") else ("aus" if de else "off")
+        if s.dienst.startswith("script."):
+            return f"Nur beobachten – würde {name} ausführen" if de else f"Observe only – would run {name}"
+        return (f"Nur beobachten – würde {name} auf „{wert}“ stellen" if de
+                else f"Observe only – would set {name} to “{wert}”")
+
+    def _name(self, entity_id: str) -> str:
+        st = self.hass.states.get(entity_id)
+        return st.name if st is not None else entity_id
+
+    async def _warte(self, bedingung: Callable[[], bool], timeout: float) -> None:
+        """Wie ``wait_template``: sofort prüfen, dann bei jeder Änderung einer beobachteten Entität, höchstens ``timeout``."""
+        if bedingung():
+            return
+        wach = asyncio.Event()
+        self._wach.add(wach)
+        ende = self.hass.loop.time() + timeout
+        try:
+            while not bedingung():
+                rest = ende - self.hass.loop.time()
+                if rest <= 0:
+                    return
+                wach.clear()
+                try:
+                    await asyncio.wait_for(wach.wait(), rest)
+                except asyncio.TimeoutError:
+                    return
+        finally:
+            self._wach.discard(wach)
+
+    async def _melde(self, m: Meldung) -> None:
+        if self.wirksam() != STUFE_AKTIV:
+            de = sprache(self.hass.config.language) == "de"
+            name, ent = self._log_ziel()
+            self._log(name, (f"Nur beobachten – würde melden: {m.titel}: {m.text}" if de
+                             else f"Observe only – would notify: {m.titel}: {m.text}"), ent)
+            return
+        ziel = str(self.entry.options.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
+        if ziel != WARN_SEITENLEISTE and self.hass.services.has_service("notify", ziel):
+            try:
+                await self.hass.services.async_call("notify", ziel, {"title": m.titel, "message": m.text}, blocking=True)
+                return
+            except Exception as err:  # noqa: BLE001 – eine Meldung darf nie verloren gehen
+                _LOGGER.warning("Push an notify.%s ging nicht (%s) – Meldung kommt in Home Assistant", ziel, err)
+        elif ziel != WARN_SEITENLEISTE:
+            _LOGGER.warning("Dienst notify.%s fehlt – Meldung kommt in Home Assistant", ziel)
+        try:
+            await self.hass.services.async_call("persistent_notification", "create", {
+                "title": m.titel, "message": m.text,
+                "notification_id": self.MELDUNG + ("_fehler" if m.anlass == "fehler" else "")}, blocking=True)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("%s: Meldung ging nicht", self.NAME)
+
+    @callback
+    def _log(self, name: str, text: str, entity_id: str | None) -> None:
+        async_log_entry(self.hass, name, text, DOMAIN, entity_id)
+
+    def diagnose(self) -> dict[str, Any]:
+        return {"stufe": self.stufe, "wirksam": self.wirksam() if self.kern else STUFE_AUS, "laeuft": self.kern is not None,
+                "alte_an": (lambda a: -1 if a is None else len(a))(self.alte()), "schlange": len(self._schlange),
+                "verworfen": self.verworfen, "letzte": dict(self.letzte)}

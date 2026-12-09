@@ -134,6 +134,7 @@ class Hinweise:
                                               "warn_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.warn_doppelt),
                                               # ab 2.0, Baustein 1: alte Automationen „Akku-Steuerung“, die noch laufen (Z-031)
                                               "steuer_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.steuer_doppelt),
+                                              "halten_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.halten_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)
