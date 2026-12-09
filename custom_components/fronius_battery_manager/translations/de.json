@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fronius Battery Manager",
+        "description": "Fronius Battery Manager (2.0, in Entwicklung): stößt byd_hvs im gewählten Abstand an und liefert Tagesarchiv und BMS-Log nur mit Anmeldung aus.\n\n**Prüfung** (nur gelesen)\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Recorder von HA läuft (für das Tagesarchiv; SQLite, MariaDB oder PostgreSQL)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. Einrichten geht auch mit ✗; die Integration erinnert dann unter Einstellungen → Reparaturen daran. [Was tun bei ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Abfrageintervall (s)",
+          "bmslog_h": "BMS-Log lesen alle (h)",
+          "akku_adresse": "Adresse des Akkus",
+          "akku_port": "Port des Akkus"
+        },
+        "data_description": {
+          "abfrage_s": "0 = aus (es gilt das Intervall von byd_hvs), sonst 10–600 s. Später auch in der Karte („⏱ Abfrage“) änderbar.",
+          "bmslog_h": "0 = aus (dann liest die Automation des Paketteils bmslog wie bisher), sonst 2–24 h. Standard 3 h; kürzer als 2 h bringt meist nichts, weil der Akku erst nach ~1,5 h Ruhe wieder bei den neuesten Einträgen beginnt.",
+          "akku_adresse": "Optional. IP-Adresse oder Name des Akkus im Netzwerk – dieselbe wie in byd_hvs, z. B. 192.168.16.254. Damit liest die Integration das BMS-Log selbst aus dem Akku. Ist byd_hvs eingerichtet, steht dessen Adresse hier schon als Vorschlag; gespeichert wird, was abgeschickt wird. Leer = keine Adresse (später unter „Konfigurieren“ nachtragen).",
+          "akku_port": "Standard 8080."
+        }
+      }
+    },
+    "error": {
+      "too_low": "Mindestens 10 s (oder 0 = aus).",
+      "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port."
+    },
+    "abort": {
+      "single_instance_allowed": "Ist schon eingerichtet.",
+      "alt_aktiv": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) ist noch eingerichtet. Beide würden den Akku abfragen und in denselben Ordner schreiben. Erst sie entfernen oder deaktivieren, dann Fronius Battery Manager einrichten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "description": "**Prüfung** (nur gelesen)\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Recorder von HA läuft (für das Tagesarchiv; SQLite, MariaDB oder PostgreSQL)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Abfrageintervall (s)",
+          "bmslog_h": "BMS-Log lesen alle (h)",
+          "bmslog_quelle": "BMS-Log lesen durch",
+          "akku_adresse": "Adresse des Akkus",
+          "akku_port": "Port des Akkus",
+          "archiv_quelle": "Tagesarchiv schreiben durch",
+          "akku_energie_laden": "Akku geladen – Energiezähler (Wechselrichter)",
+          "akku_energie_entladen": "Akku entladen – Energiezähler (Wechselrichter)",
+          "tageslogs_ordner": "Tageslogs – Ordner (Format des BYD-Loggers)"
+        },
+        "data_description": {
+          "abfrage_s": "0 = aus (es gilt das Intervall von byd_hvs), sonst 10–600 s.",
+          "bmslog_h": "0 = aus (dann liest die Automation des Paketteils bmslog wie bisher), sonst 2–24 h. Standard 3 h; kürzer als 2 h bringt meist nichts, weil der Akku erst nach ~1,5 h Ruhe wieder bei den neuesten Einträgen beginnt.",
+          "bmslog_quelle": "„Integration“ = diese Integration liest das Log selbst (Adresse des Akkus: siehe nächstes Feld; Datenbank /config/byd_bmslog.db, falls vorhanden). „Skript“ = stößt wie bisher shell_command.byd_bmslog_lesen des Paketteils bmslog an.",
+          "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk – dieselbe wie in byd_hvs, z. B. 192.168.16.254. Nötig, wenn diese Integration das BMS-Log selbst liest („BMS-Log lesen durch“ = Integration). Ist das Feld noch leer und byd_hvs eingerichtet, steht dessen Adresse als Vorschlag da; gespeichert wird sie erst, wenn der Dialog bestätigt wird. Bekommt der Akku eine andere Adresse, hier und in byd_hvs ändern. Leer = keine Adresse.",
+          "akku_port": "Standard 8080.",
+          "archiv_quelle": "„Integration“ = diese Integration schreibt das Archiv selbst, jede Nacht ab 00:20 (Vortag aus der HA-Datenbank über den Recorder – SQLite, MariaDB oder PostgreSQL; nach einem Neustart fehlende Tage der letzten 9 Tage nachholen). „Skript“ = wie bisher schreibt die Automation des Paketteils archiv; der Knopf stößt dann shell_command.akku_archiv an.",
+          "akku_energie_laden": "Optional, zusammen mit dem nächsten Feld: Dann nimmt das Tagesarchiv die Akku-Energie (geladen/entladen, Kapazität, kWh je 100 %) aus diesen Zählern des Wechselrichters statt aus der Leistung von byd_hvs – das BMS kann bei kleiner Last zu wenig Strom melden (gemessen an einer HVS 12,8). Fronius: die SunSpec-Sensoren …mppt_module_2_lifetime_energy (geladen) und …mppt_module_3_lifetime_energy (entladen). Alle Tage im Archiv werden einmal neu gerechnet. Nur wenn die Integration das Archiv schreibt.",
+          "akku_energie_entladen": "Der Zähler für die entladene Energie (siehe oben). Beide leer = Energie wie bisher vom BMS.",
+          "tageslogs_ordner": "Optional. Leer = aus. HVS mit 1–3 Türmen (bei 2 oder 3 Türmen je Turm eigene Dateien). Dann schreibt der Nachtlauf den Vortag zusätzlich mit jeder Abfrage (etwa alle 20 s statt alle 2 Minuten) als Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl): JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log, dazu …_BYD_BMS1_HA.log mit dem, was Home Assistant mehr weiß (jeder Temperaturfühler, SOH, Zustand). Etwa 6 MB je Tag. Den vollständigen Pfad eintippen; den Ordner muss es geben. Home Assistant OS: z. B. eine eingebundene Netzwerk-Freigabe (/share/…). Home Assistant Container (Docker): den Ordner als Volume in den Container geben und einen Unterordner aus Sicht des Containers eintragen (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage wird von selbst angelegt, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage werden gleich nach dem Speichern geschrieben. Dateien, die nicht von dieser Integration stammen, werden nie überschrieben. Nur wenn die Integration das Archiv schreibt."
+        }
+      }
+    },
+    "error": {
+      "too_low": "Mindestens 10 s (oder 0 = aus).",
+      "energy_both": "Beide Zähler wählen (geladen und entladen, zwei verschiedene Sensoren) – oder keinen.",
+      "energy_bad": "Die Zähler passen nicht zum BMS (letzte {tage} Tage: geladen {ein}, entladen {eout}; in der Gegenrichtung gezählt {falsch}). Erwartet etwa 1,0–1,1 und höchstens 0,3 – vertauscht oder falscher Sensor?",
+      "energy_error": "Zähler nicht prüfbar: {fehler}",
+      "logs_bad": "Tageslogs nicht möglich: {fehler}",
+      "logs_pfad": "Tageslogs: Bitte einen vollständigen Pfad eintippen, der mit / beginnt – z. B. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: Pfad im Container) oder /config/byd_hvs_logger/tage.",
+      "logs_nur_hvs": "Tageslogs nicht möglich: Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
+      "logs_tuerme": "Tageslogs nicht möglich: Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
+      "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port."
+    }
+  },
+  "issues": {
+    "byd_fehlt": {
+      "title": "byd_hvs ist nicht eingerichtet",
+      "description": "Die Karten und diese Integration lesen den Akku über die Integration **byd_hvs**. Sie ist hier nicht eingerichtet oder deaktiviert. Ohne sie gibt es keine Zelldaten, das Tagesarchiv bleibt leer, und die Integration kann das BMS-Log nicht selbst lesen.\n\n**So geht es:** byd_hvs über den Marketplace installieren, Home Assistant neu starten, dann unter Einstellungen → Geräte & Dienste hinzufügen. Dort gleich „Module zusammenfassen“ einschalten. [Anleitung, Schritt 2]({l_schritt2})\n\nDieser Hinweis verschwindet von selbst, sobald byd_hvs eingerichtet ist."
+    },
+    "module_fehlen": {
+      "title": "byd_hvs: Modul-Sensoren fehlen",
+      "description": "byd_hvs liefert Werte, aber keine Modul-Sensoren (zum Beispiel `sensor.byd_tower_1_module_1`). Ohne sie zeigt die Karte „Akku-Zellen“ keine Zellen, und das Tagesarchiv bleibt leer.\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → „Konfigurieren“ → **Module zusammenfassen** (aggregate_modules) einschalten. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst, sobald die Sensoren da sind."
+    },
+    "balancing_aus": {
+      "title": "byd_hvs: Balancing-Sensor ist deaktiviert",
+      "description": "Deaktiviert: `{sensoren}` (bei byd_hvs ab Werk so). Ohne diesen Sensor zeigen die Karten nicht, welche Zellen gerade ausgeglichen werden, und das Tagesarchiv merkt es sich nicht.\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → Entitäten → den Sensor „Balancing Status“ aktivieren, je Turm einer. [Mehr dazu in der Anleitung]({l_hilfe})\n\nNicht gewünscht? Dann diesen Hinweis ignorieren. Sonst verschwindet er von selbst, sobald der Sensor aktiv ist."
+    },
+    "adresse_fehlt": {
+      "title": "Adresse des Akkus fehlt",
+      "description": "Diese Integration liest das BMS-Log selbst aus dem Akku. Dafür braucht sie seine Adresse, und die steht noch nicht in ihren Einstellungen. Bis dahin wird das BMS-Log nicht gelesen: Das Fenster „BMS-Log“ der Karte und der Sensor „BMS letzte Kalibrierung“ bleiben auf dem alten Stand.\n\n**So geht es:** [Fronius Battery Manager öffnen]({l_eigen}) → „Konfigurieren“ → **Adresse des Akkus** eintragen (dieselbe wie in byd_hvs; ist byd_hvs eingerichtet, steht sie dort schon als Vorschlag) → Dialog bestätigen.\n\nNicht gewünscht? Dann dort „BMS-Log lesen alle (h)“ auf 0 stellen. Dieser Hinweis verschwindet von selbst, sobald die Adresse eingetragen ist."
+    },
+    "kennzahl_verwaist": {
+      "title": "Kennzahl-Sensoren liefern nichts mehr",
+      "description": "Diese Sensoren stehen nur noch im Register und liefern keine Werte: {kennzahlen_links}. Sie stammen aus einem YAML-Paket oder einem Template-Helfer, den es nicht mehr gibt. Solange die Einträge stehen, legt die Integration ihre eigenen Sensoren unter diesen Entitäts-IDs nicht an – Karten und Automationen des Pakets bekommen dann keine Werte.\n\n**So geht es, für jeden genannten Sensor:**\n1. Auf den Sensor oben tippen. Die Liste der Entitäten öffnet sich mit ihm (bei älteren Home-Assistant-Versionen die Entitäts-ID ins Suchfeld eingeben).\n2. Den Eintrag öffnen → Zahnrad → **Löschen**.\n\nDie Integration legt den Sensor danach von selbst unter derselben Entitäts-ID an, ohne Neustart. Verlauf und Langzeitstatistik laufen weiter.\n\n**Warum kein Knopf zum Löschen?** Die Einträge gehören nicht zu dieser Integration, und eine Integration darf nur löschen, was sie selbst angelegt hat. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst, sobald die Einträge gelöscht sind oder die Sensoren wieder Werte liefern."
+    },
+    "kopf_aus": {
+      "title": "byd_hvs: Sensoren für Türme oder Module sind deaktiviert",
+      "description": "Deaktiviert: {kopf_links}. Daraus lesen Teile des Pakets, wie viele Türme, Module und Zellen der Akku hat: die Zell-Warnung (Name der schwächsten Zelle), die Akku-Steuerung (Nennkapazität, wenn `capacity_kwh` nicht eingetragen ist) und die Kennzahl-Vorlagen aus `byd_akku_zellen.yaml` oder den Template-Helfern. Die Kennzahl-Sensoren dieser Integration rechnen ab 1.0.1 auch ohne diese Sensoren (sie zählen die Modul-Sensoren ab).\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → Entitäten → die genannten Sensoren aktivieren. [Mehr dazu in der Anleitung]({l_hilfe})\n\nNicht gewünscht? Dann diesen Hinweis ignorieren. Sonst verschwindet er von selbst, sobald die Sensoren aktiv sind."
+    }
+  },
+  "entity": {
+    "number": {
+      "abfrageintervall": {
+        "name": "Abfrageintervall"
+      }
+    },
+    "select": {
+      "bmslog_intervall": {
+        "name": "BMS-Log lesen",
+        "state": {
+          "0": "aus",
+          "2": "alle 2 h",
+          "3": "alle 3 h",
+          "6": "alle 6 h",
+          "12": "alle 12 h",
+          "24": "alle 24 h"
+        }
+      }
+    },
+    "sensor": {
+      "bmslog_naechster": {
+        "name": "BMS-Log nächster Lesevorgang"
+      },
+      "bmslog_zuletzt": {
+        "name": "BMS-Log zuletzt angestoßen"
+      },
+      "letzte_kalibrierung": {
+        "name": "BMS letzte Kalibrierung"
+      },
+      "schwaechstes_modul": {
+        "name": "Schwächstes Modul"
+      },
+      "nutzbare_kapazitaet": {
+        "name": "Nutzbare Kapazität"
+      },
+      "soc_sprung_unten": {
+        "name": "SOC-Sprung unten"
+      },
+      "tagesarchiv": {
+        "name": "Tagesarchiv"
+      },
+      "zellen_spreizung": {
+        "name": "Zellen-Spreizung"
+      },
+      "schwaechste_zelle_abweichung": {
+        "name": "Schwächste Zelle Abweichung"
+      },
+      "tiefste_zellspannung": {
+        "name": "Tiefste Zellspannung"
+      },
+      "hoechste_zellspannung": {
+        "name": "Höchste Zellspannung"
+      }
+    },
+    "button": {
+      "bmslog_lesen": {
+        "name": "BMS-Log jetzt lesen"
+      },
+      "archiv_schreiben": {
+        "name": "Tagesarchiv jetzt schreiben"
+      },
+      "tageslogs_heute": {
+        "name": "Tageslogs von heute schreiben"
+      }
+    }
+  },
+  "selector": {
+    "bmslog_quelle": {
+      "options": {
+        "intern": "Integration (liest selbst)",
+        "skript": "Skript des Paketteils bmslog"
+      }
+    },
+    "archiv_quelle": {
+      "options": {
+        "intern": "Integration (schreibt selbst)",
+        "skript": "Skript des Paketteils archiv"
+      }
+    }
+  },
+  "exceptions": {
+    "alt_aktiv": {
+      "message": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) ist noch eingerichtet. Beide würden den Akku abfragen und in denselben Ordner schreiben. Erst sie entfernen oder deaktivieren, dann Fronius Battery Manager einrichten."
+    }
+  }
+}

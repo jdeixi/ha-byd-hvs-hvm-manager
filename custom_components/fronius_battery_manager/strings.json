@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fronius Battery Manager",
+        "description": "Fronius Battery Manager (2.0, in development): triggers byd_hvs at the chosen interval and serves the daily archive and the BMS log only to logged-in users.\n\n**Check** (read only)\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors (\"Aggregate modules\" in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} HA recorder is running (for the daily archive; SQLite, MariaDB or PostgreSQL)\n\n✓ found · ✗ missing · – cannot be checked yet. You can set it up with ✗ as well; the integration then reminds you under Settings → Repairs. [What to do about ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Polling interval (s)",
+          "bmslog_h": "Read BMS log every (h)",
+          "akku_adresse": "Battery address",
+          "akku_port": "Battery port"
+        },
+        "data_description": {
+          "abfrage_s": "0 = off (the byd_hvs interval applies), otherwise 10–600 s. Can also be changed in the card later (\"⏱ Polling\").",
+          "bmslog_h": "0 = off (the automation of the bmslog package part reads as before), otherwise 2–24 h. Default 3 h; less than 2 h rarely helps because the battery starts again at the newest entries only after ~1.5 h of rest.",
+          "akku_adresse": "Optional. IP address or host name of the battery on your network – the same as in byd_hvs, e.g. 192.168.16.254. The integration uses it to read the BMS log from the battery itself. If byd_hvs is set up, its address is already suggested here; what you submit is what gets saved. Empty = no address (add it later under \"Configure\").",
+          "akku_port": "Default 8080."
+        }
+      }
+    },
+    "error": {
+      "too_low": "At least 10 s (or 0 = off).",
+      "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured.",
+      "alt_aktiv": "The companion integration from 1.x (BYD HVS/HVM Logger) is still set up. Both would query the battery and write to the same folder. Remove or disable it first, then set up Fronius Battery Manager."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "description": "**Check** (read only)\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors (\"Aggregate modules\" in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} HA recorder is running (for the daily archive; SQLite, MariaDB or PostgreSQL)\n\n✓ found · ✗ missing · – cannot be checked yet. [What to do about ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Polling interval (s)",
+          "bmslog_h": "Read BMS log every (h)",
+          "bmslog_quelle": "Read BMS log by",
+          "akku_adresse": "Battery address",
+          "akku_port": "Battery port",
+          "archiv_quelle": "Write daily archive by",
+          "akku_energie_laden": "Battery charged – energy counter (inverter)",
+          "akku_energie_entladen": "Battery discharged – energy counter (inverter)",
+          "tageslogs_ordner": "Daily logs – folder (BYD-Logger format)"
+        },
+        "data_description": {
+          "abfrage_s": "0 = off (the byd_hvs interval applies), otherwise 10–600 s.",
+          "bmslog_h": "0 = off (the automation of the bmslog package part reads as before), otherwise 2–24 h. Default 3 h; less than 2 h rarely helps because the battery starts again at the newest entries only after ~1.5 h of rest.",
+          "bmslog_quelle": "\"Integration\" = this integration reads the log itself (battery address: see the next field; database /config/byd_bmslog.db if it exists). \"Script\" = triggers shell_command.byd_bmslog_lesen of the bmslog package part as before.",
+          "akku_adresse": "IP address or host name of the battery on your network – the same as in byd_hvs, e.g. 192.168.16.254. Needed when this integration reads the BMS log itself (\"Read BMS log by\" = Integration). If the field is still empty and byd_hvs is set up, its address is shown as a suggestion; it is only saved when you confirm the dialog. If the battery gets a different address, change it here and in byd_hvs. Empty = no address.",
+          "akku_port": "Default 8080.",
+          "archiv_quelle": "\"Integration\" = this integration writes the archive itself every night from 00:20 (previous day from the HA database via the recorder – SQLite, MariaDB or PostgreSQL; catches up missed days of the last 9 days after a restart). \"Script\" = the automation of the archiv package part writes as before; the button then triggers shell_command.akku_archiv.",
+          "akku_energie_laden": "Optional, together with the next field: the daily archive then takes the battery energy (charged/discharged, capacity, kWh per 100 %) from these counters of the inverter instead of the byd_hvs power – the BMS can report too little current at low load (measured on an HVS 12.8). Fronius: the SunSpec sensors …mppt_module_2_lifetime_energy (charged) and …mppt_module_3_lifetime_energy (discharged). All days in the archive are recalculated once. Only when the integration writes the archive.",
+          "akku_energie_entladen": "The counter for the discharged energy (see above). Leave both empty = energy from the BMS as before.",
+          "tageslogs_ordner": "Optional. Empty = off. HVS with 1–3 towers (with 2 or 3 towers one set of files per tower). The nightly run then also writes the previous day with every poll (about every 20 s instead of every 2 minutes) as files in the format of the BYD-Logger tool (\"BYD-Logger mit Ladeleistungsbegrenzung\", gen24_bydctrl): YYYYMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log, plus …_BYD_BMS1_HA.log with what Home Assistant knows in addition (every temperature probe, SOH, state). About 6 MB per day. Type the full path; the folder must exist. Home Assistant OS: e.g. a mounted network share (/share/…). Home Assistant Container (Docker): pass the folder to the container as a volume and enter a subfolder as the container sees it (e.g. /media/akkulogs/byd). /config/byd_hvs_logger/tage is created automatically but ends up in every backup. Missing days of the last 9 days are written right after saving. Files that were not written by this integration are never overwritten. Only when the integration writes the archive."
+        }
+      }
+    },
+    "error": {
+      "too_low": "At least 10 s (or 0 = off).",
+      "energy_both": "Choose both counters (charged and discharged, two different sensors) – or neither.",
+      "energy_bad": "The counters do not match the BMS (last {tage} days: charged {ein}, discharged {eout}; counted in the wrong direction {falsch}). Expected about 1.0–1.1 and at most 0.3 – swapped or wrong sensor?",
+      "energy_error": "Counters cannot be checked: {fehler}",
+      "logs_bad": "Daily logs are not possible: {fehler}",
+      "logs_pfad": "Daily logs: please type a full path starting with / – e.g. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: the path inside the container) or /config/byd_hvs_logger/tage.",
+      "logs_nur_hvs": "Daily logs are not possible: the BYD logger format exists only for HVS so far (here {typ}).",
+      "logs_tuerme": "Daily logs are not possible: the BYD logger format has room for at most {max} towers (here {n}).",
+      "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port."
+    }
+  },
+  "issues": {
+    "byd_fehlt": {
+      "title": "byd_hvs is not set up",
+      "description": "The cards and this integration read the battery through the **byd_hvs** integration. It is not set up here, or it is disabled. Without it there is no cell data, the daily archive stays empty, and the integration cannot read the BMS log itself.\n\n**How to fix it:** install byd_hvs from the Marketplace, restart Home Assistant, then add it under Settings → Devices & services. Switch on \"Aggregate modules\" right there. [Guide, step 2]({l_schritt2})\n\nThis notice disappears by itself as soon as byd_hvs is set up."
+    },
+    "module_fehlen": {
+      "title": "byd_hvs: module sensors are missing",
+      "description": "byd_hvs delivers values, but no module sensors (for example `sensor.byd_tower_1_module_1`). Without them the \"Battery cells\" card shows no cells and the daily archive stays empty.\n\n**How to fix it:** [open byd_hvs]({l_byd}) → \"Configure\" → switch on **Aggregate modules** (aggregate_modules). [More in the guide]({l_hilfe})\n\nThis notice disappears by itself as soon as the sensors are there."
+    },
+    "balancing_aus": {
+      "title": "byd_hvs: balancing sensor is disabled",
+      "description": "Disabled: `{sensoren}` (the byd_hvs default). Without this sensor the cards do not show which cells are being balanced right now, and the daily archive does not record it.\n\n**How to fix it:** [open byd_hvs]({l_byd}) → Entities → enable the \"Balancing Status\" sensor, one per tower. [More in the guide]({l_hilfe})\n\nNot needed? Then ignore this notice. Otherwise it disappears by itself as soon as the sensor is enabled."
+    },
+    "adresse_fehlt": {
+      "title": "Battery address is missing",
+      "description": "This integration reads the BMS log from the battery itself. For that it needs the battery's address, and its settings do not have one yet. Until then the BMS log is not read: the \"BMS log\" window of the card and the \"BMS last calibration\" sensor stay as they are.\n\n**How to fix it:** [open Fronius Battery Manager]({l_eigen}) → \"Configure\" → enter the **Battery address** (the same as in byd_hvs; if byd_hvs is set up, it is already suggested there) → confirm the dialog.\n\nNot needed? Then set \"Read BMS log every (h)\" to 0 there. This notice disappears by itself as soon as the address is entered."
+    },
+    "kennzahl_verwaist": {
+      "title": "Key-figure sensors no longer deliver values",
+      "description": "These sensors exist only in the registry and deliver no values: {kennzahlen_links}. They come from a YAML package or a template helper that is gone. As long as the entries are there, the integration does not create its own sensors under these entity IDs – the cards and automations of the package then get no values.\n\n**How to fix it, for each sensor listed:**\n1. Tap the sensor above. The entity list opens with it (on older Home Assistant versions, type the entity ID into the search field).\n2. Open the entry → cog wheel → **Delete**.\n\nThe integration then creates the sensor by itself under the same entity ID, without a restart. History and long-term statistics continue.\n\n**Why is there no delete button?** The entries do not belong to this integration, and an integration may only delete what it created itself. [More in the guide]({l_hilfe})\n\nThis notice disappears by itself as soon as the entries are deleted or the sensors deliver values again."
+    },
+    "kopf_aus": {
+      "title": "byd_hvs: sensors for towers or modules are disabled",
+      "description": "Disabled: {kopf_links}. Parts of the package read from them how many towers, modules and cells the battery has: the cell warning (name of the weakest cell), the battery control (nominal capacity when `capacity_kwh` is not set) and the key-figure templates from `byd_akku_zellen.yaml` or the template helpers. The key-figure sensors of this integration work without these sensors from 1.0.1 (they count the module sensors).\n\n**How to fix it:** [open byd_hvs]({l_byd}) → Entities → enable the sensors listed. [More in the guide]({l_hilfe})\n\nNot needed? Then ignore this notice. Otherwise it disappears by itself as soon as the sensors are enabled."
+    }
+  },
+  "entity": {
+    "number": {
+      "abfrageintervall": {
+        "name": "Polling interval"
+      }
+    },
+    "select": {
+      "bmslog_intervall": {
+        "name": "Read BMS log",
+        "state": {
+          "0": "off",
+          "2": "every 2 h",
+          "3": "every 3 h",
+          "6": "every 6 h",
+          "12": "every 12 h",
+          "24": "every 24 h"
+        }
+      }
+    },
+    "sensor": {
+      "bmslog_naechster": {
+        "name": "BMS log next read"
+      },
+      "bmslog_zuletzt": {
+        "name": "BMS log last triggered"
+      },
+      "letzte_kalibrierung": {
+        "name": "BMS last calibration"
+      },
+      "schwaechstes_modul": {
+        "name": "Weakest module"
+      },
+      "nutzbare_kapazitaet": {
+        "name": "Usable capacity"
+      },
+      "soc_sprung_unten": {
+        "name": "SOC jump at empty"
+      },
+      "tagesarchiv": {
+        "name": "Daily archive"
+      },
+      "zellen_spreizung": {
+        "name": "Cell spread"
+      },
+      "schwaechste_zelle_abweichung": {
+        "name": "Weakest cell deviation"
+      },
+      "tiefste_zellspannung": {
+        "name": "Lowest cell voltage"
+      },
+      "hoechste_zellspannung": {
+        "name": "Highest cell voltage"
+      }
+    },
+    "button": {
+      "bmslog_lesen": {
+        "name": "Read BMS log now"
+      },
+      "archiv_schreiben": {
+        "name": "Write daily archive now"
+      },
+      "tageslogs_heute": {
+        "name": "Write today's daily logs"
+      }
+    }
+  },
+  "selector": {
+    "bmslog_quelle": {
+      "options": {
+        "intern": "Integration (reads itself)",
+        "skript": "Script of the bmslog package part"
+      }
+    },
+    "archiv_quelle": {
+      "options": {
+        "intern": "Integration (writes itself)",
+        "skript": "Script of the archiv package part"
+      }
+    }
+  },
+  "exceptions": {
+    "alt_aktiv": {
+      "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is still set up. Both would query the battery and write to the same folder. Remove or disable it first, then set up Fronius Battery Manager."
+    }
+  }
+}

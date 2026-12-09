@@ -1,0 +1,35 @@
+#!/bin/sh
+# Wegwerf-Home-Assistant für 2.0 (nur auf diesem Rechner): sh dev/wegwerf_ha.sh <Ordner> [start|stop] [mit-alt]
+# Container zwei-null-ha, Port 8200. Bindet die Integration aus diesem Repository schreibgeschützt ein.
+# „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72) – für die Prüfung „nebeneinander“.
+# Nur Testdaten. Andere Container werden nie angefasst.
+set -e
+D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=zwei-null-ha; P=${HA_PORT:-8200}
+[ -n "$D" ] || { echo "Ordner fehlt"; exit 1; }
+docker rm -f $N >/dev/null 2>&1 || true
+[ "$S" = stop ] && exit 0
+mkdir -p "$D/custom_components"
+[ -f "$D/configuration.yaml" ] || cat > "$D/configuration.yaml" <<'Y'
+homeassistant:
+  name: Test 2.0
+  time_zone: Europe/Vienna
+  country: AT
+  unit_system: metric
+  language: de
+default_config:
+recorder:
+  commit_interval: 1
+logger:
+  default: warning
+  logs:
+    custom_components.fronius_battery_manager: debug
+Y
+set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_components/fronius_battery_manager:ro"
+if [ "$M" = mit-alt ]; then
+  rm -rf "$D/alt" && mkdir -p "$D/alt"
+  git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive c160d72 custom_components/byd_hvs_logger | tar -x -C "$D/alt"
+  set -- "$@" -v "$D/alt/custom_components/byd_hvs_logger:/config/custom_components/byd_hvs_logger:ro"
+fi
+docker run -d --name $N -p 127.0.0.1:$P:8123 -e TZ=Europe/Vienna -v "$D:/config" "$@" \
+  ghcr.io/home-assistant/home-assistant:${HA_TAG:-2026.12.0} >/dev/null
+echo "zwei-null-ha läuft auf http://127.0.0.1:$P (HA ${HA_TAG:-2026.12.0})"

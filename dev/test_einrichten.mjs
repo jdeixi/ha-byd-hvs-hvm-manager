@@ -1,0 +1,81 @@
+// Prüfung im Wegwerf-HA 2.0: Einrichten, Laden, Ansichten, Entitäten – und dass 2.0 nicht neben der 1.x-Begleit-Integration startet.
+// Vorher: sh dev/wegwerf_ha.sh <Ordner> start mit-alt   ·   Aufruf: node dev/test_einrichten.mjs <Ordner>
+import { haTest } from "./ha_test.mjs";
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
+const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
+
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info ? `  (${info})` : ""}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+for (let i = 0; ; i++) {  // warten, bis HA antwortet
+  try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ }
+  if (i > 120) { console.error("HA antwortet nicht"); process.exit(2); }
+  await sleep(1000);
+}
+const ha = await haTest(dir);
+const flow = (handler) => ha.api("/api/config/config_entries/flow", { handler, show_advanced_options: false });
+const step = (id, data) => ha.api(`/api/config/config_entries/flow/${id}`, data);
+const eintraege = async (domain) => (await ha.callWS({ type: "config_entries/get", domain }));
+const zustand = async (domain) => (await eintraege(domain)).map((e) => e.state).join(",");
+const sperren = (entry_id, aus) => ha.callWS({ type: "config_entries/disable", entry_id, disabled_by: aus ? "user" : null });
+const neuLaden = (id) => ha.api(`/api/config/config_entries/entry/${id}/reload`, {});
+const warteAuf = async (domain, soll) => { for (let i = 0; i < 30; i++) { if ((await zustand(domain)) === soll) return true; await sleep(1000); } return false; };
+
+// 1) 1.x-Begleit-Integration einrichten (falls noch nicht da)
+if (!(await eintraege(ALT)).length) {
+  const f = await flow(ALT);
+  const r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
+  check("1.x lässt sich einrichten", r.type === "create_entry", r.type);
+}
+const alt = (await eintraege(ALT))[0];
+if (alt.disabled_by) await sperren(alt.entry_id, false);
+check("1.x läuft", await warteAuf(ALT, "loaded"), await zustand(ALT));
+
+// 2) 2.0 einrichten, solange 1.x läuft → Abbruch
+for (const e of await eintraege(NEU)) await ha.fetchWithAuth(`/api/config/config_entries/entry/${e.entry_id}`, { method: "DELETE" });  // zweiter Lauf
+let f = await flow(NEU);
+check("2.0 bricht ab, solange 1.x läuft", f.type === "abort" && f.reason === "alt_aktiv", `${f.type} ${f.reason || ""}`);
+
+// 3) 1.x deaktivieren → 2.0 einrichten → geladen
+await sperren(alt.entry_id, true);
+check("1.x deaktiviert", (await eintraege(ALT))[0].disabled_by === "user");
+f = await flow(NEU);
+check("2.0 zeigt den Dialog", f.type === "form" && f.step_id === "user", `${f.type} ${f.step_id || f.reason || ""}`);
+let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
+check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "Fronius Battery Manager", `${r.type} ${r.title || ""}`);
+check("2.0 läuft", await warteAuf(NEU, "loaded"), await zustand(NEU));
+const neu = (await eintraege(NEU))[0];
+
+// 4) Ansichten unter dem neuen Namen, nur mit Anmeldung
+const ohne = await fetch(URL0 + `/api/${NEU}/bmslog`);
+check("Ansicht BMS-Log: ohne Anmeldung 401", ohne.status === 401, String(ohne.status));
+const mit = await ha.fetchWithAuth(`/api/${NEU}/bmslog`);  // 404 = Ansicht da, aber noch keine Ereignisliste geschrieben
+check("Ansicht BMS-Log: mit Anmeldung kein 401", mit.status !== 401 && mit.status !== 405, String(mit.status));
+
+// 5) Entitäten und Gerät
+const reg = await ha.callWS({ type: "config/entity_registry/list" });
+const eig = reg.filter((e) => e.platform === NEU);
+check("2.0 legt Entitäten an", eig.length > 0, `${eig.length}: ${eig.map((e) => e.entity_id).slice(0, 6).join(", ")} …`);
+const ger = (await ha.callWS({ type: "config/device_registry/list" })).filter((d) => d.identifiers.some(([dom]) => dom === NEU));
+check("Gerät heißt „Fronius Battery Manager“", ger.length === 1 && ger[0].name === "Fronius Battery Manager", ger.map((d) => d.name).join(","));
+
+// 6) 1.x wieder an → 2.0 neu laden → Fehler statt Start
+await sperren(alt.entry_id, false);
+check("1.x wieder an", await warteAuf(ALT, "loaded"), await zustand(ALT));
+await neuLaden(neu.entry_id);
+check("2.0 startet nicht neben 1.x", await warteAuf(NEU, "setup_error"), await zustand(NEU));
+const grund = (await eintraege(NEU))[0].reason || "";
+check("Grund in Klartext", /1\.x/.test(grund), grund.slice(0, 90));
+
+// 7) 1.x wieder aus → 2.0 läuft wieder (Ausgangszustand für weitere Prüfungen)
+await sperren(alt.entry_id, true);
+await neuLaden(neu.entry_id);
+check("2.0 läuft wieder, wenn 1.x aus ist", await warteAuf(NEU, "loaded"), await zustand(NEU));
+
+ha.close();
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);
