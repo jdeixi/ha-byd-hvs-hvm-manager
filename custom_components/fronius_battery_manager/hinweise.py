@@ -12,6 +12,8 @@ Gegen Fehlalarm:
   das Lesen ist an, das Feld ist leer.
 - „Kennzahl-Sensoren liefern nichts mehr“ (ab 0.9.0): nur wenn ein fremder Sensor unter einer der vier festen IDs nur
   noch im Register steht (Zustand ``restored``) – zweimal hintereinander, also frühestens 3 Minuten nach dem Start.
+- „Alte Warn-Automation läuft noch“ (ab 2.0, Z-038): Zell- oder Frühwarnung steht in 2.0 auf „Aktiv“ und eine alte
+  Automation derselben Art ist an. Geprüft auch gleich nach jedem Ein- oder Ausschalten einer Automation.
 - „Kopf-Sensoren deaktiviert“ (ab 1.0.1): „Modules“, „Module Cell Count“ oder bei mehreren Türmen „Towers“ von
   byd_hvs ist deaktiviert und keiner mit derselben Kennung lebt; nur wenn byd_hvs lebt und Modul-Sensoren da sind.
 
@@ -26,7 +28,8 @@ from datetime import timedelta
 import logging
 
 from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -77,6 +80,9 @@ class Hinweise:
         self._spaeter(0)
         self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._register_geaendert))
         self._unsubs.append(async_dispatcher_connect(self.hass, SIGNAL_CONFIG_ENTRY_CHANGED, self._eintrag_geaendert))
+        # ab 2.0: eine Automation wurde ein- oder ausgeschaltet (alte Warn-Automationen, Z-038)
+        self._unsubs.append(self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._automation_geschaltet,
+                                                       event_filter=_automation_an_aus))
         self._unsubs.append(async_track_time_interval(self.hass, self._pruefen, timedelta(minutes=TAKT_MIN)))
 
     @callback
@@ -89,6 +95,10 @@ class Hinweise:
         oder die eigenen Einstellungen wurden gespeichert (Adresse des Akkus eingetragen)."""
         if entry.domain in (BYD_DOMAIN, DOMAIN):
             self._spaeter(ENTPRELLEN_S)
+
+    @callback
+    def _automation_geschaltet(self, _event: Event) -> None:
+        self._spaeter(ENTPRELLEN_S)
 
     @callback
     def _spaeter(self, sekunden: int) -> None:
@@ -119,6 +129,8 @@ class Hinweise:
                                               "kennzahlen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kennzahlen_verwaist),
                                               # ab 1.0.1: deaktivierte Kopf-Sensoren von byd_hvs, je einer mit Link
                                               "kopf_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kopf_aus),
+                                              # ab 2.0: alte Warn-Automationen, die noch laufen (Z-038)
+                                              "warn_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.warn_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)
@@ -145,6 +157,16 @@ class Hinweise:
             alle_entfernen(self.hass)
         self.aktiv.clear()
         self._gesehen = set()
+
+
+@callback
+def _automation_an_aus(event_data) -> bool:
+    """Nur Automationen, die zwischen an und aus wechseln (nicht jedes Auslösen: das ändert nur ein Attribut)."""
+    eid = str(event_data.get("entity_id") or "")
+    if not eid.startswith("automation."):
+        return False
+    alt, neu = event_data.get("old_state"), event_data.get("new_state")
+    return (alt.state if alt else None) != (neu.state if neu else None)
 
 
 @callback

@@ -18,11 +18,11 @@ from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig
                                             NumberSelectorMode, SelectOptionDict, SelectSelector, SelectSelectorConfig,
                                             SelectSelectorMode, TextSelector, TimeSelector)
 
-from . import adresse, nebeneinander, pruefung, umzug, warnungen_kern
+from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
                     CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
                     CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX,
-                    POLL_MIN, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, ZELL_OPTIONEN)
+                    POLL_MIN, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -52,12 +52,7 @@ def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | Non
 
 
 # Schwellen der Warnungen: (min, max, Schritt, Einheit) wie in den Blueprints
-_ZAHLEN = {
-    "zell_min_v": (2.5, 3.2, 0.01, "V"), "zell_min_dauer": (0, 60, 1, "min"), "zell_spreizung_mv": (50, 800, 10, "mV"),
-    "zell_spreizung_dauer": (0, 120, 1, "min"), "zell_fehler_dauer": (0, 60, 1, "min"), "zell_sperre_h": (0, 48, 1, "h"),
-    "frueh_modul_mv": (-1000, 0, 10, "mV"), "frueh_aenderung_mv": (0, 500, 5, "mV"), "frueh_sprung": (0, 50, 1, "%"),
-    "frueh_kapazitaet_pct": (0, 100, 1, "%"), "frueh_max_tage": (7, 365, 1, "d"), "frueh_wiederholen_tage": (1, 60, 1, "d"),
-}
+_ZAHLEN = WARN_ZAHLEN
 
 
 def _ziele(hass, gewaehlt: str) -> list[SelectOptionDict]:
@@ -160,7 +155,12 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_user()
         if user_input is not None:
             if user_input.get("uebernehmen", True):
-                return self.async_create_entry(title=NAME, data={umzug.VON: alt.entry_id}, options=umzug.einstellungen(alt))
+                # Warnungen: Vorgaben aus den Blueprint-Automationen von 1.x (Z-038); die Stufe bleibt „Nur beobachten“
+                warn, notizen, gefunden = altbestand.fuer_umzug(self.hass)
+                return self.async_create_entry(
+                    title=NAME, data={umzug.VON: alt.entry_id,
+                                      umzug.WARN: {"gefunden": gefunden, "uebernommen": sorted(warn), "notizen": notizen}},
+                    options={**umzug.einstellungen(alt), **warn})
             self._ohne_umzug = True
             return await self.async_step_user()
         return self.async_show_form(step_id="umzug", data_schema=vol.Schema({vol.Required("uebernehmen", default=True): bool}),

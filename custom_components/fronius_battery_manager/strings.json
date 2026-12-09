@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Take over from 1.x",
-        "description": "The companion integration from 1.x (\"{titel}\") is disabled. Fronius Battery Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
+        "description": "The companion integration from 1.x (\"{titel}\") is disabled. Fronius Battery Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Warnings:** thresholds, target and link from the 1.x blueprint automations \"Cell warning\"/\"Early warning\", if there is exactly one of each. The level stays \"Observe (send nothing)\" – set \"Active\" only after switching the old automations off, otherwise every message arrives twice.\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
         "data": {
           "uebernehmen": "Take over settings, state and entities"
         },
@@ -164,6 +164,10 @@
     "push_fehlt": {
       "title": "Warning did not reach the phone",
       "description": "The warning should have gone to {ziel}, but the service is missing or reported an error. It is therefore shown as a notification in Home Assistant. Choose another target under Settings → Fronius Battery Manager → Cell and early warning, then check with the “Test push” button."
+    },
+    "warn_doppelt": {
+      "title": "Old warning automation is still running",
+      "description": "The cell warning or the early warning of Fronius Battery Manager is set to \"Active\", and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations that read the sensors \"lowest cell voltage\" or \"cell spread\". If one of them is not an old cell warning, ignore this notice."
     }
   },
   "entity": {

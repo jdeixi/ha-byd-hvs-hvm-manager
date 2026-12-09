@@ -1,0 +1,149 @@
+// Altbestand aus 1.x (Z-038) im Wegwerf-HA, in einem FRISCHEN Ordner:
+//   sh dev/wegwerf_ha.sh <neuer Ordner> start mit-alt ; node dev/test_altbestand.mjs <neuer Ordner>
+// 1) Umzug übernimmt die Eingaben der Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ als Vorgaben (Stufe bleibt).
+// 2) Hinweis „Alte Warn-Automation läuft noch“, wenn eine Warnung auf „Aktiv“ steht und eine alte derselben Art an ist;
+//    weg, sobald sie aus ist. Eine handgeschriebene Zellwarnung zählt mit, eine fremde Automation nicht.
+// 3) Die Regeln der Übernahme (zwei gleiche, Werte außerhalb, unklares Ziel) direkt mit dem Python von HA im Container.
+// Nur Testdaten. Ändert und löscht in HA nur, was der Test selbst angelegt hat.
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { haTest } from "./ha_test.mjs";
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
+const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+
+for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
+const ha = await haTest(dir);
+for (let i = 0; i < 120; i++) { if ((await ha.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+await sleep(3000);
+const flow = (handler) => ha.api("/api/config/config_entries/flow", { handler, show_advanced_options: false });
+const step = (id, data) => ha.api(`/api/config/config_entries/flow/${id}`, data);
+const eintraege = (domain) => ha.callWS({ type: "config_entries/get", domain });
+const warteAuf = async (domain, soll, s = 40) => { for (let i = 0; i < s; i++) { if ((await eintraege(domain)).map((e) => e.state).join(",") === soll) return true; await sleep(1000); } return false; };
+const svc = (domain, service, data = {}) => ha.callWS({ type: "call_service", domain, service, service_data: data });
+const zustand = async (e) => (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === e);
+const bis = async (f, s = 150) => { for (let i = 0; i < s; i++) { const r = await f(); if (r) return r; await sleep(1000); } return null; };
+const hinweis = async () => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === "warn_doppelt" && !i.ignored);
+const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
+
+if ((await eintraege(NEU)).length) { console.error("Ordner nicht frisch: 2.0 ist schon eingerichtet"); process.exit(2); }
+
+// Blueprints von 1.x wie bei einem Nutzer, der sie importiert hat (Ordner egal, es zählt der Dateiname)
+const BP = path.join(dir, "blueprints", "automation", "test");
+fs.mkdirSync(BP, { recursive: true });
+for (const n of ["byd_akku_zellwarnung.yaml", "byd_akku_fruehwarnung.yaml"]) fs.copyFileSync(path.join("..", "ha-byd-hvs-hvm-logger", "blueprints", "automation", n), path.join(BP, n));
+
+// 1.x mit Nachbau byd_hvs
+if (!(await eintraege("byd_hvs")).length) await ha.api("/api/config/config_entries/flow", { handler: "byd_hvs" });
+await sleep(3000);
+let f = await flow(ALT), r = await step(f.flow_id, { abfrage_s: 45, bmslog_h: 3 });
+check("1.x eingerichtet", r.type === "create_entry", r.type);
+check("1.x läuft", await warteAuf(ALT, "loaded"));
+await sleep(5000);
+
+// Automationen: zwei aus den Blueprints (eigene Werte), eine handgeschriebene Zellwarnung, eine fremde
+const HANDY = [{ action: "notify.mobile_app_testhandy", data: { title: "{{ title }}", message: "{{ message }}" } }];
+const s1 = await automation("alt_zell", { alias: "Alte Zellwarnung", use_blueprint: { path: "test/byd_akku_zellwarnung.yaml", input: { min_cell_v: 2.75, spread_mv: 400, cooldown_hours: 12, dashboard_url: "/lovelace/test#akku", notify_actions: HANDY } } });
+const s2 = await automation("alt_frueh", { alias: "Alte Fruehwarnung", use_blueprint: { path: "test/byd_akku_fruehwarnung.yaml", input: { jump_limit: 12, check_time: "10:30:00", dashboard_url: "/lovelace/test#akku", notify_actions: HANDY } } });
+const s3 = await automation("hand_zell", { alias: "Handgeschriebene Zellwarnung", triggers: [{ trigger: "numeric_state", entity_id: "sensor.akku_tiefste_zellspannung", below: 2.8, for: { minutes: 1 } }], actions: [{ action: "persistent_notification.create", data: { message: "Zelle tief" } }] });
+const s4 = await automation("fremd", { alias: "Fremde Automation", triggers: [{ trigger: "time", at: "07:00:00" }], actions: [{ action: "persistent_notification.create", data: { message: "Guten Morgen" } }] });
+check("Vier Automationen angelegt", [s1, s2, s3, s4].every((s) => s === 200), J([s1, s2, s3, s4]));
+const A = { zell: "automation.alte_zellwarnung", frueh: "automation.alte_fruehwarnung", hand: "automation.handgeschriebene_zellwarnung", fremd: "automation.fremde_automation" };
+check("Alle vier laufen", !!(await bis(async () => { for (const e of Object.values(A)) { const z = await zustand(e); if (!z || z.state !== "on") return false; } return true; }, 30)));
+
+// 1) Umzug
+await ha.callWS({ type: "config_entries/disable", entry_id: (await eintraege(ALT))[0].entry_id, disabled_by: "user" });
+await warteAuf(ALT, "not_loaded");
+f = await flow(NEU);
+check("Dialog fragt „Von 1.x übernehmen“", f.type === "form" && f.step_id === "umzug", `${f.type} ${f.step_id || f.reason || ""}`);
+r = await step(f.flow_id, { uebernehmen: true });
+check("Umzug angelegt", r.type === "create_entry", r.type);
+check("2.0 läuft", await warteAuf(NEU, "loaded"));
+const eintrag = (await eintraege(NEU))[0];
+// Optionen lesen: über den Dialog (Vorgaben = gespeicherte Werte)
+async function formular() {
+  const f0 = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  const f1 = await ha.api(`/api/config/config_entries/options/flow/${f0.flow_id}`, { next_step_id: "warnungen" });
+  const werte = {};
+  const lauf = (schema) => { for (const s of schema || []) { if (s.type === "expandable") lauf(s.schema); else werte[s.name] = s.description && s.description.suggested_value !== undefined ? s.description.suggested_value : s.default; } };
+  lauf(f1.data_schema);
+  await ha.fetchWithAuth(`/api/config/config_entries/options/flow/${f1.flow_id}`, { method: "DELETE" });
+  return werte;
+}
+const w = await formular();
+check("Zell: 2,75 V, 400 mV, Sperre 12 h übernommen", w.zell_min_v === 2.75 && w.zell_spreizung_mv === 400 && w.zell_sperre_h === 12, J([w.zell_min_v, w.zell_spreizung_mv, w.zell_sperre_h]));
+check("Zell: nicht gesetzte Felder bleiben bei der Vorgabe (1 min, 10 min)", w.zell_min_dauer === 1 && w.zell_spreizung_dauer === 10, J([w.zell_min_dauer, w.zell_spreizung_dauer]));
+check("Früh: Sprung 12, Prüfzeit 10:30 übernommen", w.frueh_sprung === 12 && String(w.frueh_zeit).startsWith("10:30"), J([w.frueh_sprung, w.frueh_zeit]));
+check("Wohin: Test-Handy, Link übernommen", w.warn_ziel === "mobile_app_testhandy" && w.warn_link === "/lovelace/test#akku", J([w.warn_ziel, w.warn_link]));
+check("Stufen bleiben „beobachten“", w.zellwarnung_stufe === "beobachten" && w.fruehwarnung_stufe === "beobachten", J([w.zellwarnung_stufe, w.fruehwarnung_stufe]));
+const logs = execFileSync("sh", ["-c", `docker logs ${CONTAINER} 2>&1`], { maxBuffer: 64 * 1024 * 1024 }).toString();  // HA schreibt auf stderr
+const zeile = logs.split("\n").find((l) => l.includes("Umzug von 1.x, Warnungen:")) || "";
+check("Protokoll nennt die beiden Blueprint-Automationen, nicht die anderen", zeile.includes(A.zell) && zeile.includes(A.frueh) && !zeile.includes(A.hand) && !zeile.includes(A.fremd), zeile.slice(zeile.indexOf("Warnungen:"), zeile.indexOf("Warnungen:") + 160));
+
+// 2) Hinweis: solange beobachten keiner
+await sleep(35000);
+check("Beobachten: kein Hinweis", !(await hinweis()));
+// Zellwarnung aktiv → alte Zell (Blueprint) und die handgeschriebene, nicht Früh, nicht fremd
+const reg = await ha.callWS({ type: "config/entity_registry/list" });
+const eid = (suffix) => (reg.find((e) => e.platform === NEU && e.unique_id === `${eintrag.entry_id}_${suffix}`) || {}).entity_id;
+const STUFE = { zell: eid("zellwarnung_stufe"), frueh: eid("fruehwarnung_stufe") };
+check("Stufen-Auswahl da", !!STUFE.zell && !!STUFE.frueh, J(STUFE));
+await svc("select", "select_option", { entity_id: STUFE.zell, option: "aktiv" });
+check("Zellwarnung auf aktiv", !!(await bis(async () => (await zustand(STUFE.zell)).state === "aktiv", 20)));
+let h = await bis(hinweis, 150);
+check("Aktiv + alte an: Hinweis erscheint", !!h);
+if (h) {
+  const t = J(h.translation_placeholders || {});
+  check("Hinweis nennt alte Zell (Blueprint) und die handgeschriebene, nicht Früh/fremd", t.includes(A.zell) && t.includes(A.hand) && !t.includes(A.frueh) && !t.includes(A.fremd), (h.translation_placeholders || {}).warn_links);
+}
+// Diagnose: nur die Zahl, keine Namen
+const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
+check("Diagnose: warn_doppelt als Zahl 2, keine Namen der Test-Automationen", /"warn_doppelt": 2\b/.test(diag) && !/alte_zellwarnung|handgeschriebene|alte_fruehwarnung/.test(diag),
+  (diag.match(/"warn_doppelt": [^,}]*/) || [""])[0]);
+// eine aus → Hinweis bleibt (die andere läuft noch); beide aus → weg
+await svc("automation", "turn_off", { entity_id: A.zell });
+await sleep(20000);
+h = await hinweis();
+check("Eine alte aus: Hinweis bleibt mit der anderen", !!h && J(h.translation_placeholders).includes(A.hand) && !J(h.translation_placeholders).includes(A.zell), h ? h.translation_placeholders.warn_links : "weg");
+await svc("automation", "turn_off", { entity_id: A.hand });
+check("Beide aus: Hinweis weg (ohne 15-min-Takt)", !!(await bis(async () => !(await hinweis()), 40)));
+// Frühwarnung aktiv → alte Früh an → Hinweis; aus → weg
+await svc("select", "select_option", { entity_id: STUFE.frueh, option: "aktiv" });
+h = await bis(hinweis, 150);
+check("Früh aktiv + alte Früh an: Hinweis", !!h && J(h.translation_placeholders).includes(A.frueh), h ? h.translation_placeholders.warn_links : "kein Hinweis");
+await svc("automation", "turn_off", { entity_id: A.frueh });
+check("Alte Früh aus: Hinweis weg", !!(await bis(async () => !(await hinweis()), 40)));
+check("Fremde Automation läuft unverändert", (await zustand(A.fremd)).state === "on");
+
+// 3) Regeln der Übernahme mit dem Python von HA im Container
+const py = `
+import json,sys
+sys.path.insert(0,"/config")
+from custom_components.fronius_battery_manager.altbestand import warn_optionen as w
+H=[{"action":"notify.mobile_app_a","data":{}}]
+f={}
+o,n=w({"zellwarnung":[("automation.a",{"min_cell_v":2.7}),("automation.b",{"min_cell_v":2.6})],"fruehwarnung":[]}); f["zwei"]=[o,n]
+o,n=w({"zellwarnung":[("automation.a",{"min_cell_v":3.5,"spread_mv":300})],"fruehwarnung":[]}); f["ausserhalb"]=[o,n]
+o,n=w({"zellwarnung":[("automation.a",{"notify_actions":H+H})],"fruehwarnung":[]}); f["zwei_aktionen"]=[o,n]
+o,n=w({"zellwarnung":[("automation.a",{})],"fruehwarnung":[("automation.b",{"notify_actions":[{"action":"persistent_notification.create","data":{}}]})]}); f["seitenleiste"]=[o,n]
+o,n=w({"zellwarnung":[("automation.a",{"notify_actions":H})],"fruehwarnung":[("automation.b",{})]}); f["ziel_uneins"]=[o,n]
+o,n=w({"zellwarnung":[("automation.a",{"dashboard_url":"/x"})],"fruehwarnung":[("automation.b",{"dashboard_url":"/y"})]}); f["link_uneins"]=[o,n]
+print(json.dumps(f))`;
+const R = JSON.parse(execFileSync("docker", ["exec", "-i", CONTAINER, "python3", "-c", py]).toString());
+check("Zwei Zellwarnungen: nichts übernommen, Notiz", J(R.zwei[0]) === "{}" && R.zwei[1].some((x) => x.includes("2 Automationen")), J(R.zwei));
+check("Wert außerhalb der Grenzen bleibt weg, der Rest kommt", R.ausserhalb[0].zell_min_v === undefined && R.ausserhalb[0].zell_spreizung_mv === 300 && R.ausserhalb[1].length === 1, J(R.ausserhalb));
+check("Zwei Aktionen: Ziel unklar → nicht übernommen", R.zwei_aktionen[0].warn_ziel === undefined, J(R.zwei_aktionen));
+check("Ohne Aktionen und mit Meldung in HA: „seitenleiste“", R.seitenleiste[0].warn_ziel === "seitenleiste", J(R.seitenleiste));
+check("Ziel uneins (Handy / Vorgabe): nicht übernommen", R.ziel_uneins[0].warn_ziel === undefined, J(R.ziel_uneins));
+check("Link uneins: nicht übernommen", R.link_uneins[0].warn_link === undefined, J(R.link_uneins));
+
+ha.close();
+console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);

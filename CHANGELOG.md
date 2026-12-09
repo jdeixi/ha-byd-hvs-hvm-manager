@@ -19,3 +19,7 @@
   „Von 1.x übernehmen“. Übernommen werden die Einstellungen, der Zustand (wann das BMS-Log zuletzt gelesen wurde) und
   alle Entitäten mit denselben IDs, also mit Verlauf, Statistik, Dashboards und Automationen. Wird 1.x wieder
   eingeschaltet, hält 2.0 an, damit nie beide den Akku abfragen.
+- Alte Warn-Automationen (Z-038): Beim Umzug werden Schwellen, Ziel und Link aus den Blueprint-Automationen
+  „Zellwarnung“/„Frühwarnung“ von 1.x übernommen (nur wenn es je genau eine gibt; die Stufe bleibt „Beobachten“).
+  Steht eine Warnung auf „Aktiv“ und läuft noch eine alte derselben Art, zeigt „Reparaturen“ die Liste (sonst kommt jede
+  Meldung doppelt). Geändert oder gelöscht wird nichts.

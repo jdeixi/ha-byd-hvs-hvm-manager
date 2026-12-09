@@ -26,6 +26,9 @@ logger:
     custom_components.fronius_battery_manager: debug
 Y
 grep -q "^nachbau_handy:" "$D/configuration.yaml" || printf '\nnachbau_handy:\n' >> "$D/configuration.yaml"
+# Automationen aus dem UI-Editor laden (für die Prüfung der alten Warn-Automationen, Z-038)
+grep -q "^automation:" "$D/configuration.yaml" || printf '\nautomation: !include automations.yaml\n' >> "$D/configuration.yaml"
+[ -f "$D/automations.yaml" ] || echo "[]" > "$D/automations.yaml"
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
 rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy"
 cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$D/custom_components/"

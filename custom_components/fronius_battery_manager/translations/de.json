@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Von 1.x übernehmen",
-        "description": "Die Begleit-Integration aus 1.x („{titel}“) ist deaktiviert. Fronius Battery Manager kann sie übernehmen:\n\n- **Einstellungen:** Abfrage, BMS-Log, Adresse des Akkus, Akku-Zähler, Tageslogs, Quellen\n- **Zustand:** wann das BMS-Log zuletzt gelesen wurde (damit es nicht gleich wieder liest), Tagesarchiv\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n\n1.x danach nicht wieder einschalten, später unter Geräte & Dienste löschen. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind.",
+        "description": "Die Begleit-Integration aus 1.x („{titel}“) ist deaktiviert. Fronius Battery Manager kann sie übernehmen:\n\n- **Einstellungen:** Abfrage, BMS-Log, Adresse des Akkus, Akku-Zähler, Tageslogs, Quellen\n- **Zustand:** wann das BMS-Log zuletzt gelesen wurde (damit es nicht gleich wieder liest), Tagesarchiv\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Warnungen:** Schwellen, Ziel und Link aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von 1.x, wenn es je genau eine gibt. Die Stufe bleibt „Beobachten (nichts senden)“ – erst auf „Aktiv“, wenn die alten aus sind, sonst kommt jede Meldung doppelt.\n\n1.x danach nicht wieder einschalten, später unter Geräte & Dienste löschen. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind.",
         "data": {
           "uebernehmen": "Einstellungen, Zustand und Entitäten übernehmen"
         },
@@ -164,6 +164,10 @@
     "push_fehlt": {
       "title": "Warnung kam nicht aufs Handy",
       "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt oder hat einen Fehler gemeldet. Sie steht darum als Meldung in Home Assistant. Unter Einstellungen → Fronius Battery Manager → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
+    },
+    "warn_doppelt": {
+      "title": "Alte Warn-Automation läuft noch",
+      "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
     }
   },
   "entity": {

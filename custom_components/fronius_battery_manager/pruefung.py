@@ -17,6 +17,9 @@ Ab 1.0.1 (B-055): Sind Kopf-Sensoren von byd_hvs deaktiviert („Modules“, „
 „Towers“) und lebt keiner mit derselben Kennung? Die Kennzahl-Sensoren der Integration rechnen dann trotzdem
 (kennzahlen.py zählt an den Modul-Sensoren ab), aber Zell-Warnung, Akku-Steuerung (Nennkapazität) und die Vorlagen des
 Pakets lesen diese Sensoren.
+
+Ab 2.0 (Z-038): Steht die Zell- oder Frühwarnung von 2.0 auf „Aktiv“ und läuft noch eine alte Warn-Automation derselben
+Art (``altbestand.alte_warnungen``), kommt jede Meldung doppelt → Hinweis mit der Liste. Ändert und löscht nichts.
 """
 
 from __future__ import annotations
@@ -28,10 +31,10 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
-from . import adresse as akku_adresse
+from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
-from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, DOMAIN, KENNZAHL_IDS, LINK_BYD,
-                    LINK_EIGEN, LINKS)
+from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_ZELL_STUFE,
+                    DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
 _KOPF = re.compile(r"_(towers|modules|module_cell_count)$")
@@ -44,7 +47,8 @@ BALANCING_AUS = "balancing_aus"
 ADRESSE_FEHLT = "adresse_fehlt"  # ab 0.9.0
 KENNZAHL_VERWAIST = "kennzahl_verwaist"  # ab 0.9.0
 KOPF_AUS = "kopf_aus"  # ab 1.0.1
-HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS)
+WARN_DOPPELT = "warn_doppelt"  # ab 2.0
+HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -71,10 +75,13 @@ class Befund:
     datenbank: str | None = None
     # deaktivierte Kopf-Sensoren von byd_hvs (ab 1.0.1): Entitäts-IDs; „Towers“ nur bei mehreren Türmen
     kopf_aus: tuple[str, ...] = ()
+    # ab 2.0: eingeschaltete alte Warn-Automationen, deren Art in 2.0 auf „Aktiv“ steht (Entitäts-IDs, nur für den Hinweis)
+    warn_doppelt: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
+        # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
         return {**asdict(self), "balancing_aus": list(self.balancing_aus), "kennzahlen_verwaist": list(self.kennzahlen_verwaist),
-                "kopf_aus": list(self.kopf_aus)}
+                "kopf_aus": list(self.kopf_aus), "warn_doppelt": len(self.warn_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -128,14 +135,29 @@ def kennzahlen_verwaist(hass: HomeAssistant) -> tuple[str, ...]:
 
 
 @callback
+def warn_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Warn-Automationen, die noch laufen, obwohl dieselbe Warnung in 2.0 auf „Aktiv“ steht."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None:
+        return ()
+    aktiv = {art for art, opt in ((altbestand.ZELL, CONF_ZELL_STUFE), (altbestand.FRUEH, CONF_FRUEH_STUFE))
+             if eigen.options.get(opt) == STUFE_AKTIV}
+    if not aktiv:
+        return ()
+    alt = altbestand.alte_warnungen(hass)
+    return tuple(sorted({e for art in aktiv for e in alt.get(art, [])}))
+
+
+@callback
 def pruefen(hass: HomeAssistant) -> Befund:
     """Der Stand jetzt. Ändert nichts."""
     eintraege = [e for e in hass.config_entries.async_entries(BYD_DOMAIN) if not e.disabled_by]
     grund = db_path(hass)[1]
     adr = adresse_da(hass)
     verwaist = kennzahlen_verwaist(hass)
+    doppelt = warn_doppelt(hass)
     if not eintraege:
-        return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass))
+        return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt)
     sensoren = lebend = module = balancing = tuerme = 0
     aus: list[str] = []
     kopf_aus: dict[str, list[str]] = {}  # Kennung → deaktivierte Entitäten
@@ -172,14 +194,15 @@ def pruefen(hass: HomeAssistant) -> Befund:
                         for eid in ids)) if lebend else ()
     return Befund(True, any(e.state is ConfigEntryState.LOADED for e in eintraege), sensoren, lebend,
                   module if lebend else None, balancing, tuple(sorted(aus)), grund is None, grund, adr, verwaist, dialekt(hass),
-                  kopf_ids)
+                  kopf_ids, doppelt)
 
 
 def hinweise(b: Befund) -> set[str]:
     """Welche Hinweise unter „Reparaturen“ zu diesem Befund gehören – nur was sicher ist."""
+    doppelt = {WARN_DOPPELT} if b.warn_doppelt else set()
     if not b.byd:
-        return {BYD_FEHLT}
-    out: set[str] = set()
+        return {BYD_FEHLT} | doppelt
+    out: set[str] = doppelt
     if b.module == 0:  # byd_hvs liefert Werte, aber keine Modul-Sensoren
         out.add(MODULE_FEHLEN)
     if b.balancing_aus:

@@ -15,6 +15,8 @@ Vorgänger derselben Integration.
   (gleiche Schlüssel wie in 1.x). Vom 1.x-Gerät gelöst: Bis HA 2024.x löscht das Entfernen eines Geräts alle
   Entitäten daran, auch fremde. „Deaktiviert, weil der Eintrag deaktiviert ist“ wird aufgehoben, „vom Nutzer
   deaktiviert“ bleibt.
+- **Warnungen** (Z-038, ``altbestand.py``): im Dialog aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von
+  1.x als Vorgaben; die Stufe bleibt „Nur beobachten“.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 
 VON = "umzug_von"  # in entry.data: entry_id des 1.x-Eintrags
 ERLEDIGT = "umzug_erledigt"  # in entry.data: Ergebnis (Zahlen), gesetzt nach dem ersten Start
+WARN = "umzug_warnungen"  # in entry.data: was der Dialog aus den Warn-Automationen von 1.x übernommen hat (Z-038)
 STORES = ("bmslog", "archiv")
 
 
@@ -118,5 +121,8 @@ async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
     ergebnis = {"entitaeten": len(uebernommen), "uebersprungen": uebersprungen, "zustand": stores}
     _LOGGER.info("Umzug von 1.x: %s Entitäten übernommen (IDs bleiben), Zustand %s, übersprungen %s",
                  len(uebernommen), stores or "–", uebersprungen or "–")
+    if warn := entry.data.get(WARN):
+        _LOGGER.info("Umzug von 1.x, Warnungen: aus %s übernommen %s; %s", warn.get("gefunden") or "–",
+                     warn.get("uebernommen") or "–", "; ".join(warn.get("notizen") or []) or "–")
     hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
     return ergebnis

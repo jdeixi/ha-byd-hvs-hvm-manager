@@ -101,3 +101,10 @@ ZELL_OPTIONEN = {"zell_min_v": "min_cell_v", "zell_min_dauer": "min_cell_minutes
 FRUEH_OPTIONEN = {"frueh_modul_mv": "module_limit_mv", "frueh_aenderung_mv": "module_change_mv", "frueh_sprung": "jump_limit",
                   "frueh_kapazitaet_pct": "capacity_limit_pct", "frueh_zeit": "check_time", "frueh_max_tage": "max_age_days",
                   "frueh_wiederholen_tage": "repeat_days"}
+# Grenzen im Formular (min, max, Schritt, Einheit); auch für die Übernahme aus den 1.x-Blueprints (altbestand.py)
+WARN_ZAHLEN = {
+    "zell_min_v": (2.5, 3.2, 0.01, "V"), "zell_min_dauer": (0, 60, 1, "min"), "zell_spreizung_mv": (50, 800, 10, "mV"),
+    "zell_spreizung_dauer": (0, 120, 1, "min"), "zell_fehler_dauer": (0, 60, 1, "min"), "zell_sperre_h": (0, 48, 1, "h"),
+    "frueh_modul_mv": (-1000, 0, 10, "mV"), "frueh_aenderung_mv": (0, 500, 5, "mV"), "frueh_sprung": (0, 50, 1, "%"),
+    "frueh_kapazitaet_pct": (0, 100, 1, "%"), "frueh_max_tage": (7, 365, 1, "d"), "frueh_wiederholen_tage": (1, 60, 1, "d"),
+}
