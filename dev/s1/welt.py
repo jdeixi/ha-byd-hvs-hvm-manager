@@ -1,0 +1,504 @@
+"""Prüfstand für S-1: dieselbe kleine Welt treibt den alten Blueprint oder den neuen Python-Ablauf.
+
+Die Welt (Zustände, Wechselrichter mit Fehler-Fenstern, Ladestand, Sekunden-Takt, Modus „queued“) ist aus dem Test
+``dev/akku-steuerung/test_blueprint.py`` des Karten-Pakets 1.x kopiert (Stand v1.44.2) und nur so weit umgebaut, dass
+zwei Ausführer daran hängen:
+
+- ``BlueprintAusfuehrer`` liest den Blueprint (YAML + Jinja wie dort) und läuft ihn Schritt für Schritt ab.
+- ``KernAusfuehrer`` treibt die Generatoren aus ``steuerung_kern.py`` mit denselben Wartezeiten (Sekunden-Schritte).
+
+Beide schreiben dieselbe Spur: jeden Dienstaufruf, jede Meldung, jeden Logbuch-Eintrag, jeden Abbruch, mit Uhrzeit.
+Der Vergleich dieser Spuren ist der Beweis, dass der Ablauf sich verhält wie der Blueprint.
+
+Der Blueprint-Ausführer braucht jinja2 und pyyaml (im Image von Home Assistant vorhanden), der Kern-Ausführer nichts.
+"""
+from __future__ import annotations
+
+import ast
+import importlib
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import sys
+import types
+from types import SimpleNamespace
+
+KOMPONENTE = Path(__file__).resolve().parents[2] / "custom_components" / "fronius_battery_manager"
+
+
+def kern_laden(name: str):
+    """Module der Integration ohne deren ``__init__`` (das Home Assistant braucht) laden."""
+    if "fbm" not in sys.modules:
+        pkg = types.ModuleType("fbm")
+        pkg.__path__ = [str(KOMPONENTE)]
+        sys.modules["fbm"] = pkg
+    return importlib.import_module(f"fbm.{name}")
+
+
+A = kern_laden("ablauf")
+SK = kern_laden("steuerung_kern")
+
+ADMIN, GAST = "admin-id", "gast-id"
+T0 = datetime(2026, 12, 1, 21, 30, tzinfo=timezone.utc)
+E = dict(modus="input_select.akku_modus", leistung="input_number.akku_ladeleistung", ziel="input_number.akku_ziel",
+         dauer="input_number.akku_dauer", ende="input_datetime.akku_ende", soc="sensor.soc", steuermodus="select.steuermodus",
+         netz_laden="number.netz_laden", netz_entladen="number.netz_entladen", halten="input_boolean.akku_laden_halten",
+         merker="input_boolean.akku_halten_sperre_eingriff", bremse="input_boolean.akku_bremse_eingriff")
+SKRIPT = "script.reset_charging"
+OPTIONEN = ("auto", "charge_from_grid", "discharge_to_grid", "block_discharging", "block_charging", "pv_charge_limit")
+
+
+class St(SimpleNamespace):
+    pass
+
+
+def _zeit(x):
+    return x if isinstance(x, datetime) or x is None else T0 + timedelta(seconds=x)
+
+
+class Welt:
+    """Zustände und Wechselrichter; ``ausfuehrer`` bekommt Auslöser und liefert Läufe (Generatoren, je ``yield`` 1 s)."""
+
+    def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
+                 halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None):
+        self.now = T0
+        self.soc = soc
+        self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
+        self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
+        self.gone = [(_zeit(a), _zeit(b)) for a, b in gone]
+        self.drop_template = [(_zeit(a), _zeit(b)) for a, b in drop_template]
+        self.extern = [(_zeit(t), e, v, u) for t, e, v, u in extern]
+        self.user_events = [(_zeit(t), e, v, u) for t, e, v, u in user_events]
+        self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
+        for e, v in {E["modus"]: "Automatik", E["leistung"]: "2500", E["ziel"]: "25", E["dauer"]: "6",
+                     E["ende"]: "2026-11-30 01:00:00", E["steuermodus"]: "auto", E["netz_laden"]: "0", E["netz_entladen"]: "0"}.items():
+            self.set(e, v, None, init=True)
+        for e, v in (halten or {}).items():
+            self.set(e, v, None, init=True)
+        self.attrs[E["steuermodus"]] = {"options": list(optionen)}
+        self.attrs[E["ende"]] = {"timestamp": (T0 - timedelta(days=2)).timestamp()}
+        for e, v in (st or {}).items():
+            self.st[e] = v
+        for e, s in (changed or {}).items():
+            self.changed[e] = T0 + timedelta(seconds=s)
+        for e, a in (attrs or {}).items():
+            self.attrs[e] = a
+        self.update_soc()
+        self.queue, self.cur = [], None
+        self.spur = []  # (Zeit, Art, …) – alles, was nach außen geht
+        self.writes = []
+        self.peak = soc
+        self._held, self._held_n = "auto", "0"
+        self.aus = ausfuehrer
+        self.aus.binden(self)
+
+    # ---- Zustände ----
+    def set(self, e, v, user, init=False):
+        old = self.st.get(e)
+        self.st[e] = str(v)
+        if init or old != str(v):
+            self.changed[e] = self.now
+            self.ctx[e] = user
+        if not init and old != str(v):
+            self.queue.extend(self.aus.auf_zustand(e, old, str(v), user))
+
+    def obj(self, e):
+        if e not in self.st:
+            return None
+        return St(entity_id=e, state=self.st[e], name=e, last_changed=self.changed[e], attributes=self.attrs.get(e, {}),
+                  context=St(user_id=self.ctx.get(e), parent_id=None))
+
+    def is_gone(self):
+        return any(a <= self.now < b for a, b in self.gone)
+
+    def update_soc(self):
+        self.st[E["soc"]] = "unknown" if self.is_gone() else f"{self.soc:.1f}"
+
+    def broken(self):
+        return any(a <= self.now < b for a, b in self.fail + self.unavail)
+
+    # ---- Dienste (gemeinsam für beide Ausführer) ----
+    def dienst(self, a, ent, data):
+        """Wie in Home Assistant: RuntimeError = Fehler des Dienstes."""
+        self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
+        if self.is_gone() and (a.startswith("select.") or (a == "number.set_value" and str(ent).startswith("number.netz"))):
+            return  # Entität gibt es gerade nicht – HA führt nichts aus
+        if a == "select.select_option":
+            if self.broken():
+                raise RuntimeError("Writing to the inverter failed: ModbusConnectionError")
+            self.writes.append((self.now, data["option"]))
+            self.set(ent, data["option"], None)
+        elif a == "number.set_value":
+            if str(ent).startswith("number.netz") and self.broken():
+                raise RuntimeError("Writing to the inverter failed: ModbusConnectionError")
+            self.set(ent, data["value"], None)
+        elif a in ("input_select.select_option", "input_number.set_value"):
+            self.set(ent, data.get("option", data.get("value")), None)
+        elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
+            self.set(ent, "on" if a.endswith("_on") else "off", None)
+        elif a == "input_datetime.set_datetime":
+            ts = float(data["timestamp"])
+            self.attrs[ent] = {"timestamp": ts}
+            self.set(ent, datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), None)
+        elif a.startswith("script."):
+            if self.broken():
+                raise RuntimeError("Modbus Error: Not connected")
+        else:
+            raise AssertionError("unbekannte Aktion " + a)
+
+    def melde(self, anlass, titel, text):
+        self.spur.append((self.zeit(), "meldung", anlass, titel, text))
+
+    def logbuch(self, name, text, ent):
+        self.spur.append((self.zeit(), "logbuch", name, text, ent))
+
+    def abbruch(self, text):
+        self.spur.append((self.zeit(), "abbruch", text))
+
+    def zeit(self):
+        return int((self.now - T0).total_seconds())
+
+    # ---- Physik und Takt ----
+    def physik(self):
+        mode = self.st[E["steuermodus"]]
+        if mode in ("unavailable", "unknown"):
+            mode = self._held
+        if mode == "charge_from_grid":
+            n = self.st[E["netz_laden"]]
+            self.soc = min(100, self.soc + float(self._held_n if n in ("unknown", "unavailable") else n) / 3600 / 128)
+        elif mode == "auto":
+            self.soc = max(5, self.soc - 400 / 3600 / 128)
+        self.peak = max(self.peak, self.soc)
+        self.update_soc()
+
+    def check_triggers(self, prev_now):
+        drop = any(a <= self.now < b for a, b in self.drop_template)
+        self.queue.extend(self.aus.vorlagen(drop))
+        ts = self.attrs.get(E["ende"], {}).get("timestamp")
+        if ts and prev_now.timestamp() < ts <= self.now.timestamp():
+            self.queue.append({"id": "ende"})
+        if self.now.second == 0 and self.now.minute % 5 == 0:
+            self.queue.append({"id": "pruefung"})
+
+    def step(self):
+        prev = self.now
+        self.now += timedelta(seconds=1)
+        self.physik()
+        sm = E["steuermodus"]
+        un = any(a <= self.now < b for a, b in self.unavail)
+        if un and self.st[sm] != "unavailable":
+            self._held = self.st[sm]
+            self.set(sm, "unavailable", None)
+        elif not un and self.st[sm] == "unavailable":
+            self.set(sm, self._held, None)
+        weg = self.is_gone()
+        if weg and self.st[sm] != "unknown":
+            self._held, self._held_n = self.st[sm], self.st[E["netz_laden"]]
+            self.set(sm, "unknown", None)
+            self.set(E["netz_laden"], "unknown", None)
+        elif not weg and self.st[sm] == "unknown":
+            self.set(sm, self._held, None)
+            self.set(E["netz_laden"], self._held_n, None)
+        for t, e, v, u in [x for x in self.extern if x[0] == self.now]:
+            self.set(e, v, u)
+        for t, e, v, u in [x for x in self.user_events if x[0] == self.now]:
+            self.set(e, v, u)
+        self.check_triggers(prev)
+        while True:  # Modus „queued“: ein Lauf nach dem anderen
+            if self.cur is None:
+                if not self.queue:
+                    return
+                assert len(self.queue) <= 10, "mehr als max: 10 Läufe in der Schlange"
+                self.cur = self.aus.lauf(self.queue.pop(0))
+            try:
+                next(self.cur)
+                return  # Lauf wartet 1 s
+            except StopIteration:
+                self.cur = None
+            except Exception as e:  # z. B. Vorlagenfehler: HA bricht den Lauf ab
+                self.abbruch(f"{type(e).__name__}: {e}")
+                self.cur = None
+
+    def ende(self):
+        return {"zustaende": {k: self.st[k] for k in sorted(self.st)}, "spitze": round(self.peak, 3), "soc": round(self.soc, 3)}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Kern-Ausführer: Generatoren aus steuerung_kern.py, Wartezeiten wie im Blueprint-Prüfstand (Sekunden-Schritte)
+
+
+class KernWelt:
+    """Die Sicht des Ablaufs auf die Welt (Protokoll ``ablauf.Welt``)."""
+
+    def __init__(self, welt):
+        self.w = welt
+
+    def jetzt(self):
+        return self.w.now
+
+    def zustand(self, e):
+        return self.w.st.get(e, "unknown") if e else "unknown"
+
+    def gibt_es(self, e):
+        return bool(e) and e in self.w.st
+
+    def attribut(self, e, name):
+        return self.w.attrs.get(e, {}).get(name) if e else None
+
+    def geaendert(self, e):
+        return self.w.changed.get(e) if e in self.w.st else None
+
+    def person(self, user_id):
+        return {ADMIN: "Admin", GAST: "Gast"}.get(user_id)
+
+
+class KernAusfuehrer:
+    def __init__(self, sprache="de", erlaubt=ADMIN, skript=SKRIPT, rollen=None):
+        self.kern = SK.Grundsteuerung(SK.SteuerRollen(**(rollen or E)), SK.SteuerOptionen(),
+                                      SK.SteuerEinstellungen(erlaubt=SK.erlaubte(erlaubt), skript=skript, sprache=sprache))
+
+    def binden(self, welt):
+        self.welt = welt
+        self.kw = KernWelt(welt)
+        self.kern.vorlagen_start(self.kw)
+
+    def auf_zustand(self, e, old, new, user):
+        return [{"a": a} for a in self.kern.ausloeser_zustand(e, old, new, e, user)]
+
+    def vorlagen(self, drop):
+        aus = self.kern.ausloeser_vorlagen(self.kw)
+        return [] if drop else [{"a": a} for a in aus]
+
+    def lauf(self, trig):
+        a = trig.get("a") or A.Ausloeser(trig["id"], trig.get("entity_id"), trig.get("from"), trig.get("to"),
+                                          trig.get("entity_id"), trig.get("user"))
+        gen = self.kern.lauf(self.kw, a)
+        wert = None
+        while True:
+            try:
+                req = gen.send(wert)
+            except StopIteration:
+                return
+            wert = None
+            if isinstance(req, A.Aufruf):
+                try:
+                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten))
+                    wert = True
+                except RuntimeError as e:
+                    if not req.weiter:
+                        self.welt.abbruch(str(e))
+                        gen.close()
+                        return
+                    wert = False
+            elif isinstance(req, A.Pause):
+                for _ in range(int(req.sekunden)):
+                    yield 1
+            elif isinstance(req, A.Warte):
+                for _ in range(int(req.timeout)):
+                    if req.bedingung():
+                        break
+                    yield 1
+            elif isinstance(req, A.Meldung):
+                self.welt.melde(req.anlass, req.titel, req.text)
+            elif isinstance(req, A.Logbuch):
+                self.welt.logbuch(req.name, req.text, req.entity_id)
+            else:
+                raise AssertionError(f"unbekannter Schritt {req!r}")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Blueprint-Ausführer (aus dem Test von 1.x): YAML + Jinja
+
+
+class BlueprintAusfuehrer:
+    def __init__(self, pfad, erlaubt=ADMIN, skript=SKRIPT, rollen=None):
+        import jinja2
+        import yaml
+
+        class L(yaml.SafeLoader):
+            pass
+
+        L.add_constructor("!input", lambda l, n: {"__input__": l.construct_scalar(n)})
+        self.D = yaml.load(Path(pfad).read_text(encoding="utf-8"), Loader=L)
+        r = rollen or E
+        self.inputs = dict(mode_entity=r["modus"], power_entity=r["leistung"], target_entity=r["ziel"], duration_entity=r["dauer"],
+                           end_entity=r["ende"], soc_entity=r["soc"], storage_mode_entity=r["steuermodus"],
+                           grid_charge_entity=r["netz_laden"], grid_discharge_entity=r["netz_entladen"], option_auto="auto",
+                           option_charge="charge_from_grid", option_discharge="discharge_to_grid", hold_entity=r["halten"],
+                           block_marker_entity=r["merker"], brake_active_entity=r["bremse"], option_block="block_discharging",
+                           auto_actions=[{"action": skript}] if skript else [], allowed_users=erlaubt,
+                           notify_actions=[{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}",
+                                                                                 "anlass": "{{ anlass }}"}}])
+        self.BLUE = self._resolve({k: v for k, v in self.D.items() if k != "blueprint"})
+        self.env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols"])
+        self.env.filters["float"] = self._flt
+        self.env.filters["int"] = lambda v, d=0: int(self._flt(v, d))
+        self.env.filters["round"] = self._rnd
+
+    @staticmethod
+    def _flt(v, d="__x"):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            if d == "__x":
+                raise
+            return d
+
+    @staticmethod
+    def _rnd(v, p=0, method="common", default="__x"):
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            if default == "__x":
+                raise ValueError(f"round got invalid input '{v}' but no default was specified")
+            return default
+        return round(x, int(p)) if int(p) else int(round(x))
+
+    def _resolve(self, x):
+        if isinstance(x, dict) and "__input__" in x:
+            return self.inputs[x["__input__"]]
+        if isinstance(x, dict):
+            return {k: self._resolve(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [self._resolve(v) for v in x]
+        return x
+
+    def binden(self, welt):
+        self.welt = welt
+        self.tpl_prev = {i: False for i in range(len(self._tpl()))}
+
+    @staticmethod
+    def _native(r):
+        r = r.strip()
+        try:
+            return ast.literal_eval(r)
+        except Exception:
+            return {"True": True, "False": False, "None": None, "true": True, "false": False}.get(r, r)
+
+    def render(self, t, ctx):
+        if isinstance(t, str) and ("{{" in t or "{%" in t):
+            return self._native(self.env.from_string(t).render(**ctx))
+        return t
+
+    def g(self, extra=None):
+        w = self.welt
+
+        class States:
+            def __call__(self, e):
+                return w.st.get(e, "unknown")
+
+            def __getitem__(self, e):
+                return w.obj(e)
+
+            def __getattr__(self, dom):
+                if dom == "person":
+                    return [St(name="Admin", attributes={"user_id": ADMIN}), St(name="Gast", attributes={"user_id": GAST})]
+                return []
+
+        g = dict(states=States(), is_state=lambda e, v: w.st.get(e) == v, state_attr=lambda e, a: w.attrs.get(e, {}).get(a),
+                 now=lambda: w.now, timedelta=timedelta, none=None)
+        if extra:
+            g.update(extra)
+        return g
+
+    def _tpl(self):
+        return [t for t in self.BLUE["triggers"] if t["trigger"] == "template"]
+
+    def auf_zustand(self, e, old, new, user):
+        out = []
+        frm, to = St(state=old), St(state=new, name=e, context=St(user_id=user))
+        for t in self.BLUE["triggers"]:
+            if t["trigger"] != "state":
+                continue
+            ids = t["entity_id"] if isinstance(t["entity_id"], list) else [t["entity_id"]]
+            if e in ids:
+                out.append({"id": t["id"], "entity_id": e, "from_state": frm, "to_state": to})
+        return out
+
+    def vorlagen(self, drop):
+        out = []
+        for i, t in enumerate(self._tpl()):
+            v = self.render(t["value_template"], self.base_ctx({})) is True
+            if v and not self.tpl_prev[i] and not drop:
+                out.append({"id": t["id"]})
+            self.tpl_prev[i] = v
+        return out
+
+    def base_ctx(self, trig):
+        ctx = self.g({"trigger": trig})
+        for k, v in self.BLUE["variables"].items():
+            ctx[k] = self.render(v, ctx) if isinstance(v, str) else v
+        return ctx
+
+    def lauf(self, trig):
+        if "to" in trig or "from" in trig:  # vorbereiteter Auslöser aus einem Szenario
+            trig = {"id": trig["id"], "entity_id": trig.get("entity_id"), "from_state": St(state=trig.get("from")),
+                    "to_state": St(state=trig.get("to"), name=trig.get("entity_id"), context=St(user_id=trig.get("user")))}
+        ctx = self.base_ctx(trig)
+        yield from self.seq(self.BLUE["actions"], ctx)
+
+    def cond(self, c, ctx):
+        k = c["condition"]
+        if k == "template":
+            return self.render(c["value_template"], ctx) is True
+        if k == "trigger":
+            return ctx["trigger"]["id"] in (c["id"] if isinstance(c["id"], list) else [c["id"]])
+        if k == "state":
+            return self.welt.st.get(c["entity_id"]) == c["state"]
+        if k == "not":
+            return not all(self.cond(x, ctx) for x in c["conditions"])
+        raise AssertionError("Bedingung " + k)
+
+    def seq(self, seq, ctx):
+        for step in seq:
+            if "choose" in step:
+                for opt in step["choose"]:
+                    if all(self.cond(c, ctx) for c in opt["conditions"]):
+                        yield from self.seq(opt["sequence"], ctx)
+                        break
+                else:
+                    if step.get("default"):
+                        yield from self.seq(step["default"], ctx)
+            elif "if" in step:
+                if all(self.cond(c, ctx) for c in step["if"]):
+                    yield from self.seq(step["then"], ctx)
+                elif step.get("else"):
+                    yield from self.seq(step["else"], ctx)
+            elif "repeat" in step:
+                i = 0
+                while True:
+                    i += 1
+                    ctx["repeat"] = {"index": i}
+                    yield from self.seq(step["repeat"]["sequence"], ctx)
+                    if all(self.cond(c, ctx) for c in step["repeat"]["until"]):
+                        break
+                    assert i < 50, "Endlosschleife"
+            elif "variables" in step:
+                for k, t in step["variables"].items():
+                    ctx[k] = self.render(t, ctx)
+            elif "delay" in step:
+                s = int(float(self.render(step["delay"]["seconds"], ctx)))
+                for _ in range(s):
+                    yield 1
+            elif "wait_template" in step:
+                h, m, s = (int(x) for x in step["timeout"].split(":"))
+                for _ in range(h * 3600 + m * 60 + s):
+                    if self.render(step["wait_template"], ctx) is True:
+                        break
+                    yield 1
+            elif "action" in step:
+                a = step["action"]
+                data = {k: self.render(v, ctx) for k, v in (step.get("data") or {}).items()}
+                ent = self.render((step.get("target") or {}).get("entity_id"), ctx)
+                if a == "logbook.log":
+                    self.welt.logbuch(data["name"], data["message"], data.get("entity_id"))
+                elif a.startswith("notify."):
+                    self.welt.melde(data.get("anlass"), data.get("title"), data.get("message"))
+                else:
+                    try:
+                        self.welt.dienst(a, ent, data)
+                    except RuntimeError as e:
+                        if not step.get("continue_on_error"):
+                            self.welt.abbruch(str(e))
+                            return
+            else:
+                raise AssertionError("unbekannter Schritt " + str(step))

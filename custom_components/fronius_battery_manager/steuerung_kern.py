@@ -1,0 +1,292 @@
+"""Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
+
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.2 (zuletzt
+geändert in ``dd990cf``, Paket 1.38.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
+fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
+wird, sekundengenau (S-1).
+
+**Helfer statt eigener Entitäten (Übergang):** Den Akku-Modus und die anderen Helfer lesen und schreiben 15 weitere
+Blueprints von 1.x (Vollladen, Zeitplan, Netzziel … starten das Laden über „Laden aus Netz“). Solange die nicht in 2.0
+sind, arbeitet dieser Ablauf auf denselben Helfern wie die alte Automation – welche, steht in ``SteuerRollen``.
+
+**Auslöser wie im Blueprint:** Zustand von Modus, Leistung, Ziel/Höchstdauer und den drei Wechselrichter-Entitäten
+(jede Änderung, auch nur von Attributen), zwei Vorlagen (Ziel beim Laden/Entladen, nur beim Wechsel von falsch auf
+wahr), die Uhrzeit des Endes, der Start und alle 5 Minuten. Läufe nacheinander („queued“, höchstens 10 in der Schlange).
+
+**Bewusste Abweichungen:**
+- Ein Aufruf ohne ``continue_on_error``, der scheitert, beendet den ganzen Lauf (wie Home Assistant). Der alte Prüfstand
+  beendete nur den inneren Block – in keinem Szenario sichtbar.
+- Die Vorlagen-Auslöser übernehmen beim Start ihren Wert, ohne auszulösen (wie Home Assistant). Der alte Prüfstand
+  begann mit „falsch“.
+- Was mit Meldungen passiert, die nicht ankommen, entscheidet der Treiber (siehe steuerung.py), nicht dieser Ablauf.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import timedelta
+
+from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl
+
+AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
+LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
+
+TEXTE = {
+    "de": {
+        "name": "Akku-Steuerung",
+        "wer": "Ein nicht freigegebener Benutzer",
+        "gesperrt_titel": "Akku-Steuerung gesperrt",
+        "gesperrt": "{wer} wollte {name} auf „{neu}“ stellen. Nur freigegebene Benutzer dürfen den Akku steuern – zurückgesetzt.",
+        "grund_ziel": "Ziel-Ladestand erreicht",
+        "grund_dauer": "Höchstdauer abgelaufen",
+        "direkt_ok": "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „{opt}“ "
+                     "gestellt (ohne Umweg über „auto“)",
+        "direkt_nein": "Laden aus Netz beendet – der Steuermodus ließ sich nicht direkt auf „{opt}“ stellen (steht auf "
+                       "„{ist}“), weiter wie bisher über „auto“",
+        "ende_titel": "Akku-Steuerung beendet",
+        "ende": "{war} beendet: {grund}. Akku {soc} %, {rest}",
+        "ende_gesperrt": "Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt.",
+        "ende_auto": "zurück auf Automatik.",
+        "korrektur_titel": "Akku-Steuerung korrigiert",
+        "korrektur": "Der Speicher-Steuermodus stand auf „{ist}“, obwohl der Akku-Modus „{modus}“ ist – auf „{soll}“ gestellt.",
+        "fehler_titel": "Akku-Steuerung – Achtung",
+        "fehler": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
+                  "„{modus}“). Die Automation versucht es alle 5 Minuten wieder.",
+    },
+    "en": {
+        "name": "Battery control",
+        "wer": "A user without permission",
+        "gesperrt_titel": "Battery control locked",
+        "gesperrt": "{wer} tried to set {name} to “{neu}”. Only approved users may control the battery – reset.",
+        "grund_ziel": "Target state of charge reached",
+        "grund_dauer": "Maximum duration over",
+        "direkt_ok": "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to "
+                     "“{opt}” (without the detour via “auto”)",
+        "direkt_nein": "Charge from grid ended – the control mode could not be set directly to “{opt}” (it is “{ist}”), "
+                       "continuing via “auto” as before",
+        "ende_titel": "Battery control ended",
+        "ende": "“{war}” ended: {grund}. Battery {soc} %, {rest}",
+        "ende_gesperrt": "battery mode back to automatic, discharging stays blocked for charge & hold.",
+        "ende_auto": "back to automatic.",
+        "korrektur_titel": "Battery control corrected",
+        "korrektur": "The storage control mode was “{ist}” although the battery mode is “{modus}” – set to “{soll}”.",
+        "fehler_titel": "Battery control – warning",
+        "fehler": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
+                  "The automation retries every 5 minutes.",
+    },
+}
+
+
+@dataclass(frozen=True)
+class SteuerRollen:
+    """Entitäten, mit denen der Ablauf arbeitet (im Übergang die Helfer von 1.x)."""
+
+    modus: str  # Auswahl „Automatik“ / „Laden aus Netz“ / „Entladen“
+    leistung: str  # Zahl (W)
+    ziel: str  # Zahl (%)
+    dauer: str  # Zahl (h)
+    ende: str  # Datum und Uhrzeit, setzt dieser Ablauf
+    soc: str  # Ladestand (%)
+    steuermodus: str  # select von fronius_modbus
+    netz_laden: str  # number von fronius_modbus
+    netz_entladen: str  # number von fronius_modbus
+    halten: str | None = None  # Schalter „Laden & Halten“
+    merker: str | None = None  # Merker „hält über Entladesperre“
+    bremse: str | None = None  # Merker „Lade-Bremse greift ein“
+
+
+@dataclass(frozen=True)
+class SteuerOptionen:
+    """Optionen des Steuermodus von fronius_modbus."""
+
+    auto: str = "auto"
+    laden: str = "charge_from_grid"
+    entladen: str = "discharge_to_grid"
+    sperren: str = "block_discharging"
+
+
+@dataclass(frozen=True)
+class SteuerEinstellungen:
+    erlaubt: tuple[str, ...] = ()  # Benutzer-IDs; leer = keine Sperre
+    skript: str | None = None  # Dienst (z. B. "script.raten_zuruecksetzen"), 3 s nach „auto“
+    sprache: str = "de"
+
+
+def erlaubte(text: str | None) -> tuple[str, ...]:
+    """Wie ``(allowed_users or '').split(',') | map('trim') | reject('eq', '')``."""
+    return tuple(t.strip() for t in str(text or "").split(",") if t.strip())
+
+
+class Grundsteuerung:
+    """Ein Ablauf je Auslöser, dazu die Auslöser selbst. Kein Zustand außer den Vorlagen-Auslösern."""
+
+    def __init__(self, rollen: SteuerRollen, optionen: SteuerOptionen | None = None,
+                 einstellungen: SteuerEinstellungen | None = None) -> None:
+        self.r = rollen
+        self.o = optionen or SteuerOptionen()
+        self.e = einstellungen or SteuerEinstellungen()
+        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self._vorlagen = [False, False]
+
+    # ---- Auslöser ---------------------------------------------------------------------------------------------------
+
+    def beobachtet(self) -> list[str]:
+        """Entitäten, deren Zustand Läufe auslöst oder die Vorlagen-Auslöser ändert."""
+        r = self.r
+        return [r.modus, r.leistung, r.ziel, r.dauer, r.steuermodus, r.netz_laden, r.netz_entladen, r.soc, r.ende]
+
+    def ausloeser_zustand(self, entity_id: str, alt: str | None, neu: str | None, name: str | None,
+                          user_id: str | None) -> list[Ausloeser]:
+        """Zustands-Auslöser: jede Änderung (auch nur Attribute) der Entitäten im Blueprint."""
+        r = self.r
+        gruppen = (("modus", (r.modus,)), ("leistung", (r.leistung,)), ("einstellung", (r.ziel, r.dauer)),
+                   ("direkt", (r.steuermodus, r.netz_laden, r.netz_entladen)))
+        return [Ausloeser(lid, entity_id, alt, neu, name, user_id) for lid, ids in gruppen if entity_id in ids]
+
+    def _vorlagen_werte(self, w: Welt) -> list[bool]:
+        m, soc, ziel = w.zustand(self.r.modus), w.zustand(self.r.soc), w.zustand(self.r.ziel)
+        return [m == LADEN and zahl(soc, 0) >= zahl(ziel, 100),
+                m == ENTLADEN and zahl(soc, 100) <= zahl(ziel, 0)]
+
+    def vorlagen_start(self, w: Welt) -> None:
+        """Beim Einhängen: Wert übernehmen, nicht auslösen (Vorlagen-Auslöser in Home Assistant)."""
+        self._vorlagen = self._vorlagen_werte(w)
+
+    def ausloeser_vorlagen(self, w: Welt) -> list[Ausloeser]:
+        """Nach jeder Zustandsänderung: Vorlagen neu rechnen, beim Wechsel von falsch auf wahr auslösen."""
+        neu = self._vorlagen_werte(w)
+        aus = [Ausloeser("ziel") for alt, jetzt in zip(self._vorlagen, neu) if jetzt and not alt]
+        self._vorlagen = neu
+        return aus
+
+    def ende_zeitpunkt(self, w: Welt) -> float | None:
+        """Zeit-Auslöser „ende“: Zeitstempel des Helfers (Sekunden), sonst None."""
+        return zahl(w.attribut(self.r.ende, "timestamp"))
+
+    # ---- Hilfen -----------------------------------------------------------------------------------------------------
+
+    def _an(self, w: Welt, entity_id: str | None) -> bool:
+        return entity_id not in ("", None) and w.zustand(entity_id) == "on"
+
+    def _ziel_erreicht(self, w: Welt) -> bool:
+        return any(self._vorlagen_werte(w))
+
+    def _melde(self, anlass: str, titel: str, text: str) -> Meldung:
+        return Meldung(anlass, titel, text)
+
+    def _log(self, text: str) -> Logbuch:
+        return Logbuch(self.t["name"], text, self.r.modus)
+
+    # ---- Ablauf -----------------------------------------------------------------------------------------------------
+
+    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint Schritt für Schritt
+        r, o, t = self.r, self.o, self.t
+        erlaubt = self.e.erlaubt
+        gesperrt = (a.id in LAUF_IDS_SPERRE and len(erlaubt) > 0 and a.neu is not None and a.user_id is not None
+                    and a.user_id not in erlaubt and not (a.id == "modus" and a.neu == AUTOMATIK))
+
+        # ---- choose (der erste passende Zweig) ----
+        modus = w.zustand(r.modus)
+        if gesperrt:
+            # Sperre: Änderung eines nicht erlaubten Benutzers zurücknehmen
+            wer = w.person(a.user_id) or t["wer"]
+            eid = a.entity_id or ""
+            alt_ok = a.alt is not None and a.alt not in FEHLT
+            if eid.startswith("input_select."):
+                yield Aufruf("input_select.select_option", eid, {"option": AUTOMATIK})
+            elif eid.startswith("input_number.") and alt_ok:
+                yield Aufruf("input_number.set_value", eid, {"value": float(a.alt)})
+            elif eid.startswith("select.") and alt_ok:
+                yield Aufruf("select.select_option", eid, {"option": a.alt})
+            elif eid.startswith("number.") and alt_ok:
+                yield Aufruf("number.set_value", eid, {"value": float(a.alt)})
+            yield self._melde("sperre", t["gesperrt_titel"], t["gesperrt"].format(wer=wer, name=a.name, neu=a.neu))
+        elif a.id == "modus" and modus in (LADEN, ENTLADEN):
+            # Laden aus Netz / Entladen starten: Ende = jetzt + Höchstdauer
+            ende = w.jetzt() + timedelta(hours=zahl(w.zustand(r.dauer), 3))
+            yield Aufruf("input_datetime.set_datetime", r.ende, {"timestamp": int(ende.timestamp())})
+        elif a.id == "leistung" and modus in (LADEN, ENTLADEN):
+            # Leistung im laufenden Modus übernehmen
+            yield Aufruf("number.set_value", r.netz_laden if modus == LADEN else r.netz_entladen,
+                         {"value": runden(zahl(w.zustand(r.leistung), 2000))}, weiter=True)
+        elif (a.id in ("ziel", "ende", "start", "pruefung") and modus != AUTOMATIK
+              and (a.id not in ("start", "pruefung") or w.jetzt().timestamp() >= zahl(w.attribut(r.ende, "timestamp"), 0)
+                   or self._ziel_erreicht(w))):
+            # Ziel erreicht, Höchstdauer abgelaufen oder (Neustart, Prüfung) inzwischen abgelaufen → Automatik
+            ziel_erreicht = self._ziel_erreicht(w)
+            grund = t["grund_ziel"] if a.id == "ziel" or (a.id != "ende" and ziel_erreicht) else t["grund_dauer"]
+            war = w.zustand(r.modus)
+            # ab 1.38.0 (B-038): Hält „Laden & Halten“ über die Entladesperre, gleich auf „Entladen sperren“
+            sperre_direkt = (war == LADEN and self._an(w, r.halten) and self._an(w, r.merker) and not self._an(w, r.bremse)
+                             and w.zustand(r.steuermodus) not in FEHLT
+                             and o.sperren in (w.attribut(r.steuermodus, "options") or []))
+            if sperre_direkt:
+                yield from self._sperre_setzen(w)
+                if w.zustand(r.steuermodus) == o.sperren:
+                    yield self._log(t["direkt_ok"].format(opt=o.sperren))
+                else:
+                    yield self._log(t["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
+            yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
+            direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren
+            text = t["ende"].format(war=war, grund=grund, soc=runden(w.zustand(r.soc), "?"),
+                                    rest=t["ende_gesperrt"] if direkt_gesperrt else t["ende_auto"])
+            yield self._melde("ende", t["ende_titel"], text)
+
+        # ---- Abgleich: Steuermodus passend zum Akku-Modus setzen, mit Kontrolle und Wiederholung ----
+        if a.id in ("modus", "pruefung", "start") and not gesperrt:
+            modus = w.zustand(r.modus)
+            soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(modus, "")
+            ist = w.zustand(r.steuermodus)
+            seit = w.geaendert(r.modus)
+            ruhig = w.gibt_es(r.modus) and seit is not None and (w.jetzt() - seit).total_seconds() > 120
+            korrektur = (a.id in ("pruefung", "start") and ruhig and ist not in ("unavailable", "unknown", "")
+                         and ((modus == AUTOMATIK and ist in (o.laden, o.entladen)) or (modus in (LADEN, ENTLADEN) and ist == o.auto)))
+            # ab 1.38.0: Steht nach dem Ende von „Laden aus Netz“ schon „Entladen sperren“ für Laden & Halten, nicht
+            # mit „auto“ überschreiben
+            sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and ist == o.sperren and self._an(w, r.halten)
+                             and self._an(w, r.merker))
+            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt:
+                # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
+                i = 0
+                while True:
+                    i += 1
+                    yield Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
+                    yield Warte(lambda: w.zustand(r.steuermodus) == soll, 10)
+                    if w.zustand(r.steuermodus) != soll and i < 5:
+                        yield Pause(i * 10)
+                    if w.zustand(r.steuermodus) == soll or i >= 5:
+                        break
+                if w.zustand(r.steuermodus) == soll:
+                    if modus in (LADEN, ENTLADEN):
+                        ziel = r.netz_laden if modus == LADEN else r.netz_entladen
+                        yield Warte(lambda: w.zustand(ziel) not in FEHLT, 30)
+                        yield Aufruf("number.set_value", ziel, {"value": runden(zahl(w.zustand(r.leistung), 2000))}, weiter=True)
+                    if korrektur:
+                        text = t["korrektur"].format(ist=ist, modus=modus, soll=soll)
+                        yield self._log(text)
+                        yield self._melde("korrektur", t["korrektur_titel"], text)
+                    if modus == AUTOMATIK:
+                        yield Pause(3)
+                        if self.e.skript:
+                            yield Aufruf(self.e.skript)
+                else:
+                    text = t["fehler"].format(soll=soll, ist=w.zustand(r.steuermodus), modus=modus)
+                    yield self._log(text)
+                    # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
+                    if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
+                        yield self._melde("fehler", t["fehler_titel"], text)
+
+    def _sperre_setzen(self, w: Welt) -> Lauf:
+        """Bis zu 3 Versuche „Entladen sperren“; Schluss, sobald Laden & Halten endet."""
+        r, o = self.r, self.o
+        halten = lambda: self._an(w, r.halten) and self._an(w, r.merker)  # noqa: E731
+        i = 0
+        while True:
+            i += 1
+            yield Aufruf("select.select_option", r.steuermodus, {"option": o.sperren}, weiter=True)
+            yield Warte(lambda: w.zustand(r.steuermodus) == o.sperren or not w.zustand(r.halten) == "on"
+                        or not w.zustand(r.merker) == "on", 10)
+            if w.zustand(r.steuermodus) != o.sperren and i < 3 and halten():
+                yield Pause(i * 10)
+            if w.zustand(r.steuermodus) == o.sperren or i >= 3 or not halten():
+                break
