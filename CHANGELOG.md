@@ -7,6 +7,6 @@
   Tageslogs, Kennzahlen, Reparatur-Hinweise, Diagnose. Datenordner bleibt `/config/byd_hvs_logger/`.
 - Startet nicht, solange die Begleit-Integration aus 1.x eingerichtet ist (Einrichten bricht ab, Eintrag zeigt einen
   Fehler).
-- Bringt die Karten mit (Nr. 14): `frontend/` mit den Karten aus dem Karten-Paket v1.43.2 (`werkzeuge/karten_holen.py`),
+- Bringt die Karten mit (Nr. 14): `frontend/` mit den Karten aus dem Karten-Paket v1.44.0 (`werkzeuge/karten_holen.py`),
   geladen über einen statischen Pfad und `add_extra_js_url`, ohne Dashboard-Ressource. Sind dieselben Karten zusätzlich
   als Ressource eingetragen, gilt die Fassung aus der Integration (geprüft auf HA 2026.12.0).

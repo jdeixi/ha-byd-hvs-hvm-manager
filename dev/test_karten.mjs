@@ -82,6 +82,11 @@ const fehler = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|
 check("keine Fehler in der Konsole", !fehler.length, fehler.slice(0, 3).join(" | "));
 const banner = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
 check("Karte meldet sich einmal", banner === 1, String(banner));
+const doppelteAuswahl = `(() => { const t = (window.customCards || []).map((c) => c.type); return t.filter((x, i) => t.indexOf(x) !== i); })()`;
+check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));
+// gezählt wird der import(…): die Seite nennt die Adresse ein zweites Mal in ihrer Fehlermeldung
+const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;
+check("Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));
 
 // 3) S-2: dieselben Karten zusätzlich als Ressource (1.x-Weg), mit Marke in der Klasse
 const www = path.join(dir, "www", "karten-alt");
@@ -102,12 +107,21 @@ console.log(`   S-2: Es gewinnt die Fassung aus: ${sieger}`);
 check("S-2: Integration gewinnt vor der Ressource", sieger === "integration", sieger);
 const banner2 = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
 check("beide Fassungen laufen, nur eine wird definiert", banner2 === 2, `Banner „AKKU-ZELLEN-CARD“ ${banner2}×`);
+check("mit Ressource: Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));
 const fehler2 = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
 check("mit Ressource: keine Fehler in der Konsole", !fehler2.length, fehler2.slice(0, 3).join(" | "));
 
 // aufräumen: Ressource weg, Kopie weg
 await ha.callWS({ type: "lovelace/resources/delete", resource_id: res.id });
 fs.rmSync(www, { recursive: true, force: true });
+
+// 4) Entladen nimmt den Lader aus dem Frontend, Laden bringt ihn genau einmal zurück
+await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: "user" });
+await sleep(3000);
+check("deaktiviert: Lader nicht mehr im Frontend", (await imIndex()) === 0, String(await imIndex()));
+await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: null });
+for (let i = 0; i < 30; i++) { if ((await ha.callWS({ type: "config_entries/get", domain: NEU }))[0].state === "loaded") break; await sleep(1000); }
+check("wieder aktiv: Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));
 await send("Page.close").catch(() => {});
 ws.close(); ha.close();
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
