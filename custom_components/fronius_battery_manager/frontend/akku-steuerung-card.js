@@ -150,7 +150,7 @@ const AKS_YIELD = { zp: ["full"], full: ["hold"], res: ["charge", "hold", "dis",
 const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["charge"], full: ["charge"] }, AKS_SLOW = { gr: ["charge"], peaks: ["charge"] };
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.37.1";
+const AKS_VERSION = "0.37.2";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -1263,6 +1263,13 @@ class AkkuSteuerungCard extends HTMLElement {
     });
     r.querySelector(".no").addEventListener("click", () => { this._pending = null; this._update(); });
     r.querySelector(".stop").addEventListener("click", () => this._setMode("Automatik"));
+    // schmale Karte (ab 0.37.2, B-075 – z. B. schmale Spalte am PC): Beschriftung und Wert über den Regler, sonst bleibt neben
+    // den festen Spalten (96 px Name, 62 bzw. mit C-Rate 118 px Wert) für die Schiene nichts übrig. nar: Innenbreite unter
+    // 270 px, nar2: unter 330 px (gilt nur mit C-Rate, siehe CSS)
+    const card = r.querySelector("ha-card");
+    if (this._narRo) this._narRo.disconnect();
+    this._narRo = new ResizeObserver(([e]) => { const w = e.contentRect.width; if (!w) return; card.classList.toggle("nar", w < 270); card.classList.toggle("nar2", w < 330); });
+    this._narRo.observe(card);
     // Regler
     const sl = r.querySelector(".sliders");
     this._sliders = [];
@@ -3908,6 +3915,19 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary-col
 .sl .sv { text-align: right; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
 /* mit C-Rate („2,2 kW (0,17 C)“) braucht die Wertspalte mehr Platz */
 ha-card.cr .sl { grid-template-columns: 96px 1fr 118px; }
+/* schmale Karte (nar/nar2, ab 0.37.2): wie die Feineinstellungen – Name und Wert oben, Regler in voller Breite darunter */
+:is(ha-card.nar, ha-card.cr.nar2):not(.lpage, .lnow) .sl { grid-template: "n v" auto "r r" auto / minmax(0, 1fr) auto; gap: 0 8px; }
+:is(ha-card.nar, ha-card.cr.nar2):not(.lpage, .lnow) .sl > .sn { grid-area: n; }
+:is(ha-card.nar, ha-card.cr.nar2):not(.lpage, .lnow) .sl > .sv { grid-area: v; }
+:is(ha-card.nar, ha-card.cr.nar2):not(.lpage, .lnow) .sl > input { grid-area: r; margin-inline: 0; }
+ha-card.nar:not(.lpage, .lnow) :is(.head, .soc) { flex-wrap: wrap; row-gap: 2px; }
+.big { white-space: nowrap; }
+/* … Stufen-Knöpfe („Aus / Beobachten / Aktiv“) über die ganze Breite statt darüber hinaus; Hinweiszeilen: Text oben, Knöpfe darunter */
+ha-card.nar:not(.lpage, .lnow) :is(.zseg, .fseg, .rseg, .bseg, .cseg, .eseg) { width: 100%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); }
+ha-card.nar:not(.lpage, .lnow) :is(.zseg, .fseg, .rseg, .bseg, .cseg, .eseg) button { padding-inline: 4px; }
+ha-card.nar:not(.lpage, .lnow) :is(.bph, .hph, .eph) { flex-wrap: wrap; }
+ha-card.nar:not(.lpage, .lnow) :is(.bph, .hph, .eph) > span { flex-basis: 100%; }
+ha-card.nar:not(.lpage, .lnow) :is(.bph, .hph, .eph) > .bpx { margin-left: auto; }
 /* Feineinstellungen: aufklappbar am Ende eines Abschnitts; Beschriftung über dem Regler (sie ist länger als in den Hauptreglern) */
 .fine { margin-top: 10px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.15)); font-size: 12.5px; color: var(--secondary-text-color); }
 .fine > summary { display: flex; align-items: center; gap: 6px; padding: 8px 0 2px; list-style: none; cursor: pointer; font-size: 13px; color: var(--primary-text-color); }

@@ -23,7 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "bddc671"  # v1.44.1, veröffentlicht 09.12.2026 (mit B-072: Karten erkennen fronius_battery_manager)
+STANDARD = "0e59278"  # v1.44.2, veröffentlicht 09.12.2026 (B-075: Akku-Steuerung 0.37.2 für schmale Karten)
 
 
 def git(*args: str) -> bytes:
