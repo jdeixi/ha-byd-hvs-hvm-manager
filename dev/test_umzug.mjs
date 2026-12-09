@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
@@ -37,6 +38,12 @@ const loeschen = (entry_id) => ha.fetchWithAuth(`/api/config/config_entries/entr
 const register = () => ha.callWS({ type: "config/entity_registry/list" });
 const geraete = () => ha.callWS({ type: "config/device_registry/list" });
 const zustaende = async () => Object.fromEntries((await ha.callWS({ type: "get_states" })).map((s) => [s.entity_id, s.state]));
+const vorlage = async (tpl) => (await (await ha.fetchWithAuth("/api/template", { method: "POST", body: J({ template: tpl }) })).text()).trim();
+// Dateien eines Ordners mit Prüfsumme (Tagesarchiv, Tageslogs): darf sich durch den Umzug nicht ändern
+const abbild = (d) => { const out = {}; const lauf = (x) => { if (!fs.existsSync(x)) return; for (const n of fs.readdirSync(x)) { const q = path.join(x, n); if (fs.statSync(q).isDirectory()) lauf(q); else out[path.relative(d, q)] = crypto.createHash("sha1").update(fs.readFileSync(q)).digest("hex"); } }; lauf(d); return out; };
+const speicher = (name) => { const q = path.join(dir, ".storage", name); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q, "utf8")) : null; };
+const speichern = (name, data) => { const q = path.join(dir, ".storage", name); const alt = speicher(name) || { version: 1, minor_version: 1, key: name, data: {} }; alt.data = { ...alt.data, ...data }; fs.writeFileSync(q, J(alt)); };
+const ARCHIV = path.join(dir, "byd_hvs_logger", "archiv"), LOGS = path.join(dir, "tageslogs_test");
 
 if ((await eintraege(NEU)).length) { console.error("Ordner nicht frisch: 2.0 ist schon eingerichtet"); process.exit(2); }
 
@@ -49,6 +56,18 @@ check("1.x eingerichtet (Abfrage 45 s, BMS-Log 3 h, Adresse, Port 8081)", r.type
 check("1.x läuft", await warteAuf(ALT, "loaded"));
 await sleep(5000);  // Kennzahl-Sensoren legt 1.x erst nach dem Start an
 const alt1 = (await eintraege(ALT))[0];
+// Tageslogs-Ordner in 1.x einstellen (Formular von 1.x mit seinen Werten, nur der Ordner neu)
+fs.mkdirSync(LOGS, { recursive: true });
+{
+  const of = await ha.api("/api/config/config_entries/options/flow", { handler: alt1.entry_id });
+  const eingabe = {};
+  for (const s of of.data_schema || []) { const v = s.description && s.description.suggested_value !== undefined ? s.description.suggested_value : s.default; if (v !== undefined && v !== null && v !== "") eingabe[s.name] = v; }
+  eingabe.tageslogs_ordner = "/config/tageslogs_test";
+  const or = await ha.api(`/api/config/config_entries/options/flow/${of.flow_id}`, eingabe);
+  check("1.x: Tageslogs-Ordner eingestellt", or.type === "create_entry", J(or.errors || or.type));
+  OPT1.tageslogs_ordner = "/config/tageslogs_test";
+  await sleep(8000);  // 1.x schreibt nach dem Einstellen gleich die letzten Tage (eigener Lauf, gehört zu 1.x)
+}
 const von1 = (await register()).filter((e) => e.config_entry_id === alt1.entry_id);
 const ids = von1.map((e) => e.entity_id).sort(), schluessel = Object.fromEntries(von1.map((e) => [e.entity_id, e.unique_id.slice(alt1.entry_id.length + 1)]));
 check("1.x hat Entitäten, darunter die Kennzahlen", ids.length >= 14 && ids.includes("sensor.akku_tiefste_zellspannung"), `${ids.length}`);
@@ -64,12 +83,19 @@ await sperren(alt1.entry_id, true);
 await sleep(2000);
 const regAus = await register();
 check("deaktiviert: Entitäten von 1.x „vom Eintrag“ aus, eine „vom Nutzer“", regAus.filter((e) => ids.includes(e.entity_id)).every((e) => e.disabled_by === (e.entity_id === vomNutzerAus ? "user" : "config_entry")));
-const zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3);
+let zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3);
 const datei = path.join(dir, ".storage", `${ALT}.bmslog`);
 const inhalt = fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, "utf8")) : { version: 1, minor_version: 1, key: `${ALT}.bmslog`, data: {} };
 inhalt.data.last = zuletzt.toISOString();
 fs.writeFileSync(datei, J(inhalt));
+// Tagesarchiv: lief „heute 00:25“ erfolgreich (dann ist bis morgen nichts fällig); dazu ein Tag im Archiv
+const archivZuletzt = await vorlage("{{ now().replace(hour=0, minute=25, second=0, microsecond=0).isoformat() }}");
+speichern(`${ALT}.archiv`, { last: archivZuletzt, ok: true, result: "Test" });
+fs.mkdirSync(ARCHIV, { recursive: true });
+if (!fs.existsSync(path.join(ARCHIV, "20260102.json"))) fs.writeFileSync(path.join(ARCHIV, "20260102.json"), J({ day: "2026-01-02", test: true }));
 await neustart();
+const archivVorher = abbild(ARCHIV), logsVorher = abbild(LOGS);
+console.log(`   (Tagesarchiv ${Object.keys(archivVorher).length} Dateien, Tageslogs ${Object.keys(logsVorher).length} Dateien vor dem Umzug)`);
 
 // 3) 2.0 hinzufügen: Schritt „Von 1.x übernehmen“
 async function umziehen(name) {
@@ -94,6 +120,10 @@ async function pruefen(name, neu, mitAlt = true) {
     J(ids.filter((i) => i !== vomNutzerAus && (z[i] === undefined || z[i] === "unavailable"))));
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
   check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);
+  const az = (speicher(`${NEU}.archiv`) || {}).data || {};
+  check(`${name}: Tagesarchiv-Zustand übernommen (letzter Lauf heute 00:25)`, az.last === archivZuletzt && az.ok === true, J(az));
+  check(`${name}: Tagesarchiv und Tageslogs unverändert`, J(abbild(ARCHIV)) === J(archivVorher) && J(abbild(LOGS)) === J(logsVorher),
+    `${Object.keys(abbild(ARCHIV)).length}/${Object.keys(archivVorher).length} · ${Object.keys(abbild(LOGS)).length}/${Object.keys(logsVorher).length}`);
   if (mitAlt) check(`${name}: 1.x-Eintrag bleibt, deaktiviert`, (await eintraege(ALT)).length === 1 && (await eintraege(ALT))[0].disabled_by === "user");
 }
 let neu = await umziehen("Umzug");
@@ -124,9 +154,12 @@ await sleep(5000);
     + `Kennzahl ${z["sensor.akku_tiefste_zellspannung"]}; vom Nutzer aus: ${(von.find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by ?? "nicht da"}`);
 }
 
-// 5) zweiter Umzug (nach dem Rückweg)
+// 5) zweiter Umzug (nach dem Rückweg): 1.x hat inzwischen später gelesen → der jüngere Stand gilt, nicht der alte von 2.0
 await sperren(alt1.entry_id, true);
 await sleep(2000);
+zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 1800e3);
+speichern(`${ALT}.bmslog`, { last: zuletzt.toISOString() });
+await neustart();
 neu = await umziehen("Zweiter Umzug");
 const vomNutzerNachRueckweg = ((await register()).find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by;
 if (vomNutzerNachRueckweg !== "user") messung.push(`Zweiter Umzug: „${vomNutzerAus}“ ist ${vomNutzerNachRueckweg ?? "an"} (nach dem Rückweg)`);
@@ -157,6 +190,9 @@ await pruefen("Nach dem Löschen von 1.x", neu, false);
 check("Reste von 1.x („_2“) mit 1.x verschwunden", !(await register()).some((e) => e.platform === ALT));
 await neustart();
 await pruefen("Nach dem Neustart", neu, false);
+console.log("   (warte 5,5 min: erster Takt des Tagesarchivs und des BMS-Logs nach dem Start)");
+await sleep(330e3);
+await pruefen("5,5 min nach dem Neustart", neu, false);
 
 ha.close();
 console.log("\nGemessen:\n" + messung.map((m) => "  · " + m).join("\n"));

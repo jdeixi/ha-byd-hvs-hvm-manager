@@ -7,8 +7,9 @@ Vorgänger derselben Integration.
 
 - **Einstellungen:** Optionen des 1.x-Eintrags (Abfrage, BMS-Log, Adresse, Akku-Zähler, Tageslogs, Quellen); gleiche
   Schlüssel, gleiche Fassung 1.2.
-- **Zustand:** ``.storage/byd_hvs_logger.bmslog`` und ``.archiv`` → ``fronius_battery_manager.…``, nur wenn 2.0 dort
-  noch nichts hat. Damit gilt die Pause nach dem letzten Lesen des BMS-Logs von 1.x weiter (kein sofortiges Lesen).
+- **Zustand:** ``.storage/byd_hvs_logger.bmslog`` und ``.archiv`` → ``fronius_battery_manager.…``. Hat 2.0 dort schon
+  etwas (z. B. nach einem Rückweg und zweitem Umzug), gilt der jüngere „letzte Lauf“. Damit liest das BMS-Log nicht
+  sofort, und das Tagesarchiv läuft erst zur gewohnten Zeit.
 - **Entitäten:** über ``async_update_entity_platform`` (öffentlich, „für den Umzug zwischen Integrationen“). Die
   Entitäts-ID bleibt, damit auch Verlauf, Statistik, Dashboards und Automationen. Neue unique_id ``<Eintrag 2.0>_<Schlüssel>``
   (gleiche Schlüssel wie in 1.x). Vom 1.x-Gerät gelöst: Bis HA 2024.x löscht das Entfernen eines Geräts alle
@@ -19,6 +20,7 @@ Vorgänger derselben Integration.
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -27,6 +29,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, LEGACY_DOMAIN
 
@@ -53,16 +56,23 @@ def entitaeten(hass: HomeAssistant, alt_id: str) -> list[er.RegistryEntry]:
             if e.platform == LEGACY_DOMAIN and e.unique_id.startswith(f"{alt_id}_")]
 
 
+def _zuletzt(data: Any) -> datetime:
+    t = dt_util.parse_datetime(data.get("last") or "") if isinstance(data, dict) else None
+    return t if t is not None and t.tzinfo is not None else datetime.min.replace(tzinfo=UTC)
+
+
 async def _stores(hass: HomeAssistant) -> list[str]:
     out = []
     for name in STORES:
-        neu: Store = Store(hass, 1, f"{DOMAIN}.{name}")
-        if await neu.async_load() is not None:
-            continue  # 2.0 hat schon eigenen Zustand
         alt = await Store(hass, 1, f"{LEGACY_DOMAIN}.{name}").async_load()
-        if alt is not None:
-            await neu.async_save(alt)
-            out.append(name)
+        if alt is None:
+            continue
+        ziel: Store = Store(hass, 1, f"{DOMAIN}.{name}")
+        neu = await ziel.async_load()
+        if neu is not None and _zuletzt(neu) >= _zuletzt(alt):
+            continue  # 2.0 hat einen gleich alten oder jüngeren Stand
+        await ziel.async_save(alt)
+        out.append(name)
     return out
 
 
