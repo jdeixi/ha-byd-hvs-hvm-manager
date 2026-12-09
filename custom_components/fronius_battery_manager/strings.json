@@ -30,6 +30,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Fronius Battery Manager",
+        "menu_options": {
+          "allgemein": "General (polling, BMS log, daily archive)",
+          "warnungen": "Cell and early warning"
+        }
+      },
+      "allgemein": {
         "title": "Settings",
         "description": "**Check** (read only)\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors (\"Aggregate modules\" in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} HA recorder is running (for the daily archive; SQLite, MariaDB or PostgreSQL)\n\n✓ found · ✗ missing · – cannot be checked yet. [What to do about ✗?]({l_hilfe})",
         "data": {
@@ -53,6 +60,57 @@
           "akku_energie_laden": "Optional, together with the next field: the daily archive then takes the battery energy (charged/discharged, capacity, kWh per 100 %) from these counters of the inverter instead of the byd_hvs power – the BMS can report too little current at low load (measured on an HVS 12.8). Fronius: the SunSpec sensors …mppt_module_2_lifetime_energy (charged) and …mppt_module_3_lifetime_energy (discharged). All days in the archive are recalculated once. Only when the integration writes the archive.",
           "akku_energie_entladen": "The counter for the discharged energy (see above). Leave both empty = energy from the BMS as before.",
           "tageslogs_ordner": "Optional. Empty = off. HVS with 1–3 towers (with 2 or 3 towers one set of files per tower). The nightly run then also writes the previous day with every poll (about every 20 s instead of every 2 minutes) as files in the format of the BYD-Logger tool (\"BYD-Logger mit Ladeleistungsbegrenzung\", gen24_bydctrl): YYYYMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log, plus …_BYD_BMS1_HA.log with what Home Assistant knows in addition (every temperature probe, SOH, state). About 6 MB per day. Type the full path; the folder must exist. Home Assistant OS: e.g. a mounted network share (/share/…). Home Assistant Container (Docker): pass the folder to the container as a volume and enter a subfolder as the container sees it (e.g. /media/akkulogs/byd). /config/byd_hvs_logger/tage is created automatically but ends up in every backup. Missing days of the last 9 days are written right after saving. Files that were not written by this integration are never overwritten. Only when the integration writes the archive."
+        }
+      },
+      "warnungen": {
+        "title": "Cell and early warning",
+        "description": "The cell warning reports a cell that is too low, a spread that is too large or a BMS error. The early warning checks once a day whether a weak module or capacity loss is developing.\n\n**Observe** runs the checks and shows in the sensors what would have been sent, but sends nothing. If the blueprints “BYD battery – cell warning” and “– early warning” from 1.x are still running, **Active** sends every message twice: turn those automations off.",
+        "data": {
+          "zellwarnung_stufe": "Cell warning",
+          "fruehwarnung_stufe": "Early warning",
+          "warn_ziel": "Send to",
+          "warn_link": "Link in the message (optional)"
+        },
+        "data_description": {
+          "warn_ziel": "A phone with the Companion app (notify.mobile_app_…) or a notification in Home Assistant. If the phone is missing, the notification appears in Home Assistant.",
+          "warn_link": "Path of the dashboard view with the battery card, e.g. /lovelace/battery."
+        },
+        "sections": {
+          "zellwarnung": {
+            "name": "Cell warning thresholds",
+            "data": {
+              "zell_min_v": "Cell too low below",
+              "zell_min_dauer": "… for (minutes)",
+              "zell_spreizung_mv": "Spread too large above",
+              "zell_spreizung_dauer": "… for (minutes)",
+              "zell_fehler_dauer": "BMS error pending for (minutes)",
+              "zell_sperre_h": "Pause between two messages (hours)"
+            },
+            "data_description": {
+              "zell_min_v": "BYD LFP cells cut off at about 2.5 V; 2.80 V gives an early warning.",
+              "zell_spreizung_mv": "Under load at the end of discharge the spread is briefly much larger than at rest. With 350 mV and 10 minutes there were no false alarms in a month.",
+              "zell_sperre_h": "Applies to cell and spread. BMS errors are always reported."
+            }
+          },
+          "fruehwarnung": {
+            "name": "Early warning thresholds",
+            "data": {
+              "frueh_modul_mv": "Weakest module below (mV)",
+              "frueh_aenderung_mv": "Worse within 30 days by more than (mV)",
+              "frueh_sprung": "SOC jump at the bottom from (percentage points, average of the last five)",
+              "frueh_kapazitaet_pct": "Usable capacity below (% of nominal)",
+              "frueh_zeit": "Check time",
+              "frueh_max_tage": "Only values from the last … days",
+              "frueh_wiederholen_tage": "Repeat at the earliest after (days)"
+            },
+            "data_description": {
+              "frueh_modul_mv": "0 = don't check. Healthy modules are at −5 to −20 mV.",
+              "frueh_aenderung_mv": "0 = don't check.",
+              "frueh_sprung": "0 = don't check.",
+              "frueh_kapazitaet_pct": "0 = don't check.",
+              "frueh_zeit": "The daily archive is written at night (00:20) – check after that."
+            }
+          }
         }
       }
     },
@@ -92,6 +150,10 @@
     "kopf_aus": {
       "title": "byd_hvs: sensors for towers or modules are disabled",
       "description": "Disabled: {kopf_links}. Parts of the package read from them how many towers, modules and cells the battery has: the cell warning (name of the weakest cell), the battery control (nominal capacity when `capacity_kwh` is not set) and the key-figure templates from `byd_akku_zellen.yaml` or the template helpers. The key-figure sensors of this integration work without these sensors from 1.0.1 (they count the module sensors).\n\n**How to fix it:** [open byd_hvs]({l_byd}) → Entities → enable the sensors listed. [More in the guide]({l_hilfe})\n\nNot needed? Then ignore this notice. Otherwise it disappears by itself as soon as the sensors are enabled."
+    },
+    "push_fehlt": {
+      "title": "Warning did not reach the phone",
+      "description": "The warning should have gone to {ziel}, but the service is missing or reported an error. It is therefore shown as a notification in Home Assistant. Choose another target under Settings → Fronius Battery Manager → Cell and early warning, then check with the “Test push” button."
     }
   },
   "entity": {
@@ -110,6 +172,22 @@
           "6": "every 6 h",
           "12": "every 12 h",
           "24": "every 24 h"
+        }
+      },
+      "zellwarnung_stufe": {
+        "name": "Cell warning",
+        "state": {
+          "aus": "Off",
+          "beobachten": "Observe",
+          "aktiv": "Active"
+        }
+      },
+      "fruehwarnung_stufe": {
+        "name": "Early warning",
+        "state": {
+          "aus": "Off",
+          "beobachten": "Observe",
+          "aktiv": "Active"
         }
       }
     },
@@ -146,6 +224,12 @@
       },
       "hoechste_zellspannung": {
         "name": "Highest cell voltage"
+      },
+      "zellwarnung": {
+        "name": "Cell warning last"
+      },
+      "fruehwarnung": {
+        "name": "Early warning last"
       }
     },
     "button": {
@@ -157,6 +241,9 @@
       },
       "tageslogs_heute": {
         "name": "Write today's daily logs"
+      },
+      "test_push": {
+        "name": "Test push"
       }
     }
   },
@@ -171,6 +258,18 @@
       "options": {
         "intern": "Integration (writes itself)",
         "skript": "Script of the archiv package part"
+      }
+    },
+    "stufe": {
+      "options": {
+        "aus": "Off",
+        "beobachten": "Observe (send nothing)",
+        "aktiv": "Active"
+      }
+    },
+    "warn_ziel": {
+      "options": {
+        "seitenleiste": "Notification in Home Assistant"
       }
     }
   },

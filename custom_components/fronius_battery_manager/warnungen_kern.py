@@ -26,7 +26,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+import math
 from numbers import Number
+import sys
 from typing import Any
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -62,7 +64,7 @@ def zustand(wert: Any) -> str:
     if wert is None:
         return "unknown"
     if isinstance(wert, float):
-        return f"{wert:.14}"  # FLOAT_PRECISION in homeassistant/helpers/entity.py
+        return f"{wert:.{_FLOAT_PRECISION}}"
     return str(wert)
 
 
@@ -70,6 +72,8 @@ def zustand(wert: Any) -> str:
 # Auslöser
 
 NICHT_DA = ("unavailable", "unknown")
+# wie FLOAT_PRECISION in homeassistant/helpers/entity.py (= 15)
+_FLOAT_PRECISION = abs(math.floor(math.log10(abs(sys.float_info.epsilon)))) - 1
 
 
 class ZahlAusloeser:

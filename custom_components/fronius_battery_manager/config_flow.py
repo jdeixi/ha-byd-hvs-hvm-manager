@@ -13,13 +13,16 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig, SelectSelector, SelectSelectorConfig,
-                                            SelectSelectorMode, TextSelector)
+from homeassistant.data_entry_flow import section
+from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig, NumberSelector, NumberSelectorConfig,
+                                            NumberSelectorMode, SelectOptionDict, SelectSelector, SelectSelectorConfig,
+                                            SelectSelectorMode, TextSelector, TimeSelector)
 
-from . import adresse, nebeneinander, pruefung
+from . import adresse, nebeneinander, pruefung, warnungen_kern
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS, CONF_BMS_SOURCE,
-                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT, DOMAIN, NAME, PORT_DEFAULT,
-                    POLL_MAX, POLL_MIN)
+                    CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_FRUEH_STUFE, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
+                    CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN, NAME, PORT_DEFAULT, POLL_MAX,
+                    POLL_MIN, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -46,6 +49,54 @@ def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | Non
         # nur in den Optionen: Ordner für die Tageslogs im Format des BYD-Loggers (leer = aus)
         fields[vol.Optional(CONF_LOGS_DIR, description={"suggested_value": logs or ""})] = TextSelector()
     return vol.Schema(fields)
+
+
+# Schwellen der Warnungen: (min, max, Schritt, Einheit) wie in den Blueprints
+_ZAHLEN = {
+    "zell_min_v": (2.5, 3.2, 0.01, "V"), "zell_min_dauer": (0, 60, 1, "min"), "zell_spreizung_mv": (50, 800, 10, "mV"),
+    "zell_spreizung_dauer": (0, 120, 1, "min"), "zell_fehler_dauer": (0, 60, 1, "min"), "zell_sperre_h": (0, 48, 1, "h"),
+    "frueh_modul_mv": (-1000, 0, 10, "mV"), "frueh_aenderung_mv": (0, 500, 5, "mV"), "frueh_sprung": (0, 50, 1, "%"),
+    "frueh_kapazitaet_pct": (0, 100, 1, "%"), "frueh_max_tage": (7, 365, 1, "d"), "frueh_wiederholen_tage": (1, 60, 1, "d"),
+}
+
+
+def _ziele(hass, gewaehlt: str) -> list[SelectOptionDict]:
+    """Wohin: Meldung in HA oder ein Dienst notify.<…> (Handys zuerst). Ein gewählter, der fehlt, bleibt in der Liste."""
+    dienste = [d for d in hass.services.async_services().get("notify", {}) if d not in ("notify", "send_message", "persistent_notification")]
+    dienste.sort(key=lambda d: (not d.startswith("mobile_app_"), d))
+    if gewaehlt and gewaehlt != WARN_SEITENLEISTE and gewaehlt not in dienste:
+        dienste.insert(0, gewaehlt)
+    return [SelectOptionDict(value=WARN_SEITENLEISTE, label=WARN_SEITENLEISTE)] + [
+        SelectOptionDict(value=d, label=f"notify.{d}") for d in dienste]
+
+
+def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
+    ze, fe = warnungen_kern.ZellEinstellungen(), warnungen_kern.FruehEinstellungen()
+
+    def zahl(opt: str, feld: str, vorgabe_von) -> tuple:
+        lo, hi, step, unit = _ZAHLEN[opt]
+        return (vol.Required(opt, default=o.get(opt, getattr(vorgabe_von, feld))),
+                NumberSelector(NumberSelectorConfig(min=lo, max=hi, step=step, unit_of_measurement=unit, mode=NumberSelectorMode.BOX)))
+
+    zell = dict(zahl(opt, feld, ze) for opt, feld in ZELL_OPTIONEN.items())
+    frueh = {}
+    for opt, feld in FRUEH_OPTIONEN.items():
+        if opt == "frueh_zeit":
+            frueh[vol.Required(opt, default=o.get(opt, fe.check_time))] = TimeSelector()
+        else:
+            k, v = zahl(opt, feld, fe)
+            frueh[k] = v
+    stufe = SelectSelector(SelectSelectorConfig(options=list(STUFEN), translation_key="stufe", mode=SelectSelectorMode.LIST))
+    ziel = str(o.get(CONF_WARN_ZIEL) or WARN_SEITENLEISTE)
+    return vol.Schema({
+        vol.Required(CONF_ZELL_STUFE, default=o.get(CONF_ZELL_STUFE, STUFE_DEFAULT)): stufe,
+        vol.Required(CONF_FRUEH_STUFE, default=o.get(CONF_FRUEH_STUFE, STUFE_DEFAULT)): stufe,
+        vol.Required(CONF_WARN_ZIEL, default=ziel): SelectSelector(SelectSelectorConfig(
+            options=_ziele(hass, ziel), translation_key=CONF_WARN_ZIEL, mode=SelectSelectorMode.DROPDOWN)),
+        vol.Optional(CONF_WARN_LINK, description={"suggested_value": o.get(CONF_WARN_LINK, "")}): TextSelector(),
+        vol.Required("zellwarnung"): section(vol.Schema(zell), {"collapsed": True}),
+        vol.Required("fruehwarnung"): section(vol.Schema(frueh), {"collapsed": True}),
+    })
 
 
 def _check(user_input: dict[str, Any]) -> dict[str, str]:
@@ -105,13 +156,34 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class FroniusBatteryManagerOptionsFlow(OptionsFlow):
-    """Abfrageintervall, BMS-Log und Tagesarchiv einstellen (Abfrageintervall auch über die Karte bzw. die Zahl-Entität)."""
+    """Zwei Seiten (ab 2.0): „Allgemein“ (Abfrageintervall, BMS-Log, Tagesarchiv) und „Warnungen“ (Zell- und
+    Frühwarnung: Stufen, wohin, Schwellen)."""
 
     def __init__(self, entry: ConfigEntry) -> None:
         # eigener Name: `self.config_entry` stellt Home Assistant erst ab 2024.12 selbst bereit (2024.11 kennt es nicht)
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen"])
+
+    async def async_step_warnungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        o = self._entry.options
+        if user_input is not None:
+            data = dict(o)
+            for key, wert in user_input.items():
+                if isinstance(wert, dict):  # Abschnitte „Zellwarnung“ / „Frühwarnung“
+                    data.update(wert)
+                else:
+                    data[key] = wert
+            link = str(data.get(CONF_WARN_LINK) or "").strip()
+            if link:
+                data[CONF_WARN_LINK] = link
+            else:
+                data.pop(CONF_WARN_LINK, None)
+            return self.async_create_entry(data=data)
+        return self.async_show_form(step_id="warnungen", data_schema=_warn_schema(self.hass, dict(o)))
+
+    async def async_step_allgemein(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         ph: dict[str, str] = {"ein": "–", "eout": "–", "falsch": "–", "tage": "0", "fehler": "", "typ": "–", "max": "–", "n": "–",
                               **pruefung.zeichen(pruefung.pruefen(self.hass)), **pruefung.links(self.hass)}
@@ -151,7 +223,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         src = o.get(CONF_BMS_SOURCE) or (rt.bms.source if rt else "intern")
         arc = o.get(CONF_ARCHIV_SOURCE) or (rt.archiv.source if rt else "intern")
         cur = user_input if user_input is not None else o
-        return self.async_show_form(step_id="init", data_schema=_schema(int(o.get(CONF_POLL, 0)), int(o.get(CONF_BMS, BMS_DEFAULT)),
+        return self.async_show_form(step_id="allgemein", data_schema=_schema(int(o.get(CONF_POLL, 0)), int(o.get(CONF_BMS, BMS_DEFAULT)),
                                                                         _akku(self.hass, dict(o), user_input), src, arc,
                                                                         {k: cur.get(k) for k in _ENERGY}, str(cur.get(CONF_LOGS_DIR) or "")),
                                     errors=errors, description_placeholders=ph)

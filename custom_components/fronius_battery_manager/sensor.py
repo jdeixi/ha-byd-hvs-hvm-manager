@@ -20,7 +20,8 @@ from .entity import device_info
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([BmsTimeSensor(entry, "bmslog_naechster"), BmsTimeSensor(entry, "bmslog_zuletzt"), BmsCalibrationSensor(entry),
-                        WeakestModuleSensor(entry), CapacitySensor(entry), SocJumpSensor(entry), ArchivSensor(entry)])
+                        WeakestModuleSensor(entry), CapacitySensor(entry), SocJumpSensor(entry), ArchivSensor(entry),
+                        WarnSensor(entry, "zellwarnung"), WarnSensor(entry, "fruehwarnung")])
     if entry.runtime_data.kennzahlen is not None:
         entry.runtime_data.kennzahlen.async_setup_sensors(async_add_entities)
 
@@ -85,6 +86,49 @@ _KWH = {"HVS": 2.56, "HVM": 2.76, "LVS": 4.0}
 _MODULE = re.compile(r"sensor\.byd_tower_\d+_module_\d+")
 
 
+# Werte und Attribute der drei Frühwarnungs-Sensoren – an einer Stelle, weil auch die Frühwarnung (warnungen.py) sie
+# braucht, und zwar genau so, wie der Blueprint sie aus den Sensoren las.
+
+def modul_wert(health) -> int | None:
+    w = health.weakest
+    return w["value"] if w else None
+
+
+def modul_attribute(health) -> dict[str, Any]:
+    w = health.weakest or {}
+    return {k: w.get(k) for k in ("turm", "modul", "tage", "letzter_tag", "letzter_wert_mv", "soc_letzter_tag",
+                                   "vergleich_mv", "aenderung_mv", "module_mv", "soc_grenze")}
+
+
+def kapazitaet_wert(health) -> float | None:
+    c = health.capacity
+    return c["value"] if c else None
+
+
+def kapazitaet_nenn(hass: HomeAssistant) -> float | None:
+    typ = hass.states.get("sensor.byd_battery_type")
+    per = _KWH.get(typ.state) if typ else None
+    n = sum(1 for eid in hass.states.async_entity_ids("sensor") if _MODULE.fullmatch(eid))
+    return round(per * n, 2) if per and n else None
+
+
+def kapazitaet_attribute(hass: HomeAssistant, health) -> dict[str, Any]:
+    c = health.capacity or {}
+    nom = kapazitaet_nenn(hass)
+    out = {k: c.get(k) for k in ("richtung", "gemessen_am", "dauer_h", "entnommen_kwh", "entnommen_am", "geladen_kwh",
+                                 "geladen_am", "messungen", "kwh_je_100_soc")}
+    out["nenn_kwh"] = nom
+    out["anteil_nenn_prozent"] = round(100 * c["value"] / nom) if nom and c.get("value") else None
+    return out
+
+
+def sprung_attribute(bms) -> dict[str, Any]:
+    s = bms.summary or {}
+    j, o = s.get("sprung_unten") or {}, s.get("sprung_oben") or {}
+    return {"zeit": j.get("zeit"), "soc_vorher": j.get("soc"), "ziel": j.get("ziel"), "umin_mv": j.get("umin_mv"),
+            "mittel_letzte_5": s.get("sprung_unten_mittel_5"), "oben_punkte": o.get("punkte"), "oben_zeit": o.get("zeit")}
+
+
 class _HealthSensor(SensorEntity):
     _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -113,14 +157,11 @@ class WeakestModuleSensor(_HealthSensor):
 
     @property
     def native_value(self) -> int | None:
-        w = self._entry.runtime_data.health.weakest
-        return w["value"] if w else None
+        return modul_wert(self._entry.runtime_data.health)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        w = self._entry.runtime_data.health.weakest or {}
-        return {k: w.get(k) for k in ("turm", "modul", "tage", "letzter_tag", "letzter_wert_mv", "soc_letzter_tag",
-                                       "vergleich_mv", "aenderung_mv", "module_mv", "soc_grenze")}
+        return modul_attribute(self._entry.runtime_data.health)
 
 
 class CapacitySensor(_HealthSensor):
@@ -134,26 +175,13 @@ class CapacitySensor(_HealthSensor):
     def __init__(self, entry: ConfigEntry) -> None:
         super().__init__(entry, "nutzbare_kapazitaet")
 
-    def _nominal(self) -> float | None:
-        typ = self.hass.states.get("sensor.byd_battery_type")
-        per = _KWH.get(typ.state) if typ else None
-        n = sum(1 for eid in self.hass.states.async_entity_ids("sensor") if _MODULE.fullmatch(eid))
-        return round(per * n, 2) if per and n else None
-
     @property
     def native_value(self) -> float | None:
-        c = self._entry.runtime_data.health.capacity
-        return c["value"] if c else None
+        return kapazitaet_wert(self._entry.runtime_data.health)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        c = self._entry.runtime_data.health.capacity or {}
-        nom = self._nominal()
-        out = {k: c.get(k) for k in ("richtung", "gemessen_am", "dauer_h", "entnommen_kwh", "entnommen_am", "geladen_kwh",
-                                     "geladen_am", "messungen", "kwh_je_100_soc")}
-        out["nenn_kwh"] = nom
-        out["anteil_nenn_prozent"] = round(100 * c["value"] / nom) if nom and c.get("value") else None
-        return out
+        return kapazitaet_attribute(self.hass, self._entry.runtime_data.health)
 
 
 class SocJumpSensor(SensorEntity):
@@ -181,10 +209,7 @@ class SocJumpSensor(SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        s = self._entry.runtime_data.bms.summary or {}
-        j, o = s.get("sprung_unten") or {}, s.get("sprung_oben") or {}
-        return {"zeit": j.get("zeit"), "soc_vorher": j.get("soc"), "ziel": j.get("ziel"), "umin_mv": j.get("umin_mv"),
-                "mittel_letzte_5": s.get("sprung_unten_mittel_5"), "oben_punkte": o.get("punkte"), "oben_zeit": o.get("zeit")}
+        return sprung_attribute(self._entry.runtime_data.bms)
 
 
 class ArchivSensor(SensorEntity):
@@ -226,3 +251,38 @@ class ArchivSensor(SensorEntity):
                 "energie_quelle": "wechselrichter" if a.energy else "bms", "energie_zaehler": list(a.energy) if a.energy else None,
                 "tage_energie_zaehler": info.get("tage_zaehler"),
                 "tageslogs_ordner": a.logs_dir, "tageslogs_heute": a.logs_today}
+
+
+class WarnSensor(SensorEntity):
+    """Zell- bzw. Frühwarnung (2.0): wann zuletzt gemeldet – bei „beobachten“: wann gemeldet worden wäre."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, entry: ConfigEntry, art: str) -> None:
+        self._entry, self._art = entry, art
+        self._attr_translation_key = art
+        self._attr_unique_id = f"{entry.entry_id}_{art}"
+        self._attr_device_info = device_info(entry)
+        self._attr_icon = "mdi:battery-alert" if art == "zellwarnung" else "mdi:battery-clock-outline"
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._entry.runtime_data.warnungen.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> datetime | None:
+        z = (self._entry.runtime_data.warnungen.letzte.get(self._art) or {}).get("zeit")
+        return dt_util.parse_datetime(z) if z else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        w = self._entry.runtime_data.warnungen
+        z = w.letzte.get(self._art) or {}
+        out = {"stufe": w.stufe(self._art), "titel": z.get("titel"), "text": z.get("text"),
+               "stufe_damals": z.get("stufe"), "gesendet_an": z.get("gesendet_an")}
+        if self._art == "zellwarnung":
+            out["grund"] = z.get("grund")
+        else:
+            p = w.frueh_pruefung or {}
+            out.update(befunde=z.get("befunde"), letzte_pruefung=p.get("zeit"), befunde_letzte_pruefung=p.get("befunde"))
+        return out

@@ -1,4 +1,4 @@
-"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“ und „Tageslogs von heute schreiben“."""
+"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from .entity import device_info
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([BmsReadButton(entry), ArchivWriteButton(entry), LogsTodayButton(entry)])
+    async_add_entities([BmsReadButton(entry), ArchivWriteButton(entry), LogsTodayButton(entry), TestPushButton(entry)])
 
 
 class BmsReadButton(ButtonEntity):
@@ -85,3 +85,19 @@ class LogsTodayButton(ButtonEntity):
         ok, result = await self._entry.runtime_data.archiv.async_logs_today()
         if not ok:
             raise HomeAssistantError(result)
+
+
+class TestPushButton(ButtonEntity):
+    """Eine Probemeldung auf demselben Weg wie die Warnungen (gewählter Dienst, sonst Meldung in HA)."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "test_push"
+    _attr_icon = "mdi:cellphone-message"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_test_push"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        await self._entry.runtime_data.warnungen.async_test()

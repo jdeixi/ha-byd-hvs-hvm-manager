@@ -23,10 +23,11 @@ from homeassistant.loader import async_get_integration
 from . import adresse, pruefung
 from .const import (ARCHIV_SERVICE, BMS_DB_OLD, BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
-                    DOMAIN)
+                    CONF_WARN_ZIEL, DOMAIN)
 
 # zweites Netz, falls so ein Schlüssel doch einmal in die Daten gerät
-_SCHWAERZEN = {CONF_LOGS_DIR, CONF_HOST, CONF_PORT, "host", "ip_address", "port", "serial", "serial_number", "seriennummer",
+# CONF_WARN_ZIEL: Name des Handy-Dienstes (notify.mobile_app_<Name>) – trägt meist einen Personennamen
+_SCHWAERZEN = {CONF_LOGS_DIR, CONF_HOST, CONF_PORT, CONF_WARN_ZIEL, "host", "ip_address", "port", "serial", "serial_number", "seriennummer",
                "title", "unique_id"}
 
 _IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
@@ -175,6 +176,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         if getattr(rt, "kennzahlen", None) is not None:
             # je Sensor: „integration“ oder wem die feste ID sonst gehört; dazu nur Zahlen (Türme, Module, Zellen)
             data["kennzahlen"] = rt.kennzahlen.diagnose()
+        if getattr(rt, "warnungen", None) is not None:
+            # Stufen, Zeiten, Schwellen – keine Texte (die nennen Zellwerte, aber auch nichts Persönliches)
+            data["warnungen"] = rt.warnungen.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

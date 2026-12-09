@@ -197,6 +197,8 @@ class ZustandTextTest(unittest.TestCase):
         self.assertEqual(K.zustand(0.1 + 0.2), "0.3")
         self.assertEqual(K.zustand(-12), "-12")
         self.assertEqual(K.zustand(None), "unknown")
+        self.assertEqual(K._FLOAT_PRECISION, 15)
+        self.assertEqual(K.zustand(1 / 3), "0.333333333333333")
 
 
 HEUTE = datetime(2026, 12, 9, 9, 0, 0)

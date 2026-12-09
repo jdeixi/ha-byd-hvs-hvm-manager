@@ -1,4 +1,4 @@
-"""Auswahl „BMS-Log lesen alle“ – aus, 2, 3, 6, 12 oder 24 Stunden."""
+"""Auswahl „BMS-Log lesen alle“ – aus, 2, 3, 6, 12 oder 24 Stunden. Ab 2.0 dazu die Stufen der Zell- und Frühwarnung."""
 
 from __future__ import annotations
 
@@ -8,12 +8,13 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import BMS_CHOICES, CONF_BMS
+from .const import BMS_CHOICES, CONF_BMS, STUFEN
 from .entity import device_info
+from .warnungen import FRUEH, STUFE_OPTION, ZELL
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([BmsIntervalSelect(entry)])
+    async_add_entities([BmsIntervalSelect(entry), WarnStufeSelect(entry, ZELL), WarnStufeSelect(entry, FRUEH)])
 
 
 class BmsIntervalSelect(SelectEntity):
@@ -41,3 +42,28 @@ class BmsIntervalSelect(SelectEntity):
         h = int(option)
         self._entry.runtime_data.bms.apply(h)
         self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, CONF_BMS: h})
+
+
+class WarnStufeSelect(SelectEntity):
+    """Stufe einer Warnung: aus, beobachten (rechnet mit, meldet nicht), aktiv. Gespeichert in den Optionen."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_options = list(STUFEN)
+
+    def __init__(self, entry: ConfigEntry, art: str) -> None:
+        self._entry, self._art = entry, art
+        self._attr_translation_key = f"{art}_stufe"
+        self._attr_unique_id = f"{entry.entry_id}_{art}_stufe"
+        self._attr_device_info = device_info(entry)
+        self._attr_icon = "mdi:battery-alert" if art == ZELL else "mdi:battery-clock-outline"
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._entry.runtime_data.warnungen.add_listener(self.async_write_ha_state))
+
+    @property
+    def current_option(self) -> str:
+        return self._entry.runtime_data.warnungen.stufe(self._art)
+
+    async def async_select_option(self, option: str) -> None:
+        self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, STUFE_OPTION[self._art]: option})

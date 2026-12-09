@@ -156,6 +156,8 @@ class Kennzahlen:
         self.hass = hass
         self.entry = entry
         self.werte: dict[str, float | int] | None = None
+        self.zellen: dict[tuple[int, int], list] = {}  # Zellen je (Turm, Modul), für die Zellwarnung
+        self.tuerme, self.je_turm = 1, 0
         self.stand: dict[str, str] = {k: WARTET for k in KENNZAHLEN}
         self.quelle: dict[str, Any] = {}  # letzter Stand der Quellen (für die Diagnose)
         self._listeners: list = []
@@ -367,11 +369,15 @@ class Kennzahlen:
             je_turm = self._zahl("modules", 0)
         je_modul = self._zahl("module_cell_count", 0)
         module: list[list] = []
+        je_modul_liste: dict[tuple[int, int], list] = {}
         for t in range(1, tuerme + 1):
             for m in range(1, je_turm + 1):
                 st = self._zustand(self._module.get((t, m)))
                 zellen = st.attributes.get("cell_voltages") if st else None
                 module.append(list(zellen) if isinstance(zellen, (list, tuple)) else [])
+                je_modul_liste[(t, m)] = module[-1]
+        # für die Zellwarnung (2.0): Zellen je (Turm, Modul), um die schwächste Zelle zu benennen
+        self.zellen, self.tuerme, self.je_turm = je_modul_liste, tuerme, je_turm
         if abgeleitet and not self._lebt("module_cell_count"):
             # sonst wäre die 90-%-Prüfung aus (0 Zellen je Modul): das größte Modul ist das Maß
             je_modul = max((len(m) for m in module), default=0)

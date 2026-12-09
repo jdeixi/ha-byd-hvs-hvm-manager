@@ -84,3 +84,20 @@ LINKS = {
         "l_hilfe": "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#troubleshooting",
     },
 }
+
+# Zellwarnung und Frühwarnung (2.0, Baustein 0 – warnungen.py). Stufen: aus, beobachten (rechnet mit, meldet nicht),
+# aktiv. Vorgabe „beobachten“: Laufen die Blueprints aus 1.x noch, käme sonst jede Meldung doppelt.
+CONF_WARN_ZIEL = "warn_ziel"  # Dienst notify.<…> (meist mobile_app_…); „seitenleiste“ = Meldung in HA
+CONF_WARN_LINK = "warn_link"  # Pfad für den Link in der Meldung (optional)
+WARN_SEITENLEISTE = "seitenleiste"
+CONF_ZELL_STUFE = "zellwarnung_stufe"
+CONF_FRUEH_STUFE = "fruehwarnung_stufe"
+STUFE_AUS, STUFE_BEOBACHTEN, STUFE_AKTIV = "aus", "beobachten", "aktiv"
+STUFEN = [STUFE_AUS, STUFE_BEOBACHTEN, STUFE_AKTIV]
+STUFE_DEFAULT = STUFE_BEOBACHTEN
+# Option → Feld in warnungen_kern (Vorgaben dort, gleich wie in den Blueprints)
+ZELL_OPTIONEN = {"zell_min_v": "min_cell_v", "zell_min_dauer": "min_cell_minutes", "zell_spreizung_mv": "spread_mv",
+                 "zell_spreizung_dauer": "spread_minutes", "zell_fehler_dauer": "error_minutes", "zell_sperre_h": "cooldown_hours"}
+FRUEH_OPTIONEN = {"frueh_modul_mv": "module_limit_mv", "frueh_aenderung_mv": "module_change_mv", "frueh_sprung": "jump_limit",
+                  "frueh_kapazitaet_pct": "capacity_limit_pct", "frueh_zeit": "check_time", "frueh_max_tage": "max_age_days",
+                  "frueh_wiederholen_tage": "repeat_days"}

@@ -10,3 +10,8 @@
 - Bringt die Karten mit (Nr. 14): `frontend/` mit den Karten aus dem Karten-Paket v1.44.0 (`werkzeuge/karten_holen.py`),
   geladen über einen statischen Pfad und `add_extra_js_url`, ohne Dashboard-Ressource. Sind dieselben Karten zusätzlich
   als Ressource eingetragen, gilt die Fassung aus der Integration (geprüft auf HA 2026.12.0).
+- Zellwarnung und Frühwarnung in der Integration (Baustein 0, ersetzt die beiden Blueprints): Einstellungen →
+  „Zell- und Frühwarnung“ mit Stufen Aus / Beobachten / Aktiv (Vorgabe Beobachten: sendet nichts), Ziel (Handy über
+  notify.mobile_app_… oder Meldung in HA), Link und allen Schwellen der Blueprints. Neu: Sensoren „Zellwarnung zuletzt“ und
+  „Frühwarnung zuletzt“, Knopf „Test-Push“. Fehlt das Handy, kommt die Meldung in HA und ein Hinweis unter „Reparaturen“.
+- Behoben (nur 2.0): „BMS-Log jetzt lesen“ und „Tagesarchiv jetzt schreiben“ brachen beim Drücken ab (DOMAIN fehlte).

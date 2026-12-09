@@ -1,0 +1,1 @@
+{"domain": "byd_hvs", "name": "Nachbau byd_hvs (nur Wegwerf-HA 2.0)", "version": "0.0.1", "config_flow": true, "documentation": "https://example.invalid", "codeowners": [], "requirements": [], "iot_class": "local_polling"}

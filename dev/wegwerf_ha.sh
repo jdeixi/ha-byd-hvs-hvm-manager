@@ -2,6 +2,7 @@
 # Wegwerf-Home-Assistant für 2.0 (nur auf diesem Rechner): sh dev/wegwerf_ha.sh <Ordner> [start|stop] [mit-alt]
 # Container zwei-null-ha, Port 8200. Bindet die Integration aus diesem Repository schreibgeschützt ein.
 # „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72) – für die Prüfung „nebeneinander“.
+# Immer dabei: Nachbau byd_hvs und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
 D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=zwei-null-ha; P=${HA_PORT:-8200}
@@ -24,11 +25,16 @@ logger:
   logs:
     custom_components.fronius_battery_manager: debug
 Y
+grep -q "^nachbau_handy:" "$D/configuration.yaml" || printf '\nnachbau_handy:\n' >> "$D/configuration.yaml"
+# Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
+rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy"
+cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$D/custom_components/"
 set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_components/fronius_battery_manager:ro"
 if [ "$M" = mit-alt ]; then
-  rm -rf "$D/alt" && mkdir -p "$D/alt"
-  git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive c160d72 custom_components/byd_hvs_logger | tar -x -C "$D/alt"
-  set -- "$@" -v "$D/alt/custom_components/byd_hvs_logger:/config/custom_components/byd_hvs_logger:ro"
+  # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner
+  rm -rf "$D"/alt*; A="$D/alt-$(date +%s)"; mkdir -p "$A"
+  git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive c160d72 custom_components/byd_hvs_logger | tar -x -C "$A"
+  set -- "$@" -v "$A/custom_components/byd_hvs_logger:/config/custom_components/byd_hvs_logger:ro"
 fi
 docker run -d --name $N -p 127.0.0.1:$P:8123 -e TZ=Europe/Vienna -v "$D:/config" "$@" \
   ghcr.io/home-assistant/home-assistant:${HA_TAG:-2026.12.0} >/dev/null

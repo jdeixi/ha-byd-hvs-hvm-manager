@@ -30,6 +30,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Fronius Battery Manager",
+        "menu_options": {
+          "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
+          "warnungen": "Zell- und Frühwarnung"
+        }
+      },
+      "allgemein": {
         "title": "Einstellungen",
         "description": "**Prüfung** (nur gelesen)\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Recorder von HA läuft (für das Tagesarchiv; SQLite, MariaDB oder PostgreSQL)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
         "data": {
@@ -53,6 +60,57 @@
           "akku_energie_laden": "Optional, zusammen mit dem nächsten Feld: Dann nimmt das Tagesarchiv die Akku-Energie (geladen/entladen, Kapazität, kWh je 100 %) aus diesen Zählern des Wechselrichters statt aus der Leistung von byd_hvs – das BMS kann bei kleiner Last zu wenig Strom melden (gemessen an einer HVS 12,8). Fronius: die SunSpec-Sensoren …mppt_module_2_lifetime_energy (geladen) und …mppt_module_3_lifetime_energy (entladen). Alle Tage im Archiv werden einmal neu gerechnet. Nur wenn die Integration das Archiv schreibt.",
           "akku_energie_entladen": "Der Zähler für die entladene Energie (siehe oben). Beide leer = Energie wie bisher vom BMS.",
           "tageslogs_ordner": "Optional. Leer = aus. HVS mit 1–3 Türmen (bei 2 oder 3 Türmen je Turm eigene Dateien). Dann schreibt der Nachtlauf den Vortag zusätzlich mit jeder Abfrage (etwa alle 20 s statt alle 2 Minuten) als Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl): JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log, dazu …_BYD_BMS1_HA.log mit dem, was Home Assistant mehr weiß (jeder Temperaturfühler, SOH, Zustand). Etwa 6 MB je Tag. Den vollständigen Pfad eintippen; den Ordner muss es geben. Home Assistant OS: z. B. eine eingebundene Netzwerk-Freigabe (/share/…). Home Assistant Container (Docker): den Ordner als Volume in den Container geben und einen Unterordner aus Sicht des Containers eintragen (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage wird von selbst angelegt, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage werden gleich nach dem Speichern geschrieben. Dateien, die nicht von dieser Integration stammen, werden nie überschrieben. Nur wenn die Integration das Archiv schreibt."
+        }
+      },
+      "warnungen": {
+        "title": "Zell- und Frühwarnung",
+        "description": "Die Zellwarnung meldet eine zu tiefe Zelle, eine zu große Spreizung oder einen BMS-Fehler. Die Frühwarnung prüft einmal am Tag, ob sich ein schwaches Modul oder Kapazitätsverlust abzeichnet.\n\n**Beobachten** rechnet mit und zeigt in den Sensoren, was gemeldet worden wäre, schickt aber nichts. Laufen die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“ aus 1.x noch, kommt bei **Aktiv** jede Meldung doppelt: dann die Automationen ausschalten.",
+        "data": {
+          "zellwarnung_stufe": "Zellwarnung",
+          "fruehwarnung_stufe": "Frühwarnung",
+          "warn_ziel": "Meldung an",
+          "warn_link": "Link in der Meldung (optional)"
+        },
+        "data_description": {
+          "warn_ziel": "Ein Handy mit der Companion-App (notify.mobile_app_…) oder eine Meldung in Home Assistant. Fehlt das Handy, kommt die Meldung in Home Assistant.",
+          "warn_link": "Pfad der Dashboard-Ansicht mit der Akku-Karte, z. B. /lovelace/akku."
+        },
+        "sections": {
+          "zellwarnung": {
+            "name": "Schwellen der Zellwarnung",
+            "data": {
+              "zell_min_v": "Zelle zu tief unter",
+              "zell_min_dauer": "… wie lange (Minuten)",
+              "zell_spreizung_mv": "Spreizung zu groß über",
+              "zell_spreizung_dauer": "… wie lange (Minuten)",
+              "zell_fehler_dauer": "BMS-Fehler ansteht seit (Minuten)",
+              "zell_sperre_h": "Sperrzeit zwischen zwei Meldungen (Stunden)"
+            },
+            "data_description": {
+              "zell_min_v": "LFP-Zellen von BYD schalten bei etwa 2,5 V ab; 2,80 V gibt Vorwarnung.",
+              "zell_spreizung_mv": "Unter Last am Entladeende ist die Spreizung kurz deutlich größer als in Ruhe. Mit 350 mV und 10 Minuten gab es in einem Monat keinen Fehlalarm.",
+              "zell_sperre_h": "Gilt für Zelle und Spreizung. BMS-Fehler werden immer gemeldet."
+            }
+          },
+          "fruehwarnung": {
+            "name": "Schwellen der Frühwarnung",
+            "data": {
+              "frueh_modul_mv": "Schwächstes Modul unter (mV)",
+              "frueh_aenderung_mv": "Verschlechterung in 30 Tagen um mehr als (mV)",
+              "frueh_sprung": "SOC-Sprung unten ab (Prozentpunkte, Ø der letzten fünf)",
+              "frueh_kapazitaet_pct": "Nutzbare Kapazität unter (% der Nennkapazität)",
+              "frueh_zeit": "Prüfzeit",
+              "frueh_max_tage": "Nur Werte der letzten … Tage",
+              "frueh_wiederholen_tage": "Wiederholen frühestens nach (Tagen)"
+            },
+            "data_description": {
+              "frueh_modul_mv": "0 = nicht prüfen. Gesunde Module liegen bei −5 bis −20 mV.",
+              "frueh_aenderung_mv": "0 = nicht prüfen.",
+              "frueh_sprung": "0 = nicht prüfen.",
+              "frueh_kapazitaet_pct": "0 = nicht prüfen.",
+              "frueh_zeit": "Das Tagesarchiv wird nachts (00:20) geschrieben – danach prüfen."
+            }
+          }
         }
       }
     },
@@ -92,6 +150,10 @@
     "kopf_aus": {
       "title": "byd_hvs: Sensoren für Türme oder Module sind deaktiviert",
       "description": "Deaktiviert: {kopf_links}. Daraus lesen Teile des Pakets, wie viele Türme, Module und Zellen der Akku hat: die Zell-Warnung (Name der schwächsten Zelle), die Akku-Steuerung (Nennkapazität, wenn `capacity_kwh` nicht eingetragen ist) und die Kennzahl-Vorlagen aus `byd_akku_zellen.yaml` oder den Template-Helfern. Die Kennzahl-Sensoren dieser Integration rechnen ab 1.0.1 auch ohne diese Sensoren (sie zählen die Modul-Sensoren ab).\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → Entitäten → die genannten Sensoren aktivieren. [Mehr dazu in der Anleitung]({l_hilfe})\n\nNicht gewünscht? Dann diesen Hinweis ignorieren. Sonst verschwindet er von selbst, sobald die Sensoren aktiv sind."
+    },
+    "push_fehlt": {
+      "title": "Warnung kam nicht aufs Handy",
+      "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt oder hat einen Fehler gemeldet. Sie steht darum als Meldung in Home Assistant. Unter Einstellungen → Fronius Battery Manager → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
     }
   },
   "entity": {
@@ -110,6 +172,22 @@
           "6": "alle 6 h",
           "12": "alle 12 h",
           "24": "alle 24 h"
+        }
+      },
+      "zellwarnung_stufe": {
+        "name": "Zellwarnung",
+        "state": {
+          "aus": "Aus",
+          "beobachten": "Beobachten",
+          "aktiv": "Aktiv"
+        }
+      },
+      "fruehwarnung_stufe": {
+        "name": "Frühwarnung",
+        "state": {
+          "aus": "Aus",
+          "beobachten": "Beobachten",
+          "aktiv": "Aktiv"
         }
       }
     },
@@ -146,6 +224,12 @@
       },
       "hoechste_zellspannung": {
         "name": "Höchste Zellspannung"
+      },
+      "zellwarnung": {
+        "name": "Zellwarnung zuletzt"
+      },
+      "fruehwarnung": {
+        "name": "Frühwarnung zuletzt"
       }
     },
     "button": {
@@ -157,6 +241,9 @@
       },
       "tageslogs_heute": {
         "name": "Tageslogs von heute schreiben"
+      },
+      "test_push": {
+        "name": "Test-Push"
       }
     }
   },
@@ -171,6 +258,18 @@
       "options": {
         "intern": "Integration (schreibt selbst)",
         "skript": "Skript des Paketteils archiv"
+      }
+    },
+    "stufe": {
+      "options": {
+        "aus": "Aus",
+        "beobachten": "Beobachten (nichts senden)",
+        "aktiv": "Aktiv"
+      }
+    },
+    "warn_ziel": {
+      "options": {
+        "seitenleiste": "Meldung in Home Assistant"
       }
     }
   },

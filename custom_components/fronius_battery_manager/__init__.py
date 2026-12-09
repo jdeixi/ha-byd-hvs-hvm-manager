@@ -68,6 +68,7 @@ from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARC
                     POLL_MIN)
 from .hinweise import Hinweise, alle_entfernen
 from .kennzahlen import Kennzahlen
+from .warnungen import Warnungen
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
@@ -117,7 +118,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await archiv.async_load()
     hinweise = Hinweise(hass, entry)
     kennzahlen = Kennzahlen(hass, entry)
-    entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen)
+    warnungen = Warnungen(hass, entry, kennzahlen, hl, bms)
+    await warnungen.async_load()
+    entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -125,6 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Home Assistant fährt herunter: laufendes Lesen sofort beenden (Wartezeiten bis 150 s; Archiv: Warten auf die Datenbank)
     entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, _stop_reading))
     kennzahlen.async_start()  # Kennzahl-Sensoren (ab 0.9.0): Quellen von byd_hvs verfolgen, vor den Plattformen
+    warnungen.async_start()  # Zell- und Frühwarnung (2.0): beginnt, wenn Home Assistant fertig gestartet ist
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hinweise.async_start()  # Hinweise unter „Reparaturen“ (ab 0.8.0): prüft erst nach dem Start von HA
     return True
@@ -141,6 +145,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.hinweise.async_stop(entfernen=bool(entry.disabled_by))  # nur neu geladen: Hinweise bleiben
     if entry.runtime_data.kennzahlen is not None:
         entry.runtime_data.kennzahlen.async_stop()
+    if entry.runtime_data.warnungen is not None:
+        entry.runtime_data.warnungen.async_stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -153,6 +159,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Optionen geändert (Formular oder Entitäten): neue Abstände ohne Neuladen übernehmen."""
     entry.runtime_data.poller.apply(entry.options.get(CONF_POLL, 0))
     entry.runtime_data.bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
+    if entry.runtime_data.warnungen is not None:
+        entry.runtime_data.warnungen.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -610,6 +618,7 @@ class Runtime:
     hinweise: Hinweise | None = None
     kennzahlen: Kennzahlen | None = None
     karten_url: str | None = None  # Lader der Karten im Frontend (Z-006)
+    warnungen: Warnungen | None = None  # Zell- und Frühwarnung (2.0, Baustein 0)
 
 
 class Poller:
