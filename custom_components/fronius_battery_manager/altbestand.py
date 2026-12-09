@@ -5,12 +5,14 @@
 - **Beim Umzug** (Dialog „Von 1.x übernehmen“): die Eingaben der Blueprint-Automationen „Zellwarnung“ und
   „Frühwarnung“ (gleiche Namen wie die Felder in 2.0, siehe ``ZELL_OPTIONEN``/``FRUEH_OPTIONEN``) werden zu Vorgaben
   der Warnungen in 2.0. Nur, wenn es je Warnung genau eine solche Automation gibt; Werte außerhalb der Grenzen des
-  Formulars bleiben weg. „Wohin“ und „Link“ nur, wenn alle gefundenen dasselbe sagen. Die Stufe bleibt „Nur
+  Formulars bleiben weg. „Wohin“ und „Link“ nur, wenn alle gefundenen dasselbe sagen. Meldet eine Automation in HA und
+  an genau einen Dienst notify.<…>, gilt der Dienst (2.0 kennt nur ein Ziel). Die Stufe bleibt „Nur
   beobachten“: auf „Aktiv“ stellt der Nutzer selbst, wenn er die alten ausschaltet (sonst kommt jede Meldung doppelt).
 - Handgeschriebene Automationen (ohne Blueprint) werden für die Übernahme nicht ausgewertet.
 - **Doppelt** (``alte_warnungen``, für den Hinweis unter „Reparaturen“): eingeschaltete Automationen aus einem der
-  beiden Warn-Blueprints, dazu für die Zellwarnung alle, die laut HA die Kennzahl-Sensoren „tiefste Zellspannung“ oder
-  „Zellen-Spreizung“ lesen (so findet HA auch eine handgeschriebene). Eine handgeschriebene Frühwarnung, die ihre
+  beiden Warn-Blueprints, dazu für die Zellwarnung alle **ohne Blueprint**, die laut HA die Kennzahl-Sensoren „tiefste
+  Zellspannung“ oder „Zellen-Spreizung“ lesen (so findet HA auch eine handgeschriebene). Automationen aus anderen
+  Blueprints (z. B. der Steuerung) zählen nie mit, auch wenn sie dieselben Sensoren lesen. Eine handgeschriebene Frühwarnung, die ihre
   Sensoren nur als Text in ``variables`` hat, findet HA so nicht (gemessen auf 2024.11.3 und 2026.12.0).
 """
 
@@ -74,12 +76,15 @@ def _ziel(eingaben: dict[str, Any]) -> str | None:
         return WARN_SEITENLEISTE
     if isinstance(aktionen, dict):
         aktionen = [aktionen]
-    if not isinstance(aktionen, list) or len(aktionen) != 1 or not isinstance(aktionen[0], dict):
+    if not isinstance(aktionen, list) or not aktionen or not all(isinstance(a, dict) for a in aktionen):
         return None
-    dienst = str(aktionen[0].get("action") or aktionen[0].get("service") or "")
-    if dienst == "persistent_notification.create":
+    dienste = [str(a.get("action") or a.get("service") or "") for a in aktionen]
+    andere = [d for d in dienste if d != "persistent_notification.create"]
+    if not andere:
         return WARN_SEITENLEISTE
-    domain, _, name = dienst.partition(".")
+    if len(andere) != 1:
+        return None
+    domain, _, name = andere[0].partition(".")
     return name if domain == "notify" and name and name not in _KEIN_ZIEL else None
 
 
@@ -141,10 +146,10 @@ def fuer_umzug(hass: HomeAssistant) -> tuple[dict[str, Any], list[str], list[str
 def alte_warnungen(hass: HomeAssistant) -> dict[str, list[str]]:
     """{Warnung: [entity_id]} der eingeschalteten alten Warn-Automationen (siehe oben). Ändert nichts."""
     try:
-        from homeassistant.components.automation import automations_with_entity  # noqa: PLC0415
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
         gefunden = {a: {e for e, _ in liste} for a, liste in warn_automationen(hass).items()}
         for sensor in _ZELL_SENSOREN:
-            gefunden[ZELL].update(automations_with_entity(hass, sensor))
+            gefunden[ZELL].update(e for e in automations_with_entity(hass, sensor) if blueprint_in_automation(hass, e) is None)
     except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
         _LOGGER.debug("Alte Warn-Automationen nicht prüfbar", exc_info=True)
         return {ZELL: [], FRUEH: []}

@@ -167,7 +167,7 @@
     },
     "warn_doppelt": {
       "title": "Alte Warn-Automation läuft noch",
-      "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
+      "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
     }
   },
   "entity": {

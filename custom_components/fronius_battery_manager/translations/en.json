@@ -167,7 +167,7 @@
     },
     "warn_doppelt": {
       "title": "Old warning automation is still running",
-      "description": "The cell warning or the early warning of Fronius Battery Manager is set to \"Active\", and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations that read the sensors \"lowest cell voltage\" or \"cell spread\". If one of them is not an old cell warning, ignore this notice."
+      "description": "The cell warning or the early warning of Fronius Battery Manager is set to \"Active\", and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors \"lowest cell voltage\" or \"cell spread\". If one of them is not an old cell warning, ignore this notice."
     }
   },
   "entity": {
