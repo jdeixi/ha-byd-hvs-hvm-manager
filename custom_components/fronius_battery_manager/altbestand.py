@@ -32,7 +32,8 @@ from homeassistant.core import HomeAssistant, callback
 from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
-                    STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    STEUER_BP_EINGABEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -455,4 +456,62 @@ def entlade_bremse_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
             optionen[opt] = wert
         elif isinstance(wert, list):
             optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Vollladen-Wächter (Baustein 2)
+
+VOLLLADEN_BLUEPRINTS = ("fronius_akku_vollladen.yaml", "fronius_akku_vollladen_en.yaml")
+
+
+@callback
+def vollladen_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Vollladen“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in VOLLLADEN_BLUEPRINTS]
+
+
+def vollladen_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran ein handgeschriebener Vollladen-Wächter zu erkennen ist: er schreibt den Merker oder schaltet den Eingriff
+    (beide gehören nur dem Wächter; die Stufe schaltet auch die Karte)."""
+    return tuple(e for opt in ("vl_merker", "vl_eingriff")
+                 if (e := str(options.get(opt) or VOLLLADEN_ROLLEN[opt][1] or "").strip()))
+
+
+@callback
+def alte_vollladen(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Vollladen-Wächter: aus dem Blueprint von 1.x und ohne Blueprint jeder, der laut HA den Merker
+    oder den Eingriff nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in vollladen_automationen(hass)}
+        for merkmal in vollladen_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Vollladen“ nicht prüfbar – der Vollladen-Wächter schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def vollladen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Vollladen“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau eine
+    gibt). Nie eine Ausnahme."""
+    try:
+        liste = vollladen_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Vollladen“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in VOLLLADEN_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
     return optionen

@@ -1,0 +1,409 @@
+"""Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
+
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel ist
+dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
+und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
+
+Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt, dann zur Prüfzeit: Stufe
+„Nur erinnern“ → Meldung; Stufe „Aktiv“ → über die Akku-Steuerung aus dem Netz auf 100 % laden (Ziel, Leistung und
+Höchstdauer vorher merken, danach zurückstellen). Zellschutz: über der Bremsspannung auf die Endleistung senken (nicht,
+wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung beenden. Vorankündigung einige Stunden vorher;
+„Nächste Ladung aussetzen“ (Helfer) verschiebt.
+
+**Zwei Stufen:** Die Stufe des Wächters ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
+erinnern``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
+
+**Wie Home Assistant (mode: queued, max: 10):** Die Variablen des Blueprints gelten ab dem Auslösen (Schnappschuss), die
+Variablen am Anfang der Aktionen ab dem Start des Laufs; ``states(…)`` in den Schritten und ``now()`` lesen den Stand von
+dann. Ein Merker, der mit „{“ beginnt, aber kein JSON ist, lässt den Lauf mit einem Fehler enden (wie in HA).
+
+Nicht übernommen: die Knöpfe und der Link der Push-Meldung (``knoepfe``, ``url``) – die Meldungen von 2.0 haben nur Titel
+und Text.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from datetime import datetime, time as dtime, timedelta
+import json
+import re
+from typing import Any
+
+from .ablauf import (
+    AufStart,
+    AufTakt,
+    Aufruf,
+    Ausloeser,
+    AufVorlage,
+    AufZustand,
+    Lauf,
+    Logbuch,
+    Meldung,
+    Warte,
+    Welt,
+    ganz,
+    ist_zahl,
+    runden,
+    zahl,
+    zeit_text,
+)
+from .laden_halten_kern import WERTE_MUSTER
+
+AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
+AKTIV, ERINNERN = "Aktiv", "Nur erinnern"  # Werte des Helfers „Stufe Vollladen“ (auch englisch)
+UHR = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+UNBEKANNT = re.compile(r"00:00:00$")  # „zuletzt voll“ genau 00:00:00 = noch nicht bekannt
+
+TEXTE = {
+    "de": {
+        "log": "Akku Vollladen",
+        "gesenkt": "höchste Zelle {v} V – Ladeleistung auf {p} W gesenkt",
+        "beendet": "beendet: höchste Zelle {v} V über {g} V",
+        "t_ende": "Akku – Vollladen beendet",
+        "ende_voll": "Der Akku ist voll ({soc} %). Der Ladestand des BMS ist jetzt am genauesten.",
+        "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n} Tagen.",
+        "ende_rest": " Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
+        "t_vorschau": "Akku – Vollladen um {uhr}",
+        "vorschau": "Der Akku war seit {tage} Tagen nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin "
+                    "genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+        "vorschau_kwh": " – etwa {kwh} kWh",
+        "ausgesetzt": "fällig (seit {tage} Tagen nicht voll), ausgesetzt bis {bis}",
+        "ausgesetzt_fmt": "%d.%m. %H:%M",
+        "t_erinnern": "Akku – bitte einmal voll laden",
+        "erinnern": "Der Akku war seit {tage} Tagen nicht voll (eingestellt: alle {alle} Tage). Einmal auf 100 % laden – dann "
+                    "stimmt der Ladestand des BMS wieder am besten. Das geht mit der Akku-Steuerung („Laden aus Netz“, Ziel "
+                    "100 %) oder automatisch mit der Stufe „Aktiv“.",
+        "nicht": "fällig (seit {tage} Tagen nicht voll), heute nicht gestartet: {grund}",
+        "g_laeuft": "läuft schon",
+        "g_modus": "Akku-Modus „{modus}“",
+        "g_halten": "Laden & Halten läuft",
+        "g_versuch": "letzter Versuch vor weniger als {n} Tagen",
+        "t_fehler": "Akku – Vollladen nicht gestartet",
+        "fehler": "Ziel, Leistung oder Höchstdauer der Akku-Steuerung ließen sich nicht einstellen – nichts gestartet.",
+        "t_start": "Akku – Vollladen",
+        "start": "Der Akku war seit {tage} Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – {kwh}mit {p} W, höchstens "
+                 "{d} h. {ende}",
+        "start_kwh": "etwa {kwh} kWh, ",
+        "start_sanft": "Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",
+        "start_end": "Ab {p} W Endleistung, sobald die höchste Zelle hoch steigt.",
+    },
+    "en": {
+        "log": "Battery full charge",
+        "gesenkt": "highest cell {v} V – charging power lowered to {p} W",
+        "beendet": "ended: highest cell {v} V above {g} V",
+        "t_ende": "Battery – full charge ended",
+        "ende_voll": "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.",
+        "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} days at "
+                      "the earliest.",
+        "ende_rest": " Target, power and maximum duration of the battery control are back to what they were.",
+        "t_vorschau": "Battery – full charge at {uhr}",
+        "vorschau": "The battery has not been full for {tage} days. At {uhr} it charges from the grid to 100 %{kwh}. If enough "
+                    "sun is coming until then: “Skip next charge” in the battery control card.",
+        "vorschau_kwh": " – about {kwh} kWh",
+        "ausgesetzt": "due (not full for {tage} days), skipped until {bis}",
+        "ausgesetzt_fmt": "%d %b %H:%M",
+        "t_erinnern": "Battery – please charge it fully once",
+        "erinnern": "The battery has not been full for {tage} days (set: every {alle} days). Charge it to 100 % once – then the "
+                    "state of charge of the BMS is at its most accurate again. You can do this with the battery control "
+                    "(“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.",
+        "nicht": "due (not full for {tage} days), not started today: {grund}",
+        "g_laeuft": "already running",
+        "g_modus": "battery mode “{modus}”",
+        "g_halten": "charge & hold is running",
+        "g_versuch": "last attempt less than {n} days ago",
+        "t_fehler": "Battery – full charge not started",
+        "fehler": "Target, power or maximum duration of the battery control could not be changed – nothing started.",
+        "t_start": "Battery – full charge",
+        "start": "The battery has not been full for {tage} days. Now charging from the grid to 100 % – {kwh}with {p} W, at most "
+                 "{d} h. {ende}",
+        "start_kwh": "about {kwh} kWh, ",
+        "start_sanft": "Towards the end “gentle grid charging” lowers the power.",
+        "start_end": "{p} W final power as soon as the highest cell gets high.",
+    },
+}
+
+
+@dataclass(frozen=True)
+class VollladenRollen:
+    """Entitäten (im Übergang die Helfer von 1.x)."""
+
+    stufe: str  # Helfer „Stufe Vollladen“ (Aus / Nur erinnern / Aktiv)
+    tage: str  # „spätestens alle … Tage voll“
+    zuletzt: str  # input_datetime „zuletzt voll“ (schreibt der Wächter)
+    eingriff: str  # Merker „Vollladen Eingriff“
+    merker: str  # Text-Helfer „Vollladen“ (Werte vor dem Laden, letzter Versuch)
+    modus: str  # Akku-Modus der Steuerung
+    ziel: str  # Ziel-Ladestand der Steuerung
+    leistung: str  # Ladeleistung der Steuerung
+    dauer: str  # Höchstdauer der Steuerung
+    soc: str  # Ladestand des BMS
+    zelle_max: str  # höchste Zellspannung
+    sanft: str | None = None  # Stufe „Sanftes Netzladen“
+    halten: str | None = None  # Schalter „Laden & Halten“
+    werte: str | None = None  # Feineinstellungen der Karte (JSON)
+    aussetzen: str | None = None  # input_datetime „Vollladen aussetzen bis“
+
+
+@dataclass(frozen=True)
+class VollladenEinstellungen:
+    voll_soc: Any = 99.5  # voll ab Ladestand über (%)
+    kapazitaet: Any = 12.8  # nur für die Meldung (kWh)
+    pruefzeit: str = "01:00:00"
+    ladeleistung: Any = 1500  # W
+    end_spannung: Any = 3.45  # ab dieser höchsten Zelle Endleistung (V)
+    endleistung: Any = 500  # W
+    abbruch: Any = 3.7  # V
+    hoechstdauer: Any = 10  # h
+    neuer_versuch: Any = 3  # Tage
+    ankuendigen: Any = 3  # Stunden vor der Prüfzeit (0 = nie)
+    sprache: str = "de"
+
+
+@dataclass(frozen=True)
+class Schnappschuss:
+    """Die Variablen des Blueprints beim Auslösen (Eingaben, von den Feineinstellungen der Karte überschrieben)."""
+
+    check_time: str
+    charge_power: Any
+    taper_voltage: Any
+    taper_power: Any
+    cutoff_voltage: Any
+    max_hours: Any
+    retry_days: Any
+
+
+def _zahlwert(v: Any) -> bool:
+    """``(v is number and v is not boolean) or (v is string and v | is_number)``"""
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)) or (isinstance(v, str) and ist_zahl(v))
+
+
+def _grenze(v: Any, lo: Any, hi: Any, sonst: Any) -> Any:
+    """``([[v | float, lo] | max, hi] | min) if v eine Zahl ist else sonst``"""
+    return min([max([float(v), lo]), hi]) if _zahlwert(v) else sonst
+
+
+def _vorlage(v: Any) -> Any:
+    """Ein Wert, der durch ``"{{ … }}"`` geht: Zahlen, Wahrheitswerte und None bleiben, Text wird gelesen wie in HA."""
+    import ast  # noqa: PLC0415
+
+    if v is None or isinstance(v, (bool, int, float)):
+        return v
+    s = str(v).strip()
+    try:
+        x = ast.literal_eval(s)
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+        return {"True": True, "False": False, "None": None}.get(s, s)
+    return x if x is None or isinstance(x, (bool, int, float)) else s
+
+
+def _json(v: Any) -> str:
+    """Filter ``to_json`` von HA (orjson: ohne Leerzeichen)."""
+    return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+
+
+class Vollladen:
+    """Auslöser, Schnappschuss und ein Ablauf je Auslöser."""
+
+    MODUS, MAX = "queued", 10
+
+    def __init__(self, rollen: VollladenRollen, einstellungen: VollladenEinstellungen | None = None) -> None:
+        self.r = rollen
+        self.e = einstellungen or VollladenEinstellungen()
+        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+
+    # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
+
+    def ausloeser(self) -> list:
+        return [
+            AufVorlage("pruefen", self._pruefen, 0, minuetlich=True),
+            AufVorlage("ankuendigen", self._ankuendigen, 0, minuetlich=True),
+            AufVorlage("voll", self._voll, 120),  # numeric_state: über „voll ab“, 2 min
+            AufVorlage("zelle", self._zelle, 60),
+            AufVorlage("grenze", self._grenze, 60),
+            AufZustand("modus", (self.r.modus,), nicht_nach=("unavailable", "unknown")),
+            AufStart("start"),
+            AufTakt("takt", 10),
+        ]
+
+    def beobachtet(self) -> list[str]:
+        r = self.r
+        ids = [r.stufe, r.tage, r.zuletzt, r.eingriff, r.merker, r.modus, r.ziel, r.leistung, r.dauer, r.soc, r.zelle_max,
+               r.sanft, r.halten, r.werte, r.aussetzen]
+        return [e for e in ids if e]
+
+    def _werte(self, w: Welt) -> dict:
+        t = w.zustand(self.r.werte) if self.r.werte else "unknown"
+        if not WERTE_MUSTER.match(t):
+            return {}
+        v = json.loads(t)
+        return v if isinstance(v, dict) else {}
+
+    def _uhr(self, w: Welt) -> str:
+        """Prüfzeit „HH:MM“: Feineinstellung „u“ der Karte, sonst die Eingabe."""
+        v = self._werte(w).get("u")
+        return v if isinstance(v, str) and UHR.match(v) else str(self.e.pruefzeit)[:5]
+
+    def _pruefen(self, w: Welt) -> bool:
+        return w.jetzt().strftime("%H:%M") == self._uhr(w)
+
+    def _ankuendigen(self, w: Welt) -> bool:
+        a = zahl(self.e.ankuendigen, 0)
+        c = self._uhr(w)
+        m = (ganz(c[:2]) * 60 + ganz(c[3:5]) - runden(a * 60)) % 1440
+        return a > 0 and w.jetzt().strftime("%H:%M") == "%02d:%02d" % (m // 60, m % 60)
+
+    def _voll(self, w: Welt) -> bool:
+        x = zahl(w.zustand(self.r.soc))
+        return x is not None and x > float(self.e.voll_soc)
+
+    def _zelle_ueber(self, w: Welt, schluessel: str, lo: float, hi: float, sonst: Any) -> bool:
+        g = _grenze(self._werte(w).get(schluessel), lo, hi, None)
+        g = float(sonst) if g is None else g
+        s = w.zustand(self.r.zelle_max)
+        return ist_zahl(s) and float(s) > g
+
+    def _zelle(self, w: Welt) -> bool:
+        return self._zelle_ueber(w, "w", 3.35, 3.6, self.e.end_spannung)
+
+    def _grenze(self, w: Welt) -> bool:
+        return self._zelle_ueber(w, "v", 3.5, 3.75, self.e.abbruch)
+
+    # ---- Schnappschuss beim Auslösen (die Variablen des Blueprints) -------------------------------------------------
+
+    def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser:
+        e, werte = self.e, self._werte(w)
+        u = werte.get("u")
+        return replace(a, daten=Schnappschuss(
+            check_time=u + ":00" if isinstance(u, str) and UHR.match(u) else e.pruefzeit,
+            charge_power=_grenze(werte.get("p"), 300, 12800, e.ladeleistung),
+            taper_voltage=_grenze(werte.get("w"), 3.35, 3.6, e.end_spannung),
+            taper_power=_grenze(werte.get("q"), 100, 5000, e.endleistung),
+            cutoff_voltage=_grenze(werte.get("v"), 3.5, 3.75, e.abbruch),
+            max_hours=_grenze(werte.get("h"), 1, 12, e.hoechstdauer),
+            retry_days=_grenze(werte.get("n"), 1, 14, e.neuer_versuch)))
+
+    # ---- Ablauf -------------------------------------------------------------------------------------------------------
+
+    def _an(self, w: Welt, ent: str | None, wert: str) -> bool:
+        return bool(ent) and w.zustand(ent) == wert
+
+    def _pruef_ts(self, w: Welt, check_time: str) -> float:
+        """Nächste Prüfzeit (heute oder morgen) – ``today_at(check_time)``."""
+        j = w.jetzt()
+        heute = datetime.combine(j.date(), dtime.fromisoformat(check_time), j.tzinfo)
+        c = heute.timestamp()
+        return c if c > j.timestamp() else (heute + timedelta(days=1)).timestamp()
+
+    def _kwh(self, soc: float) -> float:
+        return round((100 - soc) / 100 * float(self.e.kapazitaet), 1)
+
+    def _endleistung(self, w: Welt, s: Schnappschuss) -> Any:
+        return max([s.taper_power, zahl(w.attribut(self.r.leistung, "min"), 0)])
+
+    def _jetzt_setzen(self, w: Welt) -> Aufruf:
+        return Aufruf("input_datetime.set_datetime", self.r.zuletzt, {"timestamp": int(w.jetzt().timestamp())})
+
+    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+        r, t, s = self.r, self.t, a.daten
+        voll_soc = float(self.e.voll_soc)
+        # Variablen am Anfang der Aktionen (beim Start des Laufs)
+        stufe = w.zustand(r.stufe)
+        eingriff = w.zustand(r.eingriff) == "on"
+        modus = w.zustand(r.modus)
+        soc = zahl(w.zustand(r.soc), -1)
+        last_ts = 0 if UNBEKANNT.search(w.zustand(r.zuletzt)) else zahl(w.attribut(r.zuletzt, "timestamp"), 0)
+        tage = zahl(w.zustand(r.tage), 14)
+        jetzt = w.jetzt().timestamp()
+        seit_tagen = runden((jetzt - last_ts) / 86400) if last_ts > 0 else -1
+        faellig = last_ts > 0 and (jetzt - last_ts) >= tage * 86400
+        roh = w.zustand(r.merker)
+        memo = json.loads(roh) if roh.startswith("{") else {}  # kein JSON: Fehler, der Lauf endet (wie in HA)
+        versuch_ts = zahl(memo.get("t", 0), 0)
+        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen else 0
+        pruef_ts = self._pruef_ts(w, s.check_time)
+
+        # ---------- voll: merken; läuft das Vollladen, beenden ----------
+        if a.id == "voll":
+            yield self._jetzt_setzen(w)
+            if eingriff and modus == LADEN:
+                yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
+            return
+        # ---------- höchste Zelle hoch: auf Endleistung senken ----------
+        if (a.id == "zelle" and eingriff and modus == LADEN and not self._an(w, r.sanft, AKTIV)
+                and zahl(w.zustand(r.leistung), 0) > s.taper_power):
+            yield Aufruf("input_number.set_value", r.leistung, {"value": self._endleistung(w, s)})
+            yield Logbuch(t["log"], t["gesenkt"].format(v=w.zustand(r.zelle_max), p=ganz(s.taper_power)), r.stufe)
+            return
+        # ---------- höchste Zelle über der Abbruchspannung: beenden ----------
+        if a.id == "grenze" and eingriff and modus == LADEN:
+            yield Logbuch(t["log"], t["beendet"].format(v=w.zustand(r.zelle_max), g=s.cutoff_voltage), r.stufe)
+            yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
+            return
+        # ---------- Laden ist vorbei (gleich warum): Werte zurück, Merker aus, melden ----------
+        if eingriff and modus != LADEN and a.id in ("modus", "start", "takt"):
+            erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc
+            if soc > voll_soc and not (last_ts >= versuch_ts - 60):
+                yield self._jetzt_setzen(w)
+            if "z" in memo and zahl(w.zustand(r.ziel), -1) == 100:
+                yield Aufruf("input_number.set_value", r.ziel, {"value": _vorlage(memo["z"])}, weiter=True)
+            if "p" in memo and zahl(w.zustand(r.leistung), -1) in [
+                    float(memo["ps"] if "ps" in memo else s.charge_power), float(s.charge_power), float(s.taper_power),
+                    float(self._endleistung(w, s))]:
+                yield Aufruf("input_number.set_value", r.leistung, {"value": _vorlage(memo["p"])}, weiter=True)
+            if "d" in memo and zahl(w.zustand(r.dauer), -1) in [float(memo["ds"] if "ds" in memo else s.max_hours),
+                                                                  float(s.max_hours)]:
+                yield Aufruf("input_number.set_value", r.dauer, {"value": _vorlage(memo["d"])}, weiter=True)
+            yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": ganz(versuch_ts)})})
+            yield Aufruf("input_boolean.turn_off", r.eingriff)
+            text = (t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
+                    t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=ganz(s.retry_days)))
+            yield Meldung("ende", t["t_ende"], text + t["ende_rest"])
+            return
+        # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------
+        if last_ts == 0 and (a.id == "start" or (a.id == "takt" and UNBEKANNT.search(w.zustand(r.zuletzt)))):
+            yield self._jetzt_setzen(w)
+            return
+        # ---------- Vorankündigung: startet der Wächter zur nächsten Prüfzeit? ----------
+        if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff and modus == AUTOMATIK and not self._an(w, r.halten, "on")
+                and last_ts > 0 and pruef_ts - last_ts >= tage * 86400
+                and not (versuch_ts > 0 and pruef_ts - versuch_ts < s.retry_days * 86400) and skip_ts <= pruef_ts):
+            uhr = zeit_text(w, pruef_ts, "%H:%M")
+            kwh = t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
+            yield Meldung("vorschau", t["t_vorschau"].format(uhr=uhr),
+                          t["vorschau"].format(tage=runden((pruef_ts - last_ts) / 86400), uhr=uhr, kwh=kwh))
+            return
+        # ---------- Prüfzeit ----------
+        if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
+            return
+        if skip_ts > w.jetzt().timestamp():  # ausgesetzt: nur ins Logbuch
+            yield Logbuch(t["log"], t["ausgesetzt"].format(tage=seit_tagen, bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
+            return
+        if stufe == ERINNERN:
+            yield Meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=seit_tagen, alle=ganz(tage)))
+            return
+        halten = self._an(w, r.halten, "on")
+        if (eingriff or modus != AUTOMATIK or halten
+                or (versuch_ts > 0 and w.jetzt().timestamp() - versuch_ts < s.retry_days * 86400)):
+            grund = (t["g_laeuft"] if eingriff else t["g_modus"].format(modus=modus) if modus != AUTOMATIK
+                     else t["g_halten"] if halten else t["g_versuch"].format(n=ganz(s.retry_days)))
+            yield Logbuch(t["log"], t["nicht"].format(tage=seit_tagen, grund=grund), r.stufe)
+            return
+        # aktiv: starten
+        p_soll = max([min([s.charge_power, zahl(w.attribut(r.leistung, "max"), 99999)]), zahl(w.attribut(r.leistung, "min"), 0)])
+        d_soll = max([min([s.max_hours, zahl(w.attribut(r.dauer, "max"), 99)]), zahl(w.attribut(r.dauer, "min"), 0)])
+        yield Aufruf("input_text.set_value", r.merker, {"value": _json({
+            "z": zahl(w.zustand(r.ziel), 80), "p": zahl(w.zustand(r.leistung), 2000), "d": zahl(w.zustand(r.dauer), 2),
+            "t": int(w.jetzt().timestamp()), "ps": float(p_soll), "ds": float(d_soll)})})
+        yield Aufruf("input_number.set_value", r.ziel, {"value": 100})
+        yield Aufruf("input_number.set_value", r.leistung, {"value": p_soll})
+        yield Aufruf("input_number.set_value", r.dauer, {"value": d_soll})
+        fertig = yield Warte(lambda: (zahl(w.zustand(r.ziel), 0) == 100 and zahl(w.zustand(r.leistung), 0) == float(p_soll)
+                                      and zahl(w.zustand(r.dauer), 0) == float(d_soll)), 30)
+        if not fertig:
+            yield Meldung("fehler", t["t_fehler"], t["fehler"])
+            return
+        yield Aufruf("input_boolean.turn_on", r.eingriff)
+        yield Aufruf("input_select.select_option", r.modus, {"option": LADEN})
+        kwh = t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
+        ende = t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power))
+        yield Meldung("start", t["t_start"], t["start"].format(tage=seit_tagen, kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))

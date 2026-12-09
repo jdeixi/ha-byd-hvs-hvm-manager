@@ -400,7 +400,7 @@ class Treiber:
             elif isinstance(schritt, Pause):
                 await asyncio.sleep(schritt.sekunden)
             elif isinstance(schritt, Warte):
-                await self._warte(schritt.bedingung, schritt.timeout)
+                wert = await self._warte(schritt.bedingung, schritt.timeout)
             elif isinstance(schritt, Meldung):
                 await self._melde(schritt)
             elif isinstance(schritt, Logbuch):
@@ -461,10 +461,11 @@ class Treiber:
         st = self.hass.states.get(entity_id)
         return st.name if st is not None else entity_id
 
-    async def _warte(self, bedingung: Callable[[], bool], timeout: float) -> None:
-        """Wie ``wait_template``: sofort prüfen, dann bei jeder Änderung einer beobachteten Entität, höchstens ``timeout``."""
+    async def _warte(self, bedingung: Callable[[], bool], timeout: float) -> bool:
+        """Wie ``wait_template``: sofort prüfen, dann bei jeder Änderung einer beobachteten Entität, höchstens ``timeout``.
+        True = erfüllt (``wait.completed``), False = Zeit abgelaufen."""
         if bedingung():
-            return
+            return True
         wach = asyncio.Event()
         self._wach.add(wach)
         ende = self.hass.loop.time() + timeout
@@ -472,12 +473,13 @@ class Treiber:
             while not bedingung():
                 rest = ende - self.hass.loop.time()
                 if rest <= 0:
-                    return
+                    return False
                 wach.clear()
                 try:
                     await asyncio.wait_for(wach.wait(), rest)
                 except asyncio.TimeoutError:
-                    return
+                    return False
+            return True
         finally:
             self._wach.discard(wach)
 

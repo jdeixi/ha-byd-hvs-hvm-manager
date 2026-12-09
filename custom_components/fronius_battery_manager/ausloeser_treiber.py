@@ -65,8 +65,13 @@ class AusloeserTreiber(Treiber):
                 self._scharf[i] = not v
             elif isinstance(t, AufUhrzeit):
                 self._uhr_planen(i, t)
-        for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt) and not t.sekunden}):
-            self._ab.append(async_track_time_change(self.hass, self._takt, minute=f"/{n}", second=0))
+        if any(isinstance(t, AufVorlage) and t.minuetlich for t in self.specs):
+            # Vorlagen mit Uhrzeit wie HA zu jeder vollen Minute neu; der Takt derselben Minute danach (Reihenfolge wie im
+            # Blueprint: dort stehen diese Vorlagen vor dem Takt)
+            self._ab.append(async_track_time_change(self.hass, self._jede_minute, second=0))
+        else:
+            for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt) and not t.sekunden}):
+                self._ab.append(async_track_time_change(self.hass, self._takt, minute=f"/{n}", second=0))
         for n in sorted({t.sekunden for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
             # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig
             self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=f"/{n}"))
@@ -176,6 +181,14 @@ class AusloeserTreiber(Treiber):
     @callback
     def _takt(self, now: datetime) -> None:
         """Zeitgeber „alle n Minuten“ (HA gibt die Uhrzeit des Aufrufs mit, nicht die geplante)."""
+        self._zeit(dt_util.as_local(now).replace(second=0, microsecond=0))
+
+    @callback
+    def _jede_minute(self, now: datetime) -> None:
+        """Volle Minute: erst die Vorlagen mit Uhrzeit, dann der Takt (falls diese Minute dran ist)."""
+        for i, t in enumerate(self.specs):
+            if isinstance(t, AufVorlage) and t.minuetlich:
+                self._vorlage(i, t)
         self._zeit(dt_util.as_local(now).replace(second=0, microsecond=0))
 
     @callback

@@ -1,0 +1,435 @@
+"""S-1 für den Vollladen-Wächter (Baustein 2): Blueprint und Python-Ablauf durch dieselben Szenarien, Spuren vergleichen.
+
+  python3 dev/s1/vollladen_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
+  python3 dev/s1/vollladen_s1.py pruefen [-v]
+
+Die Welt: Start 15:30 (UTC), Prüfzeit 15:32. Im Akku-Modus „Laden aus Netz“ steigt der Ladestand um ``rate`` Punkte je
+Sekunde (Vorgabe 0,05); die Akku-Steuerung (hier nachgebildet) schaltet auf „Automatik“, sobald der Ziel-Ladestand
+erreicht ist. Die Helfer übernehmen Werte sofort; ``haengt`` nennt Helfer, die das Schreiben still verlieren. Werte
+außerhalb von min/max eines input_number sind ein Fehler wie in HA.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import b2_welt as B  # noqa: E402
+
+VL = B.kern_laden("vollladen_kern")
+GOLDEN = Path(__file__).resolve().parent / "golden" / "vollladen.json"
+U = B.U
+
+STUFE, TAGE, ZULETZT = "input_select.akku_vollladen", "input_number.akku_vollladen_tage", "input_datetime.akku_zuletzt_voll"
+EINGRIFF, MERKER, MODUS = "input_boolean.akku_vollladen_eingriff", "input_text.akku_vollladen_merker", "input_select.akku_modus"
+ZIEL, LEISTUNG, DAUER = "input_number.akku_ziel_ladestand", "input_number.akku_ladeleistung", "input_number.akku_hochstdauer"
+SANFT, HALTEN, WERTE = "input_select.akku_netzladen_sanft", "input_boolean.akku_laden_halten", "input_text.akku_vollladen_werte"
+AUSSETZEN, SOC, ZMAX = "input_datetime.akku_vollladen_aussetzen", "sensor.byd_soc", "sensor.zelle_max"
+ST = (None, "steuerung")  # Änderung durch die Akku-Steuerung
+
+# Eingaben des Blueprints in den Szenarien (Prüfzeit kurz nach dem Start, keine Vorankündigung)
+VORGABE = {"check_time": "15:32:00", "announce_hours": 0, "full_soc": 99.5, "capacity_kwh": 12.8, "charge_power": 1500,
+           "taper_voltage": 3.45, "taper_power": 500, "cutoff_voltage": 3.7, "max_hours": 10, "retry_days": 3}
+
+
+def ts_text(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def vor_tagen(n, stunden=3):
+    return (B.T0 - timedelta(days=n, hours=stunden)).timestamp()
+
+
+class Welt(B.Welt):
+    def anfang(self):
+        k = self.kw
+        self.soc = 0.0 if k.get("soc") == "unknown" else float(k.get("soc", 90))
+        self.rate = float(k.get("rate", 0.05))
+        z = k.get("zuletzt", 20)
+        zts = vor_tagen(z) if isinstance(z, (int, float)) else datetime.strptime(z, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        werte = {STUFE: k.get("stufe", "Aktiv"), TAGE: str(float(k.get("tage", 14))), EINGRIFF: k.get("eingriff", "off"),
+                 MERKER: k.get("merker", ""), MODUS: k.get("modus", "Automatik"), ZIEL: str(float(k.get("ziel", 80))),
+                 LEISTUNG: str(float(k.get("leistung", 2000))), DAUER: str(float(k.get("dauer", 2))), HALTEN: k.get("halten", "off"),
+                 WERTE: k.get("werte", ""), SOC: self._soc_text(), ZMAX: str(k.get("zelle", 3.35))}
+        for e, v in werte.items():
+            self.set(e, v, None, init=True)
+        self.set(ZULETZT, ts_text(zts) if isinstance(z, (int, float)) else z, None, init=True)
+        self.attrs[ZULETZT] = {"timestamp": zts}
+        self.attrs[ZIEL] = {"min": 0.0, "max": 100.0}
+        self.attrs[LEISTUNG] = {"min": float(k.get("leistung_min", 0)), "max": float(k.get("leistung_max", 12800))}
+        self.attrs[DAUER] = {"min": float(k.get("dauer_min", 0)), "max": float(k.get("dauer_max", 12))}
+        if "sanft" in k:
+            self.set(SANFT, k["sanft"], None, init=True)
+        if "aussetzen" in k:
+            a = B.T0.timestamp() + k["aussetzen"]
+            self.set(AUSSETZEN, ts_text(a), None, init=True)
+            self.attrs[AUSSETZEN] = {"timestamp": a}
+        self.haengt = set(k.get("haengt", ()))
+        self.steuerung = k.get("steuerung", True)
+
+    def _soc_text(self):
+        return "unknown" if self.kw.get("soc") == "unknown" else str(int(round(self.soc)))
+
+    def eingaben_vorgabe(self):
+        return {"stage_entity": STUFE, "days_entity": TAGE, "last_entity": ZULETZT, "marker_entity": EINGRIFF, "memo_entity": MERKER,
+                "mode_entity": MODUS, "target_entity": ZIEL, "power_entity": LEISTUNG, "duration_entity": DAUER,
+                "gentle_entity": SANFT, "hold_entity": HALTEN, "values_entity": WERTE, "skip_entity": AUSSETZEN,
+                "soc_entity": SOC, "cell_max_entity": ZMAX, **VORGABE}
+
+    def physik(self):
+        if self.kw.get("soc") == "unknown":
+            return
+        if self.st[MODUS] == "Laden aus Netz":
+            self.soc = min(100.0, self.soc + self.rate)
+            t = self._soc_text()
+            if t != self.st[SOC]:
+                self.set(SOC, t, None)
+            if self.steuerung and float(self.st[SOC]) >= float(self.st[ZIEL]):
+                self.set(MODUS, "Automatik", None, parent="steuerung")
+
+    def _dienst(self, a, ent, data):
+        if ent in self.haengt:
+            return
+        if a == "input_number.set_value":
+            v = float(data["value"])
+            at = self.attrs.get(ent, {})
+            if not at.get("min", -1e9) <= v <= at.get("max", 1e9):
+                raise ValueError(f"Invalid value for {ent}: {v} (range {at.get('min')} - {at.get('max')})")
+            self.set(ent, str(v), None, parent="vl")
+        elif a == "input_datetime.set_datetime":
+            ts = float(data["timestamp"])
+            self.attrs[ent] = {"timestamp": ts}
+            self.set(ent, ts_text(ts), None, parent="vl")
+        elif a == "input_select.select_option":
+            self.set(ent, data["option"], None, parent="vl")
+        elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
+            self.set(ent, "on" if a.endswith("on") else "off", None, parent="vl")
+        elif a == "input_text.set_value":
+            assert isinstance(data["value"], str), data
+            self.set(ent, data["value"], None, parent="vl")
+        else:
+            raise AssertionError("unbekannte Aktion " + a)
+
+
+def fabrik(e, sprache):
+    e = {**VORGABE, **e}
+    r = VL.VollladenRollen(stufe=STUFE, tage=TAGE, zuletzt=ZULETZT, eingriff=EINGRIFF, merker=MERKER, modus=MODUS, ziel=ZIEL,
+                           leistung=LEISTUNG, dauer=DAUER, soc=SOC, zelle_max=ZMAX, sanft=SANFT, halten=HALTEN, werte=WERTE,
+                           aussetzen=AUSSETZEN)
+    return VL.Vollladen(r, VL.VollladenEinstellungen(
+        voll_soc=e["full_soc"], kapazitaet=e["capacity_kwh"], pruefzeit=e["check_time"], ladeleistung=e["charge_power"],
+        end_spannung=e["taper_voltage"], endleistung=e["taper_power"], abbruch=e["cutoff_voltage"], hoechstdauer=e["max_hours"],
+        neuer_versuch=e["retry_days"], ankuendigen=e["announce_hours"], sprache=sprache))
+
+
+def anlaesse(s):
+    return [x[2] for x in s.spur if x[1] == "meldung"]
+
+
+def meldung(s, anlass):
+    return next((x[4] for x in s.spur if x[1] == "meldung" and x[2] == anlass), "")
+
+
+def logs(s):
+    return [m for _, m in s.logbuch]
+
+
+def schreib(s, ent):
+    return [x[4].get("value", x[4].get("timestamp", x[4].get("option"))) for x in s.spur if x[1] == "dienst" and x[3] == ent]
+
+
+def szenarien():
+    R = []
+
+    def add(name, minuten, check, **kw):
+        R.append({"name": name, "minuten": minuten, "welt": kw, "check": check})
+
+    def c1(s):
+        return (anlaesse(s) == ["start", "ende"] and s.st[ZIEL] == "80.0" and s.st[LEISTUNG] == "2000.0" and s.st[DAUER] == "2.0"
+                and s.st[EINGRIFF] == "off" and s.st[MODUS] == "Automatik" and s.st[MERKER].startswith('{"t":')
+                and ("ist voll (100 %)" in meldung(s, "ende") or "is full (100 %)" in meldung(s, "ende"))
+                and ("mit 1500 W, höchstens 10 h" in meldung(s, "start") or "with 1500 W, at most 10 h" in meldung(s, "start"))), \
+            f"Meldungen {anlaesse(s)}, Zustände {s.st}"
+    add("1 Aktiv: fällig, lädt bis voll, Werte zurück", 12, c1)
+
+    def c2(s):
+        return (anlaesse(s) == ["start", "ende"] and len(schreib(s, ZULETZT)) == 1 and s.st[MODUS] == "Automatik"
+                and ("ist voll" in meldung(s, "ende") or "is full" in meldung(s, "ende"))), f"Spur {s.spur}"
+    add("2 Akku-Steuerung endet nicht selbst: „voll“ beendet", 12, c2, steuerung=False)
+
+    def c3(s):
+        return (anlaesse(s) == ["erinnerung"] and not schreib(s, ZIEL)
+                and ("seit 20 Tagen nicht voll (eingestellt: alle 14 Tage)" in meldung(s, "erinnerung")
+                     or "not been full for 20 days (set: every 14 days)" in meldung(s, "erinnerung"))), f"Spur {s.spur}"
+    add("3 Nur erinnern", 3, c3, stufe="Nur erinnern")
+
+    def c4(s):
+        return (not anlaesse(s) and any("Akku-Modus „Entladen“" in m or "battery mode “Entladen”" in m for m in logs(s))), f"Logbuch {logs(s)}"
+    add("4 anderer Akku-Modus: heute nicht", 3, c4, modus="Entladen")
+
+    def c5(s):
+        return any("Laden & Halten läuft" in m or "charge & hold is running" in m for m in logs(s)), f"Logbuch {logs(s)}"
+    add("5 Laden & Halten läuft: heute nicht", 3, c5, halten="on")
+
+    def c6(s):
+        return any("weniger als 3 Tagen" in m or "less than 3 days ago" in m for m in logs(s)), f"Logbuch {logs(s)}"
+    add("6 letzter Versuch vor einem Tag: heute nicht", 3, c6, merker='{"t":%d}' % int(vor_tagen(1)))
+
+    def c7(s):
+        return (not anlaesse(s) and any("ausgesetzt bis 10.12. 15:00" in m or "skipped until 10 Dec 15:00" in m for m in logs(s))), \
+            f"Logbuch {logs(s)}"
+    add("7 ausgesetzt bis morgen", 3, c7, aussetzen=84600)
+
+    def c8(s):
+        m = meldung(s, "vorschau")
+        return (anlaesse(s) == ["vorschau"] and ("Um 18:31" in m or "At 18:31" in m) and ("etwa 5.1 kWh" in m or "about 5.1 kWh" in m)
+                and ("seit 20 Tagen" in m or "for 20 days" in m)), f"Meldungen {anlaesse(s)} {m!r}"
+    add("8 Vorankündigung 3 h vorher", 3, c8, soc=60, eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c9(s):
+        m = meldung(s, "vorschau")
+        return anlaesse(s) == ["vorschau"] and "kWh" not in m, f"{m!r}"
+    add("9 Vorankündigung 2,5 h vorher, Ladestand unbekannt", 3, c9, soc="unknown",
+        eingaben={"check_time": "18:01:00", "announce_hours": 2.5})
+
+    def c10(s):
+        return not anlaesse(s), f"Meldungen {anlaesse(s)}"
+    add("10 keine Vorankündigung, wenn ausgesetzt", 3, c10, aussetzen=4 * 3600, eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c11(s):
+        return (500.0 in [float(x) for x in schreib(s, LEISTUNG)] and any("Ladeleistung auf 500 W gesenkt" in m or "lowered to 500 W" in m
+                                                                       for m in logs(s)) and s.st[LEISTUNG] == "2000.0"), \
+            f"Leistung {schreib(s, LEISTUNG)}, Logbuch {logs(s)}"
+    add("11 höchste Zelle hoch: Endleistung, danach zurück", 12, c11, ereignisse=[(200, ZMAX, "3.47", None)])
+
+    def c12(s):
+        return (500.0 not in [float(x) for x in schreib(s, LEISTUNG)]
+                and ("Gegen Ende senkt" in meldung(s, "start") or "Towards the end" in meldung(s, "start"))), f"Leistung {schreib(s, LEISTUNG)}"
+    add("12 Sanftes Netzladen aktiv: der Wächter senkt nicht", 12, c12, sanft="Aktiv", ereignisse=[(200, ZMAX, "3.47", None)])
+
+    def c13(s):
+        return (any(m.startswith("beendet: höchste Zelle 3.72 V über 3.7 V") or m.startswith("ended: highest cell 3.72 V above 3.7 V")
+                    for m in logs(s)) and ("ohne 100 %" in meldung(s, "ende") or "without reaching 100 %" in meldung(s, "ende"))
+                and s.st[LEISTUNG] == "2000.0"), f"Logbuch {logs(s)}, Meldung {meldung(s, 'ende')!r}"
+    add("13 über der Abbruchspannung: beendet, ohne 100 %", 8, c13, rate=0.01, ereignisse=[(200, ZMAX, "3.72", None)])
+
+    def c14(s):
+        return (anlaesse(s) == ["start", "ende"] and ("ohne 100 %" in meldung(s, "ende") or "without reaching" in meldung(s, "ende"))), \
+            f"{anlaesse(s)} {meldung(s, 'ende')!r}"
+    add("14 jemand stellt auf Automatik", 6, c14, rate=0.01, ereignisse=[(200, MODUS, "Automatik", U)])
+
+    def c15(s):
+        return (anlaesse(s) == ["fehler"] and s.st[EINGRIFF] == "off" and s.st[MODUS] == "Automatik" and s.st[MERKER].startswith('{"z":')), \
+            f"{anlaesse(s)} {s.st}"
+    add("15 Höchstdauer lässt sich nicht setzen: nicht gestartet", 11, c15, haengt=[DAUER])
+
+    def c16(s):
+        return (len(schreib(s, ZULETZT)) == 1 and not anlaesse(s)), f"Spur {s.spur}"
+    add("16 „zuletzt voll“ unbekannt: der Takt setzt es", 11, c16, zuletzt="2026-12-01 00:00:00")
+
+    def c17(s):
+        return len(schreib(s, ZULETZT)) == 1 and schreib(s, ZULETZT)[0] == int(B.T0.timestamp()) + 5, f"Spur {s.spur}"
+    add("17 „zuletzt voll“ unbekannt: Neustart setzt es", 1, c17, zuletzt="2026-12-01 00:00:00", neustart=[5])
+
+    def c18(s):
+        return (anlaesse(s) == ["start", "ende"] and s.st[EINGRIFF] == "off"), f"{anlaesse(s)} {s.st}"
+    add("18 HA aus während des Ladens, Modus inzwischen Automatik: beim Start beenden", 9, c18, rate=0.01,
+        ha_aus=[(200, 400)], ereignisse=[(300, MODUS, "Automatik", ST)])
+
+    def c19(s):
+        m = meldung(s, "start")
+        return (anlaesse(s)[:1] == ["start"] and ("mit 2000 W, höchstens 8.0 h" in m or "with 2000 W, at most 8.0 h" in m)
+                and ("Ab 300 W Endleistung" in m or "300 W final power" in m)
+                and [x[0] for x in s.spur if x[1] == "dienst"][0] == 180), f"{m!r} {s.spur[:2]}"
+    add("19 Feinwerte der Karte: 15:33, 2000 W, 8 h, Endleistung 300 W", 4, c19, werte='{"u": "15:33", "p": 2000, "h": 8, "q": 300, "n": 2}')
+
+    def c20(s):
+        return (schreib(s, ZULETZT) and not anlaesse(s) and s.st[MODUS] == "Automatik"), f"Spur {s.spur}"
+    add("20 voll ohne Eingriff (PV): nur merken", 5, c20, zuletzt=2, ereignisse=[(60, SOC, "100", None)])
+
+    def c21(s):
+        return bool(s.errors), f"Fehler {s.errors}"
+    add("21 Merker kein JSON: der Lauf endet mit Fehler", 11, c21, merker="{kaputt")
+
+    def c22(s):
+        return (s.st[LEISTUNG] == "1800.0" and anlaesse(s) == ["start", "ende"]), f"{s.st[LEISTUNG]} {anlaesse(s)}"
+    add("22 Leistung vom Nutzer geändert: bleibt", 12, c22, ereignisse=[(200, LEISTUNG, "1800.0", U)])
+
+    def c23(s):
+        m = meldung(s, "start")
+        return (("höchstens 6.0 h" in m or "at most 6.0 h" in m) and s.st[DAUER] == "2.0"), f"{m!r} {s.st[DAUER]}"
+    add("23 Höchstdauer höchstens 6 h (Helfer)", 12, c23, dauer_max=6)
+
+    def c24(s):
+        return (600.0 in [float(x) for x in schreib(s, LEISTUNG)] and s.st[LEISTUNG] == "2000.0"), f"{schreib(s, LEISTUNG)}"
+    add("24 Leistungs-Helfer mindestens 600 W: Endleistung 600, danach zurück", 12, c24, leistung_min=600,
+        ereignisse=[(200, ZMAX, "3.47", None)])
+
+    def c25(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("25 Stufe Aus: nichts", 3, c25, stufe="Aus")
+
+    def c26(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("26 nicht fällig (vor 5 Tagen voll)", 3, c26, zuletzt=5)
+
+    def c27(s):
+        return anlaesse(s)[:1] == ["start"] and [x[0] for x in s.spur if x[1] == "dienst"][0] == 120, f"{s.spur[:2]}"
+    add("27 Feinwert Uhrzeit ungültig: Eingabe gilt", 3, c27, werte='{"u": "25:00"}')
+
+    def c28(s):
+        return not anlaesse(s), f"{anlaesse(s)}"
+    add("28 keine Vorankündigung: letzter Versuch zu kurz her", 3, c28, merker='{"t":%d}' % int(vor_tagen(1)),
+        eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c29(s):
+        return not anlaesse(s), f"{anlaesse(s)}"
+    add("29 keine Vorankündigung: zur Prüfzeit noch nicht fällig", 3, c29, zuletzt=13.5,
+        eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c30(s):
+        return (anlaesse(s) == ["start", "ende"] and ("ist voll" in meldung(s, "ende") or "is full" in meldung(s, "ende"))
+                and len(schreib(s, ZULETZT)) == 2), f"{anlaesse(s)} {schreib(s, ZULETZT)}"
+    add("30 Ziel erreicht vor „voll“ (2 min): beim Ende merken", 12, c30)
+
+    def c31(s):
+        return (anlaesse(s) == ["start", "ende"] and s.st[EINGRIFF] == "off"), f"{anlaesse(s)}"
+    add("31 Neustart während des Ladens: läuft weiter", 12, c31, neustart=[200], ha_aus=[(195, 200)])
+
+    def c32(s):
+        m = meldung(s, "vorschau")
+        return ("Um 18:31" in m or "At 18:31" in m), f"{anlaesse(s)} {m!r}"
+    add("32 Feinwert Uhrzeit 18:31: Vorankündigung nennt sie", 3, c32, werte='{"u": "18:31"}', eingaben={"announce_hours": 3})
+
+    def c33(s):
+        m = meldung(s, "erinnerung")
+        return ("seit 21 Tagen" in m or "for 21 days" in m), f"{m!r}"
+    add("33 Tage gerundet (20,6 → 21)", 3, c33, stufe="Nur erinnern", zuletzt=20.5)
+
+    def c34(s):
+        return not any("gesenkt" in m or "lowered" in m for m in logs(s)), f"Logbuch {logs(s)}"
+    add("34 Ladeleistung schon unter der Endleistung: nicht senken", 6, c34, rate=0.01, eingaben={"charge_power": 400},
+        ereignisse=[(200, ZMAX, "3.47", None)])
+
+    def c35(s):
+        return not any(m.startswith("beendet") or m.startswith("ended") for m in logs(s)), f"Logbuch {logs(s)}"
+    add("35 Abbruchspannung, aber Modus nicht „Laden aus Netz“: nichts", 3, c35, eingriff="on", modus="Entladen",
+        ereignisse=[(30, ZMAX, "3.72", None)])
+
+    def c36(s):
+        return ("ist voll" in meldung(s, "ende") or "is full" in meldung(s, "ende")), f"{meldung(s, 'ende')!r}"
+    t36 = B.T0.timestamp() + 200
+    add("36 „zuletzt voll“ von außen gesetzt: beim Ende als voll gemeldet", 6, c36, rate=0.01,
+        ereignisse=[(200, ZULETZT, {"state": ts_text(t36), "attrs": {"timestamp": t36}}, U), (250, MODUS, "Automatik", U)])
+
+    def c37(s):
+        return s.st[ZIEL] == "90.0" and anlaesse(s) == ["start", "ende"], f"{s.st[ZIEL]} {anlaesse(s)}"
+    add("37 Ziel vom Nutzer geändert: bleibt", 6, c37, rate=0.01, ereignisse=[(200, ZIEL, "90.0", U)])
+
+    def c38(s):
+        return s.st[LEISTUNG] == "2000.0", f"{s.st[LEISTUNG]} {schreib(s, LEISTUNG)}"
+    add("38 Feinwert Leistung während des Ladens geändert: trotzdem zurück", 12, c38, werte='{"p": 2000}',
+        ereignisse=[(200, WERTE, '{"p": 1000}', U)])
+
+    def c39(s):
+        return bool(s.fehlversuche) and s.st[EINGRIFF] == "off", f"{s.fehlversuche} {s.errors}"
+    add("39 Ziel vorher 150 (ungültig): Zurückstellen scheitert, weiter", 6, c39, ziel=150, rate=0.01,
+        ereignisse=[(200, MODUS, "Automatik", U)])
+
+    def c40(s):
+        return not anlaesse(s), f"{anlaesse(s)}"
+    add("40 keine Vorankündigung, wenn Laden & Halten läuft", 3, c40, halten="on", eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c41(s):
+        m = meldung(s, "vorschau")
+        return ("seit 21 Tagen" in m or "for 21 days" in m), f"{m!r}"
+    add("41 Vorankündigung zählt die Tage bis zur Prüfzeit", 3, c41, zuletzt=20.32, eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c42(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("42 Stufe nicht lesbar: nichts", 3, c42, stufe="unavailable")
+
+    def c43(s):
+        m = meldung(s, "start")
+        return ("mit 1000 W" in m or "with 1000 W" in m), f"{m!r}"
+    add("43 Leistungs-Helfer höchstens 1000 W", 3, c43, leistung_max=1000)
+
+    def c44(s):
+        m = meldung(s, "start")
+        return ("höchstens 10 h" in m or "at most 10 h" in m), f"{m!r}"
+    add("44 Höchstdauer-Helfer höchstens 10 h (gleich der Eingabe)", 3, c44, dauer_max=10)
+    return R
+
+
+# ---- Golden und Prüfung (wie entlade_bremse_s1.py) ----
+def lauf(aus, sz):
+    w = Welt(aus, **sz["welt"])
+    for _ in range(sz["minuten"] * 60):
+        w.step()
+    return w
+
+
+def spur(w):
+    return {"spur": [list(x) for x in w.spur], **w.ende()}
+
+
+def golden(de, en):
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "szenarien": []}
+    fehlt = 0
+    for sz in szenarien():
+        eintrag = {"name": sz["name"], "minuten": sz["minuten"], "welt": json.loads(json.dumps(sz["welt"]))}
+        for sprache, pfad in (("de", de), ("en", en)):
+            w = lauf(B.BlueprintAusfuehrer(pfad), sz)
+            ok, msg = sz["check"](w)
+            fehlt += not ok
+            print(f"{'ok ' if ok else 'FEHLER'} {sz['name']} [{sprache}]: {msg}", flush=True)
+            eintrag[sprache] = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+        out["szenarien"].append(eintrag)
+    GOLDEN.parent.mkdir(exist_ok=True)
+    GOLDEN.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\n{len(out['szenarien'])} Szenarien eingefroren, Erwartungen mit dem Blueprint verfehlt: {fehlt}")
+    return fehlt == 0
+
+
+def pruefen(laut=False):
+    g = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    liste = {sz["name"]: sz for sz in szenarien()}
+    ok = gesamt = 0
+    for eintrag in g["szenarien"]:
+        sz = liste.get(eintrag["name"])
+        if sz is None or json.loads(json.dumps(sz["welt"])) != eintrag["welt"] or sz["minuten"] != eintrag["minuten"]:
+            print(f"VERALTET {eintrag['name']}: Szenario geändert – Golden neu erzeugen")
+            gesamt += 2
+            continue
+        for sprache in ("de", "en"):
+            gesamt += 1
+            w = lauf(B.KernAusfuehrer(fabrik, sprache), sz)
+            e_ok, msg = sz["check"](w)
+            ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+            soll = eintrag[sprache]
+            if ist == soll and e_ok:
+                ok += 1
+                if laut:
+                    print(f"ok  {sz['name']} [{sprache}]: {msg}")
+                continue
+            print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung verfehlt: {msg}"))
+            if ist["zustaende"] != soll["zustaende"]:
+                print(f"   Zustände: Kern {ist['zustaende']}\n             Blueprint {soll['zustaende']}")
+            a, b = ist["spur"], soll["spur"]
+            for i in range(max(len(a), len(b))):
+                x = a[i] if i < len(a) else None
+                y = b[i] if i < len(b) else None
+                if x != y:
+                    print(f"   erster Unterschied bei Eintrag {i}:\n     Kern      {x}\n     Blueprint {y}")
+                    break
+    print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch)")
+    return ok == gesamt
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "golden":
+        sys.exit(0 if golden(sys.argv[2], sys.argv[3]) else 1)
+    else:
+        sys.exit(0 if pruefen("-v" in sys.argv) else 1)

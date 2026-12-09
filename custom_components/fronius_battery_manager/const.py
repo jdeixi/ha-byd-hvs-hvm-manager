@@ -247,3 +247,37 @@ ENTLADE_BREMSE_BP_EINGABEN = {"cell_min_entity": "eb_zelle_min", "power_entity":
                               "active_entity": "eb_eingriff", "memo_entity": "eb_merker", "values_entity": "eb_werte",
                               "cal_active_entity": "eb_kalib", "stop_voltage": "eb_schwelle", "max_soc": "eb_max_soc",
                               "exception_days": "eb_ausnahme_tage"}
+
+# Vollladen-Wächter (2.0, Baustein 2 – vollladen.py, vollladen_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Vollladen“. Der Helfer „Stufe Vollladen“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam mit der
+# Steuerung: Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Ladestand, Schalter „Laden & Halten“. Die Meldung geht wie die der
+# Steuerung (Option steuerung_ziel).
+CONF_VOLLLADEN_STUFE = "vollladen_stufe"
+VOLLLADEN_GEMEINSAM = {"st_modus": "modus", "st_ziel": "ziel", "st_leistung": "leistung", "st_dauer": "dauer",
+                       "st_soc": "soc", "st_halten": "halten"}
+VOLLLADEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_leistung", "st_dauer", "st_soc")
+VOLLLADEN_ROLLEN = {  # Option → (Feld in vollladen_kern.VollladenRollen, Vorgabe, Pflicht)
+    "vl_zelle_max": ("zelle_max", KENNZAHL_IDS["hoechste_zellspannung"], True),
+    "vl_stufe": ("stufe", "input_select.akku_vollladen", True),
+    "vl_tage": ("tage", "input_number.akku_vollladen_tage", True),
+    "vl_zuletzt": ("zuletzt", "input_datetime.akku_zuletzt_voll", True),
+    "vl_eingriff": ("eingriff", "input_boolean.akku_vollladen_eingriff", True),
+    "vl_merker": ("merker", "input_text.akku_vollladen_merker", True),
+    "vl_sanft": ("sanft", "input_select.akku_netzladen_sanft", False),
+    "vl_werte": ("werte", "input_text.akku_vollladen_werte", False),
+    "vl_aussetzen": ("aussetzen", "input_datetime.akku_vollladen_aussetzen", False),
+}
+VOLLLADEN_EINSTELLUNGEN = {  # Option → (Feld in vollladen_kern.VollladenEinstellungen, Vorgabe)
+    "vl_voll_soc": ("voll_soc", 99.5), "vl_kapazitaet": ("kapazitaet", 12.8), "vl_ladeleistung": ("ladeleistung", 1500),
+    "vl_end_spannung": ("end_spannung", 3.45), "vl_endleistung": ("endleistung", 500), "vl_abbruch": ("abbruch", 3.7),
+    "vl_hoechstdauer": ("hoechstdauer", 10), "vl_neuer_versuch": ("neuer_versuch", 3), "vl_ankuendigen": ("ankuendigen", 3),
+}
+CONF_VOLLLADEN_PRUEFZEIT, VOLLLADEN_PRUEFZEIT = "vl_pruefzeit", "01:00:00"
+# Eingaben des Blueprints fronius_akku_vollladen (1.x) → Option (nur die eigenen; Meldung und Link nicht)
+VOLLLADEN_BP_EINGABEN = {"cell_max_entity": "vl_zelle_max", "stage_entity": "vl_stufe", "days_entity": "vl_tage",
+                         "last_entity": "vl_zuletzt", "marker_entity": "vl_eingriff", "memo_entity": "vl_merker",
+                         "gentle_entity": "vl_sanft", "values_entity": "vl_werte", "skip_entity": "vl_aussetzen",
+                         "full_soc": "vl_voll_soc", "capacity_kwh": "vl_kapazitaet", "check_time": "vl_pruefzeit",
+                         "charge_power": "vl_ladeleistung", "taper_voltage": "vl_end_spannung", "taper_power": "vl_endleistung",
+                         "cutoff_voltage": "vl_abbruch", "max_hours": "vl_hoechstdauer", "retry_days": "vl_neuer_versuch",
+                         "announce_hours": "vl_ankuendigen"}

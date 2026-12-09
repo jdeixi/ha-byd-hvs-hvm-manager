@@ -140,6 +140,7 @@ class Hinweise:
                                               # ab 2.0, Baustein 2: alte Lade-Bremsen (auch handgeschriebene)
                                               "lade_bremse_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lade_bremse_doppelt),
                                               "entlade_bremse_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.entlade_bremse_doppelt),
+                                              "vollladen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.vollladen_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

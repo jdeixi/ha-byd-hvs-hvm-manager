@@ -46,7 +46,8 @@
           "warnungen": "Cell and early warning",
           "steuerung": "Battery control (mode, charge from grid)",
           "laden_halten": "Charge & hold (backup reserve, charge block)",
-          "bremsen": "Brakes (charge and discharge brake)"
+          "bremsen": "Brakes (charge and discharge brake)",
+          "vollladen": "Full charge (keep the BMS accurate)"
         }
       },
       "allgemein": {
@@ -319,6 +320,57 @@
             }
           }
         }
+      },
+      "vollladen": {
+        "title": "Full charge",
+        "description": "Remembers when the state of charge of the BMS was last full. If that is longer ago than set (helper \"days\"), then at the check time: level helper \"Remind only\" → a notification; \"Active\" → charge from the grid to 100 % via the battery control (target, power and maximum duration are remembered before and restored afterwards). Cell protection: above the taper voltage the power drops to the final power (not with \"gentle grid charging\" active), above the cut-off voltage it ends. A preview comes a few hours earlier; \"Skip next charge\" (helper) postpones – like the 1.x automation \"Full charge\".\n\nThe card still switches the guard with the level helper from 1.x (Off / Remind only / Active). The level here only says who carries it out. Battery mode, target, charging power, maximum duration, state of charge, the switch \"charge & hold\" and where notifications go are set in the \"Battery control\" dialog. Notifications have no buttons or link in 2.0.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old full charge automation is switched on – also not a hand-written one that names the memo or the flag. Switched on right now: {alte_vl}.",
+        "data": {
+          "vollladen_stufe": "Level"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "vl_pruefzeit": "Check time",
+              "vl_ladeleistung": "Charging power",
+              "vl_hoechstdauer": "Maximum duration",
+              "vl_end_spannung": "Taper from highest cell",
+              "vl_endleistung": "Final power",
+              "vl_abbruch": "End above highest cell",
+              "vl_neuer_versuch": "New attempt after",
+              "vl_ankuendigen": "Preview before",
+              "vl_voll_soc": "Full from state of charge above",
+              "vl_kapazitaet": "Capacity (for the notification)"
+            },
+            "data_description": {
+              "vl_hoechstdauer": "Never longer than the maximum of the helper \"maximum duration\".",
+              "vl_ankuendigen": "Hours before the check time; 0 = no preview.",
+              "vl_neuer_versuch": "After an attempt that did not reach 100 %."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers and sensors",
+            "data": {
+              "vl_zelle_max": "Highest cell voltage",
+              "vl_stufe": "Level helper of the full charge",
+              "vl_tage": "Helper \"full at least every … days\"",
+              "vl_zuletzt": "Helper \"last full\"",
+              "vl_eingriff": "Flag \"full charge active\"",
+              "vl_merker": "Memo of the full charge",
+              "vl_sanft": "Level of \"gentle grid charging\"",
+              "vl_werte": "Fine settings (card)",
+              "vl_aussetzen": "Helper \"skip until\""
+            },
+            "data_description": {
+              "vl_stufe": "Off / Remind only / Active – switched by the card. Empty = default from the 1.x helper file.",
+              "vl_zuletzt": "The guard writes it when the battery is full.",
+              "vl_merker": "Text helper; the guard remembers target, power, duration and the last attempt here. Empty = default from the 1.x helper file.",
+              "vl_sanft": "Optional: if \"Active\", the guard does not lower the power itself.",
+              "vl_werte": "Optional: values set on the card (time, power, voltages, days) override the settings.",
+              "vl_aussetzen": "Optional."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -335,7 +387,8 @@
       "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch.",
       "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch.",
       "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed.",
-      "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed."
+      "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed.",
+      "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed."
     }
   },
   "issues": {
@@ -402,6 +455,14 @@
     "entlade_bremse_haengt": {
       "title": "Discharge brake: nobody restores the reserve",
       "description": "The flag \"discharge brake active\" is on, so the backup reserve is raised, but neither the discharge brake of Fronius Battery Manager is \"Active\" nor is an old discharge brake switched on. The reserve would stay raised. Set the discharge brake to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Brakes) – it then restores the old reserve by itself. This notice disappears by itself."
+    },
+    "vollladen_doppelt": {
+      "title": "Old \"Full charge\" automation is still running",
+      "description": "The full charge of Fronius Battery Manager is set to \"Active\", but these automations still switch the same helpers: {vollladen_links}. So that never two places charge from the grid, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "vollladen_haengt": {
+      "title": "Full charge: nobody ends it",
+      "description": "The flag \"full charge active\" is on, so target, charging power and maximum duration of the battery control are changed, but neither the full charge of Fronius Battery Manager is \"Active\" nor is an old full charge automation switched on. They would stay changed. Set the full charge to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Full charge) – it then restores them by itself. This notice disappears by itself."
     }
   },
   "entity": {

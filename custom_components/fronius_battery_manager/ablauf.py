@@ -58,6 +58,8 @@ class Pause:
 
 @dataclass(frozen=True)
 class Warte:
+    """``wait_template`` mit ``timeout``. Der Ablauf bekommt zurück, ob die Bedingung erfüllt wurde (``wait.completed``)."""
+
     bedingung: Callable[[], bool]
     timeout: int  # Sekunden
 
@@ -120,6 +122,7 @@ class AufVorlage:
     id: str
     bedingung: Callable[[Welt], bool]
     dauer: int = 0  # Sekunden (``for:``)
+    minuetlich: bool = False  # nutzt die Uhrzeit (``now()``): HA rechnet sie zu jeder vollen Minute neu
 
 
 @dataclass(frozen=True)

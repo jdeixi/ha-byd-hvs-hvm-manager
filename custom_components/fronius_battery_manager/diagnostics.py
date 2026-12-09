@@ -189,6 +189,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["lade_bremse"] = rt.lade_bremse.diagnose()
         if getattr(rt, "entlade_bremse", None) is not None:
             data["entlade_bremse"] = rt.entlade_bremse.diagnose()
+        if getattr(rt, "vollladen", None) is not None:
+            data["vollladen"] = rt.vollladen.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

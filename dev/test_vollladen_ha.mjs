@@ -1,0 +1,324 @@
+// Baustein 2 im Wegwerf-HA (Z-033): Vollladen-Wächter der Integration mit den Helfern von 1.x.
+//   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_vollladen_ha.mjs <Ordner>
+// Prüft: Stufe aus tut nichts, Dialog „Vollladen“ (Prüfzeit, Werte), Probelauf „Nur beobachten“ (alles nur „würde“, die
+// Helfer bleiben), ganzer Ablauf aktiv (Ziel 100 %, Leistung und Höchstdauer gemerkt und gesetzt, „Laden aus Netz“,
+// höchste Zelle hoch → Endleistung, „voll“ → Automatik, Werte zurück, Push „beendet“), „Nur erinnern“, Vorankündigung,
+// 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
+// Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
+// Logbuch, gleiche Pushes wie 2.0. Die Akku-Steuerung ist aus (der Wächter stellt nur ihre Helfer); „Laden aus Netz“ endet
+// hier durch den Wächter selbst. Dauert etwa 25 Minuten (Prüfzeit zur vollen Minute, Auslöser nach 60 s und 120 s).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { haTest } from "./ha_test.mjs";
+
+// Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
+const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
+const NEU = "fronius_battery_manager";
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+
+async function verbinden() {
+  for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
+  const h = await haTest(dir);
+  for (let i = 0; i < 120; i++) { if ((await h.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+  return h;
+}
+const ha = await verbinden();
+const svc = (domain, service, service_data = {}) => ha.callWS({ type: "call_service", domain, service, service_data });
+const zustand = async (id) => (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === id);
+const wert = async (id) => (await zustand(id))?.state;
+const bis = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(300); } return null; };
+const nachbau = (d) => svc("fronius_modbus", "nachbau_setzen", d);
+const logbuch = async (seit) => (await ha.callWS({ type: "logbook/get_events", start_time: seit })).map((e) => e.message || "");
+const vorlage = async (t) => (await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ template: t }) })).text()).trim();
+const haJetzt = () => vorlage("{{ utcnow().isoformat() }}");
+const pushes = async () => ((await zustand("sensor.nachbau_handy")) || { attributes: { meldungen: [] } }).attributes.meldungen;
+
+const SM = "select.nachbau_wr_speicher_steuermodus", NL = "number.nachbau_wr_netz_ladeleistung";
+const NE = "number.nachbau_wr_netz_entladeleistung", SOC = "sensor.nachbau_wr_ladestand";
+const MODUS = "input_select.akku_modus", ZIEL = "input_number.akku_ziel_ladestand", LEISTUNG = "input_number.akku_ladeleistung";
+const DAUER = "input_number.akku_hochstdauer", HALTEN = "input_boolean.akku_laden_halten", SANFT = "input_select.akku_netzladen_sanft";
+const STUFE = "input_select.akku_vollladen", TAGE = "input_number.akku_vollladen_tage", ZULETZT = "input_datetime.akku_zuletzt_voll";
+const EINGRIFF = "input_boolean.akku_vollladen_eingriff", MERKER = "input_text.akku_vollladen_merker";
+const WERTE = "input_text.akku_vollladen_werte", AUSSETZEN = "input_datetime.akku_vollladen_aussetzen", ZMAX = "sensor.test_zelle_max";
+
+// ---- Vorbereitung: 1.x aus, Eintrag, Helfer wie in 1.x ----
+for (const alt of await ha.callWS({ type: "config_entries/get", domain: "byd_hvs_logger" })) {
+  if (!alt.disabled_by) await ha.callWS({ type: "config_entries/disable", entry_id: alt.entry_id, disabled_by: "user" });
+}
+const eintrag = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
+if (!check("2.0 läuft (sonst erst test_einrichten.mjs)", eintrag && eintrag.state === "loaded", eintrag ? eintrag.state : "kein Eintrag")) process.exit(1);
+const diagAlle = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data;
+const diag = async () => (await diagAlle()).vollladen;
+
+const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
+  ["input_select", { name: "akku_modus", options: ["Automatik", "Laden aus Netz", "Entladen"] }],
+  ["input_select", { name: "akku_vollladen", options: ["Aus", "Nur erinnern", "Aktiv"] }],
+  ["input_select", { name: "akku_netzladen_sanft", options: ["Aus", "Nur beobachten", "Aktiv"] }],
+  ["input_number", { name: "akku_vollladen_tage", min: 7, max: 60, step: 1, initial: 14 }],
+  ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100 }],
+  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5 }],
+  ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5 }],
+  ["input_datetime", { name: "akku_zuletzt_voll", has_date: true, has_time: true }],
+  ["input_datetime", { name: "akku_vollladen_aussetzen", has_date: true, has_time: true }],
+  ["input_boolean", { name: "akku_vollladen_eingriff" }],
+  ["input_boolean", { name: "akku_laden_halten" }],
+  ["input_text", { name: "akku_vollladen_merker", max: 100 }],
+  ["input_text", { name: "akku_vollladen_werte", max: 120 }],
+];
+for (const [dom, cfg] of HELFER) {
+  if (!(await zustand(`${dom}.${cfg.name}`))) await ha.callWS({ type: `${dom}/create`, ...cfg });
+}
+check("Helfer wie in 1.x da", (await bis(async () => (await zustand(STUFE)) && (await zustand(MERKER)) && (await zustand(ZULETZT))
+  && (await zustand(DAUER)) && (await zustand(WERTE)), 10000)) !== null);
+const sensor = (id, v, unit) => ha.fetchWithAuth(`/api/states/${id}`, { method: "POST", headers: { "Content-Type": "application/json" },
+  body: J({ state: String(v), attributes: unit ? { unit_of_measurement: unit } : {} }) });
+const zelle = (v) => sensor(ZMAX, v, "V");
+
+async function optionen(schritt, eingabe) {
+  let f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: schritt });
+  if (f.type !== "form") return f;
+  return ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, eingabe);
+}
+const WR = { st_steuermodus: SM, st_netz_laden: NL, st_netz_entladen: NE, st_soc: SOC };
+const steuerung = (stufe) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy", wechselrichter: WR, helfer: {},
+  erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
+const EINST = { vl_ladeleistung: 1500, vl_hoechstdauer: 10, vl_end_spannung: 3.45, vl_endleistung: 500, vl_abbruch: 3.7, vl_neuer_versuch: 3,
+  vl_ankuendigen: 0, vl_voll_soc: 99.5, vl_kapazitaet: 12.8 };
+const vollladen = (stufe, pruefzeit = "01:00:00", einst = {}) => optionen("vollladen", { vollladen_stufe: stufe,
+  einstellungen: { vl_pruefzeit: pruefzeit, ...EINST, ...einst }, entitaeten: { vl_zelle_max: ZMAX } });
+// Prüfzeit: die nächste volle Minute in der Ortszeit von HA, mindestens 10 s Luft (plusMin Minuten später)
+const pruefzeit = async (plusMin = 0) => vorlage(`{% set n = now() + timedelta(seconds=${60 * plusMin} + 120 - (1 if now().second < 50 else 0) * 60) %}{{ n.strftime('%H:%M') }}:00`);
+const BP = path.join(dir, "blueprints", "automation", "test");
+const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
+const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);
+const automationAn = async (eid, id) => {
+  let erster, n = 0;
+  const s = await bis(async () => {
+    const x = await zustand(eid);
+    if (erster === undefined) erster = x ? `${x.state}${x.attributes?.restored ? " (Platzhalter)" : ""}${x.attributes?.id ? "" : " ohne id"}` : "fehlt";
+    if (!x || x.attributes?.id !== id || x.state === "unavailable") return null;
+    if (x.state !== "on") { n++; await svc("automation", "turn_on", { entity_id: eid }); return null; }
+    return x;
+  }, 30000);
+  console.log(`  (${eid}: zuerst ${erster}, ${n}× eingeschaltet)`);
+  return s;
+};
+const vorTagen = async (n) => Number(await vorlage(`{{ (as_timestamp(now()) - ${n} * 86400) | int }}`));
+const helferWerte = async () => ({ ziel: await wert(ZIEL), leistung: await wert(LEISTUNG), dauer: await wert(DAUER), modus: await wert(MODUS),
+  eingriff: await wert(EINGRIFF) });
+const vlZeilen = (log) => log.filter((m) => /^(höchste Zelle|beendet: höchste Zelle|fällig)/.test(m));
+const merker = async () => { try { return JSON.parse(await wert(MERKER)); } catch { return null; } };
+
+async function ruhe(tage = 20) {  // alles zurück: Automatik, Ziel 80, 2000 W, 2 h, seit 20 Tagen nicht voll, Merker leer
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+  await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+  await svc("input_select", "select_option", { entity_id: SANFT, option: "Aus" });
+  await svc("input_boolean", "turn_off", { entity_id: EINGRIFF });
+  await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+  await svc("input_number", "set_value", { entity_id: TAGE, value: 14 });
+  await svc("input_number", "set_value", { entity_id: ZIEL, value: 80 });
+  await svc("input_number", "set_value", { entity_id: LEISTUNG, value: 2000 });
+  await svc("input_number", "set_value", { entity_id: DAUER, value: 2 });
+  await svc("input_text", "set_value", { entity_id: MERKER, value: "" });
+  await svc("input_text", "set_value", { entity_id: WERTE, value: "" });
+  await svc("input_datetime", "set_datetime", { entity_id: AUSSETZEN, timestamp: await vorTagen(30) });
+  await svc("input_datetime", "set_datetime", { entity_id: ZULETZT, timestamp: await vorTagen(tage) });
+  await zelle(3.35);
+  await nachbau({ fehler: false, weg: false, modus: "auto", soc: 90 });
+  await sleep(1500);
+  await svc("nachbau_handy", "leeren");
+}
+
+// sauber anfangen
+await ha.fetchWithAuth("/api/config/automation/config/test_alte_vollladen", { method: "DELETE" });
+await ha.fetchWithAuth("/api/config/automation/config/test_hand_vollladen", { method: "DELETE" });
+await steuerung("aus");
+await vollladen("aus");
+await ruhe();
+
+// ---- 1) Stufe „aus“: nichts läuft ----
+let d = await diag();
+check("Stufe aus: Vollladen läuft nicht", d && d.laeuft === false && d.stufe === "aus", J(d));
+
+// ---- 2) Dialog „Vollladen“ ----
+let f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+check("Menü hat „Vollladen“", (f.menu_options || []).includes("vollladen"), J(f.menu_options));
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "vollladen" });
+check("Dialog zeigt sich (alte: –)", f.type === "form" && f.description_placeholders?.alte_vl === "–", J(f.description_placeholders));
+check("Dialog: Stufe aus mit Prüfzeit 03:30, 7,5 h", (await vollladen("aus", "03:30:00", { vl_hoechstdauer: 7.5 })).type === "create_entry");
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "vollladen" });
+const vorgabe = (schema, name) => { for (const x of schema || []) { if (x.name === name) return x.default; const y = vorgabe(x.schema, name); if (y !== undefined) return y; } return undefined; };
+check("Dialog: Prüfzeit 03:30:00 und 7,5 h gespeichert", vorgabe(f.data_schema, "vl_pruefzeit") === "03:30:00" && vorgabe(f.data_schema, "vl_hoechstdauer") === 7.5
+  && vorgabe(f.data_schema, "vl_ladeleistung") === 1500, J({ z: vorgabe(f.data_schema, "vl_pruefzeit"), h: vorgabe(f.data_schema, "vl_hoechstdauer") }));
+
+// ---- 3) Probelauf „Nur beobachten“: alles nur „würde“, die Helfer bleiben ----
+let pz = await pruefzeit();
+check("Dialog: Vollladen beobachten", (await vollladen("beobachten", pz)).type === "create_entry");
+await sleep(1500);
+d = await diag();
+check("Beobachten: läuft, wirksam beobachten", d.laeuft && d.wirksam === "beobachten", J(d));
+const t3 = await haJetzt();
+const wuerde = (log) => log.filter((m) => m.startsWith("Nur beobachten – würde"));
+await bis(async () => wuerde(await logbuch(t3)).some((m) => m.includes("würde melden")), 200000);
+let log = await logbuch(t3);
+const nm = async (id) => (await zustand(id)).attributes.friendly_name || id;
+check("Probelauf: „würde Ziel auf 100“, Leistung 1500, Höchstdauer 10, Laden aus Netz, Meldung",
+  [`würde ${await nm(ZIEL)} auf „100“`, `würde ${await nm(LEISTUNG)} auf „1500“`, `würde ${await nm(DAUER)} auf „10“`,
+    `würde ${await nm(MODUS)} auf „Laden aus Netz“`, "würde melden: Akku – Vollladen: Der Akku war seit 20 Tagen nicht voll."]
+    .every((x) => wuerde(log).some((m) => m.includes(x))), J(wuerde(log)));
+check("Probelauf: Helfer unberührt, kein Push", J(await helferWerte()) === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" })
+  && (await wert(MERKER)) === "" && (await pushes()).length === 0, J({ h: await helferWerte(), m: await wert(MERKER), p: await pushes() }));
+await vollladen("aus");
+await ruhe();
+
+// ---- 4) Aktiv: ganzer Ablauf ----
+pz = await pruefzeit();
+check("Dialog: Vollladen aktiv", (await vollladen("aktiv", pz)).type === "create_entry");
+await sleep(1500);
+d = await diag();
+check("Aktiv: wirksam aktiv", d.wirksam === "aktiv", J(d));
+const t4 = await haJetzt();
+const gestartet = await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 200000);
+check("Start: Laden aus Netz, Eingriff an", gestartet !== null, J(await helferWerte()));
+check("Start: Ziel 100, 1500 W, 10 h", J(await helferWerte()) === J({ ziel: "100.0", leistung: "1500.0", dauer: "10.0", modus: "Laden aus Netz", eingriff: "on" }),
+  J(await helferWerte()));
+let m = await merker();
+check("Start: Merker {z: 80, p: 2000, d: 2, t, ps: 1500, ds: 10}", m && m.z === 80 && m.p === 2000 && m.d === 2 && typeof m.t === "number" && m.ps === 1500 && m.ds === 10,
+  await wert(MERKER));
+const p4a = await pushes();
+check("Push „Akku – Vollladen“: seit 20 Tagen, etwa 1.3 kWh, 1500 W, höchstens 10 h, Endleistung 500 W",
+  p4a.length === 1 && p4a[0].title === "Akku – Vollladen" && p4a[0].message === "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – "
+  + "etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Ab 500 W Endleistung, sobald die höchste Zelle hoch steigt.", J(p4a));
+await zelle(3.47);
+check("höchste Zelle 3.47 V: Leistung 500 W", (await bis(async () => (await wert(LEISTUNG)) === "500.0", 90000)) !== null, await wert(LEISTUNG));
+await nachbau({ soc: 100 });
+check("voll (2 min): Automatik, Werte zurück, Eingriff aus", (await bis(async () => J(await helferWerte())
+  === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000)) !== null, J(await helferWerte()));
+await sleep(1500);
+m = await merker();
+check("Ende: Merker nur noch {t}", m && Object.keys(m).length === 1 && typeof m.t === "number", await wert(MERKER));
+const zv = await zustand(ZULETZT);
+check("Ende: „zuletzt voll“ jetzt", Math.abs(zv.attributes.timestamp - Date.now() / 1000) < 300, J(zv));
+const p4 = await pushes();
+check("Push „Akku – Vollladen beendet“: voll (100 %)", p4.length === 2 && p4[1].title === "Akku – Vollladen beendet"
+  && p4[1].message === `Der Akku ist voll (${await wert(SOC)} %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.`,
+  J(p4));
+const log4 = vlZeilen(await logbuch(t4));
+check("Logbuch: „höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt“", J(log4) === J(["höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt"]), J(log4));
+await ruhe();
+
+// ---- 5) Stufen-Helfer „Nur erinnern“: nur ein Push ----
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Nur erinnern" });
+pz = await pruefzeit();
+await vollladen("aktiv", pz);
+const p5 = await bis(async () => { const p = await pushes(); return p.length ? p : null; }, 200000);
+check("Nur erinnern: Push „bitte einmal voll laden“", p5 && p5.length === 1 && p5[0].title === "Akku – bitte einmal voll laden"
+  && p5[0].message.startsWith("Der Akku war seit 20 Tagen nicht voll (eingestellt: alle 14 Tage)."), J(p5));
+check("Nur erinnern: Helfer unberührt", J(await helferWerte()) === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }),
+  J(await helferWerte()));
+await ruhe();
+
+// ---- 6) Vorankündigung 3 h vor der Prüfzeit ----
+pz = await pruefzeit(180);
+await vollladen("aktiv", pz, { vl_ankuendigen: 3 });
+const p6 = await bis(async () => { const p = await pushes(); return p.length ? p : null; }, 200000);
+check("Vorankündigung: Push „Vollladen um …“", p6 && p6.length === 1 && p6[0].title === `Akku – Vollladen um ${pz.slice(0, 5)}`
+  && p6[0].message.includes(`Um ${pz.slice(0, 5)} lädt er aus dem Netz auf 100 % – etwa 1.3 kWh.`), J(p6));
+check("Vorankündigung: Helfer unberührt", (await wert(MODUS)) === "Automatik" && (await wert(EINGRIFF)) === "off");
+await ruhe();
+
+// ---- 7) 2.0 beim Laden ausgeschaltet: Hinweis „niemand beendet es“; wieder „Aktiv“ beendet beim Start ----
+pz = await pruefzeit();
+await vollladen("aktiv", pz);
+await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 200000);
+await sleep(2000);
+await vollladen("aus");
+await sleep(3000);
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });  // hier endet „Laden aus Netz“ von außen
+await sleep(3000);
+check("2.0 aus: Werte bleiben verstellt", (await wert(ZIEL)) === "100.0" && (await wert(EINGRIFF)) === "on", J(await helferWerte()));
+const i7 = await bis(async () => issue("vollladen_haengt"), 120000);
+check("Hinweis „Vollladen: niemand beendet es“", !!i7, J((await diagAlle()).hinweise));
+await svc("nachbau_handy", "leeren");
+await vollladen("aktiv");
+check("wieder aktiv: beim Start beendet, Werte zurück", (await bis(async () => J(await helferWerte())
+  === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 20000)) !== null, J(await helferWerte()));
+const p7 = await pushes();
+check("wieder aktiv: Push „beendet ohne 100 %“", p7.length === 1
+  && p7[0].message.startsWith(`Beendet ohne 100 % (Ladestand ${await wert(SOC)} %, höchste Zelle 3.35 V). Neuer Versuch frühestens in 3 Tagen.`),
+  J(p7));
+check("wieder aktiv: Hinweis weg", (await bis(async () => !(await issue("vollladen_haengt")), 60000)) !== null);
+await ruhe();
+
+// ---- 8) Handgeschriebener alter Wächter an: 2.0 beobachtet, Hinweis unter „Reparaturen“ ----
+check("handgeschriebener Wächter angelegt", (await automation("test_hand_vollladen", { alias: "Test Hand Vollladen",
+  triggers: [{ trigger: "state", entity_id: SOC }], conditions: [{ condition: "template", value_template: "{{ false }}" }],
+  actions: [{ action: "input_text.set_value", target: { entity_id: MERKER }, data: { value: "" } }] })) === 200);
+const HAND = "automation.test_hand_vollladen";
+check("handgeschriebener an", (await automationAn(HAND, "test_hand_vollladen")) !== null, J(await zustand(HAND)));
+check("handgeschriebener an: 2.0 wirksam beobachten", (await bis(async () => { const x = await diag(); return x.wirksam === "beobachten" && x.alte_an === 1; }, 10000)) !== null,
+  J(await diag()));
+const i8 = await bis(async () => issue("vollladen_doppelt"), 200000);
+check("Hinweis „Vollladen läuft noch“", !!i8, J((await diagAlle()).hinweise));
+check("Hinweis nennt den handgeschriebenen", ((await issue("vollladen_doppelt"))?.translation_placeholders?.vollladen_links || "").includes(HAND));
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "vollladen" });
+check("Dialog nennt ihn („Gerade an“)", (f.description_placeholders?.alte_vl || "").includes(HAND), J(f.description_placeholders));
+await svc("automation", "turn_off", { entity_id: HAND });
+check("handgeschriebener aus: Hinweis weg", (await bis(async () => !(await issue("vollladen_doppelt")), 30000)) !== null);
+check("handgeschriebener aus: wirksam aktiv", (await diag()).wirksam === "aktiv", J(await diag()));
+await ha.fetchWithAuth("/api/config/automation/config/test_hand_vollladen", { method: "DELETE" });
+
+// ---- 9) Derselbe Ablauf wie 4) mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches Logbuch, gleiche Pushes ----
+await vollladen("aus");
+await ruhe();
+fs.mkdirSync(BP, { recursive: true });
+fs.writeFileSync(path.join(BP, "fronius_akku_vollladen.yaml"), bp1x("fronius_akku_vollladen.yaml"));
+await svc("automation", "reload");
+pz = await pruefzeit();
+const EIN = { stage_entity: STUFE, days_entity: TAGE, last_entity: ZULETZT, marker_entity: EINGRIFF, memo_entity: MERKER, mode_entity: MODUS,
+  target_entity: ZIEL, power_entity: LEISTUNG, duration_entity: DAUER, gentle_entity: SANFT, hold_entity: HALTEN, values_entity: WERTE,
+  skip_entity: AUSSETZEN, soc_entity: SOC, cell_max_entity: ZMAX, full_soc: 99.5, capacity_kwh: 12.8, check_time: pz, charge_power: 1500,
+  taper_voltage: 3.45, taper_power: 500, cutoff_voltage: 3.7, max_hours: 10, retry_days: 3, announce_hours: 0, dashboard_url: "",
+  notify_actions: [{ action: "notify.mobile_app_testhandy", data: { title: "{{ title }}", message: "{{ message }}" } }] };
+check("alter Wächter angelegt", (await automation("test_alte_vollladen", { alias: "Test alte Vollladen",
+  use_blueprint: { path: "test/fronius_akku_vollladen.yaml", input: EIN } })) === 200);
+const ALT = "automation.test_alte_vollladen";
+check("alter Wächter an", (await automationAn(ALT, "test_alte_vollladen")) !== null, J(await zustand(ALT)));
+const t9 = await haJetzt();
+await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 200000);
+const h9 = await helferWerte();
+const m9 = await merker();
+await zelle(3.47);
+await bis(async () => (await wert(LEISTUNG)) === "500.0", 90000);
+await nachbau({ soc: 100 });
+await bis(async () => J(await helferWerte()) === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000);
+await sleep(1500);
+check("1.x: gleiche Helferwerte beim Start wie 2.0", J(h9) === J({ ziel: "100.0", leistung: "1500.0", dauer: "10.0", modus: "Laden aus Netz", eingriff: "on" }), J(h9));
+check("1.x: gleicher Merker beim Start wie 2.0", m9 && J(Object.keys(m9)) === J(["z", "p", "d", "t", "ps", "ds"]) && m9.z === 80 && m9.ps === 1500 && m9.ds === 10, J(m9));
+check("1.x: gleiches Ende (Merker nur {t})", J(Object.keys((await merker()) || {})) === J(["t"]), await wert(MERKER));
+check("1.x: gleiches Logbuch wie 2.0", J(vlZeilen(await logbuch(t9))) === J(log4), J({ bp: vlZeilen(await logbuch(t9)), neu: log4 }));
+check("1.x: gleiche Pushes wie 2.0", J((await pushes()).map((x) => [x.title, x.message])) === J(p4.map((x) => [x.title, x.message])),
+  J({ bp: await pushes(), neu: p4 }));
+await svc("automation", "turn_off", { entity_id: ALT });
+await ruhe();
+
+// ---- aufräumen ----
+await ha.fetchWithAuth("/api/config/automation/config/test_alte_vollladen", { method: "DELETE" });
+fs.rmSync(path.join(BP, "fronius_akku_vollladen.yaml"), { force: true });
+await svc("automation", "reload");
+await vollladen("aus");
+ha.close();
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);

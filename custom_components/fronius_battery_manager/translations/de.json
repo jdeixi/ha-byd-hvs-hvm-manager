@@ -46,7 +46,8 @@
           "warnungen": "Zell- und Frühwarnung",
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
           "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
-          "bremsen": "Bremsen (Lade- und Entlade-Bremse)"
+          "bremsen": "Bremsen (Lade- und Entlade-Bremse)",
+          "vollladen": "Vollladen (BMS genau halten)"
         }
       },
       "allgemein": {
@@ -319,6 +320,57 @@
             }
           }
         }
+      },
+      "vollladen": {
+        "title": "Vollladen",
+        "description": "Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt (Helfer „Tage“), dann zur Prüfzeit: Stufen-Helfer „Nur erinnern“ → eine Meldung; „Aktiv“ → über die Akku-Steuerung aus dem Netz auf 100 % laden (Ziel, Leistung und Höchstdauer werden vorher gemerkt und danach zurückgestellt). Zellschutz: über der Bremsspannung sinkt die Leistung auf die Endleistung (nicht, wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung endet es. Einige Stunden vorher kommt eine Vorankündigung; „Nächste Ladung aussetzen“ (Helfer) verschiebt – wie die Automation „Vollladen“ von 1.x.\n\nDie Karte schaltet den Wächter weiter mit dem Stufen-Helfer von 1.x (Aus / Nur erinnern / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Ladestand, der Schalter „Laden & Halten“ und wohin Meldungen gehen, stehen im Dialog „Akku-Steuerung“. Meldungen haben in 2.0 keine Knöpfe und keinen Link.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Vollladen“ an ist – auch keine handgeschriebene, die den Merker oder den Eingriff nennt. Gerade an: {alte_vl}.",
+        "data": {
+          "vollladen_stufe": "Stufe"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Einstellungen",
+            "data": {
+              "vl_pruefzeit": "Prüfzeit",
+              "vl_ladeleistung": "Ladeleistung",
+              "vl_hoechstdauer": "Höchstdauer",
+              "vl_end_spannung": "Bremsen ab höchster Zelle",
+              "vl_endleistung": "Endleistung",
+              "vl_abbruch": "Beenden über höchster Zelle",
+              "vl_neuer_versuch": "Neuer Versuch nach",
+              "vl_ankuendigen": "Vorankündigung vorher",
+              "vl_voll_soc": "Voll ab Ladestand über",
+              "vl_kapazitaet": "Kapazität (für die Meldung)"
+            },
+            "data_description": {
+              "vl_hoechstdauer": "Nie länger als das Höchste des Helfers „Höchstdauer“.",
+              "vl_ankuendigen": "Stunden vor der Prüfzeit; 0 = keine Vorankündigung.",
+              "vl_neuer_versuch": "Nach einem Versuch, der 100 % nicht erreicht hat."
+            }
+          },
+          "entitaeten": {
+            "name": "Helfer und Sensoren",
+            "data": {
+              "vl_zelle_max": "Höchste Zellspannung",
+              "vl_stufe": "Stufen-Helfer des Vollladens",
+              "vl_tage": "Helfer „spätestens alle … Tage voll“",
+              "vl_zuletzt": "Helfer „zuletzt voll“",
+              "vl_eingriff": "Merker „Vollladen greift ein“",
+              "vl_merker": "Merker des Vollladens",
+              "vl_sanft": "Stufe „Sanftes Netzladen“",
+              "vl_werte": "Feineinstellungen (Karte)",
+              "vl_aussetzen": "Helfer „aussetzen bis“"
+            },
+            "data_description": {
+              "vl_stufe": "Aus / Nur erinnern / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "vl_zuletzt": "Schreibt der Wächter, wenn der Akku voll ist.",
+              "vl_merker": "Text-Helfer; der Wächter merkt sich hier Ziel, Leistung, Dauer und den letzten Versuch. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "vl_sanft": "Optional: steht es auf „Aktiv“, senkt der Wächter die Leistung nicht selbst.",
+              "vl_werte": "Optional: Werte von der Karte (Uhrzeit, Leistung, Spannungen, Tage) gehen vor die Einstellungen.",
+              "vl_aussetzen": "Optional."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -335,7 +387,8 @@
       "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“.",
       "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“.",
       "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
-      "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse."
+      "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse.",
+      "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung."
     }
   },
   "issues": {
@@ -402,6 +455,14 @@
     "entlade_bremse_haengt": {
       "title": "Entlade-Bremse: niemand stellt die Reserve zurück",
       "description": "Der Merker „Entlade-Bremse greift ein“ ist an, die Notstromreserve ist also angehoben – aber weder steht die Entlade-Bremse von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Entlade-Bremse an. Die Reserve bliebe oben. Stelle die Entlade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – sie stellt dann die alte Reserve von selbst zurück. Dieser Hinweis verschwindet von selbst."
+    },
+    "vollladen_doppelt": {
+      "title": "Alte Automation „Vollladen“ läuft noch",
+      "description": "Das Vollladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {vollladen_links}. Damit nie zwei Stellen aus dem Netz laden, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "vollladen_haengt": {
+      "title": "Vollladen: niemand beendet es",
+      "description": "Der Merker „Vollladen greift ein“ ist an, Ziel, Ladeleistung und Höchstdauer der Akku-Steuerung sind also verstellt – aber weder steht das Vollladen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Vollladen“ an. Sie blieben verstellt. Stelle das Vollladen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Vollladen) – es stellt sie dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

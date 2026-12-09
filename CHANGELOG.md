@@ -13,6 +13,11 @@
   eigener Stufe (Vorgabe Aus). Notstromreserve und Notstrom-Sensoren leer = die von „Laden & Halten“; die letzte
   Leer-Kalibrierung liefert der eigene Sensor „SOC-Sprung unten“. Wie der Blueprint aus v1.44.5 (40 Abläufe × DE/EN
   verglichen). Hinweise, wenn noch eine alte Entlade-Bremse läuft oder die Reserve oben bleibt, weil niemand sie löst.
+- Vollladen-Wächter in der Integration (ersetzt den Blueprint „Vollladen“): neuer Dialog „Vollladen“ mit eigener Stufe
+  (Vorgabe Aus), Prüfzeit, Leistung, Höchstdauer, Endleistung, Abbruchspannung, Vorankündigung. Die Karte schaltet ihn
+  weiter mit dem Stufen-Helfer von 1.x (Aus / Nur erinnern / Aktiv). Wie der Blueprint aus v1.44.5 (44 Abläufe × DE/EN
+  verglichen). Meldungen haben noch keine Knöpfe und keinen Link („Heute nicht“ fehlt) – das kommt mit den Knöpfen in
+  der Push-Nachricht. Hinweise, wenn noch ein alter Wächter läuft oder niemand das Vollladen beendet.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

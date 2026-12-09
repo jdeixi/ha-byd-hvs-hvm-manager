@@ -23,13 +23,14 @@ from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
                     CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
-                    CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
-                    CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
+                    CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
+                    CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
                     NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AUS,
-                    STUFE_DEFAULT, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
+                    VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -247,6 +248,37 @@ def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: di
                        vol.Required("entlade_bremse"): section(vol.Schema(eb), {"collapsed": False})})
 
 
+# Vollladen-Wächter (Baustein 2): eigener Dialog, eigene Stufe
+_VL_ENT = {"vl_zelle_max": "sensor", "vl_stufe": "input_select", "vl_tage": "input_number", "vl_zuletzt": "input_datetime",
+           "vl_eingriff": "input_boolean", "vl_merker": "input_text", "vl_sanft": "input_select", "vl_werte": "input_text",
+           "vl_aussetzen": "input_datetime"}
+_VL_ZAHLEN = {"vl_ladeleistung": (300, 12800, 100, "W"), "vl_hoechstdauer": (1, 12, 0.5, "h"),
+              "vl_end_spannung": (3.35, 3.6, 0.005, "V"), "vl_endleistung": (100, 5000, 100, "W"),
+              "vl_abbruch": (3.5, 3.75, 0.005, "V"), "vl_neuer_versuch": (1, 14, 1, "d"), "vl_ankuendigen": (0, 12, 0.5, "h"),
+              "vl_voll_soc": (95, 100, 0.5, "%"), "vl_kapazitaet": (2, 100, 0.1, "kWh")}
+
+
+def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Vollladen“ (aus dem Blueprint), sonst Vorgabe."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    zahlen: dict[Any, Any] = {vol.Required(CONF_VOLLLADEN_PRUEFZEIT, default=str(wert(CONF_VOLLLADEN_PRUEFZEIT,
+                                                                                    VOLLLADEN_PRUEFZEIT))): TimeSelector()}
+    for opt, (lo, hi, schritt, einheit) in _VL_ZAHLEN.items():
+        zahlen[vol.Required(opt, default=wert(opt, VOLLLADEN_EINSTELLUNGEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
+            min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+    ent = {vol.Optional(opt, description={"suggested_value": wert(opt, VOLLLADEN_ROLLEN[opt][1])}):
+           EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _VL_ENT.items()}
+    return vol.Schema({
+        vol.Required(CONF_VOLLLADEN_STUFE, default=o.get(CONF_VOLLLADEN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("einstellungen"): section(vol.Schema(zahlen), {"collapsed": False}),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": True}),
+    })
+
+
 def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, wert in user_input.items():
@@ -346,7 +378,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
-                                                                      "bremsen"])
+                                                                      "bremsen", "vollladen"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -439,6 +471,37 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                                                            vorgaben_eb),
             errors=errors, description_placeholders={"alte_lb": ", ".join(alte) if alte else "–",
                                                      "alte_eb": ", ".join(alte_eb) if alte_eb else "–"})
+
+    async def async_step_vollladen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Vollladen-Wächter (Baustein 2): Stufe, Einstellungen, eigene Entitäten. Akku-Modus, Ziel, Ladeleistung,
+        Höchstdauer, Ladestand, Schalter „Laden & Halten“ und die Meldung kommen aus dem Dialog „Akku-Steuerung“. Vorgaben
+        aus der alten Automation „Vollladen“."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.vollladen_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in VOLLLADEN_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in _VL_ZAHLEN:
+                if opt in neu:
+                    x = round(float(neu[opt]), 3)
+                    neu[opt] = int(x) if x == int(x) else x
+            if neu.get(CONF_VOLLLADEN_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in VOLLLADEN_ROLLEN.items())
+                    or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in VOLLLADEN_PFLICHT_GEMEINSAM)):
+                errors["base"] = "vollladen_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in VOLLLADEN_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_vollladen(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="vollladen", data_schema=_vollladen_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_vl": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""
