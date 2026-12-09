@@ -1,0 +1,114 @@
+// Prüfung im Wegwerf-HA 2.0 (Z-006, S-2): Karten kommen aus der Integration – und was passiert, wenn dieselben Karten
+// zusätzlich als Dashboard-Ressource geladen werden (so wie heute bei allen 1.x-Nutzern).
+//   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner>   (2.0 eingerichtet, 1.x aus)
+//   sh dev/chrome.sh start ; node dev/test_karten.mjs <Ordner> ; sh dev/chrome.sh stop
+// Chrome ohne Fenster auf Port 9350 (dev/chrome.sh). Angemeldet wird mit dem Testbenutzer des Wegwerf-HA.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { haTest } from "./ha_test.mjs";
+
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350";
+const NEU = "fronius_battery_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
+// Elemente, die der Lader definieren muss: 9 Karten, die Neo-Fassungen (pv-auswertung-neo) und die Dashboard-Strategie
+const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
+  "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
+  "ll-strategy-dashboard-byd-akku"];
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const FRONT = path.join(REPO, "custom_components", NEU, "frontend");
+const dir = process.argv[2];
+if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
+
+let ok = 0, fail = 0;
+const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+
+for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 120) process.exit(2); await sleep(1000); }
+const ha = await haTest(dir);
+for (let i = 0; i < 120; i++) { if ((await ha.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+const ver = (await ha.callWS({ type: "get_config" })).version;
+const eintrag = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
+if (!check("2.0 läuft (sonst erst test_einrichten.mjs)", eintrag && eintrag.state === "loaded", eintrag ? eintrag.state : "kein Eintrag")) process.exit(1);
+const stand = JSON.parse(fs.readFileSync(path.join(FRONT, "stand.json"), "utf8"));
+console.log(`HA ${ver}, Karten aus ${stand.tag || stand.commit.slice(0, 7)}, Stempel ${stand.stempel}`);
+
+// 1) Dateien über den statischen Pfad, ohne Anmeldung (wie /local), ohne langen Zwischenspeicher
+const lader = await fetch(`${URL0}${BASIS}/${LADER}?v=${stand.stempel}`);
+check("Lader erreichbar", lader.status === 200, String(lader.status));
+check("Lader als JavaScript", /javascript/.test(lader.headers.get("content-type") || ""), lader.headers.get("content-type"));
+check("kein Monats-Zwischenspeicher", !/max-age=2678400/.test(lader.headers.get("cache-control") || ""), lader.headers.get("cache-control") || "ohne");
+let gleich = true;
+for (const f of fs.readdirSync(FRONT).filter((n) => n.endsWith(".js"))) {
+  const r = await fetch(`${URL0}${BASIS}/${f}`);
+  if (r.status !== 200 || Buffer.compare(Buffer.from(await r.arrayBuffer()), fs.readFileSync(path.join(FRONT, f))) !== 0) { gleich = false; console.log(`   ${f}: ${r.status}`); }
+}
+check("alle Kartendateien byte-gleich ausgeliefert", gleich);
+const index = await (await fetch(URL0 + "/")).text();
+check("Frontend bindet den Lader ein", index.includes(`${BASIS}/${LADER}?v=${stand.stempel}`));
+check("keine Dashboard-Ressource angelegt", !(await ha.callWS({ type: "lovelace/resources" })).some((r) => r.url.includes(NEU)));
+
+// ---- Chrome über das DevTools-Protokoll ----
+const page = await (await fetch(`http://127.0.0.1:${CPORT}/json/new?about:blank`, { method: "PUT" })).json();
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let id = 0; const pend = new Map(); let konsole = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  else if (m.method === "Runtime.exceptionThrown") konsole.push("Ausnahme: " + ((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text).slice(0, 200));
+  else if (m.method === "Runtime.consoleAPICalled") konsole.push(`${m.params.type}: ` + m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").slice(0, 200));
+});
+const send = (method, params = {}) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(J({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.text); return r.result.result.value; };
+const bis = async (expr, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const v = await ev(expr); if (v) return v; } catch { /* lädt noch */ } await sleep(300); } return null; };
+await send("Page.enable"); await send("Runtime.enable");
+const rt = JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token;
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("hassTokens", ${J(J({ access_token: "", token_type: "Bearer", expires_in: 1800, expires: 0, hassUrl: URL0, clientId: URL0 + "/", refresh_token: rt }))}); } catch (e) {}` });
+const definiert = `(${J(KARTEN)}).filter((k) => customElements.get(k)).length`;
+const quelle = `(() => { const K = customElements.get("akku-zellen-card"); return K ? (K.__quelle || "integration") : "fehlt"; })()`;
+// Eigenes Dashboard im Speicher-Modus: Nur so lädt das Frontend die Ressourcen (ab 2026.12 führt /lovelace zur Startseite
+// /home/overview, und die lädt keine Ressourcen).
+if (!(await ha.callWS({ type: "lovelace/dashboards/list" })).some((d) => d.url_path === "test-karten"))
+  await ha.callWS({ type: "lovelace/dashboards/create", url_path: "test-karten", title: "Test Karten", mode: "storage", require_admin: false, show_in_sidebar: false });
+await ha.callWS({ type: "lovelace/config/save", url_path: "test-karten", config: { views: [{ title: "Test", cards: [{ type: "markdown", content: "Test" }] }] } });
+const laden = async () => { konsole = []; await send("Page.navigate", { url: `${URL0}/test-karten/0` }); await bis(`document.readyState === "complete" && location.pathname.startsWith("/test-karten")`); await bis(`${definiert} === ${KARTEN.length}`); await sleep(3000); };
+
+// 2) Nur aus der Integration
+await laden();
+check(`alle ${KARTEN.length} Elemente definiert, nur aus der Integration`, (await ev(definiert)) === KARTEN.length, String(await ev(definiert)));
+check("Karte stammt aus der Integration", (await ev(quelle)) === "integration", await ev(quelle));
+const fehler = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
+check("keine Fehler in der Konsole", !fehler.length, fehler.slice(0, 3).join(" | "));
+const banner = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
+check("Karte meldet sich einmal", banner === 1, String(banner));
+
+// 3) S-2: dieselben Karten zusätzlich als Ressource (1.x-Weg), mit Marke in der Klasse
+const www = path.join(dir, "www", "karten-alt");
+fs.mkdirSync(www, { recursive: true });
+for (const f of fs.readdirSync(FRONT).filter((n) => n.endsWith(".js"))) {
+  let t = fs.readFileSync(path.join(FRONT, f), "utf8");
+  if (f === "akku-zellen-card.js") t = t.replace("class AkkuZellenCard extends HTMLElement {", 'class AkkuZellenCard extends HTMLElement {\n  static __quelle = "ressource";');
+  fs.writeFileSync(path.join(www, f), t);
+}
+for (const r of await ha.callWS({ type: "lovelace/resources" })) if (r.url.includes("karten-alt")) await ha.callWS({ type: "lovelace/resources/delete", resource_id: r.id });
+const res = await ha.callWS({ type: "lovelace/resources/create", res_type: "module", url: `/local/karten-alt/${LADER}?v=test-${Date.now()}` });
+await laden();
+const sieger = await ev(quelle);
+const geladen = await ev(`performance.getEntriesByType("resource").filter((e) => e.name.includes("/local/karten-alt/akku-zellen-card.js")).map((e) => e.responseStatus)`);
+check("Ressource wirklich geladen (sonst sagt S-2 nichts)", Array.isArray(geladen) && geladen.includes(200), J(geladen));
+check(`mit Ressource: alle ${KARTEN.length} Elemente definiert`, (await ev(definiert)) === KARTEN.length, String(await ev(definiert)));
+console.log(`   S-2: Es gewinnt die Fassung aus: ${sieger}`);
+check("S-2: Integration gewinnt vor der Ressource", sieger === "integration", sieger);
+const banner2 = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
+check("beide Fassungen laufen, nur eine wird definiert", banner2 === 2, `Banner „AKKU-ZELLEN-CARD“ ${banner2}×`);
+const fehler2 = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
+check("mit Ressource: keine Fehler in der Konsole", !fehler2.length, fehler2.slice(0, 3).join(" | "));
+
+// aufräumen: Ressource weg, Kopie weg
+await ha.callWS({ type: "lovelace/resources/delete", resource_id: res.id });
+fs.rmSync(www, { recursive: true, force: true });
+await send("Page.close").catch(() => {});
+ws.close(); ha.close();
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
+process.exit(fail ? 1 : 0);

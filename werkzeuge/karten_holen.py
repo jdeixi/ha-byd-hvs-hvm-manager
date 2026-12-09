@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Karten in die Integration holen (Z-006): python3 werkzeuge/karten_holen.py [<commit>] [--pruefen]
+
+Quelle ist das Karten-Paket aus 1.x („eine Quelle“, Entscheidung E2), und zwar ein fester Commit, nie der Arbeitsbaum
+(dort arbeitet der Tab „Entwicklung“). Geholt wird der fertige Inhalt von ``dist/`` – den baut 1.x aus ``cards/``.
+
+Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
+- alle ``*.js`` aus ``dist/`` des Commits, unverändert;
+- ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
+  jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
+
+``--pruefen``: nichts schreiben, nur sagen, ob ``frontend/`` zum Commit passt (Rückgabe 1, wenn nicht).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
+QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
+STANDARD = "b1ab917"  # v1.43.2, veröffentlicht 09.12.2026
+
+
+def git(*args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(QUELLE), *args], check=True, capture_output=True).stdout
+
+
+def holen(commit: str) -> dict[str, bytes]:
+    voll = git("rev-parse", "--verify", f"{commit}^{{commit}}").decode().strip()
+    namen = [n for n in git("ls-tree", "--name-only", voll, "dist/").decode().split() if n.endswith(".js")]
+    if not namen:
+        raise SystemExit(f"{commit}: keine Karten in dist/")
+    dateien = {Path(n).name: git("show", f"{voll}:{n}") for n in namen}
+    paket = json.loads(git("show", f"{voll}:hacs.json") or b"{}").get("name", "")
+    try:  # Paketversion steht im Tag, falls es einen gibt
+        tag = git("describe", "--tags", "--exact-match", voll).decode().strip()
+    except subprocess.CalledProcessError:
+        tag = ""
+    dateien["stand.json"] = stand(voll, tag, paket, dateien)
+    return dateien
+
+
+def stand(commit: str, tag: str, paket: str, dateien: dict[str, bytes]) -> bytes:
+    summen = {n: hashlib.sha256(b).hexdigest()[:16] for n, b in sorted(dateien.items())}
+    stempel = hashlib.sha256("".join(f"{n}:{s};" for n, s in summen.items()).encode()).hexdigest()[:10]
+    return (json.dumps({"commit": commit, "tag": tag, "paket": paket, "stempel": stempel, "dateien": summen},
+                       indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    commit = args[0] if args else STANDARD
+    soll = holen(commit)
+    ist = {p.name: p.read_bytes() for p in ZIEL.glob("*")} if ZIEL.is_dir() else {}
+    if "--pruefen" in sys.argv:
+        gleich = ist == soll
+        print("frontend/ passt zu", commit if gleich else f"{commit}: NEIN ({sorted(set(ist) ^ set(soll)) or 'Inhalt anders'})")
+        return 0 if gleich else 1
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    for name in set(ist) - set(soll):
+        (ZIEL / name).unlink()
+    for name, inhalt in soll.items():
+        (ZIEL / name).write_bytes(inhalt)
+    s = json.loads(soll["stand.json"])
+    groesse = sum(len(b) for n, b in soll.items() if n.endswith(".js"))
+    print(f"{len(soll) - 1} Dateien aus {s['commit'][:7]} {s['tag']} ({groesse / 1e6:.2f} MB), Stempel {s['stempel']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -13,6 +13,7 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "frontend",
     "http"
   ],
   "documentation": "https://github.com/jdeixi/ha-fronius-battery-manager",

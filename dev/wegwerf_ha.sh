@@ -8,7 +8,7 @@ D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=zwei-null-ha; P
 [ -n "$D" ] || { echo "Ordner fehlt"; exit 1; }
 docker rm -f $N >/dev/null 2>&1 || true
 [ "$S" = stop ] && exit 0
-mkdir -p "$D/custom_components"
+mkdir -p "$D/custom_components" "$D/www"  # www vor dem Start, sonst bedient HA /local nicht
 [ -f "$D/configuration.yaml" ] || cat > "$D/configuration.yaml" <<'Y'
 homeassistant:
   name: Test 2.0

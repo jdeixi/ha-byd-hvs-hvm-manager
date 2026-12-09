@@ -1,0 +1,20 @@
+{
+ "commit": "b1ab917c962ca54bf327fe69b2542a9643723305",
+ "tag": "v1.43.2",
+ "paket": "HA BYD HVS/HVM Logger – Karten",
+ "stempel": "4d85408f47",
+ "dateien": {
+  "akku-bilanz-card.js": "dfa560ad94f010a1",
+  "akku-steuerung-card.js": "bba3cacade258a11",
+  "akku-zellen-card.js": "9578fd450a2f64a5",
+  "byd-akku-dashboard-card.js": "60600b86b9616549",
+  "daten-import-card.js": "314bcce8dd0adcbc",
+  "ha-byd-hvs-hvm-logger-blueprints.js": "bd141132f1403787",
+  "ha-byd-hvs-hvm-logger.js": "d94be4fe378fa66a",
+  "mppt-heatmap-card.js": "8ec6364b7cfea358",
+  "pv-auswertung-neo-card.js": "03cfc7cbcc76f982",
+  "pv-statistik-card.js": "2aa992d507500841",
+  "reiter-card.js": "d7c13690d08cc3fa",
+  "sonnen-vorschau-card.js": "b963fc12bf765398"
+ }
+}
