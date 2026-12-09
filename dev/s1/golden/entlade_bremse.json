@@ -1,0 +1,5292 @@
+{
+ "blueprint_de": "fronius_akku_entlade_bremse.yaml",
+ "blueprint_en": "fronius_akku_entlade_bremse_en.yaml",
+ "szenarien": [
+  {
+   "name": "1 bremsen, Ladestand steigt, lösen",
+   "minuten": 12,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "15",
+      null
+     ],
+     [
+      300,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      300,
+      -500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      421,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      421,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      421,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      421,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      421,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      421,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · backup reserve back to 5 % · lowest cell M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "2 Nur beobachten (der Takt meldet nichts)",
+   "minuten": 11,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "würde bremsen (nur beobachtet): Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Battery discharge brake",
+      "would brake (observed only): backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "3 Ausnahme: Leer-Kalibrierung vor 20 Tagen (der Takt meldet nichts)",
+   "minuten": 11,
+   "welt": {
+    "leer": "2026-11-19T15:30:00+00:00",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "lässt leer laufen (letzte Leer-Kalibrierung vor 20 Tagen) · tiefste Zelle M2.8 2.980 V · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Battery discharge brake",
+      "lets it run empty (last empty calibration 20 days ago) · lowest cell M2.8 2.980 V · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "4 Feinwerte: Schwelle 3.05 V, Ausnahme nie",
+   "minuten": 4,
+   "welt": {
+    "leer": "2026-11-19T15:30:00+00:00",
+    "werte": "{\"u\": 3.05, \"l\": 0}",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "3.03",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 3.030 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "{\"u\": 3.05, \"l\": 0}",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.03",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 3.030 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "{\"u\": 3.05, \"l\": 0}",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.03",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "5 Reserve steht schon höher (der Takt meldet nichts)",
+   "minuten": 11,
+   "welt": {
+    "reserve": "15.0",
+    "soc": 14.2,
+    "leckt": true,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "nichts zu tun: Notstromreserve steht schon auf 15 % · tiefste Zelle M2.8 2.980 V · Ladestand 14 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "14.2",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Battery discharge brake",
+      "nothing to do: backup reserve is already at 15 % · lowest cell M2.8 2.980 V · state of charge 14 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "14.2",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "6 Laden & Halten übernimmt, danach aufräumen",
+   "minuten": 10,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      450,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ],
+     [
+      500,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      200,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Laden & Halten übernimmt die Notstromreserve) · Reserve bleibt bei Laden & Halten · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      500,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      501,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      501,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "aufgeräumt · Notstromreserve wieder 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      200,
+      "logbuch",
+      "Battery discharge brake",
+      "released (charge & hold takes over the backup reserve) · reserve stays with charge & hold · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      500,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      501,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      501,
+      "logbuch",
+      "Battery discharge brake",
+      "cleaned up · backup reserve back to 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "7 Stromausfall (Notstrom-Sensor)",
+   "minuten": 6,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "binary_sensor.notstrom",
+      "on",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      231,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      231,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      231,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Stromausfall erkannt) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "on",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      231,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      231,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      231,
+      "logbuch",
+      "Battery discharge brake",
+      "released (power outage detected) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "on",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "8 Stromausfall (Netzstatus off_grid)",
+   "minuten": 6,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "sensor.netzstatus",
+      "off_grid",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      231,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      231,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      231,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Stromausfall erkannt) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "off_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      231,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      231,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      231,
+      "logbuch",
+      "Battery discharge brake",
+      "released (power outage detected) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "off_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "9 anderer Akku-Modus",
+   "minuten": 6,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Akku-Modus „Laden aus Netz“) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Battery discharge brake",
+      "released (battery mode “Laden aus Netz”) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "10 Stufe auf Aus",
+   "minuten": 6,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_select.akku_entlade_bremse",
+      "Aus",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Stufe „Aus“) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Battery discharge brake",
+      "released (stage “Aus”) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "11 Stufe auf Nur beobachten während des Eingriffs",
+   "minuten": 6,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_select.akku_entlade_bremse",
+      "Nur beobachten",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Stufe „Nur beobachten“) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Battery discharge brake",
+      "released (stage “Nur beobachten”) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "12 Reserve hält nicht: Warnung im Logbuch",
+   "minuten": 8,
+   "welt": {
+    "leckt": true,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      301,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "Achtung: Der Akku entlädt trotz angehobener Notstromreserve weiter (0.8 kW, Reserve 12 %, Ladestand 12 %) – hält der Wechselrichter die Reserve? Andere Automationen, die die Reserve oder die Speichersteuerung zurücksetzen, prüfen.",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      301,
+      "logbuch",
+      "Battery discharge brake",
+      "Warning: the battery keeps discharging despite the raised backup reserve (0.8 kW, reserve 12 %, state of charge 12 %) – does the inverter keep the reserve? Check other automations that reset the reserve or the storage control.",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "13 Modbus weg beim Anheben, der Takt holt nach",
+   "minuten": 12,
+   "welt": {
+    "modbus_verloren": [
+     [
+      70,
+      200
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      80,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "Notstromreserve ließ sich nicht auf 12 % setzen (steht auf 5.0) · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      601,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      80,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Battery discharge brake",
+      "Backup reserve could not be set to 12 % (it is 5.0) · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      601,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "14 Schreiben geht still verloren",
+   "minuten": 4,
+   "welt": {
+    "haengt": [
+     [
+      70,
+      200
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "Notstromreserve ließ sich nicht auf 12 % setzen (steht auf 5.0) · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Battery discharge brake",
+      "Backup reserve could not be set to 12 % (it is 5.0) · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "15 Reserve von außen geändert: nicht zurückstellen, Merker später leeren",
+   "minuten": 12,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "number.notstromreserve",
+      "8.0",
+      "nutzer"
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "15",
+      null
+     ],
+     [
+      300,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ],
+     [
+      450,
+      "number.notstromreserve",
+      "5.0",
+      "nutzer"
+     ]
+    ],
+    "last_ab": [
+     [
+      300,
+      -500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · tiefste Zelle M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · lowest cell M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "16 Merker älter als 3 Tage: der Takt leert ihn",
+   "minuten": 11,
+   "welt": {
+    "merker": "{\"v\": 5, \"g\": 12, \"t\": 1796484600}",
+    "reserve": "7.0",
+    "soc": 40
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "7.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "7.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "17 Neustart mit liegengebliebener Reserve: aufräumen",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"v\": 5, \"g\": 12, \"t\": 1796826600}",
+    "reserve": "12.0",
+    "soc": 40,
+    "neustart": [
+     5
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      6,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      6,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "aufgeräumt · Notstromreserve wieder 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      6,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      6,
+      "logbuch",
+      "Battery discharge brake",
+      "cleaned up · backup reserve back to 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "18 Kalibrierhilfe greift: erst der Takt bremst",
+   "minuten": 12,
+   "welt": {
+    "kalib": "on",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      "off",
+      [
+       null,
+       "kalib"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      601,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      601,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830800}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "19 Ladestand über der Feinwert-Grenze (10 %)",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"s\": 10}",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "{\"s\": 10}",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "{\"s\": 10}",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "20 Zellwert ungültig, dann unplausibel tief",
+   "minuten": 4,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "unavailable",
+      null
+     ],
+     [
+      60,
+      "sensor.zelle_min",
+      "2.4",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.4",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.4",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "21 Akku lädt: keine Bremse",
+   "minuten": 4,
+   "welt": {
+    "last": -500,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "22 Merker kein JSON: die Automation läuft nicht",
+   "minuten": 4,
+   "welt": {
+    "merker": "{kaputt",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{kaputt",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{kaputt",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "23 zurück auf Automatik: bremst sofort",
+   "minuten": 6,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "lh"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      200,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830400}"
+      }
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830400}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      200,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830400}"
+      }
+     ],
+     [
+      200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      201,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      201,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830400}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "24 Zellnummer: 50 bei 16 je Modul, dann unbekannt",
+   "minuten": 9,
+   "welt": {
+    "nr": 50,
+    "zellen": 16,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      250,
+      "sensor.zelle_min_nr",
+      "unknown",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "15",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      300,
+      -500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M4.2 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      421,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      421,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      421,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle ? 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "unknown",
+     "sensor.zellen_je_modul": "16"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M4.2 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      421,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      421,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      421,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · backup reserve back to 5 % · lowest cell ? 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "unknown",
+     "sensor.zellen_je_modul": "16"
+    }
+   }
+  },
+  {
+   "name": "25 HA aus während des Eingriffs, Ladestand gestiegen: beim Start lösen",
+   "minuten": 8,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "sensor.byd_soc",
+      "15",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      200,
+      -500
+     ]
+    ],
+    "ha_aus": [
+     [
+      150,
+      400
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      400,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      401,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      400,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      401,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · backup reserve back to 5 % · lowest cell M2.8 2.980 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "26 Notstromreserve nicht verfügbar",
+   "minuten": 4,
+   "welt": {
+    "reserve": "unavailable",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "unavailable",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "unavailable",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "27 Datum der Leer-Kalibrierung kaputt: die Automation läuft nicht",
+   "minuten": 4,
+   "welt": {
+    "leer": "kaputt-datum-x",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "28 Datum zu kurz: keine Ausnahme",
+   "minuten": 4,
+   "welt": {
+    "leer": "2026-11",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "29 Ladestand 3 %: mindestens 5 %",
+   "minuten": 4,
+   "welt": {
+    "soc": 3,
+    "reserve": "2.0",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 2, \"g\": 5, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 2 → 5 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 3 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 2, \"g\": 5, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "3",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 2, \"g\": 5, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 2 → 5 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 3 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 2, \"g\": 5, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "3",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "30 Ladestand springt über die Grenze + 5: der Takt löst",
+   "minuten": 12,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      200,
+      "sensor.byd_soc",
+      "31",
+      null
+     ],
+     [
+      200,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      200,
+      0
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      320,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      321,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      321,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      321,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 31 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "31",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      320,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      321,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      321,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      321,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 31 % – above the reserve again) · backup reserve back to 5 % · lowest cell M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "31",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "31 Stufe wechselt während des Wartens: Lauf kommt in die Schlange",
+   "minuten": 4,
+   "welt": {
+    "haengt": [
+     [
+      70,
+      200
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      100,
+      "input_select.akku_entlade_bremse",
+      "Nur beobachten",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "Notstromreserve ließ sich nicht auf 12 % setzen (steht auf 5.0) · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      140,
+      "logbuch",
+      "Battery discharge brake",
+      "Backup reserve could not be set to 12 % (it is 5.0) · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "32 erholt erst bei Reserve + 3 Punkten",
+   "minuten": 12,
+   "welt": {
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "14",
+      null
+     ],
+     [
+      300,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ],
+     [
+      450,
+      "sensor.byd_soc",
+      "15",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      300,
+      -500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      570,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      571,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      571,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      571,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      570,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      571,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      571,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      571,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · backup reserve back to 5 % · lowest cell M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "33 Leck erst über 200 W",
+   "minuten": 13,
+   "welt": {
+    "leckt": true,
+    "last": 150,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      400,
+      250
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.1 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      700,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "Achtung: Der Akku entlädt trotz angehobener Notstromreserve weiter (0.2 kW, Reserve 12 %, Ladestand 12 %) – hält der Wechselrichter die Reserve? Andere Automationen, die die Reserve oder die Speichersteuerung zurücksetzen, prüfen.",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "250.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.1 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      700,
+      "logbuch",
+      "Battery discharge brake",
+      "Warning: the battery keeps discharging despite the raised backup reserve (0.2 kW, reserve 12 %, state of charge 12 %) – does the inverter keep the reserve? Check other automations that reset the reserve or the storage control.",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "250.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "34 Eingriff ohne Merker, Ladestand 31 %: lösen",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "soc": 31,
+    "neustart": [
+     5
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      5,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      5,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 31 % – wieder über der Reserve) · tiefste Zelle M2.8 3.050 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "31",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      5,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      5,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 31 % – above the reserve again) · lowest cell M2.8 3.050 V",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "31",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "35 Modbus weg beim Lösen: der Takt räumt auf",
+   "minuten": 11,
+   "welt": {
+    "modbus_verloren": [
+     [
+      400,
+      500
+     ]
+    ],
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "15",
+      null
+     ],
+     [
+      300,
+      "sensor.zelle_min",
+      "3.10",
+      null
+     ]
+    ],
+    "last_ab": [
+     [
+      300,
+      -500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      420,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      480,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "gelöst (Ladestand 15 % – wieder über der Reserve) · tiefste Zelle M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "aufgeräumt · Notstromreserve wieder 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 0.8 kW · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      420,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      480,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery discharge brake",
+      "released (state of charge 15 % – above the reserve again) · lowest cell M2.8 3.100 V",
+      "input_select.akku_entlade_bremse"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Battery discharge brake",
+      "cleaned up · backup reserve back to 5 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "-500.0",
+     "sensor.byd_soc": "15",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.10",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "36 Aufräumen, aber die Reserve hängt",
+   "minuten": 2,
+   "welt": {
+    "merker": "{\"v\": 5, \"g\": 12, \"t\": 1796826600}",
+    "reserve": "12.0",
+    "soc": 40,
+    "neustart": [
+     5
+    ],
+    "haengt": [
+     [
+      0,
+      100
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796826600}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      5,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 5
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796826600}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "40",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "3.05",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "37 Ladestand 11,3 %, 1234 W, Zellen je Modul unbekannt",
+   "minuten": 4,
+   "welt": {
+    "soc": 11.3,
+    "last": 1234,
+    "zellen": "unknown",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 1.2 kW · Ladestand 11 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "11.3",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "unknown"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_entlade_bremse_merker",
+      {
+       "value": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 12
+      }
+     ],
+     [
+      81,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_entlade_bremse_eingriff",
+      {}
+     ],
+     [
+      81,
+      "logbuch",
+      "Battery discharge brake",
+      "brakes: backup reserve 5 → 12 % · lowest cell M2.8 2.980 V · discharging 1.2 kW · state of charge 11 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "{\"v\": 5, \"g\": 12, \"t\": 1796830280}",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "12.0",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "11.3",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "unknown"
+    }
+   }
+  },
+  {
+   "name": "38 Entladen nur 80 W: keine Bremse",
+   "minuten": 4,
+   "welt": {
+    "last": 80,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "80.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "80.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "39 Ladestand genau 25 %: keine Bremse",
+   "minuten": 4,
+   "welt": {
+    "soc": 25,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "25",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "25",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "40 Leer-Kalibrierung genau vor 14 Tagen: Ausnahme",
+   "minuten": 4,
+   "welt": {
+    "leer": "2026-11-25T15:30:00+00:00",
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_min",
+      "2.98",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Akku Entlade-Bremse",
+      "lässt leer laufen (letzte Leer-Kalibrierung vor 14 Tagen) · tiefste Zelle M2.8 2.980 V · Ladestand 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      80,
+      "logbuch",
+      "Battery discharge brake",
+      "lets it run empty (last empty calibration 14 days ago) · lowest cell M2.8 2.980 V · state of charge 12 %",
+      "input_select.akku_entlade_bremse"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_entlade_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_entlade_bremse_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_power": "800.0",
+     "sensor.byd_soc": "12",
+     "sensor.netzstatus": "on_grid",
+     "sensor.soc_sprung_unten": "0",
+     "sensor.zelle_min": "2.98",
+     "sensor.zelle_min_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  }
+ ]
+}

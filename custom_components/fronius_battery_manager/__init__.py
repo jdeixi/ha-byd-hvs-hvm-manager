@@ -67,6 +67,7 @@ from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARC
                     CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT, DATA_DIR, DOMAIN, POLL_MAX,
                     POLL_MIN)
 from .hinweise import Hinweise, alle_entfernen
+from .entlade_bremse import EntladeBremseTreiber
 from .kennzahlen import Kennzahlen
 from .halten import LadenHaltenTreiber
 from .lade_bremse import LadeBremseTreiber
@@ -126,13 +127,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     kennzahlen = Kennzahlen(hass, entry)
     warnungen = Warnungen(hass, entry, kennzahlen, hl, bms)
     await warnungen.async_load()
-    verbund = Verbund(hass)  # Akku-Steuerung, Laden & Halten, Ladesperre, Lade-Bremse: ein Zuhörer, gemeinsamer Schatten
+    verbund = Verbund(hass)  # Steuerung, Laden & Halten, Ladesperre, beide Bremsen: ein Zuhörer, gemeinsamer Schatten
     steuerung = Steuerung(hass, entry, verbund)
     halten = LadenHaltenTreiber(hass, entry, verbund)
     ladesperre = LadesperreTreiber(hass, entry, verbund)
     lade_bremse = LadeBremseTreiber(hass, entry, verbund)
+    entlade_bremse = EntladeBremseTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
-                                 halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse)
+                                 halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
+                                 entlade_bremse=entlade_bremse)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -150,6 +153,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     halten.async_start()  # Laden & Halten (2.0, Baustein 1): eigene Stufe, Vorgabe „aus“
     ladesperre.async_start()  # Ladesperre beim Halten (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     lade_bremse.async_start()  # Lade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
+    entlade_bremse.async_start()  # Entlade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -166,6 +170,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.kennzahlen.async_stop()
     if entry.runtime_data.warnungen is not None:
         entry.runtime_data.warnungen.async_stop()
+    if entry.runtime_data.entlade_bremse is not None:
+        entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
         entry.runtime_data.lade_bremse.async_stop()
     if entry.runtime_data.ladesperre is not None:
@@ -196,6 +202,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.ladesperre.apply()
     if entry.runtime_data.lade_bremse is not None:
         entry.runtime_data.lade_bremse.apply()
+    if entry.runtime_data.entlade_bremse is not None:
+        entry.runtime_data.entlade_bremse.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -658,6 +666,7 @@ class Runtime:
     halten: LadenHaltenTreiber | None = None  # Laden & Halten (2.0, Baustein 1)
     ladesperre: LadesperreTreiber | None = None  # Ladesperre beim Halten (2.0, Baustein 2)
     lade_bremse: LadeBremseTreiber | None = None  # Lade-Bremse (2.0, Baustein 2)
+    entlade_bremse: EntladeBremseTreiber | None = None  # Entlade-Bremse (2.0, Baustein 2)
 
 
 class Poller:

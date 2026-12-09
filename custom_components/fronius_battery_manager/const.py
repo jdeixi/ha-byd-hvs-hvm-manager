@@ -216,3 +216,34 @@ LADE_BREMSE_BP_EINGABEN = {"pv_limit_entity": "lb_pv_grenze", "cell_max_entity":
                            "brake_mode_entity": "lb_stufe", "brake_start_entity": "lb_start", "brake_release_entity": "lb_frei",
                            "brake_min_power_entity": "lb_mindest", "brake_limit_entity": "lb_grenze",
                            "release_power": "lb_freigabe", "option_pv_limit": "lb_opt_pv"}
+
+# Entlade-Bremse (2.0, Baustein 2 – entlade_bremse.py, entlade_bremse_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Bremsen“. Der Helfer „Stufe der Entlade-Bremse“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam mit der
+# Steuerung: Akku-Modus, Ladestand, Schalter „Laden & Halten“. Die Notstromreserve ist eine eigene Rolle; leer = die von
+# Laden & Halten (lh_reserve), Notstrom-Sensoren ebenso (lh_backup, lh_netzstatus).
+CONF_ENTLADE_BREMSE_STUFE = "entlade_bremse_stufe"
+ENTLADE_BREMSE_GEMEINSAM = {"st_modus": "modus", "st_soc": "soc", "st_halten": "halten"}
+ENTLADE_BREMSE_ROLLEN = {  # Option → (Feld in entlade_bremse_kern.EntladeBremseRollen, Vorgabe, Pflicht)
+    "eb_zelle_min": ("zelle_min", KENNZAHL_IDS["tiefste_zellspannung"], True),
+    "eb_leistung": ("leistung", "sensor.byd_power", True),
+    "eb_reserve": ("reserve", None, True),  # leer = lh_reserve
+    "eb_zelle_nr": ("zelle_nr", "sensor.byd_tower_1_voltage_min_cell_no", False),
+    "eb_zellen": ("zellen_je_modul", "sensor.byd_modulecellcount", False),
+    "eb_leer": ("leer", None, False),  # leer = der eigene Sensor „SOC-Sprung unten“
+    "eb_stufe": ("stufe", "input_select.akku_entlade_bremse", True),
+    "eb_eingriff": ("eingriff", "input_boolean.akku_entlade_bremse_eingriff", True),
+    "eb_merker": ("merker", "input_text.akku_entlade_bremse_merker", True),
+    "eb_werte": ("werte", "input_text.akku_entlade_bremse_werte", False),
+    "eb_kalib": ("kalib", "input_boolean.akku_kalibrierhilfe_eingriff", True),
+}
+ENTLADE_BREMSE_LISTEN = {"eb_backup": ("backup", "lh_backup"), "eb_netzstatus": ("netzstatus", "lh_netzstatus")}
+ENTLADE_BREMSE_EINSTELLUNGEN = {"eb_schwelle": ("schwelle", 3.0), "eb_max_soc": ("max_soc", 25),
+                                "eb_ausnahme_tage": ("ausnahme_tage", 14)}
+# Eingaben des Blueprints fronius_akku_entlade_bremse (1.x) → Option (nur die eigenen)
+ENTLADE_BREMSE_BP_EINGABEN = {"cell_min_entity": "eb_zelle_min", "power_entity": "eb_leistung", "reserve_entity": "eb_reserve",
+                              "cell_min_no_entity": "eb_zelle_nr", "cells_per_module_entity": "eb_zellen",
+                              "backup_entities": "eb_backup",  # last_empty_entity nicht: 2.0 hat den eigenen Sensor
+                              "grid_status_entities": "eb_netzstatus", "stage_entity": "eb_stufe",
+                              "active_entity": "eb_eingriff", "memo_entity": "eb_merker", "values_entity": "eb_werte",
+                              "cal_active_entity": "eb_kalib", "stop_voltage": "eb_schwelle", "max_soc": "eb_max_soc",
+                              "exception_days": "eb_ausnahme_tage"}

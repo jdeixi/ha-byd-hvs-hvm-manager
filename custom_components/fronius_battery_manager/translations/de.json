@@ -46,7 +46,7 @@
           "warnungen": "Zell- und Frühwarnung",
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
           "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
-          "bremsen": "Bremsen (Lade-Bremse)"
+          "bremsen": "Bremsen (Lade- und Entlade-Bremse)"
         }
       },
       "allgemein": {
@@ -251,7 +251,7 @@
       },
       "bremsen": {
         "title": "Bremsen",
-        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.",
+        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang) und liegt der Ladestand unter dem Höchstwert, hebt sie die Notstromreserve auf den aktuellen Ladestand (mindestens 5 %) und merkt sich die alte. Gelöst wird 3 Punkte über der angehobenen Reserve, bei Stromausfall, in einem anderen Akku-Modus, wenn Laden & Halten startet oder ihr Stufen-Helfer wechselt – dann kommt die alte Reserve zurück. Ausnahme alle N Tage: Ist die letzte Leer-Kalibrierung des BMS länger her, darf der Akku leer laufen – wie die Automation „Entlade-Bremse“ von 1.x. Die Karte schaltet sie mit ihrem Stufen-Helfer von 1.x; **Aktiv** wirkt nur, solange keine alte Entlade-Bremse an ist. Gerade eingeschaltet: {alte_eb}.",
         "sections": {
           "lade_bremse": {
             "name": "Lade-Bremse",
@@ -282,6 +282,41 @@
               "lb_opt_pv": "Option des Speicher-Steuermodus, die das PV-Laden begrenzt (fronius_modbus: pv_charge_limit).",
               "lb_skript": "Freiwillig, läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
             }
+          },
+          "entlade_bremse": {
+            "name": "Entlade-Bremse",
+            "data": {
+              "entlade_bremse_stufe": "Stufe",
+              "eb_zelle_min": "Tiefste Zellspannung",
+              "eb_leistung": "Akku-Leistung",
+              "eb_reserve": "Notstromreserve (Wechselrichter)",
+              "eb_zelle_nr": "Nummer der tiefsten Zelle",
+              "eb_zellen": "Zellen je Modul",
+              "eb_leer": "Letzte Leer-Kalibrierung",
+              "eb_stufe": "Stufen-Helfer der Entlade-Bremse",
+              "eb_eingriff": "Merker „Entlade-Bremse greift ein“",
+              "eb_merker": "Merker der Reserve",
+              "eb_werte": "Feineinstellungen (Karte)",
+              "eb_kalib": "Merker „Kalibrierhilfe greift ein“",
+              "eb_backup": "Notstrom aktiv",
+              "eb_netzstatus": "Netzstatus",
+              "eb_schwelle": "Bremsen unter",
+              "eb_max_soc": "Nur unter Ladestand",
+              "eb_ausnahme_tage": "Alle … Tage leer laufen lassen"
+            },
+            "data_description": {
+              "eb_leistung": "Positiv beim Entladen (byd_hvs: sensor.byd_power). Leer = Vorgabe.",
+              "eb_reserve": "Zahl-Entität von fronius_modbus. Leer = die aus „Laden & Halten“.",
+              "eb_zelle_nr": "Optional, fürs Logbuch (z. B. M2.8).",
+              "eb_zellen": "Optional; ohne sie gelten 32 Zellen je Modul.",
+              "eb_leer": "Sensor mit dem Attribut „zeit“. Leer = der eigene Sensor „SOC-Sprung unten“.",
+              "eb_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "eb_merker": "Text-Helfer; hier merkt sich die Bremse die alte Reserve. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "eb_werte": "Optional: Werte von der Karte (Schwelle, Ladestand, Tage) gehen den drei Zahlen unten vor.",
+              "eb_backup": "Leer = die aus „Laden & Halten“.",
+              "eb_netzstatus": "Leer = die aus „Laden & Halten“.",
+              "eb_ausnahme_tage": "0 = nie."
+            }
           }
         }
       }
@@ -299,7 +334,8 @@
       "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
       "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“.",
       "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“.",
-      "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus."
+      "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
+      "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse."
     }
   },
   "issues": {
@@ -358,6 +394,14 @@
     "lade_bremse_haengt": {
       "title": "Lade-Bremse: niemand löst die Bremse",
       "description": "Der Merker „Bremse greift ein“ ist an und der Wechselrichter begrenzt das PV-Laden, aber weder die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“ noch ist eine alte Lade-Bremse an. Die PV-Ladeleistung bliebe begrenzt. Stelle die Lade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – dann löst sie die Bremse von selbst, sobald die Zelle tief genug ist. Dieser Hinweis verschwindet von selbst."
+    },
+    "entlade_bremse_doppelt": {
+      "title": "Alte Automation „Entlade-Bremse“ läuft noch",
+      "description": "Die Entlade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {entlade_bremse_links}. Damit nie zwei Stellen die Notstromreserve ändern, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "entlade_bremse_haengt": {
+      "title": "Entlade-Bremse: niemand stellt die Reserve zurück",
+      "description": "Der Merker „Entlade-Bremse greift ein“ ist an, die Notstromreserve ist also angehoben – aber weder steht die Entlade-Bremse von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Entlade-Bremse an. Die Reserve bliebe oben. Stelle die Entlade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – sie stellt dann die alte Reserve von selbst zurück. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

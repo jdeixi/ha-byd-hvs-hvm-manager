@@ -29,8 +29,9 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 
-from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL, FRUEH_OPTIONEN, KENNZAHL_IDS,
-                    HALTEN_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN, LADESPERRE_BP_EINGABEN,
+from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
+                    ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
+                    KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
                     STEUER_BP_EINGABEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
@@ -394,4 +395,64 @@ def lade_bremse_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     skript = _skript(eingaben.get("release_actions"))
     if skript:
         optionen[CONF_LADE_BREMSE_SKRIPT] = skript
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Entlade-Bremse (Baustein 2)
+
+ENTLADE_BREMSE_BLUEPRINTS = ("fronius_akku_entlade_bremse.yaml", "fronius_akku_entlade_bremse_en.yaml")
+
+
+@callback
+def entlade_bremse_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Entlade-Bremse“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in ENTLADE_BREMSE_BLUEPRINTS]
+
+
+def entlade_bremse_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene Entlade-Bremse zu erkennen ist: sie schreibt den Merker der Reserve oder schaltet
+    nach der Stufe der Entlade-Bremse."""
+    return tuple(e for opt in ("eb_merker", "eb_stufe")
+                 if (e := str(options.get(opt) or ENTLADE_BREMSE_ROLLEN[opt][1] or "").strip()))
+
+
+@callback
+def alte_entlade_bremse(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Entlade-Bremsen: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA den Merker
+    oder die Stufe der Entlade-Bremse nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in entlade_bremse_automationen(hass)}
+        for merkmal in entlade_bremse_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Entlade-Bremse“ nicht prüfbar – die Entlade-Bremse schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def entlade_bremse_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Abschnitt „Entlade-Bremse“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es
+    genau eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = entlade_bremse_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Entlade-Bremse“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in ENTLADE_BREMSE_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+        elif isinstance(wert, list):
+            optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
     return optionen

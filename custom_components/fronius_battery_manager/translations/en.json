@@ -46,7 +46,7 @@
           "warnungen": "Cell and early warning",
           "steuerung": "Battery control (mode, charge from grid)",
           "laden_halten": "Charge & hold (backup reserve, charge block)",
-          "bremsen": "Brakes (charge brake)"
+          "bremsen": "Brakes (charge and discharge brake)"
         }
       },
       "allgemein": {
@@ -251,7 +251,7 @@
       },
       "bremsen": {
         "title": "Brakes",
-        "description": "**Charge brake:** when the highest cell rises above the start value while charging, the PV charging power is limited (storage control mode \"PV charge limit\") to 80 % of the charging power, never below the minimum power, and lowered further every 30 s. Below the release value, with a full battery, when it no longer charges, in another battery mode or when its level helper goes to \"Off\", the brake is released – like the 1.x automation \"Charge brake\".\n\nThe card still switches the brake with the level helper from 1.x (Off / Observe only / Active). The level here only says who carries it out. Battery mode, storage control mode, state of charge, the flag \"brake active\" and the option \"auto\" are set in the \"Battery control\" dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old charge brake is switched on – also not a hand-written one that names the limit or the level helper. Switched on right now: {alte_lb}.",
+        "description": "**Charge brake:** when the highest cell rises above the start value while charging, the PV charging power is limited (storage control mode \"PV charge limit\") to 80 % of the charging power, never below the minimum power, and lowered further every 30 s. Below the release value, with a full battery, when it no longer charges, in another battery mode or when its level helper goes to \"Off\", the brake is released – like the 1.x automation \"Charge brake\".\n\nThe card still switches the brake with the level helper from 1.x (Off / Observe only / Active). The level here only says who carries it out. Battery mode, storage control mode, state of charge, the flag \"brake active\" and the option \"auto\" are set in the \"Battery control\" dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old charge brake is switched on – also not a hand-written one that names the limit or the level helper. Switched on right now: {alte_lb}.\n\n**Discharge brake:** when the lowest cell drops below the threshold (one minute) while discharging below the maximum state of charge, the backup reserve is raised to the current state of charge (at least 5 %) and the old reserve is remembered. It is released 3 points above the raised reserve, on a power outage, in another battery mode, when charge & hold starts or when its level helper changes – and the old reserve is restored. Exception every N days: if the last empty calibration of the BMS is longer ago, the battery may run empty – like the 1.x automation \"Discharge brake\". The card switches it with its level helper from 1.x; **Active** takes effect only when no old discharge brake is switched on. Switched on right now: {alte_eb}.",
         "sections": {
           "lade_bremse": {
             "name": "Charge brake",
@@ -282,6 +282,41 @@
               "lb_opt_pv": "Option of the storage control mode that limits PV charging (fronius_modbus: pv_charge_limit).",
               "lb_skript": "Optional, runs after every release (in 1.x \"Additional actions after releasing\")."
             }
+          },
+          "entlade_bremse": {
+            "name": "Discharge brake",
+            "data": {
+              "entlade_bremse_stufe": "Level",
+              "eb_zelle_min": "Lowest cell voltage",
+              "eb_leistung": "Battery power",
+              "eb_reserve": "Backup reserve (inverter)",
+              "eb_zelle_nr": "Number of the lowest cell",
+              "eb_zellen": "Cells per module",
+              "eb_leer": "Last empty calibration",
+              "eb_stufe": "Level helper of the discharge brake",
+              "eb_eingriff": "Flag \"discharge brake active\"",
+              "eb_merker": "Memo of the reserve",
+              "eb_werte": "Fine settings (card)",
+              "eb_kalib": "Flag \"calibration aid active\"",
+              "eb_backup": "Backup power active",
+              "eb_netzstatus": "Grid status",
+              "eb_schwelle": "Brake below",
+              "eb_max_soc": "Only below state of charge",
+              "eb_ausnahme_tage": "Let it run empty every … days"
+            },
+            "data_description": {
+              "eb_leistung": "Positive while discharging (byd_hvs: sensor.byd_power). Empty = default.",
+              "eb_reserve": "Number entity of fronius_modbus. Empty = the one from \"Charge & hold\".",
+              "eb_zelle_nr": "Optional, for the logbook (e.g. M2.8).",
+              "eb_zellen": "Optional; without it 32 cells per module are assumed.",
+              "eb_leer": "Sensor with the attribute \"zeit\". Empty = the own sensor \"SOC jump bottom\".",
+              "eb_stufe": "Off / Observe only / Active – switched by the card. Empty = default from the 1.x helper file.",
+              "eb_merker": "Text helper; the brake remembers the old reserve here. Empty = default from the 1.x helper file.",
+              "eb_werte": "Optional: values set on the card (threshold, state of charge, days) override the three numbers below.",
+              "eb_backup": "Empty = the ones from \"Charge & hold\".",
+              "eb_netzstatus": "Empty = the ones from \"Charge & hold\".",
+              "eb_ausnahme_tage": "0 = never."
+            }
           }
         }
       }
@@ -299,7 +334,8 @@
       "steuer_unvollstaendig": "\"Observe only\" and \"Active\" need the control mode, grid charge and discharge power and the state of charge (and the helpers).",
       "halten_unvollstaendig": "\"Observe only\" and \"Active\" need the backup reserve, \"hold until\" and the remembered backup reserve – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge, state of charge and the \"charge & hold\" switch.",
       "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch.",
-      "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed."
+      "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed.",
+      "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed."
     }
   },
   "issues": {
@@ -358,6 +394,14 @@
     "lade_bremse_haengt": {
       "title": "Charge brake: nobody releases the brake",
       "description": "The flag \"brake active\" is on and the inverter limits PV charging, but neither the charge brake of Fronius Battery Manager is \"Active\" nor is an old charge brake switched on. The PV charging power would stay limited. Set the charge brake to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Brakes) – it then releases the brake by itself when the cell is low enough. This notice disappears by itself."
+    },
+    "entlade_bremse_doppelt": {
+      "title": "Old \"Discharge brake\" automation is still running",
+      "description": "The discharge brake of Fronius Battery Manager is set to \"Active\", but these automations still switch the same helpers: {entlade_bremse_links}. So that never two places change the backup reserve, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "entlade_bremse_haengt": {
+      "title": "Discharge brake: nobody restores the reserve",
+      "description": "The flag \"discharge brake active\" is on, so the backup reserve is raised, but neither the discharge brake of Fronius Battery Manager is \"Active\" nor is an old discharge brake switched on. The reserve would stay raised. Set the discharge brake to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Brakes) – it then restores the old reserve by itself. This notice disappears by itself."
     }
   },
   "entity": {
