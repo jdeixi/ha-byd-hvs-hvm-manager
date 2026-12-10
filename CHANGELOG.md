@@ -1,6 +1,6 @@
 # Änderungen
 
-## 2.0.0b5 (in Arbeit)
+## 2.0.0b5 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Nachgezogen aus 1.x v1.44.7:
 

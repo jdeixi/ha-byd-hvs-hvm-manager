@@ -23,5 +23,5 @@
   "issue_tracker": "https://github.com/jdeixi/ha-fronius-battery-manager/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "2.0.0b5.dev0"
+  "version": "2.0.0b5"
 }
