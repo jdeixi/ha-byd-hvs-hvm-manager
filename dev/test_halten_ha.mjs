@@ -7,14 +7,14 @@
 // Automation „Laden & Halten“ an (nur beobachten, Hinweise unter „Reparaturen“), Halten über die Entladesperre mit beiden
 // Teilen aktiv, Stromausfall als Vorlage mit 30 s (und: steht er beim Einhängen schon an, löst er nicht aus). Zum Schluss
 // der Vergleich mit dem Blueprint von 1.x. Ab 1.44.6 (B-079): eine fremde Automation schaltet nach „Halten bis“ aus, während
-// das Ende noch läuft – zählt nicht, genau eine Fehlermeldung. Räumt alte Automationen und Blueprints wieder weg. Dauert
-// etwa 30 Minuten.
+// das Ende noch läuft – zählt nicht, genau eine Fehlermeldung. Ab 1.45.1 (B-085): aus und gleich wieder ein (vier Fälle, in
+// 2.0 und mit dem Blueprint von 1.x gleich). Räumt alte Automationen und Blueprints wieder weg. Dauert etwa 50 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "4f8ae10"; // v1.44.6
+const BP_COMMIT = process.env.BP_COMMIT || "8dc9d1f"; // v1.45.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -107,7 +107,7 @@ const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).i
 async function ruhe() {  // alles zurück: Halten aus, Reserve 5, gemerkt 0, Modus Automatik, Listen leer
   await svc("input_boolean", "turn_off", { entity_id: HALTEN });
   await sleep(1500);
-  await nachbau({ fehler: false, weg: false, modus: "auto" });
+  await nachbau({ fehler: false, weg: false, modus: "auto", verzoegern: {} });
   await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
   await svc("number", "set_value", { entity_id: RES, value: 5 });
   await svc("input_number", "set_value", { entity_id: VORHER, value: 0 });
@@ -283,6 +283,82 @@ await ha.fetchWithAuth("/api/config/automation/config/test_fremd_aus", { method:
 await nachbau({ soc: 40 });
 await ruhe();
 
+// ---- 6f) ab 1.45.1 (B-085): aus und gleich wieder ein. Bis 1.45.0 schaltete der Ende-Lauf (Warteschlange) den neuen Start am
+//          Schluss wieder aus, der Start lief mit dem alten „vorher“ weiter: Schalter aus, Reserve oben, „vorher“ 0.
+//          b085() fährt vier Fälle und liefert, was zu sehen war – unten (9) dasselbe mit dem Blueprint von 1.x.
+const lage = async () => ({ an: await wert(HALTEN), res: Number(await wert(RES)), vorher: Number(await wert(VORHER)) });
+const reserveListe = async () => (await geschrieben()).filter(([w]) => w === "notstromreserve").map(([, v]) => v);
+const texte = async () => (await pushes()).map((m) => (m.message || "").replace(/\d\d\.\d\d\. \d\d:\d\d/g, "T").replace(/\d\d:\d\d/g, "T"));
+const halten_an = (an) => svc("input_boolean", an ? "turn_on" : "turn_off", { entity_id: HALTEN });
+const zurueck = async () => { await halten_an(false); await bis(async () => Number(await wert(RES)) === 5 && Number(await wert(VORHER)) === 0, 90000); await sleep(3000); };
+async function b085() {
+  const o = {};
+  // lw: aus beim Laden, 6 s später wieder ein über dem Ziel → der neue Start hält (1.x: Prüfstand B-084 Fall lw)
+  await ohneNachholen(240);
+  await nachbau({ soc: 40 }); await bisIn(7200); await halten_an(true);
+  o.lw_laedt = !!(await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(SM)) === "charge_from_grid", 20000));
+  await sleep(3000);
+  await nachbau({ liste_leeren: true }); await svc("nachbau_handy", "leeren");
+  await halten_an(false); await sleep(6000);
+  await nachbau({ soc: 70 }); await bisIn(7200); await halten_an(true);
+  await bis(async () => (await wert(HALTEN)) === "on" && Number(await wert(RES)) === 60, 120000);
+  await sleep(30000);  // bis 1.45.0 war Laden & Halten jetzt aus
+  o.lw_1 = await lage(); await zurueck();
+  o.lw_2 = await lage(); o.lw_res = await reserveListe(); o.lw_m = await texte();
+  await ruhe();
+  // f9: aus, Zurückschreiben scheitert (das Ende wartet 2 min), 5 s später wieder ein → bleibt an und hält (1.x: B-079 Fall 9)
+  await ohneNachholen(330);
+  await nachbau({ soc: 70 }); await bisIn(7200); await halten_an(true);
+  await bis(async () => Number(await wert(RES)) === 60, 30000);
+  await sleep(2000);
+  await nachbau({ fehler: true, liste_leeren: true }); await svc("nachbau_handy", "leeren");
+  await halten_an(false); await sleep(5000); await halten_an(true); await sleep(5000);
+  await nachbau({ fehler: false });
+  await bis(async () => (await texte()).length >= 2, 200000);  // Fehlermeldung des Endes, dann „Hält …“ des neuen Starts
+  await sleep(30000);
+  o.f9_1 = await lage(); await zurueck();
+  o.f9_2 = await lage(); o.f9_res = await reserveListe(); o.f9_m = await texte();
+  await ruhe();
+  // fv: das Zurückschreiben wirkt erst nach 20 s, nach 8 s wieder ein → der neue Start liest „vorher“ frisch (0) und merkt neu
+  await ohneNachholen(240);
+  await nachbau({ soc: 70, verzoegern: { notstromreserve: 20 } }); await bisIn(7200); await halten_an(true);
+  await bis(async () => Number(await wert(RES)) === 60, 60000);
+  await sleep(3000);
+  await nachbau({ liste_leeren: true }); await svc("nachbau_handy", "leeren");
+  await halten_an(false); await sleep(8000); await halten_an(true);
+  // erst wirkt das Zurückschreiben (5 %), dann hält der neue Start wieder – vorher stünde noch alles wie vor dem Ausschalten
+  o.fv_zurueck = !!(await bis(async () => Number(await wert(RES)) === 5, 60000));
+  await bis(async () => (await wert(HALTEN)) === "on" && Number(await wert(RES)) === 60 && Number(await wert(VORHER)) === 5, 90000);
+  await sleep(30000);
+  o.fv_1 = await lage(); await zurueck();
+  o.fv_2 = await lage(); o.fv_res = await reserveListe(); o.fv_m = await texte();
+  await ruhe();
+  // qa: ein, aus, ein, aus in 11 s, während der Start noch auf die Reserve wartet → der zweite Start beginnt nicht
+  await ohneNachholen(150);
+  await nachbau({ soc: 70, verzoegern: { notstromreserve: 20 }, liste_leeren: true }); await svc("nachbau_handy", "leeren"); await bisIn(7200);
+  await halten_an(true); await sleep(5000); await halten_an(false); await sleep(3000); await halten_an(true); await sleep(3000); await halten_an(false);
+  await sleep(100000);  // Start, Ende, Ende je 20 s (bis 1.45.0 dazu noch ein Start)
+  o.qa = await lage(); o.qa_res = await reserveListe(); o.qa_m = await texte();
+  await ruhe();
+  return o;
+}
+const b6f = await b085();
+const L = (an, res, vorher) => J({ an, res, vorher });
+check("6f lw: lädt aus dem Netz", b6f.lw_laedt);
+check("6f lw: aus beim Laden, 6 s später wieder ein → hält 60 %, bleibt an, „vorher“ 5", J(b6f.lw_1) === L("on", 60, 5), J(b6f.lw_1));
+check("6f lw: danach aus → Reserve 5, „vorher“ 0; Reserve geschrieben 60, 5", J(b6f.lw_2) === L("off", 5, 0) && J(b6f.lw_res) === J([60, 5]),
+      `${J(b6f.lw_2)} ${J(b6f.lw_res)}`);
+check("6f f9: Zurückschreiben scheitert, 5 s später wieder ein → hält 60 %, bleibt an, „vorher“ 5", J(b6f.f9_1) === L("on", 60, 5), J(b6f.f9_1));
+check("6f f9: eine Fehlermeldung, dann „Hält 60 %“, danach aus → Reserve 5", J(b6f.f9_2) === L("off", 5, 0) && J(b6f.f9_res) === J([60, 5])
+      && b6f.f9_m.length === 3 && b6f.f9_m[0].includes("aber die Notstromreserve steht noch auf") && b6f.f9_m[1].startsWith("Hält 60 %"),
+      `${J(b6f.f9_2)} ${J(b6f.f9_res)} ${J(b6f.f9_m)}`);
+check("6f fv: Zurückschreiben wirkt erst nach dem Wiedereinschalten → hält 60 %, „vorher“ neu 5", b6f.fv_zurueck && J(b6f.fv_1) === L("on", 60, 5),
+      `zurückgeschrieben ${b6f.fv_zurueck} ${J(b6f.fv_1)}`);
+check("6f fv: danach aus → Reserve 5, „vorher“ 0; Reserve geschrieben 5, 60, 5", J(b6f.fv_2) === L("off", 5, 0) && J(b6f.fv_res) === J([5, 60, 5]),
+      `${J(b6f.fv_2)} ${J(b6f.fv_res)}`);
+check("6f qa: ein, aus, ein, aus → der zweite Start beginnt nicht (Reserve geschrieben 60, 5, 5), Ende 5 %", J(b6f.qa) === L("off", 5, 0)
+      && J(b6f.qa_res) === J([60, 5, 5]), `${J(b6f.qa)} ${J(b6f.qa_res)}`);
+
 // ---- 6b) Stromausfall (Vorlage, 30 s): löst erst nach 30 s aus ----
 await notstrom("off");
 check("Dialog: Notstrom-Sensor", (await halten("aktiv", { notstrom: { lh_backup: [NOT] } })).type === "create_entry");
@@ -428,6 +504,12 @@ if (await bis(async () => Number(await wert(RES)) === 60, 45000)) {
   check("1.x-Blueprint: auch genau eine Fehlermeldung bei misslungenem Zurückschreiben nach Ablauf", (await fehlerMeldungen()).length === 1,
         `${(await fehlerMeldungen()).length} Fehlermeldung(en)`);
 } else console.log("  (1.x-Blueprint: hielt nicht – Vergleich übersprungen)");
+// ab 1.45.1 (B-085): dieselben vier Fälle wie 6f mit den Blueprints von 1.x (die alte Akku-Steuerung lädt im Fall lw)
+check("alte Steuerung wieder an", (await automationAn(ALT_ST, "test_alte_steuerung")) !== null);
+await ruhe();
+const b9 = await b085();
+await svc("automation", "turn_off", { entity_id: ALT_ST });
+for (const k of Object.keys(b6f)) check(`1.x: B-085 ${k} wie 2.0`, J(b9[k]) === J(b6f[k]), `1.x ${J(b9[k])} / 2.0 ${J(b6f[k])}`);
 await svc("automation", "turn_off", { entity_id: ALT_LH });
 await nachbau({ soc: 40 });
 await ruhe();

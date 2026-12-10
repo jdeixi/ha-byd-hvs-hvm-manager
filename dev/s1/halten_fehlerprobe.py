@@ -3,7 +3,7 @@
   python3 dev/s1/halten_fehlerprobe.py
 
 Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
-Stand 09.12.: 48 von 50 gefangen. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
+Stand 10.12. (mit B-085, 1.45.1): 62 von 64 gefangen. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
 Abgleich läuft nur zu vollen 5 Minuten) und „geladen“ ohne ``not_to`` (ein Lauf bei „unavailable“ tut nichts).
 """
 import os
@@ -34,7 +34,7 @@ M = [
  ('             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))', '             and (a.user_id is not None or s.ausgeloest_ts > s.bis_ts))'),
  ('ausgeloest_ts=w.jetzt().timestamp())', 'ausgeloest_ts=0.0)'),
  ('or (a.id == "ausfall" and s.an)', 'or (a.id == "ausfall" and s.an and False)'),
- ('yield Pause(20)\n        if s.vorher >= 5:', 'yield Pause(25)\n        if s.vorher >= 5:'),
+ ('yield Pause(20)\n        # Während des Wartens', 'yield Pause(25)\n        # Während des Wartens'),
  ('yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)', 'yield Warte(lambda: self._reserve_gleich(w, s.vorher), 60)'),
  ('if a.id != "nachholen" or ok:', 'if True:'),
  ('hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest', 'hoch = not ok and halten > 94 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest'),
@@ -73,6 +73,16 @@ M = [
  ('AufZustand("ziel", (r.ziel,), nicht_nach=FEHLT)', 'AufZustand("ziel", (r.ziel,))'),
  ('AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)', 'AufZustand("geladen", (r.modus,), von=LADEN)'),
  ('(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) == e.opt_auto', '(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) != e.opt_sperren'),
+ # ab 1.45.1 (B-085): aus und gleich wieder ein
+ ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if False:\n            return'),
+ ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if w.zustand(r.halten) == "on":\n            return'),
+ ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if a.id == "aus" and w.zustand(r.halten) == "off":\n            return'),
+ ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
+ ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if a.id != "aus":'),
+ ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if a.id not in ("aus", "ende") and w.zustand(r.halten) == "on":'),
+ ('if w.zustand(r.halten) != "on":\n            return\n        s = replace', 'if False:\n            return\n        s = replace'),
+ ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = s'),
+ ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = replace(s, vorher=max(s.vorher, zahl(w.zustand(r.vorher), 0)))'),
  ('elif r.merker in ("", None) or w.zustand(r.merker) in FEHLT:', 'elif r.merker in ("", None):'),
 ]
 

@@ -1,4 +1,6 @@
 from homeassistant.components.number import NumberEntity
+from homeassistant.core import callback
+from homeassistant.helpers.event import async_call_later
 
 from . import DOMAIN
 
@@ -36,6 +38,14 @@ class Zahl(NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.z.schreiben(self.key, value)
+        sek = self.z.verzoegern.get(self.key, 0)
+        if sek > 0:  # angenommen, wirkt erst nach sek Sekunden (B-085)
+            @callback
+            def wirken(_jetzt) -> None:  # im Event-Loop
+                self.z.zahlen[self.key] = value
+                self.async_write_ha_state()
+            async_call_later(self.hass, sek, wirken)
+            return
         self.z.zahlen[self.key] = value
         self.async_write_ha_state()
 

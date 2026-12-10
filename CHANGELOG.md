@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2.0.0b6 (in Arbeit)
+
+Nachgezogen aus 1.x v1.45.1:
+
+- Laden & Halten: Aus und gleich wieder Ein lässt die Notstromreserve nicht mehr oben (wie 1.x B-085). Wurde Laden &
+  Halten ausgeschaltet und wieder eingeschaltet, während das Ende noch aufräumte, schaltete das Ende den neuen Start am
+  Schluss wieder aus. Der Start lief trotzdem weiter, hob die Reserve an und merkte sich keinen Wert von vorher. Danach
+  war Laden & Halten aus, die Reserve oben, und auch das Nachholen alle 15 Minuten konnte nichts zurückstellen. Jetzt
+  hört das Ende auf, sobald Laden & Halten wieder an ist; der neue Start liest Schalter und Wert von vorher frisch und
+  beginnt nicht, wenn Laden & Halten schon wieder aus ist. Wie der Blueprint aus v1.45.1 (119 Abläufe × DE/EN
+  verglichen, davon 4 neu).
+- Die Karten bleiben auf v1.44.7: Der neue Knopf „Alles zurücksetzen“ (Akku-Steuerung 0.38.0) wartet auf die
+  Automationen von 1.x; mit 2.0 ist er noch nicht geprüft.
+
 ## 2.0.0b5 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Nachgezogen aus 1.x v1.44.7:

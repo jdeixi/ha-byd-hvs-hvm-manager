@@ -1,6 +1,6 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.6. Ziel
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.45.1. Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
@@ -12,6 +12,9 @@ Zwei Wege zu halten, wie im Blueprint:
 
 **Wie Home Assistant (mode: queued):** Die obersten Variablen und die Bedingung werden beim Auslösen gerechnet
 (``schnappschuss``), nicht erst, wenn der Lauf an die Reihe kommt. Alles in den Zweigen liest den Zustand dann neu.
+Ab 1.45.1 (B-085) liest der Start Schalter und „vorher“ frisch, und ein Ende nach „aus“ hört auf, wenn Laden & Halten
+während seines Wartens wieder eingeschaltet wurde – sonst schaltete es den neuen Start am Schluss wieder aus, und die
+Reserve blieb oben.
 
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
@@ -626,6 +629,9 @@ class LadenHalten:
                                  or (w.zustand(r.modus) == ENTLADEN and w.zustand(r.steuermodus) == "discharge_to_grid")
                                  or (w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) == "charge_from_grid")), 180)
             yield Pause(20)
+        # Während des Wartens wieder eingeschaltet → der neue Start übernimmt, „vorher“ bleibt gemerkt (ab 1.45.1, B-085)
+        if a.id == "aus" and w.zustand(r.halten) == "on":
+            return
         if s.vorher >= 5:
             yield Aufruf("number.set_value", r.reserve, {"value": ganz(s.vorher)}, weiter=True)
             yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)
@@ -642,13 +648,18 @@ class LadenHalten:
             else:
                 text = t["r_nein"].format(grund=grund, res=w.zustand(r.reserve), v=ganz(s.vorher))
             yield self._melde("ende" if ok else "fehler", t["titel_ende"], text)
-        if w.zustand(r.halten) == "on":
+        if a.id != "aus" and w.zustand(r.halten) == "on":
             yield Aufruf("input_boolean.turn_off", r.halten)
 
     # ---------- Start über die Notstromreserve ----------
 
     def _start(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
         r, t = self.r, self.t
+        # Lief vorher ein anderer Lauf (Warteschlange), stammt der Schnappschuss vom Auslösen – Schalter und „vorher“
+        # frisch lesen (ab 1.45.1, B-085)
+        if w.zustand(r.halten) != "on":
+            return
+        s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))
         if s.bis_ts <= w.jetzt().timestamp() + 300:
             yield self._melde("fehler", t["titel_nicht"], t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"])))
             yield Aufruf("input_boolean.turn_off", r.halten)

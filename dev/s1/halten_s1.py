@@ -8,7 +8,7 @@
       Erwartungen von 1.x
 
 Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (v1.44.2), dazu „n…“ für
-Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
+Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
 TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 """
 from __future__ import annotations
@@ -588,6 +588,37 @@ def szenarien(P):
                          ("eine Person schaltet danach aus – zählt", 30, U)):
         add(f"n28 Notstromreserve: Zurückschreiben scheitert, {name}", 25, keine, soc=60, web_tot=[(at(9), at(20))],
             user_events=start_halten(minuten_bis=10) + [(ende10 + timedelta(seconds=d), HOLD, "off", wer)])
+
+    # ab 1.45.1 (B-085): aus und gleich wieder ein – ein Fall je geänderter Stelle des Blueprints
+    def lh_aus(s):
+        return [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "input_boolean.turn_off" and x[3] == HOLD]
+
+    def b085(reserve, nach=0):
+        def c(s):
+            w = [(int((t - T0).total_seconds()), v) for t, v in s.web]
+            ok = (not lh_aus(s) and not s.errors and s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0
+                  and [v for _, v in w] == reserve and bool(w) and w[0][0] >= nach)
+            return ok, (f"Schalter {s.st[HOLD]}, Reserve {s.st[RES]} %, gemerkt {s.st[VORHER]}, Reserve geschrieben {w}, "
+                        f"von Laden & Halten ausgeschaltet {lh_aus(s)}, Fehlermeldungen {len(fehler(s))}")
+        return c
+    # Ende-Lauf hört auf, wenn während seines Wartens wieder eingeschaltet (1.x Prüfstand B-084 Fall lw)
+    add("n29 Notstromreserve: aus beim Laden, 6 s später wieder ein über dem Ziel – der neue Start hält", 12,
+        b085([45, 5], nach=3 * 60 + 7), soc=46, ziel=60,
+        user_events=start_halten() + [(at(3), HOLD, "off", U), (at(3, 6), ZIEL, "45.0", U), (at(3, 7), HOLD, "on", U),
+                                      (at(8), HOLD, "off", U)])
+    # Ende-Lauf nach „aus“ schaltet am Schluss nicht aus (1.x Prüfstand B-079 Fall 9)
+    add("n29 Notstromreserve: aus, Zurückschreiben scheitert, 5 s später wieder ein – bleibt an", 12, b085([50, 50, 5]), soc=60,
+        web_tot=[(at(4), at(4, 15))],
+        user_events=start_halten(minuten_bis=240) + [(at(4), HOLD, "off", U), (at(4, 5), HOLD, "on", U), (at(10), HOLD, "off", U)])
+    # Start liest „vorher“ frisch: das Zurückschreiben gelingt erst, nachdem wieder eingeschaltet wurde
+    add("n29 Notstromreserve: aus, wieder ein, das Zurückschreiben wirkt erst danach – „vorher“ frisch", 12, b085([50, 5, 50, 5]),
+        soc=60, web_dauer=30,
+        user_events=start_halten(minuten_bis=240) + [(at(4), HOLD, "off", U), (at(4, 10), HOLD, "on", U), (at(10), HOLD, "off", U)])
+    # Start aus der Warteschlange, Schalter schon wieder aus: beginnt nicht
+    add("n29 Notstromreserve: ein, aus, ein, aus in 20 s – der Start in der Warteschlange beginnt nicht", 6, b085([50, 5, 5]),
+        soc=60, web_dauer=30,
+        user_events=start_halten(minuten_bis=240) + [(at(1, 10), HOLD, "off", U), (at(1, 15), HOLD, "on", U),
+                                                     (at(1, 20), HOLD, "off", U)])
     return R
 
 

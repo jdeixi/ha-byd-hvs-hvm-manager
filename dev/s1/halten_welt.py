@@ -14,6 +14,9 @@ mit Sekunde). Texte von Meldung und Logbuch kommen mit zusammengezogenem Leerrau
 im YAML um, das ist kein Verhalten. Der Blueprint-Ausführer braucht jinja2 und pyyaml, der Kern-Ausführer nichts.
 
 Abweichung von 1.x: Die Ausgabe einer Vorlage wird wie in Home Assistant erst beschnitten, dann gelesen.
+
+Zusatz für B-085 (1.45.1): ``web_dauer`` – Sekunden, bis ein angenommenes Schreiben der Notstromreserve wirkt (der
+Web-Zugang ist langsam). Vorgabe 0 wie bisher: sofort.
 """
 from __future__ import annotations
 
@@ -66,8 +69,9 @@ def _text(t):
 class Welt:
     def __init__(self, aus, soc, reserve=5, ziel=50, storage=STM, modus="Automatik", user_events=(), modbus_tot=(), lehnt_ab=None,
                  standard_meldung=False, eingaben=None, werte=None, web_tot=(), neustart=(), modbus_verloren=(), rueckfall=None,
-                 bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False):
+                 bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False, web_dauer=0):
         self.now, self.soc = T0, soc
+        self.web_dauer, self.web_offen = web_dauer, []
         self.web_tot = [(_zeit(a), _zeit(b)) for a, b in web_tot]
         self.neustart = [_zeit(t) for t in neustart]
         self.lehnt_ab, self.abgelehnt, self.seite = lehnt_ab, [], []
@@ -145,6 +149,8 @@ class Welt:
         if a == "number.set_value" and ent == RES and (
                 (self.lehnt_ab is not None and float(data["value"]) >= self.lehnt_ab) or any(x <= self.now < y for x, y in self.web_tot)):
             self.abgelehnt.append((self.now, int(float(data["value"]))))
+        elif a == "number.set_value" and ent == RES and self.web_dauer:  # angenommen, wirkt erst nach web_dauer s
+            self.web_offen.append((self.now + timedelta(seconds=self.web_dauer), int(float(data["value"]))))
         elif a == "number.set_value" and ent == RES:  # Web-Zugang: stört Modbus
             self.web.append((self.now, int(float(data["value"]))))
             self.stoer_bis = self.now + timedelta(seconds=STOER)
@@ -189,6 +195,11 @@ class Welt:
 
     # ---- Wechselrichter und Akku-Steuerung (wie 1.x) ----
     def wechselrichter(self):
+        for t, v in [x for x in self.web_offen if x[0] <= self.now]:  # verzögertes Schreiben der Reserve wirkt jetzt
+            self.web_offen.remove((t, v))
+            self.web.append((self.now, v))
+            self.stoer_bis = self.now + timedelta(seconds=STOER)
+            self.set(RES, v, None, parent="lh")
         tot = any(a <= self.now < b for a, b in self.modbus_tot)
         for p in [p for p in self.pending if p[0] <= self.now]:
             if tot or self.now < self.stoer_bis:

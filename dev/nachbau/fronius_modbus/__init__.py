@@ -26,6 +26,8 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
                    Liste als „ziel_einspeisung verloren“)
   ziel_max: 1000   → der Wechselrichter nimmt bei der Ziel-Einspeisung höchstens so viel (Betrag; 0 = keine Grenze)
   nachlauf: 4      → Sekunden, bis die Ziel-Einspeisung nach „manual“ lesbar ist (Vorgabe 0)
+  verzoegern: {"notstromreserve": 20} → Schreiben dieser Zahl wird angenommen (steht in der Liste), wirkt aber erst nach
+                   so vielen Sekunden (langsamer Web-Zugang; B-085). {} = alles sofort
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
@@ -56,6 +58,7 @@ class Zustand:
         self.ziel_verlieren = 0
         self.ziel_max = 0.0
         self.nachlauf = 0.0
+        self.verzoegern: dict = {}
         self.lesbar = False  # Ziel-Einspeisung lesbar (erst nach „manual“ und dem Nachlauf)
         self.liste: list = []
         self.entitaeten: list = []
@@ -130,6 +133,8 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             z.ziel_max = float(d["ziel_max"])
         if "nachlauf" in d:
             z.nachlauf = float(d["nachlauf"])
+        if "verzoegern" in d:
+            z.verzoegern = {k: float(v) for k, v in dict(d["verzoegern"] or {}).items()}
         if "einspeisung" in d:
             z.einspeisung = float(d["einspeisung"])
         if "optimierung" in d:
