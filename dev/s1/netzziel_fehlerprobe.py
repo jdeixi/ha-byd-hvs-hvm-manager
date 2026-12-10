@@ -132,7 +132,18 @@ M = [
  ('and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 60)', 'and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) < 15, 60)'),
  ('and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 60)', 'and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 30)'),
  ('yield Warte(lambda: w.zustand(r.optimierung) == "manual"\n', 'yield Warte(lambda: True\n'),
- ('if not zahl(w.zustand(r.einspeisung), 0) * soll > 0:', 'if not zahl(w.zustand(r.einspeisung), 0) * soll >= 0:'),
+ # ab 1.44.7 (B-082): gesetzt nur, wenn der Wert passt oder sich bewegt hat und nicht harmlos ist
+ ('if not (ws * soll > 0 and', 'if not (ws * soll >= 0 and'),
+ ('if not (ws * soll > 0 and (abs(ws - soll) <= 15', 'if not (ws * soll > 0 and (abs(ws - soll) < 15'),
+ ('or not (0 <= ws <= 200 or', 'or not (0 <= ws <= 199 or'),
+ ('or not (0 <= ws <= 200 or', 'or not (0 <= ws <= 210 or'),
+ ('or not (0 <= ws <= 200 or', 'or not (-200 <= ws <= 200 or'),
+ ('or not (0 <= ws <= 200 or (vorher is not None and abs(ws - vorher) <= 15))', 'or not ((vorher is not None and abs(ws - vorher) <= 15))'),
+ ('or not (0 <= ws <= 200 or (vorher is not None and abs(ws - vorher) <= 15))', 'or not (0 <= ws <= 200)'),
+ ('(vorher is not None and abs(ws - vorher) <= 15)', '(vorher is not None and abs(ws - vorher) < 15)'),
+ ('(vorher is not None and abs(ws - vorher) <= 15)', '(vorher is not None and abs(ws - vorher) <= 16)'),
+ ('(vorher is not None and abs(ws - vorher) <= 15)', '(abs(ws - vorher) <= 15)'),
+ ('vorher = zahl(w.zustand(r.einspeisung))', 'vorher = None'),
  ('yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok"})})',
   'yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok", "r": 0})})'),
  ('            if wer == "f":\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)',
@@ -160,6 +171,8 @@ GLEICHWERTIG = {
     # beim Setzen ist r im neuen Merker immer 0 (r gibt es nur bei „weg“ oder „anders“)
     ('yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok"})})',
      'yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok", "r": 0})})'),
+    # vorher ist nie None: direkt davor bricht der Lauf ab, wenn die Ziel-Einspeisung keine Zahl ist
+    ('(vorher is not None and abs(ws - vorher) <= 15)', '(abs(ws - vorher) <= 15)'),
     # beim Setzen ist soll > 0 genau dann, wenn Einspeisen gewählt ist (Lastspitzen setzt nur Werte unter 0)
     ('            if wer == "f":\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)',
      '            if soll > 0:\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)'),

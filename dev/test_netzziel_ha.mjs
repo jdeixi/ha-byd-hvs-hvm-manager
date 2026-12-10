@@ -7,14 +7,17 @@
 // auf), Zurückstellen scheitert am Web-Zugang (Merker „weg“, neuer Versuch, danach ein „beendet“), Aktiv beim Spitzen kappen
 // (−300 W, gelöst 4 % darüber), handgeschriebene alte Automation an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf
 // wie beim Einspeisen mit dem Blueprint von 1.x: gleiche Werte am Wechselrichter, gleicher Merker, gleiches Logbuch.
-// Dauert etwa 30 Minuten.
+// Dazu B-082 (1.x v1.44.7): ein Wert gilt nur als gesetzt, wenn er passt oder sich beim Schreiben bewegt hat und kein
+// harmloser Wert (0–200 W) ist – vier Fälle (verlorener Schreibbefehl vom Parkwert, Wechselrichter nimmt höchstens
+// 1000 W, Leistung geändert und verloren, Spitzen kappen Stufe 2 verloren), mit 2.0 und mit dem Blueprint von 1.x gleich.
+// Dauert etwa 60 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "8561513"; // v1.44.7
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -122,8 +125,8 @@ async function ruhe() {  // nichts läuft: beide Stufen-Helfer „Aus“, Merker
   await svc("input_text", "set_value", { entity_id: K_WERTE, value: "" });
   await svc("input_text", "set_value", { entity_id: F_WERTE, value: "" });
   await svc("input_text", "set_value", { entity_id: MERKER, value: J(M0) });
-  await nachbau({ fehler: false, weg: false, web_fehler: false, web_tot: false, nachlauf: 4, soc: 60, modus: "auto",
-    optimierung: "auto", einspeisung: 20, liste_leeren: true });
+  await nachbau({ fehler: false, weg: false, web_fehler: false, web_tot: false, ziel_verlieren: 0, ziel_max: 0, nachlauf: 4,
+    soc: 60, modus: "auto", optimierung: "auto", einspeisung: 20, liste_leeren: true });
   await sleep(1500);
 }
 
@@ -281,6 +284,72 @@ check("Spitzen kappen: Logbuch holt, beendet", J(nzZeilen(await logbuch(t6))) ==
   "beendet, Eigenverbrauch wieder automatisch"]), J(nzZeilen(await logbuch(t6))));
 await ruhe();
 
+// ---- 6b) B-082 (1.x v1.44.7): derselbe Ablauf für 2.0 und für den Blueprint von 1.x (Abschnitt 8) ----
+async function b082() {
+  const o = {}, lage = async () => ({ wr: await wr(), m: await merker(), liste: await liste() });
+  const fall = async (t, ohne = "") => ({ ...(await lage()), log: nzZeilen(await logbuch(t)).map((x) => (ohne ? x.replace(ohne, "HH:MM") : x)) });
+  // e1: Einspeisen vom Parkwert 20 W, der erste Schreibbefehl geht verloren → noch einmal, 1500 W
+  let t = await haJetzt(), fw = await fwerte();
+  await nachbau({ ziel_verlieren: 1 });
+  await svc("input_text", "set_value", { entity_id: F_WERTE, value: J(fw) });
+  await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aktiv" });
+  o.e1an = (await bis(async () => (await wert(ZE)) === "1500.0" && (await merker())?.s === "ok", 300000)) !== null;
+  await sleep(70000);  // eine Minute mehr: kein „setzt aus“
+  o.e1 = await fall(t, fw.e);
+  await ruhe();
+  // e2: der Wechselrichter nimmt höchstens 1000 W → bleibt bei 1000 W, kein weiterer Schreibbefehl, kein „von Hand“
+  t = await haJetzt(); fw = await fwerte();
+  await nachbau({ ziel_max: 1000 });
+  await svc("input_text", "set_value", { entity_id: F_WERTE, value: J(fw) });
+  await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aktiv" });
+  o.e2an = (await bis(async () => (await wert(ZE)) === "1000.0" && (await merker())?.s === "ok", 300000)) !== null;
+  await sleep(150000);
+  o.e2 = await fall(t, fw.e);
+  await ruhe();
+  // e3: Einspeisen läuft mit 1500 W, Leistung → 1000 W, der erste Schreibbefehl geht verloren → noch einmal, 1000 W
+  fw = await fwerte();
+  await svc("input_text", "set_value", { entity_id: F_WERTE, value: J(fw) });
+  await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aktiv" });
+  o.e3vor = (await bis(async () => (await wert(ZE)) === "1500.0" && (await merker())?.s === "ok", 300000)) !== null;
+  t = await haJetzt();
+  await nachbau({ ziel_verlieren: 1, liste_leeren: true });
+  await svc("input_text", "set_value", { entity_id: F_WERTE, value: J({ ...fw, p: 1000 }) });
+  o.e3an = (await bis(async () => (await wert(ZE)) === "1000.0" && (await merker())?.w === 1000 && (await merker())?.s === "ok", 300000)) !== null;
+  await sleep(2000);
+  o.e3 = await fall(t, fw.e);
+  await ruhe();
+  // e5: Spitzen kappen läuft mit −300 W, Ladestand 18 % (Stufe 2), der erste Schreibbefehl geht verloren → noch einmal, −600 W
+  await nachbau({ soc: 25 });
+  await svc("input_text", "set_value", { entity_id: K_WERTE, value: J({ ka: 1, k: [[30, 300], [20, 600], [10, 900]], m: [await monat()] }) });
+  await svc("input_select", "select_option", { entity_id: K_STUFE, option: "Aktiv" });
+  o.e5vor = (await bis(async () => (await wert(ZE)) === "-300.0" && (await merker())?.s === "ok" && (await merker())?.k === 1, 300000)) !== null;
+  t = await haJetzt();
+  await nachbau({ ziel_verlieren: 1, liste_leeren: true, soc: 18 });
+  o.e5an = (await bis(async () => (await wert(ZE)) === "-600.0" && (await merker())?.k === 2 && (await merker())?.s === "ok", 300000)) !== null;
+  await sleep(2000);
+  o.e5 = await fall(t);
+  await ruhe();
+  return o;
+}
+const b6 = await b082();
+const M_OK = (w, k = 0) => J({ ...M0, w, s: "ok", k });
+check("B-082 e1: vom Parkwert, erster Schreibbefehl verloren → noch einmal, 1500 W", b6.e1an && J(b6.e1.wr) === J({ opt: "manual", ze: "1500.0" })
+  && J(b6.e1.m) === M_OK(1500), J(b6.e1));
+check("B-082 e1: Wechselrichter manual, verloren, 1500", J(b6.e1.liste) === J([["optimierung", "manual"], ["ziel_einspeisung verloren", 1500],
+  ["ziel_einspeisung", 1500]]), J(b6.e1.liste));
+check("B-082 e1: genau ein „speist 1500 W ein“, kein „setzt aus“", J(b6.e1.log) === J(["speist 1500 W ein, bis 45 % oder HH:MM (Ladestand 60 %)"]),
+  J(b6.e1.log));
+check("B-082 e2: nimmt höchstens 1000 W → bleibt dabei, Merker ok ohne „von Hand“", b6.e2an && J(b6.e2.wr) === J({ opt: "manual", ze: "1000.0" })
+  && J(b6.e2.m) === M_OK(1500), J(b6.e2));
+check("B-082 e2: genau ein Schreibbefehl, ein „speist“", J(b6.e2.liste) === J([["optimierung", "manual"], ["ziel_einspeisung", 1500]])
+  && J(b6.e2.log) === J(["speist 1500 W ein, bis 45 % oder HH:MM (Ladestand 60 %)"]), J(b6.e2));
+check("B-082 e3: 1500 → 1000 W, erster Schreibbefehl verloren → noch einmal", b6.e3vor && b6.e3an && J(b6.e3.m) === M_OK(1000)
+  && J(b6.e3.liste) === J([["ziel_einspeisung verloren", 1000], ["ziel_einspeisung", 1000]]), J(b6.e3));
+check("B-082 e3: genau ein „speist 1000 W ein“", J(b6.e3.log) === J(["speist 1000 W ein, bis 45 % oder HH:MM (Ladestand 60 %)"]), J(b6.e3.log));
+check("B-082 e5: Spitzen kappen Stufe 2, erster Schreibbefehl verloren → noch einmal, −600 W", b6.e5vor && b6.e5an
+  && J(b6.e5.m) === M_OK(-600, 2) && J(b6.e5.liste) === J([["ziel_einspeisung verloren", -600], ["ziel_einspeisung", -600]]), J(b6.e5));
+check("B-082 e5: genau ein „holt 600 W“", J(b6.e5.log) === J(["holt 600 W aus dem Netz (Ladestand 18 %)"]), J(b6.e5.log));
+
 // ---- 7) Handgeschriebene alte Automation an: 2.0 beobachtet, Hinweis unter „Reparaturen“ ----
 check("handgeschriebene angelegt", (await automation("test_hand_netzziel", { alias: "Test Hand Netzziel",
   triggers: [{ trigger: "state", entity_id: SOC }], conditions: [{ condition: "template", value_template: "{{ false }}" }],
@@ -316,6 +385,12 @@ check("alte Automation an", (await automationAn(ALT, "test_alte_netzziel")) !== 
 const s8 = await ablauf();
 const ohneZeit = (s) => J({ ...s, t: 0, fw: 0, m2: { ...s.m2, f: s.m2?.f > 0 }, log: s.log.map((x) => x.replace(s.fw.e, "HH:MM")) });
 check("1.x: gleicher Ablauf wie 2.0 (Wechselrichter, Merker, Logbuch)", ohneZeit(s8) === ohneZeit(s4), J({ bp: s8, neu: s4 }));
+await ruhe();
+const b8 = await b082();
+for (const e of ["e1", "e2", "e3", "e5"]) {
+  const an = Object.keys(b6).filter((k) => k.startsWith(e) && k !== e);
+  check(`1.x: B-082 ${e} wie 2.0`, J(b8[e]) === J(b6[e]) && an.every((k) => b8[k] === b6[k]), J({ bp: b8[e], neu: b6[e], an: an.map((k) => [k, b8[k], b6[k]]) }));
+}
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

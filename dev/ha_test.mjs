@@ -12,7 +12,16 @@ export async function haTest(dir) {
     await post("/api/onboarding/integration", { client_id: URL0 + "/", redirect_uri: URL0 + "/" }, t.access_token);
   }
   const rt = JSON.parse(fs.readFileSync(f)).refresh_token;
-  const token = (await (await post("/auth/token", `grant_type=refresh_token&refresh_token=${rt}&client_id=${encodeURIComponent(URL0 + "/")}`)).json()).access_token;
+  // Ein Zugangs-Token gilt 30 Minuten; für REST nach 20 Minuten ein neues holen (die WebSocket-Verbindung bleibt angemeldet)
+  let token, seit = 0;
+  const frisch = async () => {
+    if (Date.now() - seit > 20 * 60e3) {
+      token = (await (await post("/auth/token", `grant_type=refresh_token&refresh_token=${rt}&client_id=${encodeURIComponent(URL0 + "/")}`)).json()).access_token;
+      seit = Date.now();
+    }
+    return token;
+  };
+  await frisch();
   const ws = new WebSocket(URL0.replace("http", "ws") + "/api/websocket"), wait = new Map();
   let id = 0;
   await new Promise((ok, no) => {
@@ -26,7 +35,7 @@ export async function haTest(dir) {
   });
   return {
     callWS: (c) => new Promise((ok, no) => { wait.set(++id, [ok, no]); ws.send(JSON.stringify({ id, ...c })); }),
-    fetchWithAuth: (p, o = {}) => fetch(URL0 + p, { ...o, headers: { ...o.headers, Authorization: `Bearer ${token}` } }),
-    api: async (p, b) => (await post(p, b, token)).json(), close: () => ws.close(),
+    fetchWithAuth: async (p, o = {}) => fetch(URL0 + p, { ...o, headers: { ...o.headers, Authorization: `Bearer ${await frisch()}` } }),
+    api: async (p, b) => (await post(p, b, await frisch())).json(), close: () => ws.close(),
   };
 }

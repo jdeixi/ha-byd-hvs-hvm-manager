@@ -61,6 +61,12 @@ class ZielEinspeisung(NumberEntity):
         return self.z.einspeisung
 
     async def async_set_native_value(self, value: float) -> None:
-        if self.z.web_schreiben("ziel_einspeisung", value):
-            self.z.einspeisung = float(round(float(value) / 10) * 10)  # Schritt 10 W, als Kommazahl wie fronius_modbus
+        if self.z.ziel_verlieren > 0 and not self.z.web_fehler:  # geht still verloren (B-082)
+            self.z.ziel_verlieren -= 1
+            self.z.eintragen("ziel_einspeisung verloren", value)
+        elif self.z.web_schreiben("ziel_einspeisung", value):
+            v = float(round(float(value) / 10) * 10)  # Schritt 10 W, als Kommazahl wie fronius_modbus
+            if self.z.ziel_max > 0:
+                v = max(-self.z.ziel_max, min(self.z.ziel_max, v))
+            self.z.einspeisung = v
         self.z.aktualisieren()

@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2.0.0b5 (in Arbeit)
+
+Nachgezogen aus 1.x v1.44.7:
+
+- Spitzen kappen und Einspeisen (Netzziel): Ein Zielwert, den der Wechselrichter nicht angenommen hat, gilt nicht mehr
+  als gesetzt (wie 1.x B-082). Gesetzt ist er nur, wenn der Wert passt oder sich beim Schreiben bewegt hat und kein
+  harmloser Wert von 0 bis 200 W ist. Sonst versucht Netzziel es beim nächsten freien Takt noch einmal. Vorher konnte
+  ein verlorener Schreibbefehl drei Minuten später als „von Hand geändert“ gelten und Netzziel anhalten. Wie der
+  Blueprint aus v1.44.7 (105 Abläufe × DE/EN verglichen, davon 12 neu).
+- Karten aus dem Karten-Paket v1.44.7 (Akku-Steuerung 0.37.5).
+
 ## 2.0.0b4 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Baustein 5: Damit laufen alle Automatiken von 1.x in der Integration.

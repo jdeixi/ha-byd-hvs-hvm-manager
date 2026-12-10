@@ -22,6 +22,9 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
   optimierung: "auto" / einspeisung: 0 → Eigenverbrauchs-Optimierung / Ziel-Einspeisung von außen (von Hand im Fronius-Web)
   web_fehler: true → Schreiben über den Web-Zugang scheitert (Optimierung, Ziel-Einspeisung)
   web_tot: true    → Schreiben über den Web-Zugang „gelingt“, ändert aber nichts
+  ziel_verlieren: 1 → die nächsten n Schreibbefehle der Ziel-Einspeisung „gelingen“, ändern aber nichts (B-082; in der
+                   Liste als „ziel_einspeisung verloren“)
+  ziel_max: 1000   → der Wechselrichter nimmt bei der Ziel-Einspeisung höchstens so viel (Betrag; 0 = keine Grenze)
   nachlauf: 4      → Sekunden, bis die Ziel-Einspeisung nach „manual“ lesbar ist (Vorgabe 0)
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
@@ -50,6 +53,8 @@ class Zustand:
         self.einspeisung = 20.0
         self.web_fehler = False
         self.web_tot = False
+        self.ziel_verlieren = 0
+        self.ziel_max = 0.0
         self.nachlauf = 0.0
         self.lesbar = False  # Ziel-Einspeisung lesbar (erst nach „manual“ und dem Nachlauf)
         self.liste: list = []
@@ -69,9 +74,12 @@ class Zustand:
             raise HomeAssistantError("Fronius web API request failed")
         if self.web_tot:
             return False
+        self.eintragen(was, wert)
+        return True
+
+    def eintragen(self, was: str, wert) -> None:
         self.liste.append([was, wert])
         self.hass.states.async_set("sensor.nachbau_wr_schreiben", str(len(self.liste)), {"liste": list(self.liste)})
-        return True
 
     def optimierung_setzen(self, option: str) -> None:
         """Umschalten; bei „manual“ wird die Ziel-Einspeisung erst nach dem Nachlauf lesbar."""
@@ -116,6 +124,10 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
         for k in ("web_fehler", "web_tot"):
             if k in d:
                 setattr(z, k, bool(d[k]))
+        if "ziel_verlieren" in d:
+            z.ziel_verlieren = int(d["ziel_verlieren"])
+        if "ziel_max" in d:
+            z.ziel_max = float(d["ziel_max"])
         if "nachlauf" in d:
             z.nachlauf = float(d["nachlauf"])
         if "einspeisung" in d:

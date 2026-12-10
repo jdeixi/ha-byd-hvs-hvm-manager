@@ -1,6 +1,7 @@
 """Netzziel (Spitzen kappen und Einspeisen) ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_netzziel(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5.
+Übertragen aus dem Blueprint ``fronius_akku_netzziel(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.7 (B-082:
+ein Wert gilt nur als gesetzt, wenn er passt oder sich beim Schreiben bewegt hat und kein harmloser Wert ist).
 Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -300,11 +301,17 @@ class Netzziel:
             # Umstellen nicht angenommen: nächste Minute noch einmal
             if not ist_zahl(w.zustand(r.einspeisung)):
                 return
+            # Wert vor dem Schreiben – bleibt er stehen, ist das Schreiben gescheitert (ab 1.44.7, B-082)
+            vorher = zahl(w.zustand(r.einspeisung))
             yield Aufruf("number.set_value", r.einspeisung, {"value": soll}, weiter=True)
             yield Warte(lambda: w.zustand(r.optimierung) == "manual"
                         and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 60)
-            # nimmt der Wechselrichter einen etwas anderen Wert, ist das in Ordnung; sonst nächste Minute noch einmal
-            if not zahl(w.zustand(r.einspeisung), 0) * soll > 0:
+            # nimmt der Wechselrichter einen etwas anderen Wert, ist das in Ordnung; sonst beim nächsten freien Takt noch
+            # einmal. Nicht in Ordnung: ein harmloser Wert 0–200 W (der Parkwert 20 W) oder ein Wert, der sich beim
+            # Schreiben nicht bewegt hat.
+            ws = zahl(w.zustand(r.einspeisung), 0)
+            if not (ws * soll > 0 and (abs(ws - soll) <= 15
+                                       or not (0 <= ws <= 200 or (vorher is not None and abs(ws - vorher) <= 15)))):
                 return
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok"})})
             if wer == "f":

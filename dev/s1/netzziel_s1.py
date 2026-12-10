@@ -8,7 +8,9 @@ Die Welt: Start Mittwoch 9. Dezember 15:30 (UTC), Akku-Modus „Automatik“, St
 Stufen „Aus“, Merker leer. Der Wechselrichter wie in ``test_lastspitzen.py`` von 1.x: Die Ziel-Einspeisung ist nur bei
 „manual“ lesbar (``nachlauf`` Sekunden nach dem Umschalten), behält ihren Wert (am Anfang 20 W), nimmt Werte auf 10 W
 gerundet (``abweichung`` W daneben, ``rueck`` Sekunden bis der neue Wert zu lesen ist); ``tot``: Zeiträume, in denen der
-Web-Zugang nichts annimmt (ohne Fehler). Der Ladestand wird alle 10 s neu gemeldet (``soc_still``: nie; ``soc_alt``:
+Web-Zugang nichts annimmt (ohne Fehler); ``tot_zahl``: nur das Schreiben der Ziel-Einspeisung geht still verloren;
+``max_wert``: der Wechselrichter nimmt höchstens so viel (Betrag). Golden aus dem Blueprint v1.44.7 (B-082: ein Wert gilt
+nur als gesetzt, wenn er passt oder sich beim Schreiben bewegt hat und nicht harmlos ist; Szenarien 91–102). Der Ladestand wird alle 10 s neu gemeldet (``soc_still``: nie; ``soc_alt``:
 zuletzt vor … s gemeldet). Achtung: Die Monate der Einspeise-Vorgabe sind Mai–August; die Szenarien setzen sie.
 """
 from __future__ import annotations
@@ -68,6 +70,9 @@ class Welt(B.Welt):
         self.tot = [(B.zeit(a), B.zeit(b)) for a, b in k.get("tot", [])]
         self.fehler = [(B.zeit(a), B.zeit(b)) for a, b in k.get("fehler", [])]  # Schreiben scheitert mit Fehler
         self.fehler_zahl = [(B.zeit(a), B.zeit(b)) for a, b in k.get("fehler_zahl", [])]  # nur die Ziel-Einspeisung
+        # ab 1.44.7 (B-082): nur das Schreiben der Ziel-Einspeisung geht still verloren (tot_zahl); der Wechselrichter
+        # nimmt höchstens max_wert W (Betrag)
+        self.tot_zahl = [(B.zeit(a), B.zeit(b)) for a, b in k.get("tot_zahl", [])]
 
     def eingaben_vorgabe(self):
         return {"optimisation_entity": SCO, "feed_target_entity": ZIEL, "storage_mode_entity": STEUER, "soc_entity": SOC,
@@ -108,9 +113,11 @@ class Welt(B.Welt):
         elif a == "number.set_value":
             assert ent == ZIEL and self.st[SCO] == "manual" and self.st[ZIEL] != "unavailable", (a, ent, self.st[SCO], self.st[ZIEL])
             self._fehler(nur_zahl=True)
-            if self._tot():
+            if self._tot() or any(a <= self.now < b for a, b in self.tot_zahl):
                 return
             self.wert = round(float(data["value"]) / 10) * 10 + self.kw.get("abweichung", 0)
+            if "max_wert" in self.kw:
+                self.wert = max(-self.kw["max_wert"], min(self.kw["max_wert"], self.wert))
             if self.kw.get("rueck"):
                 self.pending.append((self.now + timedelta(seconds=self.kw["rueck"]), ZIEL, str(float(self.wert)), "nz"))
             else:
@@ -361,9 +368,11 @@ def szenarien():  # noqa: C901, PLR0915
         f_werte=fw(), ereignisse=[(200, SOC, "45.0", None)], tot=[(190, 1500)])
 
     def c44(s):
-        return (werte(s) == [1500] and merker(s)["s"] == "ok" and len(logs(s, *SPEIST)) == 1), f"Werte {werte(s)}, Merker {merker(s)}"
-    add("44 Wert kommt 70 s verzögert zurück: bei +1500 W gilt der alte positive Wert", 5, c44, f_stufe="Aktiv", f_werte=fw(),
-        rueck=70)
+        return (werte(s) == [1500, 1500] and merker(s)["s"] == "ok" and len(logs(s, *SPEIST)) == 1 and not logs(s, *HAND)), \
+            f"Werte {werte(s)}, Merker {merker(s)}"
+    # bis 1.44.6 galt hier der alte Parkwert 20 W als gesetzt; ab 1.44.7 (B-082) nicht mehr → noch einmal
+    add("44 Wert kommt 70 s verzögert zurück: der alte Parkwert 20 W zählt nicht (ab 1.44.7), noch einmal", 5, c44,
+        f_stufe="Aktiv", f_werte=fw(), rueck=70)
 
     def c45(s):
         return werte(s) == [-500, -500] and merker(s)["s"] == "ok", f"Werte {werte(s)}, Merker {merker(s)}"
@@ -503,13 +512,13 @@ def szenarien():  # noqa: C901, PLR0915
 
     def c80(s):
         m = merker(s)
-        return (len(s.fehlversuche) == 1 and not s.errors and m["p"] == 1 and m["w"] == 0 and len(logs(s, *HAND)) == 1
-                and s.st[ZIEL] == "20.0"), f"Fehlversuche {len(s.fehlversuche)}, Abbrüche {s.errors[:1]}, Merker {m}, Ziel {s.st[ZIEL]}"
-    # wie 1.x: Scheitert das Schreiben, der alte Wert (20 W) hat aber dasselbe Vorzeichen, gilt der Wert als gesetzt; weil
-    # 20 W „harmlos“ und anders ist, hält Netzziel ihn drei Minuten später für von Hand geändert und pausiert
-    add("80 Ziel-Einspeisung meldet Fehler, alter Wert 20 W: erst „gesetzt“, dann „von Hand“ (wie 1.x)", 8, c80, f_stufe="Aktiv",
-        f_werte=fw(),
-        fehler_zahl=[(0, 200)])
+        return (len(s.fehlversuche) >= 1 and not s.errors and m["p"] == 0 and m["w"] == 1500 and m["s"] == "ok"
+                and not logs(s, *HAND) and len(logs(s, *SPEIST)) == 1 and s.st[ZIEL] == "1500.0"), \
+            f"Fehlversuche {len(s.fehlversuche)}, Abbrüche {s.errors[:1]}, Merker {m}, Ziel {s.st[ZIEL]}, Logbuch {logs(s)}"
+    # bis 1.44.6 galt der alte Parkwert 20 W nach dem Fehler als gesetzt, drei Minuten später „von Hand“ und Pause;
+    # ab 1.44.7 (B-082) nicht mehr: neuer Versuch, sobald das Schreiben wieder geht
+    add("80 Ziel-Einspeisung meldet Fehler, alter Wert 20 W: nicht gesetzt, neuer Versuch (ab 1.44.7)", 8, c80,
+        f_stufe="Aktiv", f_werte=fw(), fehler_zahl=[(0, 200)])
 
     def c81(s):
         return (len(s.fehlversuche) >= 2 and not s.errors and merker(s)["w"] == 0 and len(logs(s, *BEENDET)) == 1), \
@@ -556,6 +565,90 @@ def szenarien():  # noqa: C901, PLR0915
         return merker(s) == json.loads(M0) and not werte(s), f"Merker {merker(s)}"
     add("90 Einspeisen, Ladestand von Anfang an unter dem Ziel: Zeitfenster nicht als fertig gemerkt", 4, c90, f_stufe="Aktiv",
         f_werte=fw(), soc="40.0")
+
+    # ---- ab 1.44.7 (B-082): ein Wert gilt nur als gesetzt, wenn er passt oder sich bewegt hat und nicht harmlos ist ----
+    LAEUFT = js(w=1500, s="ok", p=0, k=0, f=0, b=0, r=0)
+
+    def c91(s):
+        m = merker(s)
+        return (werte(s) == [1500, 1500] and s.st[ZIEL] == "1500.0" and m["s"] == "ok" and m["w"] == 1500 and m["p"] == 0
+                and len(logs(s, *SPEIST)) == 1 and not logs(s, *HAND)), f"Werte {werte(s)}, Merker {m}, Logbuch {logs(s)}"
+    add("91 Einspeisen vom Parkwert 20 W, erster Schreibbefehl geht verloren: noch einmal, 1500 W", 8, c91, f_stufe="Aktiv",
+        f_werte=fw(), tot_zahl=[(0, 70)])
+
+    def c92(s):
+        m = merker(s)
+        return (werte(s) == [1500] and s.st[ZIEL] == "1000.0" and m["s"] == "ok" and len(logs(s, *SPEIST)) == 1
+                and not logs(s, *HAND)), f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {m}, Logbuch {logs(s)}"
+    add("92 Wechselrichter nimmt höchstens 1000 W (vom Parkwert): in Ordnung, genau ein Schreibbefehl", 8, c92,
+        f_stufe="Aktiv", f_werte=fw(), max_wert=1000)
+
+    def c93(s):
+        m = merker(s)
+        return (werte(s) == [1000, 1000] and s.st[ZIEL] == "1000.0" and m["s"] == "ok" and m["w"] == 1000
+                and not logs(s, *HAND)), f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {m}, Logbuch {logs(s)}"
+    add("93 Einspeisen läuft mit 1500 W, Leistung → 1000 W, erster Schreibbefehl geht verloren: noch einmal", 8, c93,
+        f_stufe="Aktiv", f_werte=fw(p=1000), sco="manual", wert=1500.0, merker=LAEUFT, tot_zahl=[(0, 70)])
+
+    def c94(s):
+        m = merker(s)
+        return (len(logs(s, *HAND)) == 1 and m["p"] == 1 and s.st[ZIEL] == "0.0" and not werte(s)), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {m}, Logbuch {logs(s)}"
+    add("94 Einspeisen läuft, von Hand 0 W: nach drei Minuten „setzt aus“, 0 W bleibt", 8, c94, f_stufe="Aktiv", f_werte=fw(),
+        sco="manual", wert=1500.0, merker=LAEUFT, ereignisse=[(30, ZIEL, "0.0", U)])
+
+    def c95(s):
+        m = merker(s)
+        return (optionen(s)[-1:] == ["auto"] and m["w"] == 0 and len(logs(s, *BEENDET)) == 1 and not logs(s, *SPEIST)
+                and not s.notes), f"Optionen {optionen(s)}, Merker {m}, Logbuch {logs(s)}, Meldungen {s.notes}"
+    add("95 Alle Schreibbefehle gehen verloren, dann Stufe Aus: zurück auf 20 W und auto, keine Warnung", 10, c95,
+        f_stufe="Aktiv", f_werte=fw(), tot_zahl=[(0, 3600)], ereignisse=[(200, F_STUFE, "Aus", U)])
+
+    def c96(s):
+        m = merker(s)
+        return (werte(s) == [-1200, -1200] and s.st[ZIEL] == "-1200.0" and m["s"] == "ok" and m["w"] == -1200), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {m}, Logbuch {logs(s)}"
+    add("96 Spitzen kappen läuft mit −500 W, Ladestand 14 %, erster Schreibbefehl geht verloren: noch einmal −1200 W", 8,
+        c96, k_stufe="Aktiv", k_werte=js(ka=1), soc="14.0", sco="manual", wert=-500.0,
+        merker=js(w=-500, s="ok", p=0, k=1, f=0, b=0, r=0), tot_zahl=[(0, 70)])
+
+    # Grenzen der neuen Regel (für die Fehlerprobe)
+    def c97(s):
+        return (len(werte(s)) >= 2 and s.st[ZIEL] == "200.0" and merker(s)["s"] != "ok" and not logs(s, *SPEIST)), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}, Logbuch {logs(s)}"
+    add("97 Wechselrichter nimmt höchstens 200 W: harmlos, gilt nicht als gesetzt, versucht weiter", 8, c97, f_stufe="Aktiv",
+        f_werte=fw(), max_wert=200)
+
+    def c98(s):
+        return (werte(s) == [1500] and s.st[ZIEL] == "210.0" and merker(s)["s"] == "ok"), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}"
+    add("98 Wechselrichter nimmt höchstens 210 W: nicht harmlos, bewegt → in Ordnung", 8, c98, f_stufe="Aktiv", f_werte=fw(),
+        max_wert=210)
+
+    def c99(s):
+        return (len(werte(s)) >= 2 and s.st[ZIEL] == "1015.0" and merker(s)["s"] != "ok"), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}"
+    add("99 Steht auf 1000 W, Wechselrichter nimmt höchstens 1015: nur 15 W bewegt → nicht gesetzt, versucht weiter", 8, c99,
+        f_stufe="Aktiv", f_werte=fw(), sco="manual", wert=1000.0, merker=js(w=1000, s="ok", p=0, k=0, f=0, b=0, r=0),
+        max_wert=1015)
+
+    def c100(s):
+        return (werte(s) == [1500] and s.st[ZIEL] == "1016.0" and merker(s)["s"] == "ok"), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}"
+    add("100 Steht auf 1000 W, Wechselrichter nimmt höchstens 1016: 16 W bewegt → in Ordnung", 8, c100, f_stufe="Aktiv",
+        f_werte=fw(), sco="manual", wert=1000.0, merker=js(w=1000, s="ok", p=0, k=0, f=0, b=0, r=0), max_wert=1016)
+
+    def c101(s):
+        return (werte(s) == [-500] and s.st[ZIEL] == "-200.0" and merker(s)["s"] == "ok" and not logs(s, *HAND)), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}, Logbuch {logs(s)}"
+    add("101 Spitzen kappen, Wechselrichter nimmt höchstens 200 W: −200 W ist nicht harmlos → in Ordnung", 8, c101,
+        k_stufe="Aktiv", k_werte=js(ka=1), soc="20.0", max_wert=200)
+
+    def c102(s):
+        return (len(werte(s)) >= 2 and s.st[ZIEL] == "0.0" and merker(s)["s"] != "ok"), \
+            f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}"
+    add("102 Einspeisen 10 W, Wechselrichter zeigt 0 W: nah am Soll, aber 0 → nicht gesetzt, versucht weiter", 6, c102,
+        f_stufe="Aktiv", f_werte=fw(p=10), abweichung=-10)
     return R
 
 
