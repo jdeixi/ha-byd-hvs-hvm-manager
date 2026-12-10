@@ -36,7 +36,8 @@ from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
-                    CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
+                    CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_KALIB_STUFE, CONF_AUSGLEICH_STUFE, CONF_KNOEPFE_STUFE, CONF_WOCHE_STUFE,
+                    KALIB_ROLLEN, KALIB_TEXTE, AUSGLEICH_ROLLEN, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, NETZZIEL_ROLLEN, LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, STEUER_OPTIONEN, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -70,6 +71,12 @@ LASTSPITZEN_HAENGT = "lastspitzen_haengt"  # ab 2.0, Baustein 4: Netz-Ladeleistu
 RESERVE_DOPPELT = "reserve_doppelt"  # ab 2.0, Baustein 4 (Z-031)
 WINTER_DOPPELT = "winter_doppelt"  # ab 2.0, Baustein 4 (Z-031)
 WINTER_HAENGT = "winter_haengt"  # ab 2.0, Baustein 4: Laden & Halten vorbei, Ziel noch erhöht (Merker „an“), niemand stellt zurück
+KALIB_DOPPELT = "kalib_doppelt"  # ab 2.0, Baustein 5 (Z-031)
+KALIB_HAENGT = "kalib_haengt"  # ab 2.0, Baustein 5: Entladen begrenzt (Merker an), niemand löst
+AUSGLEICH_DOPPELT = "ausgleich_doppelt"  # ab 2.0, Baustein 5 (Z-031)
+AUSGLEICH_HAENGT = "ausgleich_haengt"  # ab 2.0, Baustein 5: Durchgang läuft (Ziel verstellt), niemand führt ihn weiter
+KNOEPFE_DOPPELT = "knoepfe_doppelt"  # ab 2.0, Baustein 5 (Z-031)
+WOCHE_DOPPELT = "woche_doppelt"  # ab 2.0, Baustein 5 (Z-031)
 RESERVE_HAENGT = "reserve_haengt"  # ab 2.0, Baustein 4: Reserve verstellt (Merker „Aktiv“), niemand führt nach
 LASTSPITZEN_ZAEHLT_NICHT = "lastspitzen_zaehlt_nicht"  # ab 2.0, Baustein 4: Monatsspitzen da, aber niemand zählt
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
@@ -77,7 +84,8 @@ HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VER
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
             ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT, SANFT_DOPPELT,
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
-            LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT)
+            LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
+            KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -148,6 +156,16 @@ class Befund:
     # ab 2.0: laut Merker hat die Winter-Schonung Laden & Halten gestartet, es ist vorbei und das Ziel steht noch auf
     # dem Winter-Wert – aber weder 2.0 („Aktiv“) noch eine alte Automation stellt es zurück
     winter_haengt: bool = False
+    kalib_doppelt: tuple[str, ...] = ()
+    # ab 2.0: die Kalibrierhilfe begrenzt das Entladen (Merker an, Steuermodus „Entladebegrenzung“), aber weder 2.0
+    # („Aktiv“) noch eine alte Automation löst – der Akku bliebe begrenzt
+    kalib_haengt: bool = False
+    ausgleich_doppelt: tuple[str, ...] = ()
+    # ab 2.0: laut Merker läuft ein Durchgang und das Ziel steht auf seinem Wert, aber weder 2.0 („Aktiv“) noch eine
+    # alte Automation führt ihn weiter – das Ziel bliebe verstellt
+    ausgleich_haengt: bool = False
+    knoepfe_doppelt: tuple[str, ...] = ()
+    woche_doppelt: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -158,7 +176,9 @@ class Befund:
                 "entlade_bremse_doppelt": len(self.entlade_bremse_doppelt), "vollladen_doppelt": len(self.vollladen_doppelt),
                 "sanft_doppelt": len(self.sanft_doppelt), "zeitplan_doppelt": len(self.zeitplan_doppelt),
                 "netzziel_doppelt": len(self.netzziel_doppelt), "lastspitzen_doppelt": len(self.lastspitzen_doppelt),
-                "reserve_doppelt": len(self.reserve_doppelt), "winter_doppelt": len(self.winter_doppelt)}
+                "reserve_doppelt": len(self.reserve_doppelt), "winter_doppelt": len(self.winter_doppelt),
+                "kalib_doppelt": len(self.kalib_doppelt), "ausgleich_doppelt": len(self.ausgleich_doppelt),
+                "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -506,6 +526,84 @@ def winter_haengt(hass: HomeAssistant) -> bool:
 
 
 @callback
+def kalib_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Kalibrierhilfe“, die noch laufen, obwohl die Kalibrierhilfe in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_KALIB_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_kalib(hass, eigen.options) or ())
+
+
+@callback
+def kalib_haengt(hass: HomeAssistant) -> bool:
+    """Die Kalibrierhilfe greift (Merker an, Steuermodus „Entladebegrenzung“), aber niemand kann lösen: 2.0 steht nicht
+    auf „Aktiv“ und keine alte Kalibrierhilfe ist an. Unklar = kein Hinweis. Nur gelesen."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_KALIB_STUFE) == STUFE_AKTIV:
+        return False
+    o = eigen.options
+    merker = str(o.get("eb_kalib") or ENTLADE_BREMSE_ROLLEN["eb_kalib"][1] or "")
+    steuermodus = str(o.get("st_steuermodus") or "")
+    opt = str(o.get("kh_opt_grenze") or KALIB_TEXTE["kh_opt_grenze"][1])
+    m, s = hass.states.get(merker), hass.states.get(steuermodus) if steuermodus else None
+    if m is None or m.state != "on" or s is None or s.state != opt:
+        return False
+    alte = altbestand.alte_kalib(hass, o)
+    return alte is not None and not alte
+
+
+@callback
+def ausgleich_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Ausgleichs-Halten“, die noch laufen, obwohl es in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_AUSGLEICH_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_ausgleich(hass, eigen.options) or ())
+
+
+@callback
+def knoepfe_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Akku – Knöpfe in Meldungen“, die noch laufen, obwohl die Knöpfe in 2.0 auf „Aktiv“ stehen (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_KNOEPFE_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_knoepfe(hass) or ())
+
+
+@callback
+def woche_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Akku – Wochenbericht“, die noch laufen, obwohl er in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_WOCHE_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_wochenbericht(hass, eigen.options) or ())
+
+
+@callback
+def ausgleich_haengt(hass: HomeAssistant) -> bool:
+    """Laut Merker „Ausgleichs-Halten“ läuft ein Durchgang (laden/senken/fenster/ende), das Ziel steht auf seinem Wert (g)
+    und der Wert von vorher (z) ist gemerkt – aber niemand führt ihn weiter: 2.0 nicht „Aktiv“ und keine alte
+    Automation an. Dann bliebe das Ziel verstellt. Nur gelesen."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_AUSGLEICH_STUFE) == STUFE_AKTIV:
+        return False
+    o = eigen.options
+    st = hass.states.get(str(o.get("ag_merker") or AUSGLEICH_ROLLEN["ag_merker"][1]))
+    ziel = hass.states.get(str(o.get("st_ziel") or STEUER_ROLLEN["st_ziel"][1]))
+    if st is None or not st.state.startswith("{") or ziel is None:
+        return False
+    try:
+        m = json.loads(st.state)
+        if (not isinstance(m, dict) or m.get("s") not in ("laden", "senken", "fenster", "ende") or float(m.get("z")) < 10
+                or float(ziel.state) != float(m.get("g"))):
+            return False
+    except (ValueError, TypeError):
+        return False
+    alte = altbestand.alte_ausgleich(hass, o)
+    return alte is not None and not alte
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -542,7 +640,13 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "reserve_doppelt": reserve_doppelt(hass),
               "reserve_haengt": reserve_haengt(hass),
               "winter_doppelt": winter_doppelt(hass),
-              "winter_haengt": winter_haengt(hass)}
+              "winter_haengt": winter_haengt(hass),
+              "kalib_doppelt": kalib_doppelt(hass),
+              "kalib_haengt": kalib_haengt(hass),
+              "ausgleich_doppelt": ausgleich_doppelt(hass),
+              "ausgleich_haengt": ausgleich_haengt(hass),
+              "knoepfe_doppelt": knoepfe_doppelt(hass),
+              "woche_doppelt": woche_doppelt(hass)}
     if not eintraege:
         return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
                       **halten)
@@ -600,7 +704,12 @@ def hinweise(b: Befund) -> set[str]:
                | ({LASTSPITZEN_HAENGT} if b.lastspitzen_haengt else set())
                | ({LASTSPITZEN_ZAEHLT_NICHT} if b.lastspitzen_zaehlt_nicht else set())
                | ({RESERVE_DOPPELT} if b.reserve_doppelt else set()) | ({RESERVE_HAENGT} if b.reserve_haengt else set())
-               | ({WINTER_DOPPELT} if b.winter_doppelt else set()) | ({WINTER_HAENGT} if b.winter_haengt else set()))
+               | ({WINTER_DOPPELT} if b.winter_doppelt else set()) | ({WINTER_HAENGT} if b.winter_haengt else set())
+               | ({KALIB_DOPPELT} if b.kalib_doppelt else set()) | ({KALIB_HAENGT} if b.kalib_haengt else set())
+               | ({AUSGLEICH_DOPPELT} if b.ausgleich_doppelt else set())
+               | ({AUSGLEICH_HAENGT} if b.ausgleich_haengt else set())
+               | ({KNOEPFE_DOPPELT} if b.knoepfe_doppelt else set())
+               | ({WOCHE_DOPPELT} if b.woche_doppelt else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

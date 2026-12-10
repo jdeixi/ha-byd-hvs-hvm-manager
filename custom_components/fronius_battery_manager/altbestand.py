@@ -35,7 +35,8 @@ from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIE
                     STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
                     ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, LASTSPITZEN_BP_EINGABEN,
                     LASTSPITZEN_ROLLEN, RESERVE_BP_EINGABEN, RESERVE_ROLLEN, WINTER_BP_EINGABEN, WINTER_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
-                    ZELL_OPTIONEN)
+                    AUSGLEICH_BP_EINGABEN, AUSGLEICH_ROLLEN, CONF_KALIB_SKRIPT, KALIB_BP_EINGABEN, KALIB_ROLLEN,
+                    ZELL_OPTIONEN, CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, WOCHE_BP_EINGABEN, WOCHE_ROLLEN)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -863,4 +864,178 @@ def winter_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
             optionen[opt] = wert
         elif isinstance(wert, list):
             optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Kalibrierhilfe und Ausgleichs-Halten (Baustein 5): gleiche Form wie oben, darum gemeinsam
+
+KALIB_BLUEPRINTS = ("fronius_akku_kalibrierhilfe.yaml", "fronius_akku_kalibrierhilfe_en.yaml")
+AUSGLEICH_BLUEPRINTS = ("fronius_akku_ausgleich.yaml", "fronius_akku_ausgleich_en.yaml")
+
+
+@callback
+def _bp_automationen(hass: HomeAssistant, namen: tuple[str, ...]) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus einem Blueprint von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in namen]
+
+
+@callback
+def _alte_bp(hass: HomeAssistant, namen: tuple[str, ...], merkmale: tuple[str, ...], titel: str) -> list[str] | None:
+    """Eingeschaltete alte Automationen: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA ein Merkmal nennt.
+    None = nicht prüfbar."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in _bp_automationen(hass, namen)}
+        for merkmal in merkmale:
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „%s“ nicht prüfbar – 2.0 schreibt dafür nicht", titel, exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def _bp_vorgaben(hass: HomeAssistant, namen: tuple[str, ...], tabelle: dict[str, str], titel: str) -> tuple[dict[str, Any],
+                                                                                                          dict[str, Any]]:
+    """(Optionen, Eingaben) aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau eine gibt). Nie eine
+    Ausnahme."""
+    try:
+        liste = _bp_automationen(hass, namen)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „%s“ von 1.x nicht lesbar – keine Vorgaben", titel)
+        return {}, {}
+    if len(liste) != 1:
+        return {}, {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in tabelle.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+        elif isinstance(wert, list):
+            optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
+    return optionen, eingaben
+
+
+def kalib_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene Kalibrierhilfe zu erkennen ist: sie schreibt „zuletzt“ (nur sie). Nicht der Merker
+    „greift ein“ – den lesen die Entlade-Bremse, die Winter-Schonung und das Ausgleichs-Halten."""
+    e = str(options.get("kh_zuletzt") or KALIB_ROLLEN["kh_zuletzt"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def kalib_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    return _bp_automationen(hass, KALIB_BLUEPRINTS)
+
+
+@callback
+def alte_kalib(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Kalibrierhilfe“ (Blueprint oder handgeschrieben mit „zuletzt“). Dann bleibt 2.0
+    bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    return _alte_bp(hass, KALIB_BLUEPRINTS, kalib_merkmale(options), "Kalibrierhilfe")
+
+
+@callback
+def kalib_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Kalibrierhilfe“ aus der alten Automation, dazu das Skript nach dem Lösen."""
+    optionen, eingaben = _bp_vorgaben(hass, KALIB_BLUEPRINTS, KALIB_BP_EINGABEN, "Kalibrierhilfe")
+    if skript := _skript(eingaben.get("release_actions")):
+        optionen[CONF_KALIB_SKRIPT] = skript
+    return optionen
+
+
+def ausgleich_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran ein handgeschriebenes Ausgleichs-Halten zu erkennen ist: es schreibt den Merker (nur es)."""
+    e = str(options.get("ag_merker") or AUSGLEICH_ROLLEN["ag_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def ausgleich_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    return _bp_automationen(hass, AUSGLEICH_BLUEPRINTS)
+
+
+@callback
+def alte_ausgleich(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Ausgleichs-Halten“ (Blueprint oder handgeschrieben mit dem Merker)."""
+    return _alte_bp(hass, AUSGLEICH_BLUEPRINTS, ausgleich_merkmale(options), "Ausgleichs-Halten")
+
+
+@callback
+def ausgleich_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Ausgleichs-Halten“ aus der alten Automation."""
+    return _bp_vorgaben(hass, AUSGLEICH_BLUEPRINTS, AUSGLEICH_BP_EINGABEN, "Ausgleichs-Halten")[0]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Knöpfe in Meldungen (Baustein 5): Blueprint ohne Helfer; eine handgeschriebene ist nicht zu erkennen (sie nennt nur
+# Schalter und Helfer, die viele lesen)
+
+KNOEPFE_BLUEPRINTS = ("akku_knoepfe.yaml", "akku_knoepfe_en.yaml")
+
+
+@callback
+def knoepfe_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    return _bp_automationen(hass, KNOEPFE_BLUEPRINTS)
+
+
+@callback
+def alte_knoepfe(hass: HomeAssistant) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Akku – Knöpfe in Meldungen“. Dann bleibt 2.0 bei „Nur beobachten“."""
+    return _alte_bp(hass, KNOEPFE_BLUEPRINTS, (), "Knöpfe in Meldungen")
+
+
+@callback
+def knoepfe_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Knöpfe in Meldungen“: die Personen aus der alten Automation, der Link aus den alten
+    Automationen „Laden & Halten“, „Vollladen“ und „Wochenbericht“ (nur wenn dort genau einer steht)."""
+    optionen, _ = _bp_vorgaben(hass, KNOEPFE_BLUEPRINTS, {"people": CONF_KNOEPFE_PERSONEN}, "Knöpfe in Meldungen")
+    try:
+        links = {str(e.get("dashboard_url") or "").strip()
+                 for namen in (HALTEN_BLUEPRINTS, VOLLLADEN_BLUEPRINTS, WOCHE_BLUEPRINTS)
+                 for _ent, e in _bp_automationen(hass, namen)} - {""}
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Link der alten Automationen nicht lesbar – keine Vorgabe")
+        links = set()
+    if len(links) == 1:
+        optionen[CONF_KNOEPFE_LINK] = links.pop()
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Wochenbericht (Baustein 5): Blueprint mit Merker; eine handgeschriebene erkennt man am Merker (nur sie schreibt ihn)
+
+WOCHE_BLUEPRINTS = ("akku_wochenbericht.yaml", "akku_wochenbericht_en.yaml")
+
+
+def woche_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran ein handgeschriebener Wochenbericht zu erkennen ist: er schreibt den Merker."""
+    e = str(options.get("wb_merker") or WOCHE_ROLLEN["wb_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def woche_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    return _bp_automationen(hass, WOCHE_BLUEPRINTS)
+
+
+@callback
+def alte_wochenbericht(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Akku – Wochenbericht“ (Blueprint oder handgeschrieben mit dem Merker). Dann
+    bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    return _alte_bp(hass, WOCHE_BLUEPRINTS, woche_merkmale(options), "Wochenbericht")
+
+
+@callback
+def woche_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Wochenbericht“ aus der alten Automation (Wochentag als Text "0" … "6")."""
+    optionen = _bp_vorgaben(hass, WOCHE_BLUEPRINTS, WOCHE_BP_EINGABEN, "Wochenbericht")[0]
+    if "wb_tag" in optionen:
+        optionen["wb_tag"] = str(optionen["wb_tag"]).strip()
     return optionen

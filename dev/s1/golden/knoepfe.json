@@ -1,0 +1,2199 @@
+{
+ "blueprint_de": "fronius_akku_knoepfe.yaml",
+ "blueprint_en": "fronius_akku_knoepfe_en.yaml",
+ "szenarien": [
+  {
+   "name": "1 Heute nicht: Prüfzeit + 1 min ausgesetzt, Logbuch",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "2 Heute nicht von einer anderen Person: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-andere"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "3 Heute nicht ohne Benutzer (von außen): nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "4 Heute nicht, Prüfzeit vorbei: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796830140"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "5 Heute nicht, Prüfzeit genau jetzt: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796830210"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "6 Heute nicht, Prüfzeit in 1 s: ausgesetzt",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796830211"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796830271
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 15:30 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 15:31:11",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796830271
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 15:30 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 15:31:11",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "7 Heute nicht, Prüfzeit in genau 12 h: ausgesetzt",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796873410"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796873470
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 03:30 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-10 03:31:10",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796873470
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 03:30 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-10 03:31:10",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "8 Heute nicht, Prüfzeit in 12 h + 1 s: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796873411"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "9 schon länger ausgesetzt: nur Logbuch",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ],
+    "skip": 1796842860
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "10 ausgesetzt bis Prüfzeit + 59 s: neu setzen",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ],
+    "skip": 1796842859
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "11 ausgesetzt bis Prüfzeit + 2 Tage: nur Logbuch",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ],
+    "skip": 1797015600
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-11 19:00:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-11 19:00:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "12 zweimal Heute nicht (zweite Prüfzeit später): beide",
+   "minuten": 3,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ],
+     [
+      70,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796846400"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      70,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796846460
+      }
+     ],
+     [
+      70,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 20:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 20:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      70,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796846460
+      }
+     ],
+     [
+      70,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 20:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 20:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "13 zweimal Heute nicht (zweite Prüfzeit früher): nur Logbuch",
+   "minuten": 3,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796846400"
+      },
+      "u-ich"
+     ],
+     [
+      70,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796846460
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 20:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      70,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 20:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796846460
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 20:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      70,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 20:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "14 Heute nicht, Laden & Halten aus: trotzdem ausgesetzt",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ],
+    "halten": "off"
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "20 Jetzt beenden: Laden & Halten aus, Logbuch",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796826600"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "21 Jetzt beenden, Laden & Halten schon aus: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796826600"
+      },
+      "u-ich"
+     ]
+    ],
+    "halten": "off"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "22 Jetzt beenden, Laden & Halten nicht lesbar: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796826600"
+      },
+      "u-ich"
+     ]
+    ],
+    "halten": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "unavailable",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "unavailable",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "23 Jetzt beenden, Meldung vor genau 12 h: aus",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796787010"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "24 Jetzt beenden, Meldung vor 12 h + 1 s: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796787009"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "25 Jetzt beenden, Zeit 60 s voraus: aus",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830270"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "26 Jetzt beenden, Zeit 61 s voraus: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830271"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "27 Jetzt beenden von einer anderen Person: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-andere"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "28 Jetzt beenden ohne Benutzer: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "29 zweimal Jetzt beenden in derselben Sekunde: beide laufen (Bedingung beim Auslösen)",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ],
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "30 zweimal Jetzt beenden nacheinander: nur der erste",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ],
+     [
+      12,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "40 fremder Knopf: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_ANDERES_1"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "41 ohne action: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {},
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "42 action mit Text davor: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "XAKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "43 action mit Text danach: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200x"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "44 Zeit keine Zahl: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_abc"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "45 Kleinbuchstaben: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "akku_halten_beenden_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "46 action als Zahl: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": 12345
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "47 niemand eingetragen: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ],
+    "eingaben": {
+     "people": []
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "48 Person ohne Benutzer eingetragen: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      null
+     ]
+    ],
+    "eingaben": {
+     "people": [
+      "person.ohne"
+     ]
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "49 beide eingetragen: die andere darf",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-andere"
+     ]
+    ],
+    "eingaben": {
+     "people": [
+      "person.ich",
+      "person.andere"
+     ]
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "50 eingetragene Person fehlt: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ],
+    "eingaben": {
+     "people": [
+      "person.weg"
+     ]
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "51 andere Ereignis-Daten dabei: zählt nur action",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "tag": "x",
+       "reply_text": "y",
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "52 Heute nicht und Jetzt beenden kurz nacheinander",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ],
+     [
+      11,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      11,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      11,
+      "logbuch",
+      "Akku Knöpfe",
+      "ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ],
+     [
+      11,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      11,
+      "logbuch",
+      "Battery buttons",
+      "switched off (button “Stop now” in the notification)",
+      "input_boolean.akku_laden_halten"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "53 Benutzer-ID als andere Schreibweise: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200"
+      },
+      "U-ICH"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "54 Heute nicht mit zwei Zeiten (…_P_P): nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800_1796842800"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "55 Jetzt beenden mit zwei Zeiten (…_T_T): nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_HALTEN_BEENDEN_1796830200_1796830200"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "56 Heute nicht in Kleinbuchstaben: nichts",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "akku_voll_aussetzen_1796842800"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  }
+ ]
+}

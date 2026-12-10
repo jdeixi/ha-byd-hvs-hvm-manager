@@ -35,7 +35,12 @@ from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_
                     NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN, LASTSPITZEN_PFLICHT_GEMEINSAM,
                     LASTSPITZEN_ROLLEN, RESERVE_EINSTELLUNGEN, RESERVE_GEMEINSAM, RESERVE_LISTEN, RESERVE_ROLLEN,
                     WINTER_EINSTELLUNGEN, WINTER_LISTEN, WINTER_PFLICHT_GEMEINSAM, WINTER_ROLLEN,
-                    ZELL_OPTIONEN)
+                    ZELL_OPTIONEN, CONF_KALIB_SKRIPT, CONF_KALIB_STUFE, KALIB_EINSTELLUNGEN, KALIB_PFLICHT_GEMEINSAM,
+                    KALIB_ROLLEN, KALIB_TEXTE, KALIB_ZEITEN, CONF_AUSGLEICH_STUFE, AUSGLEICH_EINSTELLUNGEN,
+                    AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM, AUSGLEICH_ROLLEN, AUSGLEICH_ZEITEN,
+                    CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, CONF_KNOEPFE_STUFE, KNOEPFE_PFLICHT_GEMEINSAM,
+                    CONF_WOCHE_STUFE, WOCHE_KAPAZITAET, WOCHE_LISTEN, WOCHE_PFLICHT_GEMEINSAM, WOCHE_ROLLEN, WOCHE_TAG,
+                    WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -434,6 +439,142 @@ def _winter_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Kalibrierhilfe und Ausgleichs-Halten (Baustein 5): je ein eigener Dialog, eigene Stufe
+_KH_ENT = {"kh_leistung": ("sensor", None), "kh_zelle_min": ("sensor", None), "kh_spannung": ("sensor", None),
+           "kh_tuerme": ("sensor", None), "kh_entladegrenze": ("number", "fronius_modbus"), "kh_stufe": ("input_select", None),
+           "kh_zuletzt": ("input_datetime", None), "kh_werte": ("input_text", None)}
+_KH_ZAHLEN = {"kh_start_soc": (5, 60, 1, "%"), "kh_strom": (0.5, 1.9, 0.1, "A"), "kh_stopp": (3.0, 3.25, 0.005, "V"),
+              "kh_tage": (0, 30, 1, "d"), "kh_freigabe": (1000, 40000, 100, "W")}
+_AG_ENT = {"ag_zelle_min": ("sensor", None), "ag_zelle_max": ("sensor", None), "ag_spreizung": ("sensor", None),
+           "ag_soc": ("sensor", None), "ag_reserve": ("number", "fronius_modbus"), "ag_stufe": ("input_select", None),
+           "ag_merker": ("input_text", None)}
+_AG_LISTEN = {"ag_backup": "binary_sensor", "ag_netzstatus": "sensor"}
+_AG_ZAHLEN = {"ag_start_soc_max": (10, 60, 1, "%"), "ag_oben": (60, 85, 5, "%"), "ag_fenster": (50, 80, 5, "%"),
+              "ag_fenster_zelle": (3.15, 3.3, 0.01, "V"), "ag_fenster_spreizung": (15, 60, 1, "mV"),
+              "ag_ende_spreizung": (10, 40, 1, "mV"), "ag_ende_minuten": (15, 180, 1, "min"),
+              "ag_pruef_minuten": (5, 60, 1, "min"), "ag_halte_zelle": (3.1, 3.3, 0.01, "V"),
+              "ag_zelle_abbruch": (3.45, 3.65, 0.01, "V"), "ag_soc_abbruch": (70, 95, 1, "%"), "ag_oben_stunden": (1, 12, 1, "h")}
+
+
+def _stufe_feld(o: dict[str, Any], opt: str) -> dict[Any, Any]:
+    return {vol.Required(opt, default=o.get(opt, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+        options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST))}
+
+
+def _entitaeten(tabelle: dict[str, tuple[str, str | None]], wert: Any, vorgabe: Any) -> dict[Any, Any]:
+    ent: dict[Any, Any] = {}
+    for opt, (dom, integ) in tabelle.items():
+        cfg = EntitySelectorConfig(domain=dom, integration=integ) if integ else EntitySelectorConfig(domain=dom)
+        ent[vol.Optional(opt, description={"suggested_value": wert(opt, vorgabe(opt))})] = EntitySelector(cfg)
+    return ent
+
+
+def _zahlen(tabelle: dict[str, tuple[float, float, float, str]], einst: dict[str, tuple[str, Any]], wert: Any) -> dict[Any, Any]:
+    return {vol.Required(opt, default=wert(opt, einst[opt][1])): NumberSelector(NumberSelectorConfig(
+        min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+        for opt, (lo, hi, schritt, einheit) in tabelle.items()}
+
+
+def _kalib_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Kalibrierhilfe“, sonst Vorgabe. Tiefste Zelle leer:
+    die der Entlade-Bremse."""
+    from .kalibrierhilfe import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    einst = {opt: (f, v) for opt, (f, v) in KALIB_EINSTELLUNGEN.items()}
+    zeiten: dict[Any, Any] = {vol.Required(opt, default=str(wert(opt, v))): TimeSelector() for opt, (_f, v) in KALIB_ZEITEN.items()}
+    mehr: dict[Any, Any] = {vol.Required(opt, default=str(wert(opt, v))): TextSelector() for opt, (_f, v) in KALIB_TEXTE.items()}
+    mehr[vol.Optional(CONF_KALIB_SKRIPT, description={"suggested_value": wert(CONF_KALIB_SKRIPT)})] = \
+        EntitySelector(EntitySelectorConfig(domain="script"))
+    return vol.Schema({
+        **_stufe_feld(o, CONF_KALIB_STUFE),
+        vol.Required("entitaeten"): section(vol.Schema(_entitaeten(_KH_ENT, wert, lambda x: vorgabe_eigen(x, o))),
+                                            {"collapsed": False}),
+        vol.Required("einstellungen"): section(vol.Schema({**zeiten, **_zahlen(_KH_ZAHLEN, einst, wert), **mehr}),
+                                               {"collapsed": True}),
+    })
+
+
+def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Ausgleichs-Halten“, sonst Vorgabe. Zellen,
+    Ladestand, Notstromreserve und Notstrom-Sensoren leer: die der Bremsen, der Steuerung bzw. von Laden & Halten."""
+    from .ausgleich import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    notstrom: dict[Any, Any] = {}
+    for opt, dom in _AG_LISTEN.items():
+        ersatz = AUSGLEICH_LISTEN[opt][1]
+        notstrom[vol.Optional(opt, description={"suggested_value": wert(opt, o.get(ersatz) or [])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+    zeiten = {vol.Required(opt, default=str(wert(opt, v))): TimeSelector() for opt, (_f, v) in AUSGLEICH_ZEITEN.items()}
+    return vol.Schema({
+        **_stufe_feld(o, CONF_AUSGLEICH_STUFE),
+        vol.Required("entitaeten"): section(vol.Schema(_entitaeten(_AG_ENT, wert, lambda x: vorgabe_eigen(x, o))),
+                                            {"collapsed": False}),
+        vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
+        vol.Required("einstellungen"): section(vol.Schema({**zeiten, **_zahlen(_AG_ZAHLEN, AUSGLEICH_EINSTELLUNGEN, wert)}),
+                                               {"collapsed": True}),
+    })
+
+
+def _knoepfe_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst aus den alten Automationen (Personen: „Knöpfe in Meldungen“, Link: „Laden &
+    Halten“, „Vollladen“ oder „Wochenbericht“)."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    return vol.Schema({
+        **_stufe_feld(o, CONF_KNOEPFE_STUFE),
+        vol.Optional(CONF_KNOEPFE_PERSONEN, default=list(wert(CONF_KNOEPFE_PERSONEN, []) or [])):
+            EntitySelector(EntitySelectorConfig(domain="person", multiple=True)),
+        vol.Optional(CONF_KNOEPFE_LINK, description={"suggested_value": wert(CONF_KNOEPFE_LINK, "")}): TextSelector(),
+    })
+
+
+_WB_ENT = {"wb_merker": ("input_text", None), "wb_kal": ("sensor", None)}
+_WB_LISTEN = {"wb_stufen": "input_select", "wb_pv": "sensor", "wb_preis": "sensor"}
+
+
+def _woche_schema(o: dict[str, Any], vorgaben: dict[str, Any], hass: Any, entry_id: str) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Akku – Wochenbericht“, sonst Vorgabe. Letzte
+    Kalibrierung leer: der eigene Sensor; Stufen leer: die elf Helfer von 1.x; Nennkapazität leer: die des Vollladens."""
+    from . import wochenbericht_kern as WB  # noqa: PLC0415 – nur hier gebraucht
+    from .wochenbericht import kapazitaet, vorgabe_eigen  # noqa: PLC0415
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    listen: dict[Any, Any] = {}
+    for opt, dom in _WB_LISTEN.items():
+        start = wert(opt, list(WB.STUFEN_1X) if opt == "wb_stufen" else [])
+        listen[vol.Optional(opt, description={"suggested_value": list(start or [])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+    tag = str(wert(WOCHE_TAG, WOCHE_TAG_VORGABE))
+    return vol.Schema({
+        **_stufe_feld(o, CONF_WOCHE_STUFE),
+        vol.Required("entitaeten"): section(vol.Schema({**_entitaeten(_WB_ENT, wert, lambda x: vorgabe_eigen(x, hass, entry_id)),
+                                                        **listen}), {"collapsed": False}),
+        vol.Required("einstellungen"): section(vol.Schema({
+            vol.Required(WOCHE_TAG, default=tag if tag in {str(i) for i in range(7)} else WOCHE_TAG_VORGABE): SelectSelector(
+                SelectSelectorConfig(options=[str(i) for i in range(7)], translation_key="wochentag",
+                                     mode=SelectSelectorMode.DROPDOWN)),
+            vol.Required(WOCHE_UHRZEIT, default=str(wert(WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE))): TimeSelector(),
+            vol.Required(WOCHE_KAPAZITAET, default=wert(WOCHE_KAPAZITAET, kapazitaet(o))): NumberSelector(NumberSelectorConfig(
+                min=1, max=200, step=0.1, unit_of_measurement="kWh", mode=NumberSelectorMode.BOX)),
+        }), {"collapsed": True}),
+    })
+
+
+def _zahl_sauber(wert: Any) -> Any:
+    x = round(float(wert), 3)
+    return int(x) if x == int(x) else x
+
+
 def _zeitplan_vorgabe(opt: str) -> str | None:
     for tabelle in (STEUER_ROLLEN, HALTEN_ROLLEN, VOLLLADEN_ROLLEN):
         if opt in tabelle:
@@ -563,7 +704,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
                                                                       "bremsen", "vollladen", "netzladen_sanft",
                                                                       "zeitplan", "netzziel", "lastspitzen", "reserve",
-                                                                      "winter"])
+                                                                      "winter", "kalibrierhilfe", "ausgleich", "knoepfe",
+                                                                      "wochenbericht"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -881,6 +1023,147 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="winter", data_schema=_winter_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_ws": ", ".join(alte) if alte else "–"})
+
+    async def async_step_kalibrierhilfe(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Kalibrierhilfe (Baustein 5): Stufe, eigene Entitäten, Einstellungen. Akku-Modus, Ladestand, Speicher-Steuermodus,
+        Merker der Bremse, Schalter „Laden & Halten“ und Option „auto“ kommen aus „Akku-Steuerung“, der Merker
+        „Kalibrierhilfe greift ein“ aus „Bremsen“. Vorgaben aus der alten Automation „Kalibrierhilfe“."""
+        from .kalibrierhilfe import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.kalib_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in (*KALIB_ROLLEN, CONF_KALIB_SKRIPT):
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in KALIB_EINSTELLUNGEN:
+                if opt in neu:
+                    neu[opt] = _zahl_sauber(neu[opt])
+            for opt in (*KALIB_ZEITEN, *KALIB_TEXTE):
+                if opt in neu:
+                    neu[opt] = str(neu[opt] or "").strip()
+            if neu.get(CONF_KALIB_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o)) for opt, (_f, _v, pflicht) in KALIB_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in KALIB_PFLICHT_GEMEINSAM)):
+                errors["base"] = "kalib_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*KALIB_ROLLEN, CONF_KALIB_SKRIPT, *KALIB_ZEITEN, *KALIB_TEXTE):
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_kalib(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="kalibrierhilfe", data_schema=_kalib_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_kh": ", ".join(alte) if alte else "–"})
+
+    async def async_step_ausgleich(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Ausgleichs-Halten (Baustein 5): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus, Ziel,
+        Schalter und Merker von „Laden & Halten“ kommen aus „Akku-Steuerung“, „Halten bis“ und Feinwerte aus „Laden &
+        Halten“, der Merker der Kalibrierhilfe aus „Bremsen“, Helfer und Prüfzeit des Vollladens aus „Vollladen“.
+        Vorgaben aus der alten Automation „Ausgleichs-Halten“."""
+        from .ausgleich import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.ausgleich_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in AUSGLEICH_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in AUSGLEICH_LISTEN:
+                if opt in neu:
+                    neu[opt] = [str(x).strip() for x in (neu[opt] or []) if str(x or "").strip()]
+            for opt in AUSGLEICH_EINSTELLUNGEN:
+                if opt in neu:
+                    neu[opt] = _zahl_sauber(neu[opt])
+            for opt in AUSGLEICH_ZEITEN:
+                if opt in neu:
+                    neu[opt] = str(neu[opt] or "").strip()
+            if neu.get(CONF_AUSGLEICH_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o))
+                        for opt, (_f, _v, pflicht) in AUSGLEICH_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in AUSGLEICH_PFLICHT_GEMEINSAM)):
+                errors["base"] = "ausgleich_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*AUSGLEICH_ROLLEN, *AUSGLEICH_ZEITEN):
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                for opt in AUSGLEICH_LISTEN:  # leer = wie Laden & Halten
+                    if opt in neu and not neu[opt]:
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_ausgleich(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="ausgleich", data_schema=_ausgleich_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_ag": ", ".join(alte) if alte else "–"})
+
+    async def async_step_knoepfe(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Knöpfe in Meldungen (Baustein 5): Stufe, Personen, Link in den Meldungen von Vollladen und Laden & Halten.
+        Schalter „Laden & Halten“ kommt aus „Akku-Steuerung“, „Vollladen aussetzen bis“ aus „Vollladen“. Vorgaben aus
+        den alten Automationen."""
+        from .knoepfe import vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.knoepfe_vorgaben(self.hass)
+        if user_input is not None:
+            neu = dict(user_input)
+            neu[CONF_KNOEPFE_PERSONEN] = [str(x).strip() for x in (neu.get(CONF_KNOEPFE_PERSONEN) or []) if str(x or "").strip()]
+            neu[CONF_KNOEPFE_LINK] = str(neu.get(CONF_KNOEPFE_LINK) or "").strip()
+            if neu.get(CONF_KNOEPFE_STUFE, STUFE_AUS) != STUFE_AUS and any(
+                    not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in KNOEPFE_PFLICHT_GEMEINSAM):
+                errors["base"] = "knoepfe_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (CONF_KNOEPFE_PERSONEN, CONF_KNOEPFE_LINK):
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(dict(user_input) if user_input else {})}
+        alte = altbestand.alte_knoepfe(self.hass) or []
+        return self.async_show_form(
+            step_id="knoepfe", data_schema=_knoepfe_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_kn": ", ".join(alte) if alte else "–"})
+
+    async def async_step_wochenbericht(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wochenbericht (Baustein 5): Stufe, Merker, Sensoren, Stufen der Automatiken, Wochentag, Uhrzeit, Nennkapazität.
+        Akku-Modus und Ladestand kommen aus „Akku-Steuerung“, der Link aus „Knöpfe in Meldungen“. Vorgaben aus der alten
+        Automation „Akku – Wochenbericht“."""
+        from .wochenbericht import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.woche_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in WOCHE_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in WOCHE_LISTEN:
+                neu[opt] = [str(x).strip() for x in (neu.get(opt) or []) if str(x or "").strip()]
+            if WOCHE_KAPAZITAET in neu:
+                neu[WOCHE_KAPAZITAET] = _zahl_sauber(neu[WOCHE_KAPAZITAET])
+            for opt in (WOCHE_TAG, WOCHE_UHRZEIT):
+                if opt in neu:
+                    neu[opt] = str(neu[opt] or "").strip()
+            if neu.get(CONF_WOCHE_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, self.hass, self._entry.entry_id))
+                        for opt, (_f, _v, pflicht) in WOCHE_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in WOCHE_PFLICHT_GEMEINSAM)):
+                errors["base"] = "woche_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*WOCHE_ROLLEN, *WOCHE_LISTEN, WOCHE_UHRZEIT):  # leer = Vorgabe
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_wochenbericht(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="wochenbericht",
+            data_schema=_woche_schema(jetzt if user_input else dict(o), vorgaben, self.hass, self._entry.entry_id),
+            errors=errors, description_placeholders={"alte_wb": ", ".join(alte) if alte else "–",
+                                                     "link": str(o.get(CONF_KNOEPFE_LINK) or "–")})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

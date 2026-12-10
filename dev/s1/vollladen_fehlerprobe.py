@@ -67,7 +67,7 @@ M = [
   'd_soll = max([min([zahl(w.attribut(r.dauer, "max"), 99), s.max_hours]), zahl(w.attribut(r.dauer, "min"), 0)])'),
  ('"t": int(w.jetzt().timestamp()), "ps": float(p_soll), "ds": float(d_soll)})})', '"t": int(w.jetzt().timestamp())})})'),
  ('and zahl(w.zustand(r.dauer), 0) == float(d_soll)), 30)', '), 30)'),
- ('        if not fertig:\n            yield Meldung("fehler", t["t_fehler"], t["fehler"])\n            return\n', ''),
+ ('        if not fertig:\n            yield self._meldung("fehler", t["t_fehler"], t["fehler"])\n            return\n', ''),
  ('ende = t["start_sanft"] if self._an(w, r.sanft, AKTIV) else', 'ende = t["start_sanft"] if False else'),
  ('return json.dumps(v, ensure_ascii=False, separators=(",", ":"))', 'return json.dumps(v, ensure_ascii=False)'),
  ('"ausgesetzt_fmt": "%d.%m. %H:%M",', '"ausgesetzt_fmt": "%d.%m. %H:%M:%S",'),

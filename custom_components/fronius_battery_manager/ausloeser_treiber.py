@@ -8,8 +8,10 @@ Blueprints auswertet (gelesen in 2024.11.3 und 2026.12.0):
 - **Vorlage:** löst beim Wechsel auf wahr aus – aber nur, wenn sie vorher falsch war („scharf“). Beim Einhängen ist sie
   nur scharf, wenn sie falsch ist (was beim Start schon wahr ist, löst also nicht aus). Mit Dauer (``for:``) erst nach
   Ablauf; wird sie vorher falsch, verfällt das.
-- **Uhrzeit** aus einem ``input_datetime``, **Takt** alle n Minuten (Sekunde 0, Ortszeit) oder alle n Sekunden,
-  **Start**.
+- **Uhrzeit** aus einem ``input_datetime`` oder fest (``AufTageszeit``), **Takt** alle n Minuten (Sekunde 0, Ortszeit)
+  oder alle n Sekunden, **Start**.
+- **Ereignis** (``AufEreignis``, ab Baustein 5): jedes Ereignis dieses Typs auf dem Bus, mit seinen Daten und dem
+  Benutzer seines Kontexts (z. B. ein Knopf in einer Push-Meldung).
 
 Die obersten Variablen und die Bedingung rechnet der Kern beim Auslösen (``schnappschuss``), noch im Rückruf – ein
 Auslöser, den die Bedingung verwirft, belegt keinen Platz in der Schlange. Fallen Uhrzeit und Takt in dieselbe Sekunde,
@@ -25,11 +27,11 @@ import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_point_in_utc_time, async_track_time_change
 from homeassistant.util import dt as dt_util
 
-from .ablauf import AufStart, AufTakt, AufUhrzeit, AufVorlage, AufZustand, Ausloeser, passt_zustand
+from .ablauf import AufEreignis, AufStart, AufTageszeit, AufTakt, AufUhrzeit, AufVorlage, AufZustand, Ausloeser, passt_zustand
 from .treiber import Treiber, Verbund
 
 _LOGGER = logging.getLogger(__name__)
@@ -75,6 +77,12 @@ class AusloeserTreiber(Treiber):
         for n in sorted({t.sekunden for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
             # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig
             self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=f"/{n}"))
+        for z in sorted({t.zeit for t in self.specs if isinstance(t, AufTageszeit)}):
+            # wie ``trigger: time`` mit fester Uhrzeit; fällt sie auf einen Takt, kommen beide in einem Aufruf von _zeit
+            h, m, s = (int(x) for x in z.split(":"))
+            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, hour=h, minute=m, second=s))
+        for typ in sorted({t.typ for t in self.specs if isinstance(t, AufEreignis)}):
+            self._ab.append(self.hass.bus.async_listen(typ, self._ereignis))
 
     @callback
     def async_stop(self) -> None:
@@ -102,6 +110,18 @@ class AusloeserTreiber(Treiber):
             return
         if x is not None:
             self.ausloesen(x)
+
+    @callback
+    def _ereignis(self, event: Event) -> None:
+        """Ein Ereignis auf dem Bus: Auslöser in der Reihenfolge des Blueprints."""
+        daten = self._ereignis_daten(event)
+        for t in self.specs:
+            if isinstance(t, AufEreignis) and t.typ == event.event_type:
+                self.feuern(Ausloeser(t.id, user_id=event.context.user_id, ereignis=dict(daten)))
+
+    def _ereignis_daten(self, event: Event) -> dict[str, Any]:
+        """Die Daten des Ereignisses für den Kern (Unterklassen dürfen ergänzen, z. B. der Wochenbericht)."""
+        return dict(event.data)
 
     @callback
     def _beim_start(self, _hass: HomeAssistant) -> None:
@@ -222,6 +242,11 @@ class AusloeserTreiber(Treiber):
                     faellig.append(t)
                 else:
                     self._uhr_planen(i, t)
+            elif isinstance(t, AufTageszeit):
+                sekunde = lokal.replace(microsecond=0)
+                if sekunde.strftime("%H:%M:%S") == t.zeit and self._takt_zuletzt.get(i) != sekunde:
+                    self._takt_zuletzt[i] = sekunde
+                    faellig.append(t)
             elif isinstance(t, AufTakt) and t.sekunden:
                 sekunde = lokal.replace(microsecond=0)
                 if lokal.second % t.sekunden == 0 and self._takt_zuletzt.get(i) != sekunde:

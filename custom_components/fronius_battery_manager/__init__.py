@@ -79,6 +79,10 @@ from .netzziel import NetzzielTreiber
 from .lastspitzen import LastspitzenTreiber
 from .reserve import ReserveTreiber
 from .winter_schonung import WinterTreiber
+from .kalibrierhilfe import KalibrierhilfeTreiber
+from .ausgleich import AusgleichTreiber
+from .knoepfe import KnoepfeTreiber
+from .wochenbericht import WochenberichtTreiber
 from .zeitplan import ZeitplanTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
@@ -147,11 +151,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     lastspitzen = LastspitzenTreiber(hass, entry, verbund)
     reserve = ReserveTreiber(hass, entry, verbund)
     winter = WinterTreiber(hass, entry, verbund)
+    kalib = KalibrierhilfeTreiber(hass, entry, verbund)
+    ausgleich = AusgleichTreiber(hass, entry, verbund)
+    knoepfe = KnoepfeTreiber(hass, entry, verbund)
+    woche = WochenberichtTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
                                  halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
-                                 winter=winter)
+                                 winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
+                                 woche=woche)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -177,6 +186,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     lastspitzen.async_start()  # Lastspitzen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
     reserve.async_start()  # Reserve nachführen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
     winter.async_start()  # Winter-Schonung (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
+    kalib.async_start()  # Kalibrierhilfe (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    ausgleich.async_start()  # Ausgleichs-Halten (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    knoepfe.async_start()  # Knöpfe in Meldungen (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    woche.async_start()  # Wochenbericht (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -207,6 +220,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.reserve.async_stop()
     if entry.runtime_data.winter is not None:
         entry.runtime_data.winter.async_stop()
+    if entry.runtime_data.kalib is not None:
+        entry.runtime_data.kalib.async_stop()
+    if entry.runtime_data.ausgleich is not None:
+        entry.runtime_data.ausgleich.async_stop()
+    if entry.runtime_data.knoepfe is not None:
+        entry.runtime_data.knoepfe.async_stop()
+    if entry.runtime_data.woche is not None:
+        entry.runtime_data.woche.async_stop()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
@@ -255,6 +276,14 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.reserve.apply()
     if entry.runtime_data.winter is not None:
         entry.runtime_data.winter.apply()
+    if entry.runtime_data.kalib is not None:
+        entry.runtime_data.kalib.apply()
+    if entry.runtime_data.ausgleich is not None:
+        entry.runtime_data.ausgleich.apply()
+    if entry.runtime_data.knoepfe is not None:
+        entry.runtime_data.knoepfe.apply()
+    if entry.runtime_data.woche is not None:
+        entry.runtime_data.woche.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -725,6 +754,10 @@ class Runtime:
     lastspitzen: LastspitzenTreiber | None = None  # Monatsspitze und Netzladen begrenzen (2.0, Baustein 4)
     reserve: ReserveTreiber | None = None  # Reserve nachführen (2.0, Baustein 4)
     winter: WinterTreiber | None = None  # Winter-Schonung (2.0, Baustein 4)
+    kalib: KalibrierhilfeTreiber | None = None  # Kalibrierhilfe (2.0, Baustein 5)
+    ausgleich: AusgleichTreiber | None = None  # Ausgleichs-Halten (2.0, Baustein 5)
+    knoepfe: KnoepfeTreiber | None = None  # Knöpfe in Meldungen (2.0, Baustein 5)
+    woche: WochenberichtTreiber | None = None  # Wochenbericht (2.0, Baustein 5)
 
 
 class Poller:

@@ -32,7 +32,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 import logging
 from typing import Any
@@ -48,7 +48,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
 
 from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte, sprache
-from .const import CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
+from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 
 _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
@@ -508,8 +508,19 @@ class Treiber:
             return
         ziel = str(self.entry.options.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
         if ziel != WARN_SEITENLEISTE and self.hass.services.has_service("notify", ziel):
+            daten: dict[str, Any] = {"title": m.titel, "message": m.text}
+            m = self._ohne_tote_knoepfe(m)
+            if ziel.startswith("mobile_app_") and (m.knoepfe or m.link):
+                # Knöpfe und Link nur an die Companion-App (andere Dienste kennen „data.actions“ nicht); „url“ öffnet die
+                # Seite unter iOS beim Tippen, „clickAction“ unter Android (Baustein 5)
+                extra: dict[str, Any] = {}
+                if m.knoepfe:
+                    extra["actions"] = [dict(k) for k in m.knoepfe]
+                if m.link:
+                    extra["url"] = extra["clickAction"] = m.link
+                daten["data"] = extra
             try:
-                await self.hass.services.async_call("notify", ziel, {"title": m.titel, "message": m.text}, blocking=True)
+                await self.hass.services.async_call("notify", ziel, daten, blocking=True)
                 return
             except Exception as err:  # noqa: BLE001 – eine Meldung darf nie verloren gehen
                 _LOGGER.warning("Push an notify.%s ging nicht (%s) – Meldung kommt in Home Assistant", ziel, err)
@@ -521,6 +532,18 @@ class Treiber:
                 "notification_id": self.MELDUNG + ("_fehler" if m.anlass == "fehler" else "")}, blocking=True)
         except Exception:  # noqa: BLE001
             _LOGGER.exception("%s: Meldung ging nicht", self.NAME)
+
+    def _ohne_tote_knoepfe(self, m: Meldung) -> Meldung:
+        """„Heute nicht“ und „Jetzt beenden“ nur, wenn jemand sie annimmt: „Knöpfe in Meldungen“ von 2.0 nicht auf „Aus“
+        oder eine alte Automation dafür an (1.x schickte sie immer). Der Knopf zur Seite bleibt (Baustein 5)."""
+        if not any(k.get("action") != "URI" for k in m.knoepfe):
+            return m
+        if self.entry.options.get(CONF_KNOEPFE_STUFE, STUFE_AUS) != STUFE_AUS:
+            return m
+        from . import altbestand  # noqa: PLC0415 – erst hier gebraucht
+        if altbestand.alte_knoepfe(self.hass):
+            return m
+        return replace(m, knoepfe=tuple(k for k in m.knoepfe if k.get("action") == "URI"))
 
     @callback
     def _log(self, name: str, text: str, entity_id: str | None) -> None:

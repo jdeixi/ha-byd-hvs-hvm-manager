@@ -17,7 +17,7 @@ from . import altbestand
 from . import laden_halten_kern as LH
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
-from .const import (CONF_HALTEN_STUFE, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, HALTEN_EINSTELLUNGEN, HALTEN_GEMEINSAM,
+from .const import (CONF_HALTEN_STUFE, CONF_KNOEPFE_LINK, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, HALTEN_EINSTELLUNGEN, HALTEN_GEMEINSAM,
                     HALTEN_LISTEN, HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS)
 from .steuerung import stufe
 
@@ -71,7 +71,8 @@ def halten_einstellungen(options: dict[str, Any], sprache_code: str | None) -> L
         vorzeichen="charge" if str(e["vorzeichen"]) == "charge" else "discharge",
         opt_sperren=str(options.get("st_opt_sperren") or STEUER_OPTIONEN["st_opt_sperren"][1]),
         opt_auto=str(options.get("st_opt_auto") or STEUER_OPTIONEN["st_opt_auto"][1]),
-        skript=(str(options.get(CONF_STEUER_SKRIPT) or "").strip() or None), sprache=sprache(sprache_code))
+        skript=(str(options.get(CONF_STEUER_SKRIPT) or "").strip() or None), sprache=sprache(sprache_code),
+        link=str(options.get(CONF_KNOEPFE_LINK) or "").strip())
 
 
 class LadenHaltenTreiber(AusloeserTreiber):
@@ -89,7 +90,7 @@ class LadenHaltenTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_HALTEN_STUFE, CONF_STEUER_ZIEL, CONF_STEUER_SKRIPT, "st_opt_sperren", "st_opt_auto", *HALTEN_GEMEINSAM,
+        keys = (CONF_HALTEN_STUFE, CONF_STEUER_ZIEL, CONF_STEUER_SKRIPT, CONF_KNOEPFE_LINK, "st_opt_sperren", "st_opt_auto", *HALTEN_GEMEINSAM,
                 *HALTEN_ROLLEN, *HALTEN_LISTEN, *HALTEN_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 

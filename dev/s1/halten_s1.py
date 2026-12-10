@@ -564,6 +564,23 @@ def szenarien(P):
         modbus_tot=[(at(0, 50), at(6))], user_events=start_halten())
     add("n25 Notstromreserve: Ziel kurz nicht verfügbar", 10, keine, soc=60,
         user_events=start_halten(minuten_bis=240) + [(at(5), ZIEL, "unavailable", None), (at(6), ZIEL, "50.0", None)])
+
+    # ---- Knöpfe und Link der Push-Meldung (ab Baustein 5) ----
+    def knoepfe_ok(link):
+        def c(s):
+            m = [x for x in s.spur if x[1] == "meldung"]
+            mit = [x for x in m if x[2] in ("start", "halten")]
+            ende = [x for x in m if x[2] == "ende"]
+            ok = bool(mit) and bool(ende) and all(
+                len(x) == 8 and x[7] == link and x[6][0]["action"].startswith("AKKU_HALTEN_BEENDEN_")
+                and x[6][0]["title"] in ("Jetzt beenden", "Stop now")
+                and [k.get("uri") for k in x[6][1:]] == ([link] if link else []) for x in mit)
+            ok = ok and all((len(x) == 6 or x[6] == []) and (x[7] if len(x) == 8 else "") == link for x in ende)
+            return ok, f"{m!r}"[:400]
+        return c
+    add("n26 Meldungen mit Link: „Jetzt beenden“ und Seite, Ende ohne Knöpfe", 50, knoepfe_ok("/lovelace/akku?aks=hold"), soc=46,
+        user_events=start_halten(), eingaben={"dashboard_url": "/lovelace/akku"})
+    add("n27 Meldungen ohne Link: nur „Jetzt beenden“", 50, knoepfe_ok(""), soc=46, user_events=start_halten())
     return R
 
 

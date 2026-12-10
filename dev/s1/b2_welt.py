@@ -34,7 +34,9 @@ A = kern_laden("ablauf")
 
 T0 = datetime(2026, 12, 9, 15, 30, tzinfo=timezone.utc)
 U = "nutzer"
-NOTIFY = [{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}", "anlass": "{{ anlass }}"}}]
+# Knöpfe und Link (ab Baustein 5): nur Vollladen und Laden & Halten haben sie; leer bleibt die Spur wie vorher
+NOTIFY = [{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}", "anlass": "{{ anlass }}",
+                                              "knoepfe": "{{ knoepfe }}", "url": "{{ url }}"}}]
 
 
 def St(**kw):
@@ -56,12 +58,14 @@ def text(t):
 class Welt:
     """Zustände, Zeit, Schlange und Spur. Unterklassen: ``anfang``, ``physik``, ``_dienst``."""
 
-    def __init__(self, aus, ereignisse=(), neustart=(), ha_aus=(), eingaben=None, **kw):
+    def __init__(self, aus, ereignisse=(), neustart=(), ha_aus=(), eingaben=None, bus=(), **kw):
         self.now = T0
         self.kw = kw
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
         self.reported = {}  # last_reported: jedes Schreiben, auch ohne Änderung
         self.ereignisse = [(zeit(t), e, v, u) for t, e, v, u in ereignisse]
+        # Ereignisse auf dem Bus (ab Baustein 5): (Zeit, event_type, data, user_id)
+        self.bus = [(zeit(t), typ, dict(d), u) for t, typ, d, u in bus]
         self.ha_aus = [(zeit(a), zeit(b)) for a, b in ha_aus]
         self.neustart = [zeit(t) for t in neustart] + [b for _, b in self.ha_aus]
         self.spur, self.notes, self.logbuch, self.fehlversuche, self.errors, self.verworfen = [], [], [], [], [], []
@@ -117,8 +121,9 @@ class Welt:
         except Exception as e:  # noqa: BLE001 – wie HA: Fehler des Dienstes
             raise DienstFehler(f"{type(e).__name__}: {e}") from e
 
-    def melde(self, anlass, titel, txt):
-        self.spur.append((self.zeit(), "meldung", anlass, titel, text(txt)))
+    def melde(self, anlass, titel, txt, knoepfe=None, url=None):
+        zusatz = (list(knoepfe or []), url or "") if knoepfe or url else ()
+        self.spur.append((self.zeit(), "meldung", anlass, titel, text(txt), *zusatz))
         self.notes.append((self.now, anlass, text(txt)))
 
     def log(self, name, txt, ent):
@@ -153,6 +158,9 @@ class Welt:
                 self.set(e, v["state"], u, parent=parent, attrs=v.get("attrs"))
             else:
                 self.set(e, v, u, parent=parent)
+        for _t, typ, d, u in [x for x in self.bus if x[0] == self.now]:
+            if not any(a <= self.now < b for a, b in self.ha_aus):
+                self.neu(self.aus.auf_ereignis(typ, d, u))
         if any(a <= self.now < b for a, b in self.ha_aus):
             self.queue, self.cur = [], None
             self.aus.ha_aus()
@@ -266,6 +274,13 @@ class KernAusfuehrer:
     def ha_aus(self):
         self.tpl_prev = {}
 
+    def auf_ereignis(self, typ, data, user):
+        out = []
+        for t in self.specs:
+            if isinstance(t, getattr(A, "AufEreignis", ())) and t.typ == typ:  # erst ab Baustein 5 im Unterbau
+                out += self._fire(A.Ausloeser(t.id, user_id=user, ereignis=dict(data)))
+        return out
+
     def takt(self, prev):
         now, out = self.welt.now, []
         for i, t in enumerate(self.specs):
@@ -278,6 +293,9 @@ class KernAusfuehrer:
                 p = self.tpl_prev.get(i)
                 if p and not p[1] and (now - p[0]).total_seconds() >= t.dauer:
                     p[1] = True
+                    out += self._fire(A.Ausloeser(t.id))
+            elif isinstance(t, getattr(A, "AufTageszeit", ())):  # erst ab Baustein 5 im Unterbau
+                if now.strftime("%H:%M:%S") == t.zeit:
                     out += self._fire(A.Ausloeser(t.id))
             elif isinstance(t, A.AufUhrzeit):
                 ts = self.kw.attribut(t.entity_id, "timestamp")
@@ -323,7 +341,7 @@ class KernAusfuehrer:
                         break
                     yield 1
             elif isinstance(req, A.Meldung):
-                self.welt.melde(req.anlass, req.titel, req.text)
+                self.welt.melde(req.anlass, req.titel, req.text, req.knoepfe, req.link)
             elif isinstance(req, A.Logbuch):
                 self.welt.log(req.name, req.text, req.entity_id)
             else:
@@ -376,11 +394,12 @@ def _rnd(v, p=0, method="common", default="__x"):
 
 
 def _is_number(v):
+    """Wie ``is_number`` von HA (2024.11 und 2026.12): lesbar und endlich („nan“, „inf“ nicht)."""
     try:
-        float(v)
-        return not isinstance(v, bool)
-    except (TypeError, ValueError):
+        x = float(v)
+    except (TypeError, ValueError, OverflowError):
         return False
+    return not isinstance(v, bool) and math.isfinite(x)
 
 
 class _DictText(dict):
@@ -477,7 +496,11 @@ def _blueprint(pfad):
     env.filters["to_json"] = lambda v, ensure_ascii=False, pretty_print=False, sort_keys=False: json.dumps(
         v, ensure_ascii=ensure_ascii, sort_keys=sort_keys, separators=(",", ":"))
     env.tests["match"] = lambda v, pat, ignorecase=False: re.match(pat, str(v), re.I if ignorecase else 0) is not None
+    env.tests["search"] = lambda v, pat, ignorecase=False: re.search(pat, str(v), re.I if ignorecase else 0) is not None
     env.filters["regex_search"] = lambda v, pat, ignorecase=False: re.search(pat, str(v), re.I if ignorecase else 0) is not None
+    # ab Baustein 5 (Wochenbericht): wie HA ``regex_replace(value, find, replace, ignorecase)``
+    env.filters["regex_replace"] = lambda v="", find="", replace="", ignorecase=False: re.sub(
+        find, replace, str(v), flags=re.I if ignorecase else 0)
     return D, env
 
 
@@ -587,6 +610,13 @@ class BlueprintAusfuehrer:
     def ha_aus(self):
         self.tpl_prev = {}
 
+    def auf_ereignis(self, typ, data, user):
+        out = []
+        for t in self.BLUE["triggers"]:
+            if t["trigger"] == "event" and t["event_type"] == typ and all(data.get(k) == v for k, v in (t.get("event_data") or {}).items()):
+                out += self._fire({"id": t.get("id"), "event": St(event_type=typ, data=dict(data), context=St(user_id=user))})
+        return out
+
     def trig_ctx(self):
         ctx = self.g({})
         for k, v in self.BLUE.get("trigger_variables", {}).items():
@@ -615,6 +645,9 @@ class BlueprintAusfuehrer:
                 if p and not p[1] and (now - p[0]).total_seconds() >= dauer:
                     p[1] = True
                     out += self._fire({"id": t["id"]})
+            elif t["trigger"] == "time" and re.match(r"^\d\d:\d\d(:\d\d)?$", str(t["at"])):  # feste Uhrzeit
+                if now.strftime("%H:%M:%S") == (t["at"] if len(t["at"]) == 8 else t["at"] + ":00"):
+                    out += self._fire({"id": t["id"]})
             elif t["trigger"] == "time":
                 ts = self.welt.attrs.get(t["at"], {}).get("timestamp")
                 if ts and prev.timestamp() < ts <= now.timestamp():
@@ -624,7 +657,7 @@ class BlueprintAusfuehrer:
                     out += self._fire({"id": t["id"]})
             elif t["trigger"] == "homeassistant" and now in self.welt.neustart:
                 out += self._fire({"id": t["id"]})
-            elif t["trigger"] not in ("state", "homeassistant"):
+            elif t["trigger"] not in ("state", "homeassistant", "event"):
                 raise AssertionError("Auslöser " + t["trigger"])
         return out
 
@@ -724,6 +757,6 @@ class BlueprintAusfuehrer:
         if a == "logbook.log":
             self.welt.log(data.get("name"), data.get("message"), data.get("entity_id"))
         elif a == "notify.handy":
-            self.welt.melde(data.get("anlass"), data.get("title"), data.get("message"))
+            self.welt.melde(data.get("anlass"), data.get("title"), data.get("message"), data.get("knoepfe"), data.get("url"))
         else:
             self.welt.dienst(a, ent, data)

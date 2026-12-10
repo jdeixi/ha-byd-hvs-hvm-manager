@@ -73,6 +73,9 @@ class Meldung:
     anlass: str
     titel: str
     text: str
+    # Knöpfe der Push-Meldung (Companion-App, ab Baustein 5): ({"action": "AKKU_…", "title": "…"}, {"action": "URI", …})
+    knoepfe: tuple = ()
+    link: str = ""  # Seite, die ein Tippen auf die Meldung öffnet (ab Baustein 5)
 
 
 @dataclass(frozen=True)
@@ -98,6 +101,7 @@ class Ausloeser:
     user_id: str | None = None  # to_state.context.user_id
     eltern: str | None = None  # to_state.context.parent_id (gesetzt = von einer Automation geschaltet)
     daten: Any = None  # Schnappschuss beim Auslösen (oberste Variablen des Blueprints), je Ablauf eigene Form
+    ereignis: dict | None = None  # Ereignis-Auslöser (ab Baustein 5): trigger.event.data; Benutzer in user_id
 
 
 Lauf = Generator[Any, Any, None]
@@ -137,6 +141,23 @@ class AufUhrzeit:
 
     id: str
     entity_id: str
+
+
+@dataclass(frozen=True)
+class AufTageszeit:
+    """``trigger: time`` mit ``at: "HH:MM:SS"`` – jeden Tag zu dieser Uhrzeit (Ortszeit)."""
+
+    id: str
+    zeit: str  # "HH:MM:SS"
+
+
+@dataclass(frozen=True)
+class AufEreignis:
+    """``trigger: event`` mit ``event_type`` (ab Baustein 5) – z. B. ein Knopf in einer Push-Meldung
+    (``mobile_app_notification_action``). Daten in ``Ausloeser.ereignis``, Benutzer des Kontexts in ``user_id``."""
+
+    id: str
+    typ: str
 
 
 @dataclass(frozen=True)

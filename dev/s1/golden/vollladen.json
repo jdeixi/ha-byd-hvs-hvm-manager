@@ -912,7 +912,14 @@
       "meldung",
       "vorschau",
       "Akku – Vollladen um 18:31",
-      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 5.1 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“."
+      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 5.1 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Heute nicht"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -938,7 +945,14 @@
       "meldung",
       "vorschau",
       "Battery – full charge at 18:31",
-      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 5.1 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card."
+      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 5.1 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Not tonight"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -975,7 +989,14 @@
       "meldung",
       "vorschau",
       "Akku – Vollladen um 18:01",
-      "Der Akku war seit 20 Tagen nicht voll. Um 18:01 lädt er aus dem Netz auf 100 %. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“."
+      "Der Akku war seit 20 Tagen nicht voll. Um 18:01 lädt er aus dem Netz auf 100 %. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796839260",
+        "title": "Heute nicht"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -1001,7 +1022,14 @@
       "meldung",
       "vorschau",
       "Battery – full charge at 18:01",
-      "The battery has not been full for 20 days. At 18:01 it charges from the grid to 100 %. If enough sun is coming until then: “Skip next charge” in the battery control card."
+      "The battery has not been full for 20 days. At 18:01 it charges from the grid to 100 %. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796839260",
+        "title": "Not tonight"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -5053,7 +5081,14 @@
       "meldung",
       "vorschau",
       "Akku – Vollladen um 18:31",
-      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 1.3 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“."
+      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 1.3 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Heute nicht"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -5079,7 +5114,14 @@
       "meldung",
       "vorschau",
       "Battery – full charge at 18:31",
-      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 1.3 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card."
+      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 1.3 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Not tonight"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -6589,7 +6631,14 @@
       "meldung",
       "vorschau",
       "Akku – Vollladen um 18:31",
-      "Der Akku war seit 21 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 1.3 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“."
+      "Der Akku war seit 21 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 1.3 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Heute nicht"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -6615,7 +6664,14 @@
       "meldung",
       "vorschau",
       "Battery – full charge at 18:31",
-      "The battery has not been full for 21 days. At 18:31 it charges from the grid to 100 % – about 1.3 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card."
+      "The battery has not been full for 21 days. At 18:31 it charges from the grid to 100 % – about 1.3 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Not tonight"
+       }
+      ],
+      ""
      ]
     ],
     "zustaende": {
@@ -6847,6 +6903,513 @@
    "welt": {
     "dauer_max": 10
    },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Akku – Vollladen",
+      "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Ab 500 W Endleistung, sobald die höchste Zelle hoch steigt."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "93",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Battery – full charge",
+      "The battery has not been full for 20 days. Now charging from the grid to 100 % – about 1.3 kWh, with 1500 W, at most 10 h. 500 W final power as soon as the highest cell gets high."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "93",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "45 Vorankündigung mit Link: „Heute nicht“ und Seite (aks vor #)",
+   "minuten": 3,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "check_time": "18:31:00",
+     "announce_hours": 3,
+     "dashboard_url": "/lovelace/steuerung#akku"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "meldung",
+      "vorschau",
+      "Akku – Vollladen um 18:31",
+      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 5.1 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Heute nicht"
+       },
+       {
+        "action": "URI",
+        "title": "In der Steuerung ansehen",
+        "uri": "/lovelace/steuerung?aks=full#akku"
+       }
+      ],
+      "/lovelace/steuerung?aks=full#akku"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "meldung",
+      "vorschau",
+      "Battery – full charge at 18:31",
+      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 5.1 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Not tonight"
+       },
+       {
+        "action": "URI",
+        "title": "Show in battery control",
+        "uri": "/lovelace/steuerung?aks=full#akku"
+       }
+      ],
+      "/lovelace/steuerung?aks=full#akku"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "46 Vorankündigung ohne Link: nur „Heute nicht“",
+   "minuten": 3,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "check_time": "18:31:00",
+     "announce_hours": 3
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "meldung",
+      "vorschau",
+      "Akku – Vollladen um 18:31",
+      "Der Akku war seit 20 Tagen nicht voll. Um 18:31 lädt er aus dem Netz auf 100 % – etwa 5.1 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Heute nicht"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "meldung",
+      "vorschau",
+      "Battery – full charge at 18:31",
+      "The battery has not been full for 20 days. At 18:31 it charges from the grid to 100 % – about 5.1 kWh. If enough sun is coming until then: “Skip next charge” in the battery control card.",
+      [
+       {
+        "action": "AKKU_VOLL_AUSSETZEN_1796841060",
+        "title": "Not tonight"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "47 Start mit Link (?a=1): nur die Seite, &aks=full",
+   "minuten": 3,
+   "welt": {
+    "eingaben": {
+     "dashboard_url": "/dash?a=1"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Akku – Vollladen",
+      "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Ab 500 W Endleistung, sobald die höchste Zelle hoch steigt.",
+      [
+       {
+        "action": "URI",
+        "title": "In der Steuerung ansehen",
+        "uri": "/dash?a=1&aks=full"
+       }
+      ],
+      "/dash?a=1&aks=full"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "93",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Battery – full charge",
+      "The battery has not been full for 20 days. Now charging from the grid to 100 % – about 1.3 kWh, with 1500 W, at most 10 h. 500 W final power as soon as the highest cell gets high.",
+      [
+       {
+        "action": "URI",
+        "title": "Show in battery control",
+        "uri": "/dash?a=1&aks=full"
+       }
+      ],
+      "/dash?a=1&aks=full"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "93",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "48 Start ohne Link: Meldung ohne Knöpfe (wie vorher)",
+   "minuten": 3,
+   "welt": {},
    "de": {
     "spur": [
      [

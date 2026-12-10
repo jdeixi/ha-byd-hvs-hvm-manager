@@ -203,6 +203,14 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["reserve"] = rt.reserve.diagnose()
         if getattr(rt, "winter", None) is not None:
             data["winter"] = rt.winter.diagnose()
+        if getattr(rt, "kalib", None) is not None:
+            data["kalibrierhilfe"] = rt.kalib.diagnose()
+        if getattr(rt, "ausgleich", None) is not None:
+            data["ausgleich"] = rt.ausgleich.diagnose()
+        if getattr(rt, "knoepfe", None) is not None:
+            data["knoepfe"] = rt.knoepfe.diagnose()
+        if getattr(rt, "woche", None) is not None:
+            data["wochenbericht"] = rt.woche.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

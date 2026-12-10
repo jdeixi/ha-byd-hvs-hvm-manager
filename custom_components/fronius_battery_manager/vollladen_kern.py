@@ -17,8 +17,9 @@ erinnern``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Bluep
 Variablen am Anfang der Aktionen ab dem Start des Laufs; ``states(…)`` in den Schritten und ``now()`` lesen den Stand von
 dann. Ein Merker, der mit „{“ beginnt, aber kein JSON ist, lässt den Lauf mit einem Fehler enden (wie in HA).
 
-Nicht übernommen: die Knöpfe und der Link der Push-Meldung (``knoepfe``, ``url``) – die Meldungen von 2.0 haben nur Titel
-und Text.
+Knöpfe und Link der Push-Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt sie
+an, wenn die Meldung an die Companion-App geht. „Heute nicht“ in der Vorankündigung führt der Ablauf „Knöpfe in
+Meldungen“ aus (knoepfe_kern.py).
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ from .ablauf import (
     zahl,
     zeit_text,
 )
+from .knoepfe_kern import adresse, knopf_link, knopf_voll
 from .laden_halten_kern import WERTE_MUSTER
 
 AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
@@ -157,6 +159,7 @@ class VollladenEinstellungen:
     neuer_versuch: Any = 3  # Tage
     ankuendigen: Any = 3  # Stunden vor der Prüfzeit (0 = nie)
     sprache: str = "de"
+    link: str = ""  # Seite mit der Akku-Steuerungs-Karte für die Meldung (z. B. /lovelace/steuerung), leer = ohne
 
 
 @dataclass(frozen=True)
@@ -210,6 +213,13 @@ class Vollladen:
         self.r = rollen
         self.e = einstellungen or VollladenEinstellungen()
         self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.sprache = "de" if self.e.sprache == "de" else "en"
+        # Link und Knöpfe der Meldungen: öffnen die Seite (Vollladen aufgeklappt); die Vorankündigung bekommt dazu „Heute nicht“
+        self.url = adresse(self.e.link, "full")
+        self.knoepfe = knopf_link(self.url, self.sprache)
+
+    def _meldung(self, anlass: str, titel: str, text: str, knoepfe: tuple | None = None) -> Meldung:
+        return Meldung(anlass, titel, text, self.knoepfe if knoepfe is None else knoepfe, self.url)
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -357,7 +367,7 @@ class Vollladen:
             yield Aufruf("input_boolean.turn_off", r.eingriff)
             text = (t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
                     t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=ganz(s.retry_days)))
-            yield Meldung("ende", t["t_ende"], text + t["ende_rest"])
+            yield self._meldung("ende", t["t_ende"], text + t["ende_rest"])
             return
         # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------
         if last_ts == 0 and (a.id == "start" or (a.id == "takt" and UNBEKANNT.search(w.zustand(r.zuletzt)))):
@@ -369,8 +379,9 @@ class Vollladen:
                 and not (versuch_ts > 0 and pruef_ts - versuch_ts < s.retry_days * 86400) and skip_ts <= pruef_ts):
             uhr = zeit_text(w, pruef_ts, "%H:%M")
             kwh = t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
-            yield Meldung("vorschau", t["t_vorschau"].format(uhr=uhr),
-                          t["vorschau"].format(tage=runden((pruef_ts - last_ts) / 86400), uhr=uhr, kwh=kwh))
+            yield self._meldung("vorschau", t["t_vorschau"].format(uhr=uhr),
+                                t["vorschau"].format(tage=runden((pruef_ts - last_ts) / 86400), uhr=uhr, kwh=kwh),
+                                (knopf_voll(pruef_ts, self.sprache), *self.knoepfe))
             return
         # ---------- Prüfzeit ----------
         if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
@@ -379,7 +390,7 @@ class Vollladen:
             yield Logbuch(t["log"], t["ausgesetzt"].format(tage=seit_tagen, bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
             return
         if stufe == ERINNERN:
-            yield Meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=seit_tagen, alle=ganz(tage)))
+            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=seit_tagen, alle=ganz(tage)))
             return
         halten = self._an(w, r.halten, "on")
         if (eingriff or modus != AUTOMATIK or halten
@@ -400,10 +411,10 @@ class Vollladen:
         fertig = yield Warte(lambda: (zahl(w.zustand(r.ziel), 0) == 100 and zahl(w.zustand(r.leistung), 0) == float(p_soll)
                                       and zahl(w.zustand(r.dauer), 0) == float(d_soll)), 30)
         if not fertig:
-            yield Meldung("fehler", t["t_fehler"], t["fehler"])
+            yield self._meldung("fehler", t["t_fehler"], t["fehler"])
             return
         yield Aufruf("input_boolean.turn_on", r.eingriff)
         yield Aufruf("input_select.select_option", r.modus, {"option": LADEN})
         kwh = t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
         ende = t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power))
-        yield Meldung("start", t["t_start"], t["start"].format(tage=seit_tagen, kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))
+        yield self._meldung("start", t["t_start"], t["start"].format(tage=seit_tagen, kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))

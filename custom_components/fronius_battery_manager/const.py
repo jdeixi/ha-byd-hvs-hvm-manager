@@ -431,3 +431,110 @@ WINTER_BP_EINGABEN = {"cell_min_entity": "ws_zelle_min", "soc_entity": "ws_soc",
                       "stage_entity": "ws_stufe", "memo_entity": "ws_merker", "values_entity": "ws_werte",
                       "backup_entities": "ws_backup", "grid_status_entities": "ws_netzstatus", "cell_voltage": "ws_spannung",
                       "max_soc": "ws_max_soc", "low_hours": "ws_stunden", "target": "ws_ziel", "hold_hours": "ws_halten"}
+
+# Kalibrierhilfe (2.0, Baustein 5 – kalibrierhilfe.py, kalibrierhilfe_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Kalibrierhilfe“. Der Helfer „Akku Kalibrierhilfe“ von 1.x bleibt Rolle (die Karte schaltet ihn und schreibt die
+# Feineinstellungen). Gemeinsam: Akku-Modus, Ladestand, Speicher-Steuermodus, Merker „Bremse greift ein“, Schalter
+# „Laden & Halten“ und Option „auto“ (Steuerung), Merker „Kalibrierhilfe greift ein“ (Bremsen: die Entlade-Bremse liest
+# ihn). Eigen: Akku-Leistung, tiefste Zelle (leer = die der Entlade-Bremse), Akkuspannung, Türme, Entladebegrenzung
+# (Wechselrichter), die Helfer Stufe, zuletzt und Feineinstellungen.
+CONF_KALIB_STUFE = "kalib_stufe"
+CONF_KALIB_SKRIPT = "kh_skript"  # script.<…> nach dem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)
+KALIB_GEMEINSAM = {"st_soc": "soc", "st_modus": "modus", "st_steuermodus": "steuermodus", "st_bremse": "bremse",
+                   "st_halten": "halten", "eb_kalib": "eingriff"}
+KALIB_PFLICHT_GEMEINSAM = ("st_soc", "st_steuermodus", "eb_kalib")
+KALIB_ROLLEN = {  # Option → (Feld in kalibrierhilfe_kern.KalibRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
+    "kh_leistung": ("leistung", "sensor.byd_power", True),
+    "kh_zelle_min": ("zelle_min", None, True),
+    "kh_spannung": ("spannung", "sensor.byd_battery_voltage", True),
+    "kh_tuerme": ("tuerme", "sensor.byd_towers", True),
+    "kh_entladegrenze": ("entladegrenze", None, True),
+    "kh_stufe": ("stufe", "input_select.akku_kalibrierhilfe", True),
+    "kh_zuletzt": ("zuletzt", "input_datetime.akku_kalibrierhilfe_zuletzt", True),
+    "kh_werte": ("werte", "input_text.akku_kalibrierhilfe_werte", False),
+}
+KALIB_EINSTELLUNGEN = {  # Option → (Feld in kalibrierhilfe_kern.KalibEinstellungen, Vorgabe)
+    "kh_freigabe": ("freigabe", 12800), "kh_start_soc": ("start_soc", 30), "kh_strom": ("strom", 1.7),
+    "kh_stopp": ("stopp", 3.14), "kh_tage": ("tage", 3),
+}
+KALIB_ZEITEN = {"kh_start": ("start", "02:00:00"), "kh_ende": ("ende", "10:00:00")}
+KALIB_TEXTE = {"kh_opt_grenze": ("opt_grenze", "discharge_limit")}
+# Eingaben des Blueprints fronius_akku_kalibrierhilfe (1.x) → Option (nur die eigenen; Meldung nicht, Aktionen eigens)
+KALIB_BP_EINGABEN = {"power_entity": "kh_leistung", "cell_min_entity": "kh_zelle_min", "voltage_entity": "kh_spannung",
+                     "towers_entity": "kh_tuerme", "cal_mode_entity": "kh_stufe", "last_run_entity": "kh_zuletzt",
+                     "values_entity": "kh_werte", "discharge_limit_entity": "kh_entladegrenze",
+                     "option_limit": "kh_opt_grenze", "release_power": "kh_freigabe", "start_time": "kh_start",
+                     "end_time": "kh_ende", "start_soc": "kh_start_soc", "current_per_tower": "kh_strom",
+                     "stop_voltage": "kh_stopp", "min_days": "kh_tage"}
+
+# Ausgleichs-Halten (2.0, Baustein 5 – ausgleich.py, ausgleich_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Ausgleichs-Halten“. Der Helfer „Akku Ausgleichs-Halten“ von 1.x bleibt Rolle (die Karte schaltet ihn). Gemeinsam:
+# Akku-Modus, Ziel, Schalter „Laden & Halten“, Merker „Laden & Halten hält über die Entladesperre“ (Steuerung), „Halten
+# bis“ und Feinwerte (Laden & Halten), Merker der Kalibrierhilfe (Bremsen), Helfer und Prüfzeit des Vollladens. Eigen:
+# Zellen, Spreizung, Ladestand, Notstromreserve und Notstrom-Sensoren (leer = die der Bremsen, der Steuerung bzw. von
+# Laden & Halten), die Helfer Stufe und Merker.
+CONF_AUSGLEICH_STUFE = "ausgleich_stufe"
+AUSGLEICH_GEMEINSAM = {  # Option → Feld in ausgleich_kern.AusgleichRollen
+    "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "st_merker": "sperre", "lh_bis": "bis",
+    "lh_werte": "halten_werte", "eb_kalib": "kalib", "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt",
+    "vl_tage": "voll_tage", "vl_werte": "voll_werte", "vl_aussetzen": "voll_aussetzen",
+}
+AUSGLEICH_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_halten", "st_merker", "lh_bis", "eb_kalib")
+AUSGLEICH_ROLLEN = {  # Option → (Feld in ausgleich_kern.AusgleichRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
+    "ag_zelle_min": ("zelle_min", None, True),
+    "ag_zelle_max": ("zelle_max", None, True),
+    "ag_spreizung": ("spreizung", KENNZAHL_IDS["zellen_spreizung"], True),
+    "ag_soc": ("soc", None, True),
+    "ag_reserve": ("reserve", None, True),
+    "ag_stufe": ("stufe", "input_select.akku_ausgleich", True),
+    "ag_merker": ("merker", "input_text.akku_ausgleich_merker", True),
+}
+AUSGLEICH_LISTEN = {"ag_backup": ("backup", "lh_backup"), "ag_netzstatus": ("netzstatus", "lh_netzstatus")}
+AUSGLEICH_EINSTELLUNGEN = {  # Option → (Feld in ausgleich_kern.AusgleichEinstellungen, Vorgabe)
+    "ag_start_soc_max": ("start_soc_max", 45), "ag_oben": ("oben", 80), "ag_fenster": ("fenster", 70),
+    "ag_fenster_zelle": ("fenster_zelle", 3.21), "ag_fenster_spreizung": ("fenster_spreizung", 25),
+    "ag_ende_spreizung": ("ende_spreizung", 20), "ag_ende_minuten": ("ende_minuten", 45),
+    "ag_pruef_minuten": ("pruef_minuten", 20), "ag_halte_zelle": ("halte_zelle", 3.2),
+    "ag_zelle_abbruch": ("zelle_abbruch", 3.65), "ag_soc_abbruch": ("soc_abbruch", 85), "ag_oben_stunden": ("oben_stunden", 6),
+}
+AUSGLEICH_ZEITEN = {"ag_start": ("start", "17:00:00"), "ag_ende": ("ende", "12:00:00")}
+# Eingaben des Blueprints fronius_akku_ausgleich (1.x) → Option (nur die eigenen)
+AUSGLEICH_BP_EINGABEN = {"cell_min_entity": "ag_zelle_min", "cell_max_entity": "ag_zelle_max", "spread_entity": "ag_spreizung",
+                         "soc_entity": "ag_soc", "reserve_entity": "ag_reserve", "backup_entities": "ag_backup",
+                         "grid_status_entities": "ag_netzstatus", "stage_entity": "ag_stufe", "memo_entity": "ag_merker",
+                         "start_time": "ag_start", "end_time": "ag_ende", "start_soc_max": "ag_start_soc_max", "top": "ag_oben",
+                         "window": "ag_fenster", "window_cell_min": "ag_fenster_zelle",
+                         "window_spread_min": "ag_fenster_spreizung", "end_spread": "ag_ende_spreizung",
+                         "end_minutes": "ag_ende_minuten", "check_minutes": "ag_pruef_minuten", "hold_cell_min": "ag_halte_zelle",
+                         "cell_max_abort": "ag_zelle_abbruch", "soc_abort": "ag_soc_abbruch", "top_hours": "ag_oben_stunden"}
+
+# Knöpfe in Meldungen (2.0, Baustein 5 – knoepfe.py, knoepfe_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Knöpfe in
+# Meldungen“. Gemeinsam: Schalter „Laden & Halten“ (Steuerung), „Vollladen aussetzen bis“ (Vollladen). Eigen: die Personen,
+# deren Benutzer die Knöpfe benutzen dürfen (ohne Eintrag niemand), und der Link in den Meldungen von Vollladen und Laden
+# & Halten (öffnet die Seite mit der Akku-Steuerungs-Karte; gilt auch ohne Knöpfe). Knöpfe und Link hängt 2.0 nur an
+# Meldungen an die Companion-App (notify.mobile_app_…).
+CONF_KNOEPFE_STUFE = "knoepfe_stufe"
+CONF_KNOEPFE_PERSONEN = "kn_personen"  # [person.<…>]
+CONF_KNOEPFE_LINK = "kn_link"  # Pfad, z. B. /lovelace/steuerung (in 1.x „Link in der Meldung“ von Vollladen und Laden & Halten)
+KNOEPFE_GEMEINSAM = {"st_halten": "halten", "vl_aussetzen": "aussetzen"}
+KNOEPFE_PFLICHT_GEMEINSAM = ("st_halten", "vl_aussetzen")
+
+# Wochenbericht (2.0, Baustein 5 – wochenbericht.py, wochenbericht_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Wochenbericht“. Gemeinsam: Akku-Modus und Ladestand (Steuerung), Link (Knöpfe in Meldungen), Nennkapazität (Vollladen,
+# solange keine eigene). Eigen: Merker (Text-Helfer von 1.x), letzte Kalibrierung des BMS (leer = der eigene Sensor),
+# Stufen der Automatiken (leer = die elf Helfer von 1.x), PV-Leistung und Strompreis (optional), Wochentag und Uhrzeit.
+CONF_WOCHE_STUFE = "woche_stufe"
+WOCHE_GEMEINSAM = {"st_modus": "modus", "st_soc": "soc"}
+WOCHE_PFLICHT_GEMEINSAM = ("st_modus", "st_soc")
+WOCHE_ROLLEN = {  # Option → (Feld in wochenbericht_kern.WochenberichtRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
+    "wb_merker": ("merker", "input_text.akku_wochenbericht_merker", True),
+    "wb_kal": ("kalibrierung", None, False),
+}
+WOCHE_LISTEN = {"wb_stufen": "stufen", "wb_pv": "pv", "wb_preis": "preis"}
+WOCHE_KAPAZITAET = "wb_kapazitaet"  # kWh; leer = die des Vollladens (vl_kapazitaet), sonst 12,8
+WOCHE_TAG, WOCHE_TAG_VORGABE = "wb_tag", "0"  # Montag = 0
+WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE = "wb_uhrzeit", "09:00:00"
+# Eingaben des Blueprints akku_wochenbericht (1.x) → Option (nur die eigenen; Link und Meldung nicht)
+WOCHE_BP_EINGABEN = {"memo_entity": "wb_merker", "stage_entities": "wb_stufen", "calibration_entity": "wb_kal",
+                     "pv_entities": "wb_pv", "price_entities": "wb_preis", "capacity_kwh": "wb_kapazitaet",
+                     "report_day": "wb_tag", "report_time": "wb_uhrzeit"}

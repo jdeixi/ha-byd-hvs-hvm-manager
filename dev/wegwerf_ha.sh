@@ -30,6 +30,8 @@ grep -q "^fronius_modbus:" "$D/configuration.yaml" || printf '\nfronius_modbus:\
 # Automationen aus dem UI-Editor laden (für die Prüfung der alten Warn-Automationen, Z-038)
 grep -q "^automation:" "$D/configuration.yaml" || printf '\nautomation: !include automations.yaml\n' >> "$D/configuration.yaml"
 [ -f "$D/automations.yaml" ] || echo "[]" > "$D/automations.yaml"
+grep -q "^script:" "$D/configuration.yaml" || printf '\nscript: !include scripts.yaml\n' >> "$D/configuration.yaml"
+[ -f "$D/scripts.yaml" ] || echo "{}" > "$D/scripts.yaml"
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
 rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus"
 cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius_modbus" "$D/custom_components/"

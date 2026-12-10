@@ -191,6 +191,12 @@ check("Dialog: Laden & Halten aktiv", (await halten("aktiv")).type === "create_e
 await sleep(1500);
 d = await diag();
 check("Aktiv: wirksam aktiv", d.wirksam === "aktiv", J(d));
+// Knöpfe in Meldungen (Baustein 5): aktiv für die eigene Person, mit Link → „Jetzt beenden“ und die Seite
+const ichId = (await ha.callWS({ type: "auth/current_user" })).id;
+const ICH = (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id.startsWith("person.") && s.attributes?.user_id === ichId)?.entity_id;
+check("Knöpfe aktiv, Link /lovelace/akku", !!ICH && (await optionen("knoepfe", { knoepfe_stufe: "aktiv", kn_personen: [ICH],
+  kn_link: "/lovelace/akku" })).type === "create_entry", String(ICH));
+await sleep(1500);
 await bisIn(7200);
 await svc("input_boolean", "turn_on", { entity_id: HALTEN });
 check("Aktiv: Modus „Laden aus Netz“", (await bis(async () => (await wert(MODUS)) === "Laden aus Netz", 10000)) !== null, await wert(MODUS));
@@ -198,6 +204,11 @@ check("Aktiv: Steuerung lädt", (await bis(async () => (await geschrieben()).len
 check("Aktiv: Reserve vorher gemerkt (5)", Number(await wert(VORHER)) === 5, await wert(VORHER));
 const p5 = await bis(async () => (await pushes()).find((m) => m.title === "Akku – Laden & Halten"), 10000);
 check("Aktiv: Push „Lädt aus dem Netz bis 60 % …“", !!p5 && p5.message.startsWith("Lädt aus dem Netz bis 60 %"), p5?.message);
+const k5 = p5?.data || {};
+check("Aktiv: Knöpfe „Jetzt beenden“ (jetzt) und „In der Steuerung ansehen“, Link ?aks=hold", k5.actions?.length === 2
+  && /^AKKU_HALTEN_BEENDEN_[0-9]+$/.test(k5.actions[0].action) && Math.abs(Number(k5.actions[0].action.slice(20)) - Date.now() / 1000) < 120
+  && k5.actions[0].title === "Jetzt beenden" && J(k5.actions[1]) === J({ action: "URI", title: "In der Steuerung ansehen", uri: "/lovelace/akku?aks=hold" })
+  && k5.url === "/lovelace/akku?aks=hold" && k5.clickAction === "/lovelace/akku?aks=hold", J(k5));
 await nachbau({ soc: 60.5 });
 check("Ziel: Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 45000)) !== null, await wert(RES));
 let liste = await geschrieben();
@@ -211,6 +222,9 @@ check("Aus: Reserve zurück auf 5", (await bis(async () => Number(await wert(RES
 check("Aus: gemerkter Wert 0", (await bis(async () => Number(await wert(VORHER)) === 0, 10000)) !== null, await wert(VORHER));
 const p5c = await bis(async () => (await pushes()).find((m) => m.title === "Akku – Laden & Halten beendet"), 10000);
 check("Aus: Push „Beendet (ausgeschaltet). Notstromreserve wieder 5 % …“", !!p5c && p5c.message.startsWith("Beendet (ausgeschaltet). Notstromreserve wieder 5 %"), p5c?.message);
+check("Aus: Push ohne Knöpfe, mit Link", J(p5c?.data) === J({ url: "/lovelace/akku?aks=hold", clickAction: "/lovelace/akku?aks=hold" }), J(p5c?.data));
+// Knöpfe aus (Link bleibt): niemand nimmt „Jetzt beenden“ an → nur noch der Knopf zur Seite
+check("Knöpfe aus, Link bleibt", (await optionen("knoepfe", { knoepfe_stufe: "aus", kn_personen: [ICH], kn_link: "/lovelace/akku" })).type === "create_entry");
 await ruhe();
 
 // ---- 6) Ende über die Uhrzeit, Zurückschreiben scheitert: genau eine Fehlermeldung (eigenes Ausschalten hat parent_id) ----
@@ -283,6 +297,8 @@ await nachbau({ soc: 60.5 });
 check("Sperre: am Ziel Entladen gesperrt", (await bis(async () => (await wert(SM)) === "block_discharging", 20000)) !== null, await wert(SM));
 const p6d = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Hält 60 %")), 45000);
 check("Sperre: Push „Hält 60 % … (Entladen gesperrt)“", !!p6d && p6d.message.includes("Entladen gesperrt"), J((await pushes()).map((m) => m.message)));
+check("Knöpfe aus: nur der Knopf zur Seite, kein „Jetzt beenden“", J(p6d?.data?.actions) === J([{ action: "URI", title: "In der Steuerung ansehen",
+  uri: "/lovelace/akku?aks=hold" }]), J(p6d?.data));
 liste = await geschrieben();
 check("Sperre: Schreiben laden → sperren (Steuerung) → sperren (Laden & Halten), nie „auto“ dazwischen",
       J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500], ["steuermodus", "block_discharging"],

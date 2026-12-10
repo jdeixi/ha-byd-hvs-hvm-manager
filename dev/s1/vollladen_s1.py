@@ -121,7 +121,7 @@ def fabrik(e, sprache):
     return VL.Vollladen(r, VL.VollladenEinstellungen(
         voll_soc=e["full_soc"], kapazitaet=e["capacity_kwh"], pruefzeit=e["check_time"], ladeleistung=e["charge_power"],
         end_spannung=e["taper_voltage"], endleistung=e["taper_power"], abbruch=e["cutoff_voltage"], hoechstdauer=e["max_hours"],
-        neuer_versuch=e["retry_days"], ankuendigen=e["announce_hours"], sprache=sprache))
+        neuer_versuch=e["retry_days"], ankuendigen=e["announce_hours"], sprache=sprache, link=e.get("dashboard_url", "")))
 
 
 def anlaesse(s):
@@ -360,6 +360,35 @@ def szenarien():
         m = meldung(s, "start")
         return ("höchstens 10 h" in m or "at most 10 h" in m), f"{m!r}"
     add("44 Höchstdauer-Helfer höchstens 10 h (gleich der Eingabe)", 3, c44, dauer_max=10)
+
+    # ---- Knöpfe und Link der Push-Meldung (ab Baustein 5) ----
+    def zusatz(s, anlass):
+        return next((x[5:] for x in s.spur if x[1] == "meldung" and x[2] == anlass), None)
+
+    def c45(s):
+        z = zusatz(s, "vorschau")
+        ok = (z is not None and len(z) == 2 and z[1] == "/lovelace/steuerung?aks=full#akku" and len(z[0]) == 2
+              and z[0][0]["action"].startswith("AKKU_VOLL_AUSSETZEN_") and z[0][0]["title"] in ("Heute nicht", "Not tonight")
+              and z[0][1]["action"] == "URI" and z[0][1]["uri"] == z[1])
+        return ok, f"{z!r}"
+    add("45 Vorankündigung mit Link: „Heute nicht“ und Seite (aks vor #)", 3, c45, soc=60,
+        eingaben={"check_time": "18:31:00", "announce_hours": 3, "dashboard_url": "/lovelace/steuerung#akku"})
+
+    def c46(s):
+        z = zusatz(s, "vorschau")
+        ok = z is not None and len(z) == 2 and z[1] == "" and [k["title"] for k in z[0]] in (["Heute nicht"], ["Not tonight"])
+        return ok, f"{z!r}"
+    add("46 Vorankündigung ohne Link: nur „Heute nicht“", 3, c46, soc=60, eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    def c47(s):
+        z = zusatz(s, "start")
+        ok = (z is not None and z[1] == "/dash?a=1&aks=full" and [k["action"] for k in z[0]] == ["URI"])
+        return ok, f"{z!r}"
+    add("47 Start mit Link (?a=1): nur die Seite, &aks=full", 3, c47, eingaben={"dashboard_url": "/dash?a=1"})
+
+    def c48(s):
+        return all(len(x) == 5 for x in s.spur if x[1] == "meldung") and anlaesse(s) == ["start"], f"{s.spur!r}"[:300]
+    add("48 Start ohne Link: Meldung ohne Knöpfe (wie vorher)", 3, c48)
     return R
 
 

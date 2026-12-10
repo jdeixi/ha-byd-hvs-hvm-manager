@@ -53,7 +53,11 @@
           "netzziel": "Grid target (peak shaving and feed-in)",
           "lastspitzen": "Peak loads (monthly peak, limit grid charging)",
           "reserve": "Follow-down reserve (backup reserve follows self-discharge)",
-          "winter": "Winter care (don't leave a weak cell almost empty for long)"
+          "winter": "Winter care (don't leave a weak cell almost empty for long)",
+          "kalibrierhilfe": "Calibration aid (help the BMS fine-calibrate its state of charge)",
+          "ausgleich": "Balancing hold (drive once into the balancing window and hold there)",
+          "knoepfe": "Buttons in notifications (skip full charge, stop charge & hold – on the phone)",
+          "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)"
         }
       },
       "allgemein": {
@@ -329,7 +333,7 @@
       },
       "vollladen": {
         "title": "Full charge",
-        "description": "Remembers when the state of charge of the BMS was last full. If that is longer ago than set (helper \"days\"), then at the check time: level helper \"Remind only\" → a notification; \"Active\" → charge from the grid to 100 % via the battery control (target, power and maximum duration are remembered before and restored afterwards). Cell protection: above the taper voltage the power drops to the final power (not with \"gentle grid charging\" active), above the cut-off voltage it ends. A preview comes a few hours earlier; \"Skip next charge\" (helper) postpones – like the 1.x automation \"Full charge\".\n\nThe card still switches the guard with the level helper from 1.x (Off / Remind only / Active). The level here only says who carries it out. Battery mode, target, charging power, maximum duration, state of charge, the switch \"charge & hold\" and where notifications go are set in the \"Battery control\" dialog. Notifications have no buttons or link in 2.0.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old full charge automation is switched on – also not a hand-written one that names the memo or the flag. Switched on right now: {alte_vl}.",
+        "description": "Remembers when the state of charge of the BMS was last full. If that is longer ago than set (helper \"days\"), then at the check time: level helper \"Remind only\" → a notification; \"Active\" → charge from the grid to 100 % via the battery control (target, power and maximum duration are remembered before and restored afterwards). Cell protection: above the taper voltage the power drops to the final power (not with \"gentle grid charging\" active), above the cut-off voltage it ends. A preview comes a few hours earlier; \"Skip next charge\" (helper) postpones – like the 1.x automation \"Full charge\".\n\nThe card still switches the guard with the level helper from 1.x (Off / Remind only / Active). The level here only says who carries it out. Battery mode, target, charging power, maximum duration, state of charge, the switch \"charge & hold\" and where notifications go are set in the \"Battery control\" dialog. Buttons and link of the notifications: dialog \"Buttons in notifications\".\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old full charge automation is switched on – also not a hand-written one that names the memo or the flag. Switched on right now: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Level"
         },
@@ -420,7 +424,7 @@
       },
       "zeitplan": {
         "title": "Schedule",
-        "description": "Starts “charge & hold” at fixed times, e.g. every night in the cheap hours: charge from the grid to the target and hold until the end of the time slot – or just hold. Afterwards the target is back to what it was (unless someone changed it in the meantime). The times are set in the battery control card (“23:00-05:00 60 1234567”: start and end, target in % or “-” = hold only, weekdays of the start). At the start of each time slot it decides exactly once: it skips the slot if the battery mode is not “Automatik”, charge & hold is already running, the full-charge guard wants to charge during this time, the state of charge is below 10 % when only holding, or less than 15 minutes are left. If the stage helper is switched or the slot is deleted while it runs, it ends charge & hold – like the automation “Schedule” from 1.x. It never writes to the inverter itself.\n\nThe card keeps switching it with the stage helper from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, target, state of charge and the switch “charge & hold” are in the dialog “Battery control”; “hold until”, the remembered reserve and the backup reserve in “Charge & hold”; the helpers and the check time of the full-charge guard in “Full charge”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** only takes effect when no old automation “Schedule” is on – not even a handwritten one that names the memo. On right now: {alte_zp}.",
+        "description": "Starts “charge & hold” at fixed times, e.g. every night in the cheap hours: charge from the grid to the target and hold until the end of the time slot – or just hold. Afterwards the target is back to what it was (unless someone changed it in the meantime). The times are set in the battery control card (“23:00-05:00 60 1234567”: start and end, target in % or “-” = hold only, weekdays of the start). At the start of each time slot it decides exactly once: it skips the slot if the battery mode is not “Automatik”, charge & hold is already running, the full-charge guard wants to charge during this time, the state of charge is below 10 % when only holding, or less than 15 minutes are left. If the stage helper is switched or the slot is deleted while it runs, it ends charge & hold – like the automation “Schedule” from 1.x. It never writes to the inverter itself.\n\nThe card keeps switching it with the stage helper from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, target, state of charge and the switch “Charge & hold” are in the dialog “Battery control”; “hold until”, the remembered reserve and the backup reserve in “Charge & hold”; the helpers and the check time of the full-charge guard in “Full charge”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** only takes effect when no old automation “Schedule” is on – not even a handwritten one that names the memo. On right now: {alte_zp}.",
         "data": {
           "zeitplan_stufe": "Stage"
         },
@@ -442,7 +446,7 @@
       },
       "netzziel": {
         "title": "Grid target",
-        "description": "Sets the self-consumption optimisation of the inverter to a fixed value at the grid connection for a while – like the automation “Peak shaving and feed-in” from 1.x. Two tasks, both switched and set in the battery control card: **peak shaving** (when the battery runs low, a few hundred watts come steadily from the grid, in three steps by state of charge) and **feed-in** (in a time slot with a fixed power into the grid until the battery has the set state of charge). It pauses while the battery mode is not “Automatik”, charge & hold runs, another automation uses the storage control mode or the state of charge is not fresh. If you set “Automatic” or your own value (0 to 200 W) yourself, it pauses after three minutes. At the end it sets 20 W and switches back to “Automatic”. Needs fronius_modbus with web access (customer password).\n\n**Important:** The inverter keeps the value even if nothing writes any more – also when you set the stage here to “Off” or “Observe only”, or Home Assistant fails. While peak shaving, the battery then keeps charging from the grid; while feeding in, it discharges down to the backup reserve. So first set both stage helpers (“Peak loads” and “Feed-in”) to “Aus” in the card and wait a minute.\n\nThe card keeps switching it with the stage helpers from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Storage control mode, state of charge, battery mode and the switch “charge & hold” are in the dialog “Battery control”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done (it assumes the inverter shows 20 W after “manual”, the value grid target always sets at the end). **Active** only takes effect when no old automation “Peak shaving and feed-in” is on – not even a handwritten one that names the memo. On right now: {alte_nz}.",
+        "description": "Sets the self-consumption optimisation of the inverter to a fixed value at the grid connection for a while – like the automation “Peak shaving and feed-in” from 1.x. Two tasks, both switched and set in the battery control card: **peak shaving** (when the battery runs low, a few hundred watts come steadily from the grid, in three steps by state of charge) and **feed-in** (in a time slot with a fixed power into the grid until the battery has the set state of charge). It pauses while the battery mode is not “Automatik”, charge & hold runs, another automation uses the storage control mode or the state of charge is not fresh. If you set “Automatic” or your own value (0 to 200 W) yourself, it pauses after three minutes. At the end it sets 20 W and switches back to “Automatic”. Needs fronius_modbus with web access (customer password).\n\n**Important:** The inverter keeps the value even if nothing writes any more – also when you set the stage here to \"Off\" or “Observe only”, or Home Assistant fails. While peak shaving, the battery then keeps charging from the grid; while feeding in, it discharges down to the backup reserve. So first set both stage helpers (“Peak loads” and “Feed-in”) to “Aus” in the card and wait a minute.\n\nThe card keeps switching it with the stage helpers from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Storage control mode, state of charge, battery mode and the switch “Charge & hold” are in the dialog “Battery control”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done (it assumes the inverter shows 20 W after “manual”, the value grid target always sets at the end). **Active** only takes effect when no old automation “Peak shaving and feed-in” is on – not even a handwritten one that names the memo. On right now: {alte_nz}.",
         "data": {
           "netzziel_stufe": "Stage"
         },
@@ -628,6 +632,178 @@
             }
           }
         }
+      },
+      "kalibrierhilfe": {
+        "title": "Calibration aid",
+        "description": "So that the BMS can track its state of charge more precisely: within the time window and below the start state of charge, the calibration aid limits discharging to a small current per tower. The lowest cell then passes slowly through the calibration windows of the BMS. After at least 2 hours with the lowest cell below “Run complete below” – or when the battery no longer discharges – the run is complete: it releases, remembers the time and helps again after the pause at the earliest. It also releases at the end of the window, when charging, with another battery mode, while the charge brake intervenes and during charge & hold. It writes the discharge limit and the storage control mode of the inverter. Like the automation “Calibration aid” from 1.x.\n\nThe card keeps switching with the helper “Akku Kalibrierhilfe” from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. State of charge, battery mode, storage control mode, the switch “Charge & hold” and the option “auto” are in the dialog “Battery control”, the memos “brake intervenes” and “calibration aid intervenes” in “Brakes”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have set. **Active** only takes effect when no old automation “Calibration aid” is on – not even a handwritten one that names the helper “last run”. On right now: {alte_kh}.",
+        "data": {
+          "kalib_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Battery, inverter and helpers",
+            "data": {
+              "kh_leistung": "Battery power (W)",
+              "kh_zelle_min": "Lowest cell voltage (V)",
+              "kh_spannung": "Battery voltage (V)",
+              "kh_tuerme": "Number of towers",
+              "kh_entladegrenze": "Discharge limit (inverter)",
+              "kh_stufe": "Stage (helper of the card)",
+              "kh_zuletzt": "Last complete run (helper)",
+              "kh_werte": "Fine settings (text, optional)"
+            },
+            "data_description": {
+              "kh_leistung": "Positive = discharging. Empty = sensor.byd_power.",
+              "kh_zelle_min": "Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
+              "kh_spannung": "With the towers it gives the limit in watts. Empty = sensor.byd_battery_voltage.",
+              "kh_tuerme": "Empty = sensor.byd_towers.",
+              "kh_entladegrenze": "Number of fronius_modbus (W). Lowered when intervening, set to “Release value” when releasing.",
+              "kh_stufe": "Input select with “Aus”, “Nur beobachten”, “Aktiv”. Empty = default from the helper file of 1.x.",
+              "kh_zuletzt": "Date/time helper; remembers the last complete run. Empty = default from the helper file of 1.x.",
+              "kh_werte": "Written by the battery control card (JSON). A value there applies instead of the setting below."
+            }
+          },
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "kh_start": "Window from",
+              "kh_ende": "Window until",
+              "kh_start_soc": "Only below this state of charge",
+              "kh_strom": "Current per tower",
+              "kh_stopp": "Run complete below",
+              "kh_tage": "Pause afterwards",
+              "kh_freigabe": "Release value",
+              "kh_opt_grenze": "Option “discharge limit” of the control mode",
+              "kh_skript": "Script after releasing (optional)"
+            },
+            "data_description": {
+              "kh_start": "It only intervenes between these times.",
+              "kh_strom": "Limit = current × towers × battery voltage.",
+              "kh_stopp": "Lowest cell from which the run (after at least 2 hours) is complete.",
+              "kh_tage": "It helps again at the earliest this many days after the last complete run.",
+              "kh_freigabe": "The discharge limit is set back to this value when releasing.",
+              "kh_opt_grenze": "Value of the storage control mode with which fronius_modbus limits discharging.",
+              "kh_skript": "Runs after each release (in 1.x “Additional actions after releasing”)."
+            }
+          }
+        }
+      },
+      "ausgleich": {
+        "title": "Balancing hold",
+        "description": "So that the BMS can balance the cells: at the start time the balancing hold charges from the grid via charge & hold up to the top target, then lowers the target to the window – the house discharges the battery into it – and holds there until the end time. In the window it checks cell voltage and spread after a few minutes and ends when the spread has been small for long enough. It aborts on a high cell, a high state of charge, a power outage, the discharge block, another battery mode, a low cell while holding or when the top target is not reached. Changed by hand: it stays out. After the end the target is as before and the stage of the card is “Nur beobachten”. It never writes to the inverter itself; battery control and charge & hold do the charging and holding. Like the automation “Balancing hold” from 1.x.\n\nThe card keeps switching with the helper “Akku Ausgleichs-Halten” from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, target, the switch “Charge & hold” and its memo for the discharge block are in the dialog “Battery control”, “Hold until” and the fine values in “Charge & hold”, the memo of the calibration aid in “Brakes”, the helpers and the check time of the full charge in “Full charge”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have set. The memo is only kept for show. **Active** only takes effect when no old automation “Balancing hold” is on – not even a handwritten one that names the memo. On right now: {alte_ag}.",
+        "data": {
+          "ausgleich_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Cells, state of charge and helpers",
+            "data": {
+              "ag_zelle_min": "Lowest cell voltage (V)",
+              "ag_zelle_max": "Highest cell voltage (V)",
+              "ag_spreizung": "Cell spread (mV)",
+              "ag_soc": "State of charge (%)",
+              "ag_reserve": "Backup reserve (inverter)",
+              "ag_stufe": "Stage (helper of the card)",
+              "ag_merker": "Memo “Balancing hold”"
+            },
+            "data_description": {
+              "ag_zelle_min": "Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
+              "ag_zelle_max": "Empty = the one of the charge brake (else the key figure “highest cell voltage”).",
+              "ag_spreizung": "Empty = the key figure “cell spread”.",
+              "ag_soc": "Empty = the one from battery control.",
+              "ag_reserve": "Only read. Empty = the one of charge & hold.",
+              "ag_stufe": "Input select with “Aus”, “Nur beobachten”, “Aktiv”. Empty = default from the helper file of 1.x.",
+              "ag_merker": "Text helper; remembers the run and the target from before. Empty = default from the helper file of 1.x."
+            }
+          },
+          "notstrom": {
+            "name": "Backup power",
+            "data": {
+              "ag_backup": "Backup power active (binary sensors)",
+              "ag_netzstatus": "Grid status (sensors)"
+            },
+            "data_description": {
+              "ag_backup": "If one is “on”, it aborts. Empty = the ones of charge & hold.",
+              "ag_netzstatus": "If one is off_grid or off_grid_operating, it aborts. Empty = the ones of charge & hold."
+            }
+          },
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "ag_start": "Start time",
+              "ag_ende": "End time",
+              "ag_start_soc_max": "Only start up to this state of charge",
+              "ag_oben": "Top target",
+              "ag_fenster": "Window (target for holding)",
+              "ag_fenster_zelle": "Window: lowest cell at least",
+              "ag_fenster_spreizung": "Window: spread at least",
+              "ag_ende_spreizung": "Done below spread",
+              "ag_ende_minuten": "This long below the spread",
+              "ag_pruef_minuten": "Check after",
+              "ag_halte_zelle": "Holding: lowest cell at least",
+              "ag_zelle_abbruch": "Abort: highest cell from",
+              "ag_soc_abbruch": "Abort: state of charge from",
+              "ag_oben_stunden": "Reach the top target within"
+            },
+            "data_description": {
+              "ag_ende": "It ends at the latest then (at least 6 hours after the start time).",
+              "ag_fenster_zelle": "If this is not reached in the window after “Check after”, the run ends.",
+              "ag_fenster_spreizung": "If the spread in the window is smaller, there is nothing to balance – end.",
+              "ag_halte_zelle": "If the lowest cell drops below while holding, it aborts.",
+              "ag_oben_stunden": "If the top target is not reached within this time, it aborts."
+            }
+          }
+        }
+      },
+      "knoepfe": {
+        "title": "Buttons in notifications",
+        "description": "For push notifications to the companion app: the full-charge announcement gets the button “Not tonight” (skips exactly this check time), the charge & hold notifications get “Stop now” (switches charge & hold off; valid for 12 hours). From the lock screen you can only stop or skip, never start anything. Like the automation “Battery – buttons in notifications” of 1.x.\n\nThe buttons only appear when the notifications go to the companion app (dialog “Battery control” → “Notify”: a phone, notify.mobile_app_…). The switch “Charge & hold” is in the dialog “Battery control”, the helper “skip until” in “Full charge”.\n\n**Observe only** writes nothing; the logbook says what 2.0 would have done. **Active** only takes effect when no old automation “Battery – buttons in notifications” is on. On right now: {alte_kn}.",
+        "data": {
+          "knoepfe_stufe": "Stage",
+          "kn_personen": "Who may use the buttons",
+          "kn_link": "Link in the notification (optional)"
+        },
+        "data_description": {
+          "kn_personen": "Only the users of these persons. Without an entry the buttons work for nobody.",
+          "kn_link": "Path of the page with the battery control card, e.g. /lovelace/control. Tapping a full-charge or charge & hold notification opens the matching part there; it also adds a button “Show in battery control”, for the weekly report “Open check-up”. Applies even when the stage above is “Off”."
+        }
+      },
+      "wochenbericht": {
+        "title": "Weekly report",
+        "description": "Once a week a notification about what the battery went through: on how many days each automation stepped in (or would have on “Observe only”, or warned), how often the BMS calibrated itself, how often and how much was charged from the grid – and with an electricity price the cost. Only when something happened; then it starts counting again. Like the automation “Battery – weekly report” of 1.x.\n\nIt counts continuously in a memo (text helper of 1.x). Battery mode and state of charge are in the dialog “Battery control”, the link in the notification (button “Open check-up”) in “Buttons in notifications”: currently {link}.\n\n**Observe only** counts only for show and sends nothing; the logbook says “would notify: …”. **Active** only takes effect when no old automation “Battery – weekly report” is on – not even a hand-written one that names the memo. On right now: {alte_wb}.",
+        "data": {
+          "woche_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Memo and sensors",
+            "data": {
+              "wb_merker": "Memo “weekly report” (text, 255 characters)",
+              "wb_kal": "Last calibration of the BMS (optional)",
+              "wb_stufen": "Stages of the automations",
+              "wb_pv": "PV power (W, optional)",
+              "wb_preis": "Electricity import price (optional)"
+            },
+            "data_description": {
+              "wb_merker": "Empty = default from the package's helper file.",
+              "wb_kal": "Every change counts as one calibration. Empty = the sensor “last calibration (BMS)” of this integration.",
+              "wb_stufen": "Logbook entries for these helpers count; the order is the one in the memo – only append at the end. Empty = the eleven helpers of 1.x.",
+              "wb_pv": "Below 50 W counts like night: a rising state of charge then counts as recharging by the inverter. Empty = only the sun.",
+              "wb_preis": "…/kWh or …/MWh. Empty = no cost in the report."
+            }
+          },
+          "einstellungen": {
+            "name": "Time and nominal capacity",
+            "data": {
+              "wb_tag": "Day of the week",
+              "wb_uhrzeit": "Time",
+              "wb_kapazitaet": "Nominal capacity"
+            },
+            "data_description": {
+              "wb_kapazitaet": "For the amount: rise of the state of charge × nominal capacity."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -647,11 +823,15 @@
       "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed.",
       "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
       "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed.",
-      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed.",
-      "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “charge & hold”.",
+      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “Charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed.",
+      "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “Charge & hold”.",
       "lastspitzen_unvollstaendig": "Peak loads: an entity is missing – grid import meter, grid power and the helpers are needed, and in the dialog “Battery control” storage control mode and grid charging power.",
       "reserve_unvollstaendig": "Follow-down reserve: an entity is missing – backup reserve, state of charge and the helpers are needed, and the battery mode in the dialog “Battery control” and the reserve from before in “Charge & hold”.",
-      "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the reserve from before, and in “Brakes” the memo of the calibration aid."
+      "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the reserve from before, and in “Brakes” the memo of the calibration aid.",
+      "kalib_unvollstaendig": "Calibration aid: an entity is missing – battery power, lowest cell, battery voltage, towers, discharge limit and the helpers stage and last run are needed, and in the dialog “Battery control” state of charge and storage control mode, and in “Brakes” the memo of the calibration aid.",
+      "ausgleich_unvollstaendig": "Balancing hold: an entity is missing – cells, spread, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target, “Charge & hold” and its memo for the discharge block, in “Charge & hold” “Hold until” and in “Brakes” the memo of the calibration aid.",
+      "knoepfe_unvollstaendig": "Buttons in notifications: an entity is missing – needed are the switch “Charge & hold” in the dialog “Battery control” and the helper “skip until” in “Full charge”.",
+      "woche_unvollstaendig": "Weekly report: an entity is missing – needed are the memo and, in the dialog “Battery control”, battery mode and state of charge."
     }
   },
   "issues": {
@@ -729,47 +909,71 @@
     },
     "sanft_doppelt": {
       "title": "Old automation “Gentle grid charging” is still running",
-      "description": "Gentle grid charging of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {sanft_links}. So that the grid charge power is never lowered from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Gentle grid charging of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {sanft_links}. So that the grid charge power is never lowered from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "zeitplan_doppelt": {
       "title": "Old automation “Schedule” is still running",
-      "description": "The schedule of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {zeitplan_links}. So that charge & hold is never started from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The schedule of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {zeitplan_links}. So that charge & hold is never started from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "netzziel_doppelt": {
       "title": "Old automation “Peak shaving and feed-in” is still running",
-      "description": "Grid target of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {netzziel_links}. So that the inverter is never set from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set both stage helpers to “Aus” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
+      "description": "Grid target of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {netzziel_links}. So that the inverter is never set from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set both stage helpers to “Aus” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
     },
     "netzziel_haengt": {
       "title": "Grid target: nobody resets it",
-      "description": "According to the memo “Grid target”, the self-consumption optimisation of the inverter is set to a fixed value, but neither grid target of Fronius Battery Manager is “Active” nor is an old automation “Peak shaving and feed-in” switched on. The inverter keeps the value: while peak shaving, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve. Set both stage helpers to “Aus” in the card and grid target to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Grid target) – it then resets it by itself. This notice disappears by itself."
+      "description": "According to the memo “Grid target”, the self-consumption optimisation of the inverter is set to a fixed value, but neither grid target of Fronius Battery Manager is \"Active\" nor is an old automation “Peak shaving and feed-in” switched on. The inverter keeps the value: while peak shaving, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve. Set both stage helpers to “Aus” in the card and grid target to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Grid target) – it then resets it by itself. This notice disappears by itself."
     },
     "lastspitzen_doppelt": {
       "title": "Old automation “Peak loads” is still running",
-      "description": "Peak loads of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {lastspitzen_links}. So that nothing is counted or limited twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Peak loads of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {lastspitzen_links}. So that nothing is counted or limited twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "lastspitzen_haengt": {
       "title": "Peak loads: grid charging power stays limited",
-      "description": "According to the memo “Peak loads”, the grid charging power is limited while charging from the grid – but neither peak loads of Fronius Battery Manager is “Active” nor is an old automation “Peak loads” switched on. So the charge runs with the limited power until it ends. Set peak loads to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads) – it then adjusts by itself. This notice disappears by itself."
+      "description": "According to the memo “Peak loads”, the grid charging power is limited while charging from the grid – but neither peak loads of Fronius Battery Manager is \"Active\" nor is an old automation “Peak loads” switched on. So the charge runs with the limited power until it ends. Set peak loads to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads) – it then adjusts by itself. This notice disappears by itself."
     },
     "lastspitzen_zaehlt_nicht": {
       "title": "Peak loads: nobody counts the monthly peak",
-      "description": "The helper “Monthly peaks” has values, but neither peak loads of Fronius Battery Manager is “Active” (at “Observe only” it only counts for show) nor is an old automation “Peak loads” switched on – the highest quarter-hour is no longer counted. Set peak loads to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads). If you no longer need the monthly peak, you can ignore this notice."
+      "description": "The helper “Monthly peaks” has values, but neither peak loads of Fronius Battery Manager is \"Active\" (at “Observe only” it only counts for show) nor is an old automation “Peak loads” switched on – the highest quarter-hour is no longer counted. Set peak loads to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads). If you no longer need the monthly peak, you can ignore this notice."
     },
     "reserve_doppelt": {
       "title": "Old automation “Follow-down reserve” is still running",
-      "description": "Follow-down reserve of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {reserve_links}. So that the reserve is not set twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Follow-down reserve of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {reserve_links}. So that the reserve is not set twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "reserve_haengt": {
       "title": "Follow-down reserve: reserve stays changed",
-      "description": "According to the memo “Follow-down reserve”, the backup reserve is no longer at its value from before – but neither follow-down reserve of Fronius Battery Manager is “Active” nor is an old automation “Follow-down reserve” switched on. So the reserve stays where it is: it no longer follows down, PV does not bring it back to the start value and “Aus” does not restore it. Set follow-down reserve to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Follow-down reserve). This notice disappears by itself."
+      "description": "According to the memo “Follow-down reserve”, the backup reserve is no longer at its value from before – but neither follow-down reserve of Fronius Battery Manager is \"Active\" nor is an old automation “Follow-down reserve” switched on. So the reserve stays where it is: it no longer follows down, PV does not bring it back to the start value and “Aus” does not restore it. Set follow-down reserve to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Follow-down reserve). This notice disappears by itself."
     },
     "winter_doppelt": {
       "title": "Old automation “Winter care” is still running",
-      "description": "Winter care of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {winter_links}. So that charge & hold is not started twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Winter care of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {winter_links}. So that charge & hold is not started twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "winter_haengt": {
       "title": "Winter care: target state of charge stays raised",
-      "description": "According to the memo “Winter care”, it started charge & hold. That is over, but the target state of charge is still at its value – and neither winter care of Fronius Battery Manager is “Active” nor is an old automation “Winter care” switched on. So the target is not set back. Set winter care to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Winter care) or set the target back in the card yourself. This notice disappears by itself."
+      "description": "According to the memo “Winter care”, it started charge & hold. That is over, but the target state of charge is still at its value – and neither winter care of Fronius Battery Manager is \"Active\" nor is an old automation “Winter care” switched on. So the target is not set back. Set winter care to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Winter care) or set the target back in the card yourself. This notice disappears by itself."
+    },
+    "kalib_doppelt": {
+      "title": "Old automation “Calibration aid” is still running",
+      "description": "The calibration aid of Fronius Battery Manager is set to \"Active\", but these automations still write the same helper “last run”: {kalib_links}. So that the discharge limit is not written twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "kalib_haengt": {
+      "title": "Calibration aid: discharging stays limited",
+      "description": "According to the memo “calibration aid intervenes”, it limits discharging, and the storage control mode is at “discharge limit” – but neither is the calibration aid of Fronius Battery Manager \"Active\" nor is an old automation “Calibration aid” switched on. So nobody releases the limit. Set the calibration aid to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Calibration aid) or set the control mode back yourself. This notice disappears by itself."
+    },
+    "ausgleich_doppelt": {
+      "title": "Old automation “Balancing hold” is still running",
+      "description": "The balancing hold of Fronius Battery Manager is set to \"Active\", but these automations still write the same memo: {ausgleich_links}. So that charge & hold is not started twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "ausgleich_haengt": {
+      "title": "Balancing hold: target state of charge stays changed",
+      "description": "According to the memo “Balancing hold”, a run is going on and the target state of charge is at its value – but neither is the balancing hold of Fronius Battery Manager \"Active\" nor is an old automation “Balancing hold” switched on. So nobody finishes the run and sets the target back. Set the balancing hold to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Balancing hold) or set the target back in the card yourself. This notice disappears by itself."
+    },
+    "knoepfe_doppelt": {
+      "title": "Old automation “Battery – buttons in notifications” is still running",
+      "description": "The buttons in notifications of Fronius Battery Manager are set to “Active”, but these automations still carry out the buttons: {knoepfe_links}. So that a button does not act twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "woche_doppelt": {
+      "title": "Old automation “Battery – weekly report” is still running",
+      "description": "The weekly report of Fronius Battery Manager is set to “Active”, but these automations still count and notify: {woche_links}. So that the report does not come twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {
@@ -899,6 +1103,17 @@
       "options": {
         "discharge": "+ = discharging (byd_hvs)",
         "charge": "+ = charging"
+      }
+    },
+    "wochentag": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
       }
     }
   },

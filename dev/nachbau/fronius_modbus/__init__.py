@@ -5,7 +5,8 @@ fronius_modbus“ der Dialoge zu finden):
 
 - ``select.nachbau_wr_speicher_steuermodus`` – Optionen wie fronius_modbus (auto, charge_from_grid, …)
 - ``number.nachbau_wr_netz_ladeleistung``, ``number.nachbau_wr_netz_entladeleistung``, ``number.nachbau_wr_notstromreserve``,
-  ``number.nachbau_wr_pv_ladegrenze`` (Lade-Bremse; Vorgabe 12800 W)
+  ``number.nachbau_wr_pv_ladegrenze`` (Lade-Bremse; Vorgabe 12800 W), ``number.nachbau_wr_entladegrenze`` (Kalibrierhilfe;
+  Vorgabe 12800 W)
 - ``sensor.nachbau_wr_ladestand``
 - ``select.nachbau_wr_eigenverbrauchs_optimierung`` (auto / manual) und ``number.nachbau_wr_ziel_einspeisung`` (W, ±1000000,
   Schritt 10) – wie fronius_modbus mit Web-Zugang: die Ziel-Einspeisung ist nur bei „manual“ lesbar (nach ``nachlauf``
@@ -20,6 +21,8 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
   web_fehler: true → Schreiben über den Web-Zugang scheitert (Optimierung, Ziel-Einspeisung)
   web_tot: true    → Schreiben über den Web-Zugang „gelingt“, ändert aber nichts
   nachlauf: 4      → Sekunden, bis die Ziel-Einspeisung nach „manual“ lesbar ist (Vorgabe 0)
+  alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
+                   Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
 """
 
@@ -38,7 +41,8 @@ class Zustand:
         self.weg = False
         self.soc = 50.0
         self.modus = "auto"
-        self.zahlen = {"netz_ladeleistung": 0.0, "netz_entladeleistung": 0.0, "notstromreserve": 5.0, "pv_ladegrenze": 12800.0}
+        self.zahlen = {"netz_ladeleistung": 0.0, "netz_entladeleistung": 0.0, "notstromreserve": 5.0, "pv_ladegrenze": 12800.0,
+                       "entladegrenze": 12800.0}
         self.optimierung = "auto"
         self.einspeisung = 20.0
         self.web_fehler = False
@@ -111,6 +115,11 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             z.einspeisung = float(d["einspeisung"])
         if "optimierung" in d:
             z.optimierung_setzen(str(d["optimierung"]))
+        if "alt" in d:
+            import time  # noqa: PLC0415
+            for eid, sek in dict(d["alt"]).items():
+                if (st := hass.states.get(eid)) is not None:  # gleicher Zustand, nur die Zeit zurück (force_update)
+                    hass.states.async_set(eid, st.state, st.attributes, force_update=True, timestamp=time.time() - float(sek))
         if d.get("liste_leeren"):
             z.liste.clear()
             hass.states.async_set("sensor.nachbau_wr_schreiben", "0", {"liste": []})

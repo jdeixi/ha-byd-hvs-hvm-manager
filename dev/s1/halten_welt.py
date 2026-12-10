@@ -42,7 +42,9 @@ MARKER, LADESPERRE, BREMSE, POWER, BACKUP = ("input_boolean.akku_halten_sperre_e
 WERTE = "input_text.akku_halten_werte"
 OPTIONEN = ["auto", "charge_from_grid", "discharge_to_grid", "block_discharging", "block_charging", "pv_charge_limit"]
 SOLL = {"Automatik": "auto", "Laden aus Netz": "charge_from_grid", "Entladen": "discharge_to_grid"}
-NOTIFY = [{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}", "anlass": "{{ anlass }}"}}]
+# Knöpfe und Link (ab Baustein 5): nur Vollladen und Laden & Halten haben sie; leer bleibt die Spur wie vorher
+NOTIFY = [{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}", "anlass": "{{ anlass }}",
+                                              "knoepfe": "{{ knoepfe }}", "url": "{{ url }}"}}]
 
 
 def St(**kw):
@@ -166,8 +168,9 @@ class Welt:
         else:
             raise AssertionError("unbekannte Aktion " + a)
 
-    def melde(self, anlass, kennung, titel, text):
-        self.spur.append((self.zeit(), "meldung", anlass, kennung, titel, _text(text)))
+    def melde(self, anlass, kennung, titel, text, knoepfe=None, url=None):
+        zusatz = (list(knoepfe or []), url or "") if knoepfe or url else ()
+        self.spur.append((self.zeit(), "meldung", anlass, kennung, titel, _text(text), *zusatz))
         self.notes.append((self.now, anlass, text))
         if kennung is not None:
             self.seite.append((self.now, kennung, text))
@@ -319,7 +322,8 @@ class KernAusfuehrer:
                                  backup=tuple(e.get("backup_entities", ())), netzstatus=tuple(e.get("grid_status_entities", ())))
         einst = LH.HaltenEinstellungen(netzladen=e.get("grid_charge", True), sperre=e.get("hold_block", False),
                                        max_tage=e.get("max_days", 3), reserve_max=e.get("reserve_max", 95),
-                                       vorzeichen=e.get("power_positive", "discharge"), sprache=self.sprache)
+                                       vorzeichen=e.get("power_positive", "discharge"), sprache=self.sprache,
+                                       link=e.get("dashboard_url", ""))
         self.kern = LH.LadenHalten(rollen, einst)
         self.specs = self.kern.ausloeser()
         self.tpl_prev = {}
@@ -395,7 +399,7 @@ class KernAusfuehrer:
                 if self.standard:  # Vorgabe des Blueprints: Seitenleiste, Fehler als eigene Meldung
                     self.welt.melde(None, "akku_laden_halten_fehler" if req.anlass == "fehler" else "akku_laden_halten", req.titel, req.text)
                 else:
-                    self.welt.melde(req.anlass, None, req.titel, req.text)
+                    self.welt.melde(req.anlass, None, req.titel, req.text, req.knoepfe, req.link)
             elif isinstance(req, A.Logbuch):
                 self.welt.log(req.name, req.text, req.entity_id)
             else:
@@ -678,7 +682,7 @@ class BlueprintAusfuehrer:
         if a == "logbook.log":
             self.welt.log(data.get("name"), data.get("message"), data.get("entity_id"))
         elif a == "notify.handy":
-            self.welt.melde(data.get("anlass"), None, data.get("title"), data.get("message"))
+            self.welt.melde(data.get("anlass"), None, data.get("title"), data.get("message"), data.get("knoepfe"), data.get("url"))
         elif a == "persistent_notification.create":
             self.welt.melde(None, data.get("notification_id"), data.get("title"), data.get("message"))
         else:

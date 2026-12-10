@@ -23,7 +23,7 @@ from . import altbestand
 from . import vollladen_kern as VL
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
-from .const import (CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, STEUER_ROLLEN, STUFE_AUS, VOLLLADEN_EINSTELLUNGEN,
+from .const import (CONF_KNOEPFE_LINK, CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, STEUER_ROLLEN, STUFE_AUS, VOLLLADEN_EINSTELLUNGEN,
                     VOLLLADEN_GEMEINSAM, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT, VOLLLADEN_ROLLEN)
 from .steuerung import stufe
 
@@ -69,7 +69,8 @@ def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -
         except (TypeError, ValueError):
             x = float(vorgabe)
         e[feld] = _zahl(x)
-    return VL.VollladenEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code))
+    return VL.VollladenEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code),
+                                     link=str(options.get(CONF_KNOEPFE_LINK) or "").strip())
 
 
 class VollladenTreiber(AusloeserTreiber):
@@ -87,7 +88,7 @@ class VollladenTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, *VOLLLADEN_GEMEINSAM, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
+        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_KNOEPFE_LINK, *VOLLLADEN_GEMEINSAM, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

@@ -151,6 +151,11 @@ class Hinweise:
                                               "lastspitzen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lastspitzen_doppelt),
                                               "reserve_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.reserve_doppelt),
                                               "winter_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.winter_doppelt),
+                                              # ab 2.0, Baustein 5
+                                              "kalib_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kalib_doppelt),
+                                              "ausgleich_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.ausgleich_doppelt),
+                                              "knoepfe_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.knoepfe_doppelt),
+                                              "woche_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.woche_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

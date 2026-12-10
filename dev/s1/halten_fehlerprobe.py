@@ -40,7 +40,7 @@ M = [
  ('AufTakt("nachholen", 15)', 'AufTakt("nachholen", 10)'),
  ('if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:', 'if a.id in ("abgleich", "entlaedt", "ausfall_sofort") and not s.merker_an:'),
  ('max_tage = min(max(float(v), 1), 14)', 'max_tage = min(max(float(v), 2), 14)'),
- ('yield self._melde("halten" if ok else "fehler", t["titel"], text)\n\n    # ---------- Laden beendet', 'yield self._melde("halten", t["titel"], text)\n\n    # ---------- Laden beendet'),
+ ('yield self._melde("halten" if ok else "fehler", t["titel"], text, s)\n\n    # ---------- Laden beendet', 'yield self._melde("halten", t["titel"], text, s)\n\n    # ---------- Laden beendet'),
  ('vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""', 'vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 1 else ""'),
  ('"s_bremse": "wartet mit der Entladesperre', '"s_bremse": "wartet auf die Entladesperre'),
  ('yield Pause(3)\n                    yield from self._skript()\n            if (m_merker', 'yield Pause(2)\n                    yield from self._skript()\n            if (m_merker'),

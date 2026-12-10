@@ -3,6 +3,7 @@
 // Prüft: Stufe aus tut nichts, Dialog „Vollladen“ (Prüfzeit, Werte), Probelauf „Nur beobachten“ (alles nur „würde“, die
 // Helfer bleiben), ganzer Ablauf aktiv (Ziel 100 %, Leistung und Höchstdauer gemerkt und gesetzt, „Laden aus Netz“,
 // höchste Zelle hoch → Endleistung, „voll“ → Automatik, Werte zurück, Push „beendet“), „Nur erinnern“, Vorankündigung,
+// mit Link und Knöpfen (Baustein 5): Vorankündigung trägt „Heute nicht“ und die Seite, der Knopf setzt aus;
 // 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
 // Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
 // Logbuch, gleiche Pushes wie 2.0. Die Akku-Steuerung ist aus (der Wächter stellt nur ihre Helfer); „Laden aus Netz“ endet
@@ -214,6 +215,7 @@ const p4 = await pushes();
 check("Push „Akku – Vollladen beendet“: voll (100 %)", p4.length === 2 && p4[1].title === "Akku – Vollladen beendet"
   && p4[1].message === `Der Akku ist voll (${await wert(SOC)} %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.`,
   J(p4));
+check("ohne Link: Pushes ohne Knöpfe (keine Zusatzdaten)", p4.every((x) => !x.data), J(p4.map((x) => x.data)));
 const log4 = vlZeilen(await logbuch(t4));
 check("Logbuch: „höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt“", J(log4) === J(["höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt"]), J(log4));
 await ruhe();
@@ -229,13 +231,32 @@ check("Nur erinnern: Helfer unberührt", J(await helferWerte()) === J({ ziel: "8
   J(await helferWerte()));
 await ruhe();
 
-// ---- 6) Vorankündigung 3 h vor der Prüfzeit ----
+// ---- 6) Vorankündigung 3 h vor der Prüfzeit, mit Link und Knöpfen (Baustein 5) ----
+const ichId = (await ha.callWS({ type: "auth/current_user" })).id;
+const ICH = (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id.startsWith("person.") && s.attributes?.user_id === ichId)?.entity_id;
+check("Knöpfe aktiv für die eigene Person, Link /lovelace/akku#steuerung", !!ICH && (await optionen("knoepfe", { knoepfe_stufe: "aktiv",
+  kn_personen: [ICH], kn_link: "/lovelace/akku#steuerung" })).type === "create_entry", String(ICH));
 pz = await pruefzeit(180);
 await vollladen("aktiv", pz, { vl_ankuendigen: 3 });
 const p6 = await bis(async () => { const p = await pushes(); return p.length ? p : null; }, 200000);
 check("Vorankündigung: Push „Vollladen um …“", p6 && p6.length === 1 && p6[0].title === `Akku – Vollladen um ${pz.slice(0, 5)}`
   && p6[0].message.includes(`Um ${pz.slice(0, 5)} lädt er aus dem Netz auf 100 % – etwa 1.3 kWh.`), J(p6));
 check("Vorankündigung: Helfer unberührt", (await wert(MODUS)) === "Automatik" && (await wert(EINGRIFF)) === "off");
+const k6 = p6?.[0]?.data || {};
+const a6 = String(k6.actions?.[0]?.action || "");
+const ts6 = Number(a6.replace("AKKU_VOLL_AUSSETZEN_", ""));
+const uhr6 = /^AKKU_VOLL_AUSSETZEN_[0-9]+$/.test(a6) ? await vorlage(`{{ ${ts6} | timestamp_custom('%H:%M') }}`) : "";
+const URL6 = "/lovelace/akku?aks=full#steuerung";
+check("Vorankündigung: Knöpfe „Heute nicht“ (Prüfzeit) und „In der Steuerung ansehen“, Link zum Tippen", k6.actions?.length === 2
+  && k6.actions[0].title === "Heute nicht" && uhr6 === pz.slice(0, 5) && J(k6.actions[1]) === J({ action: "URI", title: "In der Steuerung ansehen", uri: URL6 })
+  && k6.url === URL6 && k6.clickAction === URL6, J(k6));
+const t6 = await haJetzt();
+await ha.callWS({ type: "fire_event", event_type: "mobile_app_notification_action", event_data: { action: a6 } });
+check("Knopf „Heute nicht“ gedrückt: Prüfzeit + 1 min ausgesetzt", (await bis(async () => Number((await zustand(AUSSETZEN))?.attributes?.timestamp)
+  === ts6 + 60, 10000)) !== null, J((await zustand(AUSSETZEN))?.attributes));
+check("Knopf „Heute nicht“: Logbuch", (await bis(async () => (await logbuch(t6)).includes(`Vollladen um ${pz.slice(0, 5)} ausgesetzt (Knopf „Heute nicht“ in der Meldung)`), 10000)) !== null,
+  J(await logbuch(t6)));
+check("Knöpfe aus, Link leer", (await optionen("knoepfe", { knoepfe_stufe: "aus", kn_personen: [], kn_link: "" })).type === "create_entry");
 await ruhe();
 
 // ---- 7) 2.0 beim Laden ausgeschaltet: Hinweis „niemand beendet es“; wieder „Aktiv“ beendet beim Start ----

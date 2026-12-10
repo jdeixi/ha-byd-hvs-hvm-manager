@@ -1,5 +1,26 @@
 # Änderungen
 
+## 2.0.0b4 (in Arbeit)
+
+Baustein 5: Damit laufen alle Automatiken von 1.x in der Integration.
+
+- Kalibrierhilfe in der Integration (ersetzt den Blueprint „Kalibrierhilfe“): neuer Dialog „Kalibrierhilfe“ mit eigener
+  Stufe (Vorgabe Aus). Wie der Blueprint aus v1.44.5 (105 Abläufe × DE/EN verglichen). Hinweise, wenn noch eine alte
+  Kalibrierhilfe läuft oder das Entladen begrenzt bleibt, weil niemand es löst.
+- Ausgleichs-Halten in der Integration (ersetzt den Blueprint „Ausgleichs-Halten“): neuer Dialog mit eigener Stufe
+  (Vorgabe Aus). Wie der Blueprint aus v1.44.5 (129 Abläufe × DE/EN verglichen). Hinweise wie bei der Kalibrierhilfe.
+- Knöpfe in der Push-Nachricht (ersetzt den Blueprint „Knöpfe in Meldungen“): neuer Dialog „Knöpfe in Meldungen“ mit
+  eigener Stufe (Vorgabe Aus), Personen, die drücken dürfen, und Link zur Seite der Akku-Steuerung. „Heute nicht“ setzt
+  das Vollladen aus, „Jetzt beenden“ beendet Laden & Halten – wie der Blueprint aus v1.44.5 (42 Abläufe × DE/EN
+  verglichen). Vollladen und Laden & Halten schicken die Knöpfe wieder mit (nur an die Companion-App) und öffnen beim
+  Tippen die Seite. Anders als in 1.x: Steht „Knöpfe in Meldungen“ auf „Aus“ und läuft keine alte Automation dafür,
+  fehlen „Heute nicht“ und „Jetzt beenden“ in der Meldung (sie täten nichts); der Knopf zur Seite bleibt.
+- Wochenbericht in der Integration (ersetzt den Blueprint „Akku – Wochenbericht“): neuer Dialog „Wochenbericht“ mit
+  eigener Stufe (Vorgabe Aus), Merker, Sensoren, Stufen der Automatiken, Wochentag und Uhrzeit. Zählt Eingriffe,
+  Kalibrierungen, Laden aus dem Netz und Kosten wie der Blueprint aus v1.44.5 (98 Abläufe × DE/EN verglichen) und meldet
+  einmal pro Woche, mit Knopf „Prüfstand öffnen“. Anders als in 1.x: Ein Eintrag einer Automatik von 2.0, die nur
+  beobachtet, zählt als „hätte eingegriffen“ – nicht als Eingriff.
+
 ## 2.0.0b3 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Kalibrierhilfe, Ausgleichs-Halten, Knöpfe in der Push-Nachricht und Wochenbericht sind noch nicht dabei (Baustein 5);

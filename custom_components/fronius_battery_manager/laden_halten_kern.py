@@ -14,8 +14,8 @@ Zwei Wege zu halten, wie im Blueprint:
 (``schnappschuss``), nicht erst, wenn der Lauf an die Reihe kommt. Alles in den Zweigen liest den Zustand dann neu.
 
 **Bewusste Abweichungen:**
-- Knöpfe und Link in der Meldung (``knoepfe``, ``url``) fehlen noch: Sie brauchen die Automation „Knöpfe in
-  Meldungen“ (Baustein 5). Was mit einer Meldung passiert, entscheidet der Treiber.
+- Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
+  sie an, wenn die Meldung an die Companion-App geht. „Jetzt beenden“ führt der Ablauf „Knöpfe in Meldungen“ aus.
 - „Von einer Automation geschaltet“ (``parent_id``): Der Treiber gibt jedem eigenen Schreiben eine ``parent_id``. In HA
   fehlt sie bei Läufen aus Zeit-Auslösern; dann löste das eigene Ausschalten nach misslungenem Zurückschreiben einen
   zweiten Ende-Lauf aus (doppelte Fehlermeldung; im Wegwerf-HA mit dem Blueprint nachgemessen, dev/test_halten_ha.mjs
@@ -50,6 +50,7 @@ from .ablauf import (
     zahl,
     zeit_text,
 )
+from .knoepfe_kern import adresse, knopf_halten, knopf_link
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 NETZ_AUS = ("off_grid", "off_grid_operating")
@@ -219,6 +220,7 @@ class HaltenEinstellungen:
     opt_auto: str = "auto"
     skript: str | None = None  # Dienst 3 s nach dem Lösen der Sperre (GEN24: Raten zurücksetzen)
     sprache: str = "de"
+    link: str = ""  # Seite mit der Akku-Steuerungs-Karte für die Meldung (z. B. /lovelace/steuerung), leer = ohne
 
 
 @dataclass(frozen=True)
@@ -240,6 +242,7 @@ class Schnappschuss:
     ausfall_sensoren: int
     merker_an: bool
     ladesperre_an: bool
+    knopf_ts: int = 0  # Zeit des Auslösens: „Jetzt beenden“ gilt 12 h ab da (``now().timestamp() | int`` im Blueprint)
 
 
 def _schalter(v: Any, sonst: bool) -> bool:
@@ -261,6 +264,8 @@ class LadenHalten:
         self.r = rollen
         self.e = einstellungen or HaltenEinstellungen()
         self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.sprache = "de" if self.e.sprache == "de" else "en"
+        self.url = adresse(self.e.link, "hold")  # öffnet die Seite mit Laden & Halten aufgeklappt
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -332,15 +337,17 @@ class LadenHalten:
             bis_ts=bis_ts, grenze_ts=grenze_ts, bis_txt=zeit_text(w, min(bis_ts, grenze_ts), self.t["datum"]), soc=soc,
             ziel=ziel, halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)),
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
-            merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre))
+            merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()))
         if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:
             return None
         return replace(a, daten=s)
 
     # ---- Hilfen -----------------------------------------------------------------------------------------------------
 
-    def _melde(self, anlass: str, titel: str, text: str) -> Meldung:
-        return Meldung(anlass, titel, text)
+    def _melde(self, anlass: str, titel: str, text: str, s: Schnappschuss | None = None) -> Meldung:
+        """Mit ``s``: Knöpfe „Jetzt beenden“ und Seite; ohne (Meldungen zum Ende und „nicht gestartet“): keine Knöpfe."""
+        knoepfe = (knopf_halten(s.knopf_ts, self.sprache), *knopf_link(self.url, self.sprache)) if s is not None else ()
+        return Meldung(anlass, titel, text, knoepfe, self.url)
 
     def _log(self, text: str) -> Logbuch:
         return Logbuch(self.t["log"], text, self.r.halten)
@@ -523,7 +530,7 @@ class LadenHalten:
                     yield self._modus(w, LADEN)
                 begrenzt = t["begrenzt"].format(tage=ganz(s.max_tage)) if m_bis > m_grenze else ""
                 yield self._melde("start", t["titel"], t["s_start"].format(ziel=ganz(m_ziel), bis=m_bis_txt, opt=e.opt_sperren,
-                                                                           begrenzt=begrenzt, warn=warnsatz))
+                                                                           begrenzt=begrenzt, warn=warnsatz), s)
                 return
             if m_modus == LADEN:
                 yield self._modus(w, AUTOMATIK)
@@ -585,7 +592,7 @@ class LadenHalten:
                 text = t["s_wieder"].format(ist=ist, bis=m_bis_txt)
             else:
                 text = t["s_nicht"].format(opt=e.opt_sperren, ist=w.zustand(r.steuermodus))
-            yield self._melde(anlass, t["titel"], text)
+            yield self._melde(anlass, t["titel"], text, s)
 
     # ---------- Beenden über die Notstromreserve; Zurückschreiben nachholen ----------
 
@@ -654,7 +661,7 @@ class LadenHalten:
                 yield self._modus(w, LADEN)
             bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else ""
             begrenzt = t["begrenzt"].format(tage=ganz(s.max_tage)) if s.bis_ts > s.grenze_ts else ""
-            yield self._melde("start", t["titel"], t["r_start"].format(ziel=ganz(s.ziel), bis=s.bis_txt, bei=bei, begrenzt=begrenzt))
+            yield self._melde("start", t["titel"], t["r_start"].format(ziel=ganz(s.ziel), bis=s.bis_txt, bei=bei, begrenzt=begrenzt), s)
             return
         if w.zustand(r.modus) == LADEN:
             yield self._modus(w, AUTOMATIK)
@@ -678,7 +685,7 @@ class LadenHalten:
         else:
             text = t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
                                        hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])
-        yield self._melde("halten" if ok else "fehler", t["titel"], text)
+        yield self._melde("halten" if ok else "fehler", t["titel"], text, s)
 
     # ---------- Laden beendet (Ziel, Höchstdauer, von Hand) → halten; Ziel geändert; nachholen ----------
 
@@ -711,4 +718,4 @@ class LadenHalten:
             text = t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
                                        hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"]) + t["r_15"]
         if ok or a.id not in ("nachholen", "start"):
-            yield self._melde("halten" if ok else "fehler", t["titel"], text)
+            yield self._melde("halten" if ok else "fehler", t["titel"], text, s)
