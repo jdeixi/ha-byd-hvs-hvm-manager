@@ -1,6 +1,6 @@
 # Änderungen
 
-## 2.0.0b4 (in Arbeit)
+## 2.0.0b4 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Baustein 5: Damit laufen alle Automatiken von 1.x in der Integration.
 
