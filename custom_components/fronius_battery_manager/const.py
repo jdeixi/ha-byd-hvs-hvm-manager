@@ -308,3 +308,24 @@ SANFT_BP_EINGABEN = {"cell_max_entity": "ns_zelle_max", "cell_max_no_entity": "n
                      "cells_per_module_entity": "ns_zellen", "stage_entity": "ns_stufe", "memo_entity": "ns_merker",
                      "values_entity": "ns_werte", "stage1_voltage": "ns_stufe1_spannung", "stage1_power": "ns_stufe1_leistung",
                      "stage2_voltage": "ns_stufe2_spannung", "stage2_power": "ns_stufe2_leistung", "hint_minutes": "ns_hinweis"}
+
+# Zeitplan (2.0, Baustein 3 – zeitplan.py, zeitplan_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Zeitplan“. Der
+# Helfer „Stufe Zeitplan“ von 1.x bleibt eine Rolle (die Karte schaltet ihn, die Karte schreibt auch die Zeiten).
+# Gemeinsam: Akku-Modus, Ziel, Ladestand und Schalter „Laden & Halten“ (Dialog „Akku-Steuerung“), „Halten bis“, gemerkte
+# Reserve und Notstromreserve (Dialog „Laden & Halten“), die Helfer und die Prüfzeit des Vollladen-Wächters (Dialog
+# „Vollladen“; die Helfer von 1.x als Vorgabe, auch wenn das Vollladen von 2.0 aus ist).
+CONF_ZEITPLAN_STUFE = "zeitplan_stufe"
+ZEITPLAN_GEMEINSAM = {  # Option → Feld in zeitplan_kern.ZeitplanRollen (Vorgaben aus STEUER/HALTEN/VOLLLADEN_ROLLEN)
+    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
+    "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve",
+    "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
+    "vl_aussetzen": "voll_aussetzen",
+}
+ZEITPLAN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_soc", "st_halten", "lh_bis", "lh_vorher", "lh_reserve")
+ZEITPLAN_ROLLEN = {  # Option → (Feld in zeitplan_kern.ZeitplanRollen, Vorgabe, Pflicht)
+    "zp_stufe": ("stufe", "input_select.akku_zeitplan", True),
+    "zp_plan": ("plan", "input_text.akku_zeitplan_zeiten", True),
+    "zp_merker": ("merker", "input_text.akku_zeitplan_merker", True),
+}
+# Eingaben des Blueprints fronius_akku_zeitplan (1.x) → Option (nur die eigenen)
+ZEITPLAN_BP_EINGABEN = {"stage_entity": "zp_stufe", "plan_entity": "zp_plan", "memo_entity": "zp_merker"}

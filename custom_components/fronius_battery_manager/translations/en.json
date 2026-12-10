@@ -48,7 +48,8 @@
           "laden_halten": "Charge & hold (backup reserve, charge block)",
           "bremsen": "Brakes (charge and discharge brake)",
           "vollladen": "Full charge (keep the BMS accurate)",
-          "netzladen_sanft": "Gentle grid charging (lower the power at the end)"
+          "netzladen_sanft": "Gentle grid charging (lower the power at the end)",
+          "zeitplan": "Schedule (charge & hold by time of day)"
         }
       },
       "allgemein": {
@@ -412,6 +413,28 @@
             }
           }
         }
+      },
+      "zeitplan": {
+        "title": "Schedule",
+        "description": "Starts “charge & hold” at fixed times, e.g. every night in the cheap hours: charge from the grid to the target and hold until the end of the time slot – or just hold. Afterwards the target is back to what it was (unless someone changed it in the meantime). The times are set in the battery control card (“23:00-05:00 60 1234567”: start and end, target in % or “-” = hold only, weekdays of the start). At the start of each time slot it decides exactly once: it skips the slot if the battery mode is not “Automatik”, charge & hold is already running, the full-charge guard wants to charge during this time, the state of charge is below 10 % when only holding, or less than 15 minutes are left. If the stage helper is switched or the slot is deleted while it runs, it ends charge & hold – like the automation “Schedule” from 1.x. It never writes to the inverter itself.\n\nThe card keeps switching it with the stage helper from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, target, state of charge and the switch “charge & hold” are in the dialog “Battery control”; “hold until”, the remembered reserve and the backup reserve in “Charge & hold”; the helpers and the check time of the full-charge guard in “Full charge”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** only takes effect when no old automation “Schedule” is on – not even a handwritten one that names the memo. On right now: {alte_zp}.",
+        "data": {
+          "zeitplan_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "zp_stufe": "Stage helper “Schedule”",
+              "zp_plan": "Times (text, written by the card)",
+              "zp_merker": "Memo of the schedule"
+            },
+            "data_description": {
+              "zp_stufe": "Aus / Nur beobachten / Aktiv – the card switches it. Empty = default from the helper file of 1.x.",
+              "zp_plan": "Empty = default from the helper file of 1.x.",
+              "zp_merker": "Text helper; remembers the time slot decided last and the target before. Empty = default from the helper file of 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -430,7 +453,8 @@
       "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed.",
       "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed.",
       "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
-      "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed."
+      "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed.",
+      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed."
     }
   },
   "issues": {
@@ -509,6 +533,10 @@
     "sanft_doppelt": {
       "title": "Old automation “Gentle grid charging” is still running",
       "description": "Gentle grid charging of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {sanft_links}. So that the grid charge power is never lowered from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "zeitplan_doppelt": {
+      "title": "Old automation “Schedule” is still running",
+      "description": "The schedule of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {zeitplan_links}. So that charge & hold is never started from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {

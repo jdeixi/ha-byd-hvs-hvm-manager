@@ -22,7 +22,7 @@ from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_ker
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
-                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_SANFT_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
+                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
                     CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
@@ -31,7 +31,8 @@ from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_
                     NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
-                    VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZELL_OPTIONEN)
+                    VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
+                    ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 
@@ -286,6 +287,28 @@ def _sanft_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Zeitplan (Baustein 3): eigener Dialog, eigene Stufe; nur die eigenen Helfer (alles andere aus den anderen Dialogen)
+_ZP_ENT = {"zp_stufe": "input_select", "zp_plan": "input_text", "zp_merker": "input_text"}
+
+
+def _zeitplan_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Zeitplan“ (aus dem Blueprint), sonst Vorgabe."""
+    ent = {vol.Optional(opt, description={"suggested_value": o.get(opt, vorgaben.get(opt, ZEITPLAN_ROLLEN[opt][1]))}):
+           EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _ZP_ENT.items()}
+    return vol.Schema({
+        vol.Required(CONF_ZEITPLAN_STUFE, default=o.get(CONF_ZEITPLAN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": True}),
+    })
+
+
+def _zeitplan_vorgabe(opt: str) -> str | None:
+    for tabelle in (STEUER_ROLLEN, HALTEN_ROLLEN, VOLLLADEN_ROLLEN):
+        if opt in tabelle:
+            return tabelle[opt][1]
+    return None
+
+
 def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Vollladen“ (aus dem Blueprint), sonst Vorgabe."""
 
@@ -406,7 +429,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
-                                                                      "bremsen", "vollladen", "netzladen_sanft"])
+                                                                      "bremsen", "vollladen", "netzladen_sanft",
+                                                                      "zeitplan"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -561,6 +585,32 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="netzladen_sanft", data_schema=_sanft_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_ns": ", ".join(alte) if alte else "–"})
+
+    async def async_step_zeitplan(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Zeitplan (Baustein 3): Stufe und die eigenen Helfer. Akku-Modus, Ziel, Ladestand, Laden & Halten, die
+        Notstromreserve und das Vollladen kommen aus den anderen Dialogen. Vorgaben aus der alten Automation „Zeitplan“."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.zeitplan_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in ZEITPLAN_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            if neu.get(CONF_ZEITPLAN_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in ZEITPLAN_ROLLEN.items())
+                    or any(not (o.get(opt) or _zeitplan_vorgabe(opt)) for opt in ZEITPLAN_PFLICHT_GEMEINSAM)):
+                errors["base"] = "zeitplan_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in ZEITPLAN_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_zeitplan(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="zeitplan", data_schema=_zeitplan_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_zp": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

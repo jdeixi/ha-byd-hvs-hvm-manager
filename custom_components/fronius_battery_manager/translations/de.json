@@ -48,7 +48,8 @@
           "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
           "bremsen": "Bremsen (Lade- und Entlade-Bremse)",
           "vollladen": "Vollladen (BMS genau halten)",
-          "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)"
+          "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
+          "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)"
         }
       },
       "allgemein": {
@@ -412,6 +413,28 @@
             }
           }
         }
+      },
+      "zeitplan": {
+        "title": "Zeitplan",
+        "description": "Startet „Laden & Halten“ zu festen Uhrzeiten, z. B. jede Nacht in den günstigen Stunden: aus dem Netz auf das Ziel laden und bis zum Ende des Zeitfensters halten – oder nur halten. Danach steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert). Die Zeiten stellst du in der Akku-Steuerungs-Karte ein („23:00-05:00 60 1234567“: Beginn und Ende, Ziel in % oder „-“ = nur halten, Wochentage des Beginns). Am Beginn jedes Zeitfensters entscheidet er genau einmal: Er setzt aus, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft, der Vollladen-Wächter in dieser Zeit laden will, der Ladestand beim reinen Halten unter 10 % liegt oder weniger als 15 Minuten übrig sind. Wird der Stufen-Helfer umgestellt oder das Zeitfenster gelöscht, während es läuft, beendet er Laden & Halten – wie die Automation „Zeitplan“ von 1.x. Er schreibt nie selbst in den Wechselrichter.\n\nDie Karte schaltet ihn weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“; „Halten bis“, die gemerkte Reserve und die Notstromreserve in „Laden & Halten“; die Helfer und die Prüfzeit des Vollladen-Wächters in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Zeitplan“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_zp}.",
+        "data": {
+          "zeitplan_stufe": "Stufe"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Helfer",
+            "data": {
+              "zp_stufe": "Stufen-Helfer „Zeitplan“",
+              "zp_plan": "Zeiten (Text, schreibt die Karte)",
+              "zp_merker": "Merker des Zeitplans"
+            },
+            "data_description": {
+              "zp_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "zp_plan": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "zp_merker": "Text-Helfer; merkt sich das zuletzt entschiedene Zeitfenster und das Ziel davor. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -430,7 +453,8 @@
       "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
       "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse.",
       "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung.",
-      "sanft_unvollstaendig": "Sanftes Netzladen: Eine Entität fehlt – nötig sind die Helfer, die höchste Zellspannung und im Dialog „Akku-Steuerung“ Akku-Modus, Ladeleistung, Speicher-Steuermodus und Netz-Ladeleistung."
+      "sanft_unvollstaendig": "Sanftes Netzladen: Eine Entität fehlt – nötig sind die Helfer, die höchste Zellspannung und im Dialog „Akku-Steuerung“ Akku-Modus, Ladeleistung, Speicher-Steuermodus und Netz-Ladeleistung.",
+      "zeitplan_unvollstaendig": "Zeitplan: Eine Entität fehlt – nötig sind die Helfer, im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ und in „Laden & Halten“ „Halten bis“, die gemerkte Reserve und die Notstromreserve."
     }
   },
   "issues": {
@@ -509,6 +533,10 @@
     "sanft_doppelt": {
       "title": "Alte Automation „Sanftes Netzladen“ läuft noch",
       "description": "Das sanfte Netzladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {sanft_links}. Damit die Netz-Ladeleistung nie von zwei Stellen gesenkt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "zeitplan_doppelt": {
+      "title": "Alte Automation „Zeitplan“ läuft noch",
+      "description": "Der Zeitplan von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {zeitplan_links}. Damit Laden & Halten nie von zwei Stellen gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

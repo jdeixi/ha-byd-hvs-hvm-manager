@@ -23,6 +23,10 @@
   Karte schaltet es weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Wie der Blueprint aus v1.44.5
   (60 Abläufe × DE/EN verglichen). Läuft die alte Automation noch, bleibt 2.0 beim Beobachten, und „Reparaturen“ zeigt
   einen Hinweis.
+- Zeitplan in der Integration (ersetzt den Blueprint „Zeitplan“): neuer Dialog „Zeitplan“ mit eigener Stufe (Vorgabe
+  Aus); Akku-Modus, Ziel, „Halten bis“, Notstromreserve und Vollladen kommen aus den anderen Dialogen. Die Karte schaltet
+  ihn weiter mit dem Stufen-Helfer von 1.x und schreibt die Zeiten. Wie der Blueprint aus v1.44.5 (65 Abläufe × DE/EN
+  verglichen). Läuft die alte Automation noch, bleibt 2.0 beim Beobachten, und „Reparaturen“ zeigt einen Hinweis.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

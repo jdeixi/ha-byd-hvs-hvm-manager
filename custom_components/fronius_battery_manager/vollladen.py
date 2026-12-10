@@ -51,6 +51,16 @@ def _zahl(x: Any) -> Any:
     return int(x) if x == int(x) else x
 
 
+def pruefzeit(options: dict[str, Any]) -> str:
+    """Prüfzeit „HH:MM:SS“ des Vollladen-Wächters aus den Optionen, sonst die Vorgabe (der Zeitplan liest sie auch)."""
+    zeit = str(options.get(CONF_VOLLLADEN_PRUEFZEIT) or VOLLLADEN_PRUEFZEIT).strip()
+    if len(zeit) == 5:
+        zeit += ":00"
+    if not VL.UHR.match(zeit[:5]) or len(zeit) != 8:
+        zeit = VOLLLADEN_PRUEFZEIT
+    return zeit
+
+
 def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -> VL.VollladenEinstellungen:
     e: dict[str, Any] = {}
     for opt, (feld, vorgabe) in VOLLLADEN_EINSTELLUNGEN.items():
@@ -59,12 +69,7 @@ def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -
         except (TypeError, ValueError):
             x = float(vorgabe)
         e[feld] = _zahl(x)
-    zeit = str(options.get(CONF_VOLLLADEN_PRUEFZEIT) or VOLLLADEN_PRUEFZEIT).strip()
-    if len(zeit) == 5:
-        zeit += ":00"
-    if not VL.UHR.match(zeit[:5]) or len(zeit) != 8:
-        zeit = VOLLLADEN_PRUEFZEIT
-    return VL.VollladenEinstellungen(**e, pruefzeit=zeit, sprache=sprache(sprache_code))
+    return VL.VollladenEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code))
 
 
 class VollladenTreiber(AusloeserTreiber):

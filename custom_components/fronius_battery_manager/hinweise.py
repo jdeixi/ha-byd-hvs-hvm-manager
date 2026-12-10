@@ -143,6 +143,7 @@ class Hinweise:
                                               "vollladen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.vollladen_doppelt),
                                               # ab 2.0, Baustein 3
                                               "sanft_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.sanft_doppelt),
+                                              "zeitplan_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.zeitplan_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

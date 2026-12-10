@@ -32,7 +32,8 @@ from homeassistant.core import HomeAssistant, callback
 from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
-                    STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
+                    ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
@@ -567,6 +568,64 @@ def sanft_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     eingaben = liste[0][1]
     optionen: dict[str, Any] = {}
     for feld, opt in SANFT_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Zeitplan (Baustein 3)
+
+ZEITPLAN_BLUEPRINTS = ("fronius_akku_zeitplan.yaml", "fronius_akku_zeitplan_en.yaml")
+
+
+@callback
+def zeitplan_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Zeitplan“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in ZEITPLAN_BLUEPRINTS]
+
+
+def zeitplan_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran ein handgeschriebener „Zeitplan“ zu erkennen ist: er schreibt den Merker (der gehört nur ihm; Stufe und
+    Zeiten schreibt auch die Karte)."""
+    e = str(options.get("zp_merker") or ZEITPLAN_ROLLEN["zp_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def alte_zeitplan(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Zeitplan“: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA
+    den Merker nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in zeitplan_automationen(hass)}
+        for merkmal in zeitplan_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Zeitplan“ nicht prüfbar – Zeitplan schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def zeitplan_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Zeitplan“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau
+    eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = zeitplan_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Zeitplan“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in ZEITPLAN_BP_EINGABEN.items():
         wert = eingaben.get(feld)
         if isinstance(wert, str) and wert.strip():
             optionen[opt] = wert.strip()

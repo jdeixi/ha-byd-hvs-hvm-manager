@@ -1,0 +1,516 @@
+"""S-1 für den „Zeitplan“ (Baustein 3): Blueprint und Python-Ablauf durch dieselben Szenarien, Spuren vergleichen.
+
+  python3 dev/s1/zeitplan_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
+  python3 dev/s1/zeitplan_s1.py pruefen [-v]
+
+Die Welt: Start Mittwoch 15:30 (UTC), Akku-Modus „Automatik“, Ladestand 40 %, Ziel 80 %, Laden & Halten aus. Laden &
+Halten ist nachgebildet, soweit der Zeitplan es sieht: Schalter an → nach 2 s ist die Notstromreserve gemerkt
+(„Reserve vorher“ 7); zu „Halten bis“ geht der Schalter aus, 5 s danach ist die Reserve zurück („Reserve vorher“ 0).
+``lh=False``: Laden & Halten läuft nicht (nichts beendet es). Die Zeiten der Karte setzen die Szenarien.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import b2_welt as B  # noqa: E402
+
+ZP = B.kern_laden("zeitplan_kern")
+GOLDEN = Path(__file__).resolve().parent / "golden" / "zeitplan.json"
+U = B.U
+
+RES, SOC = "number.notstromreserve", "sensor.ladestand"
+STUFE, PLAN, MERKER = "input_select.akku_zeitplan", "input_text.akku_zeitplan_zeiten", "input_text.akku_zeitplan_merker"
+HALTEN, BIS, VORHER = "input_boolean.akku_laden_halten", "input_datetime.akku_halten_bis", "input_number.akku_halten_reserve_vorher"
+ZIEL, MODUS = "input_number.akku_ziel_ladestand", "input_select.akku_modus"
+V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
+V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
+T0S = int(B.T0.timestamp())
+TAG = 86400
+
+
+def ts_text(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def um(hhmm, tage=0):
+    """Zeitstempel heute (Tag von T0) um hh:mm, ``tage`` später."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    return int(B.T0.replace(hour=h, minute=m, second=0).timestamp()) + tage * TAG
+
+
+def mk(t, e, s, **x):
+    """Merker wie vom Blueprint geschrieben."""
+    return json.dumps({"t": t, "e": e, "s": s, **x}, separators=(",", ":"))
+
+
+class Welt(B.Welt):
+    def anfang(self):
+        k = self.kw
+        werte = {RES: k.get("reserve", "5.0"), SOC: k.get("soc", "40.0"), STUFE: k.get("stufe", "Aktiv"), PLAN: k.get("plan", ""),
+                 MERKER: k.get("merker", ""), HALTEN: k.get("halten", "off"), VORHER: k.get("vorher", "0.0"),
+                 ZIEL: k.get("ziel", "80.0"), MODUS: k.get("modus", "Automatik"), V_STUFE: k.get("v_stufe", "Aus"),
+                 V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", "")}
+        for e, v in werte.items():
+            self.set(e, v, None, init=True)
+        self._zeit(BIS, k.get("bis", T0S - TAG), init=True)
+        zv = k.get("v_zuletzt", T0S - 20 * TAG)
+        if isinstance(zv, str):  # Text wie „2026-11-19 00:00:00“
+            self.set(V_ZULETZT, zv, None, init=True, attrs={"timestamp": datetime.strptime(zv, "%Y-%m-%d %H:%M:%S").replace(
+                tzinfo=timezone.utc).timestamp()})
+        else:
+            self._zeit(V_ZULETZT, zv, init=True)
+        self._zeit(V_AUSSETZEN, k.get("v_aussetzen", T0S - 30 * TAG), init=True)
+        self.lh = k.get("lh", True)
+
+    def _zeit(self, e, ts, init=False, parent=None):
+        self.set(e, ts_text(ts), None, init=init, parent=parent, attrs={"timestamp": ts})
+
+    def eingaben_vorgabe(self):
+        return {"reserve_entity": RES, "soc_entity": SOC, "stage_entity": STUFE, "plan_entity": PLAN, "memo_entity": MERKER,
+                "hold_entity": HALTEN, "until_entity": BIS, "before_entity": VORHER, "target_entity": ZIEL, "mode_entity": MODUS,
+                "full_stage_entity": V_STUFE, "full_last_entity": V_ZULETZT, "full_days_entity": V_TAGE,
+                "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN}
+
+    def physik(self):
+        for p in sorted([p for p in self.pending if p[0] <= self.now], key=lambda p: p[0]):
+            self.pending.remove(p)
+            self.set(p[1], p[2], None, parent=p[3])
+        if self.lh and self.st[HALTEN] == "on":  # Laden & Halten endet zu „Halten bis“
+            ts = self.attrs.get(BIS, {}).get("timestamp")
+            if ts is not None and self.now.timestamp() >= ts:
+                self.set(HALTEN, "off", None, parent="lh")
+
+    def nach_zustand(self, e, old, new, user, parent):
+        if not self.lh or e != HALTEN:
+            return
+        if new == "on":
+            self.pending.append((self.now + timedelta(seconds=2), VORHER, "7.0", "lh"))
+        elif new == "off":
+            self.pending.append((self.now + timedelta(seconds=5), VORHER, "0.0", "lh"))
+
+    def _dienst(self, a, ent, data):
+        if a == "input_number.set_value":
+            assert ent == ZIEL, (a, ent)
+            self.set(ent, str(float(data["value"])), None, parent="zp")
+        elif a == "input_text.set_value":
+            assert ent == MERKER and isinstance(data["value"], str), (ent, data)
+            self.set(ent, data["value"], None, parent="zp")
+        elif a == "input_datetime.set_datetime":
+            assert ent == BIS, (a, ent)
+            self._zeit(ent, int(data["timestamp"]), parent="zp")
+        elif a == "input_boolean.turn_on":
+            assert ent == HALTEN, (a, ent)
+            self.set(ent, "on", None, parent="zp")
+        else:
+            raise AssertionError("unbekannte Aktion " + a)
+
+
+def fabrik(e, sprache):
+    r = ZP.ZeitplanRollen(reserve=RES, soc=SOC, stufe=STUFE, plan=PLAN, merker=MERKER, halten=HALTEN, bis=BIS, vorher=VORHER,
+                          ziel=ZIEL, modus=MODUS, voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
+                          voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN)
+    return ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=e.get("full_check_time", "01:00:00"), sprache=sprache))
+
+
+def logs(s, *teile):
+    return [m for _, m in s.logbuch if not teile or any(t in m for t in teile)]
+
+
+def merker(s):
+    t = s.st[MERKER]
+    return json.loads(t) if t.startswith("{") else t
+
+
+def dienste(s, a=None):
+    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+
+
+def an(s):
+    """Wie oft der Zeitplan Laden & Halten gestartet hat."""
+    return len(dienste(s, "input_boolean.turn_on"))
+
+
+def szenarien():  # noqa: C901
+    R = []
+
+    def add(name, minuten, check, **kw):
+        R.append({"name": name, "minuten": minuten, "welt": kw, "check": check})
+
+    ALLE = "1234567"
+    F1 = f"15:32-16:30 60 {ALLE}"
+
+    def c1(s):
+        m = merker(s)
+        return (an(s) == 1 and s.st[ZIEL] == "80.0" and m["s"] == "fertig" and m["t"] == um("15:32") and m["e"] == um("16:30")
+                and len(logs(s, "lädt bis 60 % und hält bis 16:30 (Ladestand 40 %)", "charges to 60 % and holds until 16:30")) == 1
+                and len(logs(s, "Ziel wieder 80 %", "target back to 80 %")) == 1), f"Merker {m}, Logbuch {logs(s)}"
+    add("1 Aktiv: startet, hält bis zum Ende, Ziel zurück", 63, c1, plan=F1)
+
+    def c2(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "beob" and m["w"] == "" and len(logs(s, "nur beobachtet", "observed only")) == 1
+                and s.st[HALTEN] == "off"), f"Merker {m}, Logbuch {logs(s)}"
+    add("2 Nur beobachten: Merker und Logbuch, sonst nichts", 8, c2, plan=F1, stufe="Nur beobachten")
+
+    def c3(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("3 Aus: nichts", 8, c3, plan=F1, stufe="Aus")
+
+    def c4(s):
+        return (an(s) == 1 and s.st[ZIEL] == "62.0" and bool(logs(s, "hält bis 16:30 (Ladestand 63 %)", "holds until 16:30 (state of charge 63 %)"))), \
+            f"Ziel {s.st[ZIEL]}, Logbuch {logs(s)}"
+    add("4 Nur halten („-“): Ziel = Ladestand abgeschnitten", 8, c4, plan=f"15:32-16:30 - {ALLE}", soc="62.7")
+
+    def c5(s):
+        return (an(s) == 1 and bool(logs(s, "hält 60 % bis", "holds 60 % until"))), f"Logbuch {logs(s)}"
+    add("5 Ladestand schon über dem Ziel: „hält 60 %“", 8, c5, plan=F1, soc="59.6")
+
+    def c6(s):
+        return (an(s) == 1 and s.st[ZIEL] == "100.0"), f"Ziel {s.st[ZIEL]}"
+    add("6 Ziel 120: höchstens 100", 8, c6, plan=f"15:32-16:30 120 {ALLE}")
+
+    def c7(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "aus" and m["w"] == "modus" and len(logs(s, "Akku-Modus ist „Laden aus Netz“",
+                                                                                     "battery mode is “Laden aus Netz”")) == 1), f"Merker {m}, Logbuch {logs(s)}"
+    add("7 Akku-Modus nicht Automatik: setzt aus", 8, c7, plan=F1, modus="Laden aus Netz")
+
+    def c8(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "aus" and m["w"] == "halten"), f"Merker {m}, Logbuch {logs(s)}"
+    add("8 Laden & Halten läuft schon (von Hand, lange): setzt aus", 8, c8, plan=F1, halten="on", vorher="7.0", bis=T0S + 3 * 3600)
+
+    def c9(s):
+        m = merker(s)
+        return (an(s) == 1 and m["t"] == um("15:32") and s.st[ZIEL] == "60.0"), f"Merker {m}, Logbuch {logs(s)}"
+    add("9 Laden & Halten endet gleich (< 5 min): warten, dann starten", 12, c9, plan=F1, halten="on", vorher="7.0", bis=T0S + 240)
+
+    def c10(s):
+        return (an(s) == 1 and dienste(s)[0][1]["value"].startswith('{"t":') and s.spur[0][0] >= 360), f"Spur {s.spur[:1]}"
+    add("10 Reserve noch nicht zurück: warten", 12, c10, plan=F1, vorher="7.0",
+        ereignisse=[(360, VORHER, "0.0", None)])
+
+    W1 = f"15:32-02:00 60 {ALLE}"
+
+    def c11(s):
+        m = merker(s)
+        return (an(s) == 0 and m["w"] == "voll" and bool(logs(s, "Vollladen ist fällig", "full charge is due"))), f"Merker {m}"
+    add("11 Vollladen fällig in der Nacht: setzt aus", 5, c11, plan=W1, v_stufe="Aktiv")
+
+    def c12(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("12 Vollladen nur erinnern: startet", 5, c12, plan=W1, v_stufe="Nur erinnern")
+
+    def c13(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("13 Vollladen ausgesetzt: startet", 5, c13, plan=W1, v_stufe="Aktiv", v_aussetzen=um("03:00", 1))
+
+    def c14(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("14 „zuletzt voll“ um 00:00:00 (unbekannt): startet", 5, c14, plan=W1, v_stufe="Aktiv", v_zuletzt="2026-11-19 00:00:00")
+
+    def c15(s):
+        m = merker(s)
+        return (an(s) == 0 and m["w"] == "voll"), f"Merker {m}"
+    add("15 Prüfzeit aus der Karte (15:50) im Zeitfenster: setzt aus", 5, c15, plan=F1, v_stufe="Aktiv", v_werte='{"u": "15:50"}')
+
+    def c16(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("16 erst alle 30 Tage voll (vor 20 Tagen): startet", 5, c16, plan=W1, v_stufe="Aktiv", v_tage="30.0")
+
+    def c17(s):
+        m = merker(s)
+        return (an(s) == 0 and m["w"] == "leer" and bool(logs(s, "Ladestand unter 10 %", "state of charge below 10 %"))), f"Merker {m}"
+    add("17 nur halten unter 10 %: setzt aus", 5, c17, plan=f"15:32-16:30 - {ALLE}", soc="8.4")
+
+    def c18(s):
+        m = merker(s)
+        return (an(s) == 0 and m["w"] == "kurz" and m["t"] == um("15:20")), f"Merker {m}"
+    add("18 weniger als 15 min übrig: setzt aus", 5, c18, plan=f"15:20-15:44 60 {ALLE}")
+
+    def c19(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("19 anderer Wochentag: nichts", 5, c19, plan="15:32-16:30 60 12")
+
+    def c20(s):
+        m = merker(s)
+        return (an(s) == 1 and m["t"] == um("16:00", -1) and m["e"] == um("15:50")), f"Merker {m}"
+    add("20 seit gestern (Dienstag) über Mitternacht: startet bis 15:50", 5, c20, plan="16:00-15:50 50 2")
+
+    def c21(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("21 „aus“ am Ende: nichts", 5, c21, plan=F1 + " aus")
+
+    def c22(s):
+        starts = [x[1]["value"] for x in dienste(s, "input_text.set_value") if '"s":"an"' in x[1]["value"]]
+        return (an(s) == 2 and len(starts) == 2 and json.loads(starts[1])["t"] == um("15:40")
+                and json.loads(starts[1])["e"] == um("17:00")), f"Starts {starts}, Logbuch {logs(s)}"
+    add("22 zweites Zeitfenster beginnt im ersten: danach startet es", 35, c22, plan=f"15:32-16:00 60 {ALLE};15:40-17:00 70 {ALLE}")
+
+    def c23(s):
+        return (bool(logs(s, "vorzeitig (Stufe Nur beobachten)", "early (stage Nur beobachten)")) and merker(s)["s"] == "fertig"
+                and s.st[ZIEL] == "80.0" and an(s) == 1), f"Logbuch {logs(s)}"
+    add("23 Stufe „Nur beobachten“ im Zeitfenster: beendet vorzeitig", 12, c23, plan=F1, ereignisse=[(330, STUFE, "Nur beobachten", U)])
+
+    def c24(s):
+        return (bool(logs(s, "vorzeitig (Stufe Aus)", "early (stage Aus)")) and merker(s)["s"] == "fertig"), f"Logbuch {logs(s)}"
+    add("24 Stufe „Aus“ im Zeitfenster: beendet vorzeitig, räumt auf", 12, c24, plan=F1, ereignisse=[(330, STUFE, "Aus", U)])
+
+    def c25(s):
+        return (bool(logs(s, "Zeitfenster geändert", "time slot changed")) and merker(s)["s"] == "fertig"), f"Logbuch {logs(s)}"
+    add("25 Zeitfenster gelöscht: beendet vorzeitig", 12, c25, plan=F1, ereignisse=[(330, PLAN, "", U)])
+
+    def c26(s):
+        return (an(s) == 1 and merker(s)["s"] == "fertig" and s.st[ZIEL] == "80.0"), f"Logbuch {logs(s)}"
+    add("26 von Hand beendet: Ziel zurück, kein neuer Start im selben Fenster", 15, c26, plan=F1, ereignisse=[(330, HALTEN, "off", U)])
+
+    def c27(s):
+        return (s.st[ZIEL] == "90.0" and bool(logs(s, "beendet", "ended")) and not logs(s, "Ziel wieder", "target back")), f"Logbuch {logs(s)}"
+    add("27 Ziel inzwischen geändert: bleibt", 15, c27, plan=F1, ereignisse=[(300, ZIEL, "90.0", U), (330, HALTEN, "off", U)])
+
+    def c28(s):
+        return (an(s) == 1 and merker(s)["s"] == "an"), f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("28 erst beobachtet, dann „Aktiv“ im selben Fenster: startet", 8, c28, plan=F1, stufe="Nur beobachten",
+        ereignisse=[(200, STUFE, "Aktiv", U)])
+
+    def c29(s):
+        return (len(logs(s, "Achtung", "Warning")) == 1 and s.st[HALTEN] == "on"), f"Logbuch {logs(s)}"
+    add("29 Laden & Halten beendet nicht: einmal warnen", 32, c29, plan=f"15:32-15:50 60 {ALLE}", lh=False)
+
+    def c30(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("30 Merker kein JSON (beginnt mit „{“): nichts", 5, c30, plan=F1, merker="{kaputt")
+
+    def c31(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("31 Merker reiner Text: wie leer", 5, c31, plan=F1, merker="x")
+
+    def c32(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("32 Merker von gestern „fertig“: startet", 5, c32, plan=F1, merker=mk(um("15:32", -1), um("16:30", -1), "fertig"))
+
+    def c33(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("33 Stufe nicht lesbar: nichts", 5, c33, plan=F1, stufe="unavailable")
+
+    def c34(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("34 Schalter Laden & Halten nicht lesbar: nichts", 5, c34, plan=F1, halten="unavailable")
+
+    def c35(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("35 Zeiten nicht lesbar: nichts", 5, c35, plan="unavailable")
+
+    def c36(s):
+        return (an(s) == 1 and s.spur[0][0] >= 300), f"Spur {s.spur[:1]}"
+    add("36 Reserve nicht lesbar, dann wieder: startet", 8, c36, plan=F1, reserve="unavailable",
+        ereignisse=[(300, RES, "5.0", None)])
+
+    def c37(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("37 Ladestand nicht lesbar: wartet", 5, c37, plan=F1, soc="unknown")
+
+    def c38(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("38 Akku-Modus nicht lesbar: wartet", 5, c38, plan=F1, modus="unavailable")
+
+    def c39(s):
+        return (an(s) == 1 and s.spur[0][0] >= 600), f"Spur {s.spur[:1]}"
+    add("39 Home Assistant aus beim Beginn: entscheidet danach", 13, c39, plan=F1, ha_aus=[(60, 600)])
+
+    def c40(s):
+        return (bool(logs(s, "würde aussetzen: Akku-Modus ist „Entladen“", "would skip: battery mode is “Entladen”"))
+                and merker(s)["w"] == "modus"), f"Logbuch {logs(s)}"
+    add("40 beobachtet mit Grund: „würde aussetzen“", 5, c40, plan=F1, stufe="Nur beobachten", modus="Entladen")
+
+    def c41(s):
+        m = merker(s)
+        return (m["e"] == um("16:00") and s.st[ZIEL] == "60.0"), f"Merker {m}"
+    add("41 zwei Fenster mit gleichem Beginn: das erste zählt", 5, c41, plan=f"15:32-16:00 60 {ALLE};15:32-17:00 70 {ALLE}")
+
+    def c42(s):
+        m = merker(s)
+        return (m["e"] == um("15:32", 1) and bool(logs(s, "bis 15:32", "until 15:32"))), f"Merker {m}"
+    add("42 Beginn = Ende: 24 Stunden", 5, c42, plan=f"15:32-15:32 60 {ALLE}")
+
+    def c43(s):
+        return (an(s) == 1 and s.st[ZIEL] == "40.0"), f"Ziel {s.st[ZIEL]}"
+    add("43 Ziel 9: nur halten", 5, c43, plan=f"15:32-16:30 9 {ALLE}")
+
+    def c44(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("44 kaputte Einträge: nichts", 5, c44, plan="15:32-16:30 60;25:00-16:30 60 1234567;15:32-16:30 60% 1234567;15:32-16:30 x 1234567")
+
+    def c45(s):
+        return (not logs(s, "vorzeitig", "early") and merker(s)["s"] == "fertig" and merker(s)["e"] == um("15:50")
+                and [x[0] for x in s.spur if x[1] == "logbuch"][-1] >= 1500 and not logs(s, "Achtung", "Warning")), f"Logbuch {logs(s)}"
+    add("45 „Halten bis“ von Hand verlängert, dann Stufe Aus: läuft bis zum neuen Ende", 30, c45, plan=f"15:32-15:50 60 {ALLE}",
+        ereignisse=[(240, BIS, {"state": ts_text(um("15:55")), "attrs": {"timestamp": um("15:55")}}, U), (300, STUFE, "Aus", U)])
+
+    def c46(s):
+        return (not logs(s, "vorzeitig", "early")), f"Logbuch {logs(s)}"
+    add("46 Stufe Aus in der letzten Minute: nicht vorzeitig", 20, c46, plan=f"15:32-15:48 60 {ALLE}", ereignisse=[(1010, STUFE, "Aus", U)])
+
+    def c47(s):
+        return (an(s) == 0 and merker(s)["w"] == "voll"), f"Merker {merker(s)}"
+    add("47 Prüfzeit aus der Eingabe (15:45): setzt aus", 5, c47, plan=F1, v_stufe="Aktiv", eingaben={"full_check_time": "15:45:00"})
+
+    def c48(s):
+        return (an(s) == 0 and merker(s)["w"] == "voll"), f"Merker {merker(s)}"
+    add("48 Tage nicht lesbar: 14", 5, c48, plan=W1, v_stufe="Aktiv", v_tage="unavailable")
+
+    def c49(s):
+        m = [json.loads(x[1]["value"]) for x in dienste(s, "input_text.set_value") if '"s":"an"' in x[1]["value"]]
+        return (an(s) == 1 and m and m[0]["z"] == 80 and s.st[ZIEL] == "80.0"), f"Merker {m}, Ziel {s.st[ZIEL]}"
+    add("49 Ziel nicht lesbar beim Start: merkt 80", 63, c49, plan=F1, ziel="unknown")
+
+    def c50(s):
+        return (an(s) == 1 and s.spur[0][0] < 180), f"Spur {s.spur[:1]}"
+    add("50 Fenster schon begonnen (vor T0): startet gleich", 5, c50, plan=f"15:10-16:30 60 {ALLE}")
+
+    def c51(s):
+        return (an(s) == 0 and merker(s)["w"] == "voll"), f"Merker {merker(s)}"
+    add("51 Feineinstellung ungültig (25:00): Prüfzeit der Eingabe", 5, c51, plan=f"15:32-16:30 60 {ALLE}", v_stufe="Aktiv",
+        v_werte='{"u": "25:00"}', eingaben={"full_check_time": "16:00:00"})
+
+    def c52(s):
+        return (an(s) == 1), f"Logbuch {logs(s)}"
+    add("52 Feineinstellungen kein JSON: Prüfzeit der Eingabe (01:00, außerhalb)", 5, c52, plan=F1, v_stufe="Aktiv", v_werte="{u: 15:50}")
+
+    def c53(s):
+        return (an(s) == 1 and len(logs(s, "nur beobachtet", "observed only")) == 1), f"Logbuch {logs(s)}"
+    add("53 beobachtet: nur einmal im Logbuch, später „Aktiv“: startet", 8, c53, plan=F1, stufe="Nur beobachten",
+        ereignisse=[(400, STUFE, "Aktiv", U)])
+
+    def c54(s):
+        return (merker(s)["s"] == "fertig" and an(s) == 1 and s.st[ZIEL] == "80.0"), f"Logbuch {logs(s)}"
+    add("54 Stufe „Aus“ nach dem Ende: räumt trotzdem auf", 63, c54, plan=F1, ereignisse=[(3605, STUFE, "Aus", U)])
+
+    def c55(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("55 Feineinstellungen mit Liste (kein gültiger Text): Prüfzeit der Eingabe", 5, c55, plan=F1, v_stufe="Aktiv",
+        v_werte='{"u": "15:50", "x": [1]}')
+
+    def c56(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("56 Zeitfenster endet genau jetzt: nichts", 5, c56, plan=f"15:20-15:31 60 {ALLE}")
+
+    def c57(s):
+        m = merker(s)
+        return (m["e"] == um("17:00") and s.st[ZIEL] == "70.0"), f"Merker {m}"
+    add("57 zwei laufende Zeitfenster: das zuletzt begonnene zählt", 5, c57, plan=f"15:10-16:30 60 {ALLE};15:20-17:00 70 {ALLE}")
+
+    def c58(s):
+        return (not logs(s, "vorzeitig", "early") and s.st[HALTEN] == "on" and merker(s)["s"] == "an"), f"Logbuch {logs(s)}"
+    add("58 Stufe kurz nicht lesbar im Zeitfenster: beendet nichts", 8, c58, plan=F1,
+        ereignisse=[(330, STUFE, "unavailable", None), (400, STUFE, "Aktiv", None)])
+
+    def c59(s):
+        return (not logs(s, "vorzeitig", "early") and s.st[HALTEN] == "on" and merker(s)["s"] == "an"), f"Logbuch {logs(s)}"
+    add("59 Zeiten kurz nicht lesbar im Zeitfenster: beendet nichts", 8, c59, plan=F1,
+        ereignisse=[(330, PLAN, "unavailable", None), (400, PLAN, F1, None)])
+
+    def c60(s):
+        return (not dienste(s, "input_number.set_value") and merker(s)["s"] == "fertig" and logs(s) in (["beendet"], ["ended"])), \
+            f"Spur {s.spur}"
+    add("60 Merker mit Ziel 0: nichts zurückstellen", 3, c60, merker=mk(um("15:00"), um("15:20"), "an", z=0, g=80))
+
+    def c61(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("61 Tage nicht lesbar (14), zuletzt voll vor 10 Tagen: startet", 5, c61, plan=W1, v_stufe="Aktiv", v_tage="unavailable",
+        v_zuletzt=T0S - 10 * TAG)
+
+    def c62(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("62 zuletzt voll vor 2 Tagen: startet", 5, c62, plan=W1, v_stufe="Aktiv", v_zuletzt=T0S - 2 * TAG)
+
+    def c63(s):
+        return merker(s)["w"] == "halten", f"Merker {merker(s)}"
+    add("63 Laden & Halten läuft und Modus nicht Automatik: Grund „halten“", 5, c63, plan=F1, halten="on", vorher="7.0",
+        bis=T0S + 3 * 3600, modus="Laden aus Netz")
+
+    def c64(s):
+        return (an(s) == 1 and bool(logs(s, "lädt bis 60 %", "charges to 60 %"))), f"Logbuch {logs(s)}"
+    add("64 Ladestand unter 10 % mit Ziel: startet", 5, c64, plan=F1, soc="8.0")
+
+    def c65(s):
+        return an(s) == 1, f"Logbuch {logs(s)}"
+    add("65 Prüfzeit genau am Ende des Zeitfensters: startet", 5, c65, plan=f"15:32-16:00 60 {ALLE}", v_stufe="Aktiv",
+        eingaben={"full_check_time": "16:00:00"})
+    return R
+
+
+# ---- Golden und Prüfung (wie netzladen_sanft_s1.py) ----
+def lauf(aus, sz):
+    w = Welt(aus, **sz["welt"])
+    for _ in range(sz["minuten"] * 60):
+        w.step()
+    return w
+
+
+def spur(w):
+    return {"spur": [list(x) for x in w.spur], **w.ende()}
+
+
+def golden(de, en):
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "szenarien": []}
+    fehlt = 0
+    for sz in szenarien():
+        eintrag = {"name": sz["name"], "minuten": sz["minuten"], "welt": json.loads(json.dumps(sz["welt"]))}
+        for sprache, pfad in (("de", de), ("en", en)):
+            w = lauf(B.BlueprintAusfuehrer(pfad), sz)
+            ok, msg = sz["check"](w)
+            fehlt += not ok
+            print(f"{'ok ' if ok else 'FEHLER'} {sz['name']} [{sprache}]: {msg}", flush=True)
+            eintrag[sprache] = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+        out["szenarien"].append(eintrag)
+    GOLDEN.parent.mkdir(exist_ok=True)
+    GOLDEN.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\n{len(out['szenarien'])} Szenarien eingefroren, Erwartungen mit dem Blueprint verfehlt: {fehlt}")
+    return fehlt == 0
+
+
+def pruefen(laut=False):
+    g = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    liste = {sz["name"]: sz for sz in szenarien()}
+    ok = gesamt = 0
+    for eintrag in g["szenarien"]:
+        sz = liste.get(eintrag["name"])
+        if sz is None or json.loads(json.dumps(sz["welt"])) != eintrag["welt"] or sz["minuten"] != eintrag["minuten"]:
+            print(f"VERALTET {eintrag['name']}: Szenario geändert – Golden neu erzeugen")
+            gesamt += 2
+            continue
+        for sprache in ("de", "en"):
+            gesamt += 1
+            w = lauf(B.KernAusfuehrer(fabrik, sprache), sz)
+            e_ok, msg = sz["check"](w)
+            ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+            soll = eintrag[sprache]
+            if ist == soll and e_ok:
+                ok += 1
+                if laut:
+                    print(f"ok  {sz['name']} [{sprache}]: {msg}")
+                continue
+            print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung verfehlt: {msg}"))
+            if ist["zustaende"] != soll["zustaende"]:
+                print(f"   Zustände: Kern {ist['zustaende']}\n             Blueprint {soll['zustaende']}")
+            a, b = ist["spur"], soll["spur"]
+            for i in range(max(len(a), len(b))):
+                x = a[i] if i < len(a) else None
+                y = b[i] if i < len(b) else None
+                if x != y:
+                    print(f"   erster Unterschied bei Eintrag {i}:\n     Kern      {x}\n     Blueprint {y}")
+                    break
+    print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch)")
+    return ok == gesamt
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "golden":
+        sys.exit(0 if golden(sys.argv[2], sys.argv[3]) else 1)
+    else:
+        sys.exit(0 if pruefen("-v" in sys.argv) else 1)
