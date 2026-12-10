@@ -8,7 +8,7 @@
       Erwartungen von 1.x
 
 Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (v1.44.2), dazu „n…“ für
-Wege, die dort fehlen. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
+Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
 TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 """
 from __future__ import annotations
@@ -581,6 +581,13 @@ def szenarien(P):
     add("n26 Meldungen mit Link: „Jetzt beenden“ und Seite, Ende ohne Knöpfe", 50, knoepfe_ok("/lovelace/akku?aks=hold"), soc=46,
         user_events=start_halten(), eingaben={"dashboard_url": "/lovelace/akku"})
     add("n27 Meldungen ohne Link: nur „Jetzt beenden“", 50, knoepfe_ok(""), soc=46, user_events=start_halten())
+    # ab 1.44.6 (B-079): „aus“ zählt nur, wenn eine Person ausschaltet oder es vor „Halten bis“ geschieht
+    ende10 = T0 + timedelta(minutes=10)
+    for name, d, wer in (("eine Automation schaltet danach aus – zählt nicht, Takt holt nach", 30, None),
+                         ("eine Automation schaltet vorher aus – zählt", -60, None),
+                         ("eine Person schaltet danach aus – zählt", 30, U)):
+        add(f"n28 Notstromreserve: Zurückschreiben scheitert, {name}", 25, keine, soc=60, web_tot=[(at(9), at(20))],
+            user_events=start_halten(minuten_bis=10) + [(ende10 + timedelta(seconds=d), HOLD, "off", wer)])
     return R
 
 

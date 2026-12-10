@@ -1,7 +1,7 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.2 (zuletzt
-geändert in ``dd990cf``, Paket 1.38.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.6 (zuletzt
+geändert in ``4f8ae10``: Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
 fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
 wird, sekundengenau (S-1).
 
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import timedelta
+import numbers
 
 from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl
 
@@ -52,6 +53,11 @@ TEXTE = {
         "fehler_titel": "Akku-Steuerung – Achtung",
         "fehler": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
                   "„{modus}“). Die Automation versucht es alle 5 Minuten wieder.",
+        "art_laden": "Netz-Ladeleistung",
+        "art_entladen": "Netz-Entladeleistung",
+        "l_korrektur": "Die {art} stand auf {ist} W, eingestellt sind {soll} W – neu geschrieben.",
+        "l_fehler": "Achtung: Die {art} ließ sich nicht auf {soll} W stellen (steht auf {jetzt} W, Akku-Modus „{modus}“). "
+                    "Die Automation versucht es alle 5 Minuten wieder.",
     },
     "en": {
         "name": "Battery control",
@@ -73,6 +79,11 @@ TEXTE = {
         "fehler_titel": "Battery control – warning",
         "fehler": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
                   "The automation retries every 5 minutes.",
+        "art_laden": "grid charge power",
+        "art_entladen": "grid discharge power",
+        "l_korrektur": "The {art} was {ist} W, the setting is {soll} W – written again.",
+        "l_fehler": "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The "
+                    "automation retries every 5 minutes.",
     },
 }
 
@@ -110,6 +121,11 @@ class SteuerEinstellungen:
     erlaubt: tuple[str, ...] = ()  # Benutzer-IDs; leer = keine Sperre
     skript: str | None = None  # Dienst (z. B. "script.raten_zuruecksetzen"), 3 s nach „auto“
     sprache: str = "de"
+
+
+def _passt(g: float | None, soll: int) -> bool:
+    """``g is number and ((g - soll) | abs <= 20 or [soll, 100] | min <= g <= [soll, 100] | max)`` (B-083)."""
+    return g is not None and (abs(g - soll) <= 20 or min(soll, 100) <= g <= max(soll, 100))
 
 
 def erlaubte(text: str | None) -> tuple[str, ...]:
@@ -205,10 +221,6 @@ class Grundsteuerung:
             # Laden aus Netz / Entladen starten: Ende = jetzt + Höchstdauer
             ende = w.jetzt() + timedelta(hours=zahl(w.zustand(r.dauer), 3))
             yield Aufruf("input_datetime.set_datetime", r.ende, {"timestamp": int(ende.timestamp())})
-        elif a.id == "leistung" and modus in (LADEN, ENTLADEN):
-            # Leistung im laufenden Modus übernehmen
-            yield Aufruf("number.set_value", r.netz_laden if modus == LADEN else r.netz_entladen,
-                         {"value": runden(zahl(w.zustand(r.leistung), 2000))}, weiter=True)
         elif (a.id in ("ziel", "ende", "start", "pruefung") and modus != AUTOMATIK
               and (a.id not in ("start", "pruefung") or w.jetzt().timestamp() >= zahl(w.attribut(r.ende, "timestamp"), 0)
                    or self._ziel_erreicht(w))):
@@ -257,10 +269,7 @@ class Grundsteuerung:
                     if w.zustand(r.steuermodus) == soll or i >= 5:
                         break
                 if w.zustand(r.steuermodus) == soll:
-                    if modus in (LADEN, ENTLADEN):
-                        ziel = r.netz_laden if modus == LADEN else r.netz_entladen
-                        yield Warte(lambda: w.zustand(ziel) not in FEHLT, 30)
-                        yield Aufruf("number.set_value", ziel, {"value": runden(zahl(w.zustand(r.leistung), 2000))}, weiter=True)
+                    # die Leistung schreibt ab 1.44.6 der Block „Leistung“ unten (mit Kontrolle und Wiederholung)
                     if korrektur:
                         text = t["korrektur"].format(ist=ist, modus=modus, soll=soll)
                         yield self._log(text)
@@ -275,6 +284,60 @@ class Grundsteuerung:
                     # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
                     if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
                         yield self._melde("fehler", t["fehler_titel"], text)
+
+        # ---- Leistung (ab 1.44.6, B-083): Netz-Lade-/Entladeleistung schreiben, mit Kontrolle und bis zu 3 Versuchen ----
+        yield from self._leistung(w, a, gesperrt)
+
+    def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool) -> Lauf:
+        """Nach Moduswechsel und geänderter Leistung immer; bei Prüfung und Start nur, wenn sie sichtbar nicht passt (0 W
+        oder mehr als eingestellt). Weniger bleibt (Sanftes Netzladen, Lastspitzen). Nur wenn der Steuermodus passt."""
+        r, o, t = self.r, self.o, self.t
+        l_modus = w.zustand(r.modus)
+        l_ent = r.netz_laden if l_modus == LADEN else r.netz_entladen if l_modus == ENTLADEN else ""
+        l_steuer = o.laden if l_modus == LADEN else o.entladen if l_modus == ENTLADEN else ""
+        # eingestellte Leistung, höchstens so viel, wie die Zahl der Integration annimmt (Attribut „max“)
+        p = runden(zahl(w.zustand(r.leistung), 2000))
+        m = w.attribut(l_ent, "max") if l_ent else None
+        l_soll = int(min([p, zahl(m, p)]) if isinstance(m, numbers.Number) else p)
+        l_ist = zahl(w.zustand(l_ent)) if l_ent else None
+        jetzt = w.jetzt()
+
+        def seit(e: str) -> float | None:
+            g = w.geaendert(e) if w.gibt_es(e) else None
+            return None if g is None else (jetzt - g).total_seconds()
+
+        s_modus, s_leistung, s_steuer = seit(r.modus), seit(r.leistung), seit(r.steuermodus)
+        l_ruhig = s_modus is not None and s_modus > 120 and s_leistung is not None and s_leistung > 60
+        # nicht passend heißt auch: noch nicht verfügbar (gleich nach einem oben korrigierten Steuermodus)
+        l_korrektur = a.id in ("pruefung", "start") and l_ruhig and not _passt(l_ist, l_soll)
+        # Steuermodus gerade erst (oben) korrigiert: dessen Meldung genügt
+        l_frisch = s_steuer is not None and s_steuer < 90
+        if gesperrt or l_ent == "" or w.zustand(r.steuermodus) != l_steuer or not (a.id in ("modus", "leistung") or l_korrektur):
+            return
+        yield Warte(lambda: w.zustand(l_ent) not in FEHLT, 30)
+        # bis zu 3 Versuche: schreiben, bis 10 s warten, bis sie passt, sonst 10/20 s Pause
+        ok = lambda: _passt(zahl(w.zustand(l_ent)), l_soll)  # noqa: E731
+        i = 0
+        while True:
+            i += 1
+            yield Aufruf("number.set_value", l_ent, {"value": l_soll}, weiter=True)
+            yield Warte(ok, 10)
+            if not ok() and i < 3:
+                yield Pause(i * 10)
+            if ok() or i >= 3:
+                break
+        l_ok = ok()
+        art = t["art_laden"] if l_modus == LADEN else t["art_entladen"]
+        if l_ok and l_korrektur and not l_frisch and l_ist is not None:
+            text = t["l_korrektur"].format(art=art, ist=runden(l_ist), soll=l_soll)
+            yield self._log(text)
+            yield self._melde("korrektur", t["korrektur_titel"], text)
+        if not l_ok:
+            text = t["l_fehler"].format(art=art, soll=l_soll, jetzt=w.zustand(l_ent), modus=l_modus)
+            yield self._log(text)
+            # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
+            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
+                yield self._melde("fehler", t["fehler_titel"], text)
 
     def _sperre_setzen(self, w: Welt) -> Lauf:
         """Bis zu 3 Versuche „Entladen sperren“; Schluss, sobald Laden & Halten endet."""

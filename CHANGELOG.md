@@ -21,6 +21,17 @@ Baustein 5: Damit laufen alle Automatiken von 1.x in der Integration.
   einmal pro Woche, mit Knopf „Prüfstand öffnen“. Anders als in 1.x: Ein Eintrag einer Automatik von 2.0, die nur
   beobachtet, zählt als „hätte eingegriffen“ – nicht als Eingriff.
 
+Dazu nachgezogen aus 1.x v1.44.6:
+
+- Akku-Steuerung prüft die Netz-Ladeleistung (wie 1.x B-083): Nach dem Schreiben schaut sie nach, ob die Netz-Lade-
+  bzw. -Entladeleistung am Wechselrichter ankommt (bis zu 3 Versuche). Klappt es nicht, kommt „Akku-Steuerung –
+  Achtung“. Die Prüfung alle 5 Minuten schreibt eine falsche Leistung nach und meldet „korrigiert“. Wie der Blueprint
+  aus v1.44.6 (55 Abläufe × DE/EN verglichen, davon 18 neu).
+- Laden & Halten meldet am Ende nur einmal (wie 1.x B-079): Schaltet nach „Halten bis“ eine Automation aus (keine
+  Person), zählt das nicht als Ausschalten. Wie der Blueprint aus v1.44.6 (115 Abläufe × DE/EN verglichen). Damit ist
+  die frühere Abweichung „eine Fehlermeldung statt zwei“ weg – 1.x meldet jetzt auch nur einmal.
+- Karten aus dem Karten-Paket v1.44.6 (Akku-Steuerung 0.37.4).
+
 ## 2.0.0b3 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Kalibrierhilfe, Ausgleichs-Halten, Knöpfe in der Push-Nachricht und Wochenbericht sind noch nicht dabei (Baustein 5);

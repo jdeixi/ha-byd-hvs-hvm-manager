@@ -6,7 +6,7 @@
       fährt dieselben Szenarien mit steuerung_kern.py und vergleicht jede Spur mit der eingefrorenen
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
-die dort fehlen. Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
+die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
 from __future__ import annotations
@@ -114,6 +114,38 @@ def szenarien(probe):
     add("n11 Höchstdauer unbekannt: 3 h", 5, st={W.E["dauer"]: "unknown"}, user_events=START)
     add("n12 Netz-Ladeleistung 25 s nicht verfügbar", 10, user_events=START,
         extern=[(at(0, 50), W.E["netz_laden"], "unavailable", None), (at(1, 25), W.E["netz_laden"], "0", None)])
+    # ---- ab 1.44.6 (B-083): Netz-Lade-/Entladeleistung mit Kontrolle ----
+    NL, NE, LS = W.E["netz_laden"], W.E["netz_entladen"], W.E["leistung"]
+    add("n13 Leistung: Schreiben scheitert 3× beim Start", 4, user_events=START, fail_zahl=[(at(1), at(3))])
+    add("n14 Leistung still verworfen, Prüfung findet 0 W", 12, user_events=START, stumm=[(at(1), at(2, 30))])
+    add("n15 Prüfung: weniger als eingestellt bleibt", 12, user_events=START, extern=[(at(3), NL, "1200", None)])
+    add("n16 Prüfung: mehr als eingestellt wird korrigiert", 12, user_events=START, extern=[(at(3), NL, "3000", None)])
+    add("n17 Höchstwert der Zahl kleiner als die Leistung", 8, user_events=START, attrs={NL: {"max": 2000}},
+        extern=[(at(3), NL, "0", None)])
+    add("n18 Wechselrichter liest gerundet zurück (±20 W)", 12, user_events=START + [(at(3), LS, "3300", ADMIN)], rueck=32)
+    add("n19 Prüfung: Schreiben scheitert, Meldung nur zur halben Stunde", 32, user_events=START,
+        extern=[(at(3), NL, "0", None)], fail_zahl=[(at(4), at(31))])
+    add("n20 Entladen: Netz-Entladeleistung geprüft", 12, soc=60, user_events=[(at(1), M, "Entladen", ADMIN)],
+        extern=[(at(3), NE, "0", None)])
+    add("n21 Leistung gerade geändert: Prüfung wartet", 12, user_events=START + [(at(4, 10), LS, "3000", ADMIN)],
+        extern=[(at(4, 30), NL, "0", None)])
+    ende_spaeter = {W.E["ende"]: {"timestamp": (W.T0 + timedelta(hours=3)).timestamp()}}
+    add("n22 Neustart: Laden aus Netz mit 0 W", 3, st={M: "Laden aus Netz", W.E["steuermodus"]: "charge_from_grid", NL: "0"},
+        changed={M: -3600, LS: -600, W.E["steuermodus"]: -600}, attrs=ende_spaeter)
+    add("n23 Neustart: Steuermodus und Leistung falsch – eine Meldung", 3, st={M: "Laden aus Netz", NL: "0"},
+        changed={M: -3600, LS: -600}, attrs=ende_spaeter)
+    # Grenzen (aus der Fehlerprobe)
+    add("n24 Prüfung: Zahl gerade nicht verfügbar", 8, user_events=START,
+        extern=[(at(4, 50), NL, "unavailable", None), (at(5, 10), NL, "0", None)])
+    add("n25 Prüfung: genau 100 W bleibt", 8, user_events=START, extern=[(at(3), NL, "100", None)])
+    add("n26 Leistung vor 90 s geändert: Prüfung korrigiert", 8, user_events=START + [(at(3, 30), LS, "3000", ADMIN)],
+        extern=[(at(4, 30), NL, "0", None)])
+    add("n27 Moduswechsel vor 90 s: Prüfung wartet", 12, user_events=[(at(3, 30), M, "Laden aus Netz", ADMIN)],
+        stumm=[(at(3, 30), at(4, 30))])
+    add("n28 Wechselrichter liest 20 W mehr zurück", 8, user_events=START, rueck=60)
+    add("n29 Wechselrichter weg: Zahl nicht verfügbar, Schreiben scheitert", 9, user_events=START,
+        extern=[(at(4, 50), NL, "unavailable", None), (at(8), NL, "0", None)], fail_zahl=[(at(4, 50), at(8))])
+    add("n30 Prüfung: 50 W wird korrigiert", 8, user_events=START, extern=[(at(3), NL, "50", None)])
     return s
 
 

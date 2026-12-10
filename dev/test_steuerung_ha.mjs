@@ -3,13 +3,14 @@
 // Prüft: Eintrag ohne Steuer-Optionen tut nichts, Dialog (Pflichtfelder), „Nur beobachten“ ruft keinen Dienst auf und
 // spielt im Schatten durch, „Aktiv“ bleibt beobachten, solange die alte Automation „Akku-Steuerung“ an ist (Hinweis unter
 // „Reparaturen“, nur die alte schreibt), Laden bis zum Ziel mit Push, Modbus-Aussetzer, Sperre für andere Benutzer,
-// Neustart mit abgelaufenem Ende, Neustart mit „Aktiv“ und alter Automation an. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
+// Neustart mit abgelaufenem Ende, Neustart mit „Aktiv“ und alter Automation an. Ab 1.44.6 (B-083): Netz-Ladeleistung lässt
+// sich nicht schreiben → 3 Versuche und „Achtung“, die Prüfung alle 5 Minuten schreibt sie nach und meldet „korrigiert“. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
+const BP_COMMIT = process.env.BP_COMMIT || "4f8ae10"; // v1.44.6
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
@@ -88,7 +89,7 @@ const eingabe = (stufe, extra = {}) => ({ steuerung_stufe: stufe, steuerung_ziel
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_steuerung", { method: "DELETE" });
 await steuerOptionen(eingabe("aus"));
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
-await nachbau({ fehler: false, weg: false, soc: 40, modus: "auto", liste_leeren: true });
+await nachbau({ fehler: false, zahl_fehler: false, weg: false, soc: 40, modus: "auto", liste_leeren: true });
 await svc("nachbau_handy", "leeren");
 await sleep(1500);
 
@@ -206,6 +207,30 @@ await sleep(12000);
 await nachbau({ fehler: false });
 check("Aussetzer: zweiter Versuch setzt charge_from_grid", (await bis(async () => (await wert(SM)) === "charge_from_grid", 40000)) !== null, await wert(SM));
 check("Aussetzer: keine Fehlermeldung", !(await pushes()).some((m) => (m.title || "").includes("Achtung")), J(await pushes()));
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+await bis(async () => (await wert(SM)) === "auto", 20000);
+await sleep(4000);
+
+// ---- 6b) ab 1.44.6 (B-083): Netz-Ladeleistung lässt sich nicht schreiben (Steuermodus schon) – wie am 10.12. beim Nutzer ----
+await nachbau({ liste_leeren: true, soc: 40, zahl_fehler: true, zahlen: { netz_ladeleistung: 0 } });
+await svc("nachbau_handy", "leeren");
+const t6b = Date.now();
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
+const p6b = await bis(async () => (await pushes()).find((m) => (m.title || "").includes("Achtung")), 90000);
+check("Leistung scheitert: nach 3 Versuchen Push „Akku-Steuerung – Achtung“", !!p6b, J(await pushes()));
+check("Leistung scheitert: Text wie im Blueprint", p6b?.message === "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W "
+  + "stellen (steht auf 0.0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.", p6b?.message);
+check("Leistung scheitert: etwa 60 s für 3 Versuche (10 + 10 + 20 + 10 s)", Date.now() - t6b > 45000 && Date.now() - t6b < 80000,
+  `${Math.round((Date.now() - t6b) / 1000)} s`);
+check("Leistung scheitert: Steuermodus steht trotzdem", (await wert(SM)) === "charge_from_grid", await wert(SM));
+await nachbau({ zahl_fehler: false });
+// die Prüfung alle 5 min korrigiert erst, wenn der Modus seit 2 min steht
+const p6c = await bis(async () => (await pushes()).find((m) => (m.title || "").includes("korrigiert")), 430000);
+check("Prüfung: Push „Akku-Steuerung korrigiert“", !!p6c, J(await pushes()));
+check("Prüfung: Text wie im Blueprint", p6c?.message === "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+  p6c?.message);
+check("Prüfung: Wechselrichter jetzt 2500 W", Number(await wert(NL)) === 2500, await wert(NL));
+check("Prüfung: frühestens 2 min nach dem Moduswechsel", Date.now() - t6b > 120000, `${Math.round((Date.now() - t6b) / 1000)} s`);
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
 await bis(async () => (await wert(SM)) === "auto", 20000);
 await sleep(4000);

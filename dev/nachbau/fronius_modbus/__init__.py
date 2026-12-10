@@ -14,6 +14,8 @@ fronius_modbus“ der Dialoge zu finden):
 
 Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
   fehler: true  → jedes Schreiben scheitert mit „Writing to the inverter failed: ModbusConnectionError“ (wie 01.12.)
+  zahl_fehler: true → nur das Schreiben der Netz-Lade-/Entladeleistung scheitert (wie 10.12.: Modus gesetzt, 0 W)
+  zahlen: {"netz_ladeleistung": 0} → Zahlen von außen setzen (kein Schreiben, z. B. der Wechselrichter fällt auf 0 W)
   weg: true     → alle Entitäten nicht verfügbar (HA überspringt dann Aufrufe ohne Fehler)
   soc: 42.5     → Ladestand
   modus: "auto" → Steuermodus von außen (kein Schreiben, z. B. der Wechselrichter fällt selbst zurück)
@@ -38,6 +40,7 @@ class Zustand:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.fehler = False
+        self.zahl_fehler = False
         self.weg = False
         self.soc = 50.0
         self.modus = "auto"
@@ -54,7 +57,7 @@ class Zustand:
 
     def schreiben(self, was: str, wert) -> None:
         from homeassistant.exceptions import HomeAssistantError  # noqa: PLC0415
-        if self.fehler:
+        if self.fehler or (self.zahl_fehler and was in ("netz_ladeleistung", "netz_entladeleistung")):
             raise HomeAssistantError("Writing to the inverter failed: ModbusConnectionError")
         self.liste.append([was, wert])
         self.hass.states.async_set("sensor.nachbau_wr_schreiben", str(len(self.liste)), {"liste": list(self.liste)})
@@ -100,6 +103,10 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
         d = call.data
         if "fehler" in d:
             z.fehler = bool(d["fehler"])
+        if "zahl_fehler" in d:
+            z.zahl_fehler = bool(d["zahl_fehler"])
+        for k, v in dict(d.get("zahlen") or {}).items():
+            z.zahlen[k] = float(v)
         if "weg" in d:
             z.weg = bool(d["weg"])
         if "soc" in d:

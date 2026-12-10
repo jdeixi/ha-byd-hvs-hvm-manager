@@ -6,14 +6,15 @@
 // gibt genau eine Fehlermeldung (parent_id), umgekehrte Mischung mit der alten Automation „Akku-Steuerung“, alte
 // Automation „Laden & Halten“ an (nur beobachten, Hinweise unter „Reparaturen“), Halten über die Entladesperre mit beiden
 // Teilen aktiv, Stromausfall als Vorlage mit 30 s (und: steht er beim Einhängen schon an, löst er nicht aus). Zum Schluss
-// der Vergleich mit dem Blueprint von 1.x (nur Ausgabe). Räumt alte Automationen und Blueprints wieder weg. Dauert etwa
-// 25 Minuten.
+// der Vergleich mit dem Blueprint von 1.x. Ab 1.44.6 (B-079): eine fremde Automation schaltet nach „Halten bis“ aus, während
+// das Ende noch läuft – zählt nicht, genau eine Fehlermeldung. Räumt alte Automationen und Blueprints wieder weg. Dauert
+// etwa 30 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
+const BP_COMMIT = process.env.BP_COMMIT || "4f8ae10"; // v1.44.6
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -96,6 +97,9 @@ const halten = (stufe, { entitaeten = { lh_reserve: RES }, notstrom = {}, erweit
   ladesperre: { ladesperre_stufe: "aus" } });  // ab b3: Abschnitt „Ladesperre“ im selben Dialog (hier aus)
 const notstrom = (s) => ha.fetchWithAuth(`/api/states/${NOT}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ state: s }) });
 const bisIn = (s) => svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(Date.now() / 1000) + s });
+// Das Nachholen von Laden & Halten läuft alle 15 min (:00, :15, :30, :45). Fälle, die Fehlermeldungen zählen, brauchen
+// `sek` Sekunden ohne diesen Takt – sonst bis 15 s nach der nächsten Viertelstunde warten.
+const ohneNachholen = async (sek) => { const v = 900e3, rest = Date.now() % v; if (v - rest < sek * 1000) await sleep(v - rest + 15e3); };
 const BP = path.join(dir, "blueprints", "automation", "test");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);
@@ -113,7 +117,7 @@ async function ruhe() {  // alles zurück: Halten aus, Reserve 5, gemerkt 0, Mod
 }
 
 // sauber anfangen
-for (const id of ["test_alte_steuerung", "test_alte_halten"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
+for (const id of ["test_alte_steuerung", "test_alte_halten", "test_fremd_aus"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
 await halten("aus");
 await steuerung("aus");
 await nachbau({ soc: 40 });
@@ -248,6 +252,37 @@ check("Ende: genau eine Fehlermeldung", (await fehlerMeldungen()).length === 1, 
 await nachbau({ soc: 40 });
 await ruhe();
 
+// ---- 6e) ab 1.44.6 (B-079): eine fremde Automation (Zeitmuster: ohne Person, ohne Auslöser) schaltet 30 s nach
+//          „Halten bis“ aus, während das Ende noch aufs Zurückschreiben wartet → zählt nicht: genau eine Fehlermeldung.
+//          Bis v1.44.5 startete das einen zweiten Ende-Lauf; das Schreiben scheitert weiter → zweite Meldung nach 2 min.
+//          Das Nachholen alle 15 min (:00, :15, :30, :45) darf nicht dazwischen fallen – sonst vorher abwarten.
+await ohneNachholen(450);
+await nachbau({ soc: 70 });
+await bisIn(7200);
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+check("6e: sofort halten, Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 15000)) !== null, await wert(RES));
+const ende6e = Date.now() + 75e3;
+await svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: Math.floor(ende6e / 1000) });
+await sleep(2000);
+await nachbau({ fehler: true, liste_leeren: true });
+await svc("nachbau_handy", "leeren");
+check("6e: fremde Automation angelegt", (await automation("test_fremd_aus", { alias: "Test fremd aus", mode: "single",
+  trigger: [{ platform: "time_pattern", seconds: "/5" }],
+  condition: [{ condition: "template", value_template: `{{ now().timestamp() > ${Math.floor(ende6e / 1000) + 30} and is_state('${HALTEN}', 'on') }}` }],
+  action: [{ service: "input_boolean.turn_off", target: { entity_id: HALTEN } }] })) === 200);
+const aus6e = await bis(async () => { const x = await zustand(HALTEN); return x.state === "off" ? x : null; }, ende6e - Date.now() + 60e3);
+check("6e: die fremde Automation schaltet aus, ohne Person und ohne Auslöser", !!aus6e && aus6e.context.user_id === null
+      && aus6e.context.parent_id === null && Date.parse(aus6e.last_changed) > ende6e + 25e3, J(aus6e?.context) + " " + aus6e?.last_changed);
+check("6e: Fehlermeldung nach Ablauf und 2 min Warten", (await bis(async () => (await fehlerMeldungen()).length > 0, ende6e - Date.now() + 140e3)) !== null,
+      J((await pushes()).map((m) => m.message)));
+await sleep(150e3);  // ein zweiter Ende-Lauf (bis v1.44.5) hätte jetzt seine Meldung geschickt
+check("6e: genau eine Fehlermeldung (das Ausschalten nach „Halten bis“ startet kein zweites Ende)", (await fehlerMeldungen()).length === 1,
+      J((await pushes()).map((m) => m.message)));
+await nachbau({ fehler: false });
+await ha.fetchWithAuth("/api/config/automation/config/test_fremd_aus", { method: "DELETE" });
+await nachbau({ soc: 40 });
+await ruhe();
+
 // ---- 6b) Stromausfall (Vorlage, 30 s): löst erst nach 30 s aus ----
 await notstrom("off");
 check("Dialog: Notstrom-Sensor", (await halten("aktiv", { notstrom: { lh_backup: [NOT] } })).type === "create_entry");
@@ -373,11 +408,12 @@ await steuerung("aktiv");
 check("alte aus, Steuerung aktiv: beide Hinweise weg", (await bis(async () => !(await issue("halten_doppelt")) && !(await issue("halten_ohne_steuerung")), 30000)) !== null);
 check("alte aus: wirksam aktiv", (await diag()).wirksam === "aktiv", J(await diag()));
 
-// ---- 9) Vergleich mit 1.x (nur Ausgabe): gleicher Fall wie 6) mit dem Blueprint ----
+// ---- 9) Vergleich mit 1.x: gleicher Fall wie 6) mit dem Blueprint (ab 1.44.6, B-079, auch dort nur eine Meldung) ----
 await halten("beobachten");
 await steuerung("aus");
 await svc("automation", "turn_on", { entity_id: ALT_LH });
 await ruhe();
+await ohneNachholen(480);  // bis zum Zählen der Meldungen gut 7 min (wie 6e)
 await nachbau({ soc: 70 });
 await bisIn(7200);
 await svc("input_boolean", "turn_on", { entity_id: HALTEN });
@@ -389,14 +425,15 @@ if (await bis(async () => Number(await wert(RES)) === 60, 45000)) {
   await svc("nachbau_handy", "leeren");
   await bis(async () => (await fehlerMeldungen()).length > 0, ende9 - Date.now() + 140e3);
   await sleep(140e3);  // ein zweiter Ende-Lauf bräuchte noch einmal 2 min
-  console.log(`  (1.x-Blueprint: ${(await fehlerMeldungen()).length} Fehlermeldung(en) bei misslungenem Zurückschreiben nach Ablauf – 2.0: 1)`);
+  check("1.x-Blueprint: auch genau eine Fehlermeldung bei misslungenem Zurückschreiben nach Ablauf", (await fehlerMeldungen()).length === 1,
+        `${(await fehlerMeldungen()).length} Fehlermeldung(en)`);
 } else console.log("  (1.x-Blueprint: hielt nicht – Vergleich übersprungen)");
 await svc("automation", "turn_off", { entity_id: ALT_LH });
 await nachbau({ soc: 40 });
 await ruhe();
 
 // ---- aufräumen ----
-for (const id of ["test_alte_steuerung", "test_alte_halten"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
+for (const id of ["test_alte_steuerung", "test_alte_halten", "test_fremd_aus"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
 for (const f of ["fronius_akku_steuerung.yaml", "fronius_akku_laden_halten.yaml"]) fs.rmSync(path.join(BP, f), { force: true });
 await svc("automation", "reload");
 await halten("aus");

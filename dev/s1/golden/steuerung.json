@@ -1420,15 +1420,6 @@
      ],
      [
       440,
-      "dienst",
-      "number.set_value",
-      "number.netz_laden",
-      {
-       "value": 2500
-      }
-     ],
-     [
-      440,
       "logbuch",
       "Akku-Steuerung",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
@@ -1440,6 +1431,15 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      440,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
      ],
      [
       3266,
@@ -1605,15 +1605,6 @@
      ],
      [
       440,
-      "dienst",
-      "number.set_value",
-      "number.netz_laden",
-      {
-       "value": 2500
-      }
-     ],
-     [
-      440,
       "logbuch",
       "Battery control",
       "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
@@ -1625,6 +1616,15 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      440,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
      ],
      [
       3266,
@@ -6293,15 +6293,6 @@
      ],
      [
       300,
-      "dienst",
-      "number.set_value",
-      "number.netz_laden",
-      {
-       "value": 2500
-      }
-     ],
-     [
-      300,
       "logbuch",
       "Akku-Steuerung",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
@@ -6365,15 +6356,6 @@
       "select.steuermodus",
       {
        "option": "charge_from_grid"
-      }
-     ],
-     [
-      300,
-      "dienst",
-      "number.set_value",
-      "number.netz_laden",
-      {
-       "value": 2500
       }
      ],
      [
@@ -6625,6 +6607,3134 @@
     },
     "spitze": 12.742,
     "soc": 12.742
+   }
+  },
+  {
+   "name": "n13 Leistung: Schreiben scheitert 3× beim Start",
+   "minuten": 4,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "fail_zahl": [
+     [
+      60,
+      180
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      120,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "9.9"
+    },
+    "spitze": 10.0,
+    "soc": 9.948
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      120,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "9.9"
+    },
+    "spitze": 10.0,
+    "soc": 9.948
+   }
+  },
+  {
+   "name": "n14 Leistung still verworfen, Prüfung findet 0 W",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "stumm": [
+     [
+      60,
+      150
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      120,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder."
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.227,
+    "soc": 12.227
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      120,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.227,
+    "soc": 12.227
+   }
+  },
+  {
+   "name": "n15 Prüfung: weniger als eingestellt bleibt",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "1200",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "1200",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.0"
+    },
+    "spitze": 12.005,
+    "soc": 12.005
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "1200",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.0"
+    },
+    "spitze": 12.005,
+    "soc": 12.005
+   }
+  },
+  {
+   "name": "n16 Prüfung: mehr als eingestellt wird korrigiert",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "3000",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 3000 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 3000 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "13.7"
+    },
+    "spitze": 13.659,
+    "soc": 13.659
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 3000 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 3000 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "13.7"
+    },
+    "spitze": 13.659,
+    "soc": 13.659
+   }
+  },
+  {
+   "name": "n17 Höchstwert der Zahl kleiner als die Leistung",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "attrs": {
+     "number.netz_laden": {
+      "max": 2000
+     }
+    },
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2000 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2000 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.3"
+    },
+    "spitze": 11.25,
+    "soc": 11.25
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 2000 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 2000 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.3"
+    },
+    "spitze": 11.25,
+    "soc": 11.25
+   }
+  },
+  {
+   "name": "n18 Wechselrichter liest gerundet zurück (±20 W)",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      180,
+      "input_number.akku_ladeleistung",
+      "3300",
+      "admin-id"
+     ]
+    ],
+    "rueck": 32
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3300
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3300",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3296",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "14.5"
+    },
+    "spitze": 14.46,
+    "soc": 14.46
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3300
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3300",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3296",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "14.5"
+    },
+    "spitze": 14.46,
+    "soc": 14.46
+   }
+  },
+  {
+   "name": "n19 Prüfung: Schreiben scheitert, Meldung nur zur halben Stunde",
+   "minuten": 32,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ],
+    "fail_zahl": [
+     [
+      240,
+      1860
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      620,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      660,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      920,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      950,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      960,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1220,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1250,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1260,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1520,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1550,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1560,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1820,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1850,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      1860,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.599,
+    "soc": 10.599
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      620,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      660,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      920,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      950,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      960,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1220,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1250,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1260,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1520,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1550,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1560,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1820,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1850,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      1860,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.599,
+    "soc": 10.599
+   }
+  },
+  {
+   "name": "n20 Entladen: Netz-Entladeleistung geprüft",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_entladen",
+      "0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Entladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Entladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.948
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid discharge power was 0 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid discharge power was 0 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.948
+   }
+  },
+  {
+   "name": "n21 Leistung gerade geändert: Prüfung wartet",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      250,
+      "input_number.akku_ladeleistung",
+      "3000",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      270,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      250,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 3000 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 3000 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3000",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.9"
+    },
+    "spitze": 11.89,
+    "soc": 11.89
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      250,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 3000 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 3000 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3000",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.9"
+    },
+    "spitze": 11.89,
+    "soc": 11.89
+   }
+  },
+  {
+   "name": "n22 Neustart: Laden aus Netz mit 0 W",
+   "minuten": 3,
+   "welt": {
+    "st": {
+     "input_select.akku_modus": "Laden aus Netz",
+     "select.steuermodus": "charge_from_grid",
+     "number.netz_laden": "0"
+    },
+    "changed": {
+     "input_select.akku_modus": -3600,
+     "input_number.akku_ladeleistung": -600,
+     "select.steuermodus": -600
+    },
+    "attrs": {
+     "input_datetime.akku_ende": {
+      "timestamp": 1796171400.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 10.971,
+    "soc": 10.971
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 10.971,
+    "soc": 10.971
+   }
+  },
+  {
+   "name": "n23 Neustart: Steuermodus und Leistung falsch – eine Meldung",
+   "minuten": 3,
+   "welt": {
+    "st": {
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_laden": "0"
+    },
+    "changed": {
+     "input_select.akku_modus": -3600,
+     "input_number.akku_ladeleistung": -600
+    },
+    "attrs": {
+     "input_datetime.akku_ende": {
+      "timestamp": 1796171400.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      1,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 10.97,
+    "soc": 10.97
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      1,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 10.97,
+    "soc": 10.97
+   }
+  },
+  {
+   "name": "n24 Prüfung: Zahl gerade nicht verfügbar",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      290,
+      "number.netz_laden",
+      "unavailable",
+      null
+     ],
+     [
+      310,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      310,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.1"
+    },
+    "spitze": 12.118,
+    "soc": 12.118
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      310,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.1"
+    },
+    "spitze": 12.118,
+    "soc": 12.118
+   }
+  },
+  {
+   "name": "n25 Prüfung: genau 100 W bleibt",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "100",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "100",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.664,
+    "soc": 10.664
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "100",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.664,
+    "soc": 10.664
+   }
+  },
+  {
+   "name": "n26 Leistung vor 90 s geändert: Prüfung korrigiert",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      210,
+      "input_number.akku_ladeleistung",
+      "3000",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      270,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 3000 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 3000 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3000",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.3"
+    },
+    "spitze": 12.324,
+    "soc": 12.324
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 3000 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 3000 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "3000",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "3000",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.3"
+    },
+    "spitze": 12.324,
+    "soc": 12.324
+   }
+  },
+  {
+   "name": "n27 Moduswechsel vor 90 s: Prüfung wartet",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      210,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "stumm": [
+     [
+      210,
+      270
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      210,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182410
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      260,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      270,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      270,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf 0 W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder."
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:33:30",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.5"
+    },
+    "spitze": 10.469,
+    "soc": 10.469
+   },
+   "en": {
+    "spur": [
+     [
+      210,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182410
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      210,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      230,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      260,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      270,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      270,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: the grid charge power could not be set to 2500 W (it is 0 W, battery mode “Laden aus Netz”). The automation retries every 5 minutes."
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 0 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 0 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:33:30",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.5"
+    },
+    "spitze": 10.469,
+    "soc": 10.469
+   }
+  },
+  {
+   "name": "n28 Wechselrichter liest 20 W mehr zurück",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "rueck": 60
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2520",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.245,
+    "soc": 12.245
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2520",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.245,
+    "soc": 12.245
+   }
+  },
+  {
+   "name": "n29 Wechselrichter weg: Zahl nicht verfügbar, Schreiben scheitert",
+   "minuten": 9,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      290,
+      "number.netz_laden",
+      "unavailable",
+      null
+     ],
+     [
+      480,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ],
+    "fail_zahl": [
+     [
+      290,
+      480
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      380,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      390,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Die Netz-Ladeleistung ließ sich nicht auf 2500 W stellen (steht auf unavailable W, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.2"
+    },
+    "spitze": 11.196,
+    "soc": 11.196
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      380,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      390,
+      "logbuch",
+      "Battery control",
+      "Warning: the grid charge power could not be set to 2500 W (it is unavailable W, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.2"
+    },
+    "spitze": 11.196,
+    "soc": 11.196
+   }
+  },
+  {
+   "name": "n30 Prüfung: 50 W wird korrigiert",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "50",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Ladeleistung stand auf 50 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Ladeleistung stand auf 50 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.6"
+    },
+    "spitze": 11.589,
+    "soc": 11.589
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid charge power was 50 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid charge power was 50 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.6"
+    },
+    "spitze": 11.589,
+    "soc": 11.589
    }
   }
  ]

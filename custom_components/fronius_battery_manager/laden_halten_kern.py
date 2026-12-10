@@ -1,6 +1,6 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.2. Ziel
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.6. Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
@@ -17,9 +17,10 @@ Zwei Wege zu halten, wie im Blueprint:
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
   sie an, wenn die Meldung an die Companion-App geht. „Jetzt beenden“ führt der Ablauf „Knöpfe in Meldungen“ aus.
 - „Von einer Automation geschaltet“ (``parent_id``): Der Treiber gibt jedem eigenen Schreiben eine ``parent_id``. In HA
-  fehlt sie bei Läufen aus Zeit-Auslösern; dann löste das eigene Ausschalten nach misslungenem Zurückschreiben einen
-  zweiten Ende-Lauf aus (doppelte Fehlermeldung; im Wegwerf-HA mit dem Blueprint nachgemessen, dev/test_halten_ha.mjs
-  Fall 9: 2 Meldungen, 2.0: 1). Der 1.x-Prüfstand rechnete schon wie hier.
+  fehlt sie bei Läufen aus Zeit-Auslösern; bis v1.44.5 löste deshalb das eigene Ausschalten des Blueprints nach
+  misslungenem Zurückschreiben einen zweiten Ende-Lauf aus (doppelte Fehlermeldung). Seit v1.44.6 (B-079) zählt „aus“
+  in 1.x nur, wenn eine Person ausschaltet oder es vor „Halten bis“ geschieht – das gilt hier genauso, beide melden
+  jetzt einmal (dev/test_halten_ha.mjs Fall 6e und 9).
 """
 
 from __future__ import annotations
@@ -243,6 +244,7 @@ class Schnappschuss:
     merker_an: bool
     ladesperre_an: bool
     knopf_ts: int = 0  # Zeit des Auslösens: „Jetzt beenden“ gilt 12 h ab da (``now().timestamp() | int`` im Blueprint)
+    ausgeloest_ts: float = 0.0  # Zeit des Auslösens = ``trigger.to_state.last_changed`` beim Zustands-Auslöser (B-079)
 
 
 def _schalter(v: Any, sonst: bool) -> bool:
@@ -337,7 +339,8 @@ class LadenHalten:
             bis_ts=bis_ts, grenze_ts=grenze_ts, bis_txt=zeit_text(w, min(bis_ts, grenze_ts), self.t["datum"]), soc=soc,
             ziel=ziel, halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)),
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
-            merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()))
+            merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()),
+            ausgeloest_ts=w.jetzt().timestamp())
         if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:
             return None
         return replace(a, daten=s)
@@ -380,7 +383,9 @@ class LadenHalten:
             yield from self._ueber_sperre(w, a, s)
             return
         jetzt = w.jetzt().timestamp()
-        if ((a.id == "aus" and s.vorher >= 5 and a.eltern is None)
+        # „aus“ zählt nur, wenn eine Person ausschaltet oder jemand vor „Halten bis“ (ab 1.44.6, B-079)
+        if ((a.id == "aus" and s.vorher >= 5 and a.eltern is None
+             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))
                 or (a.id == "ende" and s.an)
                 or (a.id == "bis" and s.an and s.bis_ts <= jetzt + 60)
                 or (a.id == "ausfall" and s.an)

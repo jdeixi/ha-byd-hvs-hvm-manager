@@ -60,10 +60,15 @@ class Welt:
     """Zustände und Wechselrichter; ``ausfuehrer`` bekommt Auslöser und liefert Läufe (Generatoren, je ``yield`` 1 s)."""
 
     def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
-                 halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None):
+                 halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None):
         self.now = T0
         self.soc = soc
         self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
+        # ab 1.44.6 (B-083): nur das Schreiben der Netz-Lade-/Entladeleistung scheitert (fail_zahl) oder wird still
+        # verworfen (stumm, kein Fehler, Wert bleibt); rueck = der Wechselrichter liest auf Vielfache davon gerundet zurück
+        self.fail_zahl = [(_zeit(a), _zeit(b)) for a, b in fail_zahl]
+        self.stumm = [(_zeit(a), _zeit(b)) for a, b in stumm]
+        self.rueck = rueck
         self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
         self.gone = [(_zeit(a), _zeit(b)) for a, b in gone]
         self.drop_template = [(_zeit(a), _zeit(b)) for a, b in drop_template]
@@ -129,9 +134,15 @@ class Welt:
             self.writes.append((self.now, data["option"]))
             self.set(ent, data["option"], None)
         elif a == "number.set_value":
-            if str(ent).startswith("number.netz") and self.broken():
+            netz = str(ent).startswith("number.netz")
+            if netz and (self.broken() or any(a_ <= self.now < b_ for a_, b_ in self.fail_zahl)):
                 raise RuntimeError("Writing to the inverter failed: ModbusConnectionError")
-            self.set(ent, data["value"], None)
+            if netz and any(a_ <= self.now < b_ for a_, b_ in self.stumm):
+                return
+            v = data["value"]
+            if netz and self.rueck:
+                v = int(round(float(v) / self.rueck) * self.rueck)
+            self.set(ent, v, None)
         elif a in ("input_select.select_option", "input_number.set_value"):
             self.set(ent, data.get("option", data.get("value")), None)
         elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):

@@ -531,7 +531,8 @@ class BlueprintAusfuehrer:
                 return St(state=w.st[e], last_changed=w.changed[e]) if gueltig(e) in w.st else None
 
         g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e)) == v, state_attr=lambda e, a: w.attrs.get(gueltig(e), {}).get(a),
-                 now=lambda: w.now, timedelta=timedelta, none=None)
+                 now=lambda: w.now, timedelta=timedelta, none=None,
+                 as_timestamp=lambda v, d=None: v.timestamp() if isinstance(v, datetime) else d)
         if extra:
             g.update(extra)
         return g
@@ -550,7 +551,8 @@ class BlueprintAusfuehrer:
 
     def auf_zustand(self, e, old, new, user, parent):
         out = []
-        to = St(state=new, name=e, context=St(user_id=user, parent_id=parent))
+        # last_changed: Zeit der Änderung (ab 1.44.6 im Blueprint gelesen, B-079)
+        to = St(state=new, name=e, context=St(user_id=user, parent_id=parent), last_changed=self.welt.now)
         for t in self.BLUE["triggers"]:
             if t["trigger"] != "state":
                 continue
