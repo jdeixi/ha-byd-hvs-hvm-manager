@@ -3,6 +3,7 @@
   "name": "Fronius Battery Manager",
   "after_dependencies": [
     "automation",
+    "logbook",
     "recorder"
   ],
   "categories": [
