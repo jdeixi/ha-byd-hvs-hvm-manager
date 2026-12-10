@@ -1,6 +1,9 @@
 # Änderungen
 
-## 2.0.0b3 (in Arbeit)
+## 2.0.0b3 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+
+Kalibrierhilfe, Ausgleichs-Halten, Knöpfe in der Push-Nachricht und Wochenbericht sind noch nicht dabei (Baustein 5);
+sie laufen weiter über die Blueprints von 1.x.
 
 - Ladesperre beim Halten in der Integration (Baustein 2, ersetzt den Blueprint „Ladesperre“): eigener Abschnitt im
   Dialog „Laden & Halten“ mit eigener Stufe (Vorgabe Aus). Wie der Blueprint aus 1.x v1.44.5 (33 Abläufe × DE/EN
@@ -50,7 +53,7 @@
   aus v1.44.5 (85 Abläufe × DE/EN verglichen). Hinweise, wenn die alte Automation noch läuft oder das Ziel erhöht bleibt,
   weil niemand zurückstellt.
 
-## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b2 (nicht einzeln veröffentlicht, kommt mit 2.0.0b3)
 
 - Akku-Steuerung in der Integration (Baustein 1, ersetzt den Blueprint „Akku-Steuerung“): Einstellungen →
   „Akku-Steuerung“ mit Stufe Aus / Nur beobachten / Aktiv (Vorgabe Aus: tut nichts), den Entitäten von fronius_modbus
