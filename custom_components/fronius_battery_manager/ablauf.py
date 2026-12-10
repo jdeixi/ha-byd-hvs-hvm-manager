@@ -105,13 +105,15 @@ Lauf = Generator[Any, Any, None]
 
 @dataclass(frozen=True)
 class AufZustand:
-    """``trigger: state``. Ohne von/nach/nicht_nach löst auch eine Änderung nur der Attribute aus (wie in HA)."""
+    """``trigger: state``. Ohne von/nach/nicht_nach löst auch eine Änderung nur der Attribute aus (wie in HA);
+    ``nur_zustand`` steht für ``to: ~`` (jede Änderung des Zustands, aber nicht nur der Attribute)."""
 
     id: str
     entitaeten: tuple[str, ...]
     von: str | None = None
     nach: str | None = None
     nicht_nach: tuple[str, ...] = ()
+    nur_zustand: bool = False
 
 
 @dataclass(frozen=True)
@@ -152,7 +154,7 @@ class AufStart:
 
 def passt_zustand(t: AufZustand, alt: str | None, neu: str | None, nur_attribute: bool) -> bool:
     """Ob ein Zustands-Auslöser zu einer Änderung passt (``homeassistant/triggers/state.py``)."""
-    if t.von is None and t.nach is None and not t.nicht_nach:
+    if t.von is None and t.nach is None and not t.nicht_nach and not t.nur_zustand:
         return True
     if nur_attribute:
         return False

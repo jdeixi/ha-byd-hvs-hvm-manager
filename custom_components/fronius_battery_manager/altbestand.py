@@ -32,7 +32,7 @@ from homeassistant.core import HomeAssistant, callback
 from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
-                    STEUER_BP_EINGABEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
@@ -509,6 +509,64 @@ def vollladen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     eingaben = liste[0][1]
     optionen: dict[str, Any] = {}
     for feld, opt in VOLLLADEN_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Sanftes Netzladen (Baustein 3)
+
+SANFT_BLUEPRINTS = ("fronius_akku_netzladen_sanft.yaml", "fronius_akku_netzladen_sanft_en.yaml")
+
+
+@callback
+def sanft_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Sanftes Netzladen“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in SANFT_BLUEPRINTS]
+
+
+def sanft_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran ein handgeschriebenes „Sanftes Netzladen“ zu erkennen ist: es schreibt den Merker (der gehört nur ihm; die
+    Stufe schaltet auch die Karte, und der Vollladen-Wächter liest sie)."""
+    e = str(options.get("ns_merker") or SANFT_ROLLEN["ns_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def alte_sanft(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Sanftes Netzladen“: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA
+    den Merker nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in sanft_automationen(hass)}
+        for merkmal in sanft_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Sanftes Netzladen“ nicht prüfbar – Sanftes Netzladen schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def sanft_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Sanftes Netzladen“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau
+    eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = sanft_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Sanftes Netzladen“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in SANFT_BP_EINGABEN.items():
         wert = eingaben.get(feld)
         if isinstance(wert, str) and wert.strip():
             optionen[opt] = wert.strip()

@@ -35,7 +35,7 @@ from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
-                    CONF_VOLLLADEN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
+                    CONF_SANFT_STUFE, CONF_VOLLLADEN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -59,10 +59,11 @@ LADE_BREMSE_HAENGT = "lade_bremse_haengt"  # ab 2.0, Baustein 2: die Bremse grei
 ENTLADE_BREMSE_DOPPELT = "entlade_bremse_doppelt"  # ab 2.0, Baustein 2 (Z-031)
 ENTLADE_BREMSE_HAENGT = "entlade_bremse_haengt"  # ab 2.0, Baustein 2: die Reserve ist angehoben, niemand stellt sie zurück
 VOLLLADEN_DOPPELT = "vollladen_doppelt"  # ab 2.0, Baustein 2 (Z-031)
+SANFT_DOPPELT = "sanft_doppelt"  # ab 2.0, Baustein 3 (Z-031)
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
-            ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT)
+            ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT, SANFT_DOPPELT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -115,6 +116,7 @@ class Befund:
     # ab 2.0: der Merker „Vollladen Eingriff“ ist an, aber weder 2.0 („Aktiv“) noch ein alter Wächter läuft – Ziel 100 %,
     # Leistung und Höchstdauer blieben verstellt
     vollladen_haengt: bool = False
+    sanft_doppelt: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -122,7 +124,8 @@ class Befund:
                 "kopf_aus": list(self.kopf_aus), "warn_doppelt": len(self.warn_doppelt),
                 "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt),
                 "ladesperre_doppelt": len(self.ladesperre_doppelt), "lade_bremse_doppelt": len(self.lade_bremse_doppelt),
-                "entlade_bremse_doppelt": len(self.entlade_bremse_doppelt), "vollladen_doppelt": len(self.vollladen_doppelt)}
+                "entlade_bremse_doppelt": len(self.entlade_bremse_doppelt), "vollladen_doppelt": len(self.vollladen_doppelt),
+                "sanft_doppelt": len(self.sanft_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -295,6 +298,15 @@ def vollladen_haengt(hass: HomeAssistant) -> bool:
 
 
 @callback
+def sanft_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Sanftes Netzladen“, die noch laufen, obwohl es in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_SANFT_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_sanft(hass, eigen.options) or ())
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -320,7 +332,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "ladesperre_doppelt": ladesperre_doppelt(hass), "lade_bremse_doppelt": lade_bremse_doppelt(hass),
               "lade_bremse_haengt": lade_bremse_haengt(hass), "entlade_bremse_doppelt": entlade_bremse_doppelt(hass),
               "entlade_bremse_haengt": entlade_bremse_haengt(hass), "vollladen_doppelt": vollladen_doppelt(hass),
-              "vollladen_haengt": vollladen_haengt(hass)}
+              "vollladen_haengt": vollladen_haengt(hass),
+              "sanft_doppelt": sanft_doppelt(hass)}
     if not eintraege:
         return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
                       **halten)
@@ -371,7 +384,8 @@ def hinweise(b: Befund) -> set[str]:
                | ({LADE_BREMSE_DOPPELT} if b.lade_bremse_doppelt else set()) | ({LADE_BREMSE_HAENGT} if b.lade_bremse_haengt else set())
                | ({ENTLADE_BREMSE_DOPPELT} if b.entlade_bremse_doppelt else set())
                | ({ENTLADE_BREMSE_HAENGT} if b.entlade_bremse_haengt else set())
-               | ({VOLLLADEN_DOPPELT} if b.vollladen_doppelt else set()) | ({VOLLLADEN_HAENGT} if b.vollladen_haengt else set()))
+               | ({VOLLLADEN_DOPPELT} if b.vollladen_doppelt else set()) | ({VOLLLADEN_HAENGT} if b.vollladen_haengt else set())
+               | ({SANFT_DOPPELT} if b.sanft_doppelt else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

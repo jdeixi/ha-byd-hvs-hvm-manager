@@ -281,3 +281,30 @@ VOLLLADEN_BP_EINGABEN = {"cell_max_entity": "vl_zelle_max", "stage_entity": "vl_
                          "charge_power": "vl_ladeleistung", "taper_voltage": "vl_end_spannung", "taper_power": "vl_endleistung",
                          "cutoff_voltage": "vl_abbruch", "max_hours": "vl_hoechstdauer", "retry_days": "vl_neuer_versuch",
                          "announce_hours": "vl_ankuendigen"}
+
+# Sanftes Netzladen (2.0, Baustein 3 – netzladen_sanft.py, netzladen_sanft_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Sanftes Netzladen“. Der Helfer „Stufe Sanftes Netzladen“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam
+# mit der Steuerung: Akku-Modus, Ladeleistung, Ende, Speicher-Steuermodus, Netz-Ladeleistung und die Option „Laden aus Netz“.
+CONF_SANFT_STUFE = "sanft_stufe"
+SANFT_GEMEINSAM = {"st_modus": "modus", "st_leistung": "leistung", "st_ende": "ende", "st_steuermodus": "steuermodus",
+                   "st_netz_laden": "netz_leistung"}
+SANFT_PFLICHT_GEMEINSAM = ("st_modus", "st_leistung", "st_steuermodus", "st_netz_laden")
+SANFT_ROLLEN = {  # Option → (Feld in netzladen_sanft_kern.SanftRollen, Vorgabe, Pflicht)
+    "ns_zelle_max": ("zelle_max", KENNZAHL_IDS["hoechste_zellspannung"], True),
+    "ns_zelle_nr": ("zelle_nr", "sensor.byd_tower_1_voltage_max_cell_no", False),
+    "ns_zellen": ("zellen_je_modul", "sensor.byd_modulecellcount", False),
+    "ns_stufe": ("stufe", "input_select.akku_netzladen_sanft", True),
+    "ns_merker": ("merker", "input_text.akku_netzladen_sanft_merker", True),
+    "ns_werte": ("werte", "input_text.akku_netzladen_sanft_werte", False),
+}
+SANFT_EINSTELLUNGEN = {  # Option → (Feld in netzladen_sanft_kern.SanftEinstellungen, Vorgabe)
+    "ns_stufe1_spannung": ("stufe1_spannung", 3.4), "ns_stufe1_leistung": ("stufe1_leistung", 1200),
+    "ns_stufe2_spannung": ("stufe2_spannung", 3.41), "ns_stufe2_leistung": ("stufe2_leistung", 600),
+    "ns_hinweis": ("hinweis_min", 45),
+}
+# Eingaben des Blueprints fronius_akku_netzladen_sanft (1.x) → Option (nur die eigenen; die gemeinsamen stehen im Dialog
+# „Akku-Steuerung“)
+SANFT_BP_EINGABEN = {"cell_max_entity": "ns_zelle_max", "cell_max_no_entity": "ns_zelle_nr",
+                     "cells_per_module_entity": "ns_zellen", "stage_entity": "ns_stufe", "memo_entity": "ns_merker",
+                     "values_entity": "ns_werte", "stage1_voltage": "ns_stufe1_spannung", "stage1_power": "ns_stufe1_leistung",
+                     "stage2_voltage": "ns_stufe2_spannung", "stage2_power": "ns_stufe2_leistung", "hint_minutes": "ns_hinweis"}

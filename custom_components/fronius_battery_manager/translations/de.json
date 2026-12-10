@@ -47,7 +47,8 @@
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
           "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
           "bremsen": "Bremsen (Lade- und Entlade-Bremse)",
-          "vollladen": "Vollladen (BMS genau halten)"
+          "vollladen": "Vollladen (BMS genau halten)",
+          "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)"
         }
       },
       "allgemein": {
@@ -371,6 +372,46 @@
             }
           }
         }
+      },
+      "netzladen_sanft": {
+        "title": "Sanftes Netzladen",
+        "description": "Senkt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Speicher-Steuermodus „Laden aus dem Netz“) die Netz-Ladeleistung des Wechselrichters in zwei Stufen, kurz bevor die höchste Zelle steil steigt: wenn die höchste Zelle 30 s über der Spannung der Stufe bleibt (Vorgaben 3,40 V → 1.200 W, 3,41 V → 600 W), nie über die Leistung der Akku-Steuerung. Eine erreichte Stufe bleibt; schreibt jemand die Leistung wieder höher, wird sie wieder gesenkt. Beendet die Ladung nie selbst. Wird der Stufen-Helfer während der Ladung auf „Aus“ oder „Nur beobachten“ gestellt, bekommt der Wechselrichter die Leistung der Akku-Steuerung zurück – wie die Automation „Sanftes Netzladen“ von 1.x.\n\nDie Karte schaltet es weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ladeleistung, Ende, Speicher-Steuermodus und Netz-Ladeleistung stehen im Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Sanftes Netzladen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ns}.",
+        "data": {
+          "sanft_stufe": "Stufe"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Einstellungen",
+            "data": {
+              "ns_stufe1_spannung": "Stufe 1 ab höchster Zelle",
+              "ns_stufe1_leistung": "Stufe 1 – Leistung",
+              "ns_stufe2_spannung": "Stufe 2 ab höchster Zelle",
+              "ns_stufe2_leistung": "Stufe 2 – Leistung",
+              "ns_hinweis": "Hinweis, wenn bis zur Höchstdauer weniger bleibt als"
+            },
+            "data_description": {
+              "ns_stufe2_spannung": "Vorläufig – aus wenigen Ladungen mit rund 1,2 kW.",
+              "ns_hinweis": "Geprüft beim Erreichen von Stufe 1 – mit weniger Leistung dauert der Rest länger. 0 = kein Hinweis."
+            }
+          },
+          "entitaeten": {
+            "name": "Helfer und Sensoren",
+            "data": {
+              "ns_zelle_max": "Höchste Zellspannung",
+              "ns_zelle_nr": "Nummer der höchsten Zelle",
+              "ns_zellen": "Zellen je Modul",
+              "ns_stufe": "Stufen-Helfer „Sanftes Netzladen“",
+              "ns_merker": "Merker des sanften Netzladens",
+              "ns_werte": "Feineinstellungen (Karte)"
+            },
+            "data_description": {
+              "ns_zelle_nr": "Optional, für den Zellnamen im Logbuch (z. B. M2.29).",
+              "ns_zellen": "Optional; ohne gültigen Wert gelten 32 Zellen je Modul.",
+              "ns_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte; der Vollladen-Wächter liest ihn auch. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ns_merker": "Text-Helfer; merkt sich die erreichte Stufe. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -388,7 +429,8 @@
       "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“.",
       "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
       "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse.",
-      "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung."
+      "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung.",
+      "sanft_unvollstaendig": "Sanftes Netzladen: Eine Entität fehlt – nötig sind die Helfer, die höchste Zellspannung und im Dialog „Akku-Steuerung“ Akku-Modus, Ladeleistung, Speicher-Steuermodus und Netz-Ladeleistung."
     }
   },
   "issues": {
@@ -463,6 +505,10 @@
     "vollladen_haengt": {
       "title": "Vollladen: niemand beendet es",
       "description": "Der Merker „Vollladen greift ein“ ist an, Ziel, Ladeleistung und Höchstdauer der Akku-Steuerung sind also verstellt – aber weder steht das Vollladen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Vollladen“ an. Sie blieben verstellt. Stelle das Vollladen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Vollladen) – es stellt sie dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
+    },
+    "sanft_doppelt": {
+      "title": "Alte Automation „Sanftes Netzladen“ läuft noch",
+      "description": "Das sanfte Netzladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {sanft_links}. Damit die Netz-Ladeleistung nie von zwei Stellen gesenkt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

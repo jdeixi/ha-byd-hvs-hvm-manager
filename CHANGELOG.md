@@ -18,6 +18,11 @@
   weiter mit dem Stufen-Helfer von 1.x (Aus / Nur erinnern / Aktiv). Wie der Blueprint aus v1.44.5 (44 Abläufe × DE/EN
   verglichen). Meldungen haben noch keine Knöpfe und keinen Link („Heute nicht“ fehlt) – das kommt mit den Knöpfen in
   der Push-Nachricht. Hinweise, wenn noch ein alter Wächter läuft oder niemand das Vollladen beendet.
+- Sanftes Netzladen in der Integration (Baustein 3, ersetzt den Blueprint „Sanftes Netzladen“): neuer Dialog „Sanftes
+  Netzladen“ mit eigener Stufe (Vorgabe Aus), zwei Stufen aus Spannung und Leistung, Hinweis vor der Höchstdauer. Die
+  Karte schaltet es weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Wie der Blueprint aus v1.44.5
+  (60 Abläufe × DE/EN verglichen). Läuft die alte Automation noch, bleibt 2.0 beim Beobachten, und „Reparaturen“ zeigt
+  einen Hinweis.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

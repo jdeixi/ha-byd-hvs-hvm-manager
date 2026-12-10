@@ -47,7 +47,8 @@
           "steuerung": "Battery control (mode, charge from grid)",
           "laden_halten": "Charge & hold (backup reserve, charge block)",
           "bremsen": "Brakes (charge and discharge brake)",
-          "vollladen": "Full charge (keep the BMS accurate)"
+          "vollladen": "Full charge (keep the BMS accurate)",
+          "netzladen_sanft": "Gentle grid charging (lower the power at the end)"
         }
       },
       "allgemein": {
@@ -371,6 +372,46 @@
             }
           }
         }
+      },
+      "netzladen_sanft": {
+        "title": "Gentle grid charging",
+        "description": "While charging from the grid (battery mode “Charge from grid”, storage control mode “charge from grid”), lowers the grid charge power of the inverter in two steps shortly before the highest cell rises steeply: when the highest cell stays above the step voltage for 30 s (defaults 3.40 V → 1,200 W, 3.41 V → 600 W), never above the power of the battery control. A step once reached stays; if something writes the power higher again, it is lowered again. Never ends the charge itself. Switching the stage helper to “Aus” or “Nur beobachten” during the charge gives the inverter the power of the battery control back – like the automation “Gentle grid charging” from 1.x.\n\nThe card keeps switching it with the stage helper from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, charging power, end, storage control mode and grid charge power are in the dialog “Battery control”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** only takes effect when no old automation “Gentle grid charging” is on – not even a handwritten one that names the memo. On right now: {alte_ns}.",
+        "data": {
+          "sanft_stufe": "Stage"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "ns_stufe1_spannung": "Step 1 from highest cell",
+              "ns_stufe1_leistung": "Step 1 – power",
+              "ns_stufe2_spannung": "Step 2 from highest cell",
+              "ns_stufe2_leistung": "Step 2 – power",
+              "ns_hinweis": "Note if less than this is left until the maximum duration"
+            },
+            "data_description": {
+              "ns_stufe2_spannung": "Preliminary – based on few charges at about 1.2 kW.",
+              "ns_hinweis": "Checked when step 1 is reached – with less power the rest takes longer. 0 = no note."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers and sensors",
+            "data": {
+              "ns_zelle_max": "Highest cell voltage",
+              "ns_zelle_nr": "Number of the highest cell",
+              "ns_zellen": "Cells per module",
+              "ns_stufe": "Stage helper “Gentle grid charging”",
+              "ns_merker": "Memo of gentle grid charging",
+              "ns_werte": "Fine settings (card)"
+            },
+            "data_description": {
+              "ns_zelle_nr": "Optional, for the cell name in the logbook (e.g. M2.29).",
+              "ns_zellen": "Optional; without a valid value 32 cells per module apply.",
+              "ns_stufe": "Aus / Nur beobachten / Aktiv – the card switches it; full charge reads it too. Empty = default from the helper file of 1.x.",
+              "ns_merker": "Text helper; remembers the step reached. Empty = default from the helper file of 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -388,7 +429,8 @@
       "ladesperre_unvollstaendig": "\"Observe only\" and \"Active\" of the charge block need its flag and the target before the start, the \"charge block\" switch in this dialog – and in the \"Battery control\" dialog the storage control mode, battery mode, target state of charge and the \"charge & hold\" switch.",
       "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the \"Battery control\" dialog, the storage control mode are needed.",
       "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed.",
-      "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed."
+      "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
+      "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed."
     }
   },
   "issues": {
@@ -463,6 +505,10 @@
     "vollladen_haengt": {
       "title": "Full charge: nobody ends it",
       "description": "The flag \"full charge active\" is on, so target, charging power and maximum duration of the battery control are changed, but neither the full charge of Fronius Battery Manager is \"Active\" nor is an old full charge automation switched on. They would stay changed. Set the full charge to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Full charge) – it then restores them by itself. This notice disappears by itself."
+    },
+    "sanft_doppelt": {
+      "title": "Old automation “Gentle grid charging” is still running",
+      "description": "Gentle grid charging of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {sanft_links}. So that the grid charge power is never lowered from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {

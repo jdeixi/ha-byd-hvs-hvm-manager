@@ -60,6 +60,7 @@ class Welt:
         self.now = T0
         self.kw = kw
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
+        self.reported = {}  # last_reported: jedes Schreiben, auch ohne Änderung
         self.ereignisse = [(zeit(t), e, v, u) for t, e, v, u in ereignisse]
         self.ha_aus = [(zeit(a), zeit(b)) for a, b in ha_aus]
         self.neustart = [zeit(t) for t in neustart] + [b for _, b in self.ha_aus]
@@ -92,6 +93,7 @@ class Welt:
         self.st[e] = str(v)
         if attrs is not None:
             self.attrs[e] = dict(attrs)
+        self.reported[e] = self.now
         if init or old != str(v):
             self.changed[e] = self.now
             self.ctx[e] = (user, parent)
@@ -226,6 +228,9 @@ class KernWelt:
 
     def geaendert(self, e):
         return self.w.changed.get(e) if e in self.w.st else None
+
+    def gemeldet(self, e):
+        return self.w.reported.get(e) if e in self.w.st else None
 
     def person(self, user_id):
         return None
@@ -414,6 +419,17 @@ def _native(r):
     return v
 
 
+def _parse_time(t):
+    """``today_at``: ``dt_util.parse_time`` von HA („H:M“ oder „H:M:S“, weitere Teile zählen nicht)."""
+    p = str(t).split(":")
+    try:
+        if len(p) < 2:
+            raise ValueError
+        return dtime(int(p[0]), int(p[1]), int(p[2]) if len(p) > 2 else 0)
+    except (ValueError, OverflowError):
+        raise ValueError(f"could not convert {type(t).__name__} to datetime: '{t}'") from None
+
+
 def _strptime(text, fmt, default="__x"):
     try:
         return datetime.strptime(text, fmt)
@@ -502,7 +518,8 @@ class BlueprintAusfuehrer:
             return e
 
         def objekt(e):
-            return St(entity_id=e, state=w.st[e], last_changed=w.changed[e], attributes=w.attrs.get(e, {}))
+            return St(entity_id=e, state=w.st[e], last_changed=w.changed[e], last_reported=w.reported.get(e, w.changed[e]),
+                      attributes=w.attrs.get(e, {}))
 
         class States:
             def __call__(self, e):
@@ -519,7 +536,7 @@ class BlueprintAusfuehrer:
 
         g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e)) == v, state_attr=lambda e, a: w.attrs.get(gueltig(e), {}).get(a),
                  now=lambda: w.now, timedelta=timedelta, none=None, expand=expand, strptime=_strptime,
-                 today_at=lambda t="": (datetime.combine(w.now.date(), dtime.fromisoformat(t), w.now.tzinfo) if t
+                 today_at=lambda t="": (datetime.combine(w.now.date(), _parse_time(t), w.now.tzinfo) if t
                                         else w.now.replace(hour=0, minute=0, second=0, microsecond=0)),
                  as_timestamp=lambda d: d.timestamp())
         if extra:
@@ -537,8 +554,13 @@ class BlueprintAusfuehrer:
             ctx = self.base_ctx(trig)
         except Exception:  # noqa: BLE001 – wie HA: Fehler in den Variablen → die Automation läuft nicht
             return []
-        if all(self.cond(c, ctx) for c in self.BLUE.get("conditions") or []):
-            return [(trig, ctx)]
+        try:
+            if all(self.cond(c, ctx) for c in self.BLUE.get("conditions") or []):
+                return [(trig, ctx)]
+        except AssertionError:
+            raise
+        except Exception:  # noqa: BLE001 – wie HA: Fehler in der Bedingung → die Automation läuft nicht
+            return []
         return []
 
     def auf_zustand(self, e, old, new, user, parent):
@@ -550,9 +572,10 @@ class BlueprintAusfuehrer:
             ids = t["entity_id"] if isinstance(t["entity_id"], list) else [t["entity_id"]]
             if e not in ids:
                 continue
-            if "from" in t and old != t["from"]:
+            # ``to: ~``/``from: ~`` = jede Änderung (hier ändert sich der Zustand immer; nur Attribute kommen nicht vor)
+            if t.get("from") is not None and old != t["from"]:
                 continue
-            if "to" in t and new != t["to"]:
+            if t.get("to") is not None and new != t["to"]:
                 continue
             if new in (t.get("not_to") or []):
                 continue
@@ -678,6 +701,9 @@ class BlueprintAusfuehrer:
                     raise _Stop()
             elif "stop" in step:
                 raise _Stop()
+            elif "condition" in step:  # wie HA: nicht erfüllt → der ganze Lauf endet (ohne Fehler)
+                if not self.cond(step, ctx):
+                    raise _Stop()
             elif "action" in step:
                 if step.get("continue_on_error"):
                     try:

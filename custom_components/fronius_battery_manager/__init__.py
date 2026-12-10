@@ -74,6 +74,7 @@ from .lade_bremse import LadeBremseTreiber
 from .ladesperre import LadesperreTreiber
 from .steuerung import Steuerung
 from .treiber import Verbund
+from .netzladen_sanft import SanftTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
 
@@ -135,9 +136,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     lade_bremse = LadeBremseTreiber(hass, entry, verbund)
     entlade_bremse = EntladeBremseTreiber(hass, entry, verbund)
     vollladen = VollladenTreiber(hass, entry, verbund)
+    sanft = SanftTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
                                  halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
-                                 entlade_bremse=entlade_bremse, vollladen=vollladen)
+                                 entlade_bremse=entlade_bremse, vollladen=vollladen,
+                                 sanft=sanft)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -157,6 +160,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     lade_bremse.async_start()  # Lade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     entlade_bremse.async_start()  # Entlade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     vollladen.async_start()  # Vollladen-Wächter (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
+    sanft.async_start()  # Sanftes Netzladen (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -175,6 +179,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.warnungen.async_stop()
     if entry.runtime_data.vollladen is not None:
         entry.runtime_data.vollladen.async_stop()
+    if entry.runtime_data.sanft is not None:
+        entry.runtime_data.sanft.async_stop()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
@@ -211,6 +217,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.entlade_bremse.apply()
     if entry.runtime_data.vollladen is not None:
         entry.runtime_data.vollladen.apply()
+    if entry.runtime_data.sanft is not None:
+        entry.runtime_data.sanft.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -675,6 +683,7 @@ class Runtime:
     lade_bremse: LadeBremseTreiber | None = None  # Lade-Bremse (2.0, Baustein 2)
     entlade_bremse: EntladeBremseTreiber | None = None  # Entlade-Bremse (2.0, Baustein 2)
     vollladen: VollladenTreiber | None = None  # Vollladen-Wächter (2.0, Baustein 2)
+    sanft: SanftTreiber | None = None  # Sanftes Netzladen (2.0, Baustein 3)
 
 
 class Poller:
