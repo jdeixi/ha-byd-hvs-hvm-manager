@@ -22,7 +22,7 @@ from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_ker
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
-                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
+                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_WINTER_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
                     CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
@@ -32,7 +32,9 @@ from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
-                    NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN,
+                    NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN, LASTSPITZEN_PFLICHT_GEMEINSAM,
+                    LASTSPITZEN_ROLLEN, RESERVE_EINSTELLUNGEN, RESERVE_GEMEINSAM, RESERVE_LISTEN, RESERVE_ROLLEN,
+                    WINTER_EINSTELLUNGEN, WINTER_LISTEN, WINTER_PFLICHT_GEMEINSAM, WINTER_ROLLEN,
                     ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
@@ -332,6 +334,106 @@ def _netzziel_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Lastspitzen – Monatsspitze und Netzladen begrenzen (Baustein 4): eigener Dialog, eigene Stufe
+_SP_NETZ = {"sp_zaehler": "energy", "sp_netzleistung": "power"}
+_SP_ENT = {"sp_monate": "input_text", "sp_merker": "input_text"}
+
+
+def _lastspitzen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Lastspitzen“, sonst Vorgabe."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    netz = {vol.Optional(opt, description={"suggested_value": wert(opt)}): EntitySelector(EntitySelectorConfig(
+            domain="sensor", device_class=art)) for opt, art in _SP_NETZ.items()}
+    ent = {vol.Optional(opt, description={"suggested_value": wert(opt, LASTSPITZEN_ROLLEN[opt][1])}):
+           EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _SP_ENT.items()}
+    return vol.Schema({
+        vol.Required(CONF_LASTSPITZEN_STUFE, default=o.get(CONF_LASTSPITZEN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("netz"): section(vol.Schema(netz), {"collapsed": False}),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": True}),
+    })
+
+
+
+# Reserve nachführen (Baustein 4): eigener Dialog, eigene Stufe
+_RN_ENT = {"rn_reserve": ("number", "fronius_modbus"), "rn_soc": ("sensor", None), "rn_stufe": ("input_select", None),
+           "rn_start": ("input_number", None), "rn_untergrenze": ("input_number", None), "rn_merker": ("input_text", None),
+           "rn_werte": ("input_text", None)}
+_RN_LISTEN = {"rn_backup": "binary_sensor", "rn_netzstatus": "sensor"}
+_RN_ZAHLEN = {"rn_abstand": (1, 1.5, 0.5, "%"), "rn_bestaetigung": (0, 60, 5, "min"), "rn_reserve_max": (50, 100, 1, "%")}
+
+
+def _reserve_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Reserve nachführen“, sonst Vorgabe. Notstromreserve,
+    Ladestand und Notstrom-Sensoren leer: die von Laden & Halten bzw. der Steuerung."""
+    from .reserve import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    ent: dict[Any, Any] = {}
+    for opt, (dom, integ) in _RN_ENT.items():
+        cfg = EntitySelectorConfig(domain=dom, integration=integ) if integ else EntitySelectorConfig(domain=dom)
+        ent[vol.Optional(opt, description={"suggested_value": wert(opt, vorgabe_eigen(opt, o))})] = EntitySelector(cfg)
+    notstrom: dict[Any, Any] = {}
+    for opt, dom in _RN_LISTEN.items():
+        ersatz = RESERVE_LISTEN[opt][1]
+        notstrom[vol.Optional(opt, description={"suggested_value": wert(opt, o.get(ersatz) or [])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+    einst: dict[Any, Any] = {}
+    for opt, (lo, hi, schritt, einheit) in _RN_ZAHLEN.items():
+        einst[vol.Required(opt, default=wert(opt, RESERVE_EINSTELLUNGEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
+            min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+    return vol.Schema({
+        vol.Required(CONF_RESERVE_STUFE, default=o.get(CONF_RESERVE_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
+        vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
+        vol.Required("einstellungen"): section(vol.Schema(einst), {"collapsed": True}),
+    })
+
+
+# Winter-Schonung (Baustein 4): eigener Dialog, eigene Stufe
+_WS_ENT = {"ws_zelle_min": ("sensor", None), "ws_soc": ("sensor", None), "ws_reserve": ("number", "fronius_modbus"),
+           "ws_stufe": ("input_select", None), "ws_merker": ("input_text", None), "ws_werte": ("input_text", None)}
+_WS_LISTEN = {"ws_backup": "binary_sensor", "ws_netzstatus": "sensor"}
+_WS_ZAHLEN = {"ws_spannung": (2.9, 3.2, 0.01, "V"), "ws_max_soc": (3, 15, 1, "%"), "ws_stunden": (1, 48, 1, "h"),
+              "ws_ziel": (10, 30, 5, "%"), "ws_halten": (2, 72, 1, "h")}
+
+
+def _winter_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Winter-Schonung“, sonst Vorgabe. Tiefste Zelle,
+    Ladestand, Notstromreserve und Notstrom-Sensoren leer: die der Entlade-Bremse, der Steuerung bzw. von Laden & Halten."""
+    from .winter_schonung import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    ent: dict[Any, Any] = {}
+    for opt, (dom, integ) in _WS_ENT.items():
+        cfg = EntitySelectorConfig(domain=dom, integration=integ) if integ else EntitySelectorConfig(domain=dom)
+        ent[vol.Optional(opt, description={"suggested_value": wert(opt, vorgabe_eigen(opt, o))})] = EntitySelector(cfg)
+    notstrom: dict[Any, Any] = {}
+    for opt, dom in _WS_LISTEN.items():
+        ersatz = WINTER_LISTEN[opt][1]
+        notstrom[vol.Optional(opt, description={"suggested_value": wert(opt, o.get(ersatz) or [])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+    einst: dict[Any, Any] = {}
+    for opt, (lo, hi, schritt, einheit) in _WS_ZAHLEN.items():
+        einst[vol.Required(opt, default=wert(opt, WINTER_EINSTELLUNGEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
+            min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+    return vol.Schema({
+        vol.Required(CONF_WINTER_STUFE, default=o.get(CONF_WINTER_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
+        vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
+        vol.Required("einstellungen"): section(vol.Schema(einst), {"collapsed": True}),
+    })
+
+
 def _zeitplan_vorgabe(opt: str) -> str | None:
     for tabelle in (STEUER_ROLLEN, HALTEN_ROLLEN, VOLLLADEN_ROLLEN):
         if opt in tabelle:
@@ -460,7 +562,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
                                                                       "bremsen", "vollladen", "netzladen_sanft",
-                                                                      "zeitplan", "netzziel"])
+                                                                      "zeitplan", "netzziel", "lastspitzen", "reserve",
+                                                                      "winter"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -671,6 +774,113 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="netzziel", data_schema=_netzziel_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_nz": ", ".join(alte) if alte else "–"})
+
+    async def async_step_lastspitzen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Lastspitzen – Monatsspitze und Netzladen begrenzen (Baustein 4): Stufe, Bezugszähler und Netzleistung, eigene
+        Helfer. Gemeinsames kommt aus den Dialogen „Akku-Steuerung“, „Netzziel“ und „Sanftes Netzladen“. Vorgaben aus der
+        alten Automation „Lastspitzen“."""
+        from .lastspitzen import vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.lastspitzen_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in LASTSPITZEN_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            if neu.get(CONF_LASTSPITZEN_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in LASTSPITZEN_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in LASTSPITZEN_PFLICHT_GEMEINSAM)):
+                errors["base"] = "lastspitzen_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in LASTSPITZEN_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_lastspitzen(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="lastspitzen", data_schema=_lastspitzen_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_ls": ", ".join(alte) if alte else "–"})
+
+    async def async_step_reserve(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Reserve nachführen (Baustein 4): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus und
+        Schalter „Laden & Halten“ kommen aus „Akku-Steuerung“, die Reserve von vorher aus „Laden & Halten“, die Merker
+        von Entlade-Bremse und Kalibrierhilfe aus „Bremsen“. Vorgaben aus der alten Automation „Reserve nachführen“."""
+        from .reserve import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.reserve_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in RESERVE_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in RESERVE_LISTEN:
+                if opt in neu:
+                    neu[opt] = [str(x).strip() for x in (neu[opt] or []) if str(x or "").strip()]
+            for opt in RESERVE_EINSTELLUNGEN:
+                if opt in neu:
+                    x = round(float(neu[opt]), 1)
+                    neu[opt] = int(x) if x == int(x) else x
+            if neu.get(CONF_RESERVE_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o))
+                        for opt, (_f, _v, pflicht) in RESERVE_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in RESERVE_GEMEINSAM)):
+                errors["base"] = "reserve_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in RESERVE_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                for opt in RESERVE_LISTEN:  # leer = wie Laden & Halten
+                    if opt in neu and not neu[opt]:
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_reserve(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="reserve", data_schema=_reserve_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_rn": ", ".join(alte) if alte else "–"})
+
+    async def async_step_winter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Winter-Schonung (Baustein 4): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus, Ziel und
+        Schalter „Laden & Halten“ kommen aus „Akku-Steuerung“, „Halten bis“ und die Reserve von vorher aus „Laden &
+        Halten“, der Merker der Kalibrierhilfe aus „Bremsen“, Helfer und Prüfzeit des Vollladens aus „Vollladen“. Vorgaben
+        aus der alten Automation „Winter-Schonung“."""
+        from .winter_schonung import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.winter_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in WINTER_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in WINTER_LISTEN:
+                if opt in neu:
+                    neu[opt] = [str(x).strip() for x in (neu[opt] or []) if str(x or "").strip()]
+            for opt in WINTER_EINSTELLUNGEN:
+                if opt in neu:
+                    x = round(float(neu[opt]), 2)
+                    neu[opt] = int(x) if x == int(x) else x
+            if neu.get(CONF_WINTER_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o))
+                        for opt, (_f, _v, pflicht) in WINTER_ROLLEN.items())
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in WINTER_PFLICHT_GEMEINSAM)):
+                errors["base"] = "winter_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in WINTER_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                for opt in WINTER_LISTEN:  # leer = wie Laden & Halten
+                    if opt in neu and not neu[opt]:
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_winter(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="winter", data_schema=_winter_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_ws": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

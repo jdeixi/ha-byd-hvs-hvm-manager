@@ -12,6 +12,8 @@ Gegen Fehlalarm:
   das Lesen ist an, das Feld ist leer.
 - „Kennzahl-Sensoren liefern nichts mehr“ (ab 0.9.0): nur wenn ein fremder Sensor unter einer der vier festen IDs nur
   noch im Register steht (Zustand ``restored``) – zweimal hintereinander, also frühestens 3 Minuten nach dem Start.
+- „Winter-Schonung: Ziel bleibt erhöht“ (ab 2.0, Baustein 4): Merker „an“, Laden & Halten aus, Ziel noch auf dem
+  Winter-Wert, und weder 2.0 („Aktiv“) noch eine alte Automation stellt es zurück.
 - „Alte Warn-Automation läuft noch“ (ab 2.0, Z-038): Zell- oder Frühwarnung steht in 2.0 auf „Aktiv“ und eine alte
   Automation derselben Art ist an. Geprüft auch gleich nach jedem Ein- oder Ausschalten einer Automation.
 - „Kopf-Sensoren deaktiviert“ (ab 1.0.1): „Modules“, „Module Cell Count“ oder bei mehreren Türmen „Towers“ von
@@ -145,6 +147,10 @@ class Hinweise:
                                               "sanft_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.sanft_doppelt),
                                               "zeitplan_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.zeitplan_doppelt),
                                               "netzziel_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.netzziel_doppelt),
+                                              # ab 2.0, Baustein 4
+                                              "lastspitzen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lastspitzen_doppelt),
+                                              "reserve_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.reserve_doppelt),
+                                              "winter_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.winter_doppelt),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

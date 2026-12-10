@@ -197,6 +197,12 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["zeitplan"] = rt.zeitplan.diagnose()
         if getattr(rt, "netzziel", None) is not None:
             data["netzziel"] = rt.netzziel.diagnose()
+        if getattr(rt, "lastspitzen", None) is not None:
+            data["lastspitzen"] = rt.lastspitzen.diagnose()
+        if getattr(rt, "reserve", None) is not None:
+            data["reserve"] = rt.reserve.diagnose()
+        if getattr(rt, "winter", None) is not None:
+            data["winter"] = rt.winter.diagnose()
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)

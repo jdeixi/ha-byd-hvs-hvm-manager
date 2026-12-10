@@ -354,3 +354,80 @@ NETZZIEL_BP_EINGABEN = {"optimisation_entity": "nz_optimierung", "feed_target_en
                         "forecast_entity": "nz_prognose", "forecast_min": CONF_NZ_PROGNOSE_MIN, "peak_stage_entity": "nz_stufe_k",
                         "peak_values_entity": "nz_werte_k", "feed_stage_entity": "nz_stufe_f", "feed_values_entity": "nz_werte_f",
                         "memo_entity": "nz_merker"}
+
+# Lastspitzen – Monatsspitze zählen und Netzladen begrenzen (2.0, Baustein 4 – lastspitzen.py, lastspitzen_kern.py). Eigene
+# Stufe (Vorgabe „aus“) im Dialog „Lastspitzen“. Gemeinsam (die Vorgabe steht in der Tabelle, der die Option gehört): mit der
+# Steuerung Speicher-Steuermodus, Netz-Ladeleistung, Akku-Modus und Ladeleistung, mit Netzziel die Helfer „Stufe
+# Lastspitzen“ und „Einstellungen Lastspitzen“ (die Karte schaltet Begrenzen und Spitzen kappen mit demselben Helfer), mit
+# Sanftes Netzladen dessen Stufe und Merker. Eigen: Bezugszähler, Netzleistung, Helfer „Monatsspitzen“ und Merker.
+CONF_LASTSPITZEN_STUFE = "lastspitzen_stufe"
+LASTSPITZEN_GEMEINSAM = {"st_steuermodus": "steuermodus", "st_netz_laden": "netz_laden", "st_modus": "modus",
+                         "st_leistung": "leistung", "nz_stufe_k": "stufe", "nz_werte_k": "werte", "ns_stufe": "sanft_stufe",
+                         "ns_merker": "sanft_merker"}
+LASTSPITZEN_PFLICHT_GEMEINSAM = tuple(LASTSPITZEN_GEMEINSAM)
+LASTSPITZEN_ROLLEN = {  # Option → (Feld in lastspitzen_kern.LastspitzenRollen, Vorgabe, Pflicht)
+    "sp_zaehler": ("zaehler", None, True),
+    "sp_netzleistung": ("netzleistung", None, True),
+    "sp_monate": ("monate", "input_text.akku_lastspitzen_monate", True),
+    "sp_merker": ("merker", "input_text.akku_lastspitzen_merker", True),
+}
+# Eingaben des Blueprints fronius_akku_lastspitzen (1.x) → Option (nur die eigenen)
+LASTSPITZEN_BP_EINGABEN = {"import_entity": "sp_zaehler", "grid_power_entity": "sp_netzleistung", "months_entity": "sp_monate",
+                           "memo_entity": "sp_merker"}
+
+# Reserve nachführen (2.0, Baustein 4 – reserve.py, reserve_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Reserve
+# nachführen“. Der Helfer „Akku Reserve nachführen“ von 1.x bleibt der Schalter der Karte. Gemeinsam (nur gelesen): mit der
+# Steuerung Akku-Modus und Schalter „Laden & Halten“, mit Laden & Halten die Reserve von vorher, mit der Entlade-Bremse
+# deren Merker und der Merker der Kalibrierhilfe (alles Pausen). Notstromreserve, Ladestand und Notstrom-Sensoren sind
+# eigene Rollen; leer = die von Laden & Halten bzw. der Steuerung.
+CONF_RESERVE_STUFE = "reserve_stufe"
+RESERVE_GEMEINSAM = {"st_modus": "modus", "st_halten": "halten", "lh_vorher": "halten_vorher", "eb_merker": "bremse_merker",
+                     "eb_kalib": "kalib"}
+RESERVE_ROLLEN = {  # Option → (Feld in reserve_kern.ReserveRollen, Vorgabe, Pflicht)
+    "rn_reserve": ("reserve", None, True),  # leer = lh_reserve
+    "rn_soc": ("soc", None, True),  # leer = st_soc
+    "rn_stufe": ("stufe", "input_select.akku_reserve_nachfuhren", True),
+    "rn_start": ("start", "input_number.akku_reserve_start", True),
+    "rn_untergrenze": ("untergrenze", "input_number.akku_reserve_untergrenze", True),
+    "rn_merker": ("merker", "input_text.akku_reserve_merker", True),
+    "rn_werte": ("werte", "input_text.akku_reserve_werte", False),
+}
+RESERVE_LISTEN = {"rn_backup": ("backup", "lh_backup"), "rn_netzstatus": ("netzstatus", "lh_netzstatus")}
+RESERVE_EINSTELLUNGEN = {"rn_abstand": ("abstand", 1), "rn_bestaetigung": ("bestaetigung", 10), "rn_reserve_max": ("reserve_max", 95)}
+# Eingaben des Blueprints akku_reserve_nachfuehren (1.x) → Option (nur die eigenen)
+RESERVE_BP_EINGABEN = {"soc_entity": "rn_soc", "reserve_entity": "rn_reserve", "stage_entity": "rn_stufe",
+                       "start_entity": "rn_start", "floor_entity": "rn_untergrenze", "memo_entity": "rn_merker",
+                       "values_entity": "rn_werte", "backup_entities": "rn_backup", "grid_status_entities": "rn_netzstatus",
+                       "margin": "rn_abstand", "confirm_minutes": "rn_bestaetigung", "reserve_max": "rn_reserve_max"}
+
+# Winter-Schonung (2.0, Baustein 4 – winter_schonung.py, winter_schonung_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
+# „Winter-Schonung“. Der Helfer „Akku Winter-Schonung“ von 1.x bleibt Rolle (die Karte schaltet ihn und schreibt die
+# Feineinstellungen). Gemeinsam (Vorgaben aus STEUER/HALTEN/ENTLADE_BREMSE/VOLLLADEN_ROLLEN): Akku-Modus, Ziel und Schalter
+# „Laden & Halten“ (Steuerung), „Halten bis“ und gemerkte Reserve (Laden & Halten), Merker der Kalibrierhilfe (Bremsen),
+# die Helfer und die Prüfzeit des Vollladen-Wächters. Tiefste Zelle, Ladestand, Notstromreserve und Notstrom-Sensoren
+# sind eigene Rollen; leer = die der Entlade-Bremse, der Steuerung bzw. von Laden & Halten.
+CONF_WINTER_STUFE = "winter_stufe"
+WINTER_GEMEINSAM = {  # Option → Feld in winter_schonung_kern.WinterRollen
+    "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "lh_bis": "bis", "lh_vorher": "vorher", "eb_kalib": "kalib",
+    "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
+    "vl_aussetzen": "voll_aussetzen",
+}
+WINTER_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_halten", "lh_bis", "lh_vorher", "eb_kalib")
+WINTER_ROLLEN = {  # Option → (Feld in winter_schonung_kern.WinterRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
+    "ws_zelle_min": ("zelle_min", None, True),
+    "ws_soc": ("soc", None, True),
+    "ws_reserve": ("reserve", None, True),
+    "ws_stufe": ("stufe", "input_select.akku_winter_schonung", True),
+    "ws_merker": ("merker", "input_text.akku_winter_schonung_merker", True),
+    "ws_werte": ("werte", "input_text.akku_winter_schonung_werte", False),
+}
+WINTER_LISTEN = {"ws_backup": ("backup", "lh_backup"), "ws_netzstatus": ("netzstatus", "lh_netzstatus")}  # leer = Laden & Halten
+WINTER_EINSTELLUNGEN = {  # Option → (Feld in winter_schonung_kern.WinterEinstellungen, Vorgabe)
+    "ws_spannung": ("spannung", 3.0), "ws_max_soc": ("max_soc", 5), "ws_stunden": ("stunden", 6), "ws_ziel": ("ziel", 10),
+    "ws_halten": ("halten", 24),
+}
+# Eingaben des Blueprints fronius_akku_winter_schonung (1.x) → Option (nur die eigenen)
+WINTER_BP_EINGABEN = {"cell_min_entity": "ws_zelle_min", "soc_entity": "ws_soc", "reserve_entity": "ws_reserve",
+                      "stage_entity": "ws_stufe", "memo_entity": "ws_merker", "values_entity": "ws_werte",
+                      "backup_entities": "ws_backup", "grid_status_entities": "ws_netzstatus", "cell_voltage": "ws_spannung",
+                      "max_soc": "ws_max_soc", "low_hours": "ws_stunden", "target": "ws_ziel", "hold_hours": "ws_halten"}

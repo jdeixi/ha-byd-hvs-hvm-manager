@@ -33,7 +33,8 @@ from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIE
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
                     STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
-                    ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
+                    ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, LASTSPITZEN_BP_EINGABEN,
+                    LASTSPITZEN_ROLLEN, RESERVE_BP_EINGABEN, RESERVE_ROLLEN, WINTER_BP_EINGABEN, WINTER_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     ZELL_OPTIONEN)
 
 _LOGGER = logging.getLogger(__name__)
@@ -689,4 +690,177 @@ def netzziel_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
             optionen[opt] = wert.strip()
         elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
             optionen[opt] = wert
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Lastspitzen – Monatsspitze und Netzladen begrenzen (Baustein 4)
+
+LASTSPITZEN_BLUEPRINTS = ("fronius_akku_lastspitzen.yaml", "fronius_akku_lastspitzen_en.yaml")
+
+
+@callback
+def lastspitzen_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Lastspitzen“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in LASTSPITZEN_BLUEPRINTS]
+
+
+def lastspitzen_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene „Lastspitzen“ zu erkennen ist: sie schreibt den Merker (nur sie). Nicht die
+    Monatsspitzen – die liest auch die Karte, und eine Automation, die sie nur liest, darf „Aktiv“ nicht sperren."""
+    e = str(options.get("sp_merker") or LASTSPITZEN_ROLLEN["sp_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def alte_lastspitzen(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Lastspitzen“: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA
+    den Merker nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in lastspitzen_automationen(hass)}
+        for merkmal in lastspitzen_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Lastspitzen“ nicht prüfbar – Lastspitzen schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def lastspitzen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Lastspitzen“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau
+    eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = lastspitzen_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Lastspitzen“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    return {opt: wert.strip() for feld, opt in LASTSPITZEN_BP_EINGABEN.items()
+            if isinstance(wert := eingaben.get(feld), str) and wert.strip()}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reserve nachführen (Baustein 4)
+
+RESERVE_BLUEPRINTS = ("akku_reserve_nachfuehren.yaml", "akku_reserve_nachfuehren_en.yaml")  # ohne „fronius_“ (1.x)
+
+
+@callback
+def reserve_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Reserve nachführen“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in RESERVE_BLUEPRINTS]
+
+
+def reserve_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene „Reserve nachführen“ zu erkennen ist: sie schreibt den Merker (nur sie). Nicht die
+    Notstromreserve – die stellen auch Laden & Halten und die Entlade-Bremse."""
+    e = str(options.get("rn_merker") or RESERVE_ROLLEN["rn_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def alte_reserve(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Reserve nachführen“: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut
+    HA den Merker nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in reserve_automationen(hass)}
+        for merkmal in reserve_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Reserve nachführen“ nicht prüfbar – Reserve nachführen schreibt nicht",
+                        exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def reserve_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Reserve nachführen“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es
+    genau eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = reserve_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Reserve nachführen“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in RESERVE_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+        elif isinstance(wert, list):
+            optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Winter-Schonung (Baustein 4)
+
+WINTER_BLUEPRINTS = ("fronius_akku_winter_schonung.yaml", "fronius_akku_winter_schonung_en.yaml")
+
+
+@callback
+def winter_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
+    """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Winter-Schonung“ von 1.x."""
+    komponente = hass.data.get("automation")
+    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+            if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in WINTER_BLUEPRINTS]
+
+
+def winter_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene „Winter-Schonung“ zu erkennen ist: sie schreibt den Merker (nur sie). Nicht Ziel oder
+    „Laden & Halten“ – die stellen auch die Karte, der Zeitplan und der Vollladen-Wächter."""
+    e = str(options.get("ws_merker") or WINTER_ROLLEN["ws_merker"][1] or "").strip()
+    return (e,) if e else ()
+
+
+@callback
+def alte_winter(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Winter-Schonung“: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA
+    den Merker nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        ids = {e for e, _ in winter_automationen(hass)}
+        for merkmal in winter_merkmale(options):
+            ids.update(e for e in automations_with_entity(hass, merkmal) if blueprint_in_automation(hass, e) is None)
+    except Exception:  # noqa: BLE001 – die Prüfung darf nie scheitern
+        _LOGGER.warning("Alte Automationen „Winter-Schonung“ nicht prüfbar – Winter-Schonung schreibt nicht", exc_info=True)
+        return None
+    return sorted(e for e in ids if (st := hass.states.get(e)) is not None and st.state == "on")
+
+
+@callback
+def winter_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog „Winter-Schonung“ aus der alten Automation (nur aus dem Blueprint und nur, wenn es genau
+    eine gibt). Nie eine Ausnahme."""
+    try:
+        liste = winter_automationen(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Automation „Winter-Schonung“ von 1.x nicht lesbar – keine Vorgaben")
+        return {}
+    if len(liste) != 1:
+        return {}
+    eingaben = liste[0][1]
+    optionen: dict[str, Any] = {}
+    for feld, opt in WINTER_BP_EINGABEN.items():
+        wert = eingaben.get(feld)
+        if isinstance(wert, str) and wert.strip():
+            optionen[opt] = wert.strip()
+        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+            optionen[opt] = wert
+        elif isinstance(wert, list):
+            optionen[opt] = [str(x).strip() for x in wert if isinstance(x, str) and x.strip()]
     return optionen

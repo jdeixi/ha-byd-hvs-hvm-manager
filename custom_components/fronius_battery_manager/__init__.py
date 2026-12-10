@@ -76,6 +76,9 @@ from .steuerung import Steuerung
 from .treiber import Verbund
 from .netzladen_sanft import SanftTreiber
 from .netzziel import NetzzielTreiber
+from .lastspitzen import LastspitzenTreiber
+from .reserve import ReserveTreiber
+from .winter_schonung import WinterTreiber
 from .zeitplan import ZeitplanTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
@@ -141,10 +144,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     sanft = SanftTreiber(hass, entry, verbund)
     zeitplan = ZeitplanTreiber(hass, entry, verbund)
     netzziel = NetzzielTreiber(hass, entry, verbund)
+    lastspitzen = LastspitzenTreiber(hass, entry, verbund)
+    reserve = ReserveTreiber(hass, entry, verbund)
+    winter = WinterTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
                                  halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
-                                 sanft=sanft, zeitplan=zeitplan, netzziel=netzziel)
+                                 sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
+                                 winter=winter)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -167,6 +174,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     sanft.async_start()  # Sanftes Netzladen (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     zeitplan.async_start()  # Zeitplan (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     netzziel.async_start()  # Netzziel (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
+    lastspitzen.async_start()  # Lastspitzen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
+    reserve.async_start()  # Reserve nachführen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
+    winter.async_start()  # Winter-Schonung (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -191,6 +201,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.zeitplan.async_stop()
     if entry.runtime_data.netzziel is not None:
         entry.runtime_data.netzziel.async_stop()
+    if entry.runtime_data.lastspitzen is not None:
+        entry.runtime_data.lastspitzen.async_stop()
+    if entry.runtime_data.reserve is not None:
+        entry.runtime_data.reserve.async_stop()
+    if entry.runtime_data.winter is not None:
+        entry.runtime_data.winter.async_stop()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
@@ -233,6 +249,12 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.zeitplan.apply()
     if entry.runtime_data.netzziel is not None:
         entry.runtime_data.netzziel.apply()
+    if entry.runtime_data.lastspitzen is not None:
+        entry.runtime_data.lastspitzen.apply()
+    if entry.runtime_data.reserve is not None:
+        entry.runtime_data.reserve.apply()
+    if entry.runtime_data.winter is not None:
+        entry.runtime_data.winter.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -700,6 +722,9 @@ class Runtime:
     sanft: SanftTreiber | None = None  # Sanftes Netzladen (2.0, Baustein 3)
     zeitplan: ZeitplanTreiber | None = None  # Zeitplan (2.0, Baustein 3)
     netzziel: NetzzielTreiber | None = None  # Spitzen kappen und Einspeisen (2.0, Baustein 3)
+    lastspitzen: LastspitzenTreiber | None = None  # Monatsspitze und Netzladen begrenzen (2.0, Baustein 4)
+    reserve: ReserveTreiber | None = None  # Reserve nachführen (2.0, Baustein 4)
+    winter: WinterTreiber | None = None  # Winter-Schonung (2.0, Baustein 4)
 
 
 class Poller:

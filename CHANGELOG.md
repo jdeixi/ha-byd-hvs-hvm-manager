@@ -35,6 +35,20 @@
   Der Probelauf nimmt an, dass der Wechselrichter nach „manual“ 20 W zeigt.
   Neuer Hinweis, wenn der Wechselrichter auf einem gesetzten Wert bleibt, weil weder 2.0 („Aktiv“) noch eine alte
   Automation ihn zurückstellt.
+- Lastspitzen in der Integration (Baustein 4, ersetzt den Blueprint „Lastspitzen“): neuer Dialog „Lastspitzen“ mit
+  eigener Stufe (Vorgabe Aus). Merkt sich die höchste Viertelstunde des Monats und begrenzt das Laden aus dem Netz,
+  damit keine neue Spitze entsteht. Die Karte schaltet es weiter mit dem Stufen-Helfer von 1.x. Wie der Blueprint aus
+  v1.44.5 (56 Abläufe × DE/EN verglichen). Hinweise, wenn die alte Automation noch läuft, die Netz-Ladeleistung
+  begrenzt bleibt oder niemand mehr zählt.
+- Reserve nachführen in der Integration (ersetzt den Blueprint „Reserve nachführen“): neuer Dialog mit eigener Stufe
+  (Vorgabe Aus). Notstromreserve leer = die von „Laden & Halten“, Ladestand leer = der aus der Akku-Steuerung. Wie der
+  Blueprint aus v1.44.5 (78 Abläufe × DE/EN verglichen). Hinweise, wenn die alte Automation noch läuft oder die Reserve
+  verstellt bleibt, weil niemand nachführt.
+- Winter-Schonung in der Integration (ersetzt den Blueprint „Winter-Schonung“): neuer Dialog mit eigener Stufe (Vorgabe
+  Aus). Liegt der Akku fast leer und die tiefste Zelle lange tief, startet sie Laden & Halten und stellt danach das Ziel
+  zurück; sie schreibt nie selbst in den Wechselrichter. Tiefste Zelle leer = die der Entlade-Bremse. Wie der Blueprint
+  aus v1.44.5 (85 Abläufe × DE/EN verglichen). Hinweise, wenn die alte Automation noch läuft oder das Ziel erhöht bleibt,
+  weil niemand zurückstellt.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

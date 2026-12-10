@@ -50,7 +50,10 @@
           "vollladen": "Full charge (keep the BMS accurate)",
           "netzladen_sanft": "Gentle grid charging (lower the power at the end)",
           "zeitplan": "Schedule (charge & hold by time of day)",
-          "netzziel": "Grid target (peak shaving and feed-in)"
+          "netzziel": "Grid target (peak shaving and feed-in)",
+          "lastspitzen": "Peak loads (monthly peak, limit grid charging)",
+          "reserve": "Follow-down reserve (backup reserve follows self-discharge)",
+          "winter": "Winter care (don't leave a weak cell almost empty for long)"
         }
       },
       "allgemein": {
@@ -484,6 +487,147 @@
             }
           }
         }
+      },
+      "lastspitzen": {
+        "title": "Peak loads",
+        "description": "Counts the highest quarter-hour of grid import of each month (helper “Monthly peaks”, the last twelve months) and, while charging from the grid (battery mode “Laden aus Netz”, storage control mode “charge from grid”), limits the grid charging power so that house and battery together stay below the limit from the card – never above the power of the battery control and the reached step of “Gentle grid charging”, never below 100 W, upwards at most 500 W per minute. Like the automation “Peak loads” from 1.x.\n\nThe card keeps switching the limiting with the stage helper “Peak loads” from 1.x (Aus / Nur beobachten / Aktiv) – the same one grid target uses for peak shaving. Counting also happens at “Aus”. The stage here only says who carries it out – and therefore who counts. Storage control mode, grid charging power, battery mode and charging power are in the dialog “Battery control”, the stage helper and settings “Peak loads” in the dialog “Grid target”, stage and memo of “Gentle grid charging” in its dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done at the inverter (only the first step is meaningful – the real grid power does not react). Memo and monthly peaks are only kept for show. **Active** only takes effect when no old automation “Peak loads” is on – not even a handwritten one that names the memo. On right now: {alte_ls}.",
+        "data": {
+          "lastspitzen_stufe": "Stage"
+        },
+        "sections": {
+          "netz": {
+            "name": "Grid",
+            "data": {
+              "sp_zaehler": "Grid import meter",
+              "sp_netzleistung": "Grid power now (W)"
+            },
+            "data_description": {
+              "sp_zaehler": "Always counts up (kWh, MWh or Wh), e.g. from the Fronius Smart Meter.",
+              "sp_netzleistung": "Import positive, feed-in negative, e.g. “active power” of the Fronius Smart Meter."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "sp_monate": "Monthly peaks (text)",
+              "sp_merker": "Memo “Peak loads”"
+            },
+            "data_description": {
+              "sp_monate": "Only peak loads writes it; the card shows it. Empty = default from the helper file of 1.x.",
+              "sp_merker": "Text helper; remembers the start of the quarter-hour, meter reading and set power. Empty = default from the helper file of 1.x."
+            }
+          }
+        }
+      },
+      "reserve": {
+        "title": "Follow-down reserve",
+        "description": "For winter with little PV: below the start value the battery keeps a reserve without the inverter charging it from the grid. When the state of charge drops a whole point below the reserve through the BMS's own consumption, the reserve is lowered to the next whole number above the state of charge – 1 point per run, never below the floor, only after the confirmation time. When PV charges above the start value, it goes back to the start value. Paused while charge & hold, discharge brake or calibration aid intervene or the battery mode is “Laden aus Netz” or “Entladen”. Like the automation “Follow-down reserve” from 1.x.\n\nThe card keeps switching with the helper “Akku Reserve nachführen” from 1.x (Aus / Nur beobachten / Aktiv); “Aus” restores the reserve from before. The stage here only says who carries it out. Battery mode and the switch “Charge & hold” are in the dialog “Battery control”, the reserve from before in “Charge & hold”, the memos of discharge brake and calibration aid in “Brakes”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done to the reserve. The memo is only kept for show. **Active** only takes effect when no old automation “Follow-down reserve” is on – not even a handwritten one that names the memo. On right now: {alte_rn}.",
+        "data": {
+          "reserve_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Reserve, state of charge and helpers",
+            "data": {
+              "rn_reserve": "Backup reserve (inverter)",
+              "rn_soc": "State of charge (%)",
+              "rn_stufe": "Stage (helper of the card)",
+              "rn_start": "Start value (%)",
+              "rn_untergrenze": "Floor (%)",
+              "rn_merker": "Memo “Follow-down reserve”",
+              "rn_werte": "Fine settings (text, optional)"
+            },
+            "data_description": {
+              "rn_reserve": "Number in % below which the inverter does not discharge (Fronius GEN24: “backup reserve” of fronius_modbus). Empty = the one of charge & hold.",
+              "rn_soc": "The state of charge the inverter works with. Another sensor can differ by up to ~0.6 points. Empty = the one from battery control.",
+              "rn_stufe": "Input select with “Aus”, “Nur beobachten”, “Aktiv”. Empty = default from the helper file of 1.x.",
+              "rn_start": "Down to here the battery discharges normally; below it the reserve holds. Empty = default from the helper file of 1.x.",
+              "rn_untergrenze": "The reserve is never lowered further. Empty = default from the helper file of 1.x.",
+              "rn_merker": "Text helper (at least 120 characters); remembers the reserve from before, the set reserve and the confirmation times. Empty = default from the helper file of 1.x.",
+              "rn_werte": "Written by the battery control card (JSON). A value there applies instead of the setting below."
+            }
+          },
+          "notstrom": {
+            "name": "Backup power",
+            "data": {
+              "rn_backup": "Backup power active (binary sensors)",
+              "rn_netzstatus": "Grid status (sensors)"
+            },
+            "data_description": {
+              "rn_backup": "If one is “on”, the reserve follows the state of charge at once (no confirmation time). Empty = the ones of charge & hold.",
+              "rn_netzstatus": "If one is off_grid or off_grid_operating, the reserve follows the state of charge at once. Empty = the ones of charge & hold."
+            }
+          },
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "rn_abstand": "Lower from … below the reserve",
+              "rn_bestaetigung": "Confirmation time",
+              "rn_reserve_max": "Highest reserve"
+            },
+            "data_description": {
+              "rn_abstand": "Percentage points (1 to 1.5). With 1 the reserve is lowered as soon as the state of charge is a whole point below it.",
+              "rn_bestaetigung": "How long a state must last before the reserve is changed (checked every 5 minutes).",
+              "rn_reserve_max": "Follow-down reserve never sets the reserve higher. A Fronius GEN24 rejected values above 95 %; only raise it if your inverter accepts more."
+            }
+          }
+        }
+      },
+      "winter": {
+        "title": "Winter care",
+        "description": "For winter with little PV and a weak module: when the battery is almost empty and its lowest cell stays below the threshold for many hours, winter care starts charge & hold – charge from the grid to the target and hold it there. Afterwards the target is back as before and counting starts again. It never writes to the inverter itself; battery control and charge & hold do the charging and holding. It skips when charge & hold is already running, the battery mode is not “Automatik”, a power outage is detected, the calibration aid intervenes or the full-charge guard wants to charge to full in that time anyway. Like the automation “Winter care” from 1.x.\n\nThe card keeps switching with the helper “Akku Winter-Schonung” from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Battery mode, target and the switch “Charge & hold” are in the dialog “Battery control”, “Hold until” and the reserve from before in “Charge & hold”, the memo of the calibration aid in “Brakes”, the helpers and the check time of the full charge in “Full charge”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have set. The memo is only kept for show. **Active** only takes effect when no old automation “Winter care” is on – not even a handwritten one that names the memo. On right now: {alte_ws}.",
+        "data": {
+          "winter_stufe": "Stage"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Cell, state of charge and helpers",
+            "data": {
+              "ws_zelle_min": "Lowest cell voltage (V)",
+              "ws_soc": "State of charge (%)",
+              "ws_reserve": "Backup reserve (inverter)",
+              "ws_stufe": "Stage (helper of the card)",
+              "ws_merker": "Memo “Winter care”",
+              "ws_werte": "Fine settings (text, optional)"
+            },
+            "data_description": {
+              "ws_zelle_min": "Invalid values never count. Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
+              "ws_soc": "Empty = the one from battery control.",
+              "ws_reserve": "Only read: winter care only starts while it is readable (charge & hold sets it). Empty = the one of charge & hold.",
+              "ws_stufe": "Input select with “Aus”, “Nur beobachten”, “Aktiv”. Empty = default from the helper file of 1.x.",
+              "ws_merker": "Text helper; remembers since when the cell has been low and the target from before. Empty = default from the helper file of 1.x.",
+              "ws_werte": "Written by the battery control card (JSON). A value there applies instead of the setting below."
+            }
+          },
+          "notstrom": {
+            "name": "Backup power",
+            "data": {
+              "ws_backup": "Backup power active (binary sensors)",
+              "ws_netzstatus": "Grid status (sensors)"
+            },
+            "data_description": {
+              "ws_backup": "If one is “on”, winter care skips. Empty = the ones of charge & hold.",
+              "ws_netzstatus": "If one is off_grid or off_grid_operating, it skips. Empty = the ones of charge & hold."
+            }
+          },
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "ws_spannung": "Lowest cell below",
+              "ws_max_soc": "Only up to this state of charge",
+              "ws_stunden": "Low for this long before charging",
+              "ws_ziel": "Charge to",
+              "ws_halten": "Then hold for"
+            },
+            "data_description": {
+              "ws_spannung": "Resting voltage of the lowest cell from which counting starts (2.90 to 3.20 V).",
+              "ws_max_soc": "Above it nothing is counted – then the battery is not “almost empty”.",
+              "ws_stunden": "Checked every 5 minutes.",
+              "ws_ziel": "In steps of 5 % like the helper “target state of charge”.",
+              "ws_halten": "Charge & hold keeps the target this long; PV may still charge above it."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -504,7 +648,10 @@
       "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
       "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed.",
       "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed.",
-      "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “charge & hold”."
+      "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “charge & hold”.",
+      "lastspitzen_unvollstaendig": "Peak loads: an entity is missing – grid import meter, grid power and the helpers are needed, and in the dialog “Battery control” storage control mode and grid charging power.",
+      "reserve_unvollstaendig": "Follow-down reserve: an entity is missing – backup reserve, state of charge and the helpers are needed, and the battery mode in the dialog “Battery control” and the reserve from before in “Charge & hold”.",
+      "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the reserve from before, and in “Brakes” the memo of the calibration aid."
     }
   },
   "issues": {
@@ -595,6 +742,34 @@
     "netzziel_haengt": {
       "title": "Grid target: nobody resets it",
       "description": "According to the memo “Grid target”, the self-consumption optimisation of the inverter is set to a fixed value, but neither grid target of Fronius Battery Manager is “Active” nor is an old automation “Peak shaving and feed-in” switched on. The inverter keeps the value: while peak shaving, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve. Set both stage helpers to “Aus” in the card and grid target to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Grid target) – it then resets it by itself. This notice disappears by itself."
+    },
+    "lastspitzen_doppelt": {
+      "title": "Old automation “Peak loads” is still running",
+      "description": "Peak loads of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {lastspitzen_links}. So that nothing is counted or limited twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "lastspitzen_haengt": {
+      "title": "Peak loads: grid charging power stays limited",
+      "description": "According to the memo “Peak loads”, the grid charging power is limited while charging from the grid – but neither peak loads of Fronius Battery Manager is “Active” nor is an old automation “Peak loads” switched on. So the charge runs with the limited power until it ends. Set peak loads to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads) – it then adjusts by itself. This notice disappears by itself."
+    },
+    "lastspitzen_zaehlt_nicht": {
+      "title": "Peak loads: nobody counts the monthly peak",
+      "description": "The helper “Monthly peaks” has values, but neither peak loads of Fronius Battery Manager is “Active” (at “Observe only” it only counts for show) nor is an old automation “Peak loads” switched on – the highest quarter-hour is no longer counted. Set peak loads to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Peak loads). If you no longer need the monthly peak, you can ignore this notice."
+    },
+    "reserve_doppelt": {
+      "title": "Old automation “Follow-down reserve” is still running",
+      "description": "Follow-down reserve of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {reserve_links}. So that the reserve is not set twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "reserve_haengt": {
+      "title": "Follow-down reserve: reserve stays changed",
+      "description": "According to the memo “Follow-down reserve”, the backup reserve is no longer at its value from before – but neither follow-down reserve of Fronius Battery Manager is “Active” nor is an old automation “Follow-down reserve” switched on. So the reserve stays where it is: it no longer follows down, PV does not bring it back to the start value and “Aus” does not restore it. Set follow-down reserve to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Follow-down reserve). This notice disappears by itself."
+    },
+    "winter_doppelt": {
+      "title": "Old automation “Winter care” is still running",
+      "description": "Winter care of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {winter_links}. So that charge & hold is not started twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "winter_haengt": {
+      "title": "Winter care: target state of charge stays raised",
+      "description": "According to the memo “Winter care”, it started charge & hold. That is over, but the target state of charge is still at its value – and neither winter care of Fronius Battery Manager is “Active” nor is an old automation “Winter care” switched on. So the target is not set back. Set winter care to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Winter care) or set the target back in the card yourself. This notice disappears by itself."
     }
   },
   "entity": {

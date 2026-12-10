@@ -50,7 +50,10 @@
           "vollladen": "Vollladen (BMS genau halten)",
           "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
           "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)",
-          "netzziel": "Netzziel (Spitzen kappen und Einspeisen)"
+          "netzziel": "Netzziel (Spitzen kappen und Einspeisen)",
+          "lastspitzen": "Lastspitzen (Monatsspitze, Netzladen begrenzen)",
+          "reserve": "Reserve nachführen (Notstromreserve folgt der Selbstentladung)",
+          "winter": "Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen)"
         }
       },
       "allgemein": {
@@ -484,6 +487,147 @@
             }
           }
         }
+      },
+      "lastspitzen": {
+        "title": "Lastspitzen",
+        "description": "Zählt die höchste Viertelstunde Netzbezug jedes Monats (Helfer „Monatsspitzen“, die letzten zwölf Monate) und begrenzt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Speicher-Steuermodus „Laden aus dem Netz“) die Netz-Ladeleistung so, dass Haus und Akku zusammen unter der Obergrenze aus der Karte bleiben – nie über der Leistung der Akku-Steuerung und der erreichten Stufe von „Sanftes Netzladen“, nie unter 100 W, nach oben höchstens 500 W je Minute. Wie die Automation „Lastspitzen“ von 1.x.\n\nDie Karte schaltet das Begrenzen weiter mit dem Stufen-Helfer „Lastspitzen“ von 1.x (Aus / Nur beobachten / Aktiv) – demselben, mit dem Netzziel Spitzen kappt. Gezählt wird auch bei „Aus“. Die Stufe hier sagt nur, wer ausführt – und damit, wer zählt. Speicher-Steuermodus, Netz-Ladeleistung, Akku-Modus und Ladeleistung stehen im Dialog „Akku-Steuerung“, Stufen-Helfer und Einstellungen „Lastspitzen“ im Dialog „Netzziel“, Stufe und Merker von „Sanftes Netzladen“ in dessen Dialog.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 am Wechselrichter getan hätte (nur der erste Eingriff ist aussagekräftig – die echte Netzleistung antwortet ja nicht). Merker und Monatsspitzen führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Lastspitzen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ls}.",
+        "data": {
+          "lastspitzen_stufe": "Stufe"
+        },
+        "sections": {
+          "netz": {
+            "name": "Netz",
+            "data": {
+              "sp_zaehler": "Zähler Netzbezug",
+              "sp_netzleistung": "Netzleistung jetzt (W)"
+            },
+            "data_description": {
+              "sp_zaehler": "Zählt immer weiter hoch (kWh, MWh oder Wh), z. B. vom Fronius Smart Meter.",
+              "sp_netzleistung": "Netzbezug positiv, Einspeisung negativ, z. B. „Wirkleistung“ des Fronius Smart Meter."
+            }
+          },
+          "entitaeten": {
+            "name": "Helfer",
+            "data": {
+              "sp_monate": "Monatsspitzen (Text)",
+              "sp_merker": "Merker „Lastspitzen“"
+            },
+            "data_description": {
+              "sp_monate": "Schreibt nur Lastspitzen; die Karte zeigt sie. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "sp_merker": "Text-Helfer; merkt sich Beginn der Viertelstunde, Zählerstand und gesetzte Leistung. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+            }
+          }
+        }
+      },
+      "reserve": {
+        "title": "Reserve nachführen",
+        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve, ohne dass der Wechselrichter aus dem Netz nachlädt. Sinkt der Ladestand durch den Eigenverbrauch des BMS einen ganzen Punkt unter die Reserve, wird sie auf die nächste ganze Zahl über dem Ladestand gesenkt – je Lauf um 1 Punkt, nie unter die Untergrenze, erst nach der Bestätigungszeit. Lädt PV über den Startwert, geht sie auf den Startwert zurück. Pause, solange Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus „Laden aus Netz“ bzw. „Entladen“ ist. Wie die Automation „Reserve nachführen“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Reserve nachführen“ von 1.x (Aus / Nur beobachten / Aktiv); „Aus“ stellt die Reserve von vorher zurück. Die Stufe hier sagt nur, wer ausführt. Akku-Modus und Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“, die Reserve von vorher in „Laden & Halten“, die Merker von Entlade-Bremse und Kalibrierhilfe in „Bremsen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 an der Reserve getan hätte. Den Merker führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Reserve nachführen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_rn}.",
+        "data": {
+          "reserve_stufe": "Stufe"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Reserve, Ladestand und Helfer",
+            "data": {
+              "rn_reserve": "Notstromreserve (Wechselrichter)",
+              "rn_soc": "Ladestand (%)",
+              "rn_stufe": "Stufe (Helfer der Karte)",
+              "rn_start": "Startwert (%)",
+              "rn_untergrenze": "Untergrenze (%)",
+              "rn_merker": "Merker „Reserve nachführen“",
+              "rn_werte": "Feineinstellungen (Text, optional)"
+            },
+            "data_description": {
+              "rn_reserve": "Zahl in %, unter die der Wechselrichter nicht entlädt (Fronius GEN24: „Notstromreserve“ von fronius_modbus). Leer = die von Laden & Halten.",
+              "rn_soc": "Der Ladestand, mit dem der Wechselrichter rechnet. Ein anderer Sensor kann bis ~0,6 Punkte abweichen. Leer = der aus der Akku-Steuerung.",
+              "rn_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "rn_start": "Bis hierher wird normal entladen; darunter hält die Reserve. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "rn_untergrenze": "Tiefer wird die Reserve nie gesenkt. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "rn_merker": "Text-Helfer (mindestens 120 Zeichen); merkt sich die Reserve von vorher, die gesetzte Reserve und die Bestätigungszeiten. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "rn_werte": "Schreibt die Akku-Steuerungs-Karte (JSON). Ein Wert dort gilt statt der Einstellung unten."
+            }
+          },
+          "notstrom": {
+            "name": "Notstrom",
+            "data": {
+              "rn_backup": "Notstrom aktiv (Binärsensoren)",
+              "rn_netzstatus": "Netzstatus (Sensoren)"
+            },
+            "data_description": {
+              "rn_backup": "Ist einer „an“, folgt die Reserve sofort dem Ladestand (ohne Bestätigungszeit). Leer = die von Laden & Halten.",
+              "rn_netzstatus": "Steht einer auf off_grid oder off_grid_operating, folgt die Reserve sofort dem Ladestand. Leer = die von Laden & Halten."
+            }
+          },
+          "einstellungen": {
+            "name": "Einstellungen",
+            "data": {
+              "rn_abstand": "Senken ab … unter der Reserve",
+              "rn_bestaetigung": "Bestätigungszeit",
+              "rn_reserve_max": "Höchste Reserve"
+            },
+            "data_description": {
+              "rn_abstand": "Prozentpunkte (1 bis 1,5). Mit 1 wird gesenkt, sobald der Ladestand einen ganzen Punkt darunter liegt.",
+              "rn_bestaetigung": "So lange muss ein Zustand anhalten, bevor die Reserve geändert wird (geprüft alle 5 Minuten).",
+              "rn_reserve_max": "Höher stellt Reserve nachführen die Reserve nie. Ein Fronius GEN24 hat über 95 % abgelehnt; nur anheben, wenn der eigene Wechselrichter mehr annimmt."
+            }
+          }
+        }
+      },
+      "winter": {
+        "title": "Winter-Schonung",
+        "description": "Für den Winter mit wenig PV und einem schwachen Modul: Liegt der Akku fast leer und die tiefste Zelle dabei viele Stunden unter der Schwelle, startet die Winter-Schonung Laden & Halten – aus dem Netz auf das Ziel laden und dort halten. Danach steht das Ziel wieder wie vorher, und die Zählung beginnt von vorn. Sie schreibt nie selbst in den Wechselrichter; laden und halten übernehmen Akku-Steuerung und Laden & Halten. Sie setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, ein Stromausfall erkannt ist, die Kalibrierhilfe eingreift oder der Vollladen-Wächter in dieser Zeit ohnehin voll laden will. Wie die Automation „Winter-Schonung“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Winter-Schonung“ von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel und Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“, „Halten bis“ und die Reserve von vorher in „Laden & Halten“, der Merker der Kalibrierhilfe in „Bremsen“, die Helfer und die Prüfzeit des Vollladens in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 gestellt hätte. Den Merker führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Winter-Schonung“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ws}.",
+        "data": {
+          "winter_stufe": "Stufe"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Zelle, Ladestand und Helfer",
+            "data": {
+              "ws_zelle_min": "Tiefste Zellspannung (V)",
+              "ws_soc": "Ladestand (%)",
+              "ws_reserve": "Notstromreserve (Wechselrichter)",
+              "ws_stufe": "Stufe (Helfer der Karte)",
+              "ws_merker": "Merker „Winter-Schonung“",
+              "ws_werte": "Feineinstellungen (Text, optional)"
+            },
+            "data_description": {
+              "ws_zelle_min": "Ungültige Werte zählen nie. Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
+              "ws_soc": "Leer = der aus der Akku-Steuerung.",
+              "ws_reserve": "Nur gelesen: Die Winter-Schonung startet nur, solange sie lesbar ist (Laden & Halten stellt sie). Leer = die von Laden & Halten.",
+              "ws_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ws_merker": "Text-Helfer; merkt sich, seit wann die Zelle tief liegt, und das Ziel von vorher. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ws_werte": "Schreibt die Akku-Steuerungs-Karte (JSON). Ein Wert dort gilt statt der Einstellung unten."
+            }
+          },
+          "notstrom": {
+            "name": "Notstrom",
+            "data": {
+              "ws_backup": "Notstrom aktiv (Binärsensoren)",
+              "ws_netzstatus": "Netzstatus (Sensoren)"
+            },
+            "data_description": {
+              "ws_backup": "Ist einer „an“, setzt die Winter-Schonung aus. Leer = die von Laden & Halten.",
+              "ws_netzstatus": "Steht einer auf off_grid oder off_grid_operating, setzt sie aus. Leer = die von Laden & Halten."
+            }
+          },
+          "einstellungen": {
+            "name": "Einstellungen",
+            "data": {
+              "ws_spannung": "Tiefste Zelle unter",
+              "ws_max_soc": "Nur bis zu diesem Ladestand",
+              "ws_stunden": "So lange tief, bevor geladen wird",
+              "ws_ziel": "Laden auf",
+              "ws_halten": "Danach halten"
+            },
+            "data_description": {
+              "ws_spannung": "Ruhespannung der tiefsten Zelle, ab der gezählt wird (2,90 bis 3,20 V).",
+              "ws_max_soc": "Darüber wird nicht gezählt – dann ist der Akku nicht „fast leer“.",
+              "ws_stunden": "Geprüft alle 5 Minuten.",
+              "ws_ziel": "In 5-%-Schritten wie der Helfer „Ziel-Ladestand“.",
+              "ws_halten": "So lange hält Laden & Halten das Ziel; PV darf weiter darüber laden."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -504,7 +648,10 @@
       "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung.",
       "sanft_unvollstaendig": "Sanftes Netzladen: Eine Entität fehlt – nötig sind die Helfer, die höchste Zellspannung und im Dialog „Akku-Steuerung“ Akku-Modus, Ladeleistung, Speicher-Steuermodus und Netz-Ladeleistung.",
       "zeitplan_unvollstaendig": "Zeitplan: Eine Entität fehlt – nötig sind die Helfer, im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ und in „Laden & Halten“ „Halten bis“, die gemerkte Reserve und die Notstromreserve.",
-      "netzziel_unvollstaendig": "Netzziel: Eine Entität fehlt – nötig sind Eigenverbrauchs-Optimierung, Ziel-Einspeisung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“."
+      "netzziel_unvollstaendig": "Netzziel: Eine Entität fehlt – nötig sind Eigenverbrauchs-Optimierung, Ziel-Einspeisung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“.",
+      "lastspitzen_unvollstaendig": "Lastspitzen: Eine Entität fehlt – nötig sind Zähler Netzbezug, Netzleistung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus und Netz-Ladeleistung.",
+      "reserve_unvollstaendig": "Reserve nachführen: Eine Entität fehlt – nötig sind Notstromreserve, Ladestand und die Helfer, dazu im Dialog „Akku-Steuerung“ der Akku-Modus und in „Laden & Halten“ die Reserve von vorher.",
+      "winter_unvollstaendig": "Winter-Schonung: Eine Entität fehlt – nötig sind tiefste Zelle, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel und „Laden & Halten“, in „Laden & Halten“ „Halten bis“ und die Reserve von vorher und in „Bremsen“ der Merker der Kalibrierhilfe."
     }
   },
   "issues": {
@@ -595,6 +742,34 @@
     "netzziel_haengt": {
       "title": "Netzziel: niemand stellt zurück",
       "description": "Laut Merker „Netzziel“ steht die Eigenverbrauchs-Optimierung des Wechselrichters auf einem festen Wert – aber weder steht Netzziel von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Spitzen kappen und Einspeisen“ an. Der Wechselrichter behält den Wert: beim Spitzen kappen lädt der Akku weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Stelle in der Karte beide Stufen-Helfer auf „Aus“ und Netzziel auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Netzziel) – es stellt dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
+    },
+    "lastspitzen_doppelt": {
+      "title": "Alte Automation „Lastspitzen“ läuft noch",
+      "description": "Lastspitzen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {lastspitzen_links}. Damit nichts doppelt gezählt oder begrenzt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "lastspitzen_haengt": {
+      "title": "Lastspitzen: Netz-Ladeleistung bleibt begrenzt",
+      "description": "Laut Merker „Lastspitzen“ ist die Netz-Ladeleistung beim Laden aus dem Netz gerade begrenzt – aber weder steht Lastspitzen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Lastspitzen“ an. Die Ladung läuft darum bis zu ihrem Ende mit der begrenzten Leistung. Stelle Lastspitzen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Lastspitzen) – es stellt dann von selbst nach. Dieser Hinweis verschwindet von selbst."
+    },
+    "lastspitzen_zaehlt_nicht": {
+      "title": "Lastspitzen: Monatsspitze zählt niemand",
+      "description": "Im Helfer „Monatsspitzen“ stehen Werte, aber weder steht Lastspitzen von Fronius Battery Manager auf „Aktiv“ (bei „Nur beobachten“ zählt es nur zum Schein), noch ist eine alte Automation „Lastspitzen“ an – die höchste Viertelstunde wird nicht mehr gezählt. Stelle Lastspitzen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Lastspitzen). Brauchst du die Monatsspitze nicht mehr, kannst du diesen Hinweis ignorieren."
+    },
+    "reserve_doppelt": {
+      "title": "Alte Automation „Reserve nachführen“ läuft noch",
+      "description": "Reserve nachführen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {reserve_links}. Damit die Reserve nicht doppelt gestellt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "reserve_haengt": {
+      "title": "Reserve nachführen: Reserve bleibt verstellt",
+      "description": "Laut Merker „Reserve nachführen“ steht die Notstromreserve nicht mehr auf dem Wert von vorher – aber weder steht Reserve nachführen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Reserve nachführen“ an. Die Reserve bleibt darum stehen: Sie folgt nicht weiter nach unten, PV bringt sie nicht auf den Startwert und „Aus“ stellt sie nicht zurück. Stelle Reserve nachführen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Reserve nachführen). Dieser Hinweis verschwindet von selbst."
+    },
+    "winter_doppelt": {
+      "title": "Alte Automation „Winter-Schonung“ läuft noch",
+      "description": "Die Winter-Schonung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {winter_links}. Damit Laden & Halten nicht doppelt gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "winter_haengt": {
+      "title": "Winter-Schonung: Ziel-Ladestand bleibt erhöht",
+      "description": "Laut Merker „Winter-Schonung“ hat sie Laden & Halten gestartet. Das ist vorbei, aber der Ziel-Ladestand steht noch auf ihrem Wert – und weder steht die Winter-Schonung von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Winter-Schonung“ an. Das Ziel wird darum nicht zurückgestellt. Stelle die Winter-Schonung auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Winter-Schonung) oder das Ziel in der Karte selbst zurück. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {
