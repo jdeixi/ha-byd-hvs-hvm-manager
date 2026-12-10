@@ -33,6 +33,8 @@
   (93 Abläufe × DE/EN verglichen). Wie in 1.x behält der Wechselrichter einen gesetzten Wert, wenn die Stufe auf „Aus“
   oder „Nur beobachten“ geht – vorher beide Stufen-Helfer auf „Aus“ stellen und eine Minute warten (steht im Dialog).
   Der Probelauf nimmt an, dass der Wechselrichter nach „manual“ 20 W zeigt.
+  Neuer Hinweis, wenn der Wechselrichter auf einem gesetzten Wert bleibt, weil weder 2.0 („Aktiv“) noch eine alte
+  Automation ihn zurückstellt.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

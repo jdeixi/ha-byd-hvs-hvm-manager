@@ -591,6 +591,10 @@
     "netzziel_doppelt": {
       "title": "Alte Automation „Spitzen kappen und Einspeisen“ läuft noch",
       "description": "Netzziel von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {netzziel_links}. Damit der Wechselrichter nie von zwei Stellen gestellt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später) – vorher in der Karte beide Stufen-Helfer auf „Aus“ stellen und eine Minute warten, sonst behält der Wechselrichter seinen Wert. Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "netzziel_haengt": {
+      "title": "Netzziel: niemand stellt zurück",
+      "description": "Laut Merker „Netzziel“ steht die Eigenverbrauchs-Optimierung des Wechselrichters auf einem festen Wert – aber weder steht Netzziel von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Spitzen kappen und Einspeisen“ an. Der Wechselrichter behält den Wert: beim Spitzen kappen lädt der Akku weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Stelle in der Karte beide Stufen-Helfer auf „Aus“ und Netzziel auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Netzziel) – es stellt dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

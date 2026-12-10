@@ -591,6 +591,10 @@
     "netzziel_doppelt": {
       "title": "Old automation “Peak shaving and feed-in” is still running",
       "description": "Grid target of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {netzziel_links}. So that the inverter is never set from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set both stage helpers to “Aus” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
+    },
+    "netzziel_haengt": {
+      "title": "Grid target: nobody resets it",
+      "description": "According to the memo “Grid target”, the self-consumption optimisation of the inverter is set to a fixed value, but neither grid target of Fronius Battery Manager is “Active” nor is an old automation “Peak shaving and feed-in” switched on. The inverter keeps the value: while peak shaving, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve. Set both stage helpers to “Aus” in the card and grid target to “Active” (Settings → Devices & services → Fronius Battery Manager → Configure → Grid target) – it then resets it by itself. This notice disappears by itself."
     }
   },
   "entity": {

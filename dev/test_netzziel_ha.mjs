@@ -3,10 +3,11 @@
 // Prüft: Dialog „Netzziel“ (unvollständig ohne Wechselrichter, gespeichert), Stufe aus tut nichts, Probelauf „Nur beobachten“
 // (ganzer Ablauf nur „würde“, der Nachbau-Wechselrichter bleibt unberührt), Aktiv beim Einspeisen (manual, 1500 W, Merker,
 // Logbuch; Ladestand erreicht → 20 W, auto, Zeitfenster fertig), Stufe der Integration auf „aus“ mitten im Einspeisen (der
-// Wechselrichter behält den Wert wie in 1.x; wieder „aktiv“ mit Stufen-Helfer „Aus“ räumt auf), Aktiv beim Spitzen kappen
+// Wechselrichter behält den Wert wie in 1.x, Hinweis „niemand stellt zurück“; wieder „aktiv“ mit Stufen-Helfer „Aus“ räumt
+// auf), Zurückstellen scheitert am Web-Zugang (Merker „weg“, neuer Versuch, danach ein „beendet“), Aktiv beim Spitzen kappen
 // (−300 W, gelöst 4 % darüber), handgeschriebene alte Automation an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf
 // wie beim Einspeisen mit dem Blueprint von 1.x: gleiche Werte am Wechselrichter, gleicher Merker, gleiches Logbuch.
-// Dauert etwa 25 Minuten.
+// Dauert etwa 30 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -230,6 +231,8 @@ check("Übergang: Stufe aus", (await netzziel("aus")).type === "create_entry");
 await sleep(75000);
 check("Übergang: Wechselrichter behält manual 1500 W, Merker bleibt", J(await wr()) === J({ opt: "manual", ze: "1500.0" })
   && (await merker())?.w === 1500, J({ wr: await wr(), m: await merker() }));
+check("Übergang: Hinweis „Netzziel: niemand stellt zurück“", (await bis(async () => issue("netzziel_haengt"), 200000)) !== null,
+  J((await diagAlle()).hinweise));
 const t5 = await haJetzt();
 await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aus" });
 check("Übergang: wieder aktiv", (await netzziel("aktiv")).type === "create_entry");
@@ -237,6 +240,27 @@ check("Übergang: räumt auf (auto, Merker leer)", (await bis(async () => (await
   J({ wr: await wr(), m: await merker() }));
 await sleep(2000);
 check("Übergang: Logbuch „beendet“", J(nzZeilen(await logbuch(t5))) === J(["beendet, Eigenverbrauch wieder automatisch"]), J(nzZeilen(await logbuch(t5))));
+check("Übergang: Hinweis weg", (await bis(async () => !(await issue("netzziel_haengt")), 200000)) !== null);
+await ruhe();
+
+// ---- 5b) Zurückstellen scheitert (Web-Zugang): Merker „weg“, neuer Versuch jede Minute, danach genau ein „beendet“ ----
+await svc("input_text", "set_value", { entity_id: F_WERTE, value: J(await fwerte()) });
+await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aktiv" });
+check("Fehler: speist ein", (await bis(async () => (await wert(ZE)) === "1500.0" && (await merker())?.s === "ok", 150000)) !== null, J(await wr()));
+const t5b = await haJetzt();
+await nachbau({ web_fehler: true });
+await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aus" });
+check("Fehler: Merker „weg“, Wechselrichter bleibt manual 1500 W", (await bis(async () => (await merker())?.s === "weg", 150000)) !== null
+  && J(await wr()) === J({ opt: "manual", ze: "1500.0" }), J({ wr: await wr(), m: await merker() }));
+await sleep(65000);
+check("Fehler: noch kein „beendet“, weiter manual", nzZeilen(await logbuch(t5b)).length === 0 && (await wert(OPT)) === "manual",
+  J({ log: nzZeilen(await logbuch(t5b)), wr: await wr() }));
+await nachbau({ web_fehler: false });
+check("Fehler behoben: räumt auf (auto, Merker leer)", (await bis(async () => (await wert(OPT)) === "auto" && (await merker())?.w === 0, 150000)) !== null,
+  J({ wr: await wr(), m: await merker() }));
+await sleep(2000);
+check("Fehler behoben: genau ein „beendet“", J(nzZeilen(await logbuch(t5b))) === J(["beendet, Eigenverbrauch wieder automatisch"]),
+  J(nzZeilen(await logbuch(t5b))));
 await ruhe();
 
 // ---- 6) Aktiv beim Spitzen kappen: −300 W unter 30 %, gelöst erst ab 34 % ----
