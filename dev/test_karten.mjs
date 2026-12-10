@@ -87,6 +87,13 @@ check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).leng
 // B-072 (ab v1.44.1): Die Karten finden die Begleit-Integration auch unter dem Namen von 2.0 (1.x ist hier aus)
 const domain = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; return c._lgDom(); })()`;
 check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "fronius_battery_manager", await ev(domain));
+// B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
+// nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.
+const rs20 = `(() => { const h = document.querySelector("home-assistant").hass, mk = (hh) => { const c = document.createElement("akku-steuerung-card"); c._hass = hh; return c._rs20(); };
+  const ohne = Object.fromEntries(Object.entries(h.entities).filter(([, e]) => e.platform !== "fronius_battery_manager"));
+  return { mit: mk(h), ohne: mk({ ...h, entities: ohne }), zahl: Object.keys(h.entities).length - Object.keys(ohne).length }; })()`;
+const r20 = await ev(rs20);
+check("Akku-Steuerung erkennt 2.0, „Alles zurücksetzen“ ausgeblendet; ohne 2.0 nicht (B-087)", r20.mit === true && r20.ohne === false && r20.zahl > 0, J(r20));
 // … und holt ihre Daten wirklich dort: Tagesarchiv-Index über den eigenen Weg der Karte (_rpBase/_apiGet, mit Anmeldung)
 const idx = path.join(dir, "byd_hvs_logger", "archiv", "index.json"), idxVorher = fs.existsSync(idx) ? fs.readFileSync(idx) : null;
 fs.mkdirSync(path.dirname(idx), { recursive: true });
