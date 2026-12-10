@@ -49,7 +49,8 @@
           "bremsen": "Brakes (charge and discharge brake)",
           "vollladen": "Full charge (keep the BMS accurate)",
           "netzladen_sanft": "Gentle grid charging (lower the power at the end)",
-          "zeitplan": "Schedule (charge & hold by time of day)"
+          "zeitplan": "Schedule (charge & hold by time of day)",
+          "netzziel": "Grid target (peak shaving and feed-in)"
         }
       },
       "allgemein": {
@@ -435,6 +436,54 @@
             }
           }
         }
+      },
+      "netzziel": {
+        "title": "Grid target",
+        "description": "Sets the self-consumption optimisation of the inverter to a fixed value at the grid connection for a while – like the automation “Peak shaving and feed-in” from 1.x. Two tasks, both switched and set in the battery control card: **peak shaving** (when the battery runs low, a few hundred watts come steadily from the grid, in three steps by state of charge) and **feed-in** (in a time slot with a fixed power into the grid until the battery has the set state of charge). It pauses while the battery mode is not “Automatik”, charge & hold runs, another automation uses the storage control mode or the state of charge is not fresh. If you set “Automatic” or your own value (0 to 200 W) yourself, it pauses after three minutes. At the end it sets 20 W and switches back to “Automatic”. Needs fronius_modbus with web access (customer password).\n\n**Important:** The inverter keeps the value even if nothing writes any more – also when you set the stage here to “Off” or “Observe only”, or Home Assistant fails. While peak shaving, the battery then keeps charging from the grid; while feeding in, it discharges down to the backup reserve. So first set both stage helpers (“Peak loads” and “Feed-in”) to “Aus” in the card and wait a minute.\n\nThe card keeps switching it with the stage helpers from 1.x (Aus / Nur beobachten / Aktiv). The stage here only says who carries it out. Storage control mode, state of charge, battery mode and the switch “charge & hold” are in the dialog “Battery control”.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done (it assumes the inverter shows 20 W after “manual”, the value grid target always sets at the end). **Active** only takes effect when no old automation “Peak shaving and feed-in” is on – not even a handwritten one that names the memo. On right now: {alte_nz}.",
+        "data": {
+          "netzziel_stufe": "Stage"
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Inverter (fronius_modbus with web access)",
+            "data": {
+              "nz_optimierung": "Self-consumption optimisation",
+              "nz_einspeisung": "Target feed-in"
+            },
+            "data_description": {
+              "nz_optimierung": "Select with “auto” and “manual”.",
+              "nz_einspeisung": "Positive = feed-in, negative = draw from the grid. Readable only at “manual”."
+            }
+          },
+          "sonne": {
+            "name": "Solar forecast (optional, only for feed-in)",
+            "data": {
+              "nz_prognose": "PV forecast for tomorrow (kWh)",
+              "nz_prognose_min": "Only feed in if at least this much is forecast"
+            },
+            "data_description": {
+              "nz_prognose": "Empty = feed in without a forecast.",
+              "nz_prognose_min": "The value in the battery control card (settings “Feed-in”) takes precedence."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "nz_stufe_k": "Stage helper “Peak loads”",
+              "nz_werte_k": "Settings “Peak loads” (text, written by the card)",
+              "nz_stufe_f": "Stage helper “Feed-in”",
+              "nz_werte_f": "Settings “Feed-in” (text, written by the card)",
+              "nz_merker": "Memo “Grid target”"
+            },
+            "data_description": {
+              "nz_stufe_k": "Aus / Nur beobachten / Aktiv – the card switches it. Empty = default from the helper file of 1.x.",
+              "nz_werte_k": "Empty = default from the helper file of 1.x.",
+              "nz_stufe_f": "Aus / Nur beobachten / Aktiv – the card switches it. Empty = default from the helper file of 1.x.",
+              "nz_werte_f": "Empty = default from the helper file of 1.x.",
+              "nz_merker": "Text helper; remembers the value set, the step and the time slot. Empty = default from the helper file of 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -454,7 +503,8 @@
       "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in \"Charge & hold\") and the helpers of the brake are needed.",
       "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
       "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed.",
-      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed."
+      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed.",
+      "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “charge & hold”."
     }
   },
   "issues": {
@@ -537,6 +587,10 @@
     "zeitplan_doppelt": {
       "title": "Old automation “Schedule” is still running",
       "description": "The schedule of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {zeitplan_links}. So that charge & hold is never started from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "netzziel_doppelt": {
+      "title": "Old automation “Peak shaving and feed-in” is still running",
+      "description": "Grid target of Fronius Battery Manager is set to “Active”, but these automations still write the same memo: {netzziel_links}. So that the inverter is never set from two places, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set both stage helpers to “Aus” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
     }
   },
   "entity": {

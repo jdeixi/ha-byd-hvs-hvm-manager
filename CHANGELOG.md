@@ -27,6 +27,12 @@
   Aus); Akku-Modus, Ziel, „Halten bis“, Notstromreserve und Vollladen kommen aus den anderen Dialogen. Die Karte schaltet
   ihn weiter mit dem Stufen-Helfer von 1.x und schreibt die Zeiten. Wie der Blueprint aus v1.44.5 (65 Abläufe × DE/EN
   verglichen). Läuft die alte Automation noch, bleibt 2.0 beim Beobachten, und „Reparaturen“ zeigt einen Hinweis.
+- Netzziel in der Integration (ersetzt den Blueprint „Spitzen kappen und Einspeisen“): neuer Dialog „Netzziel“ mit
+  eigener Stufe (Vorgabe Aus), Eigenverbrauchs-Optimierung, Ziel-Einspeisung und optionaler Sonnen-Vorhersage. Die Karte
+  schaltet es weiter mit den Stufen-Helfern „Lastspitzen“ und „Einspeisen“ von 1.x. Wie der Blueprint aus v1.44.5
+  (93 Abläufe × DE/EN verglichen). Wie in 1.x behält der Wechselrichter einen gesetzten Wert, wenn die Stufe auf „Aus“
+  oder „Nur beobachten“ geht – vorher beide Stufen-Helfer auf „Aus“ stellen und eine Minute warten (steht im Dialog).
+  Der Probelauf nimmt an, dass der Wechselrichter nach „manual“ 20 W zeigt.
 
 ## 2.0.0b2 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

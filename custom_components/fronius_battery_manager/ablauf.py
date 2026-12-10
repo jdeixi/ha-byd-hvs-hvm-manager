@@ -40,6 +40,10 @@ class Welt(Protocol):
 
     def geaendert(self, entity_id: str | None) -> datetime | None: ...
 
+    def gemeldet(self, entity_id: str | None) -> datetime | None:
+        """``last_reported``: zuletzt geschrieben, auch ohne Änderung (ein eingefrorener Sensor bleibt stehen)."""
+        ...
+
     def person(self, user_id: str | None) -> str | None: ...
 
 

@@ -149,6 +149,16 @@ class Verbund:
             neu = str(d["value"])
         else:
             return
+        self.schatten_zustand(t, eid, neu, attrs)
+
+    @callback
+    def schatten_zustand(self, t: Treiber, eid: str, neu: str, attrs: dict[str, Any] | None = None) -> None:
+        """Einen Zustand in den Schatten legen (ohne Dienst), z. B. was ein Gerät nach einem gedachten Umschalten zeigen
+        würde. Die beobachtenden Treiber sehen es als Änderung."""
+        st = self.hass.states.get(eid)
+        vorher = self.schatten.get(eid)
+        if attrs is None:
+            attrs = dict(vorher.attrs) if vorher else (dict(st.attributes) if st is not None else {})
         alt = vorher.zustand if vorher else (st.state if st is not None else None)
         seit = vorher.seit if vorher else (st.last_changed if st is not None else dt_util.utcnow())
         self.schatten[eid] = _Schatten(neu, attrs, dt_util.utcnow() if alt != neu else seit, t)
@@ -200,6 +210,12 @@ class HAWelt:
             return s.seit
         st = self.hass.states.get(entity_id) if entity_id else None
         return st.last_changed if st is not None else None
+
+    def gemeldet(self, entity_id: str | None) -> datetime | None:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.seit
+        st = self.hass.states.get(entity_id) if entity_id else None
+        return st.last_reported if st is not None else None
 
     def person(self, user_id: str | None) -> str | None:
         if not user_id:

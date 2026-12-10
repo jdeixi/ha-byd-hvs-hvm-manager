@@ -35,7 +35,7 @@ from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
-                    CONF_SANFT_STUFE, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
+                    CONF_NETZZIEL_STUFE, CONF_SANFT_STUFE, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
@@ -61,11 +61,12 @@ ENTLADE_BREMSE_HAENGT = "entlade_bremse_haengt"  # ab 2.0, Baustein 2: die Reser
 VOLLLADEN_DOPPELT = "vollladen_doppelt"  # ab 2.0, Baustein 2 (Z-031)
 SANFT_DOPPELT = "sanft_doppelt"  # ab 2.0, Baustein 3 (Z-031)
 ZEITPLAN_DOPPELT = "zeitplan_doppelt"  # ab 2.0, Baustein 3 (Z-031)
+NETZZIEL_DOPPELT = "netzziel_doppelt"  # ab 2.0, Baustein 3 (Z-031)
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
             ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT, SANFT_DOPPELT,
-            ZEITPLAN_DOPPELT)
+            ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -120,6 +121,7 @@ class Befund:
     vollladen_haengt: bool = False
     sanft_doppelt: tuple[str, ...] = ()
     zeitplan_doppelt: tuple[str, ...] = ()
+    netzziel_doppelt: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -128,7 +130,8 @@ class Befund:
                 "steuer_doppelt": len(self.steuer_doppelt), "halten_doppelt": len(self.halten_doppelt),
                 "ladesperre_doppelt": len(self.ladesperre_doppelt), "lade_bremse_doppelt": len(self.lade_bremse_doppelt),
                 "entlade_bremse_doppelt": len(self.entlade_bremse_doppelt), "vollladen_doppelt": len(self.vollladen_doppelt),
-                "sanft_doppelt": len(self.sanft_doppelt), "zeitplan_doppelt": len(self.zeitplan_doppelt)}
+                "sanft_doppelt": len(self.sanft_doppelt), "zeitplan_doppelt": len(self.zeitplan_doppelt),
+                "netzziel_doppelt": len(self.netzziel_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -319,6 +322,15 @@ def zeitplan_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
 
 
 @callback
+def netzziel_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Spitzen kappen und Einspeisen“, die noch laufen, obwohl Netzziel in 2.0 auf „Aktiv“ steht."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_NETZZIEL_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_netzziel(hass, eigen.options) or ())
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -346,7 +358,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "entlade_bremse_haengt": entlade_bremse_haengt(hass), "vollladen_doppelt": vollladen_doppelt(hass),
               "vollladen_haengt": vollladen_haengt(hass),
               "sanft_doppelt": sanft_doppelt(hass),
-              "zeitplan_doppelt": zeitplan_doppelt(hass)}
+              "zeitplan_doppelt": zeitplan_doppelt(hass),
+              "netzziel_doppelt": netzziel_doppelt(hass)}
     if not eintraege:
         return Befund(False, False, 0, 0, None, None, (), grund is None, grund, adr, verwaist, dialekt(hass), (), doppelt, steuer,
                       **halten)
@@ -398,7 +411,8 @@ def hinweise(b: Befund) -> set[str]:
                | ({ENTLADE_BREMSE_DOPPELT} if b.entlade_bremse_doppelt else set())
                | ({ENTLADE_BREMSE_HAENGT} if b.entlade_bremse_haengt else set())
                | ({VOLLLADEN_DOPPELT} if b.vollladen_doppelt else set()) | ({VOLLLADEN_HAENGT} if b.vollladen_haengt else set())
-               | ({SANFT_DOPPELT} if b.sanft_doppelt else set()) | ({ZEITPLAN_DOPPELT} if b.zeitplan_doppelt else set()))
+               | ({SANFT_DOPPELT} if b.sanft_doppelt else set()) | ({ZEITPLAN_DOPPELT} if b.zeitplan_doppelt else set())
+               | ({NETZZIEL_DOPPELT} if b.netzziel_doppelt else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt

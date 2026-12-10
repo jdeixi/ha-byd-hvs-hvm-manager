@@ -329,3 +329,28 @@ ZEITPLAN_ROLLEN = {  # Option → (Feld in zeitplan_kern.ZeitplanRollen, Vorgabe
 }
 # Eingaben des Blueprints fronius_akku_zeitplan (1.x) → Option (nur die eigenen)
 ZEITPLAN_BP_EINGABEN = {"stage_entity": "zp_stufe", "plan_entity": "zp_plan", "memo_entity": "zp_merker"}
+
+# Netzziel – Spitzen kappen und Einspeisen (2.0, Baustein 3 – netzziel.py, netzziel_kern.py). Eigene Stufe (Vorgabe „aus“)
+# im Dialog „Netzziel“. Die Helfer „Stufe Lastspitzen“ und „Stufe Einspeisen“ von 1.x bleiben Rollen (die Karte schaltet sie
+# und schreibt ihre Einstellungen). Gemeinsam mit der Steuerung: Speicher-Steuermodus, Ladestand, Akku-Modus und Schalter
+# „Laden & Halten“. Eigen: Eigenverbrauchs-Optimierung und Ziel-Einspeisung (fronius_modbus mit Web-Zugang), Vorhersage.
+CONF_NETZZIEL_STUFE = "netzziel_stufe"
+NETZZIEL_GEMEINSAM = {"st_steuermodus": "steuermodus", "st_soc": "soc", "st_modus": "modus", "st_halten": "halten"}
+NETZZIEL_PFLICHT_GEMEINSAM = ("st_steuermodus", "st_soc", "st_modus", "st_halten")
+NETZZIEL_ROLLEN = {  # Option → (Feld in netzziel_kern.NetzzielRollen, Vorgabe, Pflicht)
+    "nz_optimierung": ("optimierung", None, True),
+    "nz_einspeisung": ("einspeisung", None, True),
+    "nz_prognose": ("prognose", None, False),
+    "nz_stufe_k": ("stufe_k", "input_select.akku_lastspitzen", True),
+    "nz_werte_k": ("werte_k", "input_text.akku_lastspitzen_werte", True),
+    "nz_stufe_f": ("stufe_f", "input_select.akku_einspeisen", True),
+    "nz_werte_f": ("werte_f", "input_text.akku_einspeisen_werte", True),
+    "nz_merker": ("merker", "input_text.akku_netzziel_merker", True),
+}
+CONF_NZ_PROGNOSE_MIN = "nz_prognose_min"  # kWh; die Feineinstellung der Karte geht vor
+NZ_PROGNOSE_MIN = 25
+# Eingaben des Blueprints fronius_akku_netzziel (1.x) → Option (nur die eigenen)
+NETZZIEL_BP_EINGABEN = {"optimisation_entity": "nz_optimierung", "feed_target_entity": "nz_einspeisung",
+                        "forecast_entity": "nz_prognose", "forecast_min": CONF_NZ_PROGNOSE_MIN, "peak_stage_entity": "nz_stufe_k",
+                        "peak_values_entity": "nz_werte_k", "feed_stage_entity": "nz_stufe_f", "feed_values_entity": "nz_werte_f",
+                        "memo_entity": "nz_merker"}

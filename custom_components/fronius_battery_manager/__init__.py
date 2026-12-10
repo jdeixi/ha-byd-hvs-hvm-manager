@@ -75,6 +75,7 @@ from .ladesperre import LadesperreTreiber
 from .steuerung import Steuerung
 from .treiber import Verbund
 from .netzladen_sanft import SanftTreiber
+from .netzziel import NetzzielTreiber
 from .zeitplan import ZeitplanTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
@@ -139,10 +140,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     vollladen = VollladenTreiber(hass, entry, verbund)
     sanft = SanftTreiber(hass, entry, verbund)
     zeitplan = ZeitplanTreiber(hass, entry, verbund)
+    netzziel = NetzzielTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
                                  halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
-                                 sanft=sanft, zeitplan=zeitplan)
+                                 sanft=sanft, zeitplan=zeitplan, netzziel=netzziel)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -164,6 +166,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     vollladen.async_start()  # Vollladen-Wächter (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     sanft.async_start()  # Sanftes Netzladen (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     zeitplan.async_start()  # Zeitplan (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
+    netzziel.async_start()  # Netzziel (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     return True
 
 
@@ -186,6 +189,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.sanft.async_stop()
     if entry.runtime_data.zeitplan is not None:
         entry.runtime_data.zeitplan.async_stop()
+    if entry.runtime_data.netzziel is not None:
+        entry.runtime_data.netzziel.async_stop()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
@@ -226,6 +231,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.sanft.apply()
     if entry.runtime_data.zeitplan is not None:
         entry.runtime_data.zeitplan.apply()
+    if entry.runtime_data.netzziel is not None:
+        entry.runtime_data.netzziel.apply()
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()
@@ -692,6 +699,7 @@ class Runtime:
     vollladen: VollladenTreiber | None = None  # Vollladen-Wächter (2.0, Baustein 2)
     sanft: SanftTreiber | None = None  # Sanftes Netzladen (2.0, Baustein 3)
     zeitplan: ZeitplanTreiber | None = None  # Zeitplan (2.0, Baustein 3)
+    netzziel: NetzzielTreiber | None = None  # Spitzen kappen und Einspeisen (2.0, Baustein 3)
 
 
 class Poller:

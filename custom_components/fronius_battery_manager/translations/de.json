@@ -49,7 +49,8 @@
           "bremsen": "Bremsen (Lade- und Entlade-Bremse)",
           "vollladen": "Vollladen (BMS genau halten)",
           "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
-          "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)"
+          "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)",
+          "netzziel": "Netzziel (Spitzen kappen und Einspeisen)"
         }
       },
       "allgemein": {
@@ -435,6 +436,54 @@
             }
           }
         }
+      },
+      "netzziel": {
+        "title": "Netzziel",
+        "description": "Stellt die Eigenverbrauchs-Optimierung des Wechselrichters für eine Zeit auf einen festen Wert am Netzanschluss – wie die Automation „Spitzen kappen und Einspeisen“ von 1.x. Zwei Aufgaben, beide in der Akku-Steuerungs-Karte geschaltet und eingestellt: **Spitzen kappen** (wird der Akku leer, kommen einige hundert Watt gleichmäßig aus dem Netz, drei Stufen nach Ladestand) und **Einspeisen** (in einem Zeitfenster mit fester Leistung ins Netz, bis der Akku den eingestellten Ladestand hat). Setzt aus, solange der Akku-Modus nicht „Automatik“ ist, Laden & Halten läuft, eine andere Automatik den Steuermodus benutzt oder der Ladestand nicht frisch ist. Stellst du selbst auf „Automatisch“ oder einen eigenen Wert (0 bis 200 W), pausiert es nach drei Minuten. Am Ende stellt es 20 W ein und schaltet zurück auf „Automatisch“. Braucht fronius_modbus mit Web-Zugang (Kunden-Passwort).\n\n**Wichtig:** Der Wechselrichter behält den Wert, auch wenn nichts mehr schreibt – auch wenn du die Stufe hier auf „Aus“ oder „Nur beobachten“ stellst oder Home Assistant ausfällt. Beim Spitzen kappen lädt der Akku dann weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Darum vorher in der Karte beide Stufen-Helfer („Lastspitzen“ und „Einspeisen“) auf „Aus“ stellen und eine Minute warten.\n\nDie Karte schaltet es weiter mit den Stufen-Helfern von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte (dabei nimmt es an, dass der Wechselrichter nach „manual“ 20 W zeigt – den Wert, den Netzziel am Ende immer einstellt). **Aktiv** wirkt erst, wenn keine alte Automation „Spitzen kappen und Einspeisen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_nz}.",
+        "data": {
+          "netzziel_stufe": "Stufe"
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Wechselrichter (fronius_modbus mit Web-Zugang)",
+            "data": {
+              "nz_optimierung": "Eigenverbrauchs-Optimierung",
+              "nz_einspeisung": "Ziel-Einspeisung"
+            },
+            "data_description": {
+              "nz_optimierung": "Auswahl mit „auto“ und „manual“.",
+              "nz_einspeisung": "Positiv = Einspeisung, negativ = Netzbezug. Nur bei „manual“ lesbar."
+            }
+          },
+          "sonne": {
+            "name": "Sonnen-Vorhersage (optional, nur fürs Einspeisen)",
+            "data": {
+              "nz_prognose": "PV-Vorhersage für morgen (kWh)",
+              "nz_prognose_min": "Nur einspeisen, wenn mindestens vorhergesagt sind"
+            },
+            "data_description": {
+              "nz_prognose": "Leer = ohne Vorhersage einspeisen.",
+              "nz_prognose_min": "Der Wert in der Akku-Steuerungs-Karte (Einstellungen „Einspeisen“) geht vor."
+            }
+          },
+          "entitaeten": {
+            "name": "Helfer",
+            "data": {
+              "nz_stufe_k": "Stufen-Helfer „Lastspitzen“",
+              "nz_werte_k": "Einstellungen „Lastspitzen“ (Text, schreibt die Karte)",
+              "nz_stufe_f": "Stufen-Helfer „Einspeisen“",
+              "nz_werte_f": "Einstellungen „Einspeisen“ (Text, schreibt die Karte)",
+              "nz_merker": "Merker „Netzziel“"
+            },
+            "data_description": {
+              "nz_stufe_k": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "nz_werte_k": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "nz_stufe_f": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "nz_werte_f": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "nz_merker": "Text-Helfer; merkt sich gesetzten Wert, Stufe und Zeitfenster. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -454,7 +503,8 @@
       "entlade_bremse_unvollstaendig": "Entlade-Bremse: Eine Entität fehlt – nötig sind die Notstromreserve (hier oder in „Laden & Halten“) und die Helfer der Bremse.",
       "vollladen_unvollstaendig": "Vollladen: Eine Entität fehlt – nötig sind die Helfer des Vollladens und die höchste Zellspannung.",
       "sanft_unvollstaendig": "Sanftes Netzladen: Eine Entität fehlt – nötig sind die Helfer, die höchste Zellspannung und im Dialog „Akku-Steuerung“ Akku-Modus, Ladeleistung, Speicher-Steuermodus und Netz-Ladeleistung.",
-      "zeitplan_unvollstaendig": "Zeitplan: Eine Entität fehlt – nötig sind die Helfer, im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ und in „Laden & Halten“ „Halten bis“, die gemerkte Reserve und die Notstromreserve."
+      "zeitplan_unvollstaendig": "Zeitplan: Eine Entität fehlt – nötig sind die Helfer, im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ und in „Laden & Halten“ „Halten bis“, die gemerkte Reserve und die Notstromreserve.",
+      "netzziel_unvollstaendig": "Netzziel: Eine Entität fehlt – nötig sind Eigenverbrauchs-Optimierung, Ziel-Einspeisung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“."
     }
   },
   "issues": {
@@ -537,6 +587,10 @@
     "zeitplan_doppelt": {
       "title": "Alte Automation „Zeitplan“ läuft noch",
       "description": "Der Zeitplan von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {zeitplan_links}. Damit Laden & Halten nie von zwei Stellen gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "netzziel_doppelt": {
+      "title": "Alte Automation „Spitzen kappen und Einspeisen“ läuft noch",
+      "description": "Netzziel von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {netzziel_links}. Damit der Wechselrichter nie von zwei Stellen gestellt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später) – vorher in der Karte beide Stufen-Helfer auf „Aus“ stellen und eine Minute warten, sonst behält der Wechselrichter seinen Wert. Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

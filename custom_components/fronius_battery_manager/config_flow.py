@@ -22,7 +22,7 @@ from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_ker
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
-                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
+                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
                     CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
@@ -32,6 +32,7 @@ from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
+                    NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN,
                     ZELL_OPTIONEN)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
@@ -302,6 +303,35 @@ def _zeitplan_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Netzziel – Spitzen kappen und Einspeisen (Baustein 3): eigener Dialog, eigene Stufe
+_NZ_WR = {"nz_optimierung": "select", "nz_einspeisung": "number"}
+_NZ_ENT = {"nz_stufe_k": "input_select", "nz_werte_k": "input_text", "nz_stufe_f": "input_select", "nz_werte_f": "input_text",
+           "nz_merker": "input_text"}
+
+
+def _netzziel_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Spitzen kappen und Einspeisen“, sonst Vorgabe."""
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    wr = {vol.Optional(opt, description={"suggested_value": wert(opt)}): EntitySelector(EntitySelectorConfig(
+          domain=dom, integration="fronius_modbus")) for opt, dom in _NZ_WR.items()}
+    ent = {vol.Optional(opt, description={"suggested_value": wert(opt, NETZZIEL_ROLLEN[opt][1])}):
+           EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _NZ_ENT.items()}
+    sonne = {vol.Optional("nz_prognose", description={"suggested_value": wert("nz_prognose")}):
+             EntitySelector(EntitySelectorConfig(domain="sensor")),
+             vol.Required(CONF_NZ_PROGNOSE_MIN, default=wert(CONF_NZ_PROGNOSE_MIN, NZ_PROGNOSE_MIN)): NumberSelector(
+                 NumberSelectorConfig(min=0, max=200, step=1, unit_of_measurement="kWh", mode=NumberSelectorMode.BOX))}
+    return vol.Schema({
+        vol.Required(CONF_NETZZIEL_STUFE, default=o.get(CONF_NETZZIEL_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
+            options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("wechselrichter"): section(vol.Schema(wr), {"collapsed": False}),
+        vol.Required("sonne"): section(vol.Schema(sonne), {"collapsed": True}),
+        vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": True}),
+    })
+
+
 def _zeitplan_vorgabe(opt: str) -> str | None:
     for tabelle in (STEUER_ROLLEN, HALTEN_ROLLEN, VOLLLADEN_ROLLEN):
         if opt in tabelle:
@@ -430,7 +460,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
                                                                       "bremsen", "vollladen", "netzladen_sanft",
-                                                                      "zeitplan"])
+                                                                      "zeitplan", "netzziel"])
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation
@@ -611,6 +641,36 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="zeitplan", data_schema=_zeitplan_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_zp": ", ".join(alte) if alte else "–"})
+
+    async def async_step_netzziel(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Netzziel – Spitzen kappen und Einspeisen (Baustein 3): Stufe, Eigenverbrauchs-Optimierung und Ziel-Einspeisung,
+        Vorhersage, eigene Helfer. Speicher-Steuermodus, Ladestand, Akku-Modus und Laden & Halten kommen aus dem Dialog
+        „Akku-Steuerung“. Vorgaben aus der alten Automation „Spitzen kappen und Einspeisen“."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = altbestand.netzziel_vorgaben(self.hass)
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in NETZZIEL_ROLLEN:
+                neu[opt] = str(neu.get(opt) or "").strip()
+            if CONF_NZ_PROGNOSE_MIN in neu:
+                x = round(float(neu[CONF_NZ_PROGNOSE_MIN]), 3)
+                neu[CONF_NZ_PROGNOSE_MIN] = int(x) if x == int(x) else x
+            if neu.get(CONF_NETZZIEL_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in NETZZIEL_ROLLEN.items())
+                    or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in NETZZIEL_PFLICHT_GEMEINSAM)):
+                errors["base"] = "netzziel_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in NETZZIEL_ROLLEN:
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        alte = altbestand.alte_netzziel(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="netzziel", data_schema=_netzziel_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            description_placeholders={"alte_nz": ", ".join(alte) if alte else "–"})
 
     async def async_step_steuerung(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""

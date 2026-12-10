@@ -1,0 +1,173 @@
+"""Fehlerprobe für S-1 „Netzziel“ (Baustein 3).
+
+  python3 dev/s1/netzziel_fehlerprobe.py            alle Änderungen
+  FP_TEIL=2/4 python3 dev/s1/netzziel_fehlerprobe.py nur jede vierte, ab der dritten (zum Aufteilen auf mehrere Läufe)
+"""
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fehlerprobe import probe  # noqa: E402
+
+M = [
+ # Auslöser, Ausführung
+ ('return [AufTakt("takt", 1)]', 'return [AufTakt("takt", 2)]'),
+ ('MODUS, MAX = "single", 1', 'MODUS, MAX = "queued", 10'),
+ # Bedingungen
+ ('if not (w.zustand(r.optimierung) in ("auto", "manual") and', 'if not (w.zustand(r.optimierung) in ("auto", "manual", "unavailable") and'),
+ ('and w.zustand(r.stufe_k) in STUFEN and w.zustand(r.stufe_f) in STUFEN):', 'and w.zustand(r.stufe_f) in STUFEN):'),
+ ('            return None\n        m = m if isinstance(m, dict) else {}', '            m = {}\n        m = m if isinstance(m, dict) else {}'),
+ ('or w.zustand(r.stufe_f) != AUS or len(m) < 7', 'or w.zustand(r.stufe_f) != AUS or len(m) < 6'),
+ ('                or ganz(m.get("w", 0), 0) != 0 or ganz(m.get("p", 0), 0) != 0', '                or ganz(m.get("p", 0), 0) != 0'),
+ ('or ganz(m.get("p", 0), 0) != 0 or ganz(m.get("k", 0), 0) != 0', 'or ganz(m.get("k", 0), 0) != 0'),
+ ('or ganz(m.get("k", 0), 0) != 0\n', '\n'),
+ ('                or ganz(m.get("r", 0), 0) != 0):', '                ):'),
+ # Ladestand frisch
+ ('(w.jetzt() - gemeldet).total_seconds() < 3600', '(w.jetzt() - gemeldet).total_seconds() <= 3600'),
+ ('gemeldet = w.gemeldet(r.soc)', 'gemeldet = w.geaendert(r.soc)'),
+ ('if ist_zahl(s) and gemeldet is not None and', 'if gemeldet is not None and'),
+ # Mindest-Vorhersage
+ ('f_prog_min: float = min(max(float(v), 0), 200)', 'f_prog_min: float = max(float(v), 0)'),
+ ('(isinstance(v, (int, float)) and not isinstance(v, bool))', '(isinstance(v, (int, float)))'),
+ ('(isinstance(v, str) and ist_zahl(v))', '(isinstance(v, str))'),
+ ('            f_prog_min = self.e.prognose_min', '            f_prog_min = 25'),
+ # Merker lesen
+ ('m_s = _nativ(merker.get("s", ""))', 'm_s = merker.get("s", "")'),
+ ('m_w = ganz(merker.get("w", 0), 0)', 'm_w = ganz(merker.get("w", 1), 0)'),
+ ('m_f = ganz(merker.get("f", 0), 0)', 'm_f = 0'),
+ ('m_b = ganz(merker.get("b", 0), 0)', 'm_b = 0'),
+ ('m_r = ganz(merker.get("r", 0), 0)', 'm_r = 0'),
+ ('m_k = ganz(merker.get("k", 0), 0)', 'm_k = 0'),
+ ('wert = zahl(w.zustand(r.einspeisung), None)', 'wert = zahl(w.zustand(r.einspeisung), 0)'),
+ # Sperren
+ ('sperre = (soc is None or w.zustand(r.halten) == "on" or', 'sperre = (soc is None or'),
+ ('or w.zustand(r.modus) != AUTOMATIK\n', '\n'),
+ ('or (steuer != "auto" and not (m_w != 0 and steuer in ("unavailable", "unknown"))))',
+  'or (steuer != "auto" and not (steuer in ("unavailable", "unknown"))))'),
+ ('or (steuer != "auto" and not (m_w != 0 and steuer in ("unavailable", "unknown"))))', ')'),
+ # Spitzen kappen
+ ('stufen = wk.get("k", K_STUFEN)', 'stufen = wk.get("k", [[24, 500], [15, 1200], [10, 1800]])'),
+ ('ganz(wk.get("ka", 0), 0) == 1', 'ganz(wk.get("ka", 0), 0) != 0'),
+ ('and w.jetzt().month in wk.get("m", K_MONATE)', ''),
+ ('K_MONATE = [1, 2, 3, 10, 11, 12]', 'K_MONATE = [1, 2, 3, 10, 11]'),
+ ('            if soc < s[0]:\n', '            if soc <= s[0]:\n'),
+ ('if soc < s[0] + 4:', 'if soc < s[0] + 5:'),
+ ('return max(lo, min(m_k, hi))', 'return max(lo, hi)'),
+ ('return max(lo, min(m_k, hi))', 'return max(lo, min(m_k, lo))'),
+ ('k_w = 0 - ganz(stufen[k_neu - 1][1], 0) if k_neu > 0 else 0', 'k_w = 0 - ganz(stufen[k_neu - 1][1], 0) if k_neu > 1 else 0'),
+ # Einspeisen
+ ("f_von = f\"{wf.get('a', '20:00')}:00\"", "f_von = f\"{wf.get('a', '19:00')}:00\""),
+ ("f_bis = f\"{wf.get('e', '23:00')}:00\"", "f_bis = f\"{wf.get('e', '22:00')}:00\""),
+ ('f_ziel = max(ganz(wf.get("s", 45), 45), 10)', 'f_ziel = max(ganz(wf.get("s", 40), 45), 10)'),
+ ('f_ziel = max(ganz(wf.get("s", 45), 45), 10)', 'f_ziel = ganz(wf.get("s", 45), 45)'),
+ ('for d in (0, 1):\n            a = _heute_um', 'for d in (0,):\n            a = _heute_um'),
+ ('b = _heute_um(j, f_bis) - timedelta(days=(d if f_bis > f_von else d - 1))', 'b = _heute_um(j, f_bis) - timedelta(days=d)'),
+ ('if a <= j < b and a.month in', 'if a < j < b and a.month in'),
+ ('if a <= j < b and a.month in', 'if a <= j <= b and a.month in'),
+ ('and a.month in wf.get("m", F_MONATE):', ':'),
+ ('F_MONATE = [5, 6, 7, 8]', 'F_MONATE = [5, 6, 7, 8, 12]'),
+ ('sonne = (not r.prognose or zahl(w.zustand(r.prognose), 0) >= zahl(f_prog_min, 0) or m_w > 0)',
+  'sonne = (zahl(w.zustand(r.prognose), 0) >= zahl(f_prog_min, 0) or m_w > 0)'),
+ ('>= zahl(f_prog_min, 0) or m_w > 0)', '> zahl(f_prog_min, 0) or m_w > 0)'),
+ ('>= zahl(f_prog_min, 0) or m_w > 0)', '>= zahl(f_prog_min, 0))'),
+ ('f_w = (ganz(wf.get("p", 1500), 0) if', 'f_w = (ganz(wf.get("p", 1000), 0) if'),
+ ('and fenster[0] > 0 and fenster[0] != m_f and soc is not None', 'and fenster[0] > 0 and soc is not None'),
+ ('               and soc > f_ziel and sonne else 0)', '               and soc >= f_ziel and sonne else 0)'),
+ ('               and soc > f_ziel and sonne else 0)', '               and soc > f_ziel else 0)'),
+ ('and fenster[0] != m_f and soc is not None\n', 'and fenster[0] != m_f\n'),
+ # Ergebnis
+ ('wer = "f" if s_f == AKTIV and f_w > 0 else "k" if s_k == AKTIV and k_w < 0 else ""',
+  'wer = "k" if s_k == AKTIV and k_w < 0 else "f" if s_f == AKTIV and f_w > 0 else ""'),
+ ('else "k" if s_k == AKTIV and k_w < 0 else ""', 'else "k" if s_k == AKTIV and k_w <= 0 else ""'),
+ ('soll = 0 if sperre or wer == "" else f_w if wer == "f" else k_w', 'soll = 0 if wer == "" else f_w if wer == "f" else k_w'),
+ ('neu_f = fenster[0] if m_w > 0 and fenster[0] > 0 and soc is not None and soc <= f_ziel else m_f',
+  'neu_f = fenster[0] if m_w > 0 and fenster[0] > 0 and soc is not None and soc < f_ziel else m_f'),
+ ('neu_f = fenster[0] if m_w > 0 and fenster[0] > 0 and soc is not None and soc <= f_ziel else m_f',
+  'neu_f = fenster[0] if fenster[0] > 0 and soc is not None and soc <= f_ziel else m_f'),
+ # Von Hand
+ ('anders = (m_w != 0 and m_s == "ok"\n', 'anders = (m_w != 0\n'),
+ ('and (sco == "auto" or (wert is not None and 0 <= wert <= 200 and abs(wert - m_w) > 15)))',
+  'and (sco == "auto" or (wert is not None and 0 <= wert and abs(wert - m_w) > 15)))'),
+ ('and (sco == "auto" or (wert is not None and 0 <= wert <= 200 and abs(wert - m_w) > 15)))',
+  'and (sco == "auto" or (wert is not None and 0 <= wert <= 200 and abs(wert - m_w) >= 15)))'),
+ ('and (sco == "auto" or (wert is not None and 0 <= wert <= 200 and abs(wert - m_w) > 15)))',
+  'and (wert is not None and 0 <= wert <= 200 and abs(wert - m_w) > 15))'),
+ ('hand = anders and m_r > 0 and jetzt - m_r >= 170', 'hand = anders and jetzt - m_r >= 170'),
+ ('hand = anders and m_r > 0 and jetzt - m_r >= 170', 'hand = anders and m_r > 0 and jetzt - m_r >= 240'),
+ ('neu_p = 1 if hand else m_p if wer != "" else 0', 'neu_p = 1 if hand else m_p'),
+ ('neu_p = 1 if hand else m_p if wer != "" else 0', 'neu_p = 1 if hand else 0'),
+ # Tat
+ ('        elif anders:\n            tat = ""\n', ''),
+ ('elif m_w != 0 and (soll == 0 or m_s == "weg"):', 'elif m_w != 0 and soll == 0:'),
+ ('elif soll != 0 and neu_p == 0 and (soll != m_w or m_s != "ok") and (m_w != 0 or sco == "auto"):',
+  'elif soll != 0 and (soll != m_w or m_s != "ok") and (m_w != 0 or sco == "auto"):'),
+ ('elif soll != 0 and neu_p == 0 and (soll != m_w or m_s != "ok") and (m_w != 0 or sco == "auto"):',
+  'elif soll != 0 and neu_p == 0 and (soll != m_w) and (m_w != 0 or sco == "auto"):'),
+ ('elif soll != 0 and neu_p == 0 and (soll != m_w or m_s != "ok") and (m_w != 0 or sco == "auto"):',
+  'elif soll != 0 and neu_p == 0 and (soll != m_w or m_s != "ok"):'),
+ ('log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre and m_b != fenster[0]', 'log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre'),
+ ('log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre and m_b != fenster[0]', 'log_f = s_f == BEOBACHTEN and f_w > 0 and m_b != fenster[0]'),
+ ('log_k = s_k == BEOBACHTEN and k_neu > m_k and not sperre', 'log_k = s_k == BEOBACHTEN and k_neu >= m_k and k_neu > 0 and not sperre'),
+ ('log_k = s_k == BEOBACHTEN and k_neu > m_k and not sperre', 'log_k = s_k == BEOBACHTEN and k_neu > m_k'),
+ # Merker
+ ('neu = {"w": 0 if hand else soll if tat == "setzen" else m_w,', 'neu = {"w": soll if tat == "setzen" else m_w,'),
+ ('"s": "" if hand else "neu" if tat == "setzen"', '"s": "neu" if tat == "setzen"'),
+ ('"p": neu_p, "k": k_neu, "f": neu_f, "b": fenster[0] if log_f else m_b,', '"p": neu_p, "k": k_neu, "f": neu_f, "b": m_b,'),
+ ('"r": (m_r if m_r > 0 else jetzt) if tat == "weg" or (anders and not hand) else 0}',
+  '"r": jetzt if tat == "weg" or (anders and not hand) else 0}'),
+ ('"r": (m_r if m_r > 0 else jetzt) if tat == "weg" or (anders and not hand) else 0}',
+  '"r": (m_r if m_r > 0 else jetzt) if tat == "weg" or anders else 0}'),
+ ('"r": (m_r if m_r > 0 else jetzt) if tat == "weg" or (anders and not hand) else 0}',
+  '"r": (m_r if m_r > 0 else jetzt) if anders and not hand else 0}'),
+ ('if neu != merker:', 'if True:'),
+ ('name_m, ent_m = (t["log_f"], r.stufe_f) if m_w > 0 else', 'name_m, ent_m = (t["log_f"], r.stufe_f) if m_w != 0 else'),
+ # Setzen
+ ('            if sco == "auto":\n                yield Aufruf("select.select_option", r.optimierung, {"option": "manual"}',
+  '            if True:\n                yield Aufruf("select.select_option", r.optimierung, {"option": "manual"}'),
+ ('{"option": "manual"}, weiter=True)', '{"option": "manual"})'),
+ ('yield Warte(lambda: ist_zahl(w.zustand(r.einspeisung)), 90)', 'yield Warte(lambda: ist_zahl(w.zustand(r.einspeisung)), 60)'),
+ ('            if not ist_zahl(w.zustand(r.einspeisung)):\n                return\n', ''),
+ ('{"value": soll}, weiter=True)', '{"value": soll})'),
+ ('and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 60)', 'and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) < 15, 60)'),
+ ('and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 60)', 'and abs(zahl(w.zustand(r.einspeisung), 999999) - soll) <= 15, 30)'),
+ ('yield Warte(lambda: w.zustand(r.optimierung) == "manual"\n', 'yield Warte(lambda: True\n'),
+ ('if not zahl(w.zustand(r.einspeisung), 0) * soll > 0:', 'if not zahl(w.zustand(r.einspeisung), 0) * soll >= 0:'),
+ ('yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok"})})',
+  'yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok", "r": 0})})'),
+ ('            if wer == "f":\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)',
+  '            if soll > 0:\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)'),
+ # Zurück auf „auto“
+ ('if sco == "manual" and wert is not None:', 'if sco == "manual":'),
+ ('if sco == "manual" and wert is not None:', 'if wert is not None:'),
+ ('{"value": 20}, weiter=True)', '{"value": 20})'),
+ ('yield Warte(lambda: abs(zahl(w.zustand(r.einspeisung), 999999) - 20) <= 15, 30)',
+  'yield Warte(lambda: abs(zahl(w.zustand(r.einspeisung), 999999) - 20) <= 15, 10)'),
+ ('{"option": "auto"}, weiter=True)', '{"option": "auto"})'),
+ ('ok = yield Warte(lambda: w.zustand(r.optimierung) == "auto", 60)', 'ok = yield Warte(lambda: w.zustand(r.optimierung) == "auto", 30)'),
+ ('ok = yield Warte(lambda: w.zustand(r.optimierung) == "auto", 60)', 'ok = True\n            yield Warte(lambda: w.zustand(r.optimierung) == "auto", 60)'),
+ ('{"value": _json({**neu, "w": 0, "s": "", "r": 0})})', '{"value": _json({**neu, "w": 0, "s": ""})})'),
+ ('elif m_r > 1 and jetzt - m_r >= 600:', 'elif m_r > 0 and jetzt - m_r >= 600:'),
+ ('elif m_r > 1 and jetzt - m_r >= 600:', 'elif m_r > 1 and jetzt - m_r >= 540:'),
+ ('yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "r": 1})})', 'pass'),
+]
+
+# Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)
+GLEICHWERTIG = {
+    # Die Ziel-Einspeisung ist bei „auto“ nie lesbar (wie am echten Wechselrichter): lesbar heißt „manual“
+    ('yield Warte(lambda: w.zustand(r.optimierung) == "manual"\n', 'yield Warte(lambda: True\n'),
+    ('if sco == "manual" and wert is not None:', 'if wert is not None:'),
+    # beim Setzen ist r im neuen Merker immer 0 (r gibt es nur bei „weg“ oder „anders“)
+    ('yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok"})})',
+     'yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "s": "ok", "r": 0})})'),
+    # beim Setzen ist soll > 0 genau dann, wenn Einspeisen gewählt ist (Lastspitzen setzt nur Werte unter 0)
+    ('            if wer == "f":\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)',
+     '            if soll > 0:\n                yield Logbuch(t["log_f"], f_txt, r.stufe_f)'),
+}
+
+if __name__ == "__main__":
+    teil = os.environ.get("FP_TEIL")
+    if teil:
+        k, n = (int(x) for x in teil.split("/"))
+        M = M[k::n]
+    sys.exit(0 if probe("netzziel_kern.py", "netzziel_s1.py", M, GLEICHWERTIG) else 1)

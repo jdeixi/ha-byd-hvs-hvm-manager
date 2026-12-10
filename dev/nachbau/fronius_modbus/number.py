@@ -10,7 +10,7 @@ ZAHLEN = {"netz_ladeleistung": ("Nachbau WR Netz-Ladeleistung", 0, 12800, 100, "
 
 async def async_setup_platform(hass, config, add, discovery_info=None):
     z = hass.data[DOMAIN]
-    es = [Zahl(z, k, *v) for k, v in ZAHLEN.items()]
+    es = [Zahl(z, k, *v) for k, v in ZAHLEN.items()] + [ZielEinspeisung(z)]
     z.entitaeten.extend(es)
     add(es)
 
@@ -37,3 +37,29 @@ class Zahl(NumberEntity):
         self.z.schreiben(self.key, value)
         self.z.zahlen[self.key] = value
         self.async_write_ha_state()
+
+
+class ZielEinspeisung(NumberEntity):
+    """Ziel-Einspeisung (fronius_modbus mit Web-Zugang): nur bei „manual“ lesbar, behält ihren Wert."""
+
+    _attr_name = "Nachbau WR Ziel-Einspeisung"
+    _attr_unique_id = "nachbau_wr_ziel_einspeisung"
+    _attr_native_min_value, _attr_native_max_value, _attr_native_step = -1000000, 1000000, 10
+    _attr_native_unit_of_measurement = "W"
+    _attr_should_poll = False
+
+    def __init__(self, z) -> None:
+        self.z = z
+
+    @property
+    def available(self) -> bool:
+        return not self.z.weg and self.z.optimierung == "manual" and self.z.lesbar
+
+    @property
+    def native_value(self):
+        return self.z.einspeisung
+
+    async def async_set_native_value(self, value: float) -> None:
+        if self.z.web_schreiben("ziel_einspeisung", value):
+            self.z.einspeisung = float(round(float(value) / 10) * 10)  # Schritt 10 W, als Kommazahl wie fronius_modbus
+        self.z.aktualisieren()
