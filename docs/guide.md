@@ -23,7 +23,7 @@ One integration instead of many parts. It replaces the 1.x companion integration
 - **Battery data:** polling of byd_hvs, BMS log, daily archive, daily logs, key figures.
 - **Cards:** come with the integration. You do not add a resource.
 - **Warnings:** cell and early warning without a blueprint.
-- **Control:** all functions of the 15 blueprints, in Python. Writing goes through fronius_modbus.
+- **Control:** all functions of the 1.x control blueprints, in Python. Writing goes through fronius_modbus.
 
 Every function has a **level**:
 - **Off:** does nothing.
@@ -93,6 +93,10 @@ each function:
 While the old automation is still on, 2.0 keeps observing. **Repairs** then names it. So two places never switch the
 inverter.
 
+**Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
+old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
+the old ones off first.
+
 Start with **Battery control**. It switches the inverter according to the battery mode. Other functions, e.g. Charge &
 hold, only set the battery mode.
 
@@ -113,9 +117,6 @@ hold, only set the battery mode.
 | Balancing hold | "Balancing hold" |
 | Buttons in notifications | "Battery – buttons in notifications" |
 | Weekly report | "Battery – weekly report" |
-
-For the warnings the middle level is called "Observe (send nothing)". With "Active" and the old automations still
-running, every message would arrive twice.
 
 ## 6. Clean up
 

@@ -24,7 +24,7 @@ Blueprints:
 - **Akku-Daten:** Abfrage von byd_hvs, BMS-Log, Tagesarchiv, Tageslogs, Kennzahlen.
 - **Karten:** kommen mit der Integration. Du trägst keine Ressource ein.
 - **Warnungen:** Zell- und Frühwarnung ohne Blueprint.
-- **Steuerung:** alle Funktionen der 15 Blueprints, in Python. Geschrieben wird über fronius_modbus.
+- **Steuerung:** alle Funktionen der Steuer-Blueprints von 1.x, in Python. Geschrieben wird über fronius_modbus.
 
 Jede Funktion hat eine **Stufe**:
 - **Aus:** tut nichts.
@@ -95,6 +95,10 @@ Funktion. Für jede Funktion:
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. Unter **Reparaturen** steht dann, welche es ist. So
 schalten nie zwei Stellen den Wechselrichter.
 
+**Ausnahme Warnungen:** Ihre mittlere Stufe heißt „Beobachten (nichts senden)“. Bei „Aktiv“ senden sie, auch wenn die
+alten Warn-Automationen noch an sind. Dann kommt jede Meldung doppelt, und **Reparaturen** nennt die alten. Darum
+erst die alten ausschalten.
+
 Fang mit der **Akku-Steuerung** an. Sie schaltet den Wechselrichter nach dem Akku-Modus. Andere Funktionen, z. B.
 Laden & Halten, setzen nur den Akku-Modus.
 
@@ -115,9 +119,6 @@ Laden & Halten, setzen nur den Akku-Modus.
 | Ausgleichs-Halten | „Ausgleichs-Halten“ |
 | Knöpfe in Meldungen | „Akku – Knöpfe in Meldungen“ |
 | Wochenbericht | „Akku – Wochenbericht“ |
-
-Bei den Warnungen heißt die mittlere Stufe „Beobachten (nichts senden)“. Bei „Aktiv“ und laufenden alten
-Automationen käme jede Meldung doppelt.
 
 ## 6. Aufräumen
 

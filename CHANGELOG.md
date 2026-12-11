@@ -4,7 +4,7 @@
 
 Neu:
 
-- Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 15 Blueprints, z. B. ein eigener Helfer für die
+- Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 16 Steuer-Blueprints, z. B. ein eigener Helfer für die
   Ladeleistung) werden beim Umzug gemerkt. Die Dialoge der Funktionen bieten sie weiter als Vorgabe an, auch wenn die
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion
   bleibt „Aus“, bis sie im Dialog eingeschaltet wird. Die Helfer von 1.x bleiben der Speicher von 2.0 (live gelesen).
@@ -19,6 +19,8 @@ Neu:
   doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
 - Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
   Battery Manager → Gerät, Zeile „Version …“). Vorher zeigte HA sie nirgends.
+- Diagnose: Ziele von Meldungen (`notify.…`, meist mit dem Namen des Handys) und Links werden in der ganzen Datei
+  ersetzt, auch in Fehlertexten der Funktionen. Vorher konnte der Dienst einer fehlgeschlagenen Meldung darin stehen.
 - Anleitung für 2.0, Deutsch und Englisch (`docs/anleitung.md`, `docs/guide.md`): Voraussetzungen, Installieren, Umzug
   von 1.x, Funktionen einschalten (Stufen, welche alte Automation jede Funktion ersetzt), Aufräumen, zurück zu 1.x,
   nach jedem Update, wenn etwas nicht klappt. Noch ohne Bilder und ohne „HA Container/Core“ und „Alles entfernen“.

@@ -5,7 +5,8 @@ Die Datei ist dafür gedacht, sie in einem Forum oder einem GitHub-Issue anzuhä
 drin: keine Seriennummer, keine Adresse des Akkus (ab 0.9.0 eine eigene Einstellung – hier steht nur, ob sie gesetzt
 ist), kein Ordner, keine Namen von Automationen, kein Inhalt von Text-Helfern. Meldungen in freiem Text werden vorher
 bereinigt (``_sauber``); von den gewählten Energiezählern steht die Entitäts-ID drin, lange Ziffernfolgen (mögliche
-Seriennummer des Wechselrichters) sind entfernt.
+Seriennummer des Wechselrichters) sind entfernt. Zum Schluss geht ``_sauber`` über jeden Text der Datei, und Ziele von
+Meldungen (``notify.<…>``) und Links werden überall ersetzt – auch in Fehlertexten der Funktionen (2.0).
 """
 
 from __future__ import annotations
@@ -31,6 +32,10 @@ _SCHWAERZEN = {CONF_LOGS_DIR, CONF_HOST, CONF_PORT, CONF_WARN_ZIEL, "host", "ip_
                "title", "unique_id"}
 
 _IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
+# Ziel einer Meldung (notify.mobile_app_<Name> trägt meist einen Personennamen) und Links (eigene Domain, Nabu-Casa-Adresse):
+# können in Fehlertexten der Funktionen stehen („letzte“ → „fehler“ → „dienst“/„text“), werden überall ersetzt
+_NOTIFY = re.compile(r"\bnotify\.\w+")
+_URL = re.compile(r"\b(?:https?|homeassistant)://\S+")
 _SERIE = re.compile(r"\b[A-Z0-9]{14,}\b")
 _PFAD = re.compile(r"(?<![\w.])/(?:[\w.@-]+/)+[\w.@-]*")  # mindestens zwei Ebenen: /share/x, /config/y.db
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
@@ -53,6 +58,19 @@ def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -
         text = re.sub(r"(?<![\w.-])" + re.escape(n) + r"(?::\d+)?(?![\w-])", "<Adresse>", text, flags=re.IGNORECASE)
     text = _SERIE.sub("<Kennung>", text)
     return _PFAD.sub("<Pfad>", text)
+
+
+def _tief(o: Any, f: Any) -> Any:
+    """``f`` auf jeden Text in ``o`` anwenden (Wörterbücher, Listen; Schlüssel bleiben)."""
+    if isinstance(o, dict):
+        return {k: _tief(v, f) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_tief(v, f) for v in o]
+    return f(o) if isinstance(o, str) else o
+
+
+def _ohne_ziel(text: str) -> str:
+    return _URL.sub("<Link>", _NOTIFY.sub("notify.<…>", text))
 
 
 def _kennung(entity_id: Any) -> Any:
@@ -211,6 +229,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["knoepfe"] = rt.knoepfe.diagnose()
         if getattr(rt, "woche", None) is not None:
             data["wochenbericht"] = rt.woche.diagnose()
+    # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
+    data = _tief(data, lambda t: _ohne_ziel(sauber(t)))
     data = async_redact_data(data, _SCHWAERZEN)
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)
