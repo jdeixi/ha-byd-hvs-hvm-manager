@@ -1,4 +1,5 @@
-"""Fehlerprobe für S-1 „Akku-Steuerung“ – der Block „Leistung“ (ab Blueprint v1.44.6, B-083).
+"""Fehlerprobe für S-1 „Akku-Steuerung“ – der Block „Leistung“ (ab Blueprint v1.44.6, B-083) und der Rückfall-Hinweis
+(ab v1.47.0, B-073).
 
   python3 dev/s1/steuerung_fehlerprobe.py            alle Änderungen
   FP_TEIL=2/4 python3 dev/s1/steuerung_fehlerprobe.py nur jede vierte, ab der dritten (zum Aufteilen auf mehrere Läufe)
@@ -79,10 +80,56 @@ M = [
   '            yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre'),
  # Aufruf am Ende des Laufs
  ('        yield from self._leistung(w, a, gesperrt)\n', '        yield from self._leistung(w, a, False)\n'),
+ # ---- ab 1.47.0 (B-073): Rückfall-Hinweis ----
+ ('rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(rf_modus, "")',
+  'rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.laden}.get(rf_modus, "")'),
+ ('rf_vorher = w.zustand(r.steuermodus)\n', 'rf_vorher = o.auto\n'),
+ ('rf_start = w.jetzt().timestamp()\n', 'rf_start = w.jetzt().timestamp() + 5\n'),
+ ('rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5', 'rf_melden = True'),
+ ('rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5', 'rf_melden = a.id != "pruefung"'),
+ ('rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt', 'rf_korrektur = (a.id == "pruefung" and not gesperrt'),
+ ('rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt', 'rf_korrektur = (a.id in ("pruefung", "start", "modus") and not gesperrt'),
+ ('and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)', 'and rf_soll != "" and w.gibt_es(r.modus)'),
+ ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 60'),
+ ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None'),
+ ('and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden, o.entladen))', 'and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden,))'),
+ ('or (rf_modus in (LADEN, ENTLADEN) and rf_vorher == o.auto)))', 'or (rf_modus == LADEN and rf_vorher == o.auto)))'),
+ ('or (rf_modus in (LADEN, ENTLADEN) and rf_vorher == o.auto)))', 'or (rf_modus in (LADEN, ENTLADEN) and rf_vorher != o.sperren)))'),
+ ('rf_gesetzt = rf_korrektur and w.zustand(r.steuermodus) == rf_soll', 'rf_gesetzt = rf_korrektur'),
+ ('if rf_gesetzt and w.zustand(r.modus) == rf_modus:', 'if rf_gesetzt:'),
+ ('rest = 60 - (w.jetzt().timestamp() - rf_start)', 'rest = 70 - (w.jetzt().timestamp() - rf_start)'),
+ ('rest = 60 - (w.jetzt().timestamp() - rf_start)', 'rest = 50 - (w.jetzt().timestamp() - rf_start)'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))',
+  'yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll, int(round(max(rest, 1))))'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))',
+  'yield Warte(lambda: w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))',
+  'yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, 60)'),
+ ('if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:', 'if w.zustand(r.steuermodus) == rf_vorher:'),
+ ('if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:',
+  'if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) != rf_soll:'),
+ ('text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)',
+  'text = t["rueckfall"].format(vorher=rf_soll, soll=rf_vorher, modus=rf_modus)'),
+ ('                if rf_melden:\n                    yield self._melde("fehler", t["fehler_titel"], text)',
+  '                if rf_melden:\n                    yield self._melde("korrektur", t["fehler_titel"], text)'),
+ ('                if rf_melden:\n                    yield self._melde("fehler", t["fehler_titel"], text)',
+  '                yield self._melde("fehler", t["fehler_titel"], text)'),
+ ('                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n                yield self._log(text)\n',
+  '                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n'),
 ]
 
 GLEICHWERTIG = {
  # nur Zahl gegen Gleitkommazahl im Dienstaufruf: der Prüfstand speichert den Wert als Text, die Spur vergleicht als JSON
+ # B-073: „gesperrt“ gibt es nur bei modus/leistung/einstellung/direkt, rf_korrektur verlangt pruefung/start (wie im Blueprint)
+ ('and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)', 'and rf_soll != "" and w.gibt_es(r.modus)'),
+ # B-073: rf_korrektur weiter gefasst ändert nichts – rf_gesetzt verlangt, dass der Abgleich im selben Lauf den Steuermodus
+ # gesetzt hat, und der setzt bei Prüfung/Start nur unter derselben Bedingung (korrektur); bei „modus“ steht der Akku-Modus
+ # keine 120 s
+ ('rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt', 'rf_korrektur = (a.id in ("pruefung", "start", "modus") and not gesperrt'),
+ ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 60'),
+ ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None'),
+ # B-073: ohne die Modus-Prüfung vor dem Warten endet das Warten sofort (Modus anders), und die Prüfung danach verlangt ihn
+ ('if rf_gesetzt and w.zustand(r.modus) == rf_modus:', 'if rf_gesetzt:'),
 }
 
 if __name__ == "__main__":

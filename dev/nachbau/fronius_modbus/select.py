@@ -31,6 +31,17 @@ class Steuermodus(SelectEntity):
         self.z.schreiben("steuermodus", option)
         self.z.modus = option
         self.async_write_ha_state()
+        rf = self.z.rueckfall
+        if rf and str(option) != str(rf.get("wert")):  # B-073: ein zweites Programm stellt zurück
+            from homeassistant.core import callback  # noqa: PLC0415
+            from homeassistant.helpers.event import async_call_later  # noqa: PLC0415
+
+            @callback
+            def zurueck(_jetzt) -> None:  # im Event-Loop
+                self.z.modus = str(rf.get("wert"))
+                self.async_write_ha_state()
+
+            async_call_later(self.hass, float(rf.get("nach", 9)), zurueck)
 
 
 class Optimierung(SelectEntity):

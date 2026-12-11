@@ -4,7 +4,8 @@
 // spielt im Schatten durch, „Aktiv“ bleibt beobachten, solange die alte Automation „Akku-Steuerung“ an ist (Hinweis unter
 // „Reparaturen“, nur die alte schreibt), Laden bis zum Ziel mit Push, Modbus-Aussetzer, Sperre für andere Benutzer,
 // Neustart mit abgelaufenem Ende, Neustart mit „Aktiv“ und alter Automation an. Ab 1.44.6 (B-083): Netz-Ladeleistung lässt
-// sich nicht schreiben → 3 Versuche und „Achtung“, die Prüfung alle 5 Minuten schreibt sie nach und meldet „korrigiert“. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
+// sich nicht schreiben → 3 Versuche und „Achtung“, die Prüfung alle 5 Minuten schreibt sie nach und meldet „korrigiert“.
+// Ab 1.47.0 (B-073): Steht der Steuermodus gleich nach einer Korrektur wieder auf dem alten Wert, Hinweis im Logbuch. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -233,6 +234,33 @@ check("Prüfung: Wechselrichter jetzt 2500 W", Number(await wert(NL)) === 2500, 
 check("Prüfung: frühestens 2 min nach dem Moduswechsel", Date.now() - t6b > 120000, `${Math.round((Date.now() - t6b) / 1000)} s`);
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
 await bis(async () => (await wert(SM)) === "auto", 20000);
+await sleep(4000);
+
+// ---- 6c) ab 1.47.0 (B-073): „Automatik“, ein zweites Programm schreibt charge_from_grid 9 s nach jeder Korrektur ----
+// Die Prüfung korrigiert erst, wenn der Akku-Modus seit 2 min steht (6b endete mit „Automatik“). „alt“ ginge nicht: das
+// Zurückdatieren ist eine Zustandsänderung und löst einen Lauf „modus“ aus, der den Steuermodus gleich selbst stellt.
+await nachbau({ liste_leeren: true, modus: "charge_from_grid", rueckfall: { wert: "charge_from_grid", nach: 9 } });
+await svc("nachbau_handy", "leeren");
+const t6c = await haJetzt();
+const k6c = await bis(async () => (await geschrieben()).some((x) => x[0] === "steuermodus" && x[1] === "auto"), 430000);
+check("Rückfall: Prüfung korrigiert auf auto", !!k6c, J(await geschrieben()));
+const tTakt = new Date();
+check("Rückfall: 9 s später wieder charge_from_grid (zweites Programm)", (await bis(async () => (await wert(SM)) === "charge_from_grid", 20000)) !== null, await wert(SM));
+const HINWEIS6C = "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „charge_from_grid“ (gesetzt war "
+  + "„auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes "
+  + "Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll "
+  + "von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.";
+const log6c = await bis(async () => { const l = (await ha.callWS({ type: "logbook/get_events", start_time: t6c, entity_ids: [MODUS] }))
+  .map((e) => e.message || "").filter((m) => m.includes("gleich nach der Korrektur")); return l.length ? l : null; }, 20000);
+check("Rückfall: Hinweis im Logbuch, Text wie im Blueprint 1.47.0", !!log6c && log6c.length === 1 && log6c[0] === HINWEIS6C, J(log6c));
+const p6k = (await pushes()).filter((m) => (m.title || "").includes("korrigiert"));
+check("Rückfall: Push „korrigiert“ wie bisher (einmal)", p6k.length === 1, J(await pushes()));
+// Push des Hinweises nur bei einer Prüfung zur vollen oder halben Stunde (Minute % 30 < 5)
+const vollHalb = tTakt.getMinutes() % 30 < 5;
+const p6h = (await pushes()).filter((m) => (m.message || "").includes("gleich nach der Korrektur"));
+check(`Rückfall: Push des Hinweises ${vollHalb ? "ja" : "nein"} (Prüfung ${tTakt.toTimeString().slice(0, 5)})`,
+  p6h.length === (vollHalb ? 1 : 0) && (!vollHalb || (p6h[0].title === "Akku-Steuerung – Achtung")), J(p6h));
+await nachbau({ rueckfall: {}, modus: "auto" });
 await sleep(4000);
 
 // ---- 7) Sperre: ein nicht erlaubter Benutzer stellt „Laden aus Netz“ → zurück, Push ----

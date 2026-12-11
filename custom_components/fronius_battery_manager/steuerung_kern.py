@@ -1,7 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.6 (zuletzt
-geändert in ``4f8ae10``: Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.47.0 (zuletzt
+geändert in ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur zurückfällt, B-073; davor ``4f8ae10``:
+Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
 fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
 wird, sekundengenau (S-1).
 
@@ -58,6 +59,11 @@ TEXTE = {
         "l_korrektur": "Die {art} stand auf {ist} W, eingestellt sind {soll} W – neu geschrieben.",
         "l_fehler": "Achtung: Die {art} ließ sich nicht auf {soll} W stellen (steht auf {jetzt} W, Akku-Modus „{modus}“). "
                     "Die Automation versucht es alle 5 Minuten wieder.",
+        "rueckfall": "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „{vorher}“ (gesetzt war "
+                     "„{soll}“, Akku-Modus „{modus}“). Meist schreibt dann ein zweites Programm über Modbus in den "
+                     "Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher "
+                     "darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → "
+                     "Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
     },
     "en": {
         "name": "Battery control",
@@ -84,6 +90,11 @@ TEXTE = {
         "l_korrektur": "The {art} was {ist} W, the setting is {soll} W – written again.",
         "l_fehler": "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The "
                     "automation retries every 5 minutes.",
+        "rueckfall": "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been "
+                     "set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter "
+                     "via Modbus – another Modbus tool, a second integration or an automation. Only one of them may "
+                     "control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation "
+                     "sets it right again at every check (every 5 minutes).",
     },
 }
 
@@ -244,6 +255,20 @@ class Grundsteuerung:
                                     rest=t["ende_gesperrt"] if direkt_gesperrt else t["ende_auto"])
             yield self._melde("ende", t["ende_titel"], text)
 
+        # ---- ab 1.47.0 (B-073): Stand vor dem Abgleich, für den Rückfall-Hinweis am Ende ----
+        # rf_korrektur ist dieselbe Bedingung wie „korrektur“ im Abgleich (dort zusätzlich „ist“ verfügbar – das folgt hier
+        # aus den Werten auto/charge/discharge)
+        rf_modus = w.zustand(r.modus)
+        rf_vorher = w.zustand(r.steuermodus)
+        rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(rf_modus, "")
+        rf_start = w.jetzt().timestamp()
+        rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5
+        rf_seit = w.geaendert(r.modus)
+        rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)
+                        and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120
+                        and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden, o.entladen))
+                             or (rf_modus in (LADEN, ENTLADEN) and rf_vorher == o.auto)))
+
         # ---- Abgleich: Steuermodus passend zum Akku-Modus setzen, mit Kontrolle und Wiederholung ----
         if a.id in ("modus", "pruefung", "start") and not gesperrt:
             modus = w.zustand(r.modus)
@@ -285,8 +310,23 @@ class Grundsteuerung:
                     if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
                         yield self._melde("fehler", t["fehler_titel"], text)
 
+        # B-073: Hat die Korrektur gegriffen? Nur dann gilt ein Wechsel zurück auf den alten Wert unten als Rückfall – sonst
+        # (alle Versuche gescheitert) bleibt es bei der Warnung „ließ sich nicht stellen“
+        rf_gesetzt = rf_korrektur and w.zustand(r.steuermodus) == rf_soll
+
         # ---- Leistung (ab 1.44.6, B-083): Netz-Lade-/Entladeleistung schreiben, mit Kontrolle und bis zu 3 Versuchen ----
         yield from self._leistung(w, a, gesperrt)
+
+        # ---- ab 1.47.0 (B-073): Rückfall gleich nach der Korrektur – bis 60 s nach Beginn beobachten ----
+        if rf_gesetzt and w.zustand(r.modus) == rf_modus:
+            rest = 60 - (w.jetzt().timestamp() - rf_start)
+            yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))
+            if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:
+                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)
+                yield self._log(text)
+                # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
+                if rf_melden:
+                    yield self._melde("fehler", t["fehler_titel"], text)
 
     def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool) -> Lauf:
         """Nach Moduswechsel und geänderter Leistung immer; bei Prüfung und Start nur, wenn sie sichtbar nicht passt (0 W

@@ -2,10 +2,20 @@
 
 ## 2.0.0b7 (in Arbeit)
 
+Neu:
+
 - Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 15 Blueprints, z. B. ein eigener Helfer für die
   Ladeleistung) werden beim Umzug gemerkt. Die Dialoge der Funktionen bieten sie weiter als Vorgabe an, auch wenn die
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion
   bleibt „Aus“, bis sie im Dialog eingeschaltet wird. Die Helfer von 1.x bleiben der Speicher von 2.0 (live gelesen).
+
+Nachgezogen aus 1.x v1.47.0:
+
+- Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
+  kommt ein Hinweis (wie 1.x B-073): Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter. Ins
+  Logbuch jedes Mal, als Meldung bei der Prüfung alle 5 Minuten nur zur vollen und halben Stunde, nach einem Neustart
+  sofort. Ging die Korrektur gar nicht durch, bleibt es bei „ließ sich nicht stellen“. Mit dem Blueprint aus v1.47.0
+  verglichen (71 Abläufe × Deutsch und Englisch, davon 16 neu).
 
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

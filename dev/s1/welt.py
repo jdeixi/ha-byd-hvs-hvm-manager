@@ -60,7 +60,8 @@ class Welt:
     """Zustände und Wechselrichter; ``ausfuehrer`` bekommt Auslöser und liefert Läufe (Generatoren, je ``yield`` 1 s)."""
 
     def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
-                 halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None):
+                 halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None,
+                 rueckfall=(), verloren=()):
         self.now = T0
         self.soc = soc
         self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
@@ -69,6 +70,11 @@ class Welt:
         self.fail_zahl = [(_zeit(a), _zeit(b)) for a, b in fail_zahl]
         self.stumm = [(_zeit(a), _zeit(b)) for a, b in stumm]
         self.rueck = rueck
+        # ab 1.47.0 (B-073): rueckfall = [(von, bis, nach_s, wert)] – ein zweites Programm schreibt den Steuermodus
+        # nach_s Sekunden nach jedem Setzen durch die Automation (auf einen anderen Wert) wieder auf ``wert``;
+        # verloren = [(von, bis)] – Schreiben des Steuermodus geht ohne Fehler verloren, er ist dabei 2 s „unavailable“
+        self.rueckfall = [(_zeit(a), _zeit(b), int(n), str(v)) for a, b, n, v in rueckfall]
+        self.verloren = [(_zeit(a), _zeit(b)) for a, b in verloren]
         self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
         self.gone = [(_zeit(a), _zeit(b)) for a, b in gone]
         self.drop_template = [(_zeit(a), _zeit(b)) for a, b in drop_template]
@@ -131,8 +137,17 @@ class Welt:
         if a == "select.select_option":
             if self.broken():
                 raise RuntimeError("Writing to the inverter failed: ModbusConnectionError")
+            if any(a_ <= self.now < b_ for a_, b_ in self.verloren):
+                alt = self.st.get(ent)
+                if alt != "unavailable":
+                    self.set(ent, "unavailable", None)
+                    self.extern.append((self.now + timedelta(seconds=2), ent, alt, None))
+                return
             self.writes.append((self.now, data["option"]))
             self.set(ent, data["option"], None)
+            for a_, b_, n_, v_ in self.rueckfall:
+                if a_ <= self.now < b_ and str(data["option"]) != v_:
+                    self.extern.append((self.now + timedelta(seconds=n_), ent, v_, None))
         elif a == "number.set_value":
             netz = str(ent).startswith("number.netz")
             if netz and (self.broken() or any(a_ <= self.now < b_ for a_, b_ in self.fail_zahl)):
@@ -492,8 +507,12 @@ class BlueprintAusfuehrer:
                 for _ in range(s):
                     yield 1
             elif "wait_template" in step:
-                h, m, s = (int(x) for x in step["timeout"].split(":"))
-                for _ in range(h * 3600 + m * 60 + s):
+                if "{{" in str(step["timeout"]):  # ab 1.47.0: Zeitlimit als Vorlage (Sekunden)
+                    sek = int(float(self.render(step["timeout"], ctx)))
+                else:
+                    h, m, s = (int(x) for x in step["timeout"].split(":"))
+                    sek = h * 3600 + m * 60 + s
+                for _ in range(sek):
                     if self.render(step["wait_template"], ctx) is True:
                         break
                     yield 1

@@ -28,6 +28,8 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
   nachlauf: 4      → Sekunden, bis die Ziel-Einspeisung nach „manual“ lesbar ist (Vorgabe 0)
   verzoegern: {"notstromreserve": 20} → Schreiben dieser Zahl wird angenommen (steht in der Liste), wirkt aber erst nach
                    so vielen Sekunden (langsamer Web-Zugang; B-085). {} = alles sofort
+  rueckfall: {"wert": "auto", "nach": 9} → ein zweites Programm schreibt den Steuermodus so viele Sekunden nach jedem
+                   Setzen (auf einen anderen Wert) wieder auf „wert“ (B-073; nicht in der Liste). {} = aus
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
@@ -59,6 +61,7 @@ class Zustand:
         self.ziel_max = 0.0
         self.nachlauf = 0.0
         self.verzoegern: dict = {}
+        self.rueckfall: dict = {}
         self.lesbar = False  # Ziel-Einspeisung lesbar (erst nach „manual“ und dem Nachlauf)
         self.liste: list = []
         self.entitaeten: list = []
@@ -135,6 +138,8 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             z.nachlauf = float(d["nachlauf"])
         if "verzoegern" in d:
             z.verzoegern = {k: float(v) for k, v in dict(d["verzoegern"] or {}).items()}
+        if "rueckfall" in d:
+            z.rueckfall = dict(d["rueckfall"] or {})
         if "einspeisung" in d:
             z.einspeisung = float(d["einspeisung"])
         if "optimierung" in d:

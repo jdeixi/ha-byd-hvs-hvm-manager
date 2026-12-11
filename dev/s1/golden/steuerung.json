@@ -9736,6 +9736,3269 @@
     "spitze": 11.589,
     "soc": 11.589
    }
+  },
+  {
+   "name": "r1 Laden aus Netz, zweites Programm schreibt auto 9 s nach jedem Setzen",
+   "minuten": 34,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "rueckfall": [
+     [
+      60,
+      2040,
+      9,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      309,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      609,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      909,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      1209,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1500,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      1509,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1800,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      1809,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      1809,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "8.6"
+    },
+    "spitze": 10.0,
+    "soc": 8.626
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      309,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      609,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      900,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      909,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      1209,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1500,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1500,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      1509,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      1800,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1800,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      1809,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      1809,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes)."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "8.6"
+    },
+    "spitze": 10.0,
+    "soc": 8.626
+   }
+  },
+  {
+   "name": "r2 einmaliger Rückfall: korrigiert, kein Hinweis",
+   "minuten": 10,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.1"
+    },
+    "spitze": 12.122,
+    "soc": 12.122
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.1"
+    },
+    "spitze": 12.122,
+    "soc": 12.122
+   }
+  },
+  {
+   "name": "r3 während der Beobachtung „Automatik“",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      320,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      323,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.3"
+    },
+    "spitze": 10.603,
+    "soc": 10.256
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      323,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.3"
+    },
+    "spitze": 10.603,
+    "soc": 10.256
+   }
+  },
+  {
+   "name": "r4 während der Beobachtung block_discharging",
+   "minuten": 10,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ],
+     [
+      320,
+      "select.steuermodus",
+      "block_discharging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.603,
+    "soc": 10.603
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.603,
+    "soc": 10.603
+   }
+  },
+  {
+   "name": "r6 Korrektur scheitert ganz, Steuermodus dabei kurz nicht verfügbar",
+   "minuten": 10,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "verloren": [
+     [
+      290,
+      480
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      390,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      440,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      450,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „charge_from_grid“ stellen (steht auf „auto“, Akku-Modus „Laden aus Netz“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.2"
+    },
+    "spitze": 10.599,
+    "soc": 10.234
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      390,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      440,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      450,
+      "logbuch",
+      "Battery control",
+      "Warning: the storage control mode could not be set to “charge_from_grid” (it is “auto”, battery mode “Laden aus Netz”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.2"
+    },
+    "spitze": 10.599,
+    "soc": 10.234
+   }
+  },
+  {
+   "name": "r5 Automatik, zweites Programm schreibt charge_from_grid",
+   "minuten": 12,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      190,
+      720,
+      9,
+      "charge_from_grid"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      309,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „charge_from_grid“ (gesetzt war „auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      603,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      609,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „charge_from_grid“ (gesetzt war „auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.828
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      309,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “charge_from_grid” (it had been set to “auto”, battery mode “Automatik”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      603,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      609,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “charge_from_grid” (it had been set to “auto”, battery mode “Automatik”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.828
+   }
+  },
+  {
+   "name": "r7 Rückfall schon während der eigenen Aktionen (2 s)",
+   "minuten": 12,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      190,
+      720,
+      2,
+      "charge_from_grid"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      603,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.84
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      603,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.84
+   }
+  },
+  {
+   "name": "r8 Rückfall erst nach 70 s: kein Hinweis",
+   "minuten": 11,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      70,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 11.0,
+    "soc": 11.0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "11.0"
+    },
+    "spitze": 11.0,
+    "soc": 11.0
+   }
+  },
+  {
+   "name": "r9 Rückfall nach 50 s: Hinweis",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      50,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      350,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.766,
+    "soc": 10.653
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      350,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.766,
+    "soc": 10.653
+   }
+  },
+  {
+   "name": "r10 Neustart mit hängendem Modus, Rückfall: Hinweis als Meldung",
+   "minuten": 3,
+   "welt": {
+    "soc": 60,
+    "st": {
+     "select.steuermodus": "charge_from_grid"
+    },
+    "changed": {
+     "input_select.akku_modus": -28800
+    },
+    "rueckfall": [
+     [
+      0,
+      60,
+      9,
+      "charge_from_grid"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „charge_from_grid“ (gesetzt war „auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      10,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „charge_from_grid“ (gesetzt war „auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "60.0"
+    },
+    "spitze": 60,
+    "soc": 59.992
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “charge_from_grid” (it had been set to “auto”, battery mode “Automatik”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      10,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: right after the correction the storage control mode was back at “charge_from_grid” (it had been set to “auto”, battery mode “Automatik”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes)."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "60.0"
+    },
+    "spitze": 60,
+    "soc": 59.992
+   }
+  },
+  {
+   "name": "r11 Entladen, zweites Programm schreibt auto",
+   "minuten": 10,
+   "welt": {
+    "soc": 60,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      9,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      309,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „discharge_to_grid“, Akku-Modus „Entladen“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.6"
+    },
+    "spitze": 60,
+    "soc": 59.591
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Entladen” – set to “discharge_to_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Entladen” – set to “discharge_to_grid”."
+     ],
+     [
+      309,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “discharge_to_grid”, battery mode “Entladen”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Entladen” – set to “discharge_to_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      600,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Entladen” – set to “discharge_to_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.6"
+    },
+    "spitze": 60,
+    "soc": 59.591
+   }
+  },
+  {
+   "name": "r12 Rückfall nach 57 s: Hinweis",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      57,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      357,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „auto“ (gesetzt war „charge_from_grid“, Akku-Modus „Laden aus Netz“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.804,
+    "soc": 10.697
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      357,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “auto” (it had been set to “charge_from_grid”, battery mode “Laden aus Netz”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.804,
+    "soc": 10.697
+   }
+  },
+  {
+   "name": "r13 Rückfall nach 64 s: kein Hinweis",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      64,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.842,
+    "soc": 10.741
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.7"
+    },
+    "spitze": 10.842,
+    "soc": 10.741
+   }
+  },
+  {
+   "name": "r14 Automatik, zweites Programm schreibt discharge_to_grid",
+   "minuten": 8,
+   "welt": {
+    "soc": 60,
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "discharge_to_grid",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      360,
+      9,
+      "discharge_to_grid"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „discharge_to_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „discharge_to_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      309,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „discharge_to_grid“ (gesetzt war „auto“, Akku-Modus „Automatik“). Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher darf nur eines steuern. Hinweise gibt das Protokoll von fronius_modbus (Einstellungen → System → Protokolle). Die Automation stellt ihn bei jeder Prüfung (alle 5 Minuten) wieder richtig.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.8"
+    },
+    "spitze": 60,
+    "soc": 59.836
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “discharge_to_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “discharge_to_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      309,
+      "logbuch",
+      "Battery control",
+      "Warning: right after the correction the storage control mode was back at “discharge_to_grid” (it had been set to “auto”, battery mode “Automatik”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "59.8"
+    },
+    "spitze": 60,
+    "soc": 59.836
+   }
+  },
+  {
+   "name": "r15 Korrektur erst im zweiten Versuch, Rückfall 71 s nach Beginn: kein Hinweis",
+   "minuten": 9,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "fail": [
+     [
+      290,
+      315
+     ]
+    ],
+    "rueckfall": [
+     [
+      315,
+      360,
+      50,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      320,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.749,
+    "soc": 10.601
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      320,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      320,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.749,
+    "soc": 10.601
+   }
+  },
+  {
+   "name": "r16 Rückfall und „Automatik“ in derselben Sekunde: kein Hinweis",
+   "minuten": 10,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      309,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "rueckfall": [
+     [
+      290,
+      305,
+      9,
+      "auto"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      309,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      312,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.3"
+    },
+    "spitze": 10.599,
+    "soc": 10.291
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Laden aus Netz” – set to “charge_from_grid”."
+     ],
+     [
+      309,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      312,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.3"
+    },
+    "spitze": 10.599,
+    "soc": 10.291
+   }
   }
  ]
 }

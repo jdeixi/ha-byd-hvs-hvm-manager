@@ -6,7 +6,7 @@
       fährt dieselben Szenarien mit steuerung_kern.py und vergleicht jede Spur mit der eingefrorenen
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
-die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
+die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
 from __future__ import annotations
@@ -146,6 +146,40 @@ def szenarien(probe):
     add("n29 Wechselrichter weg: Zahl nicht verfügbar, Schreiben scheitert", 9, user_events=START,
         extern=[(at(4, 50), NL, "unavailable", None), (at(8), NL, "0", None)], fail_zahl=[(at(4, 50), at(8))])
     add("n30 Prüfung: 50 W wird korrigiert", 8, user_events=START, extern=[(at(3), NL, "50", None)])
+    # ---- ab 1.47.0 (B-073): Rückfall gleich nach der Korrektur (Fälle wie dev/b073 r1–r6 von 1.x, dazu Grenzen) ----
+    SM = W.E["steuermodus"]
+    add("r1 Laden aus Netz, zweites Programm schreibt auto 9 s nach jedem Setzen", 34, user_events=START,
+        rueckfall=[(at(1), at(34), 9, "auto")])
+    add("r2 einmaliger Rückfall: korrigiert, kein Hinweis", 10, user_events=START, extern=[(at(3), SM, "auto", None)])
+    add("r3 während der Beobachtung „Automatik“", 12, user_events=START + [(at(5, 20), M, "Automatik", ADMIN)],
+        extern=[(at(3), SM, "auto", None)])
+    add("r4 während der Beobachtung block_discharging", 10, user_events=START,
+        extern=[(at(3), SM, "auto", None), (at(5, 20), SM, "block_discharging", None)])
+    add("r6 Korrektur scheitert ganz, Steuermodus dabei kurz nicht verfügbar", 10, user_events=START,
+        extern=[(at(3), SM, "auto", None)], verloren=[(at(4, 50), at(8))])
+    add("r5 Automatik, zweites Programm schreibt charge_from_grid", 12, soc=50, extern=[(at(3), SM, "charge_from_grid", None)],
+        rueckfall=[(at(3, 10), at(12), 9, "charge_from_grid")])
+    add("r7 Rückfall schon während der eigenen Aktionen (2 s)", 12, soc=50, extern=[(at(3), SM, "charge_from_grid", None)],
+        rueckfall=[(at(3, 10), at(12), 2, "charge_from_grid")])
+    add("r8 Rückfall erst nach 70 s: kein Hinweis", 11, user_events=START, extern=[(at(3), SM, "auto", None)],
+        rueckfall=[(at(4, 50), at(6), 70, "auto")])
+    add("r9 Rückfall nach 50 s: Hinweis", 8, user_events=START, extern=[(at(3), SM, "auto", None)],
+        rueckfall=[(at(4, 50), at(6), 50, "auto")])
+    add("r10 Neustart mit hängendem Modus, Rückfall: Hinweis als Meldung", 3, soc=60, st={SM: "charge_from_grid"},
+        changed={M: -8 * 3600}, rueckfall=[(at(0), at(1), 9, "charge_from_grid")])
+    # aus der Fehlerprobe (Lücken, die r1–r10 nicht zeigten)
+    add("r11 Entladen, zweites Programm schreibt auto", 10, soc=60, user_events=[(at(1), M, "Entladen", ADMIN)],
+        extern=[(at(3), SM, "auto", None)], rueckfall=[(at(4, 50), at(6), 9, "auto")])
+    add("r12 Rückfall nach 57 s: Hinweis", 8, user_events=START, extern=[(at(3), SM, "auto", None)],
+        rueckfall=[(at(4, 50), at(6), 57, "auto")])
+    add("r13 Rückfall nach 64 s: kein Hinweis", 8, user_events=START, extern=[(at(3), SM, "auto", None)],
+        rueckfall=[(at(4, 50), at(6), 64, "auto")])
+    add("r14 Automatik, zweites Programm schreibt discharge_to_grid", 8, soc=60, extern=[(at(3), SM, "discharge_to_grid", None)],
+        rueckfall=[(at(4, 50), at(6), 9, "discharge_to_grid")])
+    add("r15 Korrektur erst im zweiten Versuch, Rückfall 71 s nach Beginn: kein Hinweis", 9, user_events=START,
+        extern=[(at(3), SM, "auto", None)], fail=[(at(4, 50), at(5, 15))], rueckfall=[(at(5, 15), at(6), 50, "auto")])
+    add("r16 Rückfall und „Automatik“ in derselben Sekunde: kein Hinweis", 10, user_events=START + [(at(5, 9), M, "Automatik", ADMIN)],
+        extern=[(at(3), SM, "auto", None)], rueckfall=[(at(4, 50), at(5, 5), 9, "auto")])
     return s
 
 
