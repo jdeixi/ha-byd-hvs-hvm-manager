@@ -87,6 +87,12 @@ check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).leng
 // B-072 (ab v1.44.1): Die Karten finden die Begleit-Integration auch unter dem Namen von 2.0 (1.x ist hier aus)
 const domain = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; return c._lgDom(); })()`;
 check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "fronius_battery_manager", await ev(domain));
+// B-089 (ab v1.49.0): Der Lader von 1.x meldet die Paketversion von 1.x (globalThis.HA_BYD_LOGGER). Für 2.0 nimmt
+// werkzeuge/karten_holen.py die Zeile heraus: „Akku-Info“ zeigt nur die Kartenversion, keine Nummer von 1.x, keine Prüfung.
+const verZeile = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass;
+  return { g: typeof globalThis.HA_BYD_LOGGER, zeile: c._verLine() }; })()`;
+const vz = await ev(verZeile);
+check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089)", vz.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz.zeile), J(vz));
 // B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
 // nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.
 const rs20 = `(() => { const h = document.querySelector("home-assistant").hass, mk = (hh) => { const c = document.createElement("akku-steuerung-card"); c._hass = hh; return c._rs20(); };

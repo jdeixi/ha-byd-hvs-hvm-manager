@@ -150,7 +150,7 @@ const AKS_YIELD = { zp: ["full"], full: ["hold"], res: ["charge", "hold", "dis",
 const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["charge"], full: ["charge"] }, AKS_SLOW = { gr: ["charge"], peaks: ["charge"] };
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.38.4";
+const AKS_VERSION = "0.38.5";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -2281,10 +2281,10 @@ class AkkuSteuerungCard extends HTMLElement {
     btn.textContent = this._t(on ? "hold.stop" : "hold.start"); btn.classList.toggle("on", on); btn.disabled = !resId && !on;
     // Status; Ladesperre (Modul nachrüsten): an = Laden zusätzlich gesperrt
     const block = on && h.block && (this._s(h.block) || {}).state === "on", blockOn = block && (this._s(h.block_marker) || {}).state === "on";
-    // Halten über die Entladesperre: seen = der Wechselrichter zeigt sie (null = Register nicht bekannt); calm = seit dem letzten
-    // Wechsel von Schalter, Akku-Modus oder Merker sind 4 Minuten vergangen (so lange darf das Sperren oder Lösen dauern)
-    const dm = this._holdDmark(), seen = dm ? this._holdDseen() : null, last = (id) => { const s = this._s(id), x = s && Date.parse(s.last_changed); return isFinite(x) ? x : 0; };
-    const calm = dm && Date.now() - Math.max(this._holdSince(), last(c.mode_entity), last(h.discharge_marker)) > 240e3;
+    // Halten über die Entladesperre: seen = der Wechselrichter zeigt sie (Register, sonst Speicher-Steuermodus; null = weiß die Karte
+    // nicht); calm = seit dem letzten Wechsel von Schalter, Akku-Modus oder Merker sind 4 Minuten vergangen
+    const dm = this._holdDmark(), seen = dm ? this._holdDstate() : null;
+    const calm = dm && this._holdDcalm();
     // Beschreibung auf der Seite: Mit der Entladesperre stimmt „bei Stromausfall gibt der Wechselrichter ihn frei“ nicht
     const dsc = r.querySelector('.pp[data-fn="hold"] > p'), dtx = dsc ? this._t(dm || this._holdDnext() ? "d.dhold" : "d.hold") : "";
     if (dsc && dsc.textContent !== dtx) dsc.textContent = dtx;
@@ -2374,6 +2374,31 @@ class AkkuSteuerungCard extends HTMLElement {
     const c = this._config, ctl = this._s(c.storctl_entity), out = this._v(c.outwrte_entity), inn = this._v(c.inwrte_entity);
     if (!ctl || out == null || inn == null) return null;
     return String(ctl.state) !== "auto" && Math.abs(out) < 0.5 && inn >= 0.5;
+  }
+  // B-093 (0.38.5): Speicher-Steuermodus von fronius_modbus (Auswahl, translation_key ext_control_mode) – nur, wenn es genau
+  // eine gibt; ohne Entitäten-Liste am Namen (…_speicher_steuermodus / …_storage_control_mode)
+  _ctlSel() {
+    const h = this._hass || {}, E = h.entities;
+    if (E && this._csE === E) return this._csS;
+    const L = E ? Object.values(E).filter((e) => e.platform === "fronius_modbus" && e.translation_key === "ext_control_mode").map((e) => e.entity_id)
+      : Object.keys(h.states || {}).filter((id) => /^select\..*(speicher_steuermodus|storage_control_mode)$/.test(id));
+    this._csE = E; this._csS = L.length === 1 ? L[0] : null;
+    return this._csS;
+  }
+  // Steht die Entladesperre? true / false, null = weiß die Karte nicht. Zuerst die Steuerregister wie bisher; fehlen sie, der
+  // Speicher-Steuermodus – nur, wenn seine Auswahl „block_discharging“ kennt (Vorgabe des Blueprints Laden & Halten)
+  _holdDstate() {
+    const r = this._holdDseen();
+    if (r != null) return r;
+    const s = this._s(this._ctlSel());
+    if (!s || ["unknown", "unavailable"].includes(s.state)) return null;
+    const o = (s.attributes && s.attributes.options) || [];
+    return o.includes("block_discharging") ? s.state === "block_discharging" : null;
+  }
+  // seit dem letzten Wechsel von Schalter, Akku-Modus oder Merker 4 Minuten vergangen (so lange darf das Sperren oder Lösen dauern)
+  _holdDcalm() {
+    const c = this._config, h = c.hold || {}, last = (id) => { const s = this._s(id), x = s && Date.parse(s.last_changed); return isFinite(x) ? x : 0; };
+    return Date.now() - Math.max(this._holdSince(), last(c.mode_entity), last(h.discharge_marker)) > 240e3;
   }
   _setMode(m) {
     if (!m || !this._hass || this._readOnly()) return;
@@ -2686,7 +2711,9 @@ class AkkuSteuerungCard extends HTMLElement {
     const add = (l, v, k, o, cls) => L.push({ l: this._t("own." + l), v, k, o: o != null ? o : k ? this._fnName(k) : free, cls: cls || (k ? "on" : "free") });
     const mode = (this._s(c.mode_entity) || {}).state, chg = R("charge"), by = R("zp") ? "zp" : R("winter") ? "winter" : R("balance") ? "balance" : R("hold") ? "hold" : R("full") ? "full" : null;
     const inv = this._inverterText(), lock = c.hold && (this._s(c.hold.block_marker) || {}).state === "on", bk = c.hold && this._holdEnt("backup");
-    const dm = !!this._hold && this._holdDmark(), dsee = dm && this._holdDseen(); // Laden & Halten hält über die Entladesperre
+    // Laden & Halten hält über die Entladesperre – dieselbe Entscheidung wie die Zeile bei Laden & Halten (und damit der Kopf):
+    // der Wechselrichter zeigt sie, oder die Karte weiß es nicht und seit 4 Minuten hat sich nichts geändert (B-093, 0.38.5)
+    const dm = !!this._hold && this._holdDmark(), dst = dm ? this._holdDstate() : null, dsee = dm && (dst === true || (dst == null && this._holdDcalm()));
     if (bk && (this._s(bk) || {}).state === "on") add("mode", this._t("own.backup_v"), null);
     else if (chg) add("mode", this._tv("mode.", mode), by || "charge", by ? null : this._t("own.hand"));
     else if (inv.forced && !lock) add("mode", this._t("own.ext_v"), "charge", this._t("own.ext"), "warn");

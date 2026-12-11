@@ -5,7 +5,11 @@ Quelle ist das Karten-Paket aus 1.x („eine Quelle“, Entscheidung E2), und zw
 (dort arbeitet der Tab „Entwicklung“). Geholt wird der fertige Inhalt von ``dist/`` – den baut 1.x aus ``cards/``.
 
 Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
-- alle ``*.js`` aus ``dist/`` des Commits, unverändert;
+- alle ``*.js`` aus ``dist/`` des Commits, unverändert – bis auf eine Zeile im Lader: ``globalThis.HA_BYD_LOGGER = { paket:
+  "1.x", … }`` (ab 1.x v1.49.0, B-089) fällt weg. Sonst stünde in „Akku-Info“ die Paketversion von 1.x, und die Prüfung
+  „alte Fassung im Browser“ verglich Nummern von 1.x. Ohne die Zeile zeigt die Karte keine Paketzeile und prüft nicht
+  (so wie bei einzeln eingebundenen Karten); in 2.0 ändert sich die Adresse des Laders ohnehin mit jedem Inhalt (``?v=``
+  Stempel), und die Version von 2.0 steht auf der Seite der Integration;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -16,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,7 +28,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "0b034bf"  # v1.48.0, veröffentlicht 11.12.2026 (B-090: Akku-Zellen 0.35.0 und Akku-Bilanz 0.4.0 – Wirkungsgrad „–“ statt über 100 %, „Statistik prüfen“; Akku-Steuerung 0.38.4)
+STANDARD = "a7c5a80"  # v1.50.0, veröffentlicht 11.12.2026 (B-089/B-091/B-092 aus v1.49.0, B-093 aus v1.49.1, B-094: Akku-Zellen 0.37.0, Akku-Bilanz 0.5.0, Akku-Steuerung 0.38.5)
+LADER = "ha-byd-hvs-hvm-logger.js"
+_MELDUNG = re.compile(r"^// Paket-Version und Adresse dieser Datei[^\n]*\n(?://[^\n]*\n)*globalThis\.HA_BYD_LOGGER = [^\n]*\n?", re.M)
+
+
+def ohne_paketmeldung(lader: bytes) -> bytes:
+    """Die Meldung der Paketversion von 1.x aus dem Lader nehmen (siehe oben). Bricht ab, wenn sie anders aussieht."""
+    text = lader.decode("utf-8")
+    neu, n = _MELDUNG.subn("// 2.0: ohne globalThis.HA_BYD_LOGGER – die Version zeigt die Integration (werkzeuge/karten_holen.py)\n", text)
+    if "HA_BYD_LOGGER" in _MELDUNG.sub("", text) or n > 1:
+        raise SystemExit("Lader: Meldung HA_BYD_LOGGER hat eine unbekannte Form – karten_holen.py anpassen")
+    return neu.encode("utf-8")
 
 
 def git(*args: str) -> bytes:
@@ -36,6 +52,8 @@ def holen(commit: str) -> dict[str, bytes]:
     if not namen:
         raise SystemExit(f"{commit}: keine Karten in dist/")
     dateien = {Path(n).name: git("show", f"{voll}:{n}") for n in namen}
+    if LADER in dateien:
+        dateien[LADER] = ohne_paketmeldung(dateien[LADER])
     paket = json.loads(git("show", f"{voll}:hacs.json") or b"{}").get("name", "")
     try:  # Paketversion steht im Tag, falls es einen gibt
         tag = git("describe", "--tags", "--exact-match", voll).decode().strip()
