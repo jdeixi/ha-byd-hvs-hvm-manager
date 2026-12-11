@@ -40,6 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 VON = "umzug_von"  # in entry.data: entry_id des 1.x-Eintrags
 ERLEDIGT = "umzug_erledigt"  # in entry.data: Ergebnis (Zahlen), gesetzt nach dem ersten Start
 WARN = "umzug_warnungen"  # in entry.data: was der Dialog aus den Warn-Automationen von 1.x übernommen hat (Z-038)
+VORGABEN = "umzug_vorgaben"  # in entry.data: Eingaben der alten Steuer-Automationen je Funktion, für die Dialoge (Z-038)
 STORES = ("bmslog", "archiv")
 
 
@@ -124,5 +125,8 @@ async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
     if warn := entry.data.get(WARN):
         _LOGGER.info("Umzug von 1.x, Warnungen: aus %s übernommen %s; %s", warn.get("gefunden") or "–",
                      warn.get("uebernommen") or "–", "; ".join(warn.get("notizen") or []) or "–")
+    if gemerkt := entry.data.get(VORGABEN):
+        _LOGGER.info("Umzug von 1.x, Steuerung: Eingaben gemerkt für %s (Stufen bleiben „Aus“)",
+                     ", ".join(f"{art} ({len(werte)})" for art, werte in sorted(gemerkt.items())))
     hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
     return ergebnis

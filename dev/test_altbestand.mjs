@@ -4,6 +4,8 @@
 // 2) Hinweis „Alte Warn-Automation läuft noch“, wenn eine Warnung auf „Aktiv“ steht und eine alte derselben Art an ist;
 //    weg, sobald sie aus ist. Eine handgeschriebene Zellwarnung zählt mit, eine fremde Automation nicht.
 // 3) Die Regeln der Übernahme (zwei gleiche, Werte außerhalb, unklares Ziel) direkt mit dem Python von HA im Container.
+// 1b) Steuerung: Der Umzug merkt die Eingaben der alten Steuer-Automationen (Akku-Steuerung, Vollladen) in entry.data;
+//     die Dialoge zeigen sie auch, wenn die alten Automationen danach gelöscht sind. Stufen bleiben „Aus“, Optionen leer.
 // Nur Testdaten. Ändert und löscht in HA nur, was der Test selbst angelegt hat.
 import fs from "node:fs";
 import path from "node:path";
@@ -82,7 +84,15 @@ const s4 = await automation("fremd", { alias: "Fremde Automation", triggers: [{ 
 const s5 = await automation("steuer", { alias: "Steuer Automation", use_blueprint: { path: "test/andere_steuerung.yaml", input: {} } });
 check("Fünf Automationen angelegt", [s1, s2, s3, s4, s5].every((s) => s === 200), J([s1, s2, s3, s4, s5]));
 const A = { zell: "automation.alte_zellwarnung", frueh: "automation.alte_fruehwarnung", hand: "automation.handgeschriebene_zellwarnung", fremd: "automation.fremde_automation", steuer: "automation.steuer_automation" };
-check("Alle fünf laufen", !!(await bis(async () => { for (const e of Object.values(A)) { const z = await zustand(e); if (!z || z.state !== "on") return false; } return true; }, 30)));
+// Zwei alte Steuer-Automationen aus den Blueprints von 1.x, je mit einem eigenen Helfer (Z-038, Teil Steuerung)
+for (const n of ["fronius_akku_steuerung.yaml", "fronius_akku_vollladen.yaml"]) fs.writeFileSync(path.join(BP, n), bp1x(n));
+const s6 = await automation("alt_steuer", { alias: "Alte Steuerung", use_blueprint: { path: "test/fronius_akku_steuerung.yaml", input: {
+  power_entity: "input_number.test_leistung", storage_mode_entity: "select.test_steuermodus", grid_charge_entity: "number.test_netz_laden",
+  grid_discharge_entity: "number.test_netz_entladen" } } });
+const s7 = await automation("alt_voll", { alias: "Alter Vollladen", use_blueprint: { path: "test/fronius_akku_vollladen.yaml", input: { days_entity: "input_number.test_tage" } } });
+check("Zwei alte Steuer-Automationen angelegt", s6 === 200 && s7 === 200, J([s6, s7]));
+A.steuer_alt = "automation.alte_steuerung"; A.voll_alt = "automation.alter_vollladen";
+check("Alle Test-Automationen laufen", !!(await bis(async () => { for (const e of Object.values(A)) { const z = await zustand(e); if (!z || z.state !== "on") return false; } return true; }, 30)));
 
 // 1) Umzug
 await ha.callWS({ type: "config_entries/disable", entry_id: (await eintraege(ALT))[0].entry_id, disabled_by: "user" });
@@ -98,9 +108,9 @@ const zahl3 = await vorlage(ALT_ZAHL);
 check("Nach dem Umzug: integration_entities('byd_hvs_logger') = 0 (alter Shell-Leser liefe wieder)", zahl3 === "0", zahl3);
 const eintrag = (await eintraege(NEU))[0];
 // Optionen lesen: über den Dialog (Vorgaben = gespeicherte Werte)
-async function formular() {
+async function formular(schritt = "warnungen") {
   const f0 = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
-  const f1 = await ha.api(`/api/config/config_entries/options/flow/${f0.flow_id}`, { next_step_id: "warnungen" });
+  const f1 = await ha.api(`/api/config/config_entries/options/flow/${f0.flow_id}`, { next_step_id: schritt });
   const werte = {};
   const lauf = (schema) => { for (const s of schema || []) { if (s.type === "expandable") lauf(s.schema); else werte[s.name] = s.description && s.description.suggested_value !== undefined ? s.description.suggested_value : s.default; } };
   lauf(f1.data_schema);
@@ -116,6 +126,32 @@ check("Stufen bleiben „beobachten“", w.zellwarnung_stufe === "beobachten" &&
 const logs = execFileSync("sh", ["-c", `docker logs ${CONTAINER} 2>&1`], { maxBuffer: 64 * 1024 * 1024 }).toString();  // HA schreibt auf stderr
 const zeile = logs.split("\n").find((l) => l.includes("Umzug von 1.x, Warnungen:")) || "";
 check("Protokoll nennt die beiden Blueprint-Automationen, nicht die anderen", zeile.includes(A.zell) && zeile.includes(A.frueh) && !zeile.includes(A.hand) && !zeile.includes(A.fremd), zeile.slice(zeile.indexOf("Warnungen:"), zeile.indexOf("Warnungen:") + 160));
+
+// 1b) Steuerung: gemerkt, nicht übernommen
+const gespeichert = () => JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.config_entries"), "utf8")).data.entries.find((e) => e.domain === NEU);
+const ge = await bis(async () => { const e = gespeichert(); return e && e.data.umzug_vorgaben ? e : null; }, 20);
+const gm = (ge && ge.data.umzug_vorgaben) || {};
+check("entry.data merkt Steuerung (Leistung, Steuermodus) und Vollladen (Tage)", gm.steuerung && gm.steuerung.st_leistung === "input_number.test_leistung"
+  && gm.steuerung.st_steuermodus === "select.test_steuermodus" && gm.vollladen && gm.vollladen.vl_tage === "input_number.test_tage", J(gm));
+check("nur die beiden Funktionen gemerkt, keine Stufe", J(Object.keys(gm).sort()) === J(["steuerung", "vollladen"])
+  && !Object.values(gm).some((w) => Object.keys(w).some((k) => k.endsWith("_stufe"))), J(Object.keys(gm)));
+const opt = (ge && ge.options) || {};
+// Stufen stehen gar nicht in den Optionen: jede Funktion bleibt bei ihrer Vorgabe (Steuerung „aus“, Warnungen „beobachten“)
+check("Optionen: nichts davon übernommen, keine Stufe gesetzt", opt.st_leistung === undefined && opt.vl_tage === undefined
+  && !Object.keys(opt).some((k) => k.endsWith("_stufe")), J(Object.keys(opt)));
+const zeile2 = logs.split("\n").find((l) => l.includes("Umzug von 1.x, Steuerung:")) || "";
+check("Protokoll: Steuerung gemerkt für steuerung, vollladen (ohne IDs)", /steuerung \(\d+\), vollladen \(\d+\)/.test(zeile2) && !zeile2.includes("test_leistung"), zeile2.slice(zeile2.indexOf("Steuerung:")));
+let st = await formular("steuerung"), vl = await formular("vollladen");
+check("Dialog „Akku-Steuerung“: Leistung aus der alten Automation, Stufe aus", st.st_leistung === "input_number.test_leistung" && st.steuerung_stufe === "aus", J([st.st_leistung, st.steuerung_stufe]));
+check("Dialog „Vollladen“: Tage aus der alten Automation, Stufe aus", vl.vl_tage === "input_number.test_tage" && vl.vollladen_stufe === "aus", J([vl.vl_tage, vl.vollladen_stufe]));
+const zp = await formular("zeitplan");
+check("Dialog ohne alte Automation: Vorgabe des Pakets", zp.zp_plan === "input_text.akku_zeitplan_zeiten", J(zp.zp_plan));
+// alte Automationen löschen (nur die des Tests) → die Dialoge nehmen das Gemerkte
+for (const id of ["alt_steuer", "alt_voll"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
+check("alte Steuer-Automationen gelöscht", !!(await bis(async () => !(await zustand(A.steuer_alt)) && !(await zustand(A.voll_alt)), 20)));
+st = await formular("steuerung"); vl = await formular("vollladen");
+check("nach dem Löschen: Dialog „Akku-Steuerung“ zeigt das Gemerkte", st.st_leistung === "input_number.test_leistung" && st.st_steuermodus === "select.test_steuermodus", J([st.st_leistung, st.st_steuermodus]));
+check("nach dem Löschen: Dialog „Vollladen“ zeigt das Gemerkte", vl.vl_tage === "input_number.test_tage", J(vl.vl_tage));
 
 // 2) Hinweis: solange beobachten keiner
 await sleep(35000);

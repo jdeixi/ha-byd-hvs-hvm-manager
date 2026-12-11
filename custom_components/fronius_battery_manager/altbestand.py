@@ -14,6 +14,8 @@
   Steuerung in 2.0 höchstens als „Nur beobachten“ (``alte_steuerung``, Z-031). Eine handgeschriebene Steuerung erkennt
   2.0 nicht: Bezüge auf den Steuermodus haben auch alle anderen Steuer-Blueprints (Vollladen, Zeitplan …), die neben
   2.0 weiterlaufen sollen.
+- **Umzug, Steuerung** (``steuer_fuer_umzug``): die Eingaben aller alten Steuer-Automationen werden in ``entry.data``
+  gemerkt und sind Vorgaben der Dialoge, wenn die alte Automation weg ist (``vorgaben``). Stufen nie, Optionen bleiben.
 - **Doppelt** (``alte_warnungen``, für den Hinweis unter „Reparaturen“): eingeschaltete Automationen aus einem der
   beiden Warn-Blueprints, dazu für die Zellwarnung alle **ohne Blueprint**, die laut HA die Kennzahl-Sensoren „tiefste
   Zellspannung“ oder „Zellen-Spreizung“ lesen (so findet HA auch eine handgeschriebene). Automationen aus anderen
@@ -29,6 +31,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 
+from . import const as _const
 from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
@@ -1039,3 +1042,53 @@ def woche_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     if "wb_tag" in optionen:
         optionen["wb_tag"] = str(optionen["wb_tag"]).strip()
     return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Umzug: die Eingaben aller alten Steuer-Automationen einmal merken (Z-038)
+#
+# Die Helfer von 1.x bleiben der Speicher von 2.0 (Rollen, live gelesen) – zu übernehmen gibt es dort nichts. Was beim
+# Umzug verloren gehen könnte, sind die Eingaben der Blueprint-Automationen (z. B. ein anderer Helfer für die
+# Ladeleistung): Die Dialoge lesen sie erst beim Öffnen aus der alten Automation. Darum merkt der Umzug sie alle in
+# ``entry.data`` (umzug.VORGABEN). Ein Dialog nimmt weiter zuerst die alte Automation, wenn es sie (genau einmal) gibt,
+# sonst das Gemerkte. Gemerkt wird nie eine Stufe von 2.0: jede Funktion bleibt „Aus“, bis der Nutzer sie im Dialog
+# einschaltet. Die Optionen ändert der Umzug dafür nicht.
+
+UMZUG_VORGABEN: dict[str, Any] = {
+    "steuerung": lambda h: steuer_vorgaben(h)[0], "halten": lambda h: halten_vorgaben(h)[0],
+    "ladesperre": ladesperre_vorgaben, "lade_bremse": lade_bremse_vorgaben, "entlade_bremse": entlade_bremse_vorgaben,
+    "vollladen": vollladen_vorgaben, "sanft": sanft_vorgaben, "zeitplan": zeitplan_vorgaben,
+    "netzziel": netzziel_vorgaben, "lastspitzen": lastspitzen_vorgaben, "reserve": reserve_vorgaben,
+    "winter": winter_vorgaben, "kalib": kalib_vorgaben, "ausgleich": ausgleich_vorgaben, "knoepfe": knoepfe_vorgaben,
+    "woche": woche_vorgaben,
+}
+_STUFEN = frozenset(v for k, v in vars(_const).items() if k.startswith("CONF_") and k.endswith("_STUFE"))
+
+
+def _ohne_stufen(werte: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in (werte or {}).items() if k not in _STUFEN}
+
+
+@callback
+def steuer_fuer_umzug(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    """{Funktion: Vorgaben} aus den alten Blueprint-Automationen, nur nicht leere. Nie eine Ausnahme."""
+    gemerkt: dict[str, dict[str, Any]] = {}
+    for art, lesen in UMZUG_VORGABEN.items():
+        try:
+            werte = _ohne_stufen(lesen(hass))
+        except Exception:  # noqa: BLE001 – Altbestand lesen darf den Umzug nie verhindern
+            _LOGGER.exception("Vorgaben „%s“ von 1.x nicht lesbar – nicht gemerkt", art)
+            continue
+        if werte:
+            gemerkt[art] = werte
+    return gemerkt
+
+
+@callback
+def vorgaben(hass: HomeAssistant, gemerkt: Any, art: str) -> dict[str, Any]:
+    """Vorgaben für einen Dialog: aus der alten Automation, wenn sie etwas liefert, sonst das beim Umzug Gemerkte."""
+    jetzt = _ohne_stufen(UMZUG_VORGABEN[art](hass))
+    if jetzt:
+        return jetzt
+    alt = gemerkt.get(art) if isinstance(gemerkt, dict) else None
+    return _ohne_stufen(alt) if isinstance(alt, dict) else {}

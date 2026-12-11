@@ -676,9 +676,12 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
             if user_input.get("uebernehmen", True):
                 # Warnungen: Vorgaben aus den Blueprint-Automationen von 1.x (Z-038); die Stufe bleibt „Nur beobachten“
                 warn, notizen, gefunden = altbestand.fuer_umzug(self.hass)
+                # Steuerung: Eingaben der alten Blueprint-Automationen nur merken (Vorgaben der Dialoge), Stufen bleiben „Aus“
+                gemerkt = altbestand.steuer_fuer_umzug(self.hass)
                 return self.async_create_entry(
                     title=NAME, data={umzug.VON: alt.entry_id,
-                                      umzug.WARN: {"gefunden": gefunden, "uebernommen": sorted(warn), "notizen": notizen}},
+                                      umzug.WARN: {"gefunden": gefunden, "uebernommen": sorted(warn), "notizen": notizen},
+                                      **({umzug.VORGABEN: gemerkt} if gemerkt else {})},
                     options={**umzug.einstellungen(alt), **warn})
             self._ohne_umzug = True
             return await self.async_step_user()
@@ -700,6 +703,10 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         # eigener Name: `self.config_entry` stellt Home Assistant erst ab 2024.12 selbst bereit (2024.11 kennt es nicht)
         self._entry = entry
 
+    def _vorgaben(self, art: str) -> dict[str, Any]:
+        """Vorgaben aus der alten Automation, sonst aus dem beim Umzug Gemerkten (Z-038)."""
+        return altbestand.vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art)
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
                                                                       "bremsen", "vollladen", "netzladen_sanft",
@@ -714,8 +721,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Ladesperre“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben, _notizen = altbestand.halten_vorgaben(self.hass)
-        vorgaben = {**vorgaben, **altbestand.ladesperre_vorgaben(self.hass)}
+        vorgaben = {**self._vorgaben("halten"), **self._vorgaben("ladesperre")}
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*HALTEN_ROLLEN, *LADESPERRE_ROLLEN):
@@ -755,8 +761,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Akku-Steuerung“, die Notstromreserve (leer) aus „Laden & Halten“. Vorgaben aus den alten Automationen."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.lade_bremse_vorgaben(self.hass)
-        vorgaben_eb = altbestand.entlade_bremse_vorgaben(self.hass)
+        vorgaben = self._vorgaben("lade_bremse")
+        vorgaben_eb = self._vorgaben("entlade_bremse")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN):
@@ -805,7 +811,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         aus der alten Automation „Vollladen“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.vollladen_vorgaben(self.hass)
+        vorgaben = self._vorgaben("vollladen")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in VOLLLADEN_ROLLEN:
@@ -836,7 +842,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         Automation „Sanftes Netzladen“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.sanft_vorgaben(self.hass)
+        vorgaben = self._vorgaben("sanft")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in SANFT_ROLLEN:
@@ -866,7 +872,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         Notstromreserve und das Vollladen kommen aus den anderen Dialogen. Vorgaben aus der alten Automation „Zeitplan“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.zeitplan_vorgaben(self.hass)
+        vorgaben = self._vorgaben("zeitplan")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in ZEITPLAN_ROLLEN:
@@ -893,7 +899,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Akku-Steuerung“. Vorgaben aus der alten Automation „Spitzen kappen und Einspeisen“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.netzziel_vorgaben(self.hass)
+        vorgaben = self._vorgaben("netzziel")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in NETZZIEL_ROLLEN:
@@ -924,7 +930,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .lastspitzen import vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.lastspitzen_vorgaben(self.hass)
+        vorgaben = self._vorgaben("lastspitzen")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in LASTSPITZEN_ROLLEN:
@@ -952,7 +958,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .reserve import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.reserve_vorgaben(self.hass)
+        vorgaben = self._vorgaben("reserve")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in RESERVE_ROLLEN:
@@ -992,7 +998,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .winter_schonung import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.winter_vorgaben(self.hass)
+        vorgaben = self._vorgaben("winter")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in WINTER_ROLLEN:
@@ -1031,7 +1037,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .kalibrierhilfe import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.kalib_vorgaben(self.hass)
+        vorgaben = self._vorgaben("kalib")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*KALIB_ROLLEN, CONF_KALIB_SKRIPT):
@@ -1066,7 +1072,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .ausgleich import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.ausgleich_vorgaben(self.hass)
+        vorgaben = self._vorgaben("ausgleich")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in AUSGLEICH_ROLLEN:
@@ -1107,7 +1113,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .knoepfe import vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.knoepfe_vorgaben(self.hass)
+        vorgaben = self._vorgaben("knoepfe")
         if user_input is not None:
             neu = dict(user_input)
             neu[CONF_KNOEPFE_PERSONEN] = [str(x).strip() for x in (neu.get(CONF_KNOEPFE_PERSONEN) or []) if str(x or "").strip()]
@@ -1134,7 +1140,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .wochenbericht import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = altbestand.woche_vorgaben(self.hass)
+        vorgaben = self._vorgaben("woche")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in WOCHE_ROLLEN:
@@ -1169,7 +1175,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         """Akku-Steuerung (Baustein 1): Stufe, Meldung, Entitäten. Vorgaben aus der alten Automation „Akku-Steuerung“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben, _notizen = altbestand.steuer_vorgaben(self.hass)
+        vorgaben = self._vorgaben("steuerung")
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
