@@ -7,8 +7,11 @@
 // 1b) Steuerung: Der Umzug merkt die Eingaben der alten Steuer-Automationen (Akku-Steuerung, Vollladen) in entry.data;
 //     die Dialoge zeigen sie auch, wenn die alten Automationen danach gelöscht sind. Stufen bleiben „Aus“, Optionen leer.
 // 1c) Aufräum-Liste (Menü „Aufräumen nach dem Umzug“): alte Automationen je Funktion mit Urteil, Blueprint-Dateien,
-//     nur lesend (Eintrag danach gleich). „kann gelöscht werden“ erst, wenn die Eingaben gesichert sind; eine Automation
-//     ohne Blueprint-Datei (nicht verfügbar) wird auf beiden Fassungen gefunden.
+//     nur lesend (Eintrag danach gleich). „kann gelöscht werden“ erst, wenn kein Wert der alten Automation verloren geht;
+//     „erst speichern“ nur, wenn der Dialog ihre Werte wirklich zeigt (geprüft: Dialog speichern → in den Optionen); bei
+//     mehreren alten Automationen einer Funktion „selbst vergleichen“. Eine ohne Blueprint-Datei („nicht verfügbar“) wird
+//     auf beiden Fassungen gefunden; ihr Urteil muss zu dem passen, was der Dialog wirklich zeigt (gemessen: beide
+//     Fassungen „nicht lesbar“, der Dialog zeigt ihre Werte nicht).
 // Nur Testdaten. Ändert und löscht in HA nur, was der Test selbst angelegt hat.
 import fs from "node:fs";
 import path from "node:path";
@@ -203,7 +206,7 @@ await ha.callWS({ type: "call_service", domain: "automation", service: "turn_off
 await bis(async () => (await zustand(A.voll_alt))?.state === "off", 10);
 L = (await aufraeumen()).liste;
 check("Aufräumen: Eingaben seit dem Umzug geändert → erst den Dialog „Vollladen“ speichern",
-  L.includes(`(\`${A.voll_alt}\`) – aus – erst den Dialog „Vollladen“ einmal speichern (sonst gehen ihre Eingaben verloren), dann löschen`),
+  L.includes(`(\`${A.voll_alt}\`) – aus – erst den Dialog „Vollladen“ einmal speichern (er zeigt ihre Eingaben, sonst gehen sie verloren), dann löschen`),
   L.split("\n").find((z) => z.includes(A.voll_alt)));
 // Dialog speichern (Stufe bleibt „aus“) → Eingaben in den Optionen → kann weg
 const sp = await speichern("vollladen");
@@ -214,17 +217,44 @@ await warteAuf(NEU, "loaded");
 L = (await aufraeumen()).liste;
 check("Aufräumen: nach dem Speichern → kann gelöscht werden", L.includes(`(\`${A.voll_alt}\`) – aus – kann gelöscht werden`),
   L.split("\n").find((z) => z.includes(A.voll_alt)));
+// eine zweite alte Vollladen-Automation → der Dialog liest keine mehr → beide „mehrere“, keine „kann weg“
+await automation("alt_voll2", { alias: "Zweiter Vollladen", use_blueprint: { path: "test/fronius_akku_vollladen.yaml", input: { days_entity: "input_number.test_tage3" } } });
+A.voll2 = "automation.zweiter_vollladen";
+check("zweite alte Vollladen-Automation angelegt", !!(await bis(async () => !!(await zustand(A.voll2)), 20)));
+await ha.callWS({ type: "call_service", domain: "automation", service: "turn_off", service_data: { entity_id: A.voll2 } });
+await bis(async () => (await zustand(A.voll2))?.state === "off", 10);
+L = (await aufraeumen()).liste;
+check("Aufräumen: zwei alte Vollladen → beide „mehrere“, keine „kann weg“", [A.voll_alt, A.voll2].every((e) =>
+  L.includes(`(\`${e}\`) – aus – mehrere alte Automationen – der Dialog „Vollladen“ übernimmt keine`)), L.split("\n").filter((z) => z.includes("vollladen")).join(" | "));
+const vl2 = await formular("vollladen");
+check("…und der Dialog zeigt den Wert der zweiten wirklich nicht", vl2.vl_tage !== "input_number.test_tage3", J(vl2.vl_tage));
+await ha.fetchWithAuth("/api/config/automation/config/alt_voll2", { method: "DELETE" });
+check("zweite gelöscht", !!(await bis(async () => !(await zustand(A.voll2)), 20)));
 // Blueprint-Datei zuerst gelöscht: die Automation ist „nicht verfügbar“, wird aber gefunden (2024.11 nur über raw_config)
 fs.writeFileSync(path.join(BP, "fronius_akku_zeitplan.yaml"), bp1x("fronius_akku_zeitplan.yaml"));
-const s8 = await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve" } } });
+const s8 = await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve", plan_entity: "input_text.test_plan" } } });
 A.zeit_alt = "automation.alter_zeitplan";
 check("alte Zeitplan-Automation angelegt", s8 === 200 && !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "on", 20)), String(s8));
 fs.unlinkSync(path.join(BP, "fronius_akku_zeitplan.yaml"));
 await ha.callWS({ type: "call_service", domain: "automation", service: "reload", service_data: {} });
 check("ohne Blueprint-Datei: nicht verfügbar", !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "unavailable", 20)), (await zustand(A.zeit_alt))?.state);
 L = (await aufraeumen()).liste;
-check("Aufräumen: nicht verfügbare Automation unter „Zeitplan“ – erst speichern", L.includes("**Zeitplan** (2.0: Aus)")
-  && L.includes(`(\`${A.zeit_alt}\`) – nicht verfügbar – erst den Dialog „Zeitplan“ einmal speichern`), L.split("\n").find((z) => z.includes(A.zeit_alt)));
+const zeitZeile = L.split("\n").find((z) => z.includes(A.zeit_alt)) || "";
+const zpDialog = await formular("zeitplan");
+const zeigt = zpDialog.zp_plan === "input_text.test_plan";
+check("Aufräumen: nicht verfügbare Automation unter „Zeitplan“ gefunden", L.includes("**Zeitplan** (2.0: Aus)") && zeitZeile.includes(`(\`${A.zeit_alt}\`) – nicht verfügbar – `), zeitZeile);
+if (zeigt) {  // der Dialog liest ihre Eingaben → „erst speichern“, und Speichern übernimmt sie wirklich
+  check("Dialog zeigt ihren Plan → Urteil „erst speichern“", zeitZeile.includes("erst den Dialog „Zeitplan“ einmal speichern"), zeitZeile);
+  const spz = await speichern("zeitplan");
+  const oz = await bis(async () => { const e = gespeichert(); return e && e.options.zp_plan === "input_text.test_plan" ? e.options : null; }, 20);
+  check("…gespeichert: Plan in den Optionen", spz.type === "create_entry" && !!oz, spz.type);
+  await warteAuf(NEU, "loaded");
+  L = (await aufraeumen()).liste;
+  check("…danach kann sie weg", L.includes(`(\`${A.zeit_alt}\`) – nicht verfügbar – kann gelöscht werden`), L.split("\n").find((z) => z.includes(A.zeit_alt)));
+} else {  // der Dialog liest sie nicht → nie „erst speichern“ oder „kann weg“
+  check("Dialog zeigt ihren Plan nicht → Urteil „nicht lesbar – selbst vergleichen“",
+    zeitZeile.includes("ihre Eingaben sind nicht lesbar – selbst mit dem Dialog „Zeitplan“ vergleichen"), zeitZeile);
+}
 check("Aufräumen: gelöschte Datei nicht mehr in der Liste", !L.includes("fronius_akku_zeitplan.yaml"));
 await ha.fetchWithAuth("/api/config/automation/config/alt_zeit", { method: "DELETE" });
 
@@ -250,6 +280,10 @@ await svc("select", "select_option", { entity_id: STUFE.zell, option: "aktiv" })
 check("Zellwarnung auf aktiv", !!(await bis(async () => (await zustand(STUFE.zell)).state === "aktiv", 20)));
 let h = await bis(hinweis, 150);
 check("Aktiv + alte an: Hinweis erscheint", !!h);
+L = (await aufraeumen()).liste;
+check("Aufräumen bei Zellwarnung „Aktiv“: alte ausschalten, sonst kommt jede Warnung doppelt", L.includes("**Zellwarnung** (2.0: Aktiv)")
+  && L.includes(`- Alte Zellwarnung (\`${A.zell}\`) – an – ausschalten: solange sie an ist, kommt jede Warnung doppelt`)
+  && L.includes(`(\`${A.hand}\`) – an – ohne Blueprint von 1.x – selbst prüfen`), L.split("\n").filter((z) => z.includes("zellwarnung")).join(" | "));
 if (h) {
   const t = J(h.translation_placeholders || {});
   check("Hinweis nennt alte Zell (Blueprint) und die handgeschriebene, nicht Früh/fremd/Steuerung", t.includes(A.zell) && t.includes(A.hand) && !t.includes(A.frueh) && !t.includes(A.fremd) && !t.includes(A.steuer), (h.translation_placeholders || {}).warn_links);

@@ -1154,20 +1154,43 @@ def blueprint_dateien(wurzel: str) -> list[str]:
     return sorted(f.relative_to(p).as_posix() for f in p.rglob("*.yaml") if f.name in ALLE_BLUEPRINTS)
 
 
-def _gesichert(hass: HomeAssistant, art: str, stufe_opt: str, options: dict[str, Any], gemerkt: Any,
-               bp: list[str], bp_gelesen: int) -> bool:
-    """Gehen die Eingaben der alten Automation verloren, wenn man sie löscht? Nein, wenn der Dialog gespeichert ist (die
-    Stufe steht dann immer in den Optionen, mit allen gezeigten Feldern) oder wenn genau eine alte Automation dasselbe
-    liefert, was der Umzug gemerkt hat. Leer zählt nicht als gleich (lieber einmal zu oft speichern)."""
-    if stufe_opt in options:
-        return True
-    if art in ("zell", "frueh"):  # der Umzug übernimmt die Warnungen in die Optionen
-        return any(opt in options for opt in _OPTIONEN[ZELL if art == "zell" else FRUEH])
-    if len(bp) != 1 or bp_gelesen != 1:  # mehrere oder nicht lesbar (2024.11: nicht verfügbar) → nicht vergleichbar
-        return False
-    jetzt = _ohne_stufen(UMZUG_VORGABEN[art](hass))
-    alt = gemerkt.get(art) if isinstance(gemerkt, dict) else None
-    return bool(jetzt) and isinstance(alt, dict) and jetzt == _ohne_stufen(alt)
+def _gleich(a: Any, b: Any) -> bool:
+    """Gleicher Wert im Dialog wie in der alten Automation (Zahlen als Zahl, Texte ohne Rand)."""
+    zahl = (int, float)
+    if isinstance(a, zahl) and isinstance(b, zahl) and not isinstance(a, bool) and not isinstance(b, bool):
+        return abs(float(a) - float(b)) < 1e-9
+    return str(a).strip() == str(b).strip()
+
+
+def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gemerkt: Any, ent: Any) -> str:
+    """Was geschähe mit den Eingaben der EINZIGEN alten Blueprint-Automation einer Funktion, wenn man sie löscht.
+
+    Die Dialoge nehmen jeden Wert so: eigene Option → alte Automation (nur wenn es genau eine lesbare gibt) → beim Umzug
+    Gemerktes → Vorgabe. Also je Wert der alten Automation: steht er schon so in den Optionen oder (ohne Option) im
+    Gemerkten, geht nichts verloren; fehlt er nur, zeigt ihn der Dialog und Speichern übernimmt ihn; steht in den Optionen
+    etwas anderes, übernimmt Speichern nichts. Die Warnungen lesen alte Automationen im Dialog nie (nur der Umzug)."""
+    from . import aufraeumen as AR  # noqa: PLC0415
+
+    if not getattr(ent, "referenced_blueprint", None) or (getattr(ent, "raw_blueprint_inputs", None) is None
+                                                        and getattr(ent, "_blueprint_inputs", None) is None):
+        return AR.UNLESBAR  # 2024.11: eine „nicht verfügbare“ (Blueprint-Datei weg) – der Dialog findet sie nicht
+    warnung = art in ("zell", "frueh")
+    if warnung:
+        jetzt = warn_optionen({ZELL if art == "zell" else FRUEH: [(ent.entity_id, _eingaben(ent))]})[0]
+        merk: dict[str, Any] = {}
+    else:
+        jetzt = _ohne_stufen(UMZUG_VORGABEN[art](hass))
+        alt = gemerkt.get(art) if isinstance(gemerkt, dict) else None
+        merk = _ohne_stufen(alt) if isinstance(alt, dict) else {}
+    anders = fehlt = False
+    for k, v in jetzt.items():
+        if k in options:
+            anders = anders or not _gleich(options[k], v)
+        elif k not in merk or not _gleich(merk[k], v):
+            fehlt = True
+    if anders or (fehlt and warnung):
+        return AR.ANDERS
+    return AR.SPEICHERN if fehlt else AR.WEG
 
 
 @callback
@@ -1204,14 +1227,18 @@ def aufraeum_daten(hass: HomeAssistant, options: dict[str, Any], gemerkt: Any,
             an = sorted(a.entity_id for a in zeilen if a.zustand == "on")
             if sperre is None or sorted(sperre) != an:
                 _LOGGER.warning("Aufräum-Liste „%s“: an %s, die Sperre sieht %s – nicht prüfbar", art, an, sperre)
-                funktionen.append(AR.Funktion(art, stufe, False, None, doppelt))
+                funktionen.append(AR.Funktion(art, stufe, None, doppelt))
                 continue
-            gelesen = sum(1 for e in bp if getattr(ents[e], "referenced_blueprint", None))
-            sicher = _gesichert(hass, art, stufe_opt, options, gemerkt, bp, gelesen)
-            funktionen.append(AR.Funktion(art, stufe, sicher, tuple(zeilen), doppelt))
+            if len(bp) == 1:
+                eingaben = {bp[0]: _eingaben_urteil(hass, art, options, gemerkt, ents[bp[0]])}
+            else:  # mehrere: der Dialog liest keine davon
+                eingaben = {e: AR.MEHRERE for e in bp}
+            zeilen = [AR.Alte(a.entity_id, a.name, a.zustand, a.blueprint, eingaben.get(a.entity_id, AR.UNLESBAR))
+                      for a in zeilen]
+            funktionen.append(AR.Funktion(art, stufe, tuple(zeilen), doppelt))
         except Exception:  # noqa: BLE001 – die Liste darf nie scheitern
             _LOGGER.warning("Aufräum-Liste „%s“ nicht prüfbar", art, exc_info=True)
-            funktionen.append(AR.Funktion(art, stufe, False, None, doppelt))
+            funktionen.append(AR.Funktion(art, stufe, None, doppelt))
     liste = []
     for pfad in dateien:
         benutzt = sum(1 for ent in (ents or {}).values() if _bp_pfad(ent) == pfad) if ents is not None else 1

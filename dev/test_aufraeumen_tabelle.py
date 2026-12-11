@@ -23,28 +23,34 @@ def check(name, cond, info=""):
 
 # ---- Urteil: jede Zelle ----
 erwartet = {
-    # (blueprint, zustand, stufe, sicher): urteil
+    # (blueprint, zustand, stufe, eingaben): urteil
 }
 for stufe in ("aus", "beobachten", "aktiv"):
-    for sicher in (True, False):
-        erwartet[(True, "on", stufe, sicher)] = A.AUSSCHALTEN if stufe == "aktiv" else A.NOETIG
+    for eing in A.EINGABEN:
+        erwartet[(True, "on", stufe, eing)] = A.AUSSCHALTEN if stufe == "aktiv" else A.NOETIG
         for zustand in ("off", "unavailable", "unknown"):
-            erwartet[(True, zustand, stufe, sicher)] = A.WEG if sicher else A.SPEICHERN
+            erwartet[(True, zustand, stufe, eing)] = eing
         for zustand in ("on", "off", "unavailable"):
-            erwartet[(False, zustand, stufe, sicher)] = A.HAND
-for (bp, zustand, stufe, sicher), soll in erwartet.items():
-    ist = A.urteil(stufe, A.Alte("automation.x", "X", zustand, bp), sicher)
-    check(f"Urteil Blueprint={bp} {zustand} Stufe {stufe} sicher={sicher} → {soll}", ist == soll, ist)
+            erwartet[(False, zustand, stufe, eing)] = A.HAND
+for (bp, zustand, stufe, eing), soll in erwartet.items():
+    ist = A.urteil(stufe, A.Alte("automation.x", "X", zustand, bp, eing))
+    check(f"Urteil Blueprint={bp} {zustand} Stufe {stufe} Eingaben={eing} → {soll}", ist == soll, ist)
 check("„kann weg“ nie ohne Blueprint", all(s != A.WEG for (bp, *_), s in erwartet.items() if not bp))
 check("„kann weg“ nie, wenn an", all(s != A.WEG for (bp, z, *_), s in erwartet.items() if z == "on"))
-check("„kann weg“ nie, wenn nicht gesichert", all(s != A.WEG for (*_, si), s in erwartet.items() if not si))
+check("„kann weg“ nur, wenn nichts verloren geht", all(e == A.WEG for (*_, e), s in erwartet.items() if s == A.WEG))
+check("unbekannte Angabe → „nicht lesbar“, nie „kann weg“", A.urteil("aus", A.Alte("automation.x", "X", "off", True, "?")) == A.UNLESBAR)
+check("ohne Angabe → „nicht lesbar“", A.urteil("aus", A.Alte("automation.x", "X", "off", True)) == A.UNLESBAR)
 
 # ---- Text ----
 F = [
-    A.Funktion("steuerung", "aktiv", True, (A.Alte("automation.akku_steuerung", "Akku-Steuerung", "on", True),)),
-    A.Funktion("vollladen", "aus", False, (A.Alte("automation.voll", "Voll `x` *fett*\n[a](b)", "off", True),)),
-    A.Funktion("lade_bremse", "beobachten", True, None),
-    A.Funktion("zeitplan", "aus", True, ()),
+    A.Funktion("steuerung", "aktiv", (A.Alte("automation.akku_steuerung", "Akku-Steuerung", "on", True),)),
+    A.Funktion("vollladen", "aus", (A.Alte("automation.voll", "Voll `x` *fett*\n[a](b)", "off", True, A.SPEICHERN),)),
+    A.Funktion("lade_bremse", "beobachten", None),
+    A.Funktion("zeitplan", "aus", ()),
+    A.Funktion("netzziel", "aus", (A.Alte("automation.n1", "N1", "off", True, A.MEHRERE), A.Alte("automation.n2", "N2", "off", True, A.MEHRERE))),
+    A.Funktion("sanft", "aus", (A.Alte("automation.s", "S", "unavailable", True, A.UNLESBAR),)),
+    A.Funktion("winter", "aus", (A.Alte("automation.w", "W", "off", True, A.ANDERS),)),
+    A.Funktion("reserve", "aus", (A.Alte("automation.r", "R", "off", True, A.WEG),)),
 ]
 D = [A.Datei("x/fronius_akku_steuerung.yaml", 1), A.Datei("x/fronius_akku_zeitplan.yaml", 0)]
 de = A.text(F, D, "de")
@@ -55,17 +61,22 @@ check("Text: Vollladen erst speichern, mit Dialogname", "– aus – erst den Di
 check("Text: Name als Klartext, Markdown entwertet, eine Zeile", "- Voll \\`x\\` \\*fett\\* \\[a\\](b) (`automation.voll`)" in de, de.split("\n")[5] if len(de.split("\n")) > 5 else de)
 check("Text: nicht prüfbar", "**Lade-Bremse** (2.0: Nur beobachten)\n- nicht prüfbar – lieber nichts löschen" in de)
 check("Text: Funktion ohne alte Automationen fehlt", "zeitplan" not in de.lower().split("blueprint-dateien")[0])
+check("Text: mehrere", "- N1 (`automation.n1`) – aus – mehrere alte Automationen – der Dialog „Netzziel“ übernimmt keine" in de)
+check("Text: nicht lesbar", "- S (`automation.s`) – nicht verfügbar – ihre Eingaben sind nicht lesbar – selbst mit dem Dialog „Sanftes Netzladen“" in de)
+check("Text: anders", "- W (`automation.w`) – aus – im Dialog „Winter-Schonung“ stehen andere Werte als in ihr – selbst vergleichen" in de)
+check("Text: kann weg", "- R (`automation.r`) – aus – kann gelöscht werden" in de)
 check("Text: Dateien", "- `x/fronius_akku_steuerung.yaml` – noch von 1 Automation(en) benutzt" in de
       and "- `x/fronius_akku_zeitplan.yaml` – kann gelöscht werden" in de)
 check("Text: Helfer bleiben", de.rstrip().endswith("2.0 liest sie."))
 en = A.text(F, D, "en")
-check("Text EN", "turn off: while it is on, 2.0 only observes" in en and "(2.0: Observe only)" in en)
-leer = A.text([A.Funktion("steuerung", "aus", True, ())], [], "de")
+check("Text EN", "turn off: while it is on, 2.0 only observes" in en and "(2.0: Observe only)" in en
+      and "several old automations" in en and "cannot be read" in en and "holds other values" in en)
+leer = A.text([A.Funktion("steuerung", "aus", ())], [], "de")
 check("Text: keine alten Automationen", "Keine alten Automationen von 1.x gefunden." in leer)
 check("gleiche Schlüssel DE/EN", set(A.TEXTE["de"]) == set(A.TEXTE["en"]) and set(A.TITEL["de"]) == set(A.TITEL["en"])
       and set(A.DIALOG["de"]) == set(A.DIALOG["en"]))
-w = A.text([A.Funktion("zell", "aktiv", True, (A.Alte("automation.z", "Z", "on", True), A.Alte("automation.h", "H", "off", True)), doppelt=True),
-            A.Funktion("ladesperre", "aus", False, (A.Alte("automation.l", "L", "off", True),))], [], "de")
+w = A.text([A.Funktion("zell", "aktiv", (A.Alte("automation.z", "Z", "on", True), A.Alte("automation.h", "H", "off", True, A.WEG)), doppelt=True),
+            A.Funktion("ladesperre", "aus", (A.Alte("automation.l", "L", "off", True, A.SPEICHERN),))], [], "de")
 check("Warnung an + 2.0 aktiv: „kommt jede Warnung doppelt“", "– an – ausschalten: solange sie an ist, kommt jede Warnung doppelt" in w, w)
 check("ohne „doppelt“: „beobachtet 2.0 nur“", "beobachtet 2.0 nur" in A.text(F, D, "de"))
 check("Ladesperre: Dialog „Laden & Halten“", "erst den Dialog „Laden & Halten“ einmal speichern" in w and "**Ladesperre** (2.0: Aus)" in w, w)

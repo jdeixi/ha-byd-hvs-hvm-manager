@@ -9,11 +9,13 @@ Neu:
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion
   bleibt „Aus“, bis sie im Dialog eingeschaltet wird. Die Helfer von 1.x bleiben der Speicher von 2.0 (live gelesen).
 - Aufräum-Liste: Im Menü der Optionen steht „Aufräumen nach dem Umzug von 1.x“. Es zeigt je Funktion die alten
-  Automationen von 1.x mit einem Urteil – „kann gelöscht werden“, „erst den Dialog … einmal speichern“ (sonst gehen
-  ihre Eingaben verloren), „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den
-  Warnungen käme jede doppelt), „noch nötig“ oder „selbst prüfen“ (ohne Blueprint) – und die Blueprint-Dateien von 1.x
-  mit der Zahl der Automationen, die sie noch benutzen. Nur eine Übersicht: Es ändert und löscht nichts. Auch eine alte
-  Automation, deren Blueprint-Datei schon gelöscht ist („nicht verfügbar“), steht in der Liste.
+  Automationen von 1.x mit einem Urteil und die Blueprint-Dateien von 1.x mit der Zahl der Automationen, die sie noch
+  benutzen. Verglichen wird Wert für Wert mit dem, was der Dialog der Funktion nach dem Löschen zeigen würde:
+  „kann gelöscht werden“ nur, wenn dabei nichts verloren geht; „erst den Dialog … einmal speichern“ nur, wenn der Dialog
+  ihre Werte zeigt und Speichern sie übernimmt; sonst „selbst vergleichen“ (mehrere alte Automationen einer Funktion –
+  dann liest der Dialog keine –, im Dialog stehen andere Werte, oder ihre Eingaben sind nicht lesbar). Laufende alte
+  Automationen: „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den Warnungen käme jede
+  doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
 
 Nachgezogen aus 1.x v1.47.0 bis v1.48.0:
 
