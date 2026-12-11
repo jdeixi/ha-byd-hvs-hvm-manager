@@ -212,8 +212,9 @@ Best in this order.
 5. **What stays:**
    - `/config/byd_hvs_logger/` with the daily archive and the BMS log. **1.x uses the same folder.** Delete it only if
      you no longer use 1.x either and no longer need the data. Daily logs in a folder of their own stay there.
-   - three small files `fronius_battery_manager.…` in `/config/.storage/` (state of BMS log, daily archive and
-     warnings). They do no harm. If you set 2.0 up again, it carries on from there.
+   - up to four small files `fronius_battery_manager.…` in `/config/.storage/` (state of BMS log, daily archive,
+     warnings and "Module lag"; only those you used exist). They do no harm. If you set 2.0 up again, it carries on
+     from there.
    - long-term statistics and the logbook. **Developer tools → Statistics** offers to delete the statistics once the
      sensors are gone.
    - the 1.x helpers, byd_hvs and fronius_modbus. They are not part of 2.0. Removing 1.x:
