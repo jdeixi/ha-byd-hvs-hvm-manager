@@ -6,6 +6,9 @@
 // 3) Die Regeln der Übernahme (zwei gleiche, Werte außerhalb, unklares Ziel) direkt mit dem Python von HA im Container.
 // 1b) Steuerung: Der Umzug merkt die Eingaben der alten Steuer-Automationen (Akku-Steuerung, Vollladen) in entry.data;
 //     die Dialoge zeigen sie auch, wenn die alten Automationen danach gelöscht sind. Stufen bleiben „Aus“, Optionen leer.
+// 1c) Aufräum-Liste (Menü „Aufräumen nach dem Umzug“): alte Automationen je Funktion mit Urteil, Blueprint-Dateien,
+//     nur lesend (Eintrag danach gleich). „kann gelöscht werden“ erst, wenn die Eingaben gesichert sind; eine Automation
+//     ohne Blueprint-Datei (nicht verfügbar) wird auf beiden Fassungen gefunden.
 // Nur Testdaten. Ändert und löscht in HA nur, was der Test selbst angelegt hat.
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +18,7 @@ import { haTest } from "./ha_test.mjs";
 const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
@@ -146,12 +149,94 @@ check("Dialog „Akku-Steuerung“: Leistung aus der alten Automation, Stufe aus
 check("Dialog „Vollladen“: Tage aus der alten Automation, Stufe aus", vl.vl_tage === "input_number.test_tage" && vl.vollladen_stufe === "aus", J([vl.vl_tage, vl.vollladen_stufe]));
 const zp = await formular("zeitplan");
 check("Dialog ohne alte Automation: Vorgabe des Pakets", zp.zp_plan === "input_text.akku_zeitplan_zeiten", J(zp.zp_plan));
+
+// 1c) Aufräum-Liste
+async function aufraeumen() {
+  const f0 = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  const f1 = await ha.api(`/api/config/config_entries/options/flow/${f0.flow_id}`, { next_step_id: "aufraeumen" });
+  const f2 = await ha.api(`/api/config/config_entries/options/flow/${f1.flow_id}`, { next_step_id: "init" });
+  await ha.fetchWithAuth(`/api/config/config_entries/options/flow/${f2.flow_id}`, { method: "DELETE" }).catch(() => {});
+  return { f1, f2, liste: (f1.description_placeholders || {}).liste || "" };
+}
+// Dialog speichern wie die Oberfläche: alle gezeigten Werte (Vorgaben) zurückschicken, Abschnitte verschachtelt
+async function speichern(schritt, extra = {}) {
+  const f0 = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  const f1 = await ha.api(`/api/config/config_entries/options/flow/${f0.flow_id}`, { next_step_id: schritt });
+  const werte = (schema) => { const o = {}; for (const s of schema || []) { const v = s.type === "expandable" ? werte(s.schema)
+    : (s.description && s.description.suggested_value !== undefined ? s.description.suggested_value : s.default); if (v !== undefined && v !== null && v !== "") o[s.name] = v; } return o; };
+  return ha.api(`/api/config/config_entries/options/flow/${f1.flow_id}`, { ...werte(f1.data_schema), ...extra });
+}
+const NOETIG = "noch nötig, solange 2.0 nicht auf „Aktiv“ steht";
+const vorher1c = J(gespeichert());
+let a1 = await aufraeumen();
+check("Aufräumen: Menü mit der Liste, „Zurück“ führt ins Hauptmenü", a1.f1.type === "menu" && a1.f1.step_id === "aufraeumen"
+  && J(a1.f1.menu_options) === J(["init"]) && a1.f2.type === "menu" && a1.f2.step_id === "init", `${a1.f1.type} ${a1.f1.step_id} → ${a1.f2.step_id}`);
+let L = a1.liste;
+console.log(L.split("\n").map((z) => "    | " + z).join("\n"));
+check("Aufräumen: Zellwarnung – alte noch nötig, handgeschriebene selbst prüfen", L.includes("**Zellwarnung** (2.0: Nur beobachten)")
+  && L.includes(`- Alte Zellwarnung (\`${A.zell}\`) – an – ${NOETIG}`)
+  && L.includes(`- Handgeschriebene Zellwarnung (\`${A.hand}\`) – an – ohne Blueprint von 1.x – selbst prüfen`));
+check("Aufräumen: Frühwarnung, Akku-Steuerung, Vollladen – je an, noch nötig", L.includes(`(\`${A.frueh}\`) – an – ${NOETIG}`)
+  && L.includes("**Akku-Steuerung** (2.0: Aus)") && L.includes(`(\`${A.steuer_alt}\`) – an – ${NOETIG}`)
+  && L.includes("**Vollladen** (2.0: Aus)") && L.includes(`(\`${A.voll_alt}\`) – an – ${NOETIG}`));
+check("Aufräumen: fremde Automation und anderer Blueprint fehlen", !L.includes(A.fremd) && !L.includes(A.steuer) && !L.includes("andere_steuerung"));
+check("Aufräumen: Funktionen ohne alte Automation fehlen", !L.includes("**Zeitplan**") && !L.includes("**Laden & Halten**"));
+check("Aufräumen: Blueprint-Dateien je 1× benutzt", ["byd_akku_fruehwarnung", "byd_akku_zellwarnung", "fronius_akku_steuerung", "fronius_akku_vollladen"]
+  .every((n) => L.includes(`- \`test/${n}.yaml\` – noch von 1 Automation(en) benutzt`)));
+check("Aufräumen: Helfer bleiben", L.trim().endsWith("Die Helfer von 1.x (input_boolean, input_number, …) bleiben: 2.0 liest sie."));
+check("Aufräumen ändert nichts (Eintrag gleich, geladen)", J(gespeichert()) === vorher1c && (await eintraege(NEU))[0].state === "loaded");
+// Vollladen aus: Eingaben beim Umzug gemerkt und unverändert → kann weg
+await ha.callWS({ type: "call_service", domain: "automation", service: "turn_off", service_data: { entity_id: A.voll_alt } });
+await bis(async () => (await zustand(A.voll_alt))?.state === "off", 10);
+L = (await aufraeumen()).liste;
+check("Aufräumen: Vollladen aus, Eingaben gemerkt → kann gelöscht werden", L.includes(`(\`${A.voll_alt}\`) – aus – kann gelöscht werden`),
+  L.split("\n").find((z) => z.includes(A.voll_alt)));
+// danach geändert (anderer Helfer) → erst speichern
+await automation("alt_voll", { alias: "Alter Vollladen", use_blueprint: { path: "test/fronius_akku_vollladen.yaml", input: { days_entity: "input_number.test_tage2" } } });
+// die gespeicherte Fassung (REST); das Neuladen prüft danach die Liste selbst („erst speichern“)
+const neu = await bis(async () => { try { const c = await (await ha.fetchWithAuth("/api/config/automation/config/alt_voll")).json();
+  return c.use_blueprint.input.days_entity === "input_number.test_tage2"; } catch { return false; } }, 20);
+await sleep(2000);
+// sie war aus und bleibt es nach dem Neuladen (HA nimmt den letzten Zustand)
+check("alte Vollladen-Automation geändert (anderer Helfer), weiter aus", !!neu && (await zustand(A.voll_alt))?.state === "off", (await zustand(A.voll_alt))?.state);
+await ha.callWS({ type: "call_service", domain: "automation", service: "turn_off", service_data: { entity_id: A.voll_alt } });
+await bis(async () => (await zustand(A.voll_alt))?.state === "off", 10);
+L = (await aufraeumen()).liste;
+check("Aufräumen: Eingaben seit dem Umzug geändert → erst den Dialog „Vollladen“ speichern",
+  L.includes(`(\`${A.voll_alt}\`) – aus – erst den Dialog „Vollladen“ einmal speichern (sonst gehen ihre Eingaben verloren), dann löschen`),
+  L.split("\n").find((z) => z.includes(A.voll_alt)));
+// Dialog speichern (Stufe bleibt „aus“) → Eingaben in den Optionen → kann weg
+const sp = await speichern("vollladen");
+check("Dialog „Vollladen“ gespeichert", sp.type === "create_entry", sp.type);
+const og = await bis(async () => { const e = gespeichert(); return e && e.options.vl_tage === "input_number.test_tage2" ? e.options : null; }, 20);
+check("Optionen: Tage aus der geänderten Automation, Stufe „aus“", !!og && og.vollladen_stufe === "aus", J(og && [og.vl_tage, og.vollladen_stufe]));
+await warteAuf(NEU, "loaded");
+L = (await aufraeumen()).liste;
+check("Aufräumen: nach dem Speichern → kann gelöscht werden", L.includes(`(\`${A.voll_alt}\`) – aus – kann gelöscht werden`),
+  L.split("\n").find((z) => z.includes(A.voll_alt)));
+// Blueprint-Datei zuerst gelöscht: die Automation ist „nicht verfügbar“, wird aber gefunden (2024.11 nur über raw_config)
+fs.writeFileSync(path.join(BP, "fronius_akku_zeitplan.yaml"), bp1x("fronius_akku_zeitplan.yaml"));
+const s8 = await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve" } } });
+A.zeit_alt = "automation.alter_zeitplan";
+check("alte Zeitplan-Automation angelegt", s8 === 200 && !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "on", 20)), String(s8));
+fs.unlinkSync(path.join(BP, "fronius_akku_zeitplan.yaml"));
+await ha.callWS({ type: "call_service", domain: "automation", service: "reload", service_data: {} });
+check("ohne Blueprint-Datei: nicht verfügbar", !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "unavailable", 20)), (await zustand(A.zeit_alt))?.state);
+L = (await aufraeumen()).liste;
+check("Aufräumen: nicht verfügbare Automation unter „Zeitplan“ – erst speichern", L.includes("**Zeitplan** (2.0: Aus)")
+  && L.includes(`(\`${A.zeit_alt}\`) – nicht verfügbar – erst den Dialog „Zeitplan“ einmal speichern`), L.split("\n").find((z) => z.includes(A.zeit_alt)));
+check("Aufräumen: gelöschte Datei nicht mehr in der Liste", !L.includes("fronius_akku_zeitplan.yaml"));
+await ha.fetchWithAuth("/api/config/automation/config/alt_zeit", { method: "DELETE" });
+
 // alte Automationen löschen (nur die des Tests) → die Dialoge nehmen das Gemerkte
 for (const id of ["alt_steuer", "alt_voll"]) await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "DELETE" });
 check("alte Steuer-Automationen gelöscht", !!(await bis(async () => !(await zustand(A.steuer_alt)) && !(await zustand(A.voll_alt)), 20)));
+L = (await aufraeumen()).liste;
+check("Aufräumen: nach dem Löschen sind die Dateien frei", L.includes("- `test/fronius_akku_steuerung.yaml` – kann gelöscht werden")
+  && L.includes("- `test/fronius_akku_vollladen.yaml` – kann gelöscht werden") && !L.includes("**Vollladen**") && !L.includes(A.zeit_alt));
 st = await formular("steuerung"); vl = await formular("vollladen");
 check("nach dem Löschen: Dialog „Akku-Steuerung“ zeigt das Gemerkte", st.st_leistung === "input_number.test_leistung" && st.st_steuermodus === "select.test_steuermodus", J([st.st_leistung, st.st_steuermodus]));
-check("nach dem Löschen: Dialog „Vollladen“ zeigt das Gemerkte", vl.vl_tage === "input_number.test_tage", J(vl.vl_tage));
+check("nach dem Löschen: Dialog „Vollladen“ zeigt die gespeicherte Option (geht dem Gemerkten vor)", vl.vl_tage === "input_number.test_tage2", J(vl.vl_tage));
 
 // 2) Hinweis: solange beobachten keiner
 await sleep(35000);

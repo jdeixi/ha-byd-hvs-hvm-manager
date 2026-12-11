@@ -18,7 +18,8 @@ from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, Ent
                                             NumberSelectorConfig, NumberSelectorMode, SelectOptionDict, SelectSelector,
                                             SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
 
-from . import adresse, altbestand, nebeneinander, pruefung, umzug, warnungen_kern
+from . import adresse, altbestand, aufraeumen, nebeneinander, pruefung, umzug, warnungen_kern
+from .ablauf import sprache
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
@@ -712,7 +713,17 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                                                                       "bremsen", "vollladen", "netzladen_sanft",
                                                                       "zeitplan", "netzziel", "lastspitzen", "reserve",
                                                                       "winter", "kalibrierhilfe", "ausgleich", "knoepfe",
-                                                                      "wochenbericht"])
+                                                                      "wochenbericht", "aufraeumen"])
+
+    async def async_step_aufraeumen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Aufräum-Liste nach dem Umzug (Z-038): alte Automationen und Blueprint-Dateien von 1.x mit Urteil. Nur lesend –
+        ein Menü mit „Zurück“, nie ein Speichern (die Optionen und der Eintrag bleiben, wie sie sind)."""
+        dateien = await self.hass.async_add_executor_job(
+            altbestand.blueprint_dateien, self.hass.config.path("blueprints", "automation"))
+        funktionen, liste = altbestand.aufraeum_daten(self.hass, dict(self._entry.options),
+                                                      self._entry.data.get(umzug.VORGABEN), dateien)
+        text = aufraeumen.text(funktionen, liste, sprache(self.hass.config.language))
+        return self.async_show_menu(step_id="aufraeumen", menu_options=["init"], description_placeholders={"liste": text})
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Laden & Halten (Baustein 1): Stufe, eigene Entitäten, Einstellungen. Vorgaben aus der alten Automation

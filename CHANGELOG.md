@@ -8,6 +8,12 @@ Neu:
   Ladeleistung) werden beim Umzug gemerkt. Die Dialoge der Funktionen bieten sie weiter als Vorgabe an, auch wenn die
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion
   bleibt „Aus“, bis sie im Dialog eingeschaltet wird. Die Helfer von 1.x bleiben der Speicher von 2.0 (live gelesen).
+- Aufräum-Liste: Im Menü der Optionen steht „Aufräumen nach dem Umzug von 1.x“. Es zeigt je Funktion die alten
+  Automationen von 1.x mit einem Urteil – „kann gelöscht werden“, „erst den Dialog … einmal speichern“ (sonst gehen
+  ihre Eingaben verloren), „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den
+  Warnungen käme jede doppelt), „noch nötig“ oder „selbst prüfen“ (ohne Blueprint) – und die Blueprint-Dateien von 1.x
+  mit der Zahl der Automationen, die sie noch benutzen. Nur eine Übersicht: Es ändert und löscht nichts. Auch eine alte
+  Automation, deren Blueprint-Datei schon gelöscht ist („nicht verfügbar“), steht in der Liste.
 
 Nachgezogen aus 1.x v1.47.0 bis v1.48.0:
 

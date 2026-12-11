@@ -1092,3 +1092,128 @@ def vorgaben(hass: HomeAssistant, gemerkt: Any, art: str) -> dict[str, Any]:
         return jetzt
     alt = gemerkt.get(art) if isinstance(gemerkt, dict) else None
     return _ohne_stufen(alt) if isinstance(alt, dict) else {}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Aufräum-Liste (Z-038): alte Automationen und Blueprint-Dateien von 1.x, nur lesend. Urteil und Text: aufraeumen.py.
+# Die Zeilen „an“ müssen genau die sein, die die Sperre im Betrieb (alte_…) sieht – sonst „nicht prüfbar“.
+
+def _ohne_optionen(fn: Any) -> Any:
+    return lambda h, o: fn(h)
+
+
+# art: (Stufe-Option, Vorgabe der Stufe, Blueprint-Namen, Merkmale(options) oder None, alte(hass, options))
+_AUFRAEUM: dict[str, tuple[str, str, tuple[str, ...], Any, Any]] = {
+    "zell": (_const.CONF_ZELL_STUFE, _const.STUFE_DEFAULT, BLUEPRINTS[ZELL], lambda o: _ZELL_SENSOREN,
+             lambda h, o: alte_warnungen(h).get(ZELL)),
+    "frueh": (_const.CONF_FRUEH_STUFE, _const.STUFE_DEFAULT, BLUEPRINTS[FRUEH], None,
+              lambda h, o: alte_warnungen(h).get(FRUEH)),
+    "steuerung": (_const.CONF_STEUER_STUFE, _const.STUFE_AUS, STEUER_BLUEPRINTS, None, _ohne_optionen(alte_steuerung)),
+    "halten": (_const.CONF_HALTEN_STUFE, _const.STUFE_AUS, HALTEN_BLUEPRINTS, None, _ohne_optionen(alte_halten)),
+    "ladesperre": (_const.CONF_LADESPERRE_STUFE, _const.STUFE_AUS, LADESPERRE_BLUEPRINTS, None,
+                   _ohne_optionen(alte_ladesperre)),
+    "lade_bremse": (_const.CONF_LADE_BREMSE_STUFE, _const.STUFE_AUS, LADE_BREMSE_BLUEPRINTS, lade_bremse_merkmale,
+                    alte_lade_bremse),
+    "entlade_bremse": (_const.CONF_ENTLADE_BREMSE_STUFE, _const.STUFE_AUS, ENTLADE_BREMSE_BLUEPRINTS,
+                       entlade_bremse_merkmale, alte_entlade_bremse),
+    "vollladen": (_const.CONF_VOLLLADEN_STUFE, _const.STUFE_AUS, VOLLLADEN_BLUEPRINTS, vollladen_merkmale, alte_vollladen),
+    "sanft": (_const.CONF_SANFT_STUFE, _const.STUFE_AUS, SANFT_BLUEPRINTS, sanft_merkmale, alte_sanft),
+    "zeitplan": (_const.CONF_ZEITPLAN_STUFE, _const.STUFE_AUS, ZEITPLAN_BLUEPRINTS, zeitplan_merkmale, alte_zeitplan),
+    "netzziel": (_const.CONF_NETZZIEL_STUFE, _const.STUFE_AUS, NETZZIEL_BLUEPRINTS, netzziel_merkmale, alte_netzziel),
+    "lastspitzen": (_const.CONF_LASTSPITZEN_STUFE, _const.STUFE_AUS, LASTSPITZEN_BLUEPRINTS, lastspitzen_merkmale,
+                    alte_lastspitzen),
+    "reserve": (_const.CONF_RESERVE_STUFE, _const.STUFE_AUS, RESERVE_BLUEPRINTS, reserve_merkmale, alte_reserve),
+    "winter": (_const.CONF_WINTER_STUFE, _const.STUFE_AUS, WINTER_BLUEPRINTS, winter_merkmale, alte_winter),
+    "kalib": (_const.CONF_KALIB_STUFE, _const.STUFE_AUS, KALIB_BLUEPRINTS, kalib_merkmale, alte_kalib),
+    "ausgleich": (_const.CONF_AUSGLEICH_STUFE, _const.STUFE_AUS, AUSGLEICH_BLUEPRINTS, ausgleich_merkmale, alte_ausgleich),
+    "knoepfe": (_const.CONF_KNOEPFE_STUFE, _const.STUFE_AUS, KNOEPFE_BLUEPRINTS, None, _ohne_optionen(alte_knoepfe)),
+    "woche": (_const.CONF_WOCHE_STUFE, _const.STUFE_AUS, WOCHE_BLUEPRINTS, woche_merkmale, alte_wochenbericht),
+}
+ALLE_BLUEPRINTS = frozenset(n for (_s, _v, namen, _m, _a) in _AUFRAEUM.values() for n in namen)
+
+
+def _bp_pfad(ent: Any) -> str:
+    """Blueprint-Pfad einer Automation. Ist die Datei schon weg, ist die Automation „nicht verfügbar“: dann nennt 2026.12
+    den Pfad noch (``referenced_blueprint``), 2024.11 nicht – dort steht er nur in ``raw_config``."""
+    pfad = getattr(ent, "referenced_blueprint", None)
+    if not pfad:
+        roh = getattr(ent, "raw_config", None)
+        ub = roh.get("use_blueprint") if isinstance(roh, dict) else None
+        pfad = ub.get("path") if isinstance(ub, dict) else None
+    return str(pfad or "")
+
+
+def blueprint_dateien(wurzel: str) -> list[str]:
+    """Blueprint-Dateien von 1.x unter ``wurzel`` (blueprints/automation), als Pfad wie in den Automationen. Liest die
+    Platte – nur im Executor aufrufen."""
+    from pathlib import Path  # noqa: PLC0415
+
+    p = Path(wurzel)
+    if not p.is_dir():
+        return []
+    return sorted(f.relative_to(p).as_posix() for f in p.rglob("*.yaml") if f.name in ALLE_BLUEPRINTS)
+
+
+def _gesichert(hass: HomeAssistant, art: str, stufe_opt: str, options: dict[str, Any], gemerkt: Any,
+               bp: list[str], bp_gelesen: int) -> bool:
+    """Gehen die Eingaben der alten Automation verloren, wenn man sie löscht? Nein, wenn der Dialog gespeichert ist (die
+    Stufe steht dann immer in den Optionen, mit allen gezeigten Feldern) oder wenn genau eine alte Automation dasselbe
+    liefert, was der Umzug gemerkt hat. Leer zählt nicht als gleich (lieber einmal zu oft speichern)."""
+    if stufe_opt in options:
+        return True
+    if art in ("zell", "frueh"):  # der Umzug übernimmt die Warnungen in die Optionen
+        return any(opt in options for opt in _OPTIONEN[ZELL if art == "zell" else FRUEH])
+    if len(bp) != 1 or bp_gelesen != 1:  # mehrere oder nicht lesbar (2024.11: nicht verfügbar) → nicht vergleichbar
+        return False
+    jetzt = _ohne_stufen(UMZUG_VORGABEN[art](hass))
+    alt = gemerkt.get(art) if isinstance(gemerkt, dict) else None
+    return bool(jetzt) and isinstance(alt, dict) and jetzt == _ohne_stufen(alt)
+
+
+@callback
+def aufraeum_daten(hass: HomeAssistant, options: dict[str, Any], gemerkt: Any,
+                   dateien: list[str]) -> tuple[list[Any], list[Any]]:
+    """(Funktionen, Dateien) für ``aufraeumen.text``. Ändert nichts, nie eine Ausnahme (dann „nicht prüfbar“)."""
+    from . import aufraeumen as AR  # noqa: PLC0415
+
+    funktionen: list[Any] = []
+    try:
+        from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
+        komponente = hass.data.get("automation")
+        ents = {ent.entity_id: ent for ent in list(getattr(komponente, "entities", None) or [])}
+    except Exception:  # noqa: BLE001
+        _LOGGER.warning("Aufräum-Liste: Automationen nicht lesbar", exc_info=True)
+        ents = None
+    for art, (stufe_opt, stufe_vorgabe, namen, merkmale, alte) in _AUFRAEUM.items():
+        stufe = str(options.get(stufe_opt) or stufe_vorgabe)
+        doppelt = art in ("zell", "frueh")
+        try:
+            if ents is None:
+                raise RuntimeError("Automationen nicht lesbar")
+            bp = sorted(e for e, ent in ents.items() if PurePosixPath(_bp_pfad(ent)).name in namen)
+            hand: set[str] = set()
+            for m in (merkmale(options) if merkmale else ()):
+                hand.update(e for e in automations_with_entity(hass, m) if blueprint_in_automation(hass, e) is None)
+            hand -= set(bp)
+            zeilen = []
+            for e in [*bp, *sorted(hand)]:
+                st = hass.states.get(e)
+                zeilen.append(AR.Alte(e, st.name if st is not None else e, st.state if st is not None else "unknown",
+                                      e in bp))
+            sperre = alte(hass, options)
+            an = sorted(a.entity_id for a in zeilen if a.zustand == "on")
+            if sperre is None or sorted(sperre) != an:
+                _LOGGER.warning("Aufräum-Liste „%s“: an %s, die Sperre sieht %s – nicht prüfbar", art, an, sperre)
+                funktionen.append(AR.Funktion(art, stufe, False, None, doppelt))
+                continue
+            gelesen = sum(1 for e in bp if getattr(ents[e], "referenced_blueprint", None))
+            sicher = _gesichert(hass, art, stufe_opt, options, gemerkt, bp, gelesen)
+            funktionen.append(AR.Funktion(art, stufe, sicher, tuple(zeilen), doppelt))
+        except Exception:  # noqa: BLE001 – die Liste darf nie scheitern
+            _LOGGER.warning("Aufräum-Liste „%s“ nicht prüfbar", art, exc_info=True)
+            funktionen.append(AR.Funktion(art, stufe, False, None, doppelt))
+    liste = []
+    for pfad in dateien:
+        benutzt = sum(1 for ent in (ents or {}).values() if _bp_pfad(ent) == pfad) if ents is not None else 1
+        liste.append(AR.Datei(pfad, benutzt))
+    return funktionen, liste

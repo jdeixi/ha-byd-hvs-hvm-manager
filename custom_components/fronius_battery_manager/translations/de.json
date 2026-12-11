@@ -57,7 +57,8 @@
           "kalibrierhilfe": "Kalibrierhilfe (SOC-Feinkalibrierung des BMS begünstigen)",
           "ausgleich": "Ausgleichs-Halten (einmal ins Ausgleichsfenster fahren und dort halten)",
           "knoepfe": "Knöpfe in Meldungen (Vollladen aussetzen, Laden & Halten beenden – am Handy)",
-          "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)"
+          "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
+          "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
       "allgemein": {
@@ -803,6 +804,13 @@
               "wb_kapazitaet": "Für die Menge: Anstieg des Ladestands × Nennkapazität."
             }
           }
+        }
+      },
+      "aufraeumen": {
+        "title": "Aufräumen nach dem Umzug von 1.x",
+        "description": "{liste}",
+        "menu_options": {
+          "init": "Zurück zum Menü"
         }
       }
     },

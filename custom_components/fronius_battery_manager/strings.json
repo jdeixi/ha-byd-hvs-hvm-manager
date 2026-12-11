@@ -57,7 +57,8 @@
           "kalibrierhilfe": "Calibration aid (help the BMS fine-calibrate its state of charge)",
           "ausgleich": "Balancing hold (drive once into the balancing window and hold there)",
           "knoepfe": "Buttons in notifications (skip full charge, stop charge & hold – on the phone)",
-          "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)"
+          "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
+          "aufraeumen": "Clean-up after the move from 1.x (overview only)"
         }
       },
       "allgemein": {
@@ -803,6 +804,13 @@
               "wb_kapazitaet": "For the amount: rise of the state of charge × nominal capacity."
             }
           }
+        }
+      },
+      "aufraeumen": {
+        "title": "Clean-up after the move from 1.x",
+        "description": "{liste}",
+        "menu_options": {
+          "init": "Back to the menu"
         }
       }
     },
