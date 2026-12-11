@@ -72,6 +72,10 @@ const von1 = (await register()).filter((e) => e.config_entry_id === alt1.entry_i
 const ids = von1.map((e) => e.entity_id).sort(), schluessel = Object.fromEntries(von1.map((e) => [e.entity_id, e.unique_id.slice(alt1.entry_id.length + 1)]));
 check("1.x hat Entitäten, darunter die Kennzahlen", ids.length >= 14 && ids.includes("sensor.akku_tiefste_zellspannung"), `${ids.length}`);
 const vomNutzerAus = ids.find((i) => i.startsWith("button.") && i.includes("tageslogs"));
+// ab Werk aus (1.x ab 1.2.0: „Ausgleich aufgeholt“, experimentell): bleibt beim Umzug aus, hat keinen Zustand
+const abWerkAus = new Set(von1.filter((e) => e.disabled_by === "integration").map((e) => e.entity_id));
+const sollAus = (i, sonst) => (i === vomNutzerAus ? "user" : abWerkAus.has(i) ? "integration" : sonst);
+const ohneZustand = (i) => i === vomNutzerAus || abWerkAus.has(i);
 await ha.callWS({ type: "config/entity_registry/update", entity_id: vomNutzerAus, disabled_by: "user" });
 const zVorher = await zustaende();
 check("Kennzahl von 1.x zeigt den Nachbau (3,3 V)", zVorher["sensor.akku_tiefste_zellspannung"] === "3.3", zVorher["sensor.akku_tiefste_zellspannung"]);
@@ -82,7 +86,7 @@ await sleep(2000);
 await sperren(alt1.entry_id, true);
 await sleep(2000);
 const regAus = await register();
-check("deaktiviert: Entitäten von 1.x „vom Eintrag“ aus, eine „vom Nutzer“", regAus.filter((e) => ids.includes(e.entity_id)).every((e) => e.disabled_by === (e.entity_id === vomNutzerAus ? "user" : "config_entry")));
+check("deaktiviert: Entitäten von 1.x „vom Eintrag“ aus, eine „vom Nutzer“", regAus.filter((e) => ids.includes(e.entity_id)).every((e) => e.disabled_by === sollAus(e.entity_id, "config_entry")));
 let zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3);
 const datei = path.join(dir, ".storage", `${ALT}.bmslog`);
 const inhalt = fs.existsSync(datei) ? JSON.parse(fs.readFileSync(datei, "utf8")) : { version: 1, minor_version: 1, key: `${ALT}.bmslog`, data: {} };
@@ -113,11 +117,16 @@ async function pruefen(name, neu, mitAlt = true) {
   check(`${name}: alle ${ids.length} IDs noch da`, meine.every(Boolean), ids.filter((i, k) => !meine[k]).join(", "));
   check(`${name}: gehören jetzt 2.0 (Plattform, Eintrag, unique_id)`, meine.every((e) => e && e.platform === NEU && e.config_entry_id === neu.entry_id && e.unique_id === `${neu.entry_id}_${schluessel[e.entity_id]}`),
     J(meine.filter((e) => e && (e.platform !== NEU || e.unique_id !== `${neu.entry_id}_${schluessel[e.entity_id]}`)).map((e) => [e.entity_id, e.platform, e.unique_id])));
-  check(`${name}: eingeschaltet, nur die vom Nutzer ausgeschaltete bleibt aus`, meine.every((e) => e && e.disabled_by === (e.entity_id === vomNutzerAus ? "user" : null)), J(meine.filter((e) => e && e.disabled_by).map((e) => [e.entity_id, e.disabled_by])));
+  check(`${name}: eingeschaltet, nur die vom Nutzer ausgeschaltete bleibt aus`, meine.every((e) => e && e.disabled_by === sollAus(e.entity_id, null)), J(meine.filter((e) => e && e.disabled_by).map((e) => [e.entity_id, e.disabled_by])));
   check(`${name}: am Gerät „Fronius Battery Manager“`, !!dev && dev.name === "Fronius Battery Manager" && meine.filter((e) => e && !e.disabled_by).every((e) => e.device_id === dev.id), dev ? dev.name : "kein Gerät");
   check(`${name}: keine ID mit „_2“ von 2.0`, !reg.some((e) => e.platform === NEU && /_2$/.test(e.entity_id)), reg.filter((e) => e.platform === NEU && /_2$/.test(e.entity_id)).map((e) => e.entity_id).join(", "));
-  check(`${name}: Werte da (Kennzahl 3,3 V)`, z["sensor.akku_tiefste_zellspannung"] === "3.3" && ids.filter((i) => i !== vomNutzerAus).every((i) => z[i] !== undefined && z[i] !== "unavailable"),
-    J(ids.filter((i) => i !== vomNutzerAus && (z[i] === undefined || z[i] === "unavailable"))));
+  check(`${name}: Werte da (Kennzahl 3,3 V)`, z["sensor.akku_tiefste_zellspannung"] === "3.3" && ids.filter((i) => !ohneZustand(i)).every((i) => z[i] !== undefined && z[i] !== "unavailable"),
+    J(ids.filter((i) => !ohneZustand(i) && (z[i] === undefined || z[i] === "unavailable"))));
+  if (Object.values(schluessel).includes("ausgleich_aufgeholt")) {  // 1.x ab 1.2.0 (B-095): 2.0 kennt den Sensor auch
+    const ag = reg.filter((e) => e.platform === NEU && e.unique_id === `${neu.entry_id}_ausgleich_aufgeholt`);
+    check(`${name}: „Ausgleich aufgeholt“ übernommen, eine Entität, weiter ab Werk aus`, ag.length === 1 && ag[0].disabled_by === "integration"
+      && ids.includes(ag[0].entity_id), J(ag.map((e) => [e.entity_id, e.disabled_by])));
+  }
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
   check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);
   const az = (speicher(`${NEU}.archiv`) || {}).data || {};

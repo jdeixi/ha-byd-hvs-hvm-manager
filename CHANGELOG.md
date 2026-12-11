@@ -25,7 +25,7 @@ Neu:
   von 1.x, Funktionen einschalten (Stufen, welche alte Automation jede Funktion ersetzt), Aufräumen, zurück zu 1.x,
   nach jedem Update, wenn etwas nicht klappt. Noch ohne Bilder und ohne „HA Container/Core“ und „Alles entfernen“.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.50.0:
+Nachgezogen aus 1.x v1.47.0 bis v1.51.0 (Integration 1.2.0):
 
 - Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
   kommt ein Hinweis (wie 1.x B-073): Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter. Ins
@@ -36,6 +36,12 @@ Nachgezogen aus 1.x v1.47.0 bis v1.50.0:
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus
   v1.47.1 verglichen (133 Abläufe × Deutsch und Englisch, davon 14 neu).
+- Sensor „Ausgleich aufgeholt (experimentell)“ wie in der Begleit-Integration 1.2.0 (B-095): je Modul, wie viel der
+  Ausgleich es gegenüber dem Median seines Turms verschoben hat (Ausgleichsminuten im Tagesarchiv × 66 mA, 7/30/90
+  Tage; gerechnet, nicht gemessen). Ab Werk deaktiviert, ohne Langzeitstatistik. Gleicher Schlüssel wie in 1.x: Der
+  Umzug nimmt einen vorhandenen Sensor mit (bleibt aus oder an, wie er war). `health.py` ist wieder byte-gleich mit 1.x.
+- Karten aus 1.x v1.51.0: Akku-Zellen 0.38.0 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
+  hat – nur, wenn der Sensor aktiviert ist (neue Option `balance_gain`).
 - Karten aus 1.x v1.50.0 (Akku-Zellen 0.37.0, Akku-Bilanz 0.5.0, Akku-Steuerung 0.38.5):
   - Wirkungsgrad „–“ statt eines Werts über 100 %, wenn die Akku-Zähler der Energie-Einstellungen mehr raus als rein
     zeigen, mit „Statistik prüfen“ oder „noch zu wenig Daten“ (wie 1.x B-090); dazu eine Prüfung je Monat: Ein Monat

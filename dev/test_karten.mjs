@@ -93,6 +93,29 @@ const verZeile = `(() => { const c = document.createElement("akku-zellen-card");
   return { g: typeof globalThis.HA_BYD_LOGGER, zeile: c._verLine(), alt: (globalThis.FBM_LADER_1X || {}).paket || null }; })()`;
 const vz = await ev(verZeile);
 check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089)", vz.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz.zeile) && vz.alt === null, J(vz));
+// B-095 (ab v1.51.0, Integration 1.2.0): Sensor „Ausgleich aufgeholt“ (experimentell, ab Werk aus). Die Karte findet den von
+// 2.0 über Plattform und Übersetzungsschlüssel – und zeigt etwas erst, wenn er aktiviert ist und einen Zustand hat.
+{
+  const ag = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_ausgleich_aufgeholt"));
+  const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("ausgleich_aufgeholt"); return { id, s: !!c._s(id) }; })()`;
+  const vorher = await ev(lg);
+  let nachher = null;
+  if (ag) {
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ag.entity_id, disabled_by: null });  // HA lädt den Eintrag nach ~30 s neu
+    const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && !(await ha.callWS({ type: "get_states" })).some((z) => z.entity_id === ag.entity_id)) await sleep(2000);
+    await laden();
+    nachher = await ev(lg);
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ag.entity_id, disabled_by: "user" });
+    // wieder aus: HA lädt den Eintrag erneut neu – abwarten, sonst fällt das Neuladen in die Prüfungen danach
+    const t1 = Date.now();
+    while (Date.now() - t1 < 90000 && (await ha.callWS({ type: "get_states" })).some((z) => z.entity_id === ag.entity_id)) await sleep(2000);
+    await sleep(5000);
+    await laden();
+  }
+  check("„Ausgleich aufgeholt“: in 2.0 ab Werk aus; Karte findet ihn erst aktiviert (B-095)", !!ag && ag.disabled_by === "integration" && !vorher.s && !!nachher && nachher.id === ag.entity_id && nachher.s,
+    J({ registry: ag && [ag.entity_id, ag.disabled_by], vorher, nachher }));
+}
 // B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
 // nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.
 const rs20 = `(() => { const h = document.querySelector("home-assistant").hass, mk = (hh) => { const c = document.createElement("akku-steuerung-card"); c._hass = hh; return c._rs20(); };

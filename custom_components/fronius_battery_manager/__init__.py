@@ -821,7 +821,7 @@ class Poller:
 
 class Health(_Listeners):
     """Frühwarnung aus dem Tagesarchiv: schwächstes Modul und nutzbare Kapazität (index.json, Archiv ab 1.2.0), dazu
-    der Stand des Archivs. Liest die Datei nur neu, wenn sie sich geändert hat (sie wird nachts geschrieben)."""
+    der Stand des Archivs und „Ausgleich aufgeholt“ je Modul (wie 1.x Begleit-Integration 1.2.0, B-095). Liest die Datei nur neu, wenn sie sich geändert hat (sie wird nachts geschrieben)."""
 
     def __init__(self, hass: HomeAssistant, data_dir: Path) -> None:
         super().__init__()
@@ -829,6 +829,7 @@ class Health(_Listeners):
         self.path = str(data_dir / ARCHIV_DIR / "index.json")
         self.weakest: dict | None = None
         self.capacity: dict | None = None
+        self.balancing: dict | None = None  # Ausgleich aufgeholt je Modul (health.balancing_gain; 1.x 1.2.0, B-095)
         self.info: dict | None = None  # Stand des Archivs: tage, neuester_tag, geaendert (Sensor „Tagesarchiv“)
         self._mtime: float | None = None
         self._unsub = None
@@ -853,21 +854,28 @@ class Health(_Listeners):
         info = {"tage": len(days), "neuester_tag": days[-1]["day"] if days else None, "geaendert": mtime,
                 "tage_zaehler": sum(1 for e in days if e.get("es") == "wr")}
         try:
-            return mtime, health.weakest_module(days), health.capacity(days), info
+            weakest, cap = health.weakest_module(days), health.capacity(days)
         except Exception:  # noqa: BLE001 – ein unerwarteter Index darf die Integration nicht stören
             _LOGGER.warning("Tagesarchiv %s: Kennzahlen für die Frühwarnung nicht auswertbar", self.path, exc_info=True)
-            return mtime, None, None, info
+            weakest, cap = None, None
+        try:
+            bal = health.balancing_gain(days)
+        except Exception:  # noqa: BLE001 – wie oben, getrennt: die Frühwarnung bleibt, auch wenn das hier scheitert
+            _LOGGER.warning("Tagesarchiv %s: Ausgleich je Modul nicht auswertbar", self.path, exc_info=True)
+            bal = None
+        return mtime, weakest, cap, bal, info
 
     async def async_refresh(self, _now=None) -> None:
         r = await self.hass.async_add_executor_job(self._read)
         if r is None:
             return
         if r == "fehlt":
-            if self._mtime is None and self.weakest is None and self.capacity is None and self.info is None:
+            if (self._mtime is None and self.weakest is None and self.capacity is None and self.balancing is None
+                    and self.info is None):
                 return
-            self._mtime, self.weakest, self.capacity, self.info = None, None, None, None
+            self._mtime, self.weakest, self.capacity, self.balancing, self.info = None, None, None, None, None
         else:
-            self._mtime, self.weakest, self.capacity, self.info = r
+            self._mtime, self.weakest, self.capacity, self.balancing, self.info = r
         self._notify()
 
     @callback

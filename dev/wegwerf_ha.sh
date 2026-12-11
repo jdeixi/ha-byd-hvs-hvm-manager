@@ -1,7 +1,8 @@
 #!/bin/sh
 # Wegwerf-Home-Assistant für 2.0 (nur auf diesem Rechner): sh dev/wegwerf_ha.sh <Ordner> [start|stop] [mit-alt]
 # Container zwei-null-ha, Port 8200. Bindet die Integration aus diesem Repository schreibgeschützt ein.
-# „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72) – für die Prüfung „nebeneinander“.
+# „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72 = 1.1.0, mit ALT_COMMIT=… eine
+# andere, z. B. b0eb83c = 1.2.0 mit dem Sensor „Ausgleich aufgeholt“) – für die Prüfung „nebeneinander“ und den Umzug.
 # Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
@@ -39,7 +40,7 @@ set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_component
 if [ "$M" = mit-alt ]; then
   # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner
   rm -rf "$D"/alt*; A="$D/alt-$(date +%s)"; mkdir -p "$A"
-  git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive c160d72 custom_components/byd_hvs_logger | tar -x -C "$A"
+  git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive "${ALT_COMMIT:-c160d72}" custom_components/byd_hvs_logger | tar -x -C "$A"
   set -- "$@" -v "$A/custom_components/byd_hvs_logger:/config/custom_components/byd_hvs_logger:ro"
 fi
 docker run -d --name $N -p 127.0.0.1:$P:8123 -e TZ=Europe/Vienna -v "$D:/config" "$@" \
