@@ -47,7 +47,7 @@ M = [
  ("laden_halten_kern.py", "halten_s1.py", 'knoepfe = (knopf_halten(s.knopf_ts, self.sprache), *knopf_link(self.url, self.sprache)) if s is not None else ()',
   'knoepfe = (knopf_halten(s.knopf_ts, self.sprache), *knopf_link(self.url, self.sprache))'),
  ("laden_halten_kern.py", "halten_s1.py", 'return Meldung(anlass, titel, text, knoepfe, self.url)', 'return Meldung(anlass, titel, text, knoepfe)'),
- ("laden_halten_kern.py", "halten_s1.py", 'knopf_ts=int(w.jetzt().timestamp()))', 'knopf_ts=int(bis_ts))'),
+ ("laden_halten_kern.py", "halten_s1.py", 'knopf_ts=int(w.jetzt().timestamp()),', 'knopf_ts=int(bis_ts),'),
  ("laden_halten_kern.py", "halten_s1.py", 'hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])\n        yield self._melde("halten" if ok else "fehler", t["titel"], text, s)',
   'hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])\n        yield self._melde("halten" if ok else "fehler", t["titel"], text)'),
  ("laden_halten_kern.py", "halten_s1.py", 'if ok or a.id not in ("nachholen", "start"):\n            yield self._melde("halten" if ok else "fehler", t["titel"], text, s)',
