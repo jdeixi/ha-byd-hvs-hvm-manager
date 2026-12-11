@@ -17,6 +17,8 @@ Neu:
   Entität, die in 2.0 nirgends eingetragen ist, z. B. eine eigene Notstromreserve im Zeitplan). Laufende alte
   Automationen: „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den Warnungen käme jede
   doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
+- Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
+  Battery Manager → Gerät, Zeile „Firmware“). Vorher zeigte HA sie nirgends.
 
 Nachgezogen aus 1.x v1.47.0 bis v1.50.0:
 

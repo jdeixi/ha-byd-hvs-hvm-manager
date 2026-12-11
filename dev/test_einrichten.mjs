@@ -1,5 +1,6 @@
 // Prüfung im Wegwerf-HA 2.0: Einrichten, Laden, Ansichten, Entitäten – und dass 2.0 nicht neben der 1.x-Begleit-Integration startet.
 // Vorher: sh dev/wegwerf_ha.sh <Ordner> start mit-alt   ·   Aufruf: node dev/test_einrichten.mjs <Ordner>
+import fs from "node:fs";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -64,6 +65,10 @@ const eig = reg.filter((e) => e.platform === NEU);
 check("2.0 legt Entitäten an", eig.length > 0, `${eig.length}: ${eig.map((e) => e.entity_id).slice(0, 6).join(", ")} …`);
 const ger = (await ha.callWS({ type: "config/device_registry/list" })).filter((d) => d.identifiers.some(([dom]) => dom === NEU));
 check("Gerät heißt „Fronius Battery Manager“", ger.length === 1 && ger[0].name === "Fronius Battery Manager", ger.map((d) => d.name).join(","));
+{ // Version von 2.0 am Gerät (Anleitung „Nach jedem Update“): genau die aus manifest.json
+  const ver = JSON.parse(fs.readFileSync(new URL("../custom_components/fronius_battery_manager/manifest.json", import.meta.url), "utf8")).version;
+  check("Gerät zeigt die Version von 2.0", ger.length === 1 && ger[0].sw_version === ver, `${ger.map((d) => d.sw_version).join(",")} (manifest ${ver})`);
+}
 
 // 6) 1.x wieder an → 2.0 neu laden → Fehler statt Start
 await sperren(alt.entry_id, false);

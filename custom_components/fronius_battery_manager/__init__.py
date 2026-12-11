@@ -54,9 +54,10 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, Unauthorized
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, bmslog_core, bmslog_reader, health, karten, nebeneinander,
@@ -173,6 +174,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     kennzahlen.async_start()  # Kennzahl-Sensoren (ab 0.9.0): Quellen von byd_hvs verfolgen, vor den Plattformen
     warnungen.async_start()  # Zell- und Frühwarnung (2.0): beginnt, wenn Home Assistant fertig gestartet ist
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Version von 2.0 am Gerät („Firmware“ auf der Geräteseite): sonst zeigt HA sie nirgends (Anleitung „Nach jedem Update“)
+    dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)},
+                                           sw_version=str((await async_get_integration(hass, DOMAIN)).version or ""))
     hinweise.async_start()  # Hinweise unter „Reparaturen“ (ab 0.8.0): prüft erst nach dem Start von HA
     steuerung.async_start()  # Akku-Steuerung (2.0, Baustein 1): Stufe „aus“ = tut nichts
     halten.async_start()  # Laden & Halten (2.0, Baustein 1): eigene Stufe, Vorgabe „aus“
