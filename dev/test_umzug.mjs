@@ -85,6 +85,21 @@ if (AUSGLEICH_AN) {
     check("Variante: in 1.x eingeschaltet, mit Zustand", (await zustaende())[ag1.entity_id] !== undefined, (await zustaende())[ag1.entity_id]);
   }
 }
+// Variante MODUL_AN=1 (1.x ab 1.3.0, B-096): „Rückstand je Modul“ in 1.x eingeschaltet (so beim Nutzer). Gefährlich wäre
+// ein Lauf von 2.0, der nicht auf dem übernommenen Stand aufsetzt. Darum bekommt der Stand einen zweiten Turm, den es im
+// Recorder nicht gibt: Den fasst ein Lauf nie an – er muss nach jedem Lauf von 2.0 noch genau so im Speicher stehen.
+const MODUL_AN = process.env.MODUL_AN === "1";
+if (MODUL_AN) {
+  const ml1 = (await register()).find((e) => e.config_entry_id === alt1.entry_id && e.unique_id === `${alt1.entry_id}_modul_rueckstand`);
+  check("Variante: 1.x hat „Rückstand je Modul“, ab Werk aus", !!ml1 && ml1.disabled_by === "integration", J(ml1 && [ml1.entity_id, ml1.disabled_by]));
+  if (ml1) {
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ml1.entity_id, disabled_by: null });  // HA lädt 1.x nach ~30 s neu
+    const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && [undefined, "unavailable"].includes((await zustaende())[ml1.entity_id])) await sleep(2000);
+    await sleep(5000);
+    check("Variante: „Rückstand je Modul“ in 1.x eingeschaltet, mit Zustand", (await zustaende())[ml1.entity_id] !== undefined, (await zustaende())[ml1.entity_id]);
+  }
+}
 const von1 = (await register()).filter((e) => e.config_entry_id === alt1.entry_id);
 const ids = von1.map((e) => e.entity_id).sort(), schluessel = Object.fromEntries(von1.map((e) => [e.entity_id, e.unique_id.slice(alt1.entry_id.length + 1)]));
 check("1.x hat Entitäten, darunter die Kennzahlen", ids.length >= 14 && ids.includes("sensor.akku_tiefste_zellspannung"), `${ids.length}`);
@@ -117,6 +132,8 @@ speichern(`${ALT}.archiv`, { last: archivZuletzt, ok: true, result: "Test" });
 const mitModulSoc = Object.values(schluessel).includes("modul_rueckstand");
 let modulSocZuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3).toISOString();
 const modulSocStand = mitModulSoc ? JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), KOMP, String(Date.now() / 1000)], { encoding: "utf8" })).zustand : null;
+if (MODUL_AN && modulSocStand) modulSocStand.towers["2"] = JSON.parse(J(modulSocStand.towers["1"]));  // Turm ohne Recorder-Daten
+const nachLauf = (ms) => !!ms.zustand && J((ms.zustand.towers || {})["2"]) === J(modulSocStand.towers["2"]) && Date.parse(ms.letzter_lauf) >= Date.parse(modulSocZuletzt);
 if (mitModulSoc) speichern(`${ALT}.modul_soc`, { zustand: modulSocStand, letzter_lauf: modulSocZuletzt });
 fs.mkdirSync(ARCHIV, { recursive: true });
 if (!fs.existsSync(path.join(ARCHIV, "20260102.json"))) fs.writeFileSync(path.join(ARCHIV, "20260102.json"), J({ day: "2026-01-02", test: true }));
@@ -152,12 +169,18 @@ async function pruefen(name, neu, mitAlt = true) {
       ag.length === 1 && ag[0].disabled_by === soll && ids.includes(ag[0].entity_id) && (!AUSGLEICH_AN || (z[ag[0].entity_id] !== undefined && z[ag[0].entity_id] !== "unavailable")),
       J(ag.map((e) => [e.entity_id, e.disabled_by, z[e.entity_id]])));
   }
-  if (mitModulSoc) {  // 1.x ab 1.3.0 (B-096): Entität zieht um und bleibt ab Werk aus, der Stand geht mit
+  if (mitModulSoc) {  // 1.x ab 1.3.0 (B-096): Entität zieht um und bleibt aus oder an, der Stand geht mit
     const ml = reg.filter((e) => e.platform === NEU && e.unique_id === `${neu.entry_id}_modul_rueckstand`);
-    check(`${name}: „Rückstand je Modul“ übernommen, eine Entität, weiter ab Werk aus`, ml.length === 1 && ml[0].disabled_by === "integration"
-      && ids.includes(ml[0].entity_id), J(ml.map((e) => [e.entity_id, e.disabled_by])));
+    check(`${name}: „Rückstand je Modul“ übernommen, eine Entität, ${MODUL_AN ? "weiter eingeschaltet, mit Zustand" : "weiter ab Werk aus"}`,
+      ml.length === 1 && ml[0].disabled_by === (MODUL_AN ? null : "integration") && ids.includes(ml[0].entity_id)
+      && (!MODUL_AN || (z[ml[0].entity_id] !== undefined && z[ml[0].entity_id] !== "unavailable")),
+      J(ml.map((e) => [e.entity_id, e.disabled_by, z[e.entity_id]])));
     const ms = (speicher(`${NEU}.modul_soc`) || {}).data || {};
-    check(`${name}: Stand „Rückstand je Modul“ von 1.x übernommen (der jüngere letzte Lauf)`, ms.letzter_lauf === modulSocZuletzt && J(ms.zustand) === J(modulSocStand),
+    // gleich nach dem Umzug (vor dem ersten Lauf, 120 s nach dem Laden) genau der Stand von 1.x; eingeschaltet danach der
+    // Stand eines Laufs, der darauf aufsetzt (Turm 2 unverändert, letzter Lauf nicht älter)
+    const frisch = name === "Umzug" || name === "Zweiter Umzug";
+    check(`${name}: Stand „Rückstand je Modul“ ${frisch || !MODUL_AN ? "von 1.x übernommen (der jüngere letzte Lauf)" : "baut auf dem übernommenen auf"}`,
+      frisch || !MODUL_AN ? ms.letzter_lauf === modulSocZuletzt && J(ms.zustand) === J(modulSocStand) : nachLauf(ms),
       J({ letzter_lauf: ms.letzter_lauf, soll: modulSocZuletzt, tuerme: Object.keys((ms.zustand || {}).towers || {}) }));
   }
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
@@ -170,6 +193,22 @@ async function pruefen(name, neu, mitAlt = true) {
 }
 let neu = await umziehen("Umzug");
 await pruefen("Umzug", neu);
+if (MODUL_AN) {  // erster Lauf von 2.0 (120 s nach dem Laden) auf dem übernommenen Stand
+  const mlId = ids.find((i) => schluessel[i] === "modul_rueckstand");
+  const t0 = Date.now();
+  let st = null;
+  while (Date.now() - t0 < 240000) {
+    st = (await ha.callWS({ type: "get_states" })).find((x) => x.entity_id === mlId);
+    if (st && st.attributes.letzter_lauf && Date.parse(st.attributes.letzter_lauf) > Date.parse(modulSocZuletzt)) break;
+    await sleep(5000);
+  }
+  const ms = (speicher(`${NEU}.modul_soc`) || {}).data || {};
+  check("Umzug: erster Lauf von 2.0 setzt auf dem übernommenen Stand auf (Turm 2 unverändert, ohne Fehler)",
+    !!st && st.attributes.fehler === null && Date.parse(st.attributes.letzter_lauf) > Date.parse(modulSocZuletzt) && nachLauf(ms) && ms.letzter_lauf === st.attributes.letzter_lauf,
+    J({ letzter_lauf: st && st.attributes.letzter_lauf, fehler: st && st.attributes.fehler, gespeichert: ms.letzter_lauf, tuerme: Object.keys((ms.zustand || {}).towers || {}) }));
+  const t1 = ((ms.zustand || {}).towers || {})["1"] || {};
+  messung.push(`Rückstand je Modul nach dem ersten Lauf von 2.0: Turm 1 ${J(t1.layout) === J(modulSocStand.towers["1"].layout) ? "wie übernommen" : `neu angefangen (Recorder hat ${J(t1.layout)})`}, Zustand ${st && st.state}`);
+}
 // Einstellungen: im Formular „Allgemein“ von 2.0 stehen die Werte von 1.x
 f = await ha.api("/api/config/config_entries/options/flow", { handler: neu.entry_id });
 const allg = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "allgemein" });
@@ -201,14 +240,16 @@ await sperren(alt1.entry_id, true);
 await sleep(2000);
 zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 1800e3);
 speichern(`${ALT}.bmslog`, { last: zuletzt.toISOString() });
-if (mitModulSoc) { modulSocZuletzt = zuletzt.toISOString(); speichern(`${ALT}.modul_soc`, { letzter_lauf: modulSocZuletzt }); }
+// (mit MODUL_AN hat 2.0 inzwischen selbst gerechnet – 1.x muss jünger sein, sonst gilt zu Recht der Stand von 2.0)
+if (mitModulSoc) { modulSocZuletzt = MODUL_AN ? new Date(Math.floor(Date.now() / 1000) * 1000 - 2e3).toISOString() : zuletzt.toISOString(); speichern(`${ALT}.modul_soc`, { letzter_lauf: modulSocZuletzt }); }
 await neustart();
 neu = await umziehen("Zweiter Umzug");
 const vomNutzerNachRueckweg = ((await register()).find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by;
 if (vomNutzerNachRueckweg !== "user") messung.push(`Zweiter Umzug: „${vomNutzerAus}“ ist ${vomNutzerNachRueckweg ?? "an"} (nach dem Rückweg)`);
 await ha.callWS({ type: "config/entity_registry/update", entity_id: vomNutzerAus, disabled_by: "user" });
-if (AUSGLEICH_AN) {  // wie oben: Der Rückweg legt die Entitäten von 1.x neu an, der Sensor ist dann wieder ab Werk aus
-  const agId = ids.find((i) => schluessel[i] === "ausgleich_aufgeholt");
+for (const [an, sch] of [[AUSGLEICH_AN, "ausgleich_aufgeholt"], [MODUL_AN, "modul_rueckstand"]]) {
+  if (!an) continue;  // wie oben: Der Rückweg legt die Entitäten von 1.x neu an, der Sensor ist dann wieder ab Werk aus
+  const agId = ids.find((i) => schluessel[i] === sch);
   const vorher = ((await register()).find((e) => e.entity_id === agId) || {}).disabled_by;
   if (vorher !== null) {
     messung.push(`Zweiter Umzug: „${agId}“ ist ${vorher ?? "nicht da"} (nach dem Rückweg)`);
