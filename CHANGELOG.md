@@ -18,7 +18,10 @@ Neu:
   Automationen: „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den Warnungen käme jede
   doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
 - Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
-  Battery Manager → Gerät, Zeile „Firmware“). Vorher zeigte HA sie nirgends.
+  Battery Manager → Gerät, Zeile „Version …“). Vorher zeigte HA sie nirgends.
+- Anleitung für 2.0, Deutsch und Englisch (`docs/anleitung.md`, `docs/guide.md`): Voraussetzungen, Installieren, Umzug
+  von 1.x, Funktionen einschalten (Stufen, welche alte Automation jede Funktion ersetzt), Aufräumen, zurück zu 1.x,
+  nach jedem Update, wenn etwas nicht klappt. Noch ohne Bilder und ohne „HA Container/Core“ und „Alles entfernen“.
 
 Nachgezogen aus 1.x v1.47.0 bis v1.50.0:
 

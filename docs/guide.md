@@ -1,0 +1,163 @@
+# Fronius Battery Manager – Guide
+
+> **In development.** There are only pre-releases (2.0.0bN). None of them has run on a real system yet.
+> If you use 1.x, stay on 1.x until 2.0.0.
+
+Deutsch: [anleitung.md](anleitung.md)
+
+**Contents**
+1. [What 2.0 is](#1-what-20-is)
+2. [Requirements](#2-requirements)
+3. [Install](#3-install)
+4. [Move from 1.x](#4-move-from-1x)
+5. [Switch functions on](#5-switch-functions-on)
+6. [Clean up](#6-clean-up)
+7. [Back to 1.x](#7-back-to-1x)
+8. [After every update](#8-after-every-update)
+9. [Troubleshooting](#9-troubleshooting)
+
+## 1. What 2.0 is
+
+One integration instead of many parts. It replaces the 1.x companion integration, the card package and the blueprints:
+
+- **Battery data:** polling of byd_hvs, BMS log, daily archive, daily logs, key figures.
+- **Cards:** come with the integration. You do not add a resource.
+- **Warnings:** cell and early warning without a blueprint.
+- **Control:** all functions of the 15 blueprints, in Python. Writing goes through fronius_modbus.
+
+Every function has a **level**:
+- **Off:** does nothing.
+- **Observe only:** writes nothing and sends nothing. The logbook shows what 2.0 would have done.
+- **Active:** switches the inverter.
+
+**During the transition** the control still works on the 1.x helpers (battery mode, target state of charge,
+switches …). The battery control card reads them too. So for now 2.0 needs the 1.x helper package.
+
+## 2. Requirements
+
+- Home Assistant 2024.11 or newer.
+- The **byd_hvs** integration, with the module sensors ("Aggregate modules") and the balancing sensor.
+- For the control: the **fronius_modbus** integration and the 1.x helper package.
+- For the daily archive: the HA recorder (SQLite, MariaDB or PostgreSQL). It is normally running already.
+
+During setup the dialog checks this and shows ✓ (found), ✗ (missing) or – (cannot be checked yet). You can set it up
+with ✗ as well. The integration then reminds you under **Settings → Repairs**.
+
+## 3. Install
+
+The repository is not public yet. Once it is:
+
+1. **Marketplace** → ⋮ → **Custom repositories** → address of this repository, type **Integration**.
+2. Download "Fronius Battery Manager".
+3. Restart Home Assistant.
+
+Without the Marketplace: copy the folder `custom_components/fronius_battery_manager` to `/config/custom_components/` and
+restart.
+
+**Do you have 1.x?** Then continue with [Move from 1.x](#4-move-from-1x). Otherwise:
+
+4. **Settings → Devices & services → Add integration** → "Fronius Battery Manager".
+5. Enter the polling interval, the BMS log interval and, if you like, the battery address → **Submit**.
+
+## 4. Move from 1.x
+
+The move takes over settings, state and entities of the 1.x companion integration. The entities keep their IDs.
+History, statistics, dashboards and your automations keep working.
+
+1. Switch off the automation **"Akku – BMS-Log lesen"** if you have it (1.x package part bmslog). Otherwise two places
+   read the BMS log.
+2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. Do not delete it: 2.0 can only take over
+   from a disabled 1.x.
+3. **Add integration** → "Fronius Battery Manager". **"Take over from 1.x"** appears. Leave the box ticked →
+   **Submit**.
+4. Reload the page in the browser. The cards now come from the integration. The 1.x card package may stay for now:
+   the version from 2.0 is the one that loads.
+
+Afterwards:
+- The warnings take over thresholds, target and link from your blueprint automations "Cell warning"/"Early warning" if
+  there is exactly one of each. Their level stays **"Observe (send nothing)"**.
+- All control functions are set to **"Off"**. Their dialogs offer the values of your old automations as defaults.
+- The daily archive and the BMS log files stay where they are.
+- Do not switch 1.x on again. If you do, 2.0 stops, so that the battery is never polled twice.
+
+## 5. Switch functions on
+
+**Settings → Devices & services → Fronius Battery Manager → Configure.** The menu has one entry per function. For
+each function:
+
+1. Level **"Observe only"**. For a few days, compare in the logbook what 2.0 would have done with what the old
+   automation did.
+2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet.
+3. Level **"Active"**.
+
+While the old automation is still on, 2.0 keeps observing. **Repairs** then names it. So two places never switch the
+inverter.
+
+Start with **Battery control**. It switches the inverter according to the battery mode. Other functions, e.g. Charge &
+hold, only set the battery mode.
+
+| Menu | replaces the 1.x automation |
+|---|---|
+| Cell and early warning | "BYD battery – cell warning", "BYD battery – early warning" |
+| Battery control | "Battery control" |
+| Charge & hold | "Charge & hold", "Charge block while holding" |
+| Brakes | "Charge brake", "Discharge brake" |
+| Full charge | "Full charge" |
+| Gentle grid charging | "Gentle grid charging" |
+| Schedule | "Schedule" |
+| Grid target | "Peak shaving and feed-in" |
+| Peak loads | "Peak loads" |
+| Follow-down reserve | "Follow-down reserve" |
+| Winter care | "Winter care" |
+| Calibration aid | "Calibration aid" |
+| Balancing hold | "Balancing hold" |
+| Buttons in notifications | "Battery – buttons in notifications" |
+| Weekly report | "Battery – weekly report" |
+
+For the warnings the middle level is called "Observe (send nothing)". With "Active" and the old automations still
+running, every message would arrive twice.
+
+## 6. Clean up
+
+The menu has **"Clean-up after the move from 1.x (overview only)"**. For each function it shows your old automations
+with a verdict:
+
+- **can be deleted:** nothing gets lost.
+- **first save the dialog … once:** its values are shown in the dialog but not saved yet.
+- **compare yourself** or **check yourself:** the list cannot tell for sure. The reason is given.
+- **turn off / still needed:** it is still running.
+- **not from a 1.x blueprint – check yourself:** your own automation, which the list cannot judge.
+
+It also lists the 1.x blueprint files and how many automations still use them. The list changes and deletes nothing.
+You delete yourself. The **1.x helpers** stay: 2.0 reads them.
+
+## 7. Back to 1.x
+
+**One function:** set the level to "Off", switch the old automation on again.
+
+**All the way back:**
+1. **Delete** Fronius Battery Manager (Devices & services → ⋮ → Delete).
+2. **Enable** BYD HVS/HVM Logger again. It then has all its old entities back. The history stays.
+3. Switch "Akku – BMS-Log lesen" and the old automations on again.
+4. If you like: delete the folder `custom_components/fronius_battery_manager` and restart.
+
+## 8. After every update
+
+1. **Restart** Home Assistant. The integration and the cards only arrive with the restart.
+2. Reload the page in the browser.
+3. Check:
+   - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.37.0".
+
+If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
+cache" in the app settings.
+
+## 9. Troubleshooting
+
+- **Settings → Repairs:** 2.0 reports there what is missing (byd_hvs, module sensors, balancing, address, target for
+  notifications) and which old automation is still running twice. The notices disappear by themselves once it fits.
+- **Logbook:** what the control did, or with "Observe only" would have done.
+- **Diagnostics:** Devices & services → Fronius Battery Manager → ⋮ → **Download diagnostics**. The battery address and
+  the notification target are redacted.
+
+Bugs and questions: [Issues](https://github.com/jdeixi/ha-fronius-battery-manager/issues).
