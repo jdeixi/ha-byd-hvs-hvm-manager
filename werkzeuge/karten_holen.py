@@ -23,7 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "e55b8c4"  # v1.47.1, veröffentlicht 11.12.2026 (Akku-Steuerung 0.38.4: nur Versionen und Blueprint-Liste, B-073/B-088; Akku-Zellen 0.34.0)
+STANDARD = "0b034bf"  # v1.48.0, veröffentlicht 11.12.2026 (B-090: Akku-Zellen 0.35.0 und Akku-Bilanz 0.4.0 – Wirkungsgrad „–“ statt über 100 %, „Statistik prüfen“; Akku-Steuerung 0.38.4)
 
 
 def git(*args: str) -> bytes:
