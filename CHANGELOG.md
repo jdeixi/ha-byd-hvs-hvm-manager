@@ -28,7 +28,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.51.1 (Integration 1.2.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.52.1 (Integration 1.3.1):
 
 - Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
   kommt ein Hinweis (wie 1.x B-073): Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter. Ins
@@ -43,8 +43,19 @@ Nachgezogen aus 1.x v1.47.0 bis v1.51.1 (Integration 1.2.0):
   Ausgleich es gegenüber dem Median seines Turms verschoben hat (Ausgleichsminuten im Tagesarchiv × 66 mA, 7/30/90
   Tage; gerechnet, nicht gemessen). Ab Werk deaktiviert, ohne Langzeitstatistik. Gleicher Schlüssel wie in 1.x: Der
   Umzug nimmt einen vorhandenen Sensor mit (bleibt aus oder an, wie er war). `health.py` ist wieder byte-gleich mit 1.x.
-- Karten aus 1.x v1.51.1: Akku-Zellen 0.38.1 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
-  hat – nur, wenn der Sensor aktiviert ist (neue Option `balance_gain`).
+- Sensor „Rückstand je Modul (experimentell)“ wie in der Begleit-Integration 1.3.1 (B-096, B-097): je Modul, wie viel
+  Ladung es weniger hat als der Median seines Turms (Ah, mit Spanne). Gemessen beim Laden an der Stufe um 3,34 V, die
+  Zellspannung um Strom × Widerstand berichtigt; den Widerstand je Zelle lernt 2.0 selbst aus Stromsprüngen im
+  Recorder; dazwischen mit den Ausgleichsminuten weitergerechnet. Rechnet stündlich, aber nur, solange der Sensor
+  aktiviert ist (ab Werk aus, ohne Langzeitstatistik). Stand in `.storage/fronius_battery_manager.modul_soc`; der
+  Umzug nimmt den Stand von 1.x mit (bei Rückweg und zweitem Umzug gilt der jüngere letzte Lauf), ein fremder oder
+  kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
+  `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
+  Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x v1.52.1: Akku-Zellen 0.39.1 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
+  hat (Option `balance_gain`) und den Rückstand je Modul (Option `module_lag`) – jeweils nur, wenn der Sensor
+  aktiviert ist; ohne Ergebnis „noch offen“, „rechnet …“, „Fehler“ oder „keine Daten“ mit Grund im Tooltip, bei
+  mehreren Türmen richtig zugeordnet.
 - Karten aus 1.x v1.50.0 (Akku-Zellen 0.37.0, Akku-Bilanz 0.5.0, Akku-Steuerung 0.38.5):
   - Wirkungsgrad „–“ statt eines Werts über 100 %, wenn die Akku-Zähler der Energie-Einstellungen mehr raus als rein
     zeigen, mit „Statistik prüfen“ oder „noch zu wenig Daten“ (wie 1.x B-090); dazu eine Prüfung je Monat: Ein Monat

@@ -7,8 +7,9 @@ Vorgänger derselben Integration.
 
 - **Einstellungen:** Optionen des 1.x-Eintrags (Abfrage, BMS-Log, Adresse, Akku-Zähler, Tageslogs, Quellen); gleiche
   Schlüssel, gleiche Fassung 1.2.
-- **Zustand:** ``.storage/byd_hvs_logger.bmslog`` und ``.archiv`` → ``fronius_battery_manager.…``. Hat 2.0 dort schon
-  etwas (z. B. nach einem Rückweg und zweitem Umzug), gilt der jüngere „letzte Lauf“. Damit liest das BMS-Log nicht
+- **Zustand:** ``.storage/byd_hvs_logger.bmslog``, ``.archiv`` und ``.modul_soc`` (Rückstand je Modul, ab 1.x 1.3.0) →
+  ``fronius_battery_manager.…``. Hat 2.0 dort schon etwas (z. B. nach einem Rückweg und zweitem Umzug), gilt der
+  jüngere „letzte Lauf“. Damit liest das BMS-Log nicht
   sofort, und das Tagesarchiv läuft erst zur gewohnten Zeit.
 - **Entitäten:** über ``async_update_entity_platform`` (öffentlich, „für den Umzug zwischen Integrationen“). Die
   Entitäts-ID bleibt, damit auch Verlauf, Statistik, Dashboards und Automationen. Neue unique_id ``<Eintrag 2.0>_<Schlüssel>``
@@ -41,7 +42,7 @@ VON = "umzug_von"  # in entry.data: entry_id des 1.x-Eintrags
 ERLEDIGT = "umzug_erledigt"  # in entry.data: Ergebnis (Zahlen), gesetzt nach dem ersten Start
 WARN = "umzug_warnungen"  # in entry.data: was der Dialog aus den Warn-Automationen von 1.x übernommen hat (Z-038)
 VORGABEN = "umzug_vorgaben"  # in entry.data: Eingaben der alten Steuer-Automationen je Funktion, für die Dialoge (Z-038)
-STORES = ("bmslog", "archiv")
+STORES = ("bmslog", "archiv", "modul_soc")
 
 
 def alt_eintrag(hass: HomeAssistant) -> ConfigEntry | None:
@@ -61,7 +62,8 @@ def entitaeten(hass: HomeAssistant, alt_id: str) -> list[er.RegistryEntry]:
 
 
 def _zuletzt(data: Any) -> datetime:
-    t = dt_util.parse_datetime(data.get("last") or "") if isinstance(data, dict) else None
+    # „last“ (BMS-Log, Tagesarchiv) oder „letzter_lauf“ (Rückstand je Modul)
+    t = dt_util.parse_datetime(data.get("last") or data.get("letzter_lauf") or "") if isinstance(data, dict) else None
     return t if t is not None and t.tzinfo is not None else datetime.min.replace(tzinfo=UTC)
 
 

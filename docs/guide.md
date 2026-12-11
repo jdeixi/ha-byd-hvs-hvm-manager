@@ -142,6 +142,11 @@ module box. To turn it off again: ⚙ there → switch off "Enabled" → Update.
 
 - **Balancing caught up (experimental):** how much a module caught up through balancing in 30 days, e.g.
   "30 d +1.8 Ah". Calculated from the balancing minutes in the daily archive, not a measurement.
+- **Module lag (experimental):** how much less charge a module holds than the median of the modules in its tower,
+  e.g. "1.0 Ah ±0.5" or "on par". Only once it is enabled does 2.0 learn the resistance of every cell from current
+  steps (hourly, from the recorder) and measure on the next charge through about 60 % at no more than 6 A. Until
+  then it shows "learning 47/100" or "waiting". Right after enabling it shows "pending" for about 3 minutes and
+  "computing …" during a run; the tooltip explains "error" or "no data". Tested on one HVS only.
 
 More in the [1.x README](https://github.com/jdeixi/ha-byd-hvs-hvm-logger#readme) (Akku-Zellen card).
 
@@ -176,7 +181,7 @@ You delete yourself. The **1.x helpers** stay: 2.0 reads them.
 2. Reload the page in the browser.
 3. Check:
    - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.38.1".
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.39.1".
 
 If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
 cache" in the app settings.

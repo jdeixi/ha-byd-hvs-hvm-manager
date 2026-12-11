@@ -145,6 +145,11 @@ eine Zeile mit der Marke „exp.“. Wieder aus: dort ⚙ → „Aktiviert“ au
 
 - **Ausgleich aufgeholt (experimentell):** wie viel ein Modul in 30 Tagen durch das Ausgleichen aufgeholt hat, z. B.
   „30 T +1,8 Ah“. Gerechnet aus den Ausgleichsminuten im Tagesarchiv, keine Messung.
+- **Rückstand je Modul (experimentell):** wie viel Ladung ein Modul weniger hat als der Median der Module seines
+  Turms, z. B. „1,0 Ah ±0,5“ oder „gleichauf“. Erst nach dem Aktivieren lernt 2.0 den Widerstand jeder Zelle aus
+  Stromsprüngen (stündlich, aus dem Recorder) und misst beim nächsten Laden durch etwa 60 % mit höchstens 6 A. Bis
+  dahin steht dort „lernt 47/100“ oder „wartet“. Direkt nach dem Aktivieren steht etwa 3 Minuten „noch offen“,
+  während eines Laufs „rechnet …“; „Fehler“ oder „keine Daten“ erklärt der Tooltip. Nur an einer HVS geprüft.
 
 Mehr dazu im [README von 1.x](https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/README.de.md) (Karte
 Akku-Zellen).
@@ -180,7 +185,7 @@ nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.38.1“.
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.39.1“.
 
 Zeigt „Akku-Info“ noch die alte Version: Strg+F5 (Mac: Cmd+Shift+R). In der Companion-App: „Frontend-Cache
 zurücksetzen“ in den Einstellungen der App.

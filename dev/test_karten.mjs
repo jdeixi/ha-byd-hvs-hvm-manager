@@ -5,6 +5,7 @@
 // Chrome ohne Fenster auf Port 9350 (dev/chrome.sh). Angemeldet wird mit dem Testbenutzer des Wegwerf-HA.
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { haTest } from "./ha_test.mjs";
 
@@ -129,6 +130,70 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     !!nachher && !!nachher.g && nachher.g.v30 === 0.33 && nachher.g.v7 === 0.08 && nachher.g.d30 === 30 && nachher.g.bis === "2026-11-30", J(nachher && nachher.g));
   check("„Ausgleich aufgeholt“: in 2.0 ab Werk aus; Karte findet ihn erst aktiviert (B-095)", !!ag && ag.disabled_by === "integration" && !vorher.s && !!nachher && nachher.id === ag.entity_id && nachher.s,
     J({ registry: ag && [ag.entity_id, ag.disabled_by], vorher, nachher }));
+}
+// B-096/B-097 (ab v1.52.1, Integration 1.3.1): Sensor „Rückstand je Modul“ (experimentell, ab Werk aus). Er rechnet stündlich aus
+// dem Recorder, aber nur aktiviert; den Stand hält er in .storage/fronius_battery_manager.modul_soc. Für einen echten Wert
+// legt der Test dort einen Stand aus erfundenen Daten an (dev/modul_soc_stand.py: 1 Turm, 3 Module, Rückstand 0 / +0,5 /
+// −0,3 Ah) und aktiviert den Sensor: Beim Neuladen liest 2.0 den Stand, Sensor und Karte zeigen ihn – vor dem ersten Lauf
+// (120 s nach dem Laden). Danach läuft der erste Lauf wirklich gegen den Recorder des Wegwerf-HA (ohne Fehler, Diagnose
+// ohne Messwerte). B-097: Der Sensor nennt die Turmnummer je Listenplatz (`tuerme`), ob er rechnet und warum ein Turm
+// kein Ergebnis hat; die Karte zeigt dann „noch offen“ / „keine Daten“ statt nichts (hier an Turm 9, den es nicht gibt).
+// Hinweis wie oben: Danach bleibt der Sensor „vom Nutzer“ aus.
+{
+  const ml = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_modul_rueckstand"));
+  const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("modul_rueckstand"); c._config = {};
+    const m = (k) => (id && c._s(id) ? c._mlag(1, k) : null); const x = m(2); return { id, s: !!c._s(id), m1: m(1), m2: x, wert: x ? c._mlagVal(x) : null }; })()`;
+  const vorher = await ev(lg);
+  let nachher = null, zustand = null, gelaufen = null, diag = null, kein = null;
+  const datei = path.join(dir, ".storage", `${NEU}.modul_soc`), dateiVorher = fs.existsSync(datei) ? fs.readFileSync(datei) : null;
+  const komp = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
+  const stand = JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), komp, String(Date.now() / 1000)], { encoding: "utf8" }));
+  if (ml) {
+    fs.writeFileSync(datei, J({ version: 1, minor_version: 1, key: `${NEU}.modul_soc`, data: stand }));
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ml.entity_id, disabled_by: null });  // HA lädt den Eintrag nach ~30 s neu
+    const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && !((zustand = (await ha.callWS({ type: "get_states" })).find((z) => z.entity_id === ml.entity_id)) && zustand.state === "0.5")) await sleep(2000);
+    await laden();
+    nachher = await ev(lg);
+    // erster echter Lauf (120 s nach dem Neuladen): letzter_lauf neu, kein Fehler
+    const t1 = Date.now();
+    while (Date.now() - t1 < 180000) {
+      const z = (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === ml.entity_id);
+      if (z && z.attributes.letzter_lauf && z.attributes.letzter_lauf !== stand.letzter_lauf) { gelaufen = z; break; }
+      await sleep(3000);
+    }
+    kein = await ev(`(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; c._config = {};
+      const x = c._mlag(9, 1); return { x, wert: x ? c._mlagVal(x) : null }; })()`);
+    diag = (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data.modul_rueckstand;
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ml.entity_id, disabled_by: "user" });
+    const t2 = Date.now();
+    while (Date.now() - t2 < 90000 && (await ha.callWS({ type: "get_states" })).some((z) => z.entity_id === ml.entity_id)) await sleep(2000);
+    await sleep(5000);
+    if (dateiVorher) fs.writeFileSync(datei, dateiVorher); else fs.rmSync(datei, { force: true });
+    await laden();
+  }
+  const A = zustand ? zustand.attributes : {};
+  const nah = (ist, soll) => Array.isArray(ist) && ist.length === 1 && Array.isArray(ist[0]) && ist[0].length === soll.length
+    && ist[0].every((x, i) => typeof x === "number" && Math.abs(x - soll[i]) <= 0.02);
+  check("„Rückstand je Modul“: Stand aus dem Speicher – 0,5 Ah, Turm 1 Modul 2, je Modul 0 / +0,5 / −0,3, gemessen, Widerstand gelernt (B-096)",
+    !!zustand && zustand.state === "0.5" && A.unit_of_measurement === "Ah" && A.turm === 1 && A.modul === 2 && nah(A.rueckstand_ah, [0, 0.5, -0.3])
+    && J(A.status) === J([["gemessen", "gemessen", "gemessen"]]) && J(A.widerstand_bereit) === J([true]) && J(A.ah_zelle) === J([25])
+    && A.fehler === null && !("state_class" in A) && J(A.tuerme) === J([1]) && A.rechnet === false && J(A.ohne_ergebnis) === "{}" && A.hinweis === null,
+    J(zustand && { state: zustand.state, rueckstand_ah: A.rueckstand_ah, status: A.status, turm: A.turm, modul: A.modul, fehler: A.fehler, tuerme: A.tuerme, rechnet: A.rechnet, ohne: A.ohne_ergebnis, hinweis: A.hinweis }));
+  check("„Rückstand je Modul“: Karte zeigt Modul 2 mit +0,5 Ah ±Spanne, Modul 1 ausgeglichen (B-096)",
+    !!nachher && !!nachher.m2 && nachher.m2.st === "gemessen" && Math.abs(nachher.m2.ah - 0.5) <= 0.02 && nachher.m2.sp > 0 && /Ah/.test(nachher.wert || "")
+    && !!nachher.m1 && Math.abs(nachher.m1.ah) <= 0.02, J(nachher));
+  check("„Rückstand je Modul“: in 2.0 ab Werk aus; Karte findet ihn erst aktiviert (B-096)", !!ml && ml.disabled_by === "integration" && !vorher.s && !!nachher && nachher.id === ml.entity_id && nachher.s,
+    J({ registry: ml && [ml.entity_id, ml.disabled_by], vorher: { id: vorher.id, s: vorher.s } }));
+  check("„Rückstand je Modul“: erster Lauf gegen den Recorder ohne Fehler; Diagnose nur Status und Zähler (B-096)",
+    !!gelaufen && gelaufen.attributes.fehler === null && !!diag && diag.sensor_aktiv === true && diag.fehler === null && diag.letzter_lauf === gelaufen.attributes.letzter_lauf
+    && Array.isArray(diag.tuerme) && !/"ah"|rueckstand_ah|messwert|cell_voltages/.test(J(diag))
+    && gelaufen.attributes.rechnet === false && Array.isArray(gelaufen.attributes.tuerme) && diag.rechnet === false && Array.isArray(diag.tuerme_gefunden)
+    && !!diag.ohne_ergebnis && typeof diag.ohne_ergebnis === "object",
+    J({ gelaufen: gelaufen && { letzter_lauf: gelaufen.attributes.letzter_lauf, fehler: gelaufen.attributes.fehler, status: gelaufen.attributes.status }, diag }));
+  check("„Rückstand je Modul“: Turm ohne Ergebnis – Karte sagt „noch offen“ oder „keine Daten“ statt nichts (B-097)",
+    !!kein && !!kein.x && kein.x.st === "kein" && ["none", "nomod", "nocell"].includes(kein.x.why) && /class="mgp"/.test(kein.wert || "") && !/undefined|ml\./.test(kein.wert || ""),
+    J(kein));
 }
 // B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
 // nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.

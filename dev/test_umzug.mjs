@@ -6,11 +6,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
 const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const KOMP = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
@@ -110,6 +113,11 @@ fs.writeFileSync(datei, J(inhalt));
 // Tagesarchiv: lief „heute 00:25“ erfolgreich (dann ist bis morgen nichts fällig); dazu ein Tag im Archiv
 const archivZuletzt = await vorlage("{{ now().replace(hour=0, minute=25, second=0, microsecond=0).isoformat() }}");
 speichern(`${ALT}.archiv`, { last: archivZuletzt, ok: true, result: "Test" });
+// Rückstand je Modul (1.x ab 1.3.0, B-096): Stand im Speicher von 1.x aus erfundenen Daten, letzter Lauf vor 1 h
+const mitModulSoc = Object.values(schluessel).includes("modul_rueckstand");
+let modulSocZuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3).toISOString();
+const modulSocStand = mitModulSoc ? JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), KOMP, String(Date.now() / 1000)], { encoding: "utf8" })).zustand : null;
+if (mitModulSoc) speichern(`${ALT}.modul_soc`, { zustand: modulSocStand, letzter_lauf: modulSocZuletzt });
 fs.mkdirSync(ARCHIV, { recursive: true });
 if (!fs.existsSync(path.join(ARCHIV, "20260102.json"))) fs.writeFileSync(path.join(ARCHIV, "20260102.json"), J({ day: "2026-01-02", test: true }));
 await neustart();
@@ -143,6 +151,14 @@ async function pruefen(name, neu, mitAlt = true) {
     check(`${name}: „Ausgleich aufgeholt“ übernommen, eine Entität, ${AUSGLEICH_AN ? "weiter eingeschaltet, mit Zustand" : "weiter ab Werk aus"}`,
       ag.length === 1 && ag[0].disabled_by === soll && ids.includes(ag[0].entity_id) && (!AUSGLEICH_AN || (z[ag[0].entity_id] !== undefined && z[ag[0].entity_id] !== "unavailable")),
       J(ag.map((e) => [e.entity_id, e.disabled_by, z[e.entity_id]])));
+  }
+  if (mitModulSoc) {  // 1.x ab 1.3.0 (B-096): Entität zieht um und bleibt ab Werk aus, der Stand geht mit
+    const ml = reg.filter((e) => e.platform === NEU && e.unique_id === `${neu.entry_id}_modul_rueckstand`);
+    check(`${name}: „Rückstand je Modul“ übernommen, eine Entität, weiter ab Werk aus`, ml.length === 1 && ml[0].disabled_by === "integration"
+      && ids.includes(ml[0].entity_id), J(ml.map((e) => [e.entity_id, e.disabled_by])));
+    const ms = (speicher(`${NEU}.modul_soc`) || {}).data || {};
+    check(`${name}: Stand „Rückstand je Modul“ von 1.x übernommen (der jüngere letzte Lauf)`, ms.letzter_lauf === modulSocZuletzt && J(ms.zustand) === J(modulSocStand),
+      J({ letzter_lauf: ms.letzter_lauf, soll: modulSocZuletzt, tuerme: Object.keys((ms.zustand || {}).towers || {}) }));
   }
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
   check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);
@@ -185,6 +201,7 @@ await sperren(alt1.entry_id, true);
 await sleep(2000);
 zuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 1800e3);
 speichern(`${ALT}.bmslog`, { last: zuletzt.toISOString() });
+if (mitModulSoc) { modulSocZuletzt = zuletzt.toISOString(); speichern(`${ALT}.modul_soc`, { letzter_lauf: modulSocZuletzt }); }
 await neustart();
 neu = await umziehen("Zweiter Umzug");
 const vomNutzerNachRueckweg = ((await register()).find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by;

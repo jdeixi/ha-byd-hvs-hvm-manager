@@ -1038,6 +1038,9 @@
       "ausgleich_aufgeholt": {
         "name": "Balancing caught up (experimental)"
       },
+      "modul_rueckstand": {
+        "name": "Module lag (experimental)"
+      },
       "soc_sprung_unten": {
         "name": "SOC jump at empty"
       },

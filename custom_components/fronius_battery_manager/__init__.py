@@ -39,6 +39,7 @@ Die Dateien schreibt die Integration selbst oder wie bisher die Skripte des Kart
 from __future__ import annotations
 
 import asyncio
+import copy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
@@ -46,6 +47,8 @@ import logging
 import os
 from pathlib import Path
 import re
+import threading
+import time
 
 from aiohttp import web
 
@@ -55,13 +58,13 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, Unauthorized
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
-from . import (adresse, archiv_core, archiv_import, archiv_reader, bmslog_core, bmslog_reader, health, karten, nebeneinander,
-               pruefung, recorder_lesen, umzug)
+from . import (adresse, archiv_core, archiv_import, archiv_reader, bmslog_core, bmslog_reader, health, karten, modul_soc,
+               nebeneinander, pruefung, recorder_lesen, umzug)
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -137,6 +140,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await archiv.async_load()
     hinweise = Hinweise(hass, entry)
     kennzahlen = Kennzahlen(hass, entry)
+    ms = ModulSoc(hass, entry)  # Rückstand je Modul (aus 1.x 1.3.0): nach dem Umzug laden, der bringt den Stand mit
+    await ms.async_load()
+    entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, ms.bei_stop))
     warnungen = Warnungen(hass, entry, kennzahlen, hl, bms)
     await warnungen.async_load()
     verbund = Verbund(hass)  # Steuerung, Laden & Halten, Ladesperre, Bremsen, Vollladen: ein Zuhörer, gemeinsamer Schatten
@@ -161,7 +167,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
-                                 woche=woche)
+                                 woche=woche, modul_soc=ms)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -204,6 +210,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data.bms.shutdown()
     entry.runtime_data.health.stop()
     entry.runtime_data.archiv.shutdown()
+    if entry.runtime_data.modul_soc is not None:
+        entry.runtime_data.modul_soc.stop()
     if entry.runtime_data.hinweise is not None:
         entry.runtime_data.hinweise.async_stop(entfernen=bool(entry.disabled_by))  # nur neu geladen: Hinweise bleiben
     if entry.runtime_data.kennzahlen is not None:
@@ -762,6 +770,7 @@ class Runtime:
     ausgleich: AusgleichTreiber | None = None  # Ausgleichs-Halten (2.0, Baustein 5)
     knoepfe: KnoepfeTreiber | None = None  # Knöpfe in Meldungen (2.0, Baustein 5)
     woche: WochenberichtTreiber | None = None  # Wochenbericht (2.0, Baustein 5)
+    modul_soc: ModulSoc | None = None  # Rückstand je Modul (aus 1.x 1.3.0, experimentell)
 
 
 class Poller:
@@ -883,6 +892,118 @@ class Health(_Listeners):
         if self._unsub:
             self._unsub()
             self._unsub = None
+
+
+MODUL_SOC_TAKT = timedelta(hours=1)
+MODUL_SOC_START_S = 120  # erster Lauf so lange nach dem Laden (HA soll erst fertig starten)
+
+
+class ModulSoc(_Listeners):
+    """Rückstand je Modul an der Ladestufe (ab 1.3.0, experimentell, modul_soc): lernt den Widerstand je Zelle aus dem
+    Recorder und misst beim Laden – stündlich, aber nur, solange der Sensor „Rückstand je Modul“ aktiviert ist (ab Werk
+    aus). Beim ersten Lauf liest er so weit zurück, wie der Recorder Daten hält (höchstens 10 Tage). Der Zustand (Summen,
+    Stand je Modul, Lese-Positionen) liegt im Speicher von HA (.storage), nirgends sonst."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        super().__init__()
+        self.hass = hass
+        self.entry = entry
+        self._store: Store = Store(hass, 1, f"{DOMAIN}.modul_soc")
+        self.zustand: dict | None = None
+        self.data: dict | None = None  # modul_soc.ergebnis
+        self.letzter_lauf: datetime | None = None
+        self.fehler: str | None = None
+        self.rechnet = False  # ab 1.3.1: ein Lauf liest gerade (die Karte zeigt „rechnet …“ statt nichts)
+        self.info: dict = {}  # ab 1.3.1: modul_soc.lauf(info=…) des letzten erfolgreichen Laufs, nur im Speicher
+        self._lock = asyncio.Lock()
+        self._unsub = None
+        self._unsub_start = None
+        # eigenes Abbruch-Signal je Eintrag: Ein Neuladen (z. B. nach dem Aktivieren des Sensors) setzt es beim alten
+        # Eintrag, und der neue kann es nicht versehentlich zurücksetzen, solange ein alter Lauf noch liest
+        self._stop = threading.Event()
+
+    @property
+    def unique_id(self) -> str:
+        return f"{self.entry.entry_id}_modul_rueckstand"
+
+    @callback
+    def aktiv(self) -> bool:
+        reg = er.async_get(self.hass)
+        eid = reg.async_get_entity_id("sensor", DOMAIN, self.unique_id)
+        ent = reg.async_get(eid) if eid else None
+        return ent is not None and ent.disabled_by is None
+
+    async def async_load(self) -> None:
+        stored = await self._store.async_load()
+        if isinstance(stored, dict):
+            self.zustand = stored.get("zustand")
+            try:
+                self.letzter_lauf = datetime.fromisoformat(stored["letzter_lauf"]) if stored.get("letzter_lauf") else None
+            except ValueError:
+                self.letzter_lauf = None
+        if self.zustand is not None and not modul_soc.gueltig(self.zustand):
+            _LOGGER.warning("Rückstand je Modul: gespeicherter Stand passt nicht zu dieser Fassung – fängt neu an")
+            self.zustand = None
+        self.data = modul_soc.ergebnis(self.zustand, time.time())
+        self._unsub = async_track_time_interval(self.hass, self._tick, MODUL_SOC_TAKT)
+        self._unsub_start = async_call_later(self.hass, MODUL_SOC_START_S, self._tick)
+
+    async def _tick(self, _now=None) -> None:
+        if self._lock.locked() or not self.aktiv():
+            return
+        await self.async_run()
+
+    async def async_run(self) -> None:
+        async with self._lock:
+            info: dict = {}
+            self.rechnet = True
+            self._notify()
+            try:
+                con = recorder_lesen.fuer_recorder(self.hass, self._stop)(None)
+                try:
+                    z = await self.hass.async_add_executor_job(
+                        modul_soc.lauf, con, BYD_PREFIX, copy.deepcopy(self.zustand), time.time(), self._stop, info)
+                except recorder_lesen.LeseFehler as err:
+                    if self._stop.is_set():  # entladen oder HA fährt herunter: nichts speichern – der neue Eintrag rechnet selbst
+                        return
+                    self.fehler = str(err)
+                    _LOGGER.warning("Rückstand je Modul: Recorder nicht lesbar (%s)", err)
+                except Exception as err:  # noqa: BLE001 – experimentell: darf Archiv, BMS-Log und Sensoren nie stören
+                    self.fehler = f"{type(err).__name__}: {err}"
+                    _LOGGER.warning("Rückstand je Modul: Rechnung fehlgeschlagen", exc_info=True)
+                else:
+                    if self._stop.is_set():  # mitten im Lauf abgebrochen: Teilstand verwerfen
+                        return
+                    self.zustand, self.fehler, self.info = z, None, info
+                self.letzter_lauf = dt_util.utcnow()
+                await self._store.async_save({"zustand": self.zustand, "letzter_lauf": self.letzter_lauf.isoformat()})
+                self.data = modul_soc.ergebnis(self.zustand, time.time())
+            finally:
+                self.rechnet = False
+            self._notify()
+
+    def diagnose(self) -> dict:
+        """Für die Diagnose: nur Status und Anzahlen, keine Messwerte."""
+        d = self.data or {}
+        return {"sensor_aktiv": self.aktiv(), "letzter_lauf": self.letzter_lauf.isoformat() if self.letzter_lauf else None,
+                "fehler": self.fehler, "rechnet": self.rechnet, "tuerme_gefunden": self.info.get("tuerme"),
+                "ohne_ergebnis": self.info.get("ohne"),
+                "tuerme": [{"module": len(t["module"]), "status": [m["status"] for m in t["module"]],
+                            "spruenge": t["spruenge"], "r_bereit": t["r_bereit"], "grund": t["grund"], "skip": t["skip"],
+                            "messungen": len((self.zustand or {}).get("towers", {}).get(str(t["turm"]), {}).get("messungen", []))}
+                           for t in d.get("tuerme", [])]}
+
+    @callback
+    def bei_stop(self, _event) -> None:
+        self.stop()
+
+    @callback
+    def stop(self) -> None:
+        self._stop.set()
+        for u in (self._unsub, self._unsub_start):
+            if u:
+                u()
+        self._unsub = self._unsub_start = None
 
 
 class _FileView(HomeAssistantView):
