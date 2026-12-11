@@ -24,3 +24,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
+  kerne:
+    # Die Kerne der Funktionen sind reines Python (ohne Home Assistant). Geprüft wird mit den Python-Fassungen der
+    # ältesten unterstützten HA-Version (2024.11: 3.12) und der neuesten (2026.12: 3.14). Ohne Zusatzpakete: jinja2 und pyyaml braucht
+    # nur das Einfrieren der Spuren aus den Blueprints von 1.x („golden“), nicht das Prüfen.
+    name: Kerne (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Übersetzen
+        run: python -m compileall -q custom_components dev tests
+      - name: Regeln der Warnungen
+        run: python -m unittest discover -s tests -v
+      - name: Aufräum-Liste
+        run: python dev/test_aufraeumen_tabelle.py
+      - name: Abläufe gegen die eingefrorenen Spuren der Blueprints (S-1)
+        run: |
+          fehler=0
+          for f in dev/s1/*_s1.py; do
+            echo "== $f"
+            python "$f" pruefen || fehler=1
+          done
+          exit $fehler
