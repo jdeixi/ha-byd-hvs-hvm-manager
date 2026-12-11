@@ -2,13 +2,13 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_warnungen_ha.mjs <Ordner>
 // Prüft: Dialog „Zell- und Frühwarnung“, Push mit Text und Link, gemeinsame Sperrzeit, BMS-Fehler immer, „Beobachten“
 // sendet nicht, Test-Push, fehlendes Handy → Meldung in HA + Reparatur, Neustart behält die Sperrzeit, Frühwarnung mit
-// künstlichem Tagesarchiv (Push, gleich wie der Kern, Wiederholzeit). Startet den Container einmal neu (docker restart zwei-null-ha).
+// künstlichem Tagesarchiv (Push, gleich wie der Kern, Wiederholzeit). Startet den Container einmal neu (docker restart, Name aus HA_CONTAINER, sonst zwei-null-ha).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha", NEU = "fronius_battery_manager";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha", NEU = "fronius_battery_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 let ok = 0, fail = 0;

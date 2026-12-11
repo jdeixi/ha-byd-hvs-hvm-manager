@@ -68,11 +68,26 @@ fs.mkdirSync(LOGS, { recursive: true });
   OPT1.tageslogs_ordner = "/config/tageslogs_test";
   await sleep(8000);  // 1.x schreibt nach dem Einstellen gleich die letzten Tage (eigener Lauf, gehört zu 1.x)
 }
+// Variante AUSGLEICH_AN=1 (1.x ab 1.2.0, B-095): Der Nutzer hat „Ausgleich aufgeholt“ in 1.x eingeschaltet – der Sensor
+// muss in 2.0 eingeschaltet bleiben und einen Zustand haben. Ohne die Variante bleibt er ab Werk aus (Prüfung unten).
+const AUSGLEICH_AN = process.env.AUSGLEICH_AN === "1";
+if (AUSGLEICH_AN) {
+  const ag1 = (await register()).find((e) => e.config_entry_id === alt1.entry_id && e.unique_id === `${alt1.entry_id}_ausgleich_aufgeholt`);
+  check("Variante: 1.x hat „Ausgleich aufgeholt“, ab Werk aus", !!ag1 && ag1.disabled_by === "integration", J(ag1 && [ag1.entity_id, ag1.disabled_by]));
+  if (ag1) {
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: ag1.entity_id, disabled_by: null });  // HA lädt 1.x nach ~30 s neu
+    const t0 = Date.now();
+    while (Date.now() - t0 < 90000 && [undefined, "unavailable"].includes((await zustaende())[ag1.entity_id])) await sleep(2000);
+    await sleep(5000);
+    check("Variante: in 1.x eingeschaltet, mit Zustand", (await zustaende())[ag1.entity_id] !== undefined, (await zustaende())[ag1.entity_id]);
+  }
+}
 const von1 = (await register()).filter((e) => e.config_entry_id === alt1.entry_id);
 const ids = von1.map((e) => e.entity_id).sort(), schluessel = Object.fromEntries(von1.map((e) => [e.entity_id, e.unique_id.slice(alt1.entry_id.length + 1)]));
 check("1.x hat Entitäten, darunter die Kennzahlen", ids.length >= 14 && ids.includes("sensor.akku_tiefste_zellspannung"), `${ids.length}`);
 const vomNutzerAus = ids.find((i) => i.startsWith("button.") && i.includes("tageslogs"));
 // ab Werk aus (1.x ab 1.2.0: „Ausgleich aufgeholt“, experimentell): bleibt beim Umzug aus, hat keinen Zustand
+// (mit AUSGLEICH_AN=1 ist er schon vor dieser Zeile eingeschaltet und zählt wie jede andere Entität)
 const abWerkAus = new Set(von1.filter((e) => e.disabled_by === "integration").map((e) => e.entity_id));
 const sollAus = (i, sonst) => (i === vomNutzerAus ? "user" : abWerkAus.has(i) ? "integration" : sonst);
 const ohneZustand = (i) => i === vomNutzerAus || abWerkAus.has(i);
@@ -124,8 +139,10 @@ async function pruefen(name, neu, mitAlt = true) {
     J(ids.filter((i) => !ohneZustand(i) && (z[i] === undefined || z[i] === "unavailable"))));
   if (Object.values(schluessel).includes("ausgleich_aufgeholt")) {  // 1.x ab 1.2.0 (B-095): 2.0 kennt den Sensor auch
     const ag = reg.filter((e) => e.platform === NEU && e.unique_id === `${neu.entry_id}_ausgleich_aufgeholt`);
-    check(`${name}: „Ausgleich aufgeholt“ übernommen, eine Entität, weiter ab Werk aus`, ag.length === 1 && ag[0].disabled_by === "integration"
-      && ids.includes(ag[0].entity_id), J(ag.map((e) => [e.entity_id, e.disabled_by])));
+    const soll = AUSGLEICH_AN ? null : "integration";
+    check(`${name}: „Ausgleich aufgeholt“ übernommen, eine Entität, ${AUSGLEICH_AN ? "weiter eingeschaltet, mit Zustand" : "weiter ab Werk aus"}`,
+      ag.length === 1 && ag[0].disabled_by === soll && ids.includes(ag[0].entity_id) && (!AUSGLEICH_AN || (z[ag[0].entity_id] !== undefined && z[ag[0].entity_id] !== "unavailable")),
+      J(ag.map((e) => [e.entity_id, e.disabled_by, z[e.entity_id]])));
   }
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
   check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);
@@ -173,6 +190,17 @@ neu = await umziehen("Zweiter Umzug");
 const vomNutzerNachRueckweg = ((await register()).find((e) => e.entity_id === vomNutzerAus) || {}).disabled_by;
 if (vomNutzerNachRueckweg !== "user") messung.push(`Zweiter Umzug: „${vomNutzerAus}“ ist ${vomNutzerNachRueckweg ?? "an"} (nach dem Rückweg)`);
 await ha.callWS({ type: "config/entity_registry/update", entity_id: vomNutzerAus, disabled_by: "user" });
+if (AUSGLEICH_AN) {  // wie oben: Der Rückweg legt die Entitäten von 1.x neu an, der Sensor ist dann wieder ab Werk aus
+  const agId = ids.find((i) => schluessel[i] === "ausgleich_aufgeholt");
+  const vorher = ((await register()).find((e) => e.entity_id === agId) || {}).disabled_by;
+  if (vorher !== null) {
+    messung.push(`Zweiter Umzug: „${agId}“ ist ${vorher ?? "nicht da"} (nach dem Rückweg)`);
+    await ha.callWS({ type: "config/entity_registry/update", entity_id: agId, disabled_by: null });  // HA lädt 2.0 nach ~30 s neu
+    const t0 = Date.now();  // erst ein echter Zustand zählt: beim Neuladen steht kurz „unavailable“ da
+    while (Date.now() - t0 < 90000 && [undefined, "unavailable"].includes((await zustaende())[agId])) await sleep(2000);
+    await sleep(5000);
+  }
+}
 await sleep(1000);
 await pruefen("Zweiter Umzug", neu);
 

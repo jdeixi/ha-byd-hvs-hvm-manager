@@ -81,7 +81,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.38.0";
+const AZ_VERSION = "0.38.1";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
@@ -2148,11 +2148,12 @@ ha-card { display: block; padding: 14px 16px 12px; container-type: inline-size; 
 .mh b { color: var(--primary-text-color); font-weight: 500; }
 .mi { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--secondary-text-color); white-space: nowrap; margin-top: 1px; font-variant-numeric: tabular-nums; }
 .mi span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.mi.mg > span:first-child { display: flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; }
+.mi.mg { gap: 5px; }
+.mi.mg > span:first-child { display: flex; align-items: baseline; gap: 1px; min-width: 0; overflow: hidden; }
 .mi.mg .mgt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.mi.mg .exp { flex: none; font-size: 9.5px; line-height: 1.25; padding: 0 4px; border-radius: 6px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4)); }
+.mi.mg .exp { flex: none; align-self: flex-start; margin-top: 1px; font-size: 8.5px; line-height: 1; opacity: 0.8; }
 .mi.mg > span:last-child { flex: none; overflow: visible; }
-.mi.mg .mgp { font-size: 10px; opacity: 0.8; }
+.mi.mg .mgp { font-size: 9.5px; opacity: 0.8; }
 .mh em { font-style: normal; } .mh em.warn { color: var(--az-warn); font-weight: 500; }
 .plot { position: relative; height: 120px; margin-top: 6px; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.3)); }
 .bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 1px; }

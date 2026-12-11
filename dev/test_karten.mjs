@@ -95,17 +95,24 @@ const vz = await ev(verZeile);
 check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089)", vz.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz.zeile) && vz.alt === null, J(vz));
 // B-095 (ab v1.51.0, Integration 1.2.0): Sensor „Ausgleich aufgeholt“ (experimentell, ab Werk aus). Die Karte findet den von
 // 2.0 über Plattform und Übersetzungsschlüssel – und zeigt etwas erst, wenn er aktiviert ist und einen Zustand hat.
+// Für einen echten Wert legt der Test ein Tagesarchiv mit 30 Tagen Ausgleichsminuten [10, 20, 30] an (1 Turm, 3 Module):
+// Modul 1 holt je Tag 10 min × 66 mA = 0,011 Ah gegenüber dem Median auf → 30 Tage 0,33 Ah (wie tests/test_health_ausgleich.py).
+// Hinweis: Danach bleibt der Sensor „vom Nutzer“ aus (HA lässt „integration“ nicht setzen) – jeder Lauf braucht einen frischen Ordner.
 {
   const ag = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_ausgleich_aufgeholt"));
-  const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("ausgleich_aufgeholt"); return { id, s: !!c._s(id) }; })()`;
+  const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("ausgleich_aufgeholt"); c._config = {}; const g = id && c._s(id) ? c._bgain(1, 1) : null; return { id, s: !!c._s(id), g }; })()`;
   const vorher = await ev(lg);
-  let nachher = null;
+  let nachher = null, zustand = null;
+  const idxA = path.join(dir, "byd_hvs_logger", "archiv", "index.json"), idxAVorher = fs.existsSync(idxA) ? fs.readFileSync(idxA) : null;
   if (ag) {
+    fs.mkdirSync(path.dirname(idxA), { recursive: true });
+    fs.writeFileSync(idxA, J(Array.from({ length: 30 }, (_, i) => ({ day: `2026-11-${String(i + 1).padStart(2, "0")}`, bm: [[10, 20, 30]] }))));
     await ha.callWS({ type: "config/entity_registry/update", entity_id: ag.entity_id, disabled_by: null });  // HA lädt den Eintrag nach ~30 s neu
     const t0 = Date.now();
-    while (Date.now() - t0 < 90000 && !(await ha.callWS({ type: "get_states" })).some((z) => z.entity_id === ag.entity_id)) await sleep(2000);
+    while (Date.now() - t0 < 90000 && !((zustand = (await ha.callWS({ type: "get_states" })).find((z) => z.entity_id === ag.entity_id)) && zustand.state === "0.33")) await sleep(2000);
     await laden();
     nachher = await ev(lg);
+    if (idxAVorher) fs.writeFileSync(idxA, idxAVorher); else fs.rmSync(idxA);
     await ha.callWS({ type: "config/entity_registry/update", entity_id: ag.entity_id, disabled_by: "user" });
     // wieder aus: HA lädt den Eintrag erneut neu – abwarten, sonst fällt das Neuladen in die Prüfungen danach
     const t1 = Date.now();
@@ -113,6 +120,13 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     await sleep(5000);
     await laden();
   }
+  const A = zustand ? zustand.attributes : {};
+  check("„Ausgleich aufgeholt“: Wert aus dem Tagesarchiv 0,33 Ah, Modul 1/1, je Modul und Tage wie gerechnet (B-095)",
+    !!zustand && zustand.state === "0.33" && A.unit_of_measurement === "Ah" && A.turm === 1 && A.modul === 1 && A.bis === "2026-11-30"
+    && J(A.module_ah_30) === J([[0.33, 0, -0.33]]) && J(A.module_ah_7) === J([[0.08, 0, -0.08]]) && J(A.tage_30) === J([30]) && !("state_class" in A),
+    J(zustand && { state: zustand.state, ...A }));
+  check("„Ausgleich aufgeholt“: Karte rechnet daraus Modul 1 = +0,33 Ah (30 Tage), 30 Tage gezählt (B-095)",
+    !!nachher && !!nachher.g && nachher.g.v30 === 0.33 && nachher.g.v7 === 0.08 && nachher.g.d30 === 30 && nachher.g.bis === "2026-11-30", J(nachher && nachher.g));
   check("„Ausgleich aufgeholt“: in 2.0 ab Werk aus; Karte findet ihn erst aktiviert (B-095)", !!ag && ag.disabled_by === "integration" && !vorher.s && !!nachher && nachher.id === ag.entity_id && nachher.s,
     J({ registry: ag && [ag.entity_id, ag.disabled_by], vorher, nachher }));
 }

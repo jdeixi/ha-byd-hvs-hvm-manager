@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { haTest } from "./ha_test.mjs";
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const QUELLE = process.env.BP_COMMIT || "24b8afc"; // v1.44.0
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PAKET = path.resolve(REPO, "..", "ha-byd-hvs-hvm-logger");

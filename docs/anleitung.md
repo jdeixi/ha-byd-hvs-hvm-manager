@@ -15,6 +15,7 @@ English: [guide.md](guide.md)
 7. [Zurück zu 1.x](#7-zurück-zu-1x)
 8. [Nach jedem Update](#8-nach-jedem-update)
 9. [Wenn etwas nicht klappt](#9-wenn-etwas-nicht-klappt)
+10. [Alles entfernen](#10-alles-entfernen)
 
 ## 1. Was 2.0 ist
 
@@ -36,7 +37,7 @@ Akku-Steuerungs-Karte liest sie auch. Darum braucht 2.0 im Moment das Helfer-Pak
 
 ## 2. Voraussetzungen
 
-- Home Assistant 2024.11 oder neuer.
+- Home Assistant 2024.11 oder neuer: HA OS, Container oder Core ([was bei Container und Core anders ist](#ha-container-oder-core)).
 - Die Integration **byd_hvs**, mit den Modul-Sensoren („Module zusammenfassen“) und dem Balancing-Sensor.
 - Für die Steuerung: die Integration **fronius_modbus** und das Helfer-Paket von 1.x.
 - Für das Tagesarchiv: der Recorder von HA (SQLite, MariaDB oder PostgreSQL). Er läuft normalerweise schon.
@@ -59,6 +60,22 @@ neu starten.
 
 4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „Fronius Battery Manager“.
 5. Abfrageintervall, BMS-Log und, wenn du willst, die Adresse des Akkus eintragen → **Absenden**.
+
+### HA Container oder Core
+
+2.0 läuft auch mit Home Assistant **Container** (Docker) und **Core**. Anders ist nur:
+
+- **Ohne Marketplace kopieren:** `/config` ist bei Container der Ordner am Rechner, den `docker-compose.yml` unter
+  `volumes` einbindet (z. B. `./config:/config`), bei Core der Konfigurationsordner von Home Assistant. Dort nach
+  `custom_components/` kopieren, z. B. mit dem Datei-Explorer oder `scp`.
+- **Tageslogs auf einem NAS:** Den Menüpunkt **Netzwerkspeicher** gibt es ohne Add-ons nicht. Die Freigabe am Rechner
+  einhängen und dem Container als Volume geben (z. B. `/mnt/nas/akkulogs:/media/akkulogs`). Unter **Allgemein →
+  Tageslogs – Ordner** einen Unterordner eintragen, wie ihn der Container sieht (z. B. `/media/akkulogs/byd`). 2.0
+  legt diesen Ordner nicht selbst an. So fällt eine nicht verbundene Freigabe auf. Bei Core: ein Ordner am Rechner, in
+  den Home Assistant schreiben darf.
+- **Netz:** Das BMS-Log liest 2.0 direkt vom Akku. Der Container muss den Akku im Netz erreichen, wie byd_hvs auch.
+  Mit `network_mode: host` wie in der Installationsanleitung von Home Assistant passt das.
+- **Alles andere** (Umzug, Funktionen, Karten, Warnungen) geht wie bei HA OS.
 
 ## 4. Umzug von 1.x
 
@@ -120,6 +137,18 @@ Laden & Halten, setzen nur den Akku-Modus.
 | Knöpfe in Meldungen | „Akku – Knöpfe in Meldungen“ |
 | Wochenbericht | „Akku – Wochenbericht“ |
 
+### Experimentelle Sensoren
+
+Sie sind ab Werk deaktiviert. Zum Ausprobieren: **Einstellungen → Geräte & Dienste → Fronius Battery Manager →
+Entitäten** → Sensor anklicken → ⚙ → **Aktivieren**. Nach etwa 30 Sekunden zeigt die Karte Akku-Zellen im Modulkasten
+eine Zeile mit der Marke „exp.“. Wieder aus: dort ⚙ → „Aktiviert“ aus → Aktualisieren.
+
+- **Ausgleich aufgeholt (experimentell):** wie viel ein Modul in 30 Tagen durch das Ausgleichen aufgeholt hat, z. B.
+  „30 T +1,8 Ah“. Gerechnet aus den Ausgleichsminuten im Tagesarchiv, keine Messung.
+
+Mehr dazu im [README von 1.x](https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/README.de.md) (Karte
+Akku-Zellen).
+
 ## 6. Aufräumen
 
 Im Menü steht **„Aufräumen nach dem Umzug von 1.x (nur Übersicht)“**. Es zeigt je Funktion deine alten Automationen
@@ -140,7 +169,8 @@ nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 
 **Ganz zurück:**
 1. Fronius Battery Manager **löschen** (Geräte & Dienste → ⋮ → Löschen).
-2. BYD HVS/HVM Logger wieder **aktivieren**. Er hat danach alle alten Entitäten wieder. Der Verlauf bleibt.
+2. BYD HVS/HVM Logger wieder **aktivieren**. Er hat danach alle alten Entitäten wieder. Der Verlauf bleibt. Was du
+   selbst aus- oder eingeschaltet hattest (z. B. einen experimentellen Sensor), steht danach wieder wie ab Werk.
 3. „Akku – BMS-Log lesen“ und die alten Automationen wieder einschalten.
 4. Wenn du willst: den Ordner `custom_components/fronius_battery_manager` löschen und neu starten.
 
@@ -150,7 +180,7 @@ nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.37.0“.
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.38.1“.
 
 Zeigt „Akku-Info“ noch die alte Version: Strg+F5 (Mac: Cmd+Shift+R). In der Companion-App: „Frontend-Cache
 zurücksetzen“ in den Einstellungen der App.
@@ -164,3 +194,27 @@ zurücksetzen“ in den Einstellungen der App.
   und das Ziel der Meldungen sind darin geschwärzt.
 
 Fehler und Fragen: [Issues](https://github.com/jdeixi/ha-fronius-battery-manager/issues).
+
+## 10. Alles entfernen
+
+Am besten in dieser Reihenfolge.
+
+1. **Steuerung stilllegen:** In der Akku-Steuerungs-Karte den Modus auf **„Automatik“**, Laden & Halten aus. Warten,
+   bis der Speicher-Steuermodus des Wechselrichters auf `auto` steht und die Notstromreserve ihren gewohnten Wert hat.
+   Dann im Menü jede Funktion auf **„Aus“**. Löschen allein stellt nichts zurück: Der Wechselrichter bleibt, wie ihn
+   2.0 zuletzt gestellt hat.
+2. **Karten:** von den Dashboards nehmen, ein Dashboard „BYD Akku“ löschen (Einstellungen → Dashboards). Die Karten
+   kommen mit der Integration. Ohne sie zeigt das Dashboard an ihrer Stelle einen Fehler.
+3. **Integration löschen:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → ⋮ → **Löschen**. Ihre
+   Entitäten, das Gerät und ihre Hinweise unter Reparaturen verschwinden damit.
+4. **Dateien:** im Marketplace „Fronius Battery Manager“ → ⋮ → **Entfernen**. Ohne Marketplace den Ordner
+   `custom_components/fronius_battery_manager` löschen. Dann neu starten.
+5. **Was bleibt:**
+   - `/config/byd_hvs_logger/` mit Tagesarchiv und BMS-Log. **1.x nutzt denselben Ordner.** Nur löschen, wenn du
+     auch 1.x nicht mehr nutzt und die Daten nicht mehr brauchst. Tageslogs in einem eigenen Ordner bleiben dort.
+   - in `/config/.storage/` drei kleine Dateien `fronius_battery_manager.…` (Stand von BMS-Log, Tagesarchiv und
+     Warnungen). Sie stören nicht. Richtest du 2.0 neu ein, macht es dort weiter.
+   - Langzeitstatistik und Logbuch. Die Statistik bietet **Entwicklerwerkzeuge → Statistik** zum Löschen an, sobald
+     es die Sensoren nicht mehr gibt.
+   - die Helfer von 1.x, byd_hvs und fronius_modbus. Sie gehören nicht zu 2.0. 1.x entfernen:
+     [Anleitung von 1.x](https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#alles-wieder-entfernen).
