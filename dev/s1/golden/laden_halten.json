@@ -9141,7 +9141,7 @@
       "input_boolean.halten"
      ],
      [
-      1500,
+      1214,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9150,10 +9150,10 @@
       }
      ],
      [
-      1501,
+      1215,
       "logbuch",
       "Akku Laden & Halten",
-      "Entladesperre neu gesetzt (Steuermodus stand auf „auto“)",
+      "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „auto“)",
       "input_boolean.halten"
      ]
     ],
@@ -9171,9 +9171,9 @@
      "number.reserve": "5",
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "0",
-     "sensor.soc": "59.2"
+     "sensor.soc": "59.4"
     },
-    "soc": 59.167,
+    "soc": 59.415,
     "spitze": 60,
     "sperre": true,
     "raten": 0
@@ -9233,7 +9233,7 @@
       "input_boolean.halten"
      ],
      [
-      1500,
+      1214,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9242,10 +9242,10 @@
       }
      ],
      [
-      1501,
+      1215,
       "logbuch",
       "Battery charge & hold",
-      "discharge block set again (control mode was “auto”)",
+      "charge brake released – discharge block set again (control mode was “auto”)",
       "input_boolean.halten"
      ]
     ],
@@ -9263,9 +9263,9 @@
      "number.reserve": "5",
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "0",
-     "sensor.soc": "59.2"
+     "sensor.soc": "59.4"
     },
-    "soc": 59.167,
+    "soc": 59.415,
     "spitze": 60,
     "sperre": true,
     "raten": 0
@@ -23830,6 +23830,3848 @@
     "spitze": 60,
     "sperre": false,
     "raten": 100
+   }
+  },
+  {
+   "name": "n30 Sperre: Lade-Bremse löst sich, ihr Skript schreibt 3 s danach „auto“ – Sperre 10 s nach dem Merker",
+   "minuten": 30,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      },
+      3
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1214,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1215,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.415,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1214,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1215,
+      "logbuch",
+      "Battery charge & hold",
+      "charge brake released – discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.415,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n31 Sperre: Bremse greift in den 10 s wieder ein – Sperre erst nach dem zweiten Lösen",
+   "minuten": 35,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ],
+     [
+      {
+       "t": 1208
+      },
+      {
+       "t": 1620
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1500,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1634,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1635,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.1"
+    },
+    "soc": 59.05,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1500,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1634,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1635,
+      "logbuch",
+      "Battery charge & hold",
+      "charge brake released – discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.1"
+    },
+    "soc": 59.05,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n32 Sperre: Bremse löst sich zur vollen Stunde – nur Logbuch, keine Meldung",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 1200
+      },
+      {
+       "t": 1800
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1814,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1815,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.415,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1814,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1815,
+      "logbuch",
+      "Battery charge & hold",
+      "charge brake released – discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.415,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n33 Sperre: Bremse löst sich, Sperre scheitert (nicht :00/:30) – Logbuch, keine Meldung",
+   "minuten": 30,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ]
+    ],
+    "modbus_tot": [
+     [
+      {
+       "t": 1205
+      },
+      {
+       "t": 1440
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1214,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1234,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1264,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1304,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1354,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1364,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre nicht gesetzt (Steuermodus „auto“)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.22,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1214,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1234,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1264,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1304,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1354,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1364,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block not set (control mode “auto”)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.22,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n33 Sperre: Bremse löst sich, Sperre scheitert zur vollen Stunde – Meldung",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 1200
+      },
+      {
+       "t": 1800
+      }
+     ]
+    ],
+    "modbus_tot": [
+     [
+      {
+       "t": 1805
+      },
+      {
+       "t": 2040
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1814,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1834,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1864,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1904,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1954,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1964,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre nicht gesetzt (Steuermodus „auto“)",
+      "input_boolean.halten"
+     ],
+     [
+      1964,
+      "meldung",
+      "fehler",
+      null,
+      "Akku – Laden & Halten",
+      "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „block_discharging“ stellen (steht auf „auto“). Der Akku wird gerade NICHT gehalten. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227214",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.22,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1800,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1814,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1834,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1864,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1904,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1954,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1964,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block not set (control mode “auto”)",
+      "input_boolean.halten"
+     ],
+     [
+      1964,
+      "meldung",
+      "fehler",
+      null,
+      "Battery – charge & hold",
+      "Warning: the storage control mode could not be set to “block_discharging” (it is “auto”). The battery is NOT being held right now. Check the inverter or fronius_modbus; retrying every 5 minutes.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227214",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.22,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n34 ohne Halten: Bremse greift ein und löst sich – Laden & Halten bleibt still",
+   "minuten": 15,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 300
+      },
+      {
+       "t": 600
+      }
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 07:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.219,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 07:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.219,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n35 Sperre: Halten aus, während die Bremse eingreift; dann löst sie sich – keine Sperre",
+   "minuten": 30,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 900
+      },
+      "input_boolean.halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Beendet (ausgeschaltet). Entladesperre gelöst. Akku 60 %."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.9"
+    },
+    "soc": 58.906,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Ended (switched off). Discharge block released. Battery 60 %."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.9"
+    },
+    "soc": 58.906,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n36 Notstromreserve: Bremse löst sich – nichts",
+   "minuten": 30,
+   "welt": {
+    "soc": 60,
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 50
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 50 % bis 02.12. 19:30 (Notstromreserve). Der Akku entlädt sich bis dahin nicht weiter, das Haus nimmt den Strom aus dem Netz. Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "5",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "50",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.4"
+    },
+    "soc": 58.437,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 50
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 50 % until 02 Dec 19:30 (backup reserve). The battery is not discharged any further until then, the house takes its power from the grid. In a power outage the inverter releases the battery by itself.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "5",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "50",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.4"
+    },
+    "soc": 58.437,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n37 Sperre: Merker der Bremse nicht eingetragen – Sperre wie bisher im Abgleich",
+   "minuten": 30,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ],
+     "brake_active_entity": ""
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre neu gesetzt (Steuermodus stand auf „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      901,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Die Entladesperre war nicht mehr gesetzt (Steuermodus „pv_charge_limit“) und wurde neu gesetzt. Hält weiter bis 02.12. 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796226300",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1501,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre neu gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.427,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block set again (control mode was “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      901,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "The discharge block was no longer set (control mode “pv_charge_limit”) and was set again. Still holding until 02 Dec 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796226300",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1501,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.4"
+    },
+    "soc": 59.427,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n38 Sperre: Bremse löst sich 16 s vor „Halten bis“ – kein Setzen, Ende wie geplant",
+   "minuten": 25,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1200
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 1230
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 15:50 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Laden & Halten",
+      "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „pv_charge_limit“)",
+      "input_boolean.halten"
+     ],
+     [
+      1230,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      1233,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 59 %."
+     ],
+     [
+      1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 15:50:30",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.167,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 15:50 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery charge & hold",
+      "waiting with the discharge block: the charge brake is intervening (control mode “pv_charge_limit”)",
+      "input_boolean.halten"
+     ],
+     [
+      1230,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      1233,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Ended (time is up). Discharge block released. Battery 59 %."
+     ],
+     [
+      1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 15:50:30",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.2"
+    },
+    "soc": 59.167,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n39 Sperre: fällt vor der vollen Stunde weg, der Takt um :00 setzt sie neu und meldet (wie bisher)",
+   "minuten": 35,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "rueckfall": [
+     {
+      "t": 1680
+     },
+     true
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1801,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre neu gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ],
+     [
+      1801,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Die Entladesperre war nicht mehr gesetzt (Steuermodus „auto“) und wurde neu gesetzt. Hält weiter bis 02.12. 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.8"
+    },
+    "soc": 59.843,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1801,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ],
+     [
+      1801,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "The discharge block was no longer set (control mode “auto”) and was set again. Still holding until 02 Dec 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.8"
+    },
+    "soc": 59.843,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   }
+  },
+  {
+   "name": "n40 Notstromreserve: Stromausfall, Bremse löst sich in seinen 30 s – Ende erst nach den 30 s",
+   "minuten": 25,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "bremse": [
+     [
+      {
+       "t": 600
+      },
+      {
+       "t": 1206
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 1200
+      },
+      "binary_sensor.backup",
+      "on",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 50
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 50 % bis 02.12. 19:30 (Notstromreserve). Der Akku entlädt sich bis dahin nicht weiter, das Haus nimmt den Strom aus dem Netz. Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1230,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1230,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1230,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Beendet (Stromausfall erkannt – der Wechselrichter gibt den Akku im Notstrom frei). Notstromreserve wieder 5 %, Akku 59 %."
+     ],
+     [
+      1230,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "on",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.7"
+    },
+    "soc": 58.698,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 50
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 50 % until 02 Dec 19:30 (backup reserve). The battery is not discharged any further until then, the house takes its power from the grid. In a power outage the inverter releases the battery by itself.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1230,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1230,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1230,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Ended (power outage detected – the inverter releases the battery in backup operation). Backup reserve back to 5 %, battery 59 %."
+     ],
+     [
+      1230,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "on",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "58.7"
+    },
+    "soc": 58.698,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n41 Sperre liegengeblieben, Modbus hängt, Bremse löst sich – Lösen scheitert, keine Meldung bis zum Takt um :45",
+   "minuten": 35,
+   "welt": {
+    "soc": 60,
+    "merker": "on",
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "modbus_tot": [
+     [
+      {
+       "t": 30
+      },
+      {
+       "t": 1800
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 20
+      },
+      "select.steuermodus",
+      "block_discharging",
+      null
+     ],
+     [
+      {
+       "t": 360
+      },
+      "input_boolean.akku_bremse_eingriff",
+      "on",
+      null
+     ],
+     [
+      {
+       "t": 420
+      },
+      "input_boolean.akku_bremse_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      390,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      440,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      470,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      540,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      590,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      620,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      740,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      920,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      950,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      990,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1040,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1050,
+      "meldung",
+      "fehler",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Beendet (ausgeschaltet), aber der Speicher-Steuermodus steht noch auf „block_discharging“ – das Entladen ist weiter gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      1050,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1070,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1190,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1220,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1250,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1290,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1340,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1520,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1550,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1590,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1640,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1803,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      1803,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Entladesperre nachträglich gelöst – der Akku darf wieder entladen."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 07:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.721,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      320,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      390,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      440,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      470,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      540,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      590,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      620,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      740,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      920,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      950,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      990,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1040,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1050,
+      "meldung",
+      "fehler",
+      null,
+      "Battery – charge & hold ended",
+      "Ended (switched off), but the storage control mode is still on “block_discharging” – discharging is still blocked. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      1050,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1070,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1190,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1220,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1250,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1290,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1340,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1520,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1550,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1590,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1640,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1803,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      1803,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Discharge block released afterwards – the battery may discharge again."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 07:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.721,
+    "spitze": 60,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "n42 Sperre: fällt vor :00 weg, Modbus hängt bis 16:02:45 – „nachholen“ scheitert, der Abgleich setzt und meldet",
+   "minuten": 36,
+   "welt": {
+    "soc": 60,
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "rueckfall": [
+     {
+      "t": 1680
+     },
+     true
+    ],
+    "modbus_tot": [
+     [
+      {
+       "t": 1798
+      },
+      {
+       "t": 1965
+      }
+     ]
+    ],
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 14400
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 19:30 (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt den Strom aus dem Netz; Sonne darf weiter laden. Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1820,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1850,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1890,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1940,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1950,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre nicht gesetzt (Steuermodus „auto“)",
+      "input_boolean.halten"
+     ],
+     [
+      1950,
+      "meldung",
+      "fehler",
+      null,
+      "Akku – Laden & Halten",
+      "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „block_discharging“ stellen (steht auf „auto“). Der Akku wird gerade NICHT gehalten. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      1950,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1970,
+      "logbuch",
+      "Akku Laden & Halten",
+      "Entladesperre neu gesetzt (Steuermodus stand auf „auto“)",
+      "input_boolean.halten"
+     ],
+     [
+      1970,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Die Entladesperre war nicht mehr gesetzt (Steuermodus „auto“) und wurde neu gesetzt. Hält weiter bis 02.12. 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.701,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      61,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 19:30 (discharging blocked). The battery does not discharge until then, the house takes its power from the grid; the sun may still charge. In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1800,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1820,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1850,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1890,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1940,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1950,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block not set (control mode “auto”)",
+      "input_boolean.halten"
+     ],
+     [
+      1950,
+      "meldung",
+      "fehler",
+      null,
+      "Battery – charge & hold",
+      "Warning: the storage control mode could not be set to “block_discharging” (it is “auto”). The battery is NOT being held right now. Check the inverter or fronius_modbus; retrying every 5 minutes.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      1950,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      1970,
+      "logbuch",
+      "Battery charge & hold",
+      "discharge block set again (control mode was “auto”)",
+      "input_boolean.halten"
+     ],
+     [
+      1970,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "The discharge block was no longer set (control mode “auto”) and was set again. Still holding until 02 Dec 19:30.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796227200",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.halten": "on",
+     "input_datetime.bis": "2026-12-02 19:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.701,
+    "spitze": 60,
+    "sperre": true,
+    "raten": 0
    }
   }
  ]

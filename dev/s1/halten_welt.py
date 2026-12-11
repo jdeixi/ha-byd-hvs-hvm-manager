@@ -13,7 +13,9 @@ Beide schreiben dieselbe Spur (jeder Dienstaufruf, jede Meldung, jeder Logbuch-E
 mit Sekunde). Texte von Meldung und Logbuch kommen mit zusammengezogenem Leerraum in die Spur: Der Blueprint bricht sie
 im YAML um, das ist kein Verhalten. Der Blueprint-Ausführer braucht jinja2 und pyyaml, der Kern-Ausführer nichts.
 
-Abweichung von 1.x: Die Ausgabe einer Vorlage wird wie in Home Assistant erst beschnitten, dann gelesen.
+Abweichung von 1.x: Die Ausgabe einer Vorlage wird wie in Home Assistant erst beschnitten, dann gelesen. Ein
+Vorlagen-Auslöser, der beim Einhängen (Start, Neustart) schon wahr ist, löst wie in HA erst nach falsch → wahr aus
+(ab B-088 wichtig: der Merker der Lade-Bremse steht beim Start auf „off“).
 
 Zusatz für B-085 (1.45.1): ``web_dauer`` – Sekunden, bis ein angenommenes Schreiben der Notstromreserve wirkt (der
 Web-Zugang ist langsam). Vorgabe 0 wie bisher: sofort.
@@ -80,7 +82,8 @@ class Welt:
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
         self.modbus_verloren = [(_zeit(a), _zeit(b)) for a, b in modbus_verloren]
         self.rueckfall = (_zeit(rueckfall[0]), rueckfall[1]) if rueckfall else None
-        self.bremse = [(_zeit(a), _zeit(b)) for a, b in bremse]
+        # (ein, aus[, skript]): skript = Sekunden nach dem Merker „aus“, bis ihr Rücksetz-Skript noch einmal „auto“ schreibt
+        self.bremse = [(_zeit(x[0]), _zeit(x[1]), *x[2:]) for x in bremse]
         self.ha_aus, self.anzeige = [(_zeit(a), _zeit(b)) for a, b in ha_aus], dict(anzeige or {})
         self.direkt, self.direkt_seit = direkt, None
         self.neustart += [b for _, b in self.ha_aus]
@@ -222,13 +225,15 @@ class Welt:
             self.sperre = False
             if self.rueckfall[1]:
                 self.set(STM, "auto", None, parent="wechselrichter")
-        for a, b in self.bremse:
+        for a, b, *skript in self.bremse:
             if self.now == a:
                 self.pending.append([self.now, "steuermodus", "pv_charge_limit", "lb"])
                 self.set(BREMSE, "on", None, parent="lb")
             if self.now == b:
                 self.pending.append([self.now, "steuermodus", "auto", "lb"])
                 self.pending.append([self.now + timedelta(seconds=4), "merker", BREMSE, "lb", "off"])
+                if skript:  # release_actions ohne Warten (script.turn_on): schreiben nach dem Merker noch einmal „auto“
+                    self.pending.append([self.now + timedelta(seconds=4 + skript[0]), "steuermodus", "auto", "lb"])
         if self.st[MODUS] == "Laden aus Netz" and self.soc >= float(self.st[ZIEL]):
             halten = self.st.get(HOLD) == "on" and self.st.get(MARKER) == "on"
             if (self.direkt and self.direkt_seit is None and halten and self.st.get(BREMSE) != "on" and self.st[STM] not in ("unavailable", "unknown")
@@ -358,6 +363,9 @@ class KernAusfuehrer:
         for i, t in enumerate(self.specs):
             if isinstance(t, A.AufVorlage):
                 v = bool(t.bedingung(self.kw))
+                if i not in self.tpl_prev:  # Einhängen (Start, Neustart): Wert übernehmen, ohne auszulösen – wie HA
+                    self.tpl_prev[i] = [now, True] if v else None
+                    continue
                 if not v:
                     self.tpl_prev[i] = None
                 elif self.tpl_prev.get(i) is None:
@@ -594,6 +602,9 @@ class BlueprintAusfuehrer:
             if t["trigger"] == "template":
                 v = self.render(t["value_template"], self.trig_ctx()) is True
                 dauer = sum(int((t.get("for") or {}).get(k, 0)) * n for k, n in (("seconds", 1), ("minutes", 60), ("hours", 3600)))
+                if i not in self.tpl_prev:  # Einhängen (Start, Neustart): Wert übernehmen, ohne auszulösen – wie HA
+                    self.tpl_prev[i] = [now, True] if v else None
+                    continue
                 if not v:
                     self.tpl_prev[i] = None
                 elif self.tpl_prev.get(i) is None:

@@ -8,7 +8,8 @@
       Erwartungen von 1.x
 
 Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (v1.44.2), dazu „n…“ für
-Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
+Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1;
+n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
 TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 """
 from __future__ import annotations
@@ -619,6 +620,92 @@ def szenarien(P):
         soc=60, web_dauer=30,
         user_events=start_halten(minuten_bis=240) + [(at(1, 10), HOLD, "off", U), (at(1, 15), HOLD, "on", U),
                                                      (at(1, 20), HOLD, "off", U)])
+
+    # ---- ab v1.47.1 (B-088): Lade-Bremse gelöst → Entladesperre 10 s nach ihrem Merker, nicht erst im Abgleich ----
+    def los(m):
+        return [t for t, x in m.logbuch if hat(x, ("Lade-Bremse gelöst", "charge brake released"))]
+
+    def b088(nach, bis_s=16, meldung=0):  # zweite Sperre „nach“ + 10…bis_s s, Logbuch, Meldungen danach
+        def c(s):
+            b = schrieb(s, BLOCK)
+            spaeter = [n for n in s.notes if n[0] >= nach]
+            ok = (not s.errors and NIE_RESERVE(s) and haelt(s) and len(b) == 2 and nach + timedelta(seconds=13) <= b[1] <= nach + timedelta(seconds=bis_s)
+                  and len(los(s)) == 1 and len(spaeter) == meldung)
+            return ok, (f"gesperrt um {b[1]:%H:%M:%S}, Logbuch {len(los(s))}, Meldungen danach {len(spaeter)}" if len(b) > 1
+                        else f"nicht wieder gesperrt ({len(b)}), Steuermodus {s.st[STM]}")
+        return c
+    add("n30 Sperre: Lade-Bremse löst sich, ihr Skript schreibt 3 s danach „auto“ – Sperre 10 s nach dem Merker", 30, b088(at(20)),
+        soc=60, eingaben=MB, bremse=[(at(10), at(20), 3)], user_events=start_halten(minuten_bis=240))
+    add("n31 Sperre: Bremse greift in den 10 s wieder ein – Sperre erst nach dem zweiten Lösen", 35, b088(at(27)),
+        soc=60, eingaben=MB, bremse=[(at(10), at(20)), (at(20, 8), at(27))], user_events=start_halten(minuten_bis=240))
+    add("n32 Sperre: Bremse löst sich zur vollen Stunde – nur Logbuch, keine Meldung", 40, b088(at(30)),
+        soc=60, eingaben=MB, bremse=[(at(20), at(30))], user_events=start_halten(minuten_bis=240))
+
+    def n33(meldung):
+        def c(s):
+            nicht = [t for t, x in s.logbuch if hat(x, ("Entladesperre nicht gesetzt", "discharge block not set"))]
+            ok = (not s.errors and NIE_RESERVE(s) and haelt(s) and len(nicht) == 1 and not los(s) and len(fehler(s)) == meldung)
+            return ok, f"„nicht gesetzt“ {len(nicht)}, Fehlermeldungen {len(fehler(s))}, Steuermodus {s.st[STM]}"
+        return c
+    add("n33 Sperre: Bremse löst sich, Sperre scheitert (nicht :00/:30) – Logbuch, keine Meldung", 30, n33(0),
+        soc=60, eingaben=MB, bremse=[(at(10), at(20))], modbus_tot=[(at(20, 5), at(24))], user_events=start_halten(minuten_bis=240))
+    add("n33 Sperre: Bremse löst sich, Sperre scheitert zur vollen Stunde – Meldung", 40, n33(1),
+        soc=60, eingaben=MB, bremse=[(at(20), at(30))], modbus_tot=[(at(30, 5), at(34))], user_events=start_halten(minuten_bis=240))
+
+    def n34(s):
+        return (not s.errors and not schrieb(s) and not s.notes and not s.logbuch and s.st[STM] == "auto"), \
+            f"Schreibbefehle {len(schrieb(s))}, Meldungen {len(s.notes)}, Logbuch {len(s.logbuch)}"
+    add("n34 ohne Halten: Bremse greift ein und löst sich – Laden & Halten bleibt still", 15, n34, soc=60, eingaben=MB,
+        bremse=[(at(5), at(10))])
+
+    def n35(s):
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and not [t for t in schrieb(s, BLOCK) if t > at(15)]
+                and not los(s)), f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Sperren nach dem Aus {len([t for t in schrieb(s, BLOCK) if t > at(15)])}"
+    add("n35 Sperre: Halten aus, während die Bremse eingreift; dann löst sie sich – keine Sperre", 30, n35, soc=60, eingaben=MB,
+        bremse=[(at(10), at(20))], user_events=start_halten(minuten_bis=240) + [(at(15), HOLD, "off", U)])
+
+    def ohne_los(s):
+        return (not s.errors and not los(s)), f"Logbuch „gelöst“ {len(los(s))}"
+    add("n36 Notstromreserve: Bremse löst sich – nichts", 30, ohne_los, soc=60, bremse=[(at(10), at(20))],
+        user_events=start_halten(minuten_bis=240))
+    add("n37 Sperre: Merker der Bremse nicht eingetragen – Sperre wie bisher im Abgleich", 30, ohne_los, soc=60,
+        eingaben={**MB, "brake_active_entity": ""}, bremse=[(at(10), at(20))], user_events=start_halten(minuten_bis=240))
+
+    def n38(s):
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and not los(s) and len(ende_msg(s)) == 1), \
+            f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Ende-Meldungen {len(ende_msg(s))}"
+    add("n38 Sperre: Bremse löst sich 16 s vor „Halten bis“ – kein Setzen, Ende wie geplant", 25, n38, soc=60, eingaben=MB,
+        bremse=[(at(10), at(20))], user_events=start_halten(minuten_bis=20.5))
+
+    # aus der Fehlerprobe (Lücken, die n30–n38 nicht zeigten)
+    def n39(s):
+        w = [n for n in s.notes if n[0] >= at(30) and n[1] == "halten"]
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(w) == 1), f"Meldungen „halten“ ab 16:00: {len(w)}"
+    add("n39 Sperre: fällt vor der vollen Stunde weg, der Takt um :00 setzt sie neu und meldet (wie bisher)", 35, n39, soc=60,
+        eingaben=MB, rueckfall=(at(28), True), user_events=start_halten(minuten_bis=240))
+
+    def n40(s):
+        e = [t for t, a, m in s.notes if a == "ende"]
+        return (not s.errors and bool(e) and e[0] >= at(20, 30)), f"Ende um {e[0]:%H:%M:%S}" if e else "kein Ende"
+    add("n40 Notstromreserve: Stromausfall, Bremse löst sich in seinen 30 s – Ende erst nach den 30 s", 25, n40, soc=60,
+        eingaben={"backup_entities": [BACKUP]}, bremse=[(at(10), at(20, 6))],
+        user_events=start_halten(minuten_bis=240) + [(at(20), BACKUP, "on", None)])
+
+    def n41(s):  # der Takt „nachholen“ um :45 meldet ein misslungenes Lösen immer – bis dahin nichts
+        vor = [n for n in s.notes if n[0] < at(15)]
+        return (not s.errors and not vor), f"Meldungen vor 15:45: {len(vor)}"
+    add("n41 Sperre liegengeblieben, Modbus hängt, Bremse löst sich – Lösen scheitert, keine Meldung bis zum Takt um :45", 35, n41,
+        soc=60, merker="on", eingaben=MB, modbus_tot=[(at(0, 30), at(30))],
+        user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(7), BREMSE, "off", None)])
+
+    # um :00 läuft „nachholen“ vor dem Abgleich; scheitert er, setzt der Abgleich (Minute 2) neu und meldet das (wie bisher)
+    def n42(s):
+        h = [n for n in s.notes if n[0] >= at(30) and n[1] == "halten"]
+        f = [n for n in s.notes if n[0] >= at(30) and n[1] == "fehler"]
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(h) == 1 and len(f) == 1), \
+            f"ab 16:00 „halten“ {len(h)}, „fehler“ {len(f)}"
+    add("n42 Sperre: fällt vor :00 weg, Modbus hängt bis 16:02:45 – „nachholen“ scheitert, der Abgleich setzt und meldet", 36, n42,
+        soc=60, eingaben=MB, rueckfall=(at(28), True), modbus_tot=[(at(29, 58), at(32, 45))], user_events=start_halten(minuten_bis=240))
     return R
 
 

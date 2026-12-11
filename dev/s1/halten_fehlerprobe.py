@@ -3,7 +3,8 @@
   python3 dev/s1/halten_fehlerprobe.py
 
 Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
-Stand 10.12. (mit B-085, 1.45.1): 62 von 64 gefangen. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
+Stand 11.12. (mit B-088, 1.47.1): 72 von 76 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``). Stand 10.12. (mit
+B-085, 1.45.1): 62 von 64. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
 Abgleich läuft nur zu vollen 5 Minuten) und „geladen“ ohne ``not_to`` (ein Lauf bei „unavailable“ tut nichts).
 """
 import os
@@ -16,7 +17,13 @@ import tempfile
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "custom_components" / "fronius_battery_manager"
 GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt",
-                'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)'}
+                'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
+                # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
+                # spiegelt nur den Blueprint (t_brake not in ['', none])
+                'lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off"',
+                # B-088: ohne Merker der Sperre nimmt kein Zweig „bremse_frei“ (die Zweige der Notstromreserve nennen nur
+                # ihre eigenen Auslöser) – anders nur, wenn der Merker zwischen Auslösen und Lauf angeht
+                '"entladen", "bremse_frei") and not s.merker_an:'}
 M = [
  ('m_bis <= jetzt + 60)', 'm_bis <= jetzt + 30)'),
  ('fall = "laden"', 'fall = "abgleich"'),
@@ -44,7 +51,7 @@ M = [
  ('AufVorlage("entlaedt", self._entlaedt, 300)', 'AufVorlage("entlaedt", self._entlaedt, 240)'),
  ('and (p if e.vorzeichen == "discharge" else 0 - p) > 150)', 'and (p if e.vorzeichen == "discharge" else p) > 150)'),
  ('AufTakt("nachholen", 15)', 'AufTakt("nachholen", 10)'),
- ('if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:', 'if a.id in ("abgleich", "entlaedt", "ausfall_sofort") and not s.merker_an:'),
+ ('if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen", "bremse_frei") and not s.merker_an:', 'if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "bremse_frei") and not s.merker_an:'),
  ('max_tage = min(max(float(v), 1), 14)', 'max_tage = min(max(float(v), 2), 14)'),
  ('yield self._melde("halten" if ok else "fehler", t["titel"], text, s)\n\n    # ---------- Laden beendet', 'yield self._melde("halten", t["titel"], text, s)\n\n    # ---------- Laden beendet'),
  ('vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""', 'vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 1 else ""'),
@@ -84,6 +91,20 @@ M = [
  ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = s'),
  ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = replace(s, vorher=max(s.vorher, zahl(w.zustand(r.vorher), 0)))'),
  ('elif r.merker in ("", None) or w.zustand(r.merker) in FEHLT:', 'elif r.merker in ("", None):'),
+ # ab 1.47.1 (B-088): Lade-Bremse gelöst → Sperre nach 10 s
+ ('w.zustand(r.bremse) == "off", 10),', 'w.zustand(r.bremse) == "off", 3),'),
+ ('w.zustand(r.bremse) == "off", 10),', 'w.zustand(r.bremse) == "off", 20),'),
+ ('AufVorlage("bremse_frei", lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off", 10),',
+  'AufVorlage("bremse_frei", lambda w: False, 10),'),
+ ('AufVorlage("bremse_frei", lambda w:', 'AufVorlage("abgleich", lambda w:'),
+ ('lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off"', 'lambda w: w.zustand(r.bremse) == "off"'),
+ ('"entladen", "bremse_frei") and not s.merker_an:', '"entladen") and not s.merker_an:'),
+ ('if frei or a.id not in ("abgleich", "bremse_frei") or', 'if frei or a.id != "abgleich" or'),
+ ('elif ok and a.id == "bremse_frei":', 'elif ok and a.id == "frei":'),
+ ('or a.id not in ("abgleich", "bremse_frei")\n', 'or a.id != "abgleich"\n'),
+ ('and not (ok and a.id == "bremse_frei"))', ')'),
+ ('and not (ok and a.id == "bremse_frei"))', 'and not ok)'),
+ ('(w.jetzt().minute % 30 < 5 and not (ok', '(w.jetzt().minute % 30 < 59 and not (ok'),
 ]
 
 

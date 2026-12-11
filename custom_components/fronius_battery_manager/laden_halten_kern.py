@@ -1,6 +1,6 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.45.1. Ziel
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.47.1 (`e55b8c4`). Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
@@ -14,7 +14,8 @@ Zwei Wege zu halten, wie im Blueprint:
 (``schnappschuss``), nicht erst, wenn der Lauf an die Reihe kommt. Alles in den Zweigen liest den Zustand dann neu.
 Ab 1.45.1 (B-085) liest der Start Schalter und „vorher“ frisch, und ein Ende nach „aus“ hört auf, wenn Laden & Halten
 während seines Wartens wieder eingeschaltet wurde – sonst schaltete es den neuen Start am Schluss wieder aus, und die
-Reserve blieb oben.
+Reserve blieb oben. Ab 1.47.1 (B-088) setzt der Auslöser „bremse_frei“ die Entladesperre 10 s nach dem Lösen der
+Lade-Bremse wieder (wie der Abgleich, aber ohne Meldung, wenn es gelingt).
 
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
@@ -89,6 +90,7 @@ TEXTE = {
         "s_bremse": "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „{ist}“)",
         "s_log_entlaedt": "Akku entlädt trotz Entladesperre ({p} W) – Sperre neu geschrieben",
         "s_log_ok": "Entladesperre neu gesetzt (Steuermodus stand auf „{ist}“)",
+        "s_log_frei": "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „{ist}“)",
         "s_log_nein": "Entladesperre nicht gesetzt (Steuermodus „{ist}“)",
         "s_entlaedt": "Achtung: Der Steuermodus steht auf „{opt}“, aber der Akku entlädt seit 5 Minuten ({p} W). Die Sperre "
                       "wurde neu geschrieben. Bleibt es dabei, wirkt sie an diesem Wechselrichter nicht – Laden & Halten "
@@ -152,6 +154,7 @@ TEXTE = {
         "s_bremse": "waiting with the discharge block: the charge brake is intervening (control mode “{ist}”)",
         "s_log_entlaedt": "battery discharges despite the discharge block ({p} W) – block written again",
         "s_log_ok": "discharge block set again (control mode was “{ist}”)",
+        "s_log_frei": "charge brake released – discharge block set again (control mode was “{ist}”)",
         "s_log_nein": "discharge block not set (control mode “{ist}”)",
         "s_entlaedt": "Warning: the control mode is “{opt}”, but the battery has been discharging for 5 minutes ({p} W). The "
                       "block was written again. If it stays that way, it has no effect on this inverter – end charge & hold "
@@ -289,6 +292,8 @@ class LadenHalten:
             AufVorlage("ausfall_sofort", lambda w: (w.zustand(r.halten) == "on" and self._an(w, r.merker)
                                                     and self._ausfall(w))),
             AufVorlage("entlaedt", self._entlaedt, 300),
+            # Lade-Bremse gelöst (ab 1.47.1, B-088): 10 s Abstand, denn ihre release_actions können ohne Warten laufen
+            AufVorlage("bremse_frei", lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off", 10),
             AufZustand("entladen", (r.modus,), nach=ENTLADEN),
             AufTakt("abgleich", 5),
         ]
@@ -344,7 +349,7 @@ class LadenHalten:
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
             merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()),
             ausgeloest_ts=w.jetzt().timestamp())
-        if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen") and not s.merker_an:
+        if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen", "bremse_frei") and not s.merker_an:
             return None
         return replace(a, daten=s)
 
@@ -499,7 +504,7 @@ class LadenHalten:
             frei = not m_wr_da or w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)
             if m_merker and frei:
                 yield Aufruf("input_boolean.turn_off", r.merker)
-            if frei or a.id != "abgleich" or w.jetzt().minute % 30 < 5:
+            if frei or a.id not in ("abgleich", "bremse_frei") or w.jetzt().minute % 30 < 5:
                 if frei and nachgeholt:
                     text = t["s_nachgeholt"]
                 elif frei:
@@ -584,12 +589,15 @@ class LadenHalten:
         if not frisch:
             if fall == "entlaedt":
                 text = t["s_log_entlaedt"].format(p=w.zustand(r.leistung) if r.leistung else "unknown")
+            elif ok and a.id == "bremse_frei":
+                text = t["s_log_frei"].format(ist=ist)
             elif ok:
                 text = t["s_log_ok"].format(ist=ist)
             else:
                 text = t["s_log_nein"].format(ist=w.zustand(r.steuermodus))
             yield self._log(text)
-        if frisch or fall == "entlaedt" or a.id != "abgleich" or w.jetzt().minute % 30 < 5:
+        if (frisch or fall == "entlaedt" or a.id not in ("abgleich", "bremse_frei")
+                or (w.jetzt().minute % 30 < 5 and not (ok and a.id == "bremse_frei"))):
             anlass = "halten" if ok and fall != "entlaedt" else "fehler"
             if fall == "entlaedt":
                 text = t["s_entlaedt"].format(opt=e.opt_sperren, p=w.zustand(r.leistung) if r.leistung else "unknown")

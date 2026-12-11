@@ -8,7 +8,8 @@
 // Teilen aktiv, Stromausfall als Vorlage mit 30 s (und: steht er beim Einhängen schon an, löst er nicht aus). Zum Schluss
 // der Vergleich mit dem Blueprint von 1.x. Ab 1.44.6 (B-079): eine fremde Automation schaltet nach „Halten bis“ aus, während
 // das Ende noch läuft – zählt nicht, genau eine Fehlermeldung. Ab 1.45.1 (B-085): aus und gleich wieder ein (vier Fälle, in
-// 2.0 und mit dem Blueprint von 1.x gleich). Räumt alte Automationen und Blueprints wieder weg. Dauert etwa 50 Minuten.
+// 2.0 und mit dem Blueprint von 1.x gleich). Ab 1.47.1 (B-088): Lade-Bremse löst sich → Sperre nach 10 s, nur Logbuch. Räumt
+// alte Automationen und Blueprints wieder weg. Dauert etwa 55 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -414,6 +415,35 @@ liste = await geschrieben();
 check("Sperre: Schreiben laden → sperren (Steuerung) → sperren (Laden & Halten), nie „auto“ dazwischen",
       J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500], ["steuermodus", "block_discharging"],
                       ["steuermodus", "block_discharging"]]), J(liste));
+
+// ---- 6g) ab 1.47.1 (B-088): Lade-Bremse greift ein und löst sich → Sperre 10 s nach ihrem Merker, nur ins Logbuch ----
+// Laden & Halten setzt nur, wenn der Akku-Modus seit 2 min steht („ruhig“); kein Abgleich (alle 5 min) soll in die 10 s fallen
+const BREMSE_M = "input_boolean.akku_bremse_eingriff";
+await bis(async () => Date.now() - Date.parse((await zustand(MODUS)).last_changed) > 125000, 180000);
+await bis(async () => { const t = new Date(await haJetzt()); const x = (t.getUTCMinutes() % 5) * 60 + t.getUTCSeconds(); return x >= 15 && x <= 200; },
+  320000);
+await nachbau({ liste_leeren: true });
+await svc("nachbau_handy", "leeren");
+const t6g = await haJetzt();
+await svc("input_boolean", "turn_on", { entity_id: BREMSE_M });
+await nachbau({ modus: "pv_charge_limit" });  // die Bremse greift ein (schreibt von außen)
+await sleep(6000);
+await nachbau({ modus: "auto" });  // sie löst sich: erst „auto“, 4 s später ihr Merker aus
+await sleep(4000);
+await svc("input_boolean", "turn_off", { entity_id: BREMSE_M });
+const tAus = Date.now();
+const g6g = await bis(async () => (await geschrieben()).some((x) => x[0] === "steuermodus" && x[1] === "block_discharging"), 30000);
+const s6g = (Date.now() - tAus) / 1000;
+check("Bremse gelöst: Sperre wieder gesetzt, 10–20 s nach ihrem Merker (B-088)", !!g6g && s6g >= 9.5 && s6g <= 21,
+  `${s6g.toFixed(1)} s, ${J(await geschrieben())}`);
+const log6g = await bis(async () => { const l = (await logbuch(t6g)).filter((m) => m.startsWith("Lade-Bremse gelöst")); return l.length ? l : null; }, 10000);
+check("Bremse gelöst: Logbuch wie im Blueprint 1.47.1", J(log6g) === J(["Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „auto“)"]),
+  J(log6g));
+await sleep(3000);
+check("Bremse gelöst: keine Meldung", (await pushes()).length === 0, J(await pushes()));
+check("Bremse gelöst: Sperre steht, genau ein Schreiben", (await wert(SM)) === "block_discharging"
+  && J(await geschrieben()) === J([["steuermodus", "block_discharging"]]), `${await wert(SM)} ${J(await geschrieben())}`);
+
 await nachbau({ liste_leeren: true });
 await svc("nachbau_handy", "leeren");
 await svc("input_boolean", "turn_off", { entity_id: HALTEN });
