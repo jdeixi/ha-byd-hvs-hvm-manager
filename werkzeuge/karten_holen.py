@@ -6,10 +6,12 @@ Quelle ist das Karten-Paket aus 1.x („eine Quelle“, Entscheidung E2), und zw
 
 Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
 - alle ``*.js`` aus ``dist/`` des Commits, unverändert – bis auf eine Zeile im Lader: ``globalThis.HA_BYD_LOGGER = { paket:
-  "1.x", … }`` (ab 1.x v1.49.0, B-089) fällt weg. Sonst stünde in „Akku-Info“ die Paketversion von 1.x, und die Prüfung
-  „alte Fassung im Browser“ verglich Nummern von 1.x. Ohne die Zeile zeigt die Karte keine Paketzeile und prüft nicht
-  (so wie bei einzeln eingebundenen Karten); in 2.0 ändert sich die Adresse des Laders ohnehin mit jedem Inhalt (``?v=``
-  Stempel), und die Version von 2.0 steht auf der Seite der Integration;
+  "1.x", … }`` (ab 1.x v1.49.0, B-089). Sonst stünde in „Akku-Info“ die Paketversion von 1.x, und die Prüfung „alte
+  Fassung im Browser“ verglich Nummern von 1.x. An ihrer Stelle fängt der Lader von 2.0 die Meldung ab: Lädt der Browser
+  den Lader von 1.x zusätzlich als Ressource (so bei allen 1.x-Nutzern), bleibt sie ohne Wirkung und ohne Fehler und
+  wird nur gemerkt (``globalThis.FBM_LADER_1X``, für die Meldung „Karten doppelt geladen“, Z-007). Die Karte zeigt dann
+  keine Paketzeile und prüft nicht (so wie bei einzeln eingebundenen Karten); in 2.0 ändert sich die Adresse des Laders
+  ohnehin mit jedem Inhalt (``?v=`` Stempel), und die Version von 2.0 steht auf der Seite der Integration;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -30,13 +32,23 @@ ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
 STANDARD = "a7c5a80"  # v1.50.0, veröffentlicht 11.12.2026 (B-089/B-091/B-092 aus v1.49.0, B-093 aus v1.49.1, B-094: Akku-Zellen 0.37.0, Akku-Bilanz 0.5.0, Akku-Steuerung 0.38.5)
 LADER = "ha-byd-hvs-hvm-logger.js"
+_ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
+// Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
+// von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.
+try {
+  const vorher = Object.getOwnPropertyDescriptor(globalThis, "HA_BYD_LOGGER");
+  if (vorher && "value" in vorher && vorher.value) globalThis.FBM_LADER_1X = vorher.value;
+  Object.defineProperty(globalThis, "HA_BYD_LOGGER", { configurable: false, get: () => undefined, set: (v) => { globalThis.FBM_LADER_1X = v; } });
+} catch (e) { /* schon von einer anderen Fassung von 2.0 belegt */ }
+"""
 _MELDUNG = re.compile(r"^// Paket-Version und Adresse dieser Datei[^\n]*\n(?://[^\n]*\n)*globalThis\.HA_BYD_LOGGER = [^\n]*\n?", re.M)
 
 
 def ohne_paketmeldung(lader: bytes) -> bytes:
-    """Die Meldung der Paketversion von 1.x aus dem Lader nehmen (siehe oben). Bricht ab, wenn sie anders aussieht."""
+    """Die Meldung der Paketversion von 1.x im Lader durch das Abfangen ersetzen (siehe oben). Bricht ab, wenn sie anders
+    aussieht."""
     text = lader.decode("utf-8")
-    neu, n = _MELDUNG.subn("// 2.0: ohne globalThis.HA_BYD_LOGGER – die Version zeigt die Integration (werkzeuge/karten_holen.py)\n", text)
+    neu, n = _MELDUNG.subn(lambda _m: _ABFANGEN, text)
     if "HA_BYD_LOGGER" in _MELDUNG.sub("", text) or n > 1:
         raise SystemExit("Lader: Meldung HA_BYD_LOGGER hat eine unbekannte Form – karten_holen.py anpassen")
     return neu.encode("utf-8")

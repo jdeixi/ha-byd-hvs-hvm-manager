@@ -90,9 +90,9 @@ check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) ==
 // B-089 (ab v1.49.0): Der Lader von 1.x meldet die Paketversion von 1.x (globalThis.HA_BYD_LOGGER). Für 2.0 nimmt
 // werkzeuge/karten_holen.py die Zeile heraus: „Akku-Info“ zeigt nur die Kartenversion, keine Nummer von 1.x, keine Prüfung.
 const verZeile = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass;
-  return { g: typeof globalThis.HA_BYD_LOGGER, zeile: c._verLine() }; })()`;
+  return { g: typeof globalThis.HA_BYD_LOGGER, zeile: c._verLine(), alt: (globalThis.FBM_LADER_1X || {}).paket || null }; })()`;
 const vz = await ev(verZeile);
-check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089)", vz.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz.zeile), J(vz));
+check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089)", vz.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz.zeile) && vz.alt === null, J(vz));
 // B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
 // nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.
 const rs20 = `(() => { const h = document.querySelector("home-assistant").hass, mk = (hh) => { const c = document.createElement("akku-steuerung-card"); c._hass = hh; return c._rs20(); };
@@ -119,6 +119,8 @@ fs.mkdirSync(www, { recursive: true });
 for (const f of fs.readdirSync(FRONT).filter((n) => n.endsWith(".js"))) {
   let t = fs.readFileSync(path.join(FRONT, f), "utf8");
   if (f === "akku-zellen-card.js") t = t.replace("class AkkuZellenCard extends HTMLElement {", 'class AkkuZellenCard extends HTMLElement {\n  static __quelle = "ressource";');
+  // so wie der Lader von 1.x ab v1.49.0 (B-089): Er meldet die Paketversion von 1.x im globalen Objekt
+  if (f === LADER) t += '\nglobalThis.HA_BYD_LOGGER = { paket: "1.50.0", url: import.meta.url };\n';
   fs.writeFileSync(path.join(www, f), t);
 }
 for (const r of await ha.callWS({ type: "lovelace/resources" })) if (r.url.includes("karten-alt")) await ha.callWS({ type: "lovelace/resources/delete", resource_id: r.id });
@@ -133,6 +135,8 @@ check("S-2: Integration gewinnt vor der Ressource", sieger === "integration", si
 const banner2 = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
 check("beide Fassungen laufen, nur eine wird definiert", banner2 === 2, `Banner „AKKU-ZELLEN-CARD“ ${banner2}×`);
 check("mit Ressource: Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));
+const vz2 = await ev(verZeile);
+check("mit Lader von 1.x (ab v1.49.0) daneben: Akku-Info ohne Paketversion von 1.x, Meldung abgefangen und gemerkt (B-089, Z-007)", vz2.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz2.zeile) && vz2.alt === "1.50.0", J(vz2));
 const fehler2 = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
 check("mit Ressource: keine Fehler in der Konsole", !fehler2.length, fehler2.slice(0, 3).join(" | "));
 

@@ -10,4 +10,11 @@ import "./reiter-card.js?v=0.3.0";
 import "./pv-auswertung-neo-card.js?v=0.11.0";
 import "./daten-import-card.js?v=0.3.3";
 import "./byd-akku-dashboard-card.js?v=0.4.0";
-// 2.0: ohne globalThis.HA_BYD_LOGGER – die Version zeigt die Integration (werkzeuge/karten_holen.py)
+// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
+// Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
+// von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.
+try {
+  const vorher = Object.getOwnPropertyDescriptor(globalThis, "HA_BYD_LOGGER");
+  if (vorher && "value" in vorher && vorher.value) globalThis.FBM_LADER_1X = vorher.value;
+  Object.defineProperty(globalThis, "HA_BYD_LOGGER", { configurable: false, get: () => undefined, set: (v) => { globalThis.FBM_LADER_1X = v; } });
+} catch (e) { /* schon von einer anderen Fassung von 2.0 belegt */ }

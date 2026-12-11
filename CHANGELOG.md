@@ -37,9 +37,10 @@ Nachgezogen aus 1.x v1.47.0 bis v1.50.0:
   - Kachel „Steuermodus“: Die Entladesperre von Laden & Halten zeigt sie auch ohne die Register-Sensoren, mit derselben
     Entscheidung wie Kopf und Statuszeile (B-093).
   - Zeitraum 7 und 14 Tage in „Verlauf & Bericht“ und im BMS-Log (B-094).
-  - Nicht übernommen: die Paketversion von 1.x in „Akku-Info“ (B-089). Die Zeile im Lader nimmt
-    `werkzeuge/karten_holen.py` heraus – sonst stünde dort „Paket 1.50.0“. „Akku-Info“ zeigt in 2.0 nur die
-    Kartenversion; die Version von 2.0 steht auf der Seite der Integration.
+  - Nicht übernommen: die Paketversion von 1.x in „Akku-Info“ (B-089). Sonst stünde dort „Paket 1.50.0“, auch wenn
+    das Karten-Paket von 1.x zusätzlich geladen ist (so bei allen 1.x-Nutzern). Der Lader von 2.0 fängt diese Meldung
+    ab, ohne Fehler. „Akku-Info“ zeigt in 2.0 nur die Kartenversion; die Version von 2.0 steht auf der Seite der
+    Integration.
 
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
