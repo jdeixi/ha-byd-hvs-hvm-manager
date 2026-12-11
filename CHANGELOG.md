@@ -13,7 +13,8 @@ Neu:
   benutzen. Verglichen wird Wert für Wert mit dem, was der Dialog der Funktion nach dem Löschen zeigen würde:
   „kann gelöscht werden“ nur, wenn dabei nichts verloren geht; „erst den Dialog … einmal speichern“ nur, wenn der Dialog
   ihre Werte zeigt und Speichern sie übernimmt; sonst „selbst vergleichen“ (mehrere alte Automationen einer Funktion –
-  dann liest der Dialog keine –, im Dialog stehen andere Werte, oder ihre Eingaben sind nicht lesbar). Laufende alte
+  dann liest der Dialog keine –, im Dialog stehen andere Werte, ihre Eingaben sind nicht lesbar, oder sie nennt eine
+  Entität, die in 2.0 nirgends eingetragen ist, z. B. eine eigene Notstromreserve im Zeitplan). Laufende alte
   Automationen: „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den Warnungen käme jede
   doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
 

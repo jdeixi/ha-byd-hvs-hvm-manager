@@ -231,10 +231,23 @@ check("…und der Dialog zeigt den Wert der zweiten wirklich nicht", vl2.vl_tage
 await ha.fetchWithAuth("/api/config/automation/config/alt_voll2", { method: "DELETE" });
 check("zweite gelöscht", !!(await bis(async () => !(await zustand(A.voll2)), 20)));
 // Blueprint-Datei zuerst gelöscht: die Automation ist „nicht verfügbar“, wird aber gefunden (2024.11 nur über raw_config)
+// eine Eingabe ohne Feld im Dialog „Zeitplan“ (die Notstromreserve gehört dem Dialog „Laden & Halten“), in 2.0 nirgends
+// eingetragen → nie „kann weg“, sondern „selbst prüfen“ mit der Entität
 fs.writeFileSync(path.join(BP, "fronius_akku_zeitplan.yaml"), bp1x("fronius_akku_zeitplan.yaml"));
-const s8 = await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve", plan_entity: "input_text.test_plan" } } });
+const s8 = await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve" } } });
 A.zeit_alt = "automation.alter_zeitplan";
 check("alte Zeitplan-Automation angelegt", s8 === 200 && !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "on", 20)), String(s8));
+await ha.callWS({ type: "call_service", domain: "automation", service: "turn_off", service_data: { entity_id: A.zeit_alt } });
+await bis(async () => (await zustand(A.zeit_alt))?.state === "off", 10);
+L = (await aufraeumen()).liste;
+check("Aufräumen: Zeitplan mit fremder Reserve → selbst prüfen, nennt die Entität (nie „kann weg“)",
+  L.includes(`(\`${A.zeit_alt}\`) – aus – sie nennt Entitäten, die in 2.0 nirgends eingetragen sind (\`number.test_reserve\`) – selbst prüfen`),
+  L.split("\n").find((z) => z.includes(A.zeit_alt)));
+const opt8 = J((gespeichert() || {}).options || {}) + J(((gespeichert() || {}).data || {}).umzug_vorgaben || {});
+check("…und die Reserve steht wirklich nirgends in 2.0", !opt8.includes("number.test_reserve"));
+// dazu ein Plan, dann die Blueprint-Datei weg → „nicht verfügbar“
+await automation("alt_zeit", { alias: "Alter Zeitplan", use_blueprint: { path: "test/fronius_akku_zeitplan.yaml", input: { reserve_entity: "number.test_reserve", plan_entity: "input_text.test_plan" } } });
+await sleep(3000);
 fs.unlinkSync(path.join(BP, "fronius_akku_zeitplan.yaml"));
 await ha.callWS({ type: "call_service", domain: "automation", service: "reload", service_data: {} });
 check("ohne Blueprint-Datei: nicht verfügbar", !!(await bis(async () => (await zustand(A.zeit_alt))?.state === "unavailable", 20)), (await zustand(A.zeit_alt))?.state);

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import PurePosixPath
+import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
@@ -1162,18 +1163,57 @@ def _gleich(a: Any, b: Any) -> bool:
     return str(a).strip() == str(b).strip()
 
 
-def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gemerkt: Any, ent: Any) -> str:
+_ENTITAET = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z0-9_]+$")
+
+
+def _texte(x: Any) -> set[str]:
+    """Alle Texte in einem Wert (auch in Listen und Abschnitten)."""
+    if isinstance(x, str):
+        return {x.strip()}
+    if isinstance(x, dict):
+        return set().union(*(_texte(v) for v in x.values())) if x else set()
+    if isinstance(x, (list, tuple)):
+        return set().union(*(_texte(v) for v in x)) if x else set()
+    return set()
+
+
+def _bekannt(options: dict[str, Any], gemerkt: Any) -> set[str]:
+    """Was in 2.0 irgendwo als Entität eingetragen ist: Optionen, beim Umzug Gemerktes, Vorgaben aller Rollen, Kennzahlen."""
+    bekannt = _texte(dict(options))
+    if isinstance(gemerkt, dict):
+        bekannt |= _texte(gemerkt)
+    for name, wert in vars(_const).items():
+        if name.endswith("_ROLLEN") and isinstance(wert, dict):
+            bekannt |= {t[1].strip() for t in wert.values() if isinstance(t, tuple) and len(t) > 1 and isinstance(t[1], str)}
+    return bekannt | {str(v) for v in KENNZAHL_IDS.values()}
+
+
+def _fremd(eingaben: dict[str, Any], bekannt: set[str]) -> tuple[str, ...]:
+    """Entitäten aus den Eingaben (Text oder Liste von Texten, keine Aktionen), die in 2.0 nirgends eingetragen sind."""
+    ids: set[str] = set()
+    for wert in eingaben.values():
+        for t in ([wert] if isinstance(wert, str) else wert if isinstance(wert, list) else []):
+            if isinstance(t, str) and _ENTITAET.match(t.strip()):
+                ids.add(t.strip())
+    return tuple(sorted(ids - bekannt))
+
+
+def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gemerkt: Any,
+                     ent: Any) -> tuple[str, tuple[str, ...]]:
     """Was geschähe mit den Eingaben der EINZIGEN alten Blueprint-Automation einer Funktion, wenn man sie löscht.
 
     Die Dialoge nehmen jeden Wert so: eigene Option → alte Automation (nur wenn es genau eine lesbare gibt) → beim Umzug
     Gemerktes → Vorgabe. Also je Wert der alten Automation: steht er schon so in den Optionen oder (ohne Option) im
     Gemerkten, geht nichts verloren; fehlt er nur, zeigt ihn der Dialog und Speichern übernimmt ihn; steht in den Optionen
-    etwas anderes, übernimmt Speichern nichts. Die Warnungen lesen alte Automationen im Dialog nie (nur der Umzug)."""
+    etwas anderes, übernimmt Speichern nichts. Die Warnungen lesen alte Automationen im Dialog nie (nur der Umzug).
+    Eingaben ohne Feld im Dialog der Funktion (Rollen anderer Dialoge, z. B. die Notstromreserve im Zeitplan) zählen
+    als Entität: Steht sie in 2.0 nirgends (Optionen, Gemerktes, Vorgaben), heißt es „selbst prüfen“ (FREMD). Aktionen
+    und Zahlen ohne Feld vergleicht das nicht. Gibt (Urteil, fremde Entitäten) zurück."""
     from . import aufraeumen as AR  # noqa: PLC0415
 
     if not getattr(ent, "referenced_blueprint", None) or (getattr(ent, "raw_blueprint_inputs", None) is None
                                                         and getattr(ent, "_blueprint_inputs", None) is None):
-        return AR.UNLESBAR  # 2024.11: eine „nicht verfügbare“ (Blueprint-Datei weg) – der Dialog findet sie nicht
+        return AR.UNLESBAR, ()  # „nicht verfügbar“ (Blueprint-Datei weg) – der Dialog findet ihre Eingaben nicht
     warnung = art in ("zell", "frueh")
     if warnung:
         jetzt = warn_optionen({ZELL if art == "zell" else FRUEH: [(ent.entity_id, _eingaben(ent))]})[0]
@@ -1189,8 +1229,11 @@ def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gem
         elif k not in merk or not _gleich(merk[k], v):
             fehlt = True
     if anders or (fehlt and warnung):
-        return AR.ANDERS
-    return AR.SPEICHERN if fehlt else AR.WEG
+        return AR.ANDERS, ()
+    if fehlt:
+        return AR.SPEICHERN, ()
+    fremd = _fremd(_eingaben(ent), _bekannt(options, gemerkt) | _texte(jetzt))
+    return (AR.FREMD, fremd) if fremd else (AR.WEG, ())
 
 
 @callback
@@ -1232,8 +1275,8 @@ def aufraeum_daten(hass: HomeAssistant, options: dict[str, Any], gemerkt: Any,
             if len(bp) == 1:
                 eingaben = {bp[0]: _eingaben_urteil(hass, art, options, gemerkt, ents[bp[0]])}
             else:  # mehrere: der Dialog liest keine davon
-                eingaben = {e: AR.MEHRERE for e in bp}
-            zeilen = [AR.Alte(a.entity_id, a.name, a.zustand, a.blueprint, eingaben.get(a.entity_id, AR.UNLESBAR))
+                eingaben = {e: (AR.MEHRERE, ()) for e in bp}
+            zeilen = [AR.Alte(a.entity_id, a.name, a.zustand, a.blueprint, *eingaben.get(a.entity_id, (AR.UNLESBAR, ())))
                       for a in zeilen]
             funktionen.append(AR.Funktion(art, stufe, tuple(zeilen), doppelt))
         except Exception:  # noqa: BLE001 – die Liste darf nie scheitern

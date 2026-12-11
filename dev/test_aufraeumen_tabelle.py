@@ -51,6 +51,8 @@ F = [
     A.Funktion("sanft", "aus", (A.Alte("automation.s", "S", "unavailable", True, A.UNLESBAR),)),
     A.Funktion("winter", "aus", (A.Alte("automation.w", "W", "off", True, A.ANDERS),)),
     A.Funktion("reserve", "aus", (A.Alte("automation.r", "R", "off", True, A.WEG),)),
+    A.Funktion("zeitplan", "aus", (A.Alte("automation.z1", "Z1", "off", True, A.FREMD, ("number.x",)),)),
+    A.Funktion("knoepfe", "aus", (A.Alte("automation.k", "K", "off", True, A.FREMD, ("a.a", "b.b", "c.c", "d.d")),)),
 ]
 D = [A.Datei("x/fronius_akku_steuerung.yaml", 1), A.Datei("x/fronius_akku_zeitplan.yaml", 0)]
 de = A.text(F, D, "de")
@@ -65,12 +67,15 @@ check("Text: mehrere", "- N1 (`automation.n1`) – aus – mehrere alte Automati
 check("Text: nicht lesbar", "- S (`automation.s`) – nicht verfügbar – ihre Eingaben sind nicht lesbar – selbst mit dem Dialog „Sanftes Netzladen“" in de)
 check("Text: anders", "- W (`automation.w`) – aus – im Dialog „Winter-Schonung“ stehen andere Werte als in ihr – selbst vergleichen" in de)
 check("Text: kann weg", "- R (`automation.r`) – aus – kann gelöscht werden" in de)
+check("Text: fremde Entität genannt", "- Z1 (`automation.z1`) – aus – sie nennt Entitäten, die in 2.0 nirgends eingetragen sind (`number.x`) – selbst prüfen, dann löschen" in de)
+check("Text: höchstens drei, dann …", "(`a.a`, `b.b`, `c.c`, …)" in de and "d.d" not in de)
 check("Text: Dateien", "- `x/fronius_akku_steuerung.yaml` – noch von 1 Automation(en) benutzt" in de
       and "- `x/fronius_akku_zeitplan.yaml` – kann gelöscht werden" in de)
 check("Text: Helfer bleiben", de.rstrip().endswith("2.0 liest sie."))
 en = A.text(F, D, "en")
 check("Text EN", "turn off: while it is on, 2.0 only observes" in en and "(2.0: Observe only)" in en
-      and "several old automations" in en and "cannot be read" in en and "holds other values" in en)
+      and "several old automations" in en and "cannot be read" in en and "holds other values" in en
+      and "not set anywhere in 2.0 (`number.x`)" in en)
 leer = A.text([A.Funktion("steuerung", "aus", ())], [], "de")
 check("Text: keine alten Automationen", "Keine alten Automationen von 1.x gefunden." in leer)
 check("gleiche Schlüssel DE/EN", set(A.TEXTE["de"]) == set(A.TEXTE["en"]) and set(A.TITEL["de"]) == set(A.TITEL["en"])

@@ -12,12 +12,14 @@ ja, 2.0 „Aktiv“     ausschalten             nach ``eingaben`` (Vergleich Wer
                     (2.0 beobachtet sonst)  WEG – nach dem Löschen zeigt der Dialog dieselben Werte;
 ja, 2.0 sonst       noch nötig              SPEICHERN – der Dialog zeigt ihre Werte, hat sie aber noch nicht;
                                             ANDERS – im Dialog steht etwas anderes (Speichern übernimmt nichts);
-                                            MEHRERE / UNLESBAR – der Dialog liest sie gar nicht
+                                            MEHRERE / UNLESBAR – der Dialog liest sie gar nicht;
+                                            FREMD – sie nennt Entitäten, die in 2.0 nirgends eingetragen sind
 nein (von Hand)     selbst prüfen           selbst prüfen – nie „kann weg“
 ==================  ======================  =====================================================================
 
 „Kann weg“ also nur, wenn kein Wert der alten Automation verloren geht; „erst speichern“ nur, wenn Speichern ihn
-wirklich übernimmt. Bei den Warnungen heißt „an“ nicht „2.0 beobachtet nur“, sondern „jede Warnung kommt doppelt“
+wirklich übernimmt. Grenze: Eingaben ohne Feld im Dialog der Funktion (gemeinsame Rollen anderer Dialoge) werden nur als
+Entität verglichen; Aktionen (Meldungen, Skripte) und Zahlen/Texte ohne Feld nicht. Bei den Warnungen heißt „an“ nicht „2.0 beobachtet nur“, sondern „jede Warnung kommt doppelt“
 (``doppelt``). Nicht prüfbar (die Erkennung scheitert oder widerspricht der Sperre im Betrieb) → nie „kann weg“.
 """
 
@@ -26,8 +28,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 AUSSCHALTEN, NOETIG, WEG, SPEICHERN, HAND = "ausschalten", "noetig", "weg", "speichern", "hand"
-ANDERS, MEHRERE, UNLESBAR = "anders", "mehrere", "unlesbar"
-EINGABEN = (WEG, SPEICHERN, ANDERS, MEHRERE, UNLESBAR)
+ANDERS, MEHRERE, UNLESBAR, FREMD = "anders", "mehrere", "unlesbar", "fremd"
+EINGABEN = (WEG, SPEICHERN, ANDERS, MEHRERE, UNLESBAR, FREMD)
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class Alte:
     zustand: str  # on / off / unavailable / …
     blueprint: bool  # aus dem Blueprint von 1.x (sonst ohne Blueprint, an einem Merkmal erkannt)
     eingaben: str = UNLESBAR  # was mit ihren Eingaben beim Löschen geschähe (EINGABEN); nur für Blueprint-Automationen
+    fremd: tuple[str, ...] = ()  # bei FREMD: die Entitäten, die in 2.0 nirgends eingetragen sind
 
 
 @dataclass(frozen=True)
@@ -108,6 +111,7 @@ TEXTE = {
         MEHRERE: "mehrere alte Automationen – der Dialog „{titel}“ übernimmt keine; ihre Eingaben selbst vergleichen, "
                  "dann löschen",
         UNLESBAR: "ihre Eingaben sind nicht lesbar – selbst mit dem Dialog „{titel}“ vergleichen, dann löschen",
+        FREMD: "sie nennt Entitäten, die in 2.0 nirgends eingetragen sind ({liste}) – selbst prüfen, dann löschen",
         HAND: "ohne Blueprint von 1.x – selbst prüfen",
         "dateien": "**Blueprint-Dateien von 1.x**",
         "datei_benutzt": "- `{pfad}` – noch von {n} Automation(en) benutzt",
@@ -131,6 +135,7 @@ TEXTE = {
         MEHRERE: "several old automations – the dialog “{titel}” takes over none of them; compare their inputs "
                  "yourself, then delete",
         UNLESBAR: "its inputs cannot be read – compare with the dialog “{titel}” yourself, then delete",
+        FREMD: "it names entities that are not set anywhere in 2.0 ({liste}) – check yourself, then delete",
         HAND: "not from a 1.x blueprint – check yourself",
         "dateien": "**Blueprint files from 1.x**",
         "datei_benutzt": "- `{pfad}` – still used by {n} automation(s)",
@@ -156,6 +161,12 @@ def _klartext(x: str) -> str:
     return "".join("\\" + c if c in _ZEICHEN else c for c in t)
 
 
+def _liste(ids: tuple[str, ...]) -> str:
+    """Höchstens drei IDs als Code, dann „…“."""
+    teile = [f"`{_md(i)}`" for i in ids[:3]]
+    return ", ".join(teile + (["…"] if len(ids) > 3 else []))
+
+
 def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str) -> str:
     """Die Liste als Markdown (ein Platzhalter im Dialog). ``sprache``: de oder en (sonst en)."""
     sp = "de" if sprache == "de" else "en"
@@ -175,7 +186,8 @@ def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str) -> str:
                 u = u + "_doppelt" if u == AUSSCHALTEN and f.doppelt else u
                 zustand = t["an"] if a.zustand == "on" else t["aus"] if a.zustand == "off" else t["nicht_verfuegbar"]
                 zeilen.append(t["zeile"].format(name=_klartext(a.name), entity_id=_md(a.entity_id), zustand=zustand,
-                                                urteil=t[u].format(titel=dialog.get(f.art, titel.get(f.art, f.art)))))
+                                                urteil=t[u].format(titel=dialog.get(f.art, titel.get(f.art, f.art)),
+                                                                   liste=_liste(a.fremd))))
         zeilen.append("")
     if dateien:
         zeilen.append(t["dateien"])
