@@ -58,9 +58,10 @@ Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
-- Karten aus 1.x 1.53.0 (Akku-Zellen 0.40.0, B-099): Im Zustandsbericht (HTML) zeigt ein Kästchen beim Überfahren
-  eines Diagramms (am Handy antippen) alle Werte des Tages; gelbe und rote Tabellenfelder nennen ihre Schwelle. Die
-  Karte selbst bleibt wie 0.39.1.
+- Karten aus 1.x 1.53.0 (Stand 589553a, noch ohne Tag): Akku-Zellen 0.40.0 (B-099) – im Zustandsbericht (HTML)
+  zeigt ein Kästchen beim Überfahren eines Diagramms (am Handy antippen) alle Werte des Tages; gelbe und rote
+  Tabellenfelder nennen ihre Schwelle, die Karte selbst bleibt wie 0.39.1. Akku-Steuerung 0.38.6 (B-101 Variante 1) –
+  unter 2.0 kein „Keine Automation“ mehr (siehe Bekannt).
 - Karten aus 1.x v1.52.1: Akku-Zellen 0.39.1 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
   hat (Option `balance_gain`) und den Rückstand je Modul (Option `module_lag`) – jeweils nur, wenn der Sensor
   aktiviert ist; ohne Ergebnis „noch offen“, „rechnet …“, „Fehler“ oder „keine Daten“ mit Grund im Tooltip, bei
@@ -80,11 +81,11 @@ Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
 
 Bekannt:
 
-- Akku-Steuerungs-Karte: Sie weiß noch nicht, wann 2.0 eine Funktion ausführt. Ohne alte Automation zeigt sie „Keine
-  Automation – schaltet nichts“, mit ausgeschalteter „Automation ist aus – schaltet nichts“ (im Wegwerf-HA gesehen,
-  Vollladen). Steht die Funktion im Menü auf „Aktiv“, stimmt das nicht. Die Behebung gehört in die Karten (gemeldet).
-  Die Anleitung (Kapitel 5) sagt jetzt auch: Die Stufe in der Karte gilt unter 2.0 weiter, steht sie auf „Aus“, tut
-  auch 2.0 nichts.
+- Akku-Steuerungs-Karte: Sie weiß noch nicht, ob 2.0 eine Funktion ausführt. Bis Akku-Steuerung 0.38.5 zeigte sie
+  darum „Keine Automation – schaltet nichts“ bzw. „Automation ist aus – schaltet nichts“, obwohl 2.0 steuerte (im
+  Wegwerf-HA gesehen, Vollladen). Ab 0.38.6 (in dieser Fassung) meldet sie unter 2.0 gar keine fehlende oder
+  ausgeschaltete Automation mehr – auch nicht, wenn die Funktion im Menü von 2.0 auf „Aus“ steht. Die Anleitung
+  (Kapitel 5) sagt auch: Die Stufe in der Karte gilt unter 2.0 weiter, steht sie auf „Aus“, tut auch 2.0 nichts.
 
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

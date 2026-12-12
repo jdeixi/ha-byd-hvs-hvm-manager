@@ -113,9 +113,9 @@ inverter.
 level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
 The level in the menu says whether 2.0 runs the function.
 
-**Known issue:** the card does not yet know when 2.0 runs a function. Without an old automation it shows "No automation
-– switches nothing", with the old one switched off "Automation is off – switches nothing". If the function is "Active"
-in the menu, that is wrong. So do **not** switch the old automation back on. The logbook shows what 2.0 does.
+**Known issue:** the card does not yet know whether 2.0 runs a function. Once 2.0 is set up, it therefore no longer
+reports a missing or switched-off automation – not even when the function is off in the 2.0 menu and nothing switches.
+The menu shows which level applies; the logbook shows what 2.0 does.
 
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch

@@ -150,7 +150,7 @@ const AKS_YIELD = { zp: ["full"], full: ["hold"], res: ["charge", "hold", "dis",
 const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["charge"], full: ["charge"] }, AKS_SLOW = { gr: ["charge"], peaks: ["charge"] };
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.38.5";
+const AKS_VERSION = "0.38.6";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -3218,7 +3218,9 @@ class AkkuSteuerungCard extends HTMLElement {
     const R = AKS_AUTO.res, s = this._fnStage(k), st = (this._hass || {}).states || {};
     if (!R || !s || !s.v || s.v === "Aus" || s.v === "–" || !this._fineOk() || !(s.id in R.hl) || R.hl[s.id] === null) return null;
     const need = [AKS_AUTO_BP[k], ...(k === "peaks" && this._xVal("peaks").ka ? [AKS_AUTO_BP.feed_in] : []), ...(AKS_AUTO_NEED[k] || [])];
-    for (const b of need) {
+    // B-101 (0.38.6): Mit 2.0 (Fronius Battery Manager) steuert die Integration selbst – keine, ausgeschaltete oder nicht verfügbare
+    // alte Automation ist dort richtig (Anleitung 2.0, Kapitel 5); ein Rat „Einschalten“ würfe 2.0 aufs Beobachten zurück. „dup“ bleibt.
+    if (!this._rs20()) for (const b of need) {
       const ids = [...(R.bp[b] || []), ...((AKS_AUTO_NEED[k] || []).includes(b) ? [] : R.hl[s.id])].filter((id) => st[id]), bpn = R.name[b] || b;
       if (!ids.length) return { s: "none", bp: bpn, ids };
       if (!ids.some((id) => st[id].state === "on")) return { s: ids.every((id) => st[id].state === "unavailable") ? "unavail" : "off", bp: bpn, ids };
@@ -3991,6 +3993,7 @@ class AkkuSteuerungCard extends HTMLElement {
   }
   // B-087: Mit der Integration „Fronius Battery Manager“ (2.0, Domain fronius_battery_manager) steuern keine Blueprint-Automationen –
   // der Knopf sähe nicht, ob 2.0 noch aufräumt (_rsBusy), und könnte zu früh nachhelfen. Dort kommt das Zurücksetzen aus der Integration.
+  // B-101: auch die Warnung „Keine Automation“ (B-063) fragt hier nach – mit 2.0 steuert keine Automation.
   _rs20() {
     const E = this._hass && this._hass.entities;
     if (!E) return false;
