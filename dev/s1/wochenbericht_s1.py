@@ -32,11 +32,11 @@ PV, PREIS, SONNE = "sensor.pv", "sensor.preis", "sun.sun"
 STUFEN = ["input_select.akku_lade_bremse", "input_select.akku_kalibrierhilfe", "input_select.akku_entlade_bremse",
           "input_select.akku_netzladen_sanft", "input_select.akku_vollladen", "input_select.akku_reserve_nachfuhren",
           "input_select.akku_zeitplan", "input_select.akku_lastspitzen", "input_select.akku_einspeisen",
-          "input_select.akku_winter_schonung", "input_select.akku_ausgleich"]
-LB, KH, EB, NS, VL, RN, ZP, LS, ES, WS, AG = STUFEN
+          "input_select.akku_winter_schonung", "input_select.akku_ausgleich", "input_select.akku_lade_grenze"]
+LB, KH, EB, NS, VL, RN, ZP, LS, ES, WS, AG, LG = STUFEN
 NAMEN = {LB: "Akku Lade-Bremse", KH: "Akku Kalibrierhilfe", EB: "Akku Entlade-Bremse", NS: "Akku Netzladen sanft",
          VL: "Akku Vollladen", RN: "Akku Reserve nachführen", ZP: "Akku Zeitplan", LS: "Akku Lastspitzen",
-         ES: "Akku Einspeisen", WS: "Battery Winter-Schonung", AG: "Akku Ausgleich"}
+         ES: "Akku Einspeisen", WS: "Battery Winter-Schonung", AG: "Akku Ausgleich", LG: "Akku Lade-Grenze"}
 T0S = int(B.T0.timestamp())
 TAG, STD = 86400, 3600
 BIT = 2 ** B.T0.weekday()  # Mittwoch: 4
@@ -318,8 +318,8 @@ def szenarien():  # noqa: PLR0915
         lambda s: (len(meldungen(s)) == 1 and meldungen(s)[0][4].startswith("Winter-Schonung:"), meldungen(s)),
         memo=js(s=1, f={"9": 1}), eingaben=BERICHT)
     add("81 Schlüssel hinter der Liste: Bericht fällt aus, Merker bleibt", 1,
-        lambda s: (not meldungen(s) and s.st[MEMO] == js(s=1, f={"11": 1}) and len(s.errors) == 1, s.spur),
-        memo=js(s=1, f={"11": 1}), eingaben=BERICHT)
+        lambda s: (not meldungen(s) and s.st[MEMO] == js(s=1, f={"12": 1}) and len(s.errors) == 1, s.spur),
+        memo=js(s=1, f={"12": 1}), eingaben=BERICHT)
     add("82 Reihenfolge der Schlüssel als Text (1, 10, 2)", 1,
         lambda s: (len(meldungen(s)) == 1, meldungen(s)), memo=js(s=1, f={"2": 1, "10": 1, "1": 1}), eingaben=BERICHT)
     add("83 1 Tag / 7 Tage, nur würde und Warnung", 1, lambda s: (len(meldungen(s)) == 1, meldungen(s)),
@@ -349,6 +349,13 @@ def szenarien():  # noqa: PLR0915
     add("90 25 Einträge in einer Sekunde: 20 laufen, 5 verworfen", 1,
         lambda s: (sum(1 for x in s.spur if x[1] == "verworfen") == 5, s.spur[-3:]),
         bus=[eintrag(10, "senkt …", STUFEN[i % 11]) for i in range(25)])
+
+    # ---- Lade-Grenze (ab 1.53.0): zwölfte Stufe, Schlüssel 11 ----
+    add("95 Lade-Grenze begrenzt: Bit unter 11", 1, m_ist({"s": T0S + 10, "f": {"11": BIT}}),
+        bus=[eintrag(10, "begrenzt die Ladeleistung auf 5 kW · lädt 5,2 kW · Ladestand 85 %", LG)])
+    add("96 Lade-Grenze würde begrenzen: Bit + 7 unter 11", 1, m_ist({"s": T0S + 10, "f": {"11": BIT * 128}}),
+        bus=[eintrag(10, "würde begrenzen (nur beobachtet) auf 5 kW · lädt 5,2 kW · Ladestand 85 %", LG)])
+    add("97 Bericht mit Lade-Grenze", 1, zeile("Lade-Grenze:"), memo=js(s=1, f={"11": 1}), eingaben=BERICHT)
 
     # ---- Einträge von 2.0, die nur beobachten ----
     add("100 2.0 beobachtet: senkt → würde", 1, m_ist({"s": T0S + 10, "f": {"2": BIT * 128}}),

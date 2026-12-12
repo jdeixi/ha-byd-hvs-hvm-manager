@@ -114,7 +114,11 @@ Lauf = Generator[Any, Any, None]
 @dataclass(frozen=True)
 class AufZustand:
     """``trigger: state``. Ohne von/nach/nicht_nach löst auch eine Änderung nur der Attribute aus (wie in HA);
-    ``nur_zustand`` steht für ``to: ~`` (jede Änderung des Zustands, aber nicht nur der Attribute)."""
+    ``nur_zustand`` steht für ``to: ~`` (jede Änderung des Zustands, aber nicht nur der Attribute).
+
+    ``dauer`` (``for:``, ab der Lade-Grenze): erst, wenn die Entität so lange auf dem neuen Zustand blieb. Wechselt sie
+    vorher den Zustand, verfällt es (Änderungen nur der Attribute nicht); eine neue passende Änderung beginnt von vorn
+    (``async_track_same_state`` in HA)."""
 
     id: str
     entitaeten: tuple[str, ...]
@@ -122,6 +126,7 @@ class AufZustand:
     nach: str | None = None
     nicht_nach: tuple[str, ...] = ()
     nur_zustand: bool = False
+    dauer: int = 0  # Sekunden
 
 
 @dataclass(frozen=True)
@@ -163,11 +168,13 @@ class AufEreignis:
 @dataclass(frozen=True)
 class AufTakt:
     """``trigger: time_pattern`` mit ``minutes: "/n"`` (Sekunde 0) – oder mit ``sekunden``: ``seconds: "/n"`` (jede
-    Minute, Ortszeit; ``minuten`` zählt dann nicht)."""
+    Minute, Ortszeit; ``minuten`` zählt dann nicht). ``versatz`` (ab der Lade-Grenze): zur Sekunde ``versatz``,
+    ``versatz + n`` … – so stehen mehrere feste Sekunden (``seconds: "15"`` und ``"45"``) für einen Auslöser."""
 
     id: str
     minuten: int
     sekunden: int = 0
+    versatz: int = 0
 
 
 @dataclass(frozen=True)

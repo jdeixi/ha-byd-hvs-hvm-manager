@@ -2,7 +2,7 @@
 
   python3 dev/s1/lade_bremse_fehlerprobe.py
 
-Stand 09.12.: 37 von 39 gefangen, die zwei übrigen sind gleichwertig (siehe ``GLEICHWERTIG``).
+Stand 12.12. (mit B-102 aus 1.53.0): alle gefangen oder gleichwertig (siehe ``GLEICHWERTIG``).
 """
 from pathlib import Path
 import sys
@@ -33,9 +33,9 @@ M = [
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if eingriff and wr == e.opt_pv_grenze:'),
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if automatik and wr == e.opt_pv_grenze:'),
  ('yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe}, weiter=True)', 'yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe})'),
- ('yield Pause(3)\n                yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})', 'yield Pause(2)\n                yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})'),
- ('yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})\n                yield Pause(3)', 'yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                yield Pause(3)'),
- ('if e.skript:\n                    yield Aufruf(e.skript)', 'if False:\n                    yield Aufruf(e.skript)'),
+ ('yield Pause(3)\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})', 'yield Pause(2)\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})'),
+ ('yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})\n                    yield Pause(3)', 'yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                    yield Pause(3)'),
+ ('if e.skript:\n                        yield Aufruf(e.skript)', 'if False:\n                        yield Aufruf(e.skript)'),
  ('t["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.3f}", soc=runden(soc))', 't["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.2f}", soc=runden(soc))'),
  ('if (stufe != AUS and automatik and umax >= start_v and laden > minp', 'if (stufe != AUS and umax >= start_v and laden > minp'),
  ('if (stufe != AUS and automatik and umax >= start_v and laden > minp', 'if (stufe != AUS and automatik and umax > start_v and laden > minp'),
@@ -50,6 +50,23 @@ M = [
  ('"g_laedt": "no longer charging"', '"g_laedt": "not charging any more"'),
  ('"wuerde": "würde bremsen (nur beobachtet)"', '"wuerde": "würde bremsen (beobachtet)"'),
  ('"aussen": "Inverter was changed by something else ({wr}) – brake reset"', '"aussen": "Inverter was changed elsewhere ({wr}) – brake reset"'),
+ # ab 1.53.0 (B-102): zurück an die Lade-Grenze
+ ('grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg.get("s", "") == "an" and lg_stufe == AKTIV else 0)',
+  'grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg.get("s", "") == "an" else 0)'),
+ ('grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg.get("s", "") == "an" and lg_stufe == AKTIV else 0)',
+  'grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg_stufe == AKTIV else 0)'),
+ ('grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg.get("s", "") == "an" and lg_stufe == AKTIV else 0)',
+  'grenze_lg = _nativ(ganz(lg.get("w", 5000), 0) if lg.get("s", "") == "an" and lg_stufe == AKTIV else 0)'),
+ ('lg = json.loads(lg_text) if lg_text.startswith("{") else {}', 'lg = {}'),
+ ('wert = _nativ(min([grenze_lg, zahl(w.attribut(r.pv_grenze, "max"), grenze_lg)]))', 'wert = grenze_lg'),
+ ('yield Aufruf("number.set_value", r.pv_grenze, {"value": wert}, weiter=True)', 'yield Aufruf("number.set_value", r.pv_grenze, {"value": wert}, weiter=True)\n                    yield Pause(3)'),
+ ('if grenze_lg > 0:\n                    # an die Lade-Grenze', 'if False:\n                    # an die Lade-Grenze'),
+ ('zurueck = grenze_lg > 0 and eingriff and automatik and wr == e.opt_pv_grenze', 'zurueck = grenze_lg > 0'),
+ ('"zurueck": " · zurück an die Lade-Grenze ({kw} kW)"', '"zurueck": " · zurück an die Lade-Grenze {kw} kW"'),
+ ('kw.replace(".", ",").replace(",0", "") if self.e.sprache == "de"', 'kw.replace(".", ",") if self.e.sprache == "de"'),
+ ('else kw.replace(".0", ""))', 'else kw)'),
+ ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if False:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),
+ ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if wr == e.opt_pv_grenze:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),
 ]
 
 # Die Bedingung gilt für alle Auslöser: Ohne hohe Zelle, Grenze oder Merker greift ohnehin kein Zweig des Ablaufs, und der

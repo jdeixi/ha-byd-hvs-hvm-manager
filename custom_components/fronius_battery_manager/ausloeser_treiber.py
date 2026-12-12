@@ -4,12 +4,13 @@ Der Kern liefert ``ausloeser()`` (``AufZustand``, ``AufVorlage``, ``AufUhrzeit``
 ablauf.py), ``schnappschuss`` und ``lauf``. Hier werden die Auslöser so ausgewertet, wie Home Assistant die eines
 Blueprints auswertet (gelesen in 2024.11.3 und 2026.12.0):
 
-- **Zustand:** von/nach/nicht_nach; ohne alle drei löst auch eine Änderung nur der Attribute aus.
+- **Zustand:** von/nach/nicht_nach; ohne alle drei löst auch eine Änderung nur der Attribute aus. Mit Dauer (``for:``)
+  erst, wenn die Entität so lange auf dem neuen Zustand blieb; ein anderer Zustand vorher lässt es verfallen.
 - **Vorlage:** löst beim Wechsel auf wahr aus – aber nur, wenn sie vorher falsch war („scharf“). Beim Einhängen ist sie
   nur scharf, wenn sie falsch ist (was beim Start schon wahr ist, löst also nicht aus). Mit Dauer (``for:``) erst nach
   Ablauf; wird sie vorher falsch, verfällt das.
 - **Uhrzeit** aus einem ``input_datetime`` oder fest (``AufTageszeit``), **Takt** alle n Minuten (Sekunde 0, Ortszeit)
-  oder alle n Sekunden, **Start**.
+  oder alle n Sekunden (auch mit Versatz, z. B. Sekunde 15 und 45), **Start**.
 - **Ereignis** (``AufEreignis``, ab Baustein 5): jedes Ereignis dieses Typs auf dem Bus, mit seinen Daten und dem
   Benutzer seines Kontexts (z. B. ein Knopf in einer Push-Meldung).
 
@@ -49,6 +50,7 @@ class AusloeserTreiber(Treiber):
         self._uhr: dict[int, float] = {}
         self._uhr_ab: dict[int, CALLBACK_TYPE] = {}
         self._takt_zuletzt: dict[int, datetime] = {}
+        self._zustand_ab: dict[tuple[int, str], tuple[str | None, CALLBACK_TYPE]] = {}  # (Auslöser, Entität) → (Zustand, ab)
 
     def _kern_setzen(self, kern: Any) -> None:
         """Für ``_bauen`` der Unterklassen: Kern, Auslöser, beobachtete Entitäten, Schlange."""
@@ -74,9 +76,10 @@ class AusloeserTreiber(Treiber):
         else:
             for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt) and not t.sekunden}):
                 self._ab.append(async_track_time_change(self.hass, self._takt, minute=f"/{n}", second=0))
-        for n in sorted({t.sekunden for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
-            # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig
-            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=f"/{n}"))
+        for n, v in sorted({(t.sekunden, t.versatz) for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
+            # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig (mit Versatz: die festen Sekunden als Liste)
+            sekunde: str | list[int] = f"/{n}" if not v else [x for x in range(60) if x % n == v]
+            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=sekunde))
         for z in sorted({t.zeit for t in self.specs if isinstance(t, AufTageszeit)}):
             # wie ``trigger: time`` mit fester Uhrzeit; fällt sie auf einen Takt, kommen beide in einem Aufruf von _zeit
             h, m, s = (int(x) for x in z.split(":"))
@@ -86,9 +89,10 @@ class AusloeserTreiber(Treiber):
 
     @callback
     def async_stop(self) -> None:
-        for ab in (*self._dauer_ab.values(), *self._uhr_ab.values()):
+        for ab in (*self._dauer_ab.values(), *self._uhr_ab.values(), *(x[1] for x in self._zustand_ab.values())):
             ab()
         self._dauer_ab.clear()
+        self._zustand_ab.clear()
         self._uhr_ab.clear()
         self._uhr.clear()
         self._scharf.clear()
@@ -138,13 +142,35 @@ class AusloeserTreiber(Treiber):
                    eltern: str | None, nur_attribute: bool) -> None:
         """In der Reihenfolge des Blueprints (so hängt HA die Zuhörer an)."""
         for i, t in enumerate(self.specs):
-            if isinstance(t, AufZustand):
+            if isinstance(t, AufZustand) and t.dauer:
+                if eid in t.entitaeten:
+                    self._zustand_dauer(i, t, Ausloeser(t.id, eid, alt, neu, name, user_id, eltern), nur_attribute)
+            elif isinstance(t, AufZustand):
                 if eid in t.entitaeten and passt_zustand(t, alt, neu, nur_attribute):
                     self.feuern(Ausloeser(t.id, eid, alt, neu, name, user_id, eltern))
             elif isinstance(t, AufVorlage):
                 self._vorlage(i, t)
             elif isinstance(t, AufUhrzeit) and eid == t.entity_id:
                 self._uhr_planen(i, t)
+
+    @callback
+    def _zustand_dauer(self, i: int, t: AufZustand, a: Ausloeser, nur_attribute: bool) -> None:
+        """Zustands-Auslöser mit ``for:`` wie ``async_track_same_state``: Ein anderer Zustand lässt den wartenden verfallen,
+        eine passende Änderung beginnt von vorn."""
+        key = (i, str(a.entity_id))
+        if (x := self._zustand_ab.get(key)) is not None and x[0] != a.neu:
+            self._zustand_ab.pop(key)[1]()
+        if not passt_zustand(t, a.alt, a.neu, nur_attribute):
+            return
+        if (x := self._zustand_ab.pop(key, None)) is not None:
+            x[1]()
+
+        @callback
+        def nach_dauer(_now: datetime) -> None:
+            self._zustand_ab.pop(key, None)
+            self.feuern(a)
+
+        self._zustand_ab[key] = (a.neu, async_call_later(self.hass, t.dauer, nach_dauer))
 
     @callback
     def _vorlagen(self) -> None:
@@ -249,7 +275,7 @@ class AusloeserTreiber(Treiber):
                     faellig.append(t)
             elif isinstance(t, AufTakt) and t.sekunden:
                 sekunde = lokal.replace(microsecond=0)
-                if lokal.second % t.sekunden == 0 and self._takt_zuletzt.get(i) != sekunde:
+                if lokal.second % t.sekunden == t.versatz and self._takt_zuletzt.get(i) != sekunde:
                     self._takt_zuletzt[i] = sekunde
                     faellig.append(t)
             elif isinstance(t, AufTakt):

@@ -1,13 +1,19 @@
 """Lade-Bremse (Zellschutz) ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_lade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel
-ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
+Übertragen aus dem Blueprint ``fronius_akku_lade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5, mit
+der Änderung aus Paket 1.53.0 (``fa55ba9``, B-102: zurück an die Lade-Grenze). Ziel ist dasselbe Verhalten, nicht ein
+besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Steigt die höchste Zelle beim Laden über den Startwert, begrenzt die Bremse die PV-Ladeleistung (Steuermodus
 „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem
 Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn die Stufe auf „Aus“ geht,
 löst sie (Freigabeleistung, dann „auto“, dann die Aktionen nach dem Lösen – in 2.0 ein Skript).
+
+**Mit der Lade-Grenze** (ab 1.53.0): Begrenzt die Lade-Grenze gerade (ihr Merker „an“, ihre Stufe „Aktiv“), gibt die
+Bremse beim Lösen an sie zurück – nur die PV-Ladebegrenzung auf deren Grenze (höchstens das Maximum der Zahl), der
+Steuermodus bleibt, kein Skript. Steht der Steuermodus beim Bremsen schon auf „PV-Ladebegrenzung“, setzt sie ihren
+Merker trotzdem (sonst gäbe sie beim Lösen nicht frei, und die Lade-Grenze sähe keinen Eingriff).
 
 **Zwei Stufen:** Die Stufe der Lade-Bremse ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt
@@ -20,6 +26,7 @@ Bedingung (Takt nur, wenn die Zelle hoch ist oder die Bremse greift) gilt beim A
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 
 from .ablauf import (
     AufStart,
@@ -35,6 +42,7 @@ from .ablauf import (
     runden,
     zahl,
 )
+from .lastspitzen_kern import _nativ
 
 AUTOMATIK = "Automatik"
 NICHT_DA = ("unavailable", "unknown", "none", "")
@@ -54,6 +62,7 @@ TEXTE = {
         "wuerde": "würde bremsen (nur beobachtet)",
         "bremse": "{was} auf {kw} kW · Zelle {zelle} bei {umax} V · Ladeleistung {laden} kW · Ladestand {soc} %",
         "aussen": "Wechselrichter wurde anderweitig umgestellt ({wr}) – Bremse zurückgesetzt",
+        "zurueck": " · zurück an die Lade-Grenze ({kw} kW)",
     },
     "en": {
         "log": "Battery charge brake",
@@ -68,6 +77,7 @@ TEXTE = {
         "wuerde": "would brake (observed only)",
         "bremse": "{was} to {kw} kW · cell {zelle} at {umax} V · charging power {laden} kW · state of charge {soc} %",
         "aussen": "Inverter was changed by something else ({wr}) – brake reset",
+        "zurueck": " · back to the charge limit ({kw} kW)",
     },
 }
 
@@ -90,6 +100,8 @@ class LadeBremseRollen:
     pv_grenze: str  # number „PV-Ladebegrenzung“
     zelle_nr: str | None = None  # Nummer der höchsten Zelle
     zellen_je_modul: str | None = None  # Zellen je Modul
+    lg_stufe: str | None = None  # Helfer „Stufe der Lade-Grenze“ (ab 1.53.0)
+    lg_merker: str | None = None  # Text-Helfer „Merker der Lade-Grenze“ (ab 1.53.0)
 
 
 @dataclass(frozen=True)
@@ -127,7 +139,7 @@ class LadeBremse:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_max, r.leistung, r.soc, r.stufe, r.start, r.frei, r.mindest, r.grenze, r.eingriff, r.modus,
-               r.steuermodus, r.pv_grenze, r.zelle_nr, r.zellen_je_modul]
+               r.steuermodus, r.pv_grenze, r.zelle_nr, r.zellen_je_modul, r.lg_stufe, r.lg_merker]
         return [e for e in ids if e]
 
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
@@ -157,6 +169,11 @@ class LadeBremse:
         zelle = f"M{(nr - 1) // c + 1}.{(nr - 1) % c + 1}" if nr > 0 else "?"
         neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100])
         wr_da = wr not in NICHT_DA
+        # Lade-Grenze (ab 1.53.0): begrenzt sie gerade, ihre Grenze in W, sonst 0
+        lg_text = w.zustand(r.lg_merker) if r.lg_merker else "unknown"
+        lg = json.loads(lg_text) if lg_text.startswith("{") else {}
+        lg_stufe = w.zustand(r.lg_stufe) if r.lg_stufe else "unknown"
+        grenze_lg = _nativ(ganz(lg.get("w", 0), 0) if lg.get("s", "") == "an" and lg_stufe == AKTIV else 0)
 
         # ---------- lösen ----------
         if grenze > 0 and wr_da and (stufe == AUS or (stufe == BEOBACHTEN and eingriff) or not automatik or umax < frei_v
@@ -173,16 +190,27 @@ class LadeBremse:
                 grund = t["g_laedt"]
             else:
                 grund = t["g_zelle"].format(v=frei_v)
+            zurueck = grenze_lg > 0 and eingriff and automatik and wr == e.opt_pv_grenze
             if eingriff and automatik and wr == e.opt_pv_grenze:
-                yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe}, weiter=True)
-                yield Pause(3)
-                yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})
-                yield Pause(3)
-                if e.skript:
-                    yield Aufruf(e.skript)
+                if grenze_lg > 0:
+                    # an die Lade-Grenze zurückgeben: Steuermodus bleibt, Begrenzung auf ihre Grenze
+                    wert = _nativ(min([grenze_lg, zahl(w.attribut(r.pv_grenze, "max"), grenze_lg)]))
+                    yield Aufruf("number.set_value", r.pv_grenze, {"value": wert}, weiter=True)
+                else:
+                    yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe}, weiter=True)
+                    yield Pause(3)
+                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})
+                    yield Pause(3)
+                    if e.skript:
+                        yield Aufruf(e.skript)
             yield Aufruf("input_boolean.turn_off", r.eingriff)
             yield Aufruf("input_number.set_value", r.grenze, {"value": 0})
-            yield Logbuch(t["log"], t["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.3f}", soc=runden(soc)), r.stufe)
+            text = t["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.3f}", soc=runden(soc))
+            if zurueck:
+                kw = str(_runden1(grenze_lg / 1000))
+                text += t["zurueck"].format(kw=kw.replace(".", ",").replace(",0", "") if self.e.sprache == "de"
+                                            else kw.replace(".0", ""))
+            yield Logbuch(t["log"], text, r.stufe)
             return
 
         # ---------- bremsen (oder weiter bremsen) ----------
@@ -194,6 +222,10 @@ class LadeBremse:
                     yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_pv_grenze})
                     yield Aufruf("input_boolean.turn_on", r.eingriff)
                     yield Pause(2)
+                # steht der Steuermodus schon auf PV-Ladebegrenzung (z. B. von der Lade-Grenze): Merker trotzdem setzen
+                # (ab 1.53.0)
+                if wr == e.opt_pv_grenze and not eingriff:
+                    yield Aufruf("input_boolean.turn_on", r.eingriff)
                 yield Aufruf("number.set_value", r.pv_grenze, {"value": neu})
             was = t["bremst"] if stufe == AKTIV else t["wuerde"]
             yield Logbuch(t["log"], t["bremse"].format(was=was, kw=_runden1(neu / 1000), zelle=zelle, umax=f"{umax:.3f}",

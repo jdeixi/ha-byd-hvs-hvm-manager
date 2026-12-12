@@ -1,7 +1,8 @@
 """Wochenbericht ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``akku_wochenbericht(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel ist
-dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
+Übertragen aus dem Blueprint ``akku_wochenbericht(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5, mit der
+Lade-Grenze aus Paket 1.53.0 (``fa55ba9``: ihre Stufe hinten in der Liste). Ziel ist dasselbe Verhalten, nicht ein
+besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
 und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zählt laufend in einem Merker (Text-Helfer, 255 Zeichen, JSON): je Automatik und Wochentag, ob sie eingegriffen hat, auf
@@ -50,11 +51,12 @@ MEMO_RE = re.compile(
 WUERDE_2_0 = ("Nur beobachten – würde", "Observe only – would")
 MERKER_MAX = 255
 
-# Stufen der Automatiken von 1.x in dieser Reihenfolge: die Schlüssel im Merker sind die Stelle in der Liste
+# Stufen der Automatiken von 1.x in dieser Reihenfolge: die Schlüssel im Merker sind die Stelle in der Liste (neue Stufen
+# nur hinten anhängen – ab 1.53.0 die Lade-Grenze)
 STUFEN_1X = ("input_select.akku_lade_bremse", "input_select.akku_kalibrierhilfe", "input_select.akku_entlade_bremse",
              "input_select.akku_netzladen_sanft", "input_select.akku_vollladen", "input_select.akku_reserve_nachfuhren",
              "input_select.akku_zeitplan", "input_select.akku_lastspitzen", "input_select.akku_einspeisen",
-             "input_select.akku_winter_schonung", "input_select.akku_ausgleich")
+             "input_select.akku_winter_schonung", "input_select.akku_ausgleich", "input_select.akku_lade_grenze")
 
 TEXTE = {
     "de": {"titel": "Akku – deine Woche", "knopf": "Prüfstand öffnen", "tag": " Tag", "tage": " Tagen",

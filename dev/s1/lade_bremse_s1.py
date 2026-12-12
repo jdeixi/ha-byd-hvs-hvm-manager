@@ -26,6 +26,7 @@ STUFE, START, FREI = "input_select.akku_lade_bremse", "input_number.akku_bremse_
 MINP, GRENZE, EINGRIFF = "input_number.akku_bremse_mindestleistung", "input_number.akku_bremse_grenze", "input_boolean.akku_bremse_eingriff"
 MODUS, STM, PVL = "input_select.akku_modus", "select.steuermodus", "number.pv_ladegrenze"
 PVLIM = "pv_charge_limit"
+LGSTUFE, LGMERKER = "input_select.akku_lade_grenze", "input_text.akku_lade_grenze_merker"  # ab 1.53.0 (Vorgaben im Blueprint)
 LH = (None, "lh")
 
 
@@ -39,6 +40,12 @@ class Welt(B.Welt):
                      STM: k.get("wr", "auto"), PVL: str(float(k.get("pvl", 12800))), POWER: "0"}.items():
             self.set(e, v, None, init=True)
         self.attrs[STM] = {"options": ["auto", PVLIM, "charge_from_grid", "discharge_to_grid", "block_charging"]}
+        # Lade-Grenze (ab 1.53.0): nur wenn das Szenario sie nennt – sonst gibt es die Helfer nicht (wie vor 1.53.0)
+        for e, key in ((LGSTUFE, "lg_stufe"), (LGMERKER, "lg_merker")):
+            if key in k:
+                self.set(e, k[key], None, init=True)
+        if "pvl_max" in k:
+            self.attrs[PVL] = {"min": 0.0, "max": float(k["pvl_max"])}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self._leistung()
 
@@ -91,7 +98,8 @@ class Welt(B.Welt):
 def fabrik(e, sprache):
     r = LB.LadeBremseRollen(zelle_max=ZMAX, leistung=POWER, soc=SOC, stufe=STUFE, start=START, frei=FREI, mindest=MINP, grenze=GRENZE,
                             eingriff=EINGRIFF, modus=MODUS, steuermodus=STM, pv_grenze=PVL,
-                            zelle_nr=e.get("cell_max_no_entity", ZNR), zellen_je_modul=e.get("cells_per_module_entity", ZJM))
+                            zelle_nr=e.get("cell_max_no_entity", ZNR), zellen_je_modul=e.get("cells_per_module_entity", ZJM),
+                            lg_stufe=e.get("cap_mode_entity", LGSTUFE), lg_merker=e.get("cap_memo_entity", LGMERKER))
     skript = None
     if e.get("release_actions"):
         skript = e["release_actions"][0]["action"]
@@ -260,6 +268,65 @@ def szenarien():
         return (s.st[EINGRIFF] == "off" and bool(logs(s, f"({PVLIM})"))), f"Logbuch {s.logbuch}"
     add("31 Merker an, Grenze 0, anderer Akku-Modus: zurücksetzen", 2, c31, **HEISS, zelle=3.46, eingriff="on", wr=PVLIM,
         modus="Laden aus Netz")
+
+    # ---- ab 1.53.0 (B-102): zurück an die Lade-Grenze ----
+    LG = dict(HEISS, wr=PVLIM, pvl=5000, lg_stufe="Aktiv", lg_merker='{"s":"an","w":5000,"t":1}')
+
+    def c32(s):
+        an = [x for x in s.spur if x[1] == "dienst" and x[2] == "input_boolean.turn_on"]
+        return (bool(an) and grenzen(s)[:1] == [3200] and grenzen(s)[-1:] == [5000] and s.st[STM] == PVLIM
+                and not [x for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]
+                and bool(logs(s, "zurück an die Lade-Grenze (5 kW)") or logs(s, "back to the charge limit (5 kW)"))), \
+            f"Grenzen {grenzen(s)}, Logbuch {s.logbuch[-1:]}"
+    add("32 Lade-Grenze begrenzt: Bremse setzt den Merker, gibt beim Lösen an sie zurück", 6, c32, **LG,
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c33(s):
+        return (s.st[STM] == "auto" and grenzen(s)[-1:] == [12800] and not logs(s, "Lade-Grenze") and not logs(s, "charge limit (")), f"Logbuch {s.logbuch[-1:]}"
+    add("33 Lade-Grenze nur beobachtet: normal lösen", 6, c33, **dict(LG, lg_stufe="Nur beobachten"),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c34(s):
+        return s.st[STM] == "auto", f"Logbuch {s.logbuch[-1:]}"
+    add("34 Merker der Lade-Grenze „beob“: normal lösen", 6, c34, **dict(LG, lg_merker='{"s":"beob","b":1,"w":5000,"t":1}'),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c35(s):
+        return (grenzen(s)[-1:] == [4500] and bool(logs(s, "Lade-Grenze (4,5 kW)") or logs(s, "charge limit (4.5 kW)"))), f"Logbuch {s.logbuch[-1:]}"
+    add("35 Grenze der Lade-Grenze 4,5 kW: Text mit Komma", 6, c35, **dict(LG, lg_merker='{"s":"an","w":4500,"t":1}'),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c36(s):
+        return grenzen(s)[-1:] == [10000.0], f"Grenzen {grenzen(s)}"
+    add("36 Grenze der Lade-Grenze über dem Maximum der Zahl: das Maximum", 6, c36,
+        **dict(LG, lg_merker='{"s":"an","w":12000,"t":1}', pvl_max=10000), ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c37(s):
+        return (s.st[STM] == PVLIM and grenzen(s)[-1:] == [5000] and bool(logs(s, "Bremse ausgeschaltet") or logs(s, "brake switched off"))), \
+            f"Logbuch {s.logbuch[-1:]}"
+    add("37 Stufe der Bremse auf Aus, Lade-Grenze begrenzt: an sie zurück", 4, c37, **LG,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, STUFE, "Aus", U)])
+
+    def c38(s):
+        return (s.st[STM] == PVLIM and not [x for x in s.spur if x[1] == "dienst" and x[3] == PVL and x[0] > 100]), f"Spur {s.spur[-4:]}"
+    add("38 anderer Akku-Modus, Lade-Grenze begrenzt: nichts an den Wechselrichter", 4, c38, **LG,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, MODUS, "Laden aus Netz", LH)])
+
+    def c39(s):
+        return bool(s.errors), f"Abbrüche {s.errors[:1]}"
+    add("39 Merker der Lade-Grenze kein JSON: Lauf bricht ab (wie HA)", 2, c39, **dict(LG, lg_merker="{kaputt"),
+        ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c40(s):
+        return s.st[STM] == "auto" and grenzen(s)[-1:] == [12800], f"Grenzen {grenzen(s)}"
+    add("40 Lade-Grenze Aktiv, Merker an, aber w 0: normal lösen", 6, c40, **dict(LG, lg_merker='{"s":"an","t":1}'),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c41(s):
+        an = [x for x in s.spur if x[1] == "dienst" and x[2] == "input_boolean.turn_on"]
+        return (len(an) == 1 and not [x for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]), f"Spur {[x[:3] for x in s.spur]}"
+    add("41 PV-Ladebegrenzung ohne Lade-Grenze, Merker aus: Bremse setzt den Merker", 3, c41, **dict(HEISS, wr=PVLIM, pvl=12800),
+        ereignisse=[(20, ZMAX, "3.46", None)])
     return R
 
 

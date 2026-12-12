@@ -13,7 +13,10 @@ verworfene Lauf, mit Sekunde). Texte kommen mit zusammengezogenem Leerraum in di
 
 Wie Home Assistant: Ein Lauf über ``max`` (Lauf + Wartende) wird verworfen; bei ``mode: single`` jeder, solange einer
 läuft. Ein Zeit-Auslöser löst in der Sekunde aus, in der er fällig wird; eine Vorlage löst beim Wechsel auf wahr aus
-(mit ``for:`` erst, wenn sie so lange wahr blieb).
+(mit ``for:`` erst, wenn sie so lange wahr blieb). Ein Zustands-Auslöser mit ``for:`` (ab der Lade-Grenze) löst aus,
+wenn die Entität so lange auf dem neuen Zustand blieb; ein anderer Zustand vorher lässt ihn verfallen, eine neue
+passende Änderung beginnt von vorn (``async_track_same_state``). Fällig wird er im Takt, an seiner Stelle in der Liste
+der Auslöser; ein Neustart von HA lässt ihn verfallen.
 """
 from __future__ import annotations
 
@@ -214,6 +217,29 @@ def muster_passt(h, m, s, now):
     return _passt(h, now.hour) and _passt(m, now.minute) and _passt(s, now.second)
 
 
+class _Wartend:
+    """Zustands-Auslöser mit ``for:``: je (Auslöser, Entität) höchstens einer, mit dem Zustand, auf dem er wartet."""
+
+    def __init__(self):
+        self.w = {}
+
+    def aenderung(self, i, e, new, passt, dauer, now, payload):
+        x = self.w.get((i, e))
+        if x is not None and x[0] != new:
+            del self.w[(i, e)]
+        if passt:
+            self.w[(i, e)] = (new, now + timedelta(seconds=dauer), payload)
+
+    def faellig(self, i, now):
+        out = []
+        for k in sorted(k for k in self.w if k[0] == i and self.w[k][1] <= now):
+            out.append(self.w.pop(k)[2])
+        return out
+
+    def leeren(self):
+        self.w = {}
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Kern-Ausführer
 
@@ -256,6 +282,7 @@ class KernAusfuehrer:
         self.modus, self.max = self.kern.MODUS, self.kern.MAX
         self.specs = self.kern.ausloeser()
         self.tpl_prev = {}
+        self.wartend = _Wartend()
 
     def item_id(self, a):
         return a.id
@@ -266,13 +293,17 @@ class KernAusfuehrer:
 
     def auf_zustand(self, e, old, new, user, parent):
         out = []
-        for t in self.specs:
-            if isinstance(t, A.AufZustand) and e in t.entitaeten and A.passt_zustand(t, old, new, False):
+        for i, t in enumerate(self.specs):
+            if isinstance(t, A.AufZustand) and e in t.entitaeten and getattr(t, "dauer", 0):
+                self.wartend.aenderung(i, e, new, A.passt_zustand(t, old, new, False), t.dauer, self.welt.now,
+                                       A.Ausloeser(t.id, e, old, new, e, user, parent))
+            elif isinstance(t, A.AufZustand) and e in t.entitaeten and A.passt_zustand(t, old, new, False):
                 out += self._fire(A.Ausloeser(t.id, e, old, new, e, user, parent))
         return out
 
     def ha_aus(self):
         self.tpl_prev = {}
+        self.wartend.leeren()
 
     def auf_ereignis(self, typ, data, user):
         out = []
@@ -302,9 +333,12 @@ class KernAusfuehrer:
                 if ts and prev.timestamp() < ts <= now.timestamp():
                     out += self._fire(A.Ausloeser(t.id))
             elif isinstance(t, A.AufTakt):
-                sek = getattr(t, "sekunden", None)
-                if (muster_passt("*", "*", f"/{sek}", now) if sek else muster_passt("*", f"/{t.minuten}", 0, now)):
+                sek, versatz = getattr(t, "sekunden", None), getattr(t, "versatz", 0)
+                if (now.second % sek == versatz if sek else muster_passt("*", f"/{t.minuten}", 0, now)):
                     out += self._fire(A.Ausloeser(t.id))
+            elif isinstance(t, A.AufZustand) and getattr(t, "dauer", 0):
+                for a in self.wartend.faellig(i, now):
+                    out += self._fire(a)
             elif isinstance(t, A.AufStart):
                 if now in self.welt.neustart:
                     out += self._fire(A.Ausloeser(t.id))
@@ -518,6 +552,7 @@ class BlueprintAusfuehrer:
         d.update(eingaben)
         self.BLUE = self._resolve({k: v for k, v in self.D.items() if k != "blueprint"}, d)
         self.tpl_prev = {}
+        self.wartend = _Wartend()
 
     def item_id(self, item):
         return item[0]["id"]
@@ -589,26 +624,25 @@ class BlueprintAusfuehrer:
     def auf_zustand(self, e, old, new, user, parent):
         out = []
         to = St(state=new, name=e, context=St(user_id=user, parent_id=parent))
-        for t in self.BLUE["triggers"]:
+        for i, t in enumerate(self.BLUE["triggers"]):
             if t["trigger"] != "state":
                 continue
             ids = t["entity_id"] if isinstance(t["entity_id"], list) else [t["entity_id"]]
             if e not in ids:
                 continue
             # ``to: ~``/``from: ~`` = jede Änderung (hier ändert sich der Zustand immer; nur Attribute kommen nicht vor)
-            if t.get("from") is not None and old != t["from"]:
-                continue
-            if t.get("to") is not None and new != t["to"]:
-                continue
-            if new in (t.get("not_to") or []):
-                continue
-            if old in (t.get("not_from") or []):
-                continue
-            out += self._fire({"id": t["id"], "entity_id": e, "from_state": St(state=old), "to_state": to})
+            passt = not ((t.get("from") is not None and old != t["from"]) or (t.get("to") is not None and new != t["to"])
+                         or new in (t.get("not_to") or []) or old in (t.get("not_from") or []))
+            trig = {"id": t["id"], "entity_id": e, "from_state": St(state=old), "to_state": to}
+            if t.get("for"):
+                self.wartend.aenderung(i, e, new, passt, self._sekunden(t["for"], {}), self.welt.now, trig)
+            elif passt:
+                out += self._fire(trig)
         return out
 
     def ha_aus(self):
         self.tpl_prev = {}
+        self.wartend.leeren()
 
     def auf_ereignis(self, typ, data, user):
         out = []
@@ -657,6 +691,9 @@ class BlueprintAusfuehrer:
                     out += self._fire({"id": t["id"]})
             elif t["trigger"] == "homeassistant" and now in self.welt.neustart:
                 out += self._fire({"id": t["id"]})
+            elif t["trigger"] == "state" and t.get("for"):
+                for trig in self.wartend.faellig(i, now):
+                    out += self._fire(trig)
             elif t["trigger"] not in ("state", "homeassistant", "event"):
                 raise AssertionError("Auslöser " + t["trigger"])
         return out
