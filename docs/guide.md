@@ -129,7 +129,7 @@ hold, only set the battery mode.
 | Cell and early warning | "BYD battery – cell warning", "BYD battery – early warning" |
 | Battery control | "Battery control" |
 | Charge & hold | "Charge & hold", "Charge block while holding" |
-| Brakes | "Charge brake", "Discharge brake" |
+| Brakes | "Charge brake", "Discharge brake", "Charge limit" (from 1.x 1.53.0) |
 | Full charge | "Full charge" |
 | Gentle grid charging | "Gentle grid charging" |
 | Schedule | "Schedule" |

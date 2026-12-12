@@ -44,6 +44,22 @@ Neu:
 
 Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
 
+- Lade-Grenze (neu in 1.x 1.53.0, B-102; Stand fa55ba9, noch ohne Tag): dritter Abschnitt im Dialog „Bremsen“ mit
+  eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
+  des Wechselrichters (Standard 5 kW ab 80 % Ladestand, oder immer), sobald der Akku mit mindestens 80 % der Grenze
+  lädt; löst 3 Punkte unter dem Startwert, nach 2 Minuten ohne Laden, bei Notstrom oder wenn die Stufe nicht mehr
+  „Aktiv“ ist. Die Lade-Bremse hat Vorrang und gibt beim Lösen an die
+  Lade-Grenze zurück (statt auf das Maximum). Prüft zur Sekunde 15 und 45 (nie zugleich mit der Lade-Bremse), dazu
+  10 Sekunden nach einer Änderung des Steuermodus oder nach dem Lösen der Lade-Bremse. PV-Ladebegrenzung, Akku-Leistung
+  und Lade-Bremse kommen aus dem Abschnitt Lade-Bremse, Notstrom-Sensoren leer = die von „Laden & Halten“. Braucht die
+  drei Helfer aus der Helfer-Datei von 1.x 1.53.0 (2.0 legt keine an). Wie der Blueprint aus fa55ba9 (75 Abläufe ×
+  Deutsch und Englisch, darunter Prüffall g15 aus 1.x, dazu 84 Fehlerproben; im Wegwerf-HA gleiche Schreibvorgänge
+  und gleiches Logbuch wie der Blueprint); die Lade-Bremse mit Rückgabe wie ihr Blueprint aus fa55ba9 (41 Abläufe,
+  davon 10 neu), der Wochenbericht nennt die Lade-Grenze in der Stufenliste (12 statt 11). Hinweise, wenn noch eine
+  alte Lade-Grenze läuft oder die Begrenzung stehen bleibt, weil niemand sie löst. Umzug und Aufräum-Liste kennen sie;
+  im Abo `funktionen` unter `fronius_akku_lade_grenze`. Die Karte zeigt die Lade-Grenze erst mit Akku-Steuerung 0.40.0
+  (kommt mit dem Tag v1.53.0, siehe Bekannt).
+
 - Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
   kommt ein Hinweis (wie 1.x B-073): Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter. Ins
   Logbuch jedes Mal, als Meldung bei der Prüfung alle 5 Minuten nur zur vollen und halben Stunde, nach einem Neustart
@@ -89,6 +105,9 @@ Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
 
 Bekannt:
 
+- Lade-Grenze: Die Karten in dieser Fassung (Akku-Steuerung 0.38.6) haben noch kein Feld dafür. Die Stufe stellt bis
+  zum nächsten Karten-Stand der Helfer `input_select.akku_lade_grenze` (z. B. unter Einstellungen → Helfer), die Werte
+  stehen in `input_text.akku_lade_grenze_werte` (`{"p": 5000, "s": 80, "a": 0}`: Watt, ab Ladestand, immer).
 - Akku-Steuerungs-Karte: Sie weiß noch nicht, ob 2.0 eine Funktion ausführt. Bis Akku-Steuerung 0.38.5 zeigte sie
   darum „Keine Automation – schaltet nichts“ bzw. „Automation ist aus – schaltet nichts“, obwohl 2.0 steuerte (im
   Wegwerf-HA gesehen, Vollladen). Ab 0.38.6 (in dieser Fassung) meldet sie unter 2.0 gar keine fehlende oder

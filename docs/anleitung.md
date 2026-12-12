@@ -132,7 +132,7 @@ Laden & Halten, setzen nur den Akku-Modus.
 | Zell- und Frühwarnung | „BYD-Akku – Zellwarnung“, „BYD-Akku – Frühwarnung“ |
 | Akku-Steuerung | „Akku-Steuerung“ |
 | Laden & Halten | „Laden & Halten“, „Ladesperre beim Halten“ |
-| Bremsen | „Lade-Bremse“, „Entlade-Bremse“ |
+| Bremsen | „Lade-Bremse“, „Entlade-Bremse“, „Lade-Grenze“ (ab 1.x 1.53.0) |
 | Vollladen | „Vollladen“ |
 | Sanftes Netzladen | „Sanftes Netzladen“ |
 | Zeitplan | „Zeitplan“ |
@@ -144,6 +144,10 @@ Laden & Halten, setzen nur den Akku-Modus.
 | Ausgleichs-Halten | „Ausgleichs-Halten“ |
 | Knöpfe in Meldungen | „Akku – Knöpfe in Meldungen“ |
 | Wochenbericht | „Akku – Wochenbericht“ |
+
+**Lade-Grenze:** Sie braucht die drei Helfer aus der Helfer-Datei von 1.x ab 1.53.0 (Stufe, Werte, Merker der
+Lade-Grenze). 2.0 legt keine Helfer an. PV-Ladebegrenzung und Akku-Leistung stellst du im selben Dialog im Abschnitt
+Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt.
 
 ### Experimentelle Sensoren
 
