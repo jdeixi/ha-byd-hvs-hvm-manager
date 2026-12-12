@@ -112,6 +112,14 @@ Funktion. Für jede Funktion:
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. Unter **Reparaturen** steht dann, welche es ist. So
 schalten nie zwei Stellen den Wechselrichter.
 
+**Die Stufe in der Akku-Steuerungs-Karte gilt weiter.** Im Übergang liest 2.0 die Helfer von 1.x, auch die Stufe, die
+du in der Karte stellst (z. B. Vollladen „Aus / Nur erinnern / Aktiv“). Sie wirkt wie bei 1.x: Steht sie auf „Aus“, tut
+auch 2.0 nichts. Die Stufe im Menü sagt, ob 2.0 die Funktion ausführt.
+
+**Bekannt:** Die Karte weiß noch nicht, wann 2.0 eine Funktion ausführt. Ohne alte Automation zeigt sie „Keine
+Automation – schaltet nichts“, mit ausgeschalteter „Automation ist aus – schaltet nichts“. Steht die Funktion im Menü auf
+„Aktiv“, stimmt das nicht. Schalte die alte Automation deswegen **nicht** wieder ein. Was 2.0 tut, steht im Logbuch.
+
 **Ausnahme Warnungen:** Ihre mittlere Stufe heißt „Beobachten (nichts senden)“. Bei „Aktiv“ senden sie, auch wenn die
 alten Warn-Automationen noch an sind. Dann kommt jede Meldung doppelt, und **Reparaturen** nennt die alten. Darum
 erst die alten ausschalten.

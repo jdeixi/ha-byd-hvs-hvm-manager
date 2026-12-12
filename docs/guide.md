@@ -109,6 +109,14 @@ each function:
 While the old automation is still on, 2.0 keeps observing. **Repairs** then names it. So two places never switch the
 inverter.
 
+**The level in the battery control card still counts.** During the transition 2.0 reads the 1.x helpers, including the
+level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
+The level in the menu says whether 2.0 runs the function.
+
+**Known issue:** the card does not yet know when 2.0 runs a function. Without an old automation it shows "No automation
+– switches nothing", with the old one switched off "Automation is off – switches nothing". If the function is "Active"
+in the menu, that is wrong. So do **not** switch the old automation back on. The logbook shows what 2.0 does.
+
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
 the old ones off first.

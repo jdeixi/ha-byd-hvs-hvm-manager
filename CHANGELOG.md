@@ -72,6 +72,14 @@ Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
     ab, ohne Fehler. „Akku-Info“ zeigt in 2.0 nur die Kartenversion; die Version von 2.0 steht auf der Seite der
     Integration.
 
+Bekannt:
+
+- Akku-Steuerungs-Karte: Sie weiß noch nicht, wann 2.0 eine Funktion ausführt. Ohne alte Automation zeigt sie „Keine
+  Automation – schaltet nichts“, mit ausgeschalteter „Automation ist aus – schaltet nichts“ (im Wegwerf-HA gesehen,
+  Vollladen). Steht die Funktion im Menü auf „Aktiv“, stimmt das nicht. Die Behebung gehört in die Karten (gemeldet).
+  Die Anleitung (Kapitel 5) sagt jetzt auch: Die Stufe in der Karte gilt unter 2.0 weiter, steht sie auf „Aus“, tut
+  auch 2.0 nichts.
+
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Nachgezogen aus 1.x v1.45.1 bis v1.46.1:
