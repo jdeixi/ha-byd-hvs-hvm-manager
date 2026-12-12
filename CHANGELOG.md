@@ -4,7 +4,7 @@
 
 Neu:
 
-- Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 16 Steuer-Blueprints, z. B. ein eigener Helfer für die
+- Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 17 Steuer-Blueprints mit der Lade-Grenze, z. B. ein eigener Helfer für die
   Ladeleistung) werden beim Umzug gemerkt. Die Dialoge der Funktionen bieten sie weiter als Vorgabe an, auch wenn die
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion
   bleibt „Aus“, bis sie im Dialog eingeschaltet wird. Die Helfer von 1.x bleiben der Speicher von 2.0 (live gelesen).

@@ -227,6 +227,18 @@ _LG_ENT = {"lg_stufe": "input_select", "lg_werte": "input_text", "lg_merker": "i
 _LG_LISTEN = {"lg_backup": "binary_sensor", "lg_netzstatus": "sensor"}
 
 
+def bremsen_vorgaben(lb_eigen: dict[str, Any], lg_eigen: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(Vorgaben Lade-Bremse, Vorgaben Lade-Grenze) für den Dialog „Bremsen“ aus den Vorgaben der beiden alten
+    Automationen. Eine Option je Entität: PV-Ladebegrenzung, Akku-Leistung, Stufe und Grenze der Bremse aus der alten
+    Lade-Grenze, wenn die alte Lade-Bremse sie nicht nennt; Stufe und Merker der Lade-Grenze aus der alten Lade-Bremse,
+    wenn die alte Lade-Grenze sie nicht nennt. Nennen beide denselben Wert, gilt der der eigenen Funktion."""
+    vorgaben = {**{k: v for k, v in lg_eigen.items() if k.startswith("lb_")},
+                **{k: v for k, v in lb_eigen.items() if not k.startswith("lg_")}}
+    vorgaben_lg = {**{k: v for k, v in lb_eigen.items() if k.startswith("lg_")},
+                   **{k: v for k, v in lg_eigen.items() if not k.startswith("lb_")}}
+    return vorgaben, vorgaben_lg
+
+
 def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: dict[str, Any] | None = None,
                     vorgaben_lg: dict[str, Any] | None = None) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation (aus dem Blueprint), sonst Vorgabe."""
@@ -805,14 +817,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Akku-Steuerung“, die Notstromreserve (leer) aus „Laden & Halten“. Vorgaben aus den alten Automationen."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        lb_eigen = self._vorgaben("lade_bremse")
-        lg_eigen = self._vorgaben("lade_grenze")
-        # eine Option je Entität: PV-Ladebegrenzung usw. aus der alten Lade-Grenze, wenn die alte Lade-Bremse sie nicht
-        # nennt; Stufe und Merker der Lade-Grenze aus der alten Lade-Bremse, wenn die alte Lade-Grenze sie nicht nennt
-        vorgaben = {**{k: v for k, v in lg_eigen.items() if k.startswith("lb_")},
-                    **{k: v for k, v in lb_eigen.items() if not k.startswith("lg_")}}
-        vorgaben_lg = {**{k: v for k, v in lb_eigen.items() if k.startswith("lg_")},
-                       **{k: v for k, v in lg_eigen.items() if not k.startswith("lb_")}}
+        vorgaben, vorgaben_lg = bremsen_vorgaben(self._vorgaben("lade_bremse"), self._vorgaben("lade_grenze"))
         vorgaben_eb = self._vorgaben("entlade_bremse")
         if user_input is not None:
             neu = _flach(user_input)

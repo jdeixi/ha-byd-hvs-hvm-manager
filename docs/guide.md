@@ -142,6 +142,10 @@ hold, only set the battery mode.
 | Buttons in notifications | "Battery – buttons in notifications" |
 | Weekly report | "Battery – weekly report" |
 
+**Charge limit:** It needs the three helpers from the 1.x helper file from 1.53.0 on (level, values and memo of the
+charge limit). 2.0 does not create helpers. Set the PV charge limit and the battery power in the same dialog, in the
+charge brake section, even if the charge brake stays off.
+
 ### Experimental sensors
 
 They are disabled by default. To try one: **Settings → Devices & services → Fronius Battery Manager → Entities** →

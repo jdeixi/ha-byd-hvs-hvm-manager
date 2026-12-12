@@ -2,13 +2,14 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_lade_grenze_ha.mjs <Ordner>
 // Der Nachbau läuft mit „pv_echt“: die PV-Ladegrenze ist nur in pv_charge_limit / block_discharging verfügbar, und das
 // Wählen von pv_charge_limit stellt sie aufs Maximum (wie fronius_modbus laut Blueprint).
-// Prüft: Stufe aus tut nichts; Dialog „Bremsen“ (PV-Ladebegrenzung im Abschnitt Lade-Bremse ist Pflicht); aktiv begrenzen
-// im Takt zur Sekunde 15/45; Zahl von außen verstellt → nachgestellt; Steuermodus kurz umgestellt (unter 10 s) → kein
-// Lauf, länger → Lauf nach 10 s (eine Änderung nur der Zeit dazwischen startet die 10 s nicht neu); Merker der Lade-Bremse
-// geht aus → Lauf nach 10 s; Ladestand unter 77 % → lösen; Lade-Bremse (2.0) greift ein und gibt beim Lösen an die
-// Lade-Grenze zurück; Nur beobachten (Schatten): einmal „würde“, kein Hin und Her; 2.0 beim Begrenzen aus → Hinweis
-// „niemand löst“; alte Lade-Grenze an → 2.0 beobachtet; derselbe Ablauf mit dem Blueprint von 1.x: gleiche
-// Schreibvorgänge und gleiches Logbuch wie 2.0. Die Steuerung von 2.0 bleibt aus. Dauert etwa 20 Minuten.
+// Prüft: Stufe aus tut nichts; Dialog „Bremsen“ (PV-Ladebegrenzung im Abschnitt Lade-Bremse ist Pflicht); aktiv
+// begrenzen im Takt zur Sekunde 15/45; Zahl von außen verstellt → nachgestellt; Steuermodus kurz umgestellt (unter 10
+// s) → kein Lauf, länger → Lauf nach 10 s (eine Änderung nur der Zeit dazwischen startet die 10 s nicht neu); Merker
+// der Lade-Bremse geht aus → Lauf nach 10 s; neu einhängen oder Stufe aus, während die 10 s laufen → kein Lauf;
+// Ladestand unter 77 % → lösen; Lade-Bremse (2.0) greift ein und gibt beim Lösen an die Lade-Grenze zurück; Nur
+// beobachten (Schatten): einmal „würde“, kein Hin und Her; 2.0 beim Begrenzen aus → Hinweis „niemand löst“; alte Lade-
+// Grenze an → 2.0 beobachtet; derselbe Ablauf mit dem Blueprint von 1.x: gleiche Schreibvorgänge und gleiches Logbuch
+// wie 2.0. Die Steuerung von 2.0 bleibt aus. Dauert etwa 20 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -102,8 +103,8 @@ const steuerung = (stufe, wr = WR) => optionen("steuerung", { steuerung_stufe: s
   erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
 const LB_EIGEN = { lb_pv_grenze: PVL, lb_zelle_max: ZMAX, lb_leistung: LEISTUNG, lb_zelle_nr: ZNR, lb_zellen: ZJM, lb_freigabe: 12800,
   lb_opt_pv: "pv_charge_limit" };
-const bremsen = (lg, lb = "aus", lbEigen = LB_EIGEN) => optionen("bremsen", { lade_bremse: { lade_bremse_stufe: lb, ...lbEigen },
-  entlade_bremse: { entlade_bremse_stufe: "aus" }, lade_grenze: { lade_grenze_stufe: lg } });
+const bremsen = (lg, lb = "aus", lbEigen = LB_EIGEN, lgEigen = {}) => optionen("bremsen", { lade_bremse: { lade_bremse_stufe: lb, ...lbEigen },
+  entlade_bremse: { entlade_bremse_stufe: "aus" }, lade_grenze: { lade_grenze_stufe: lg, ...lgEigen } });
 const BP = path.join(dir, "blueprints", "automation", "test");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);
@@ -232,6 +233,34 @@ await svc("input_boolean", "turn_off", { entity_id: EINGRIFF });
 const n6 = await bis(async () => (await logbuchT(t6)).find((x) => x.m.startsWith("PV-Ladebegrenzung stand auf 3200 W")), 20000);
 check("Merker der Bremse aus: nach 10 s nachgestellt", !!n6 && n6.t - z6 >= 9000 && n6.t - z6 <= 13500 && Number(await wert(PVL)) === 5000,
   n6 ? `${n6.t - z6} ms` : J(grenzZeilen(await logbuch(t6))));
+
+// ---- 6b) Steuermodus umgestellt, 3 s später neu eingehängt: die wartenden 10 s verfallen (wie beim Neuladen einer
+// Automation in HA); der nächste Takt begrenzt wieder. Mit Stufe „aus“ statt neu einhängen: gar nichts. ----
+await fenster([16, 22], [46, 52]);
+let n6b = (await geschrieben()).length;
+let t6b = await haJetzt();
+await nachbau({ modus: "auto" });
+await sleep(3000);
+check("6b: Dialog gespeichert (Skript geändert → neu eingehängt)", (await bremsen("aktiv", "aus", LB_EIGEN, { lg_skript: "script.test_lg" })).type === "create_entry");
+await sleep(10000);  // 13 s nach dem Umstellen, noch vor dem nächsten Takt
+check("6b: neu eingehängt – die alten 10 s laufen nicht", (await geschrieben()).length === n6b && grenzZeilen(await logbuch(t6b)).length === 0,
+  J({ neu: (await geschrieben()).slice(n6b), log: grenzZeilen(await logbuch(t6b)) }));
+const b6b = await bis(async () => (await logbuchT(t6b)).find((x) => x.m.startsWith("begrenzt")), 40000);
+check("6b: der nächste Takt begrenzt wieder", !!b6b && imTakt(b6b.t) && (await wert(SM)) === "pv_charge_limit",
+  b6b ? String(new Date(b6b.t).getSeconds()) : J(grenzZeilen(await logbuch(t6b))));
+await fenster([16, 22], [46, 52]);
+n6b = (await geschrieben()).length;
+t6b = await haJetzt();
+await nachbau({ modus: "auto" });
+await sleep(3000);
+check("6b: Stufe aus, während die 10 s laufen", (await bremsen("aus")).type === "create_entry");
+await sleep(12000);
+check("6b: Stufe aus – nichts geschrieben, kein Logbuch", (await geschrieben()).length === n6b && grenzZeilen(await logbuch(t6b)).length === 0,
+  J({ neu: (await geschrieben()).slice(n6b), log: grenzZeilen(await logbuch(t6b)) }));
+check("6b: wieder aktiv (ohne Skript)", (await bremsen("aktiv")).type === "create_entry");
+check("6b: der Takt begrenzt wieder", (await bis(async () => (await wert(SM)) === "pv_charge_limit" && Number(await wert(PVL)) === 5000, 45000)) !== null,
+  J({ sm: await wert(SM), pvl: await wert(PVL) }));
+await sleep(1500);
 
 // ---- 7) Ladestand unter 77 %: lösen ----
 let n7 = (await geschrieben()).length;
