@@ -104,6 +104,17 @@ check("andere PV-Ladebegrenzung in den Optionen → „selbst vergleichen“",
       urteil({**OPT, "lb_pv_grenze": "number.andere"})[0] == AR.ANDERS)
 r = urteil({k: x for k, x in OPT.items() if k != "st_soc"})
 check("Ladestand nirgends in 2.0 → „selbst prüfen“ mit der Entität", r == (AR.FREMD, ("sensor.wr_soc",)), r)
+# Grenzfall: alte Lade-Bremse und alte Lade-Grenze nennen verschiedene PV-Ladebegrenzungen. Der Dialog zeigt die der
+# Lade-Bremse (bremsen_vorgaben) – die Lade-Grenze darf dann nie „kann gelöscht werden“ heißen.
+lb_alt = auto("automation.alte_lade_bremse", "fronius_akku_lade_bremse.yaml", {"pv_limit_entity": "number.andere_grenze"})
+h2 = hass(alt, lb_alt)
+vb2, vg2 = bremsen_vorgaben(A.lade_bremse_vorgaben(h2), A.lade_grenze_vorgaben(h2))
+gesp = {**GEMEINSAM, **vb2, **vg2}  # so speichert der Dialog ohne Änderung
+r_vor = A._eingaben_urteil(h2, "lade_grenze", GEMEINSAM, {}, alt)
+r_nach = A._eingaben_urteil(h2, "lade_grenze", gesp, {}, alt)
+check("verschiedene PV-Ladebegrenzungen: Dialog zeigt die der Lade-Bremse", gesp["lb_pv_grenze"] == "number.andere_grenze", gesp)
+check("verschiedene PV-Ladebegrenzungen: vor dem Speichern „erst speichern“, danach „selbst vergleichen“, nie „weg“",
+      r_vor[0] == AR.SPEICHERN and r_nach[0] == AR.ANDERS, (r_vor, r_nach))
 blind = SimpleNamespace(entity_id="automation.z", referenced_blueprint=None)
 check("ohne Blueprint-Eingaben → „nicht lesbar“", urteil(OPT, ent=blind)[0] == AR.UNLESBAR)
 check("Aufräum-Liste kennt die Lade-Grenze (Stufe, Blueprints)", A._AUFRAEUM["lade_grenze"][2] == A.LADE_GRENZE_BLUEPRINTS
