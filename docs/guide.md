@@ -113,9 +113,13 @@ inverter.
 level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
 The level in the menu says whether 2.0 runs the function.
 
-**Known issue:** the card does not yet know whether 2.0 runs a function. Once 2.0 is set up, it therefore no longer
-reports a missing or switched-off automation – not even when the function is off in the 2.0 menu and nothing switches.
-The menu shows which level applies; the logbook shows what 2.0 does.
+**What the card shows:** the battery control card (from 0.39.0, 0.41.0 in this version) asks 2.0 whether it runs a
+function. The function's line then says, for example, "Off in 2.0 – switches nothing", "2.0 set to observe – does not
+switch" or "2.0 only observes – old automation on". The hint below it shows the way to the menu. If the level in the
+card is "Off", it shows none of this. The logbook shows what 2.0 did.
+
+**Known issue:** under 2.0 the card may show the line "Setup: the automation is missing for …". Do not create it –
+2.0 runs the function, and a new 1.x automation would make 2.0 fall back to observing. Hide the line with ✕.
 
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
@@ -144,7 +148,8 @@ hold, only set the battery mode.
 
 **Charge limit:** It needs the three helpers from the 1.x helper file from 1.53.0 on (level, values and memo of the
 charge limit). 2.0 does not create helpers. Set the PV charge limit and the battery power in the same dialog, in the
-charge brake section, even if the charge brake stays off.
+charge brake section, even if the charge brake stays off. Set the level and the values (power, from state of charge,
+always) in the battery control card.
 
 ### Experimental sensors
 
@@ -200,7 +205,7 @@ that does not prove none is loaded.
 2. Reload the page in the browser.
 3. Check:
    - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.40.0".
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.41.0".
 
 If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
 cache" in the app settings.

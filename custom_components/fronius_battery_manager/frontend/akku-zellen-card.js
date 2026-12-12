@@ -84,7 +84,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.40.0";
+const AZ_VERSION = "0.41.0";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
@@ -3009,6 +3009,7 @@ Object.assign(AkkuZellenCard.prototype, {
       d.innerHTML = `<div class="dh"><div class="dtl">${this._e("hist.title")}</div><span class="dst"></span><button class="dx" aria-label="${this._e("dlg.close")}">✕</button></div><div class="dbody"></div>`;
       this._hdlgLng = this._lng || "de";
       this.shadowRoot.appendChild(d);
+      this._xhInit(d);
       d.querySelector(".dx").addEventListener("click", () => d.close());
       d.addEventListener("click", (ev) => {
         if (ev.target === d) { d.close(); return; }
@@ -3177,13 +3178,14 @@ Object.assign(AkkuZellenCard.prototype, {
         if (dot === "none") continue;
         const vis = dot === "always" || S.days.length <= 45;
         if (!vis && opts.print) continue; // im Bericht keine unsichtbaren Punkte zum Überfahren
-        // im Bericht entfernt das Skript des Werte-Kästchens (B-099) diese Titel; ohne Skript (Mail-Vorschau) bleiben sie
+        // im Bericht entfernt das Skript des Werte-Kästchens (B-099) diese Titel, im Fenster der Karte _xhPrep (B-103);
+        // ohne Skript (Mail-Vorschau) bleiben sie
         pts += `<circle cx="${x}" cy="${y}" r="${dot === "always" ? 3.4 : vis ? 2.2 : 4}" fill="${col}" fill-opacity="${vis ? 1 : 0}"><title>${azEsc(S.tip(e, m, v))}</title></circle>`;
       }
       if (line && line !== "none") lines += `<path d="${d.trim()}" fill="none" stroke="${col}" stroke-width="${S.width ? S.width(m) : 1.8}"${S.alpha ? ` stroke-opacity="${S.alpha(m)}"` : ""} stroke-linejoin="round"${line === "dash" ? ' stroke-dasharray="6 4"' : ""}/>`;
       lines += pts;
     }
-    const xh = opts.print ? this._xhAttr(S, X, padT, padT + h, opts) : "";
+    const xh = this._xhAttr(S, X, padT, padT + h, opts); // Bericht (B-099) und Fenster der Karte (B-103)
     return `<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="max-width:${W}px;display:block" xmlns="http://www.w3.org/2000/svg"${xh}>${g}${mk}${lines}</svg>`;
   },
   /* B-099: Daten für das Werte-Kästchen im Zustandsbericht – je Tag x, Kopf (Datum, Ladestand), Werte je Reihe mit Farbe
@@ -3218,6 +3220,73 @@ Object.assign(AkkuZellenCard.prototype, {
   // Schwelle als Klasse: tiefste Zelle zum Median (mV) – gelb ab warn_mv, rot ab alarm_mv darunter
   _xhCls(v) { return v <= -this._config.alarm_mv ? "bad" : v <= -this._config.warn_mv ? "warn" : ""; },
   _xhMv(v) { return `${v > 0 ? "+" : v < 0 ? "−" : ""}${this._n(Math.abs(v))} mV`; },
+  /* B-103: Werte-Kästchen auch in den Diagrammen des Fensters „Verlauf & Bericht“ – dieselben Daten (data-xh) wie im
+     Bericht. Maus: folgt dem Zeiger; Handy: Tippen zeigt es, Tippen daneben oder Scrollen blendet es aus. Das Kästchen liegt
+     im Fenster (oberste Ebene des <dialog>, sonst läge es dahinter), position: fixed am Zeiger. Inhalt nur über
+     textContent – eigene Markierungen sind Text des Nutzers. */
+  _xhInit(d) {
+    const box = document.createElement("div"), st = { box, cur: null };
+    box.className = "xhb";
+    d.appendChild(box);
+    d._xh = st;
+    const svgOf = (ev) => (ev.target && ev.target.closest ? ev.target.closest("svg[data-xh]") : null);
+    d.addEventListener("mousemove", (ev) => { const s = svgOf(ev); if (s) this._xhShow(d, s, ev); else if (st.cur) this._xhHide(d); });
+    d.addEventListener("mouseleave", () => this._xhHide(d));
+    d.addEventListener("click", (ev) => { const s = svgOf(ev); if (s) this._xhShow(d, s, ev); else this._xhHide(d); });
+    d.addEventListener("scroll", () => this._xhHide(d), { capture: true, passive: true });
+    d.addEventListener("close", () => this._xhHide(d));
+  },
+  _xhShow(d, svg, ev) {
+    const st = d._xh;
+    if (!st) return;
+    let D = svg.__xh;
+    if (!D) { try { D = svg.__xh = JSON.parse(svg.getAttribute("data-xh")); } catch (e) { return; } }
+    const m = svg.getScreenCTM();
+    if (!m || !D.d.length) return;
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+    let r = D.d[0], bd = Infinity;
+    for (const x of D.d) { const dd = Math.abs(x[0] - p.x); if (dd < bd) { bd = dd; r = x; } }
+    if (st.cur && st.cur !== svg) this._xhHide(d);
+    st.cur = svg;
+    let l = svg.querySelector(".xhl");
+    if (!l) {
+      l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("class", "xhl"); l.setAttribute("y1", D.t); l.setAttribute("y2", D.b);
+      svg.appendChild(l);
+    }
+    l.setAttribute("x1", r[0]); l.setAttribute("x2", r[0]); l.style.display = "";
+    const B = st.box, el = (tag, c, x) => { const e = document.createElement(tag); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    B.textContent = "";
+    B.appendChild(el("b", null, r[1]));
+    for (let k = 0; k < r[2].length; k++) {
+      if (r[2][k] == null) continue;
+      const w = el("div", "r " + (r[3][k] || "")), c = el("i");
+      c.style.background = D.c[k];
+      w.appendChild(c);
+      if (D.l[k]) w.appendChild(el("span", null, D.l[k]));
+      w.appendChild(el("span", null, r[2][k]));
+      B.appendChild(w);
+    }
+    for (const x of r[4]) B.appendChild(el("div", "mk", x));
+    B.style.display = "block";
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + B.offsetWidth > vw - 4) x = Math.max(4, ev.clientX - B.offsetWidth - 14);
+    if (y + B.offsetHeight > vh - 4) y = Math.max(4, ev.clientY - B.offsetHeight - 14);
+    B.style.left = x + "px"; B.style.top = y + "px";
+  },
+  _xhHide(d) {
+    const st = d && d._xh;
+    if (!st) return;
+    st.box.style.display = "none";
+    if (st.cur) { const l = st.cur.querySelector(".xhl"); if (l) l.style.display = "none"; }
+    st.cur = null;
+  },
+  // nach jedem Zeichnen: die <title> der Diagramme mit Kästchen entfernen (sonst kämen sie doppelt), altes Kästchen weg
+  _xhPrep(d, body) {
+    for (const x of body.querySelectorAll("svg[data-xh] title")) x.remove();
+    this._xhHide(d);
+  },
   // Module beim tiefsten Ladestand (für das Fenster und den Bericht)
   _histSvg(ti, kind, range, W, Hh, opts = {}) {
     const S = this._histSeries(ti, kind, range);
@@ -3521,6 +3590,7 @@ Object.assign(AkkuZellenCard.prototype, {
     body.innerHTML = `${views}<div class="bnote hintro">${intro}</div>${chart}
       <div class="hrep"><div class="ih">${this._e("hist.rep_h")}</div><div class="bnote">${this._e("hist.rep_text")}</div>
       <div class="ifoot"><button class="bmore" data-hdl ${this._repBusy ? "disabled" : ""}>${this._e(this._repBusy ? "bms.loading" : "hist.rep_dl")}</button><button class="bmore" data-hcopy>${this._e(this._rcopied ? "info.copied" : "info.copy")}</button>${this._repErr ? `<span class="rwarn">${azEsc(this._repErr)}</span>` : ""}</div></div>`;
+    this._xhPrep(d, body);
   },
   /* ---------- Zustandsbericht ---------- */
   async _reportData() {
@@ -3896,6 +3966,15 @@ dialog.infod { width: min(980px, 96vw); }
 
 const AZ_HIST_CSS = `
 dialog.histd { width: min(980px, 96vw); }
+dialog.azd svg[data-xh] { cursor: crosshair; touch-action: pan-y; }
+dialog.azd .xhl { stroke: var(--secondary-text-color, #777); stroke-width: 1; stroke-dasharray: 3 2; pointer-events: none; }
+dialog.azd .xhb { position: fixed; display: none; z-index: 9; pointer-events: none; box-sizing: border-box; max-width: min(300px, calc(100vw - 8px)); padding: 6px 8px; font-size: 12px; line-height: 1.35; background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color, #bbb); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+.xhb b { display: block; margin-bottom: 3px; }
+.xhb .r { display: flex; gap: 6px; align-items: baseline; padding: 0 3px; border-radius: 3px; }
+.xhb .r i { align-self: center; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.xhb .r span:last-child { margin-left: auto; padding-left: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xhb .warn { background: rgba(242,169,0,.22); } .xhb .bad { background: rgba(229,57,53,.22); } .xhb .min { font-weight: 600; }
+.xhb .mk { color: var(--secondary-text-color); margin-top: 3px; white-space: normal; }
 .hintro { display: block; margin-bottom: 10px; line-height: 1.45; }
 .hctl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .hy { font-size: 12px; color: var(--secondary-text-color); margin: 4px 0 2px; }

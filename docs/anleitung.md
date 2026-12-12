@@ -116,9 +116,13 @@ schalten nie zwei Stellen den Wechselrichter.
 du in der Karte stellst (z. B. Vollladen „Aus / Nur erinnern / Aktiv“). Sie wirkt wie bei 1.x: Steht sie auf „Aus“, tut
 auch 2.0 nichts. Die Stufe im Menü sagt, ob 2.0 die Funktion ausführt.
 
-**Bekannt:** Die Karte weiß noch nicht, ob 2.0 eine Funktion ausführt. Ist 2.0 eingerichtet, meldet sie darum keine
-fehlende oder ausgeschaltete Automation mehr – auch nicht, wenn die Funktion im Menü von 2.0 auf „Aus“ steht und
-also nichts schaltet. Welche Stufe gilt, steht im Menü; was 2.0 tut, steht im Logbuch.
+**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.41.0) fragt 2.0, ob es eine
+Funktion ausführt. Die Zeile der Funktion sagt dann zum Beispiel „In 2.0 aus – schaltet nichts“, „2.0 auf Beobachten –
+schaltet nicht“ oder „2.0 beobachtet nur – alte Automation an“. Der Hinweis darunter nennt den Weg ins Menü. Steht die
+Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, steht im Logbuch.
+
+**Bekannt:** Die Karte zeigt unter 2.0 womöglich die Zeile „Einrichtung: Die Automation fehlt für …“. Nicht anlegen –
+2.0 führt die Funktion aus, eine neue Automation von 1.x ließe 2.0 auf Beobachten zurückfallen. Mit ✕ ausblenden.
 
 **Ausnahme Warnungen:** Ihre mittlere Stufe heißt „Beobachten (nichts senden)“. Bei „Aktiv“ senden sie, auch wenn die
 alten Warn-Automationen noch an sind. Dann kommt jede Meldung doppelt, und **Reparaturen** nennt die alten. Darum
@@ -147,7 +151,8 @@ Laden & Halten, setzen nur den Akku-Modus.
 
 **Lade-Grenze:** Sie braucht die drei Helfer aus der Helfer-Datei von 1.x ab 1.53.0 (Stufe, Werte, Merker der
 Lade-Grenze). 2.0 legt keine Helfer an. PV-Ladebegrenzung und Akku-Leistung stellst du im selben Dialog im Abschnitt
-Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt.
+Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt. Stufe und Werte (Leistung, ab Ladestand, immer) stellst du in
+der Akku-Steuerungs-Karte.
 
 ### Experimentelle Sensoren
 
@@ -204,7 +209,7 @@ Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.40.0“.
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.41.0“.
 
 Zeigt „Akku-Info“ noch die alte Version: Strg+F5 (Mac: Cmd+Shift+R). In der Companion-App: „Frontend-Cache
 zurücksetzen“ in den Einstellungen der App.
