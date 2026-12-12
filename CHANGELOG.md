@@ -23,6 +23,14 @@ Neu:
   Karten in 2.0, steht das dabei (angezeigt wird trotzdem die Fassung aus 2.0). Gemerkt wird nur bis zum nächsten
   Neustart, keine Datei. Nicht erkannt: Karten-Pakete vor v1.49.0 und einzeln eingetragene Karten. `stand.json` der
   Karten nennt jetzt die Fassung von 1.x, aus der sie stammen.
+- Für die Akku-Steuerungs-Karte: WebSocket-Abo `fronius_battery_manager/funktionen` (nur Admins), Format 1
+  `{"v": 1, "geladen": …, "funktionen": {…}}`. Je Funktion (Schlüssel = Basisname des 1.x-Blueprints) sagt es, ob sie
+  im Menü an ist, welche Stufe wirklich gilt und warum nicht (alte Automation an, nicht prüfbar, nicht bereit), welche
+  alten Automationen an sind und welche Stufen-Helfer 2.0 liest. Der Stand kommt sofort und dann bei jeder Änderung
+  (Optionen, Eintrag geladen/entladen, eine Automation an/aus). Die Karte nutzt es erst in einer späteren Fassung
+  (1.x B-101 Teil 2); bis dahin meldet sie unter 2.0 nichts (siehe Bekannt). Beide Befehle sind jetzt in
+  `async_setup` angemeldet, also auch, wenn der Eintrag beim Einrichten scheitert – nicht aber, wenn er schon beim
+  Start von HA deaktiviert war.
 - Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
   Battery Manager → Gerät, Zeile „Version …“). Vorher zeigte HA sie nirgends.
 - Diagnose: Ziele von Meldungen (`notify.…`, meist mit dem Namen des Handys) und Links werden in der ganzen Datei

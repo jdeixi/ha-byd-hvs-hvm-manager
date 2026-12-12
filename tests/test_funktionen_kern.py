@@ -1,0 +1,134 @@
+"""Stand der Funktionen für die Akku-Steuerungs-Karte (funktionen_kern, Z-008 Punkt 2 / 1.x B-101 Teil 2).
+Ohne Home Assistant, ohne pytest:
+
+    python3 -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import unittest
+
+_ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
+               / "fronius_battery_manager")
+_spec = importlib.util.spec_from_file_location("funktionen_kern", _ORDNER / "funktionen_kern.py")
+FK = importlib.util.module_from_spec(_spec)
+sys.modules["funktionen_kern"] = FK
+_spec.loader.exec_module(FK)
+
+# Die elf Schlüssel aus AKS_AUTO_BP der Akku-Steuerungs-Karte (1.x, Stand 0.38.6) – abgestimmt mit „Entwicklung“
+KARTE = {"fronius_akku_zeitplan", "fronius_akku_vollladen", "akku_reserve_nachfuehren", "fronius_akku_lade_bremse",
+         "fronius_akku_netzladen_sanft", "fronius_akku_entlade_bremse", "fronius_akku_kalibrierhilfe",
+         "fronius_akku_lastspitzen", "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich"}
+
+# Attribut in runtime_data → (Datei des Treibers, Datei des Kerns)
+DATEIEN = {"steuerung": ("steuerung", "steuerung_kern"), "halten": ("halten", "laden_halten_kern"),
+           "zeitplan": ("zeitplan", "zeitplan_kern"), "vollladen": ("vollladen", "vollladen_kern"),
+           "reserve": ("reserve", "reserve_kern"), "lade_bremse": ("lade_bremse", "lade_bremse_kern"),
+           "sanft": ("netzladen_sanft", "netzladen_sanft_kern"), "entlade_bremse": ("entlade_bremse", "entlade_bremse_kern"),
+           "kalib": ("kalibrierhilfe", "kalibrierhilfe_kern"), "lastspitzen": ("lastspitzen", "lastspitzen_kern"),
+           "netzziel": ("netzziel", "netzziel_kern"), "winter": ("winter_schonung", "winter_schonung_kern"),
+           "ausgleich": ("ausgleich", "ausgleich_kern")}
+
+
+class Eintrag(unittest.TestCase):
+    def test_aus(self):
+        e = FK.eintrag("aus", True, "aktiv", ["automation.alt"], ["input_select.akku_vollladen"])
+        self.assertEqual(e, {"an": False, "stufe": "aus", "wirksam": "aus", "grund": None,
+                             "alte": ["automation.alt"], "helfer": ["input_select.akku_vollladen"]})
+
+    def test_aktiv(self):
+        e = FK.eintrag("aktiv", True, "aktiv", [], ["input_select.akku_vollladen"])
+        self.assertEqual((e["an"], e["wirksam"], e["grund"], e["alte"]), (True, "aktiv", None, []))
+
+    def test_alte_automation(self):
+        e = FK.eintrag("aktiv", True, "beobachten", ["automation.b", "automation.a"], [])
+        self.assertEqual((e["wirksam"], e["grund"], e["alte"]), ("beobachten", "alte_automation", ["automation.a", "automation.b"]))
+
+    def test_nicht_pruefbar(self):
+        e = FK.eintrag("aktiv", True, "beobachten", None, [])
+        self.assertEqual((e["wirksam"], e["grund"], e["alte"]), ("beobachten", "nicht_pruefbar", []))
+
+    def test_beobachten_mit_alter_kein_grund(self):
+        e = FK.eintrag("beobachten", True, "beobachten", ["automation.a"], [])
+        self.assertEqual((e["an"], e["wirksam"], e["grund"], e["alte"]), (True, "beobachten", None, ["automation.a"]))
+
+    def test_nicht_bereit(self):
+        e = FK.eintrag("aktiv", False, "aktiv", [], [])
+        self.assertEqual((e["an"], e["wirksam"], e["grund"]), (True, "aus", "nicht_bereit"))
+        e = FK.eintrag("beobachten", False, "beobachten", [], [])
+        self.assertEqual((e["wirksam"], e["grund"]), ("aus", "nicht_bereit"))
+
+    def test_unbekannte_werte(self):
+        e = FK.eintrag("komisch", True, "aktiv", [], [])
+        self.assertEqual((e["an"], e["stufe"], e["wirksam"], e["grund"]), (False, "aus", "aus", None))
+        e = FK.eintrag("aktiv", True, "komisch", [], [])
+        self.assertEqual((e["wirksam"], e["grund"]), ("beobachten", "alte_automation"))
+
+    def test_helfer_ohne_leere(self):
+        self.assertEqual(FK.eintrag("aktiv", True, "aktiv", [], ["input_select.a", None, "", "input_select.b"])["helfer"],
+                         ["input_select.a", "input_select.b"])
+
+    def test_nur_feste_codes(self):
+        for s in ("aus", "beobachten", "aktiv"):
+            for b in (True, False):
+                for w in ("aus", "beobachten", "aktiv"):
+                    for alte in (None, [], ["automation.x"]):
+                        e = FK.eintrag(s, b, w, alte, [])
+                        self.assertIn(e["stufe"], {"aus", "beobachten", "aktiv"})
+                        self.assertIn(e["wirksam"], {"aus", "beobachten", "aktiv"})
+                        self.assertIn(e["grund"], {None, "alte_automation", "nicht_pruefbar", "nicht_bereit"})
+                        self.assertEqual(e["grund"] is None, e["wirksam"] == e["stufe"] or e["stufe"] == "aus")
+                        json.dumps(e)
+
+
+class Stand(unittest.TestCase):
+    def test_huelle(self):
+        self.assertEqual(FK.stand(True, {"x": {"an": True}}), {"v": 1, "geladen": True, "funktionen": {"x": {"an": True}}})
+
+    def test_nicht_geladen(self):
+        self.assertEqual(FK.stand(False, {"x": {}}), {"v": 1, "geladen": False, "funktionen": {}})
+        self.assertEqual(FK.stand(False), {"v": 1, "geladen": False, "funktionen": {}})
+
+    def test_schluessel_der_karte(self):
+        self.assertTrue(KARTE <= set(FK.FUNKTIONEN), KARTE - set(FK.FUNKTIONEN))
+        self.assertIn("fronius_akku_laden_halten", FK.FUNKTIONEN)
+        self.assertIn("fronius_akku_steuerung", FK.FUNKTIONEN)
+
+    def test_schluessel_passen_zu_altbestand(self):
+        """Jeder Schlüssel ist der Basisname eines Blueprints, den altbestand.py als alte Automation derselben Funktion
+        kennt (gelesen als Text, altbestand braucht Home Assistant)."""
+        alt = (_ORDNER / "altbestand.py").read_text(encoding="utf-8")
+        namen = set(re.findall(r'"((?:fronius_)?akku_\w+?)(?:_en)?\.yaml"', alt))
+        self.assertTrue(set(FK.FUNKTIONEN) <= namen, set(FK.FUNKTIONEN) - namen)
+
+    def test_stufen_und_helferfelder_der_treiber(self):
+        """Je Funktion: Der Treiber nimmt seine Stufe aus steuerung.stufe() (nur aus/beobachten/aktiv), baut seinen Kern
+        aus dem passenden *_kern.py, der Kern hält die Rollen in ``self.r``, und die Rollen haben die Helferfelder.
+        (funktionen_stand liest sie mit getattr – ein falscher Name gäbe still eine leere Liste.)"""
+        for schluessel, (attr, felder) in FK.FUNKTIONEN.items():
+            with self.subTest(schluessel):
+                treiber_datei, kern_datei = DATEIEN[attr]
+                tr = (_ORDNER / f"{treiber_datei}.py").read_text(encoding="utf-8")
+                self.assertRegex(tr, r"def stufe\(self\) -> str:\n\s+return stufe\(self\.entry\.options[,)]")
+                self.assertTrue(re.search(rf"^from \. import {kern_datei} as \w+$", tr, re.M), f"{treiber_datei}.py importiert {kern_datei} nicht")
+                kern = (_ORDNER / f"{kern_datei}.py").read_text(encoding="utf-8")
+                self.assertIn("self.r = rollen", kern)
+                m = re.search(r"^class \w*Rollen\b.*?(?=^class |^def |\Z)", kern, re.M | re.S)
+                self.assertIsNotNone(m)
+                for feld in felder:
+                    self.assertRegex(m.group(0), rf"(?m)^\s+{feld}: ")
+
+    def test_attribute_gibt_es_im_runtime(self):
+        init = (_ORDNER / "__init__.py").read_text(encoding="utf-8")
+        for attr, _ in FK.FUNKTIONEN.values():
+            self.assertRegex(init, rf"\b{attr}={attr}\b|\b{attr}: ")
+
+
+if __name__ == "__main__":
+    unittest.main()

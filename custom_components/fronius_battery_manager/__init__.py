@@ -57,9 +57,10 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, Unauthorized
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
@@ -93,8 +94,15 @@ from .warnungen import Warnungen
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)  # nur über die Oberfläche; async_setup meldet die Befehle an
 _ARCHIV_NAME = re.compile(r"(index|\d{8})\.json")
 _VIEWS = f"{DOMAIN}_views"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """WebSocket-Befehle (befehle.py) – auch ohne geladenen Eintrag, damit die Karte „nicht geladen“ erfährt."""
+    befehle.async_anmelden(hass)
+    return True
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -121,6 +129,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Datenordner anlegen, Ansichten registrieren, Abfrage starten."""
     if nebeneinander.alt_aktiv(hass):  # 1.x läuft noch: nichts starten, nichts schreiben (Z-005)
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="alt_aktiv")
+    # Abos der Akku-Steuerungs-Karte (Z-008): nach dem Entladen (auch nach einem Fehler beim Einrichten) neu rechnen –
+    # HA ruft das nach async_unload_entry, gleich danach gilt NOT_LOADED
+    entry.async_on_unload(lambda: befehle.funktionen_geaendert(hass))
     data_dir = Path(hass.config.path(DATA_DIR))
     await hass.async_add_executor_job(_make_dirs, data_dir)
     await umzug.async_ausfuehren(hass, entry)  # aus 1.x übernommen (Dialog): einmal, vor dem Zustand und den Plattformen
@@ -169,7 +180,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
                                  woche=woche, modul_soc=ms)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
-    befehle.async_anmelden(hass)  # WebSocket: Lader von 1.x im Browser gesehen (Z-007)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
     entry.async_on_unload(entry.add_update_listener(_options_updated))
@@ -201,6 +211,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ausgleich.async_start()  # Ausgleichs-Halten (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     knoepfe.async_start()  # Knöpfe in Meldungen (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     woche.async_start()  # Wochenbericht (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    befehle.funktionen_geaendert(hass)  # Abos der Akku-Steuerungs-Karte (Z-008)
     return True
 
 
@@ -297,6 +308,7 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.knoepfe.apply()
     if entry.runtime_data.woche is not None:
         entry.runtime_data.woche.apply()
+    befehle.funktionen_geaendert(hass)  # Abos der Akku-Steuerungs-Karte (Z-008): Stufen im Menü
     archiv = entry.runtime_data.archiv
     archiv.changed()  # „Tagesarchiv schreiben durch“ geändert → Attribut archiv_quelle neu
     energy, logs = archiv.energy_changed(), archiv.logs_changed()

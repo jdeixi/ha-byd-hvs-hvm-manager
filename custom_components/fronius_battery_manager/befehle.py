@@ -1,4 +1,8 @@
-"""WebSocket-Befehle der Integration (Z-007 im Backlog 2.0; später auch Z-008 „funktionen“).
+"""WebSocket-Befehle der Integration (Z-007 und Z-008 Punkt 2 im Backlog 2.0). Angemeldet in ``async_setup``: Es gibt sie,
+sobald HA die Integration einrichtet – auch wenn der Eintrag danach scheitert (1.x läuft noch), neu versucht wird oder im
+Betrieb deaktiviert/entladen wird (dann meldet ``funktionen`` „geladen“: false). War der Eintrag schon beim Start von HA
+deaktiviert (oder gibt es keinen), richtet HA die Integration gar nicht ein: dann gibt es die Befehle nicht
+(``unknown_command``), bis der Eintrag wieder aktiviert wird.
 
 ``fronius_battery_manager/karten_1x`` – der Lader von 2.0 im Browser meldet, dass dort zusätzlich der Lader des
 Karten-Pakets von 1.x gelaufen ist (ab 1.x v1.49.0 meldet der seine Paketversion, B-089; der Lader von 2.0 fängt das ab,
@@ -8,20 +12,35 @@ nicht die Ressourcen der Dashboards (R4: nie in ``hass.data["lovelace"]`` greife
 Nur positiv: Ein Lader von 1.x vor v1.49.0 oder einzeln eingetragene Karten melden nichts. Gemerkt wird nur im Speicher
 (keine Datei in ``.storage``): nach einem Neustart erst wieder, wenn ein Browser eine Seite öffnet. Die Eingabe kommt aus
 einem Browser, auch von Nicht-Admins – angenommen wird darum nur eine Versionsnummer, keine Adresse.
+
+``fronius_battery_manager/funktionen`` (nur Admins, als Abo) – welche Funktion 2.0 ausführt, für die
+Akku-Steuerungs-Karte (1.x B-101 Teil 2; Form in ``funktionen_kern.py``). Der ganze Stand kommt sofort und danach bei
+jeder Änderung (1 s Ruhe, nur wenn anders): Optionen, Eintrag geladen/entladen (Signal), an/aus oder Register einer
+``automation.*`` (alte Automationen), Home Assistant fertig gestartet.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
+import logging
 from typing import Any
 
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
+from . import funktionen_kern as FK
 from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 KARTEN_1X = f"{DOMAIN}_karten_1x"  # hass.data: {"paket": "1.50.0", "zeit": datetime (UTC)}
 _ANGEMELDET = f"{DOMAIN}_befehle"
@@ -34,6 +53,7 @@ def async_anmelden(hass: HomeAssistant) -> None:
     if hass.data.get(_ANGEMELDET):
         return
     websocket_api.async_register_command(hass, ws_karten_1x)
+    websocket_api.async_register_command(hass, ws_funktionen)
     hass.data[_ANGEMELDET] = True
 
 
@@ -49,3 +69,97 @@ def karten_1x(hass: HomeAssistant) -> dict[str, Any] | None:
     """Zuletzt gemeldeter Lader von 1.x: {"paket", "zeit"} oder None."""
     x = hass.data.get(KARTEN_1X)
     return x if isinstance(x, dict) and isinstance(x.get("zeit"), datetime) else None
+
+
+# ---- fronius_battery_manager/funktionen (Z-008 Punkt 2, 1.x B-101 Teil 2) ----------------------------------------------
+
+SIGNAL_FUNKTIONEN = f"{DOMAIN}_funktionen"  # Optionen geändert, Eintrag geladen/entladen: Abos neu rechnen
+
+
+@callback
+def funktionen_geaendert(hass: HomeAssistant) -> None:
+    """Aus __init__.py: Optionen geändert, Eintrag geladen oder entladen."""
+    async_dispatcher_send(hass, SIGNAL_FUNKTIONEN)
+
+
+@callback
+def _automation(daten: Any) -> bool:
+    return str((daten or {}).get("entity_id", "")).startswith("automation.")
+
+
+@callback
+def _automation_an_aus(daten: Any) -> bool:
+    """Nur an/aus/verschwunden – nicht jedes „last_triggered“ (eine Automation, die oft läuft, löst sonst ständig aus)."""
+    if not _automation(daten):
+        return False
+    alt, neu = daten.get("old_state"), daten.get("new_state")
+    return alt is None or neu is None or alt.state != neu.state
+
+
+def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
+    """Stand aller Funktionen (Form in funktionen_kern.py)."""
+    entry = next((e for e in hass.config_entries.async_entries(DOMAIN)
+                  if e.state is ConfigEntryState.LOADED and getattr(e, "runtime_data", None) is not None), None)
+    if entry is None:
+        return FK.stand(False)
+    f: dict[str, dict[str, Any]] = {}
+    for schluessel, (attr, felder) in FK.FUNKTIONEN.items():
+        t = getattr(entry.runtime_data, attr, None)
+        if t is None:
+            continue
+        kern = t.kern
+        r = getattr(kern, "r", None) if kern is not None else None
+        # Vor dem fertigen Start baut kein Treiber seinen Kern – das ist noch kein „nicht bereit“
+        bereit = kern is not None or hass.state is not CoreState.running
+        f[schluessel] = FK.eintrag(t.stufe, bereit, t.wirksam(), t.alte(),
+                                   [getattr(r, x, None) for x in felder] if r is not None else [])
+    return FK.stand(True, f)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/funktionen"})
+@callback
+def ws_funktionen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Abo: den ganzen Stand sofort, dann bei jeder Änderung (1 s Ruhe, nur wenn anders)."""
+    letzter: dict[str, Any] | None = None
+    warten: CALLBACK_TYPE | None = None
+
+    @callback
+    def senden(_jetzt: Any = None) -> None:
+        nonlocal letzter, warten
+        if warten is not None:  # direkt gerufen, während ein Zeitgeber wartet: der ist damit erledigt
+            warten()
+            warten = None
+        try:
+            s = funktionen_stand(hass)
+        except Exception:  # noqa: BLE001 – ein Fehler beim Rechnen darf das Abo nicht beenden
+            _LOGGER.exception("Stand der Funktionen für die Karte")
+            return
+        if s != letzter:
+            letzter = s
+            connection.send_message(websocket_api.event_message(msg["id"], s))
+
+    @callback
+    def anstossen(*_: Any) -> None:
+        nonlocal warten
+        if warten is None:
+            warten = async_call_later(hass, 1, senden)
+
+    ab = [
+        hass.bus.async_listen(EVENT_STATE_CHANGED, anstossen, event_filter=_automation_an_aus),
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, anstossen, event_filter=_automation),
+        async_dispatcher_connect(hass, SIGNAL_FUNKTIONEN, anstossen),
+    ]
+    if hass.state is not CoreState.running:  # Abo vor dem fertigen Start: dann bauen die Treiber ihre Kerne
+        ab.append(async_at_started(hass, anstossen))
+
+    @callback
+    def ende() -> None:
+        for a in ab:
+            a()
+        if warten is not None:
+            warten()
+
+    connection.subscriptions[msg["id"]] = ende
+    connection.send_result(msg["id"])
+    senden()
