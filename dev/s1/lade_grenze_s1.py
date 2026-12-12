@@ -3,7 +3,7 @@
   python3 dev/s1/lade_grenze_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
   python3 dev/s1/lade_grenze_s1.py pruefen [-v]
 
-Blueprint aus 1.x ``fa55ba9`` (Paket 1.53.0, noch ohne Tag): ``git show fa55ba9:blueprints/automation/fronius_akku_lade_grenze.yaml``.
+Blueprint aus 1.x ``fa55ba9`` (Paket 1.53.0; im Tag v1.53.0 = 81d1974 gleich): ``git show fa55ba9:blueprints/automation/fronius_akku_lade_grenze.yaml``.
 
 Die Welt: PV liefert ``pv`` Watt zum Laden; steht der Steuermodus auf „PV-Ladebegrenzung“ oder „Entladen sperren“ und
 ist die Zahl „PV-Ladebegrenzung“ lesbar, lädt der Akku höchstens damit. Der Wechselrichter übernimmt Steuermodus und Zahl

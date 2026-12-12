@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "fa55ba9"; // Paket 1.53.0 (mit „zurück an die Lade-Grenze“), noch ohne Tag
+const BP_COMMIT = process.env.BP_COMMIT || "fa55ba9"; // Paket 1.53.0 (mit „zurück an die Lade-Grenze“); im Tag v1.53.0 gleich
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";

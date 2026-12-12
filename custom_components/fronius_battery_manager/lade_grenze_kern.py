@@ -1,7 +1,7 @@
 """Lade-Grenze (höchste Ladeleistung aus PV) ohne Home Assistant – 1.x B-102, Z-011 im Backlog 2.0.
 
 Übertragen aus dem Blueprint ``fronius_akku_lade_grenze(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``fa55ba9``
-(Paket 1.53.0, noch ohne Tag). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
+(Paket 1.53.0; im Tag v1.53.0 = 81d1974 gleich). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
 ``dev/s1/lade_grenze_s1.py`` fährt Blueprint und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben
 und gemeldet wird (S-1).
 
