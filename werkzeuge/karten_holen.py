@@ -35,10 +35,26 @@ LADER = "ha-byd-hvs-hvm-logger.js"
 _ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
 // von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.
+// Z-007: Die Paketversion (nur die Nummer, nie die Adresse) geht einmal je Seite an die Integration; deren Aufräum-Liste
+// nennt dann das Karten-Paket von 1.x. Fehler bleiben still (z. B. Integration entladen).
 try {
+  let gemeldet = false;
+  const melden = (v) => {
+    const p = v && typeof v.paket === "string" && /^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$/.test(v.paket) ? v.paket : null;
+    if (!p || gemeldet) return;
+    gemeldet = true;
+    const senden = (n) => {
+      try {
+        const ha = document.querySelector("home-assistant"), h = ha && ha.hass;
+        if (h && h.connection && h.callWS) h.callWS({ type: "fronius_battery_manager/karten_1x", paket: p }).catch(() => {});
+        else if (n < 60) setTimeout(() => senden(n + 1), 2000);
+      } catch (e) { /* still */ }
+    };
+    setTimeout(() => senden(0), 3000);
+  };
   const vorher = Object.getOwnPropertyDescriptor(globalThis, "HA_BYD_LOGGER");
-  if (vorher && "value" in vorher && vorher.value) globalThis.FBM_LADER_1X = vorher.value;
-  Object.defineProperty(globalThis, "HA_BYD_LOGGER", { configurable: false, get: () => undefined, set: (v) => { globalThis.FBM_LADER_1X = v; } });
+  if (vorher && "value" in vorher && vorher.value) { globalThis.FBM_LADER_1X = vorher.value; melden(vorher.value); }
+  Object.defineProperty(globalThis, "HA_BYD_LOGGER", { configurable: false, get: () => undefined, set: (v) => { globalThis.FBM_LADER_1X = v; melden(v); } });
 } catch (e) { /* schon von einer anderen Fassung von 2.0 belegt */ }
 """
 _MELDUNG = re.compile(r"^// Paket-Version und Adresse dieser Datei[^\n]*\n(?://[^\n]*\n)*globalThis\.HA_BYD_LOGGER = [^\n]*\n?", re.M)
@@ -64,22 +80,26 @@ def holen(commit: str) -> dict[str, bytes]:
     if not namen:
         raise SystemExit(f"{commit}: keine Karten in dist/")
     dateien = {Path(n).name: git("show", f"{voll}:{n}") for n in namen}
+    version = ""
     if LADER in dateien:
+        m = re.search(r'^globalThis\.HA_BYD_LOGGER = \{ paket: "(\d+\.\d+\.\d+)"', dateien[LADER].decode("utf-8"), re.M)
+        version = m.group(1) if m else ""
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
     paket = json.loads(git("show", f"{voll}:hacs.json") or b"{}").get("name", "")
     try:  # Paketversion steht im Tag, falls es einen gibt
         tag = git("describe", "--tags", "--exact-match", voll).decode().strip()
     except subprocess.CalledProcessError:
         tag = ""
-    dateien["stand.json"] = stand(voll, tag, paket, dateien)
+    dateien["stand.json"] = stand(voll, tag, paket, version, dateien)
     return dateien
 
 
-def stand(commit: str, tag: str, paket: str, dateien: dict[str, bytes]) -> bytes:
+def stand(commit: str, tag: str, paket: str, version: str, dateien: dict[str, bytes]) -> bytes:
+    """``version``: Paketversion von 1.x aus dem Lader (ab v1.49.0, sonst leer) – die Aufräum-Liste vergleicht damit."""
     summen = {n: hashlib.sha256(b).hexdigest()[:16] for n, b in sorted(dateien.items())}
     stempel = hashlib.sha256("".join(f"{n}:{s};" for n, s in summen.items()).encode()).hexdigest()[:10]
-    return (json.dumps({"commit": commit, "tag": tag, "paket": paket, "stempel": stempel, "dateien": summen},
-                       indent=1, ensure_ascii=False) + "\n").encode()
+    return (json.dumps({"commit": commit, "tag": tag, "paket": paket, "version": version, "stempel": stempel,
+                        "dateien": summen}, indent=1, ensure_ascii=False) + "\n").encode()
 
 
 def main() -> int:

@@ -40,6 +40,15 @@ def _stempel() -> str:
         return "0"
 
 
+def version() -> str | None:
+    """Paketversion von 1.x, aus der die Karten-Kopie stammt (``stand.json``, z. B. "1.53.0"); None = unbekannt."""
+    try:
+        v = json.loads((ORDNER / "stand.json").read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        return None
+    return v if isinstance(v, str) and v else None
+
+
 async def async_an(hass: HomeAssistant) -> str | None:
     """Pfad (einmal) anmelden und den Lader ins Frontend geben. Gibt die Adresse des Laders zurück."""
     if not await hass.async_add_executor_job((ORDNER / LADER).is_file):

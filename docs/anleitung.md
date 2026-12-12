@@ -89,7 +89,7 @@ IDs. Verlauf, Statistik, Dashboards und deine Automationen laufen weiter.
 3. **Integration hinzufügen** → „Fronius Battery Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
    **Absenden**.
 4. Die Seite im Browser neu laden. Die Karten kommen jetzt aus der Integration. Das Karten-Paket von 1.x darf vorerst
-   bleiben: Geladen wird die Fassung aus 2.0.
+   bleiben: Geladen wird die Fassung aus 2.0. Wann es weg kann, steht unter [Aufräumen](#6-aufräumen).
 
 Danach gilt:
 - Die Warnungen übernehmen Schwellen, Ziel und Link aus deinen Blueprint-Automationen „Zellwarnung“/„Frühwarnung“,
@@ -176,6 +176,11 @@ mit einem Urteil:
 Dazu kommen die Blueprint-Dateien von 1.x und wie viele Automationen sie noch benutzen. Die Liste ändert und löscht
 nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 
+**Karten-Paket von 1.x:** Hat ein Browser es seit dem letzten Start von HA zusätzlich geladen, steht es in der Liste,
+mit Fassung und Uhrzeit. Es kann dann weg (Marketplace → Karten-Paket → ⋮ → Entfernen). Für den Weg zurück zu 1.x
+brauchst du es wieder. Erkannt wird das Karten-Paket ab 1.x v1.49.0, nicht ältere und nicht einzeln eingetragene
+Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
+
 ## 7. Zurück zu 1.x
 
 **Eine Funktion:** Stufe auf „Aus“, die alte Automation wieder an.
@@ -185,7 +190,9 @@ nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 2. BYD HVS/HVM Logger wieder **aktivieren**. Er hat danach alle alten Entitäten wieder. Der Verlauf bleibt. Was du
    selbst aus- oder eingeschaltet hattest (z. B. einen experimentellen Sensor), steht danach wieder wie ab Werk.
 3. „Akku – BMS-Log lesen“ und die alten Automationen wieder einschalten.
-4. Wenn du willst: den Ordner `custom_components/fronius_battery_manager` löschen und neu starten.
+4. Hast du das Karten-Paket von 1.x entfernt: im Marketplace wieder herunterladen (von Hand: wieder als Ressource
+   eintragen). Ohne 2.0 kommen die Karten nur von dort.
+5. Wenn du willst: den Ordner `custom_components/fronius_battery_manager` löschen und neu starten.
 
 ## 8. Nach jedem Update
 

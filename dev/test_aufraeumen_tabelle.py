@@ -86,5 +86,25 @@ check("Warnung an + 2.0 aktiv: „kommt jede Warnung doppelt“", "– an – au
 check("ohne „doppelt“: „beobachtet 2.0 nur“", "beobachtet 2.0 nur" in A.text(F, D, "de"))
 check("Ladesperre: Dialog „Laden & Halten“", "erst den Dialog „Laden & Halten“ einmal speichern" in w and "**Ladesperre** (2.0: Aus)" in w, w)
 
+# ---- Karten-Paket von 1.x im Browser gesehen (Z-007) ----
+ohne = A.text(F, D, "de")
+check("Karten: ohne Meldung kein Abschnitt (nur positiv)", "Karten-Paket" not in ohne)
+k = A.text(F, D, "de", ("1.50.0", "12.12.2026 08:30"), "1.53.0")
+check("Karten: Abschnitt mit Fassung, Zeit, Stand der Kopie, Weg zurück",
+      "**Karten-Paket von 1.x**\n- Ein Browser hat es zuletzt am 12.12.2026 08:30 zusätzlich geladen (Fassung 1.50.0). "
+      "Angezeigt werden die Karten aus 2.0 (Stand 1.53.0). Es kann weg" in k and "zurück zu 1.x brauchst du es wieder" in k, k)
+check("Karten: älteres Paket → kein „neuer“", "neuer als die Karten in 2.0" not in k)
+check("Karten: vor den Helfern", k.index("Karten-Paket") < k.index("Die Helfer von 1.x"))
+n = A.text(F, D, "de", ("1.54.0", "12.12.2026 08:30"), "1.53.0")
+check("Karten: neueres Paket → Hinweis", "- Es ist neuer als die Karten in 2.0." in n, n)
+check("Karten: 1.53.10 > 1.53.9 (Zahlen, nicht Text)", "neuer als" in A.text([], [], "de", ("1.53.10", "x"), "1.53.9"))
+check("Karten: gleiche Fassung → kein „neuer“", "neuer als" not in A.text([], [], "de", ("1.53.0", "x"), "1.53.0"))
+u = A.text([], [], "de", ("1.54.0", "x"), None)
+check("Karten: Stand der Kopie unbekannt → ohne Klammer, kein „neuer“", "Karten aus 2.0. Es kann weg" in u and "neuer als" not in u, u)
+e = A.text([], [], "en", ("1.50.0", "2026-12-12 08:30"), "1.53.0")
+check("Karten EN", "**Card package from 1.x**\n- A browser last loaded it in addition on 2026-12-12 08:30 (version 1.50.0). "
+      "The cards from 2.0 (as of 1.53.0) are shown." in e, e)
+check("Karten: Version mit Backtick entwertet", "`" not in A.text([], [], "de", ("1`2", "x"), None).split("Karten-Paket")[1].split("Helfer")[0])
+
 print(f"\n{ok} bestanden, {fehler} fehlgeschlagen")
 sys.exit(1 if fehler else 0)

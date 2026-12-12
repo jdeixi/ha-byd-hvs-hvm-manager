@@ -116,6 +116,14 @@ TEXTE = {
         "dateien": "**Blueprint-Dateien von 1.x**",
         "datei_benutzt": "- `{pfad}` – noch von {n} Automation(en) benutzt",
         "datei_weg": "- `{pfad}` – kann gelöscht werden",
+        "karten": "**Karten-Paket von 1.x**",
+        "karten_stand": " (Stand {v})",
+        "karten_gesehen": "- Ein Browser hat es zuletzt am {zeit} zusätzlich geladen (Fassung {paket}). Angezeigt "
+                          "werden die Karten aus 2.0{kopie}. Es kann weg: im Marketplace entfernen (von Hand "
+                          "eingetragen: Einstellungen → Dashboards → ⋮ → Ressourcen). Für den Weg zurück zu 1.x "
+                          "brauchst du es wieder.",
+        "karten_neuer": "- Es ist neuer als die Karten in 2.0. Angezeigt wird trotzdem die Fassung aus 2.0; die neueren "
+                        "Karten kommen mit einem Update von 2.0.",
         "helfer": "Die Helfer von 1.x (input_boolean, input_number, …) bleiben: 2.0 liest sie.",
         "an": "an", "aus": "aus", "nicht_verfuegbar": "nicht verfügbar",
         "aktiv": "Aktiv", "beobachten": "Nur beobachten", "aus_stufe": "Aus",
@@ -140,6 +148,13 @@ TEXTE = {
         "dateien": "**Blueprint files from 1.x**",
         "datei_benutzt": "- `{pfad}` – still used by {n} automation(s)",
         "datei_weg": "- `{pfad}` – can be deleted",
+        "karten": "**Card package from 1.x**",
+        "karten_stand": " (as of {v})",
+        "karten_gesehen": "- A browser last loaded it in addition on {zeit} (version {paket}). The cards from "
+                          "2.0{kopie} are shown. It can go: remove it in the Marketplace (added by hand: Settings → "
+                          "Dashboards → ⋮ → Resources). You need it again to go back to 1.x.",
+        "karten_neuer": "- It is newer than the cards in 2.0. The version from 2.0 is shown anyway; the newer cards come "
+                        "with an update of 2.0.",
         "helfer": "The helpers from 1.x (input_boolean, input_number, …) stay: 2.0 reads them.",
         "an": "on", "aus": "off", "nicht_verfuegbar": "unavailable",
         "aktiv": "Active", "beobachten": "Observe only", "aus_stufe": "Off",
@@ -167,8 +182,21 @@ def _liste(ids: tuple[str, ...]) -> str:
     return ", ".join(teile + (["…"] if len(ids) > 3 else []))
 
 
-def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str) -> str:
-    """Die Liste als Markdown (ein Platzhalter im Dialog). ``sprache``: de oder en (sonst en)."""
+def _neuer(a: str, b: str | None) -> bool:
+    """Ist Version ``a`` neuer als ``b`` ("1.53.0")? Unbekannt → nein."""
+    try:
+        return b is not None and tuple(int(x) for x in a.split(".")) > tuple(int(x) for x in b.split("."))
+    except ValueError:
+        return False
+
+
+def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str, karten_1x: tuple[str, str] | None = None,
+         kopie: str | None = None) -> str:
+    """Die Liste als Markdown (ein Platzhalter im Dialog). ``sprache``: de oder en (sonst en).
+
+    ``karten_1x``: (Paketversion, Zeit als Text) des zuletzt im Browser gesehenen Laders von 1.x (befehle.py, Z-007),
+    sonst None – dann fehlt der Abschnitt (nur positiv: nicht gemeldet heißt nicht „nicht geladen“). ``kopie``:
+    Paketversion von 1.x, aus der die Karten in 2.0 stammen (karten.version)."""
     sp = "de" if sprache == "de" else "en"
     t, titel, dialog = TEXTE[sp], TITEL[sp], DIALOG[sp]
     zeilen = [t["kopf"], ""]
@@ -193,6 +221,13 @@ def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str) -> str:
         zeilen.append(t["dateien"])
         for d in dateien:
             zeilen.append((t["datei_benutzt"] if d.benutzt else t["datei_weg"]).format(pfad=_md(d.pfad), n=d.benutzt))
+        zeilen.append("")
+    if karten_1x:
+        paket, zeit = karten_1x
+        k = t["karten_stand"].format(v=_md(kopie)) if kopie else ""
+        zeilen += [t["karten"], t["karten_gesehen"].format(zeit=zeit, paket=_md(paket), kopie=k)]
+        if _neuer(paket, kopie):
+            zeilen.append(t["karten_neuer"])
         zeilen.append("")
     zeilen.append(t["helfer"])
     return "\n".join(zeilen)

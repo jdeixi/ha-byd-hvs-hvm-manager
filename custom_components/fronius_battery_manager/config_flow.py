@@ -17,8 +17,9 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, EntitySelectorConfig, NumberSelector,
                                             NumberSelectorConfig, NumberSelectorMode, SelectOptionDict, SelectSelector,
                                             SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
+from homeassistant.util import dt as dt_util
 
-from . import adresse, altbestand, aufraeumen, nebeneinander, pruefung, umzug, warnungen_kern
+from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern
 from .ablauf import sprache
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
@@ -722,7 +723,12 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
             altbestand.blueprint_dateien, self.hass.config.path("blueprints", "automation"))
         funktionen, liste = altbestand.aufraeum_daten(self.hass, dict(self._entry.options),
                                                       self._entry.data.get(umzug.VORGABEN), dateien)
-        text = aufraeumen.text(funktionen, liste, sprache(self.hass.config.language))
+        sp = sprache(self.hass.config.language)
+        k1 = befehle.karten_1x(self.hass)  # Lader von 1.x im Browser gesehen (Z-007)
+        if k1:
+            k1 = (k1["paket"], dt_util.as_local(k1["zeit"]).strftime("%d.%m.%Y %H:%M" if sp == "de" else "%Y-%m-%d %H:%M"))
+        kopie = await self.hass.async_add_executor_job(karten.version)
+        text = aufraeumen.text(funktionen, liste, sp, k1, kopie)
         return self.async_show_menu(step_id="aufraeumen", menu_options=["init"], description_placeholders={"liste": text})
 
     async def async_step_laden_halten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -87,7 +87,7 @@ History, statistics, dashboards and your automations keep working.
 3. **Add integration** → "Fronius Battery Manager". **"Take over from 1.x"** appears. Leave the box ticked →
    **Submit**.
 4. Reload the page in the browser. The cards now come from the integration. The 1.x card package may stay for now:
-   the version from 2.0 is the one that loads.
+   the version from 2.0 is the one that loads. When it can go: see [Clean up](#6-clean-up).
 
 Afterwards:
 - The warnings take over thresholds, target and link from your blueprint automations "Cell warning"/"Early warning" if
@@ -172,6 +172,11 @@ with a verdict:
 It also lists the 1.x blueprint files and how many automations still use them. The list changes and deletes nothing.
 You delete yourself. The **1.x helpers** stay: 2.0 reads them.
 
+**1.x card package:** if a browser has loaded it in addition since the last start of HA, it is in the list, with
+version and time. It can go then (Marketplace → card package → ⋮ → Remove). You need it again to go back to 1.x. The
+card package is recognised from 1.x v1.49.0 on, not older ones and not cards added one by one. So if nothing is listed,
+that does not prove none is loaded.
+
 ## 7. Back to 1.x
 
 **One function:** set the level to "Off", switch the old automation on again.
@@ -181,7 +186,9 @@ You delete yourself. The **1.x helpers** stay: 2.0 reads them.
 2. **Enable** BYD HVS/HVM Logger again. It then has all its old entities back. The history stays. Entities you had
    disabled or enabled yourself (e.g. an experimental sensor) are back to their defaults.
 3. Switch "Akku – BMS-Log lesen" and the old automations on again.
-4. If you like: delete the folder `custom_components/fronius_battery_manager` and restart.
+4. If you removed the 1.x card package: download it again in the Marketplace (by hand: add the resource again).
+   Without 2.0 the cards only come from there.
+5. If you like: delete the folder `custom_components/fronius_battery_manager` and restart.
 
 ## 8. After every update
 

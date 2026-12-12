@@ -17,6 +17,12 @@ Neu:
   Entität, die in 2.0 nirgends eingetragen ist, z. B. eine eigene Notstromreserve im Zeitplan). Laufende alte
   Automationen: „ausschalten“ (2.0 steht auf „Aktiv“ und beobachtet nur, solange sie läuft; bei den Warnungen käme jede
   doppelt) oder „noch nötig“. Ohne Blueprint: „selbst prüfen“. Nur eine Übersicht: Es ändert und löscht nichts.
+- Aufräum-Liste: Lädt ein Browser zusätzlich das Karten-Paket von 1.x (ab v1.49.0), meldet der Lader von 2.0 dessen
+  Fassung an die Integration (WebSocket `fronius_battery_manager/karten_1x`, nur die Versionsnummer, keine Adresse).
+  Die Liste nennt es dann mit Fassung und Uhrzeit: Es kann weg, außer für den Weg zurück zu 1.x. Ist es neuer als die
+  Karten in 2.0, steht das dabei (angezeigt wird trotzdem die Fassung aus 2.0). Gemerkt wird nur bis zum nächsten
+  Neustart, keine Datei. Nicht erkannt: Karten-Pakete vor v1.49.0 und einzeln eingetragene Karten. `stand.json` der
+  Karten nennt jetzt die Fassung von 1.x, aus der sie stammen.
 - Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
   Battery Manager → Gerät, Zeile „Version …“). Vorher zeigte HA sie nirgends.
 - Diagnose: Ziele von Meldungen (`notify.…`, meist mit dem Namen des Handys) und Links werden in der ganzen Datei

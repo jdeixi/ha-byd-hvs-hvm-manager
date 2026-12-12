@@ -215,6 +215,22 @@ if (idxVorher) fs.writeFileSync(idx, idxVorher); else fs.rmSync(idx, { force: tr
 const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;
 check("Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));
 
+// Z-007: Aufräum-Liste (Optionen → „aufraeumen“) nennt das Karten-Paket von 1.x erst, wenn ein Browser dessen Lader gemeldet hat
+const aufraeumListe = async () => {
+  let f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "aufraeumen" });
+  await ha.fetchWithAuth(`/api/config/config_entries/options/flow/${f.flow_id}`, { method: "DELETE" });
+  return ((f.description_placeholders || {}).liste) || "";
+};
+const KP = /Karten-Paket von 1\.x|Card package from 1\.x/;
+const l0 = await aufraeumListe();
+check("ohne Lader von 1.x: Aufräum-Liste ohne Karten-Paket (Z-007)", l0.length > 0 && !KP.test(l0), l0.slice(0, 120));
+// Der Befehl nimmt nur eine Versionsnummer an (kommt aus dem Browser, auch von Nicht-Admins)
+const wsFehler = async (m) => { try { await ha.callWS({ type: `${NEU}/karten_1x`, ...m }); return "angenommen"; } catch (e) { return (e && e.code) || "Fehler"; } };
+const abgelehnt = [await wsFehler({ paket: "1.50" }), await wsFehler({ paket: "1.50.0; x" }), await wsFehler({ paket: "1.50.0", url: "http://x" }), await wsFehler({})];
+check("karten_1x: falsche Eingaben abgelehnt (keine Adresse, nur x.y.z)", abgelehnt.every((x) => x !== "angenommen"), J(abgelehnt));
+check("karten_1x: danach weiter ohne Karten-Paket in der Liste", !KP.test(await aufraeumListe()));
+
 // 3) S-2: dieselben Karten zusätzlich als Ressource (1.x-Weg), mit Marke in der Klasse
 const www = path.join(dir, "www", "karten-alt");
 fs.mkdirSync(www, { recursive: true });
@@ -241,6 +257,13 @@ const vz2 = await ev(verZeile);
 check("mit Lader von 1.x (ab v1.49.0) daneben: Akku-Info ohne Paketversion von 1.x, Meldung abgefangen und gemerkt (B-089, Z-007)", vz2.g === "undefined" && /^Akku-Zellen \d+\.\d+\.\d+$/.test(vz2.zeile) && vz2.alt === "1.50.0", J(vz2));
 const fehler2 = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
 check("mit Ressource: keine Fehler in der Konsole", !fehler2.length, fehler2.slice(0, 3).join(" | "));
+// Z-007: Der Lader von 2.0 hat die Paketversion an die Integration gemeldet (3 s nach dem Abfangen)
+let l1 = "";
+for (let i = 0; i < 30 && !KP.test(l1); i++) { l1 = await aufraeumListe(); if (!KP.test(l1)) await sleep(1000); }
+const stand1x = stand.version ? new RegExp(`(Stand|as of) ${stand.version.replace(/\./g, "\\.")}`) : null;
+check("Z-007: Aufräum-Liste nennt das Karten-Paket von 1.x mit Fassung 1.50.0 und dem Stand der Kopie",
+  KP.test(l1) && /(Fassung|version) 1\.50\.0/.test(l1) && (!stand1x || stand1x.test(l1)) && !/neuer als|newer than/.test(l1) && !/karten-alt|127\.0\.0\.1|http/.test(l1),
+  (l1.match(/\*\*(Karten-Paket|Card package)[^]*?(?=\n\n)/) || [l1.slice(-300)])[0]);
 
 // aufräumen: Ressource weg, Kopie weg
 await ha.callWS({ type: "lovelace/resources/delete", resource_id: res.id });
