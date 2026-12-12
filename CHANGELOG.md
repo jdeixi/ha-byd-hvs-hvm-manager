@@ -107,10 +107,12 @@ Nachgezogen aus 1.x v1.47.0 bis v1.53.0 (Integration 1.3.1):
 
 Bekannt:
 
-- Akku-Steuerungs-Karte 0.41.0, Zeile „Einrichtung: Die Automation fehlt für …“: Sie erscheint auch unter 2.0 und
-  bietet an, eine Automation von 1.x anzulegen (im Wegwerf-HA gesehen für die Lade-Grenze, als 2.0 sie ausführte und
-  die Zeile der Funktion „ok“ zeigte). Nicht anlegen: 2.0 führt die Funktion aus, eine neue Automation von 1.x ließe 2.0
-  auf Beobachten zurückfallen. Mit ✕ ausblenden. An „Entwicklung“ (1.x) gemeldet.
+- Akku-Steuerungs-Karte 0.41.0, Zeile „Einrichtung: Die Automation fehlt für …“: Sie erscheint auch unter 2.0 (im
+  Wegwerf-HA gesehen für die Lade-Grenze, als 2.0 sie ausführte und die Zeile der Funktion „ok“ zeigte). Das Fenster
+  dahinter bietet bei Stufe „Nur beobachten“ an, eine Automation von 1.x anzulegen; bei „Aktiv“ rät es, die Stufe auf
+  „Aus“ oder „Beobachten“ zu stellen. Beides nicht tun: 2.0 führt die Funktion aus, eine Automation von 1.x ließe 2.0
+  auf Beobachten zurückfallen, „Aus“ hielte sie an. Mit ✕ ausblenden (bleibt nach dem Neuladen weg). An „Entwicklung“
+  (1.x) gemeldet.
 
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

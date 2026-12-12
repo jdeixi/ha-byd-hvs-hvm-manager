@@ -121,8 +121,9 @@ Funktion ausführt. Die Zeile der Funktion sagt dann zum Beispiel „In 2.0 aus 
 schaltet nicht“ oder „2.0 beobachtet nur – alte Automation an“. Der Hinweis darunter nennt den Weg ins Menü. Steht die
 Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, steht im Logbuch.
 
-**Bekannt:** Die Karte zeigt unter 2.0 womöglich die Zeile „Einrichtung: Die Automation fehlt für …“. Nicht anlegen –
-2.0 führt die Funktion aus, eine neue Automation von 1.x ließe 2.0 auf Beobachten zurückfallen. Mit ✕ ausblenden.
+**Bekannt:** Die Karte zeigt unter 2.0 womöglich die Zeile „Einrichtung: Die Automation fehlt für …“. Dem Fenster
+dahinter nicht folgen: keine Automation anlegen und die Stufe nicht umstellen. 2.0 führt die Funktion aus. Die Zeile
+mit ✕ ausblenden.
 
 **Ausnahme Warnungen:** Ihre mittlere Stufe heißt „Beobachten (nichts senden)“. Bei „Aktiv“ senden sie, auch wenn die
 alten Warn-Automationen noch an sind. Dann kommt jede Meldung doppelt, und **Reparaturen** nennt die alten. Darum

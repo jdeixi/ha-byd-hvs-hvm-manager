@@ -118,8 +118,8 @@ function. The function's line then says, for example, "Off in 2.0 – switches n
 switch" or "2.0 only observes – old automation on". The hint below it shows the way to the menu. If the level in the
 card is "Off", it shows none of this. The logbook shows what 2.0 did.
 
-**Known issue:** under 2.0 the card may show the line "Setup: the automation is missing for …". Do not create it –
-2.0 runs the function, and a new 1.x automation would make 2.0 fall back to observing. Hide the line with ✕.
+**Known issue:** under 2.0 the card may show the line "Setup: the automation is missing for …". Do not follow the
+window behind it: create no automation and do not change the level. 2.0 runs the function. Hide the line with ✕.
 
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
