@@ -1,6 +1,7 @@
 // Baustein 5 im Wegwerf-HA (Z-036): „Wochenbericht“ der Integration mit dem Merker von 1.x.
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_wochenbericht_ha.mjs <Ordner>
-// Prüft: Stufe aus tut nichts, Dialog „Wochenbericht“ (Vorgaben: elf Stufen von 1.x, eigener Sensor „letzte Kalibrierung“;
+// Prüft: Stufe aus tut nichts, Dialog „Wochenbericht“ (Vorgaben: zwölf Stufen von 1.x ab 1.53.0 – eine gespeicherte Liste
+// der elf von vorher gilt als Vorgabe –, eigener Sensor „letzte Kalibrierung“;
 // Werte gespeichert), Probelauf „Nur beobachten“ (Merker bleibt, statt der Meldung „würde melden: …“ im Logbuch), aktiv:
 // Eingriff, „hätte eingegriffen“ (Eintrag einer Automatik von 2.0, die nur beobachtet – hier „Netzladen sanft“),
 // Kalibrierung, Laden aus Netz, Nachladen und Kosten im Merker, zur eingestellten Zeit die Meldung ans Handy mit Knopf
@@ -142,7 +143,8 @@ check("Dialog zeigt sich (alte: –, Link: –)", f.type === "form" && f.descrip
   J(f.description_placeholders));
 const elf = ["lade_bremse", "kalibrierhilfe", "entlade_bremse", "netzladen_sanft", "vollladen", "reserve_nachfuhren", "zeitplan",
   "lastspitzen", "einspeisen", "winter_schonung", "ausgleich"].map((x) => `input_select.akku_${x}`);
-check("Dialog: gespeicherte Stufen (oder die elf von 1.x)", [J(elf), J(STUFEN)].includes(J(vorschlag(f.data_schema, "wb_stufen"))),
+const zwoelf = [...elf, "input_select.akku_lade_grenze"];  // ab 1.x 1.53.0 (B-102)
+check("Dialog: gespeicherte Stufen (oder die zwölf von 1.x)", [J(zwoelf), J(STUFEN)].includes(J(vorschlag(f.data_schema, "wb_stufen"))),
   J(vorschlag(f.data_schema, "wb_stufen")));
 const leer = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { woche_stufe: "aus", entitaeten: {}, einstellungen: { wb_tag: "0", wb_uhrzeit: "09:00:00", wb_kapazitaet: 12.8 } });
 check("Dialog: leer speichern geht (Vorgaben)", leer.type === "create_entry", J(leer));
@@ -151,10 +153,16 @@ f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_
 const kalV = vorschlag(f.data_schema, "wb_kal");
 const kalEigen = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === NEU
   && String(e.unique_id).endsWith("_letzte_kalibrierung"))?.entity_id;
-check("Dialog: Vorgaben – elf Stufen von 1.x, Merker, eigener Sensor „letzte Kalibrierung“",
-  J(vorschlag(f.data_schema, "wb_stufen")) === J(elf) && vorschlag(f.data_schema, "wb_merker") === MEMO
+check("Dialog: Vorgaben – zwölf Stufen von 1.x, Merker, eigener Sensor „letzte Kalibrierung“",
+  J(vorschlag(f.data_schema, "wb_stufen")) === J(zwoelf) && vorschlag(f.data_schema, "wb_merker") === MEMO
   && !!kalEigen && kalV === kalEigen,
   J({ s: vorschlag(f.data_schema, "wb_stufen"), m: vorschlag(f.data_schema, "wb_merker"), k: kalV, kalEigen }));
+// vor 1.53.0 gespeichert: die elf (damals die Vorgabe) – gilt weiter als Vorgabe, der Dialog zeigt die zwölf
+check("Dialog: die elf von vor 1.53.0 gespeichert", (await optionen("wochenbericht", { woche_stufe: "aus", entitaeten: { wb_merker: MEMO, wb_stufen: elf },
+  einstellungen: { wb_tag: "0", wb_uhrzeit: "09:00:00", wb_kapazitaet: 12.8 } })).type === "create_entry");
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "wochenbericht" });
+check("… gelten als Vorgabe: der Dialog zeigt die zwölf", J(vorschlag(f.data_schema, "wb_stufen")) === J(zwoelf), J(vorschlag(f.data_schema, "wb_stufen")));
 check("Dialog: Werte speichern", (await woche("aus", "08:30:00", "3")).type === "create_entry");
 f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "wochenbericht" });
