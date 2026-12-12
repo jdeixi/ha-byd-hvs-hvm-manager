@@ -234,20 +234,24 @@ const n6 = await bis(async () => (await logbuchT(t6)).find((x) => x.m.startsWith
 check("Merker der Bremse aus: nach 10 s nachgestellt", !!n6 && n6.t - z6 >= 9000 && n6.t - z6 <= 13500 && Number(await wert(PVL)) === 5000,
   n6 ? `${n6.t - z6} ms` : J(grenzZeilen(await logbuch(t6))));
 
-// ---- 6b) Steuermodus umgestellt, 3 s später neu eingehängt: die wartenden 10 s verfallen (wie beim Neuladen einer
-// Automation in HA); der nächste Takt begrenzt wieder. Mit Stufe „aus“ statt neu einhängen: gar nichts. ----
+// ---- 6b) Steuermodus umgestellt, 3 s später neu eingehängt: Das Neu-Einhängen gleicht sofort ab (Lauf „start“, wie
+// bei allen Funktionen von 2.0) und begrenzt wieder; die wartenden 10 s des alten Auslösers verfallen (wie beim Neuladen
+// einer Automation in HA) – sonst stünde bei Sekunde 10 ein Lauf „wr“ in der Diagnose. Der neue Auslöser (Steuermodus
+// durch den Abgleich gestellt) käme frühestens bei Sekunde 13. Mit Stufe „aus“ statt neu einhängen: gar nichts. ----
 await fenster([16, 22], [46, 52]);
 let n6b = (await geschrieben()).length;
 let t6b = await haJetzt();
+const z6b = Date.now();
 await nachbau({ modus: "auto" });
 await sleep(3000);
 check("6b: Dialog gespeichert (Skript geändert → neu eingehängt)", (await bremsen("aktiv", "aus", LB_EIGEN, { lg_skript: "script.test_lg" })).type === "create_entry");
-await sleep(10000);  // 13 s nach dem Umstellen, noch vor dem nächsten Takt
-check("6b: neu eingehängt – die alten 10 s laufen nicht", (await geschrieben()).length === n6b && grenzZeilen(await logbuch(t6b)).length === 0,
-  J({ neu: (await geschrieben()).slice(n6b), log: grenzZeilen(await logbuch(t6b)) }));
-const b6b = await bis(async () => (await logbuchT(t6b)).find((x) => x.m.startsWith("begrenzt")), 40000);
-check("6b: der nächste Takt begrenzt wieder", !!b6b && imTakt(b6b.t) && (await wert(SM)) === "pv_charge_limit",
-  b6b ? String(new Date(b6b.t).getSeconds()) : J(grenzZeilen(await logbuch(t6b))));
+await sleep(Math.max(0, z6b + 11500 - Date.now()));  // nach den alten 10 s, vor den neuen
+d = await diag();
+const log6b = await logbuchT(t6b);
+check("6b: Abgleich nach dem Neu-Einhängen begrenzt sofort", log6b.filter((x) => x.m.startsWith("begrenzt")).length === 1
+  && J(kurz((await geschrieben()).slice(n6b))) === J([["steuermodus", "pv_charge_limit"], ["pv_ladegrenze", "5000"]]),
+  J({ neu: (await geschrieben()).slice(n6b), log: grenzZeilen(log6b.map((x) => x.m)) }));
+check("6b: kein Lauf aus den alten 10 s (letzter Lauf „start“)", d.letzte?.lauf?.id === "start", J(d.letzte));
 await fenster([16, 22], [46, 52]);
 n6b = (await geschrieben()).length;
 t6b = await haJetzt();
@@ -258,7 +262,7 @@ await sleep(12000);
 check("6b: Stufe aus – nichts geschrieben, kein Logbuch", (await geschrieben()).length === n6b && grenzZeilen(await logbuch(t6b)).length === 0,
   J({ neu: (await geschrieben()).slice(n6b), log: grenzZeilen(await logbuch(t6b)) }));
 check("6b: wieder aktiv (ohne Skript)", (await bremsen("aktiv")).type === "create_entry");
-check("6b: der Takt begrenzt wieder", (await bis(async () => (await wert(SM)) === "pv_charge_limit" && Number(await wert(PVL)) === 5000, 45000)) !== null,
+check("6b: wieder aktiv: begrenzt wieder", (await bis(async () => (await wert(SM)) === "pv_charge_limit" && Number(await wert(PVL)) === 5000, 45000)) !== null,
   J({ sm: await wert(SM), pvl: await wert(PVL) }));
 await sleep(1500);
 
