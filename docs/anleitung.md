@@ -185,7 +185,7 @@ nichts. Löschen tust du selbst. Die **Helfer von 1.x** bleiben: 2.0 liest sie.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.39.1“.
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.40.0“.
 
 Zeigt „Akku-Info“ noch die alte Version: Strg+F5 (Mac: Cmd+Shift+R). In der Companion-App: „Frontend-Cache
 zurücksetzen“ in den Einstellungen der App.

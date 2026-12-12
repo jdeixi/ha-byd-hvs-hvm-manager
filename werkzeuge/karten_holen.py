@@ -30,7 +30,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "3ef645f"  # v1.52.1, veröffentlicht 11.12.2026 (Akku-Zellen 0.39.1: „Rückstand je Modul“ auch ohne Ergebnis mit Grund, Türme richtig zugeordnet, B-097; davor v1.52.0 = 7f7ee2f, B-096)
+STANDARD = "4ca6c53"  # 1.53.0, Stand 11.12.2026 20:26, noch ohne Tag (Akku-Zellen 0.40.0: Werte-Kästchen im Zustandsbericht, B-099; davor v1.52.1 = 3ef645f, B-097; v1.52.0 = 7f7ee2f, B-096)
 LADER = "ha-byd-hvs-hvm-logger.js"
 _ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer

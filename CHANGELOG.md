@@ -28,7 +28,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.52.1 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis 1.53.0 (Integration 1.3.1):
 
 - Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
   kommt ein Hinweis (wie 1.x B-073): Meist schreibt dann ein zweites Programm über Modbus in den Wechselrichter. Ins
@@ -52,6 +52,9 @@ Nachgezogen aus 1.x v1.47.0 bis v1.52.1 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x 1.53.0 (Akku-Zellen 0.40.0, B-099): Im Zustandsbericht (HTML) zeigt ein Kästchen beim Überfahren
+  eines Diagramms (am Handy antippen) alle Werte des Tages; gelbe und rote Tabellenfelder nennen ihre Schwelle. Die
+  Karte selbst bleibt wie 0.39.1.
 - Karten aus 1.x v1.52.1: Akku-Zellen 0.39.1 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
   hat (Option `balance_gain`) und den Rückstand je Modul (Option `module_lag`) – jeweils nur, wenn der Sensor
   aktiviert ist; ohne Ergebnis „noch offen“, „rechnet …“, „Fehler“ oder „keine Daten“ mit Grund im Tooltip, bei
