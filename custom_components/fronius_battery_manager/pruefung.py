@@ -36,6 +36,7 @@ from . import adresse as akku_adresse, altbestand
 from .recorder_lesen import dialekt
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
+                    CONF_LADE_GRENZE_STUFE, LADE_GRENZE_ROLLEN,
                     CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_KALIB_STUFE, CONF_AUSGLEICH_STUFE, CONF_KNOEPFE_STUFE, CONF_WOCHE_STUFE,
                     KALIB_ROLLEN, KALIB_TEXTE, AUSGLEICH_ROLLEN, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, NETZZIEL_ROLLEN, LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, STEUER_OPTIONEN, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
@@ -77,6 +78,8 @@ AUSGLEICH_DOPPELT = "ausgleich_doppelt"  # ab 2.0, Baustein 5 (Z-031)
 AUSGLEICH_HAENGT = "ausgleich_haengt"  # ab 2.0, Baustein 5: Durchgang läuft (Ziel verstellt), niemand führt ihn weiter
 KNOEPFE_DOPPELT = "knoepfe_doppelt"  # ab 2.0, Baustein 5 (Z-031)
 WOCHE_DOPPELT = "woche_doppelt"  # ab 2.0, Baustein 5 (Z-031)
+LADE_GRENZE_DOPPELT = "lade_grenze_doppelt"  # ab 2.0 mit der Lade-Grenze aus 1.x 1.53.0 (Z-031)
+LADE_GRENZE_HAENGT = "lade_grenze_haengt"  # … der Wechselrichter begrenzt (Merker „an“), niemand löst
 RESERVE_HAENGT = "reserve_haengt"  # ab 2.0, Baustein 4: Reserve verstellt (Merker „Aktiv“), niemand führt nach
 LASTSPITZEN_ZAEHLT_NICHT = "lastspitzen_zaehlt_nicht"  # ab 2.0, Baustein 4: Monatsspitzen da, aber niemand zählt
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
@@ -85,7 +88,8 @@ HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VER
             ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT, SANFT_DOPPELT,
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
             LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
-            KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT)
+            KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT, LADE_GRENZE_DOPPELT,
+            LADE_GRENZE_HAENGT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -166,6 +170,11 @@ class Befund:
     ausgleich_haengt: bool = False
     knoepfe_doppelt: tuple[str, ...] = ()
     woche_doppelt: tuple[str, ...] = ()
+    # ab 2.0 mit der Lade-Grenze (1.x 1.53.0): eingeschaltete alte Lade-Grenzen, während sie in 2.0 auf „Aktiv“ steht
+    lade_grenze_doppelt: tuple[str, ...] = ()
+    # … ihr Merker steht auf „an“ und der Steuermodus auf „PV-Ladebegrenzung“, aber weder 2.0 („Aktiv“) noch eine alte
+    # Lade-Grenze läuft – die Ladeleistung aus PV bliebe begrenzt (auch die Lade-Bremse gibt dann an niemanden zurück)
+    lade_grenze_haengt: bool = False
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -178,7 +187,8 @@ class Befund:
                 "netzziel_doppelt": len(self.netzziel_doppelt), "lastspitzen_doppelt": len(self.lastspitzen_doppelt),
                 "reserve_doppelt": len(self.reserve_doppelt), "winter_doppelt": len(self.winter_doppelt),
                 "kalib_doppelt": len(self.kalib_doppelt), "ausgleich_doppelt": len(self.ausgleich_doppelt),
-                "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt)}
+                "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt),
+                "lade_grenze_doppelt": len(self.lade_grenze_doppelt)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -300,6 +310,40 @@ def lade_bremse_haengt(hass: HomeAssistant) -> bool:
     alte = altbestand.alte_lade_bremse(hass, o)
     return alte is not None and not alte
 
+
+
+@callback
+def lade_grenze_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Lade-Grenzen, die noch laufen, obwohl die Lade-Grenze in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_LADE_GRENZE_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_lade_grenze(hass, eigen.options) or ())
+
+
+@callback
+def lade_grenze_haengt(hass: HomeAssistant) -> bool:
+    """Die Lade-Grenze begrenzt (Merker „an“, Steuermodus „PV-Ladebegrenzung“), aber niemand kann sie lösen: 2.0 steht
+    nicht auf „Aktiv“ und keine alte Lade-Grenze ist an. Unklar (Merker kein JSON, Steuermodus unbekannt) = kein
+    Hinweis. Nur gelesen."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_LADE_GRENZE_STUFE) == STUFE_AKTIV:
+        return False
+    o = eigen.options
+    merker = str(o.get("lg_merker") or LADE_GRENZE_ROLLEN["lg_merker"][1] or "")
+    steuermodus = str(o.get("st_steuermodus") or "")
+    opt = str(o.get("lb_opt_pv") or LADE_BREMSE_EINSTELLUNGEN["lb_opt_pv"][1])
+    m, s = hass.states.get(merker), hass.states.get(steuermodus) if steuermodus else None
+    if m is None or s is None or s.state != opt or not m.state.startswith("{"):
+        return False
+    try:
+        an = json.loads(m.state).get("s") == "an"
+    except (ValueError, AttributeError):
+        return False
+    if not an:
+        return False
+    alte = altbestand.alte_lade_grenze(hass, o)
+    return alte is not None and not alte
 
 
 @callback
@@ -629,6 +673,7 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "ladesperre_doppelt": ladesperre_doppelt(hass), "lade_bremse_doppelt": lade_bremse_doppelt(hass),
               "lade_bremse_haengt": lade_bremse_haengt(hass), "entlade_bremse_doppelt": entlade_bremse_doppelt(hass),
               "entlade_bremse_haengt": entlade_bremse_haengt(hass), "vollladen_doppelt": vollladen_doppelt(hass),
+              "lade_grenze_doppelt": lade_grenze_doppelt(hass), "lade_grenze_haengt": lade_grenze_haengt(hass),
               "vollladen_haengt": vollladen_haengt(hass),
               "sanft_doppelt": sanft_doppelt(hass),
               "zeitplan_doppelt": zeitplan_doppelt(hass),
@@ -696,6 +741,7 @@ def hinweise(b: Befund) -> set[str]:
                | ({LADESPERRE_DOPPELT} if b.ladesperre_doppelt else set())
                | ({LADE_BREMSE_DOPPELT} if b.lade_bremse_doppelt else set()) | ({LADE_BREMSE_HAENGT} if b.lade_bremse_haengt else set())
                | ({ENTLADE_BREMSE_DOPPELT} if b.entlade_bremse_doppelt else set())
+               | ({LADE_GRENZE_DOPPELT} if b.lade_grenze_doppelt else set()) | ({LADE_GRENZE_HAENGT} if b.lade_grenze_haengt else set())
                | ({ENTLADE_BREMSE_HAENGT} if b.entlade_bremse_haengt else set())
                | ({VOLLLADEN_DOPPELT} if b.vollladen_doppelt else set()) | ({VOLLLADEN_HAENGT} if b.vollladen_haengt else set())
                | ({SANFT_DOPPELT} if b.sanft_doppelt else set()) | ({ZEITPLAN_DOPPELT} if b.zeitplan_doppelt else set())

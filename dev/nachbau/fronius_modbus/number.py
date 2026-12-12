@@ -30,7 +30,7 @@ class Zahl(NumberEntity):
 
     @property
     def available(self) -> bool:
-        return not self.z.weg
+        return not self.z.weg and (self.key != "pv_ladegrenze" or self.z.pv_da())
 
     @property
     def native_value(self):

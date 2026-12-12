@@ -97,7 +97,8 @@ def woche_rollen(options: dict[str, Any], hass: HomeAssistant, entry_id: str) ->
     for opt, feld in WOCHE_LISTEN.items():
         liste = _liste(options.get(opt))
         if opt == "wb_stufen":
-            liste = liste or WB.STUFEN_1X  # leer = die zwölf Helfer von 1.x
+            # leer = die zwölf Helfer von 1.x; die alte Vorgabe (elf, vor 1.53.0) ebenso – die Stellen bleiben gleich
+            liste = WB.STUFEN_1X if not liste or tuple(liste) == WB.STUFEN_1X_ALT else liste
         werte[feld] = liste
     return WB.WochenberichtRollen(**werte)
 

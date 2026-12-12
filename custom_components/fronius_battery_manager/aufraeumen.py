@@ -69,19 +69,19 @@ TITEL = {
            "vollladen": "Vollladen", "sanft": "Sanftes Netzladen", "zeitplan": "Zeitplan", "netzziel": "Netzziel",
            "lastspitzen": "Lastspitzen", "reserve": "Reserve nachführen", "winter": "Winter-Schonung",
            "kalib": "Kalibrierhilfe", "ausgleich": "Ausgleichs-Halten", "knoepfe": "Knöpfe in Meldungen",
-           "woche": "Wochenbericht"},
+           "woche": "Wochenbericht", "lade_grenze": "Lade-Grenze"},
     "en": {"zell": "Cell warning", "frueh": "Early warning", "steuerung": "Battery control", "halten": "Charge & hold",
            "ladesperre": "Charge block", "lade_bremse": "Charge brake", "entlade_bremse": "Discharge brake",
            "vollladen": "Full charge", "sanft": "Gentle grid charging", "zeitplan": "Schedule", "netzziel": "Grid target",
            "lastspitzen": "Peak loads", "reserve": "Follow-down reserve", "winter": "Winter care",
            "kalib": "Calibration aid", "ausgleich": "Balancing hold", "knoepfe": "Buttons in notifications",
-           "woche": "Weekly report"},
+           "woche": "Weekly report", "lade_grenze": "Charge limit"},
 }
 DIALOG = {
     "de": {"zell": "Zell- und Frühwarnung", "frueh": "Zell- und Frühwarnung", "ladesperre": "Laden & Halten",
-           "lade_bremse": "Bremsen", "entlade_bremse": "Bremsen"},
+           "lade_bremse": "Bremsen", "entlade_bremse": "Bremsen", "lade_grenze": "Bremsen"},
     "en": {"zell": "Cell and early warning", "frueh": "Cell and early warning", "ladesperre": "Charge & hold",
-           "lade_bremse": "Brakes", "entlade_bremse": "Brakes"},
+           "lade_bremse": "Brakes", "entlade_bremse": "Brakes", "lade_grenze": "Brakes"},
 }
 
 

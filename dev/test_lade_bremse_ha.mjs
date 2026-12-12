@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "fa55ba9"; // Paket 1.53.0 (mit „zurück an die Lade-Grenze“), noch ohne Tag
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -93,7 +93,7 @@ const steuerung = (stufe, wr = WR) => optionen("steuerung", { steuerung_stufe: s
 const EIGEN = { lb_pv_grenze: PVL, lb_zelle_max: ZMAX, lb_leistung: LEISTUNG, lb_zelle_nr: ZNR, lb_zellen: ZJM, lb_freigabe: 12800,
   lb_opt_pv: "pv_charge_limit" };
 const bremsen = (stufe, eigen = EIGEN) => optionen("bremsen", { lade_bremse: { lade_bremse_stufe: stufe, ...eigen },
-  entlade_bremse: { entlade_bremse_stufe: "aus" } });  // ab der Entlade-Bremse: zweiter Abschnitt im selben Dialog (hier aus)
+  entlade_bremse: { entlade_bremse_stufe: "aus" }, lade_grenze: { lade_grenze_stufe: "aus" } });  // weitere Abschnitte im selben Dialog (hier aus)
 const BP = path.join(dir, "blueprints", "automation", "test");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);

@@ -14,7 +14,7 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "helfer": [entity_id, …] # Stufen-Helfer, die 2.0 für die Funktion liest (Netzziel: zwei)
     }, …}}
 
-Schlüssel: die elf aus ``AKS_AUTO_BP`` der Karte, dazu ``fronius_akku_laden_halten`` (Ausgleichs-Halten braucht es)
+Schlüssel: die zwölf aus ``AKS_AUTO_BP`` der Karte (ab 0.40.0 mit der Lade-Grenze), dazu ``fronius_akku_laden_halten`` (Ausgleichs-Halten braucht es)
 und ``fronius_akku_steuerung``. Unbekannte Schlüssel ignoriert die Karte, fehlende nimmt sie wie ohne 2.0.
 """
 
@@ -41,6 +41,7 @@ FUNKTIONEN: dict[str, tuple[str, tuple[str, ...]]] = {
     "fronius_akku_netzziel": ("netzziel", ("stufe_k", "stufe_f")),
     "fronius_akku_winter_schonung": ("winter", ("stufe",)),
     "fronius_akku_ausgleich": ("ausgleich", ("stufe",)),
+    "fronius_akku_lade_grenze": ("lade_grenze", ("stufe",)),  # ab Karte 0.40.0 (1.x fa55ba9, B-102)
 }
 
 

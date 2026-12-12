@@ -210,6 +210,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["lade_bremse"] = rt.lade_bremse.diagnose()
         if getattr(rt, "entlade_bremse", None) is not None:
             data["entlade_bremse"] = rt.entlade_bremse.diagnose()
+        if getattr(rt, "lade_grenze", None) is not None:
+            data["lade_grenze"] = rt.lade_grenze.diagnose()
         if getattr(rt, "vollladen", None) is not None:
             data["vollladen"] = rt.vollladen.diagnose()
         if getattr(rt, "sanft", None) is not None:

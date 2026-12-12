@@ -11764,6 +11764,115 @@
      "sensor.netzstatus": "on_grid"
     }
    }
+  },
+  {
+   "name": "74 eigene Lade-Bremse ohne Merker senkt die Zahl (1.x g15): warten, solange sie eine Grenze hat, dann nachstellen",
+   "minuten": 4,
+   "welt": {
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+    "wr": "pv_charge_limit",
+    "pvl": 5000,
+    "bstufe": "Aktiv",
+    "ereignisse": [
+     [
+      20,
+      "input_number.akku_bremse_grenze",
+      "3000.0",
+      [
+       null,
+       "lade_bremse"
+      ]
+     ],
+     [
+      20,
+      "number.pv_ladegrenze",
+      "3000.0",
+      [
+       null,
+       "lade_bremse"
+      ]
+     ],
+     [
+      100,
+      "input_number.akku_bremse_grenze",
+      "0.0",
+      [
+       null,
+       "lade_bremse"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "PV-Ladebegrenzung stand auf 3000 W – auf 5 kW nachgestellt",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Battery charge limit",
+      "PV charge limit was 3000 W – set back to 5 kW",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
   }
  ]
 }

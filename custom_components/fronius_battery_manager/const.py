@@ -215,7 +215,35 @@ LADE_BREMSE_BP_EINGABEN = {"pv_limit_entity": "lb_pv_grenze", "cell_max_entity":
                            "cell_max_no_entity": "lb_zelle_nr", "cells_per_module_entity": "lb_zellen",
                            "brake_mode_entity": "lb_stufe", "brake_start_entity": "lb_start", "brake_release_entity": "lb_frei",
                            "brake_min_power_entity": "lb_mindest", "brake_limit_entity": "lb_grenze",
-                           "release_power": "lb_freigabe", "option_pv_limit": "lb_opt_pv"}
+                           "release_power": "lb_freigabe", "option_pv_limit": "lb_opt_pv",
+                           # ab 1.53.0: Stufe und Merker der Lade-Grenze (Optionen der Lade-Grenze, eine je Entität)
+                           "cap_mode_entity": "lg_stufe", "cap_memo_entity": "lg_merker"}
+
+# Lade-Grenze (2.0 – lade_grenze.py, lade_grenze_kern.py; aus 1.x fa55ba9, B-102, Paket 1.53.0). Eigene Stufe (Vorgabe
+# „aus“) im Dialog „Bremsen“. Der Helfer „Stufe der Lade-Grenze“ von 1.x bleibt der Schalter der Karte. Eine Option je
+# Entität: Gemeinsam mit der Steuerung Akku-Modus, Speicher-Steuermodus, Ladestand, Merker „Bremse greift ein“ und die
+# Optionen „auto“ / „Entladen sperren“; mit der Lade-Bremse die PV-Ladebegrenzung, die Akku-Leistung, Stufe und Grenze der
+# Bremse und die Option „PV-Ladebegrenzung“; die Notstrom-Sensoren leer = die von Laden & Halten. Die Lade-Bremse liest
+# Stufe und Merker der Lade-Grenze (sie gibt beim Lösen an sie zurück).
+CONF_LADE_GRENZE_STUFE = "lade_grenze_stufe"
+CONF_LADE_GRENZE_SKRIPT = "lg_skript"  # script.<…> nach dem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)
+LADE_GRENZE_GEMEINSAM = {"st_modus": "modus", "st_steuermodus": "steuermodus", "st_soc": "soc", "st_bremse": "bremse_eingriff"}
+LADE_GRENZE_PFLICHT_GEMEINSAM = ("st_modus", "st_steuermodus", "st_soc")
+LADE_GRENZE_VON_BREMSE = {"lb_pv_grenze": "pv_grenze", "lb_leistung": "leistung", "lb_stufe": "bremse_stufe",
+                          "lb_grenze": "bremse_grenze"}  # Option der Lade-Bremse → Feld in LadeGrenzeRollen
+LADE_GRENZE_PFLICHT_BREMSE = ("lb_pv_grenze", "lb_leistung")
+LADE_GRENZE_ROLLEN = {  # Option → (Feld in lade_grenze_kern.LadeGrenzeRollen, Vorgabe, Pflicht)
+    "lg_stufe": ("stufe", "input_select.akku_lade_grenze", True),
+    "lg_werte": ("werte", "input_text.akku_lade_grenze_werte", False),
+    "lg_merker": ("merker", "input_text.akku_lade_grenze_merker", True),
+}
+LADE_GRENZE_LISTEN = {"lg_backup": ("backup", "lh_backup"), "lg_netzstatus": ("netzstatus", "lh_netzstatus")}
+# Eingaben des Blueprints fronius_akku_lade_grenze (1.x) → Option: die eigenen und die, die der Dialog „Bremsen“ im
+# Abschnitt Lade-Bremse speichert (nicht die der Steuerung – die speichert dieser Dialog nicht)
+LADE_GRENZE_BP_EINGABEN = {"cap_mode_entity": "lg_stufe", "cap_values_entity": "lg_werte", "cap_memo_entity": "lg_merker",
+                           "backup_entities": "lg_backup", "grid_status_entities": "lg_netzstatus",
+                           "pv_limit_entity": "lb_pv_grenze", "power_entity": "lb_leistung", "brake_mode_entity": "lb_stufe",
+                           "brake_limit_entity": "lb_grenze", "option_pv_limit": "lb_opt_pv"}
 
 # Entlade-Bremse (2.0, Baustein 2 – entlade_bremse.py, entlade_bremse_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
 # „Bremsen“. Der Helfer „Stufe der Entlade-Bremse“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam mit der

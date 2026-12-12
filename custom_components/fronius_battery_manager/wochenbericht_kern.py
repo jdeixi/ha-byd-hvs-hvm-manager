@@ -57,6 +57,7 @@ STUFEN_1X = ("input_select.akku_lade_bremse", "input_select.akku_kalibrierhilfe"
              "input_select.akku_netzladen_sanft", "input_select.akku_vollladen", "input_select.akku_reserve_nachfuhren",
              "input_select.akku_zeitplan", "input_select.akku_lastspitzen", "input_select.akku_einspeisen",
              "input_select.akku_winter_schonung", "input_select.akku_ausgleich", "input_select.akku_lade_grenze")
+STUFEN_1X_ALT = STUFEN_1X[:11]  # die Vorgabe vor 1.53.0: gespeichert gilt sie wie die heutige (dieselben Stellen)
 
 TEXTE = {
     "de": {"titel": "Akku – deine Woche", "knopf": "Prüfstand öffnen", "tag": " Tag", "tage": " Tagen",

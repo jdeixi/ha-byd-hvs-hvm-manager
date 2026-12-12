@@ -142,6 +142,8 @@ class Hinweise:
                                               # ab 2.0, Baustein 2: alte Lade-Bremsen (auch handgeschriebene)
                                               "lade_bremse_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lade_bremse_doppelt),
                                               "entlade_bremse_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.entlade_bremse_doppelt),
+                                              # ab 2.0 mit der Lade-Grenze aus 1.x 1.53.0
+                                              "lade_grenze_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lade_grenze_doppelt),
                                               "vollladen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.vollladen_doppelt),
                                               # ab 2.0, Baustein 3
                                               "sanft_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.sanft_doppelt),

@@ -529,6 +529,17 @@ def szenarien():  # noqa: C901, PLR0915
         return not logs(s, "würde lösen", "would release"), f"Logbuch {s.logbuch}"
     add("73 Nur beobachten, würde begrenzen, Ladestand 78 %: bleibt dabei", 4, c73, stufe="Nur beobachten",
         ereignisse=[(100, SOC, "78", None)])
+
+    # 1.x dev/b102 g15: eine eigene Lade-Bremse ohne den Merker „greift ein“ senkt die Zahl. Die Grenze wartet, solange die
+    # Bremse eine Grenze hat (Stufe Aktiv und Grenze > 0), und stellt danach selbst wieder p ein (Zweig 3, ± 60 W).
+    def c74(s):
+        z = [x for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value" and x[3] == PVL]
+        return (zahlen(s) == [5000] and z[0][0] >= 100 and not modi(s) and s.st[PVL] == "5000.0"
+                and bool(logs(s, "stand auf 3000 W", "was 3000 W"))), f"Spur {[x[:4] for x in s.spur]}, Logbuch {s.logbuch}"
+    add("74 eigene Lade-Bremse ohne Merker senkt die Zahl (1.x g15): warten, solange sie eine Grenze hat, dann nachstellen",
+        4, c74, merker='{"s":"an","w":5000,"t":1}', wr=PV, pvl=5000, bstufe="Aktiv",
+        ereignisse=[(20, BGRENZE, "3000.0", (None, "lade_bremse")), (20, PVL, "3000.0", (None, "lade_bremse")),
+                    (100, BGRENZE, "0.0", (None, "lade_bremse"))])
     return R
 
 

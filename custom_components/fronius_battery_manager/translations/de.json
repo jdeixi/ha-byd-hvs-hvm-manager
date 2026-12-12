@@ -46,7 +46,7 @@
           "warnungen": "Zell- und Frühwarnung",
           "steuerung": "Akku-Steuerung (Modus, Laden aus Netz)",
           "laden_halten": "Laden & Halten (Notstromreserve, Ladesperre)",
-          "bremsen": "Bremsen (Lade- und Entlade-Bremse)",
+          "bremsen": "Bremsen (Lade-Bremse, Entlade-Bremse, Lade-Grenze)",
           "vollladen": "Vollladen (BMS genau halten)",
           "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
           "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)",
@@ -263,7 +263,7 @@
       },
       "bremsen": {
         "title": "Bremsen",
-        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang) und liegt der Ladestand unter dem Höchstwert, hebt sie die Notstromreserve auf den aktuellen Ladestand (mindestens 5 %) und merkt sich die alte. Gelöst wird 3 Punkte über der angehobenen Reserve, bei Stromausfall, in einem anderen Akku-Modus, wenn Laden & Halten startet oder ihr Stufen-Helfer wechselt – dann kommt die alte Reserve zurück. Ausnahme alle N Tage: Ist die letzte Leer-Kalibrierung des BMS länger her, darf der Akku leer laufen – wie die Automation „Entlade-Bremse“ von 1.x. Die Karte schaltet sie mit ihrem Stufen-Helfer von 1.x; **Aktiv** wirkt nur, solange keine alte Entlade-Bremse an ist. Gerade eingeschaltet: {alte_eb}.",
+        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang) und liegt der Ladestand unter dem Höchstwert, hebt sie die Notstromreserve auf den aktuellen Ladestand (mindestens 5 %) und merkt sich die alte. Gelöst wird 3 Punkte über der angehobenen Reserve, bei Stromausfall, in einem anderen Akku-Modus, wenn Laden & Halten startet oder ihr Stufen-Helfer wechselt – dann kommt die alte Reserve zurück. Ausnahme alle N Tage: Ist die letzte Leer-Kalibrierung des BMS länger her, darf der Akku leer laufen – wie die Automation „Entlade-Bremse“ von 1.x. Die Karte schaltet sie mit ihrem Stufen-Helfer von 1.x; **Aktiv** wirkt nur, solange keine alte Entlade-Bremse an ist. Gerade eingeschaltet: {alte_eb}.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der eingestellten Leistung (Standard 5 kW) – ab einem Ladestand (Standard 80 %) oder immer; Leistung, Ladestand und „immer“ stellt die Karte im Werte-Helfer ein. Lädt der Akku nahe der Grenze, wählt sie den Speicher-Steuermodus „PV-Ladebegrenzung“ und schreibt die Grenze. Gelöst wird nach 2 Minuten ohne Laden, 3 Punkte unter dem Startwert, bei Stromausfall, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer nicht mehr auf „Aktiv“ steht – wie die Automation „Lade-Grenze“ aus 1.x (ab 1.53.0). Die Lade-Bremse hat Vorrang und gibt beim Lösen an sie zurück. PV-Ladebegrenzung, Akku-Leistung und die Option „PV-Ladebegrenzung“ kommen aus dem Abschnitt Lade-Bremse, Akku-Modus, Steuermodus und Ladestand aus „Akku-Steuerung“. **Aktiv** wirkt nur, solange keine alte Lade-Grenze an ist. Gerade eingeschaltet: {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Lade-Bremse",
@@ -328,6 +328,26 @@
               "eb_backup": "Leer = die aus „Laden & Halten“.",
               "eb_netzstatus": "Leer = die aus „Laden & Halten“.",
               "eb_ausnahme_tage": "0 = nie."
+            }
+          },
+          "lade_grenze": {
+            "name": "Lade-Grenze",
+            "data": {
+              "lade_grenze_stufe": "Stufe",
+              "lg_stufe": "Stufen-Helfer der Lade-Grenze",
+              "lg_werte": "Werte der Lade-Grenze (Karte)",
+              "lg_merker": "Merker der Lade-Grenze",
+              "lg_backup": "Notstrom aktiv",
+              "lg_netzstatus": "Netzstatus",
+              "lg_skript": "Skript nach dem Lösen"
+            },
+            "data_description": {
+              "lg_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x. Die Lade-Bremse liest ihn auch.",
+              "lg_werte": "Text-Helfer mit Leistung, Ladestand und „immer“ von der Karte. Ohne ihn: 5 kW ab 80 %. Leer = Vorgabe.",
+              "lg_merker": "Text-Helfer; hier merkt sich die Lade-Grenze, ob sie begrenzt. Die Lade-Bremse liest ihn auch. Leer = Vorgabe.",
+              "lg_backup": "Leer = die aus „Laden & Halten“.",
+              "lg_netzstatus": "Leer = die aus „Laden & Halten“.",
+              "lg_skript": "Freiwillig, läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
             }
           }
         }
@@ -839,7 +859,8 @@
       "kalib_unvollstaendig": "Kalibrierhilfe: Eine Entität fehlt – nötig sind Akku-Leistung, tiefste Zelle, Akkuspannung, Türme, Entladebegrenzung und die Helfer Stufe und zuletzt, dazu im Dialog „Akku-Steuerung“ Ladestand und Speicher-Steuermodus und in „Bremsen“ der Merker der Kalibrierhilfe.",
       "ausgleich_unvollstaendig": "Ausgleichs-Halten: Eine Entität fehlt – nötig sind Zellen, Spreizung, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, „Laden & Halten“ und dessen Merker für die Entladesperre, in „Laden & Halten“ „Halten bis“ und in „Bremsen“ der Merker der Kalibrierhilfe.",
       "knoepfe_unvollstaendig": "Knöpfe in Meldungen: Eine Entität fehlt – nötig sind im Dialog „Akku-Steuerung“ der Schalter „Laden & Halten“ und in „Vollladen“ der Helfer „aussetzen bis“.",
-      "woche_unvollstaendig": "Wochenbericht: Eine Entität fehlt – nötig sind der Merker und im Dialog „Akku-Steuerung“ Akku-Modus und Ladestand."
+      "woche_unvollstaendig": "Wochenbericht: Eine Entität fehlt – nötig sind der Merker und im Dialog „Akku-Steuerung“ Akku-Modus und Ladestand.",
+      "lade_grenze_unvollstaendig": "Lade-Grenze: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und die Akku-Leistung (Abschnitt Lade-Bremse) und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus."
     }
   },
   "issues": {
@@ -982,6 +1003,14 @@
     "woche_doppelt": {
       "title": "Alte Automation „Akku – Wochenbericht“ läuft noch",
       "description": "Der Wochenbericht von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen zählen und melden noch: {woche_links}. Damit der Bericht nicht doppelt kommt, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "lade_grenze_doppelt": {
+      "title": "Alte Automation „Lade-Grenze“ läuft noch",
+      "description": "Die Lade-Grenze von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {lade_grenze_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+    },
+    "lade_grenze_haengt": {
+      "title": "Lade-Grenze: niemand löst die Begrenzung",
+      "description": "Der Merker der Lade-Grenze steht auf „begrenzt“ und der Wechselrichter begrenzt das PV-Laden, aber weder die Lade-Grenze von Fronius Battery Manager steht auf „Aktiv“ noch ist eine alte Lade-Grenze an. Die Ladeleistung aus PV bliebe begrenzt. Stelle die Lade-Grenze auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – dann löst sie die Begrenzung von selbst. Dieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {

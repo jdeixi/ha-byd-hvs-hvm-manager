@@ -30,7 +30,8 @@ class Steuermodus(SelectEntity):
     async def async_select_option(self, option: str) -> None:
         self.z.schreiben("steuermodus", option)
         self.z.modus = option
-        self.async_write_ha_state()
+        self.z.modus_gewaehlt(str(option))
+        self.z.aktualisieren() if self.z.pv_echt else self.async_write_ha_state()
         rf = self.z.rueckfall
         if rf and str(option) != str(rf.get("wert")):  # B-073: ein zweites Programm stellt zurück
             from homeassistant.core import callback  # noqa: PLC0415

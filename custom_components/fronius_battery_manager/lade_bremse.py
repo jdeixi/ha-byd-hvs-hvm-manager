@@ -4,7 +4,8 @@ Hängt den Ablauf aus lade_bremse_kern.py an Home Assistant (Auslöser: ausloese
 und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Bremsen“. Gemeinsam mit der Steuerung: Akku-Modus,
 Speicher-Steuermodus, Ladestand, Merker „Bremse greift ein“ (den liest die Steuerung) und die Option „auto“. Eigen: die
 Sensoren der Zellen und der Akku-Leistung, die Helfer der Bremse (Stufe, Start, Freigabe, Mindestleistung, Grenze), die
-PV-Ladebegrenzung des Wechselrichters, Freigabeleistung, Option „PV-Ladebegrenzung“ und ein Skript nach dem Lösen.
+PV-Ladebegrenzung des Wechselrichters, Freigabeleistung, Option „PV-Ladebegrenzung“ und ein Skript nach dem Lösen. Ab
+1.53.0 liest sie Stufe und Merker der Lade-Grenze (deren Optionen) und gibt beim Lösen an sie zurück.
 
 **Zwei Stufen:** Der Helfer „Stufe der Lade-Bremse“ von 1.x bleibt der Schalter der Karte (Aus / Nur beobachten /
 Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Lade-Bremse an ist
@@ -23,10 +24,12 @@ from . import lade_bremse_kern as LB
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_LADE_BREMSE_STUFE, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_GEMEINSAM,
-                    LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN, STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS)
+                    LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN, LADE_GRENZE_ROLLEN, STEUER_OPTIONEN, STEUER_ROLLEN,
+                    STUFE_AUS)
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
+LADE_BREMSE_LADE_GRENZE = {"lg_stufe": "lg_stufe", "lg_merker": "lg_merker"}  # Option der Lade-Grenze → Feld
 
 
 def lade_bremse_rollen(options: dict[str, Any]) -> LB.LadeBremseRollen | None:
@@ -42,6 +45,9 @@ def lade_bremse_rollen(options: dict[str, Any]) -> LB.LadeBremseRollen | None:
         if pflicht and not wert:
             return None
         werte[feld] = wert
+    # ab 1.53.0: Stufe und Merker der Lade-Grenze (fehlen sie in HA, gibt die Bremse wie vor 1.53.0 frei)
+    for opt, feld in LADE_BREMSE_LADE_GRENZE.items():
+        werte[feld] = str(options.get(opt) or LADE_GRENZE_ROLLEN[opt][1] or "").strip() or None
     return LB.LadeBremseRollen(**werte)
 
 
@@ -75,7 +81,7 @@ class LadeBremseTreiber(AusloeserTreiber):
     def _stand(self) -> tuple:
         o = self.entry.options
         keys = (CONF_LADE_BREMSE_STUFE, CONF_LADE_BREMSE_SKRIPT, "st_opt_auto", *LADE_BREMSE_GEMEINSAM, *LADE_BREMSE_ROLLEN,
-                *LADE_BREMSE_EINSTELLUNGEN)
+                *LADE_BREMSE_EINSTELLUNGEN, *LADE_BREMSE_LADE_GRENZE)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

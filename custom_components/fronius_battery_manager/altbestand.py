@@ -33,7 +33,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 
 from . import const as _const
-from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
+from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_LADE_GRENZE_SKRIPT, LADE_GRENZE_BP_EINGABEN, LADE_GRENZE_ROLLEN,
+                    CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
                     STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
@@ -403,6 +404,36 @@ def lade_bremse_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     skript = _skript(eingaben.get("release_actions"))
     if skript:
         optionen[CONF_LADE_BREMSE_SKRIPT] = skript
+    return optionen
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Lade-Grenze (aus 1.x 1.53.0, fa55ba9)
+
+LADE_GRENZE_BLUEPRINTS = ("fronius_akku_lade_grenze.yaml", "fronius_akku_lade_grenze_en.yaml")
+
+
+def lade_grenze_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
+    """Woran eine handgeschriebene Lade-Grenze zu erkennen ist: sie schreibt den Merker oder schaltet nach der Stufe."""
+    return tuple(e for opt in ("lg_merker", "lg_stufe")
+                 if (e := str(options.get(opt) or LADE_GRENZE_ROLLEN[opt][1] or "").strip()))
+
+
+@callback
+def alte_lade_grenze(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Lade-Grenzen: aus dem Blueprint von 1.x und ohne Blueprint jede, die laut HA den Merker oder die
+    Stufe der Lade-Grenze nennt. Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    return _alte_bp(hass, LADE_GRENZE_BLUEPRINTS, lade_grenze_merkmale(options), "Lade-Grenze")
+
+
+@callback
+def lade_grenze_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Abschnitt „Lade-Grenze“ (und die PV-Ladebegrenzung, Akku-Leistung, Stufe und Grenze der Bremse im
+    Abschnitt „Lade-Bremse“) aus der alten Automation – nur aus dem Blueprint und nur, wenn es genau eine gibt."""
+    optionen, eingaben = _bp_vorgaben(hass, LADE_GRENZE_BLUEPRINTS, LADE_GRENZE_BP_EINGABEN, "Lade-Grenze")
+    skript = _skript(eingaben.get("release_actions"))
+    if skript:
+        optionen[CONF_LADE_GRENZE_SKRIPT] = skript
     return optionen
 
 
@@ -1058,6 +1089,7 @@ def woche_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
 UMZUG_VORGABEN: dict[str, Any] = {
     "steuerung": lambda h: steuer_vorgaben(h)[0], "halten": lambda h: halten_vorgaben(h)[0],
     "ladesperre": ladesperre_vorgaben, "lade_bremse": lade_bremse_vorgaben, "entlade_bremse": entlade_bremse_vorgaben,
+    "lade_grenze": lade_grenze_vorgaben,
     "vollladen": vollladen_vorgaben, "sanft": sanft_vorgaben, "zeitplan": zeitplan_vorgaben,
     "netzziel": netzziel_vorgaben, "lastspitzen": lastspitzen_vorgaben, "reserve": reserve_vorgaben,
     "winter": winter_vorgaben, "kalib": kalib_vorgaben, "ausgleich": ausgleich_vorgaben, "knoepfe": knoepfe_vorgaben,
@@ -1117,6 +1149,8 @@ _AUFRAEUM: dict[str, tuple[str, str, tuple[str, ...], Any, Any]] = {
                     alte_lade_bremse),
     "entlade_bremse": (_const.CONF_ENTLADE_BREMSE_STUFE, _const.STUFE_AUS, ENTLADE_BREMSE_BLUEPRINTS,
                        entlade_bremse_merkmale, alte_entlade_bremse),
+    "lade_grenze": (_const.CONF_LADE_GRENZE_STUFE, _const.STUFE_AUS, LADE_GRENZE_BLUEPRINTS, lade_grenze_merkmale,
+                    alte_lade_grenze),
     "vollladen": (_const.CONF_VOLLLADEN_STUFE, _const.STUFE_AUS, VOLLLADEN_BLUEPRINTS, vollladen_merkmale, alte_vollladen),
     "sanft": (_const.CONF_SANFT_STUFE, _const.STUFE_AUS, SANFT_BLUEPRINTS, sanft_merkmale, alte_sanft),
     "zeitplan": (_const.CONF_ZEITPLAN_STUFE, _const.STUFE_AUS, ZEITPLAN_BLUEPRINTS, zeitplan_merkmale, alte_zeitplan),

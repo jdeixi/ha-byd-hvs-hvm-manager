@@ -21,10 +21,12 @@ FK = importlib.util.module_from_spec(_spec)
 sys.modules["funktionen_kern"] = FK
 _spec.loader.exec_module(FK)
 
-# Die elf Schlüssel aus AKS_AUTO_BP der Akku-Steuerungs-Karte (1.x, Stand 0.38.6) – abgestimmt mit „Entwicklung“
+# Die zwölf Schlüssel aus AKS_AUTO_BP der Akku-Steuerungs-Karte (1.x, Stand 0.40.0 = fa55ba9) – abgestimmt mit
+# „Entwicklung“ (Lade-Grenze unter dem Blueprint-Namen, so sucht die Karte)
 KARTE = {"fronius_akku_zeitplan", "fronius_akku_vollladen", "akku_reserve_nachfuehren", "fronius_akku_lade_bremse",
          "fronius_akku_netzladen_sanft", "fronius_akku_entlade_bremse", "fronius_akku_kalibrierhilfe",
-         "fronius_akku_lastspitzen", "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich"}
+         "fronius_akku_lastspitzen", "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich",
+         "fronius_akku_lade_grenze"}
 
 # Attribut in runtime_data → (Datei des Treibers, Datei des Kerns)
 DATEIEN = {"steuerung": ("steuerung", "steuerung_kern"), "halten": ("halten", "laden_halten_kern"),
@@ -33,7 +35,7 @@ DATEIEN = {"steuerung": ("steuerung", "steuerung_kern"), "halten": ("halten", "l
            "sanft": ("netzladen_sanft", "netzladen_sanft_kern"), "entlade_bremse": ("entlade_bremse", "entlade_bremse_kern"),
            "kalib": ("kalibrierhilfe", "kalibrierhilfe_kern"), "lastspitzen": ("lastspitzen", "lastspitzen_kern"),
            "netzziel": ("netzziel", "netzziel_kern"), "winter": ("winter_schonung", "winter_schonung_kern"),
-           "ausgleich": ("ausgleich", "ausgleich_kern")}
+           "ausgleich": ("ausgleich", "ausgleich_kern"), "lade_grenze": ("lade_grenze", "lade_grenze_kern")}
 
 
 class Eintrag(unittest.TestCase):

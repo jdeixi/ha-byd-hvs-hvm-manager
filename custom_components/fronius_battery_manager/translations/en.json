@@ -46,7 +46,7 @@
           "warnungen": "Cell and early warning",
           "steuerung": "Battery control (mode, charge from grid)",
           "laden_halten": "Charge & hold (backup reserve, charge block)",
-          "bremsen": "Brakes (charge and discharge brake)",
+          "bremsen": "Brakes (charge brake, discharge brake, charge limit)",
           "vollladen": "Full charge (keep the BMS accurate)",
           "netzladen_sanft": "Gentle grid charging (lower the power at the end)",
           "zeitplan": "Schedule (charge & hold by time of day)",
@@ -263,7 +263,7 @@
       },
       "bremsen": {
         "title": "Brakes",
-        "description": "**Charge brake:** when the highest cell rises above the start value while charging, the PV charging power is limited (storage control mode \"PV charge limit\") to 80 % of the charging power, never below the minimum power, and lowered further every 30 s. Below the release value, with a full battery, when it no longer charges, in another battery mode or when its level helper goes to \"Off\", the brake is released – like the 1.x automation \"Charge brake\".\n\nThe card still switches the brake with the level helper from 1.x (Off / Observe only / Active). The level here only says who carries it out. Battery mode, storage control mode, state of charge, the flag \"brake active\" and the option \"auto\" are set in the \"Battery control\" dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old charge brake is switched on – also not a hand-written one that names the limit or the level helper. Switched on right now: {alte_lb}.\n\n**Discharge brake:** when the lowest cell drops below the threshold (one minute) while discharging below the maximum state of charge, the backup reserve is raised to the current state of charge (at least 5 %) and the old reserve is remembered. It is released 3 points above the raised reserve, on a power outage, in another battery mode, when charge & hold starts or when its level helper changes – and the old reserve is restored. Exception every N days: if the last empty calibration of the BMS is longer ago, the battery may run empty – like the 1.x automation \"Discharge brake\". The card switches it with its level helper from 1.x; **Active** takes effect only when no old discharge brake is switched on. Switched on right now: {alte_eb}.",
+        "description": "**Charge brake:** when the highest cell rises above the start value while charging, the PV charging power is limited (storage control mode \"PV charge limit\") to 80 % of the charging power, never below the minimum power, and lowered further every 30 s. Below the release value, with a full battery, when it no longer charges, in another battery mode or when its level helper goes to \"Off\", the brake is released – like the 1.x automation \"Charge brake\".\n\nThe card still switches the brake with the level helper from 1.x (Off / Observe only / Active). The level here only says who carries it out. Battery mode, storage control mode, state of charge, the flag \"brake active\" and the option \"auto\" are set in the \"Battery control\" dialog.\n\n**Observe only** writes nothing; the logbook shows what 2.0 would have done. **Active** takes effect only when no old charge brake is switched on – also not a hand-written one that names the limit or the level helper. Switched on right now: {alte_lb}.\n\n**Discharge brake:** when the lowest cell drops below the threshold (one minute) while discharging below the maximum state of charge, the backup reserve is raised to the current state of charge (at least 5 %) and the old reserve is remembered. It is released 3 points above the raised reserve, on a power outage, in another battery mode, when charge & hold starts or when its level helper changes – and the old reserve is restored. Exception every N days: if the last empty calibration of the BMS is longer ago, the battery may run empty – like the 1.x automation \"Discharge brake\". The card switches it with its level helper from 1.x; **Active** takes effect only when no old discharge brake is switched on. Switched on right now: {alte_eb}.\n\n**Charge limit:** the battery charges from PV with at most the set power (default 5 kW) – from a state of charge (default 80 %) or always; the card sets power, state of charge and \"always\" in the values helper. When the battery charges close to the limit, it selects the storage control mode \"PV charge limit\" and writes the limit. It is released after 2 minutes without charging, 3 points below the start value, on a power outage, in another battery mode or when its level helper is no longer \"Active\" – like the 1.x automation \"Charge limit\" (from 1.53.0). The charge brake has priority and hands back to it when it releases. PV charge limit, battery power and the option \"PV charge limit\" come from the charge brake section; battery mode, storage control mode and state of charge from \"Battery control\". **Active** takes effect only while no old charge limit is switched on. Switched on right now: {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Charge brake",
@@ -328,6 +328,26 @@
               "eb_backup": "Empty = the ones from \"Charge & hold\".",
               "eb_netzstatus": "Empty = the ones from \"Charge & hold\".",
               "eb_ausnahme_tage": "0 = never."
+            }
+          },
+          "lade_grenze": {
+            "name": "Charge limit",
+            "data": {
+              "lade_grenze_stufe": "Level",
+              "lg_stufe": "Level helper of the charge limit",
+              "lg_werte": "Values of the charge limit (card)",
+              "lg_merker": "Memo of the charge limit",
+              "lg_backup": "Backup power active",
+              "lg_netzstatus": "Grid status",
+              "lg_skript": "Script after releasing"
+            },
+            "data_description": {
+              "lg_stufe": "Off / Observe only / Active – switched by the card. Empty = default from the 1.x helper file. The charge brake reads it too.",
+              "lg_werte": "Text helper with power, state of charge and \"always\" from the card. Without it: 5 kW from 80 %. Empty = default.",
+              "lg_merker": "Text helper; the charge limit remembers here whether it limits. The charge brake reads it too. Empty = default.",
+              "lg_backup": "Empty = the ones from \"Charge & hold\".",
+              "lg_netzstatus": "Empty = the ones from \"Charge & hold\".",
+              "lg_skript": "Optional, runs after every release (in 1.x \"Additional actions after releasing\")."
             }
           }
         }
@@ -839,7 +859,8 @@
       "kalib_unvollstaendig": "Calibration aid: an entity is missing – battery power, lowest cell, battery voltage, towers, discharge limit and the helpers stage and last run are needed, and in the dialog “Battery control” state of charge and storage control mode, and in “Brakes” the memo of the calibration aid.",
       "ausgleich_unvollstaendig": "Balancing hold: an entity is missing – cells, spread, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target, “Charge & hold” and its memo for the discharge block, in “Charge & hold” “Hold until” and in “Brakes” the memo of the calibration aid.",
       "knoepfe_unvollstaendig": "Buttons in notifications: an entity is missing – needed are the switch “Charge & hold” in the dialog “Battery control” and the helper “skip until” in “Full charge”.",
-      "woche_unvollstaendig": "Weekly report: an entity is missing – needed are the memo and, in the dialog “Battery control”, battery mode and state of charge."
+      "woche_unvollstaendig": "Weekly report: an entity is missing – needed are the memo and, in the dialog “Battery control”, battery mode and state of charge.",
+      "lade_grenze_unvollstaendig": "Charge limit: an entity is missing – the PV charge limit and the battery power (charge brake section) and, in the \"Battery control\" dialog, the storage control mode are needed."
     }
   },
   "issues": {
@@ -982,6 +1003,14 @@
     "woche_doppelt": {
       "title": "Old automation “Battery – weekly report” is still running",
       "description": "The weekly report of Fronius Battery Manager is set to “Active”, but these automations still count and notify: {woche_links}. So that the report does not come twice, 2.0 only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "lade_grenze_doppelt": {
+      "title": "Old \"Charge limit\" automation is still running",
+      "description": "The charge limit of Fronius Battery Manager is set to \"Active\", but these automations still switch the same helpers: {lade_grenze_links}. So that never two places limit the inverter, 2.0 only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+    },
+    "lade_grenze_haengt": {
+      "title": "Charge limit: nobody releases the limit",
+      "description": "The memo of the charge limit says \"limiting\" and the inverter limits PV charging, but neither the charge limit of Fronius Battery Manager is \"Active\" nor is an old charge limit switched on. The charging power from PV would stay limited. Set the charge limit to \"Active\" (Settings → Devices & services → Fronius Battery Manager → Configure → Brakes) – it then releases the limit by itself. This notice disappears by itself."
     }
   },
   "entity": {

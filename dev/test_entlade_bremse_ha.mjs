@@ -93,7 +93,7 @@ const steuerung = (stufe, wr = WR) => optionen("steuerung", { steuerung_stufe: s
 const EIGEN = { eb_zelle_min: ZMIN, eb_leistung: LEISTUNG, eb_reserve: RES, eb_zelle_nr: ZNR, eb_zellen: ZJM, eb_schwelle: 3.0, eb_max_soc: 25,
   eb_ausnahme_tage: 14 };
 const bremsen = (stufe, eigen = EIGEN) => optionen("bremsen", { lade_bremse: { lade_bremse_stufe: "aus" },
-  entlade_bremse: { entlade_bremse_stufe: stufe, ...eigen } });
+  entlade_bremse: { entlade_bremse_stufe: stufe, ...eigen }, lade_grenze: { lade_grenze_stufe: "aus" } });
 const BP = path.join(dir, "blueprints", "automation", "test");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);

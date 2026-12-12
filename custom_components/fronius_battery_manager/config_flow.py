@@ -20,11 +20,13 @@ from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, Ent
 from homeassistant.util import dt as dt_util
 
 from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern
+from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
-                    CONF_LADE_BREMSE_STUFE, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_WINTER_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
+                    CONF_LADE_BREMSE_STUFE, CONF_LADE_GRENZE_SKRIPT, CONF_LADE_GRENZE_STUFE, LADE_GRENZE_LISTEN,
+                    LADE_GRENZE_PFLICHT_BREMSE, LADE_GRENZE_PFLICHT_GEMEINSAM, LADE_GRENZE_ROLLEN, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_WINTER_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
                     CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
@@ -219,8 +221,14 @@ _EB_ENT = {"eb_zelle_min": ("sensor", None), "eb_leistung": ("sensor", None), "e
 _EB_LISTEN = {"eb_backup": "binary_sensor", "eb_netzstatus": "sensor"}
 _EB_ZAHLEN = {"eb_schwelle": (2.9, 3.2, 0.01, "V"), "eb_max_soc": (5, 50, 1, "%"), "eb_ausnahme_tage": (0, 90, 1, "d")}  # Einheit nie None (sonst ungültig: 400)
 
+# Lade-Grenze (aus 1.x 1.53.0): Dialog „Bremsen“, dritter Abschnitt, eigene Stufe. PV-Ladebegrenzung, Akku-Leistung, Stufe und
+# Grenze der Bremse und die Option „PV-Ladebegrenzung“ stehen im Abschnitt Lade-Bremse (eine Option je Entität).
+_LG_ENT = {"lg_stufe": "input_select", "lg_werte": "input_text", "lg_merker": "input_text"}
+_LG_LISTEN = {"lg_backup": "binary_sensor", "lg_netzstatus": "sensor"}
 
-def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: dict[str, Any] | None = None) -> vol.Schema:
+
+def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: dict[str, Any] | None = None,
+                    vorgaben_lg: dict[str, Any] | None = None) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation (aus dem Blueprint), sonst Vorgabe."""
 
     def wert(opt: str, vorgabe: Any = None) -> Any:
@@ -256,8 +264,25 @@ def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: di
     for opt, (lo, hi, schritt, einheit) in _EB_ZAHLEN.items():
         eb[vol.Required(opt, default=wert_eb(opt, ENTLADE_BREMSE_EINSTELLUNGEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
             min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+    lg_vorgaben = vorgaben_lg or {}
+
+    def wert_lg(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, lg_vorgaben.get(opt, vorgabe))
+
+    lg: dict[Any, Any] = {vol.Required(CONF_LADE_GRENZE_STUFE, default=o.get(CONF_LADE_GRENZE_STUFE, STUFE_AUS)): SelectSelector(
+        SelectSelectorConfig(options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST))}
+    for opt, dom in _LG_ENT.items():
+        lg[vol.Optional(opt, description={"suggested_value": wert_lg(opt, LADE_GRENZE_ROLLEN[opt][1])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom))
+    for opt, dom in _LG_LISTEN.items():
+        ersatz = LADE_GRENZE_LISTEN[opt][1]
+        lg[vol.Optional(opt, description={"suggested_value": wert_lg(opt, o.get(ersatz) or [])})] = \
+            EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
+    lg[vol.Optional(CONF_LADE_GRENZE_SKRIPT, description={"suggested_value": wert_lg(CONF_LADE_GRENZE_SKRIPT)})] = \
+        EntitySelector(EntitySelectorConfig(domain="script"))
     return vol.Schema({vol.Required("lade_bremse"): section(vol.Schema(lb), {"collapsed": False}),
-                       vol.Required("entlade_bremse"): section(vol.Schema(eb), {"collapsed": False})})
+                       vol.Required("entlade_bremse"): section(vol.Schema(eb), {"collapsed": False}),
+                       vol.Required("lade_grenze"): section(vol.Schema(lg), {"collapsed": False})})
 
 
 # Vollladen-Wächter (Baustein 2): eigener Dialog, eigene Stufe
@@ -541,10 +566,12 @@ def _knoepfe_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
 _WB_ENT = {"wb_merker": ("input_text", None), "wb_kal": ("sensor", None)}
 _WB_LISTEN = {"wb_stufen": "input_select", "wb_pv": "sensor", "wb_preis": "sensor"}
 
+_WB_STUFEN_VORGABE = (_WB.STUFEN_1X, _WB.STUFEN_1X_ALT)  # die Vorgabe von 1.x, heute und vor 1.53.0
+
 
 def _woche_schema(o: dict[str, Any], vorgaben: dict[str, Any], hass: Any, entry_id: str) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Akku – Wochenbericht“, sonst Vorgabe. Letzte
-    Kalibrierung leer: der eigene Sensor; Stufen leer: die elf Helfer von 1.x; Nennkapazität leer: die des Vollladens."""
+    Kalibrierung leer: der eigene Sensor; Stufen leer: die zwölf Helfer von 1.x; Nennkapazität leer: die des Vollladens."""
     from . import wochenbericht_kern as WB  # noqa: PLC0415 – nur hier gebraucht
     from .wochenbericht import kapazitaet, vorgabe_eigen  # noqa: PLC0415
 
@@ -778,13 +805,21 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Akku-Steuerung“, die Notstromreserve (leer) aus „Laden & Halten“. Vorgaben aus den alten Automationen."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = self._vorgaben("lade_bremse")
+        lb_eigen = self._vorgaben("lade_bremse")
+        lg_eigen = self._vorgaben("lade_grenze")
+        # eine Option je Entität: PV-Ladebegrenzung usw. aus der alten Lade-Grenze, wenn die alte Lade-Bremse sie nicht
+        # nennt; Stufe und Merker der Lade-Grenze aus der alten Lade-Bremse, wenn die alte Lade-Grenze sie nicht nennt
+        vorgaben = {**{k: v for k, v in lg_eigen.items() if k.startswith("lb_")},
+                    **{k: v for k, v in lb_eigen.items() if not k.startswith("lg_")}}
+        vorgaben_lg = {**{k: v for k, v in lb_eigen.items() if k.startswith("lg_")},
+                       **{k: v for k, v in lg_eigen.items() if not k.startswith("lb_")}}
         vorgaben_eb = self._vorgaben("entlade_bremse")
         if user_input is not None:
             neu = _flach(user_input)
-            for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN):
+            for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN, *LADE_GRENZE_ROLLEN,
+                        CONF_LADE_GRENZE_SKRIPT):
                 neu[opt] = str(neu.get(opt) or "").strip()
-            for opt in ENTLADE_BREMSE_LISTEN:
+            for opt in (*ENTLADE_BREMSE_LISTEN, *LADE_GRENZE_LISTEN):
                 if opt in neu:
                     neu[opt] = [str(x).strip() for x in (neu[opt] or []) if str(x or "").strip()]
             neu["lb_opt_pv"] = str(neu.get("lb_opt_pv") or "").strip() or LADE_BREMSE_EINSTELLUNGEN["lb_opt_pv"][1]
@@ -804,23 +839,31 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                         for opt, (_f, vorgabe, pflicht) in ENTLADE_BREMSE_ROLLEN.items())
                     or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in ENTLADE_BREMSE_GEMEINSAM)):
                 errors["base"] = "entlade_bremse_unvollstaendig"
+            elif neu.get(CONF_LADE_GRENZE_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in LADE_GRENZE_ROLLEN.items())
+                    or any(not (neu.get(opt) or LADE_BREMSE_ROLLEN[opt][1]) for opt in LADE_GRENZE_PFLICHT_BREMSE)
+                    or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in LADE_GRENZE_PFLICHT_GEMEINSAM)):
+                errors["base"] = "lade_grenze_unvollstaendig"
             else:
                 data = {**o, **neu}
-                for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN):
+                for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN, *LADE_GRENZE_ROLLEN,
+                            CONF_LADE_GRENZE_SKRIPT):
                     if not data.get(opt):
                         data.pop(opt, None)
-                for opt in ENTLADE_BREMSE_LISTEN:  # leer = wie Laden & Halten
+                for opt in (*ENTLADE_BREMSE_LISTEN, *LADE_GRENZE_LISTEN):  # leer = wie Laden & Halten
                     if opt in neu and not neu[opt]:
                         data.pop(opt, None)
                 return self.async_create_entry(data=data)
         jetzt = {**o, **(_flach(user_input) if user_input else {})}
         alte = altbestand.alte_lade_bremse(self.hass, jetzt) or []
         alte_eb = altbestand.alte_entlade_bremse(self.hass, jetzt) or []
+        alte_lg = altbestand.alte_lade_grenze(self.hass, jetzt) or []
         return self.async_show_form(
             step_id="bremsen", data_schema=_bremsen_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben,
-                                                           vorgaben_eb),
+                                                           vorgaben_eb, vorgaben_lg),
             errors=errors, description_placeholders={"alte_lb": ", ".join(alte) if alte else "–",
-                                                     "alte_eb": ", ".join(alte_eb) if alte_eb else "–"})
+                                                     "alte_eb": ", ".join(alte_eb) if alte_eb else "–",
+                                                     "alte_lg": ", ".join(alte_lg) if alte_lg else "–"})
 
     async def async_step_vollladen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Vollladen-Wächter (Baustein 2): Stufe, Einstellungen, eigene Entitäten. Akku-Modus, Ziel, Ladeleistung,
@@ -1164,6 +1207,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 neu[opt] = str(neu.get(opt) or "").strip()
             for opt in WOCHE_LISTEN:
                 neu[opt] = [str(x).strip() for x in (neu.get(opt) or []) if str(x or "").strip()]
+            if tuple(neu.get("wb_stufen") or ()) in _WB_STUFEN_VORGABE:  # = Vorgabe: leer speichern (ab 1.53.0 zwölf)
+                neu["wb_stufen"] = []
             if WOCHE_KAPAZITAET in neu:
                 neu[WOCHE_KAPAZITAET] = _zahl_sauber(neu[WOCHE_KAPAZITAET])
             for opt in (WOCHE_TAG, WOCHE_UHRZEIT):

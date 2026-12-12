@@ -76,6 +76,7 @@ from .entlade_bremse import EntladeBremseTreiber
 from .kennzahlen import Kennzahlen
 from .halten import LadenHaltenTreiber
 from .lade_bremse import LadeBremseTreiber
+from .lade_grenze import LadeGrenzeTreiber
 from .ladesperre import LadesperreTreiber
 from .steuerung import Steuerung
 from .treiber import Verbund
@@ -162,6 +163,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ladesperre = LadesperreTreiber(hass, entry, verbund)
     lade_bremse = LadeBremseTreiber(hass, entry, verbund)
     entlade_bremse = EntladeBremseTreiber(hass, entry, verbund)
+    lade_grenze = LadeGrenzeTreiber(hass, entry, verbund)
     vollladen = VollladenTreiber(hass, entry, verbund)
     sanft = SanftTreiber(hass, entry, verbund)
     zeitplan = ZeitplanTreiber(hass, entry, verbund)
@@ -178,7 +180,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
-                                 woche=woche, modul_soc=ms)
+                                 woche=woche, lade_grenze=lade_grenze, modul_soc=ms)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -200,6 +202,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ladesperre.async_start()  # Ladesperre beim Halten (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     lade_bremse.async_start()  # Lade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     entlade_bremse.async_start()  # Entlade-Bremse (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
+    lade_grenze.async_start()  # Lade-Grenze (2.0, aus 1.x 1.53.0): eigene Stufe, Vorgabe „aus“
     vollladen.async_start()  # Vollladen-Wächter (2.0, Baustein 2): eigene Stufe, Vorgabe „aus“
     sanft.async_start()  # Sanftes Netzladen (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     zeitplan.async_start()  # Zeitplan (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
@@ -252,6 +255,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.knoepfe.async_stop()
     if entry.runtime_data.woche is not None:
         entry.runtime_data.woche.async_stop()
+    if entry.runtime_data.lade_grenze is not None:
+        entry.runtime_data.lade_grenze.async_stop()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.async_stop()
     if entry.runtime_data.lade_bremse is not None:
@@ -286,6 +291,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.lade_bremse.apply()
     if entry.runtime_data.entlade_bremse is not None:
         entry.runtime_data.entlade_bremse.apply()
+    if entry.runtime_data.lade_grenze is not None:
+        entry.runtime_data.lade_grenze.apply()
     if entry.runtime_data.vollladen is not None:
         entry.runtime_data.vollladen.apply()
     if entry.runtime_data.sanft is not None:
@@ -783,6 +790,7 @@ class Runtime:
     ausgleich: AusgleichTreiber | None = None  # Ausgleichs-Halten (2.0, Baustein 5)
     knoepfe: KnoepfeTreiber | None = None  # Knöpfe in Meldungen (2.0, Baustein 5)
     woche: WochenberichtTreiber | None = None  # Wochenbericht (2.0, Baustein 5)
+    lade_grenze: LadeGrenzeTreiber | None = None  # Lade-Grenze (2.0, aus 1.x 1.53.0)
     modul_soc: ModulSoc | None = None  # Rückstand je Modul (aus 1.x 1.3.0, experimentell)
 
 

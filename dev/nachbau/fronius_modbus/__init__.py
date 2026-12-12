@@ -30,6 +30,10 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
                    so vielen Sekunden (langsamer Web-Zugang; B-085). {} = alles sofort
   rueckfall: {"wert": "auto", "nach": 9} → ein zweites Programm schreibt den Steuermodus so viele Sekunden nach jedem
                    Setzen (auf einen anderen Wert) wieder auf „wert“ (B-073; nicht in der Liste). {} = aus
+  pv_echt: true   → die PV-Ladegrenze wie fronius_modbus (laut Blueprint Lade-Grenze, 1.x 1.53.0): nur bei
+                   „pv_charge_limit“ und „block_discharging“ verfügbar; das Wählen von „pv_charge_limit“ stellt sie aufs
+                   Maximum (12800 W), „block_discharging“ nur mit pv_block_max: true (sonst behält sie ihren Wert).
+                   false = immer verfügbar, behält ihren Wert (wie bisher)
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
@@ -62,6 +66,8 @@ class Zustand:
         self.nachlauf = 0.0
         self.verzoegern: dict = {}
         self.rueckfall: dict = {}
+        self.pv_echt = False  # PV-Ladegrenze nur in pv_charge_limit / block_discharging (Lade-Grenze, 1.53.0)
+        self.pv_block_max = False
         self.lesbar = False  # Ziel-Einspeisung lesbar (erst nach „manual“ und dem Nachlauf)
         self.liste: list = []
         self.entitaeten: list = []
@@ -104,6 +110,15 @@ class Zustand:
             else:
                 self.lesbar = True
 
+    def pv_da(self) -> bool:
+        """PV-Ladegrenze lesbar (mit pv_echt nur in pv_charge_limit / block_discharging)."""
+        return not self.pv_echt or self.modus in ("pv_charge_limit", "block_discharging")
+
+    def modus_gewaehlt(self, option: str) -> None:
+        """Mit pv_echt: Wählen setzt die PV-Ladegrenze aufs Maximum (pv_charge_limit; block_discharging mit pv_block_max)."""
+        if self.pv_echt and (option == "pv_charge_limit" or (option == "block_discharging" and self.pv_block_max)):
+            self.zahlen["pv_ladegrenze"] = 12800.0
+
     def aktualisieren(self) -> None:
         for e in self.entitaeten:
             e.async_write_ha_state()
@@ -140,6 +155,9 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             z.verzoegern = {k: float(v) for k, v in dict(d["verzoegern"] or {}).items()}
         if "rueckfall" in d:
             z.rueckfall = dict(d["rueckfall"] or {})
+        for k in ("pv_echt", "pv_block_max"):
+            if k in d:
+                setattr(z, k, bool(d[k]))
         if "einspeisung" in d:
             z.einspeisung = float(d["einspeisung"])
         if "optimierung" in d:

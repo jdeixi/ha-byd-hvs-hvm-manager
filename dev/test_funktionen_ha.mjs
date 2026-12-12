@@ -117,13 +117,13 @@ await sleep(2000);
 // ---- Abo als Admin ----
 const KARTE = ["fronius_akku_zeitplan", "fronius_akku_vollladen", "akku_reserve_nachfuehren", "fronius_akku_lade_bremse",
   "fronius_akku_netzladen_sanft", "fronius_akku_entlade_bremse", "fronius_akku_kalibrierhilfe", "fronius_akku_lastspitzen",
-  "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich"];
+  "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich", "fronius_akku_lade_grenze"];
 const abo = await admin.abo(`${NEU}/funktionen`);
 check("Admin: Abo angenommen", abo.r.success === true, J(abo.r));
 const letztes = () => (abo.liste.length ? abo.liste[abo.liste.length - 1].e : null);
 const warte = async (fn, ms = 10000) => bis(async () => { const e = letztes(); return e && fn(e) ? e : null; }, ms);
 const e0 = await warte(() => true, 5000);
-check("erster Stand sofort: Format 1, geladen, alle 11 Schlüssel der Karte + Laden & Halten + Steuerung",
+check("erster Stand sofort: Format 1, geladen, alle 12 Schlüssel der Karte + Laden & Halten + Steuerung",
   e0 && e0.v === 1 && e0.geladen === true && KARTE.every((k) => k in e0.funktionen) && "fronius_akku_laden_halten" in e0.funktionen && "fronius_akku_steuerung" in e0.funktionen,
   e0 ? Object.keys(e0.funktionen).length + " Schlüssel" : "kein Ereignis");
 check("ab Werk alles aus (an false, wirksam aus, kein Grund)",
