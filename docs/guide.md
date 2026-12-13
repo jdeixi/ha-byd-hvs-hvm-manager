@@ -204,7 +204,7 @@ that does not prove none is loaded.
 2. Reload the page in the browser.
 3. Check:
    - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.41.0".
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.42.0".
 
 If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
 cache" in the app settings.

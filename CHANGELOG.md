@@ -42,7 +42,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.53.1 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.54.0 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -82,11 +82,13 @@ Nachgezogen aus 1.x v1.47.0 bis v1.53.1 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
-- Karten aus 1.x v1.53.1 (Tag, 8f6df87; davor v1.53.0): Akku-Zellen 0.41.0 (B-099, B-103) – im Zustandsbericht
-  (HTML) und im Fenster „Verlauf & Bericht“ zeigt ein Kästchen beim Überfahren eines Diagramms (am Handy antippen)
-  alle Werte des Tages; gelbe und rote Tabellenfelder nennen ihre Schwelle. Akku-Steuerung 0.41.1 – fragt 2.0 je
-  Funktion, ob es sie ausführt (Abo `funktionen`, B-101), und zeigt z. B. „In 2.0 aus – schaltet nichts“ oder „2.0 auf
-  Beobachten – schaltet nicht“; Feld für die Lade-Grenze (B-102). Ihre „Einrichtung“ ist unter 2.0 aus (B-105, ab
+- Karten aus 1.x v1.54.0 (Tag, d9a8878; davor v1.53.2, v1.53.1, v1.53.0): Akku-Zellen 0.42.0 (B-099, B-100, B-103,
+  B-106) – im Zustandsbericht (HTML) und im Fenster „Verlauf & Bericht“ zeigt ein Kästchen beim Überfahren eines
+  Diagramms alle Werte des Tages; am Handy folgt es dem Finger beim seitlichen Wischen, halten markiert keinen Text.
+  Gelbe und rote Tabellenfelder nennen ihre Schwelle. Im Zustandsbericht erklären sich dazu Begriffe (gepunktet
+  unterstrichen) und die Zahlen ihrer Zeilen und Spalten in 1–2 Sätzen, beim Drucken unsichtbar. Akku-Steuerung 0.41.1 – fragt 2.0 je Funktion, ob es sie ausführt (Abo
+  `funktionen`, B-101), und zeigt z. B. „In 2.0 aus – schaltet nichts“ oder „2.0 auf Beobachten – schaltet nicht“;
+  Feld für die Lade-Grenze (B-102). Ihre „Einrichtung“ ist unter 2.0 aus (B-105, ab
   Paket 1.53.1 / Akku-Steuerung 0.41.1): keine Zeile „Einrichtung: Die Automation fehlt für …“, kein Fenster, keine
   Automation von 1.x – die ließe 2.0 aufs Beobachten zurückfallen. Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung:
   Karten-Test 38/38, Lade-Grenze in der Karte (aktiv, beobachten, aus), keine Einrichtungs-Zeile und kein Fenster
