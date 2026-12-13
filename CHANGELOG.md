@@ -27,8 +27,8 @@ Neu:
   `{"v": 1, "geladen": …, "funktionen": {…}}`. Je Funktion (Schlüssel = Basisname des 1.x-Blueprints) sagt es, ob sie
   im Menü an ist, welche Stufe wirklich gilt und warum nicht (alte Automation an, nicht prüfbar, nicht bereit), welche
   alten Automationen an sind und welche Stufen-Helfer 2.0 liest. Der Stand kommt sofort und dann bei jeder Änderung
-  (Optionen, Eintrag geladen/entladen, eine Automation an/aus). Die Karte nutzt es erst in einer späteren Fassung
-  (1.x B-101 Teil 2); bis dahin meldet sie unter 2.0 nichts (siehe Bekannt). Beide Befehle sind jetzt in
+  (Optionen, Eintrag geladen/entladen, eine Automation an/aus). Die Karte nutzt es ab Akku-Steuerung 0.39.0
+  (1.x B-101 Teil 2). Beide Befehle sind jetzt in
   `async_setup` angemeldet, also auch, wenn der Eintrag beim Einrichten scheitert – nicht aber, wenn er schon beim
   Start von HA deaktiviert war.
 - Die Version von 2.0 steht jetzt am Gerät „Fronius Battery Manager“ (Einstellungen → Geräte & Dienste → Fronius
@@ -42,7 +42,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.53.0 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.53.1 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -57,7 +57,7 @@ Nachgezogen aus 1.x v1.47.0 bis v1.53.0 (Integration 1.3.1):
   und gleiches Logbuch wie der Blueprint); die Lade-Bremse mit Rückgabe wie ihr Blueprint aus fa55ba9 (41 Abläufe,
   davon 10 neu), der Wochenbericht nennt die Lade-Grenze in der Stufenliste (12 statt 11). Hinweise, wenn noch eine
   alte Lade-Grenze läuft oder die Begrenzung stehen bleibt, weil niemand sie löst. Umzug und Aufräum-Liste kennen sie;
-  im Abo `funktionen` unter `fronius_akku_lade_grenze`. Die Karte (Akku-Steuerung 0.41.0, in dieser Fassung) zeigt sie
+  im Abo `funktionen` unter `fronius_akku_lade_grenze`. Die Karte (Akku-Steuerung 0.41.1, in dieser Fassung) zeigt sie
   mit Stufe, Werten und dem Stand aus 2.0.
 
 - Akku-Steuerung: Steht der Speicher-Steuermodus gleich nach einer Korrektur (bis 1 Minute) wieder auf dem alten Wert,
@@ -82,12 +82,15 @@ Nachgezogen aus 1.x v1.47.0 bis v1.53.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
-- Karten aus 1.x v1.53.0 (Tag, 81d1974): Akku-Zellen 0.41.0 (B-099, B-103) – im Zustandsbericht (HTML) und im
-  Fenster „Verlauf & Bericht“ zeigt ein Kästchen beim Überfahren eines Diagramms (am Handy antippen) alle Werte des
-  Tages; gelbe und rote Tabellenfelder nennen ihre Schwelle. Akku-Steuerung 0.41.0 – fragt 2.0 je Funktion, ob es sie
-  ausführt (Abo `funktionen`, B-101), und zeigt z. B. „In 2.0 aus – schaltet nichts“ oder „2.0 auf Beobachten –
-  schaltet nicht“; Feld für die Lade-Grenze (B-102); die „Einrichtung“ kennt die Lade-Grenze (B-104). Geprüft im
-  Wegwerf-HA mit echtem 2.0: Karten-Test 38/38, Lade-Grenze in der Karte (aktiv, beobachten, aus) je Fassung.
+- Karten aus 1.x v1.53.1 (Tag, 8f6df87; davor v1.53.0): Akku-Zellen 0.41.0 (B-099, B-103) – im Zustandsbericht
+  (HTML) und im Fenster „Verlauf & Bericht“ zeigt ein Kästchen beim Überfahren eines Diagramms (am Handy antippen)
+  alle Werte des Tages; gelbe und rote Tabellenfelder nennen ihre Schwelle. Akku-Steuerung 0.41.1 – fragt 2.0 je
+  Funktion, ob es sie ausführt (Abo `funktionen`, B-101), und zeigt z. B. „In 2.0 aus – schaltet nichts“ oder „2.0 auf
+  Beobachten – schaltet nicht“; Feld für die Lade-Grenze (B-102). Ihre „Einrichtung“ ist unter 2.0 aus (B-105, ab
+  Paket 1.53.1 / Akku-Steuerung 0.41.1): keine Zeile „Einrichtung: Die Automation fehlt für …“, kein Fenster, keine
+  Automation von 1.x – die ließe 2.0 aufs Beobachten zurückfallen. Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung:
+  Karten-Test 38/38, Lade-Grenze in der Karte (aktiv, beobachten, aus), keine Einrichtungs-Zeile und kein Fenster
+  (mit allen Helfern, ohne Automation von 1.x, Stufe „Aktiv“ und „Nur beobachten“, auch nach dem Neuladen).
 - Karten aus 1.x v1.52.1: Akku-Zellen 0.39.1 zeigt im Modulkasten und im Modul-Fenster, was der Ausgleich aufgeholt
   hat (Option `balance_gain`) und den Rückstand je Modul (Option `module_lag`) – jeweils nur, wenn der Sensor
   aktiviert ist; ohne Ergebnis „noch offen“, „rechnet …“, „Fehler“ oder „keine Daten“ mit Grund im Tooltip, bei
@@ -104,15 +107,6 @@ Nachgezogen aus 1.x v1.47.0 bis v1.53.0 (Integration 1.3.1):
     das Karten-Paket von 1.x zusätzlich geladen ist (so bei allen 1.x-Nutzern). Der Lader von 2.0 fängt diese Meldung
     ab, ohne Fehler. „Akku-Info“ zeigt in 2.0 nur die Kartenversion; die Version von 2.0 steht auf der Seite der
     Integration.
-
-Bekannt:
-
-- Akku-Steuerungs-Karte 0.41.0, Zeile „Einrichtung: Die Automation fehlt für …“: Sie erscheint auch unter 2.0 (im
-  Wegwerf-HA gesehen für die Lade-Grenze, als 2.0 sie ausführte und die Zeile der Funktion „ok“ zeigte). Das Fenster
-  dahinter bietet bei Stufe „Nur beobachten“ an, eine Automation von 1.x anzulegen; bei „Aktiv“ rät es, die Stufe auf
-  „Aus“ oder „Beobachten“ zu stellen. Beides nicht tun: 2.0 führt die Funktion aus, eine Automation von 1.x ließe 2.0
-  auf Beobachten zurückfallen, „Aus“ hielte sie an. Mit ✕ ausblenden (bleibt nach dem Neuladen weg). An „Entwicklung“
-  (1.x) gemeldet.
 
 ## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 

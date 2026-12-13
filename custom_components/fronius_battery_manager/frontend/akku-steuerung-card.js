@@ -156,7 +156,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.41.0";
+const AKS_VERSION = "0.41.1";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -410,6 +410,7 @@ async function aksHelpCreate(hass, row, en) {
    Blueprint des Pakets anzulegen: die Blueprint-Datei, falls sie fehlt, dann die Automation mit den gewählten Entitäten
    des Wechselrichters. Vorhandene Automationen, Helfer und fremde Dateien fasst sie nie an. Nach dem Anlegen schreibt
    nichts in den Wechselrichter: Die Akku-Steuerung entsteht ausgeschaltet, Laden & Halten ruht ohne seinen Schalter.
+   Mit 2.0 (Fronius Battery Manager) gibt es die Einrichtung ab 0.41.1 nicht (B-105, _setupOk).
    Die Logik steht hier oben, damit der Prüfstand sie ohne Browser aufrufen kann (dev/einrichtung/). */
 // EINRICHTUNG-START (von tools/einrichtung_tabelle.py erzeugt und an den Blueprints geprüft – je Funktion: k Schlüssel, bp Blueprint,
 // id Kennung der Automation, names [deutsch, englisch], off = ausgeschaltet anlegen, roles Eingabe → Rolle am Wechselrichter,
@@ -3517,7 +3518,11 @@ class AkkuSteuerungCard extends HTMLElement {
      Wechselrichters, Vorschau – erst dann legt „Anlegen“ etwas an. setup: false schaltet das ab; in layout: now gibt es die
      Zeile nicht. Das Fenster zeichnet nur auf Klick neu (die Karte dahinter steht still, wie bei „Helfer anlegen“); vor jedem
      Anlegen, Einschalten und Entfernen wird frisch geprüft. Die Logik steht oben (aksSetup…). */
-  _setupOk() { const c = this._config, h = this._hass; return c.setup !== false && c.layout !== "now" && this._fineOk() && !!(h && h.callApi); }
+  // B-105 (0.41.1): Mit 2.0 (Fronius Battery Manager, _fbm20) gibt es die Einrichtung nicht – 2.0 steuert die Funktionen selbst,
+  // eine angelegte Automation von 1.x sähe es als alte Automation und fiele aufs Beobachten zurück (Anleitung 2.0, Kapitel 5).
+  // Solange HA noch startet, auch nicht: Automationen und Integrationen laden dann noch – die Abfrage meldete sonst „fehlt“
+  // und behielte das 10 min.
+  _setupOk() { const c = this._config, h = this._hass; return c.setup !== false && c.layout !== "now" && this._fineOk() && !!(h && h.callApi) && !this._haStarting() && !this._fbm20(); }
   _setupEn() { return aksLang(this._config, this._hass) !== "de"; }
   _setupFns() { const c = this._config; return AKS_SETUP_FN.filter((f) => (f.k !== "hold" || c.hold) && (f.k !== "charge_cap" || c.charge_cap)); }
   _setupName(k) { return this._t(k === "hold" ? "hold.title" : k === "charge_cap" ? "charge_cap.title" : "title"); }

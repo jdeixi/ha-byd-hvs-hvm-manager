@@ -113,13 +113,12 @@ inverter.
 level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
 The level in the menu says whether 2.0 runs the function.
 
-**What the card shows:** the battery control card (from 0.39.0, 0.41.0 in this version) asks 2.0 whether it runs a
+**What the card shows:** the battery control card (from 0.39.0, 0.41.1 in this version) asks 2.0 whether it runs a
 function. The function's line then says, for example, "Off in 2.0 – switches nothing", "2.0 set to observe – does not
 switch" or "2.0 only observes – old automation on". The hint below it shows the way to the menu. If the level in the
-card is "Off", it shows none of this. The logbook shows what 2.0 did.
-
-**Known issue:** under 2.0 the card may show the line "Setup: the automation is missing for …". Do not follow the
-window behind it: create no automation and do not change the level. 2.0 runs the function. Hide the line with ✕.
+card is "Off", it shows none of this. The logbook shows what 2.0 did. Its setup (creating automations from the 1.x
+blueprints) is off under 2.0, from package 1.53.1 / battery control 0.41.1. If you still see the line "Setup: the
+automation is missing for …", an older card is loaded: do not follow the window.
 
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
