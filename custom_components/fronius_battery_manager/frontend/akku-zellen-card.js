@@ -94,7 +94,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.47.0";
+const AZ_VERSION = "0.48.0";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
@@ -117,17 +117,98 @@ const AZ_SC_MIN = 2700, AZ_SC_MAX = 3750;
 const AZ_SOC_SLOPE = (soc) => (soc <= 10 ? 6 : soc >= 95 ? 3 : null);
 // Modulkapazität (kWh) je Akkutyp für den automatischen Titel
 const AZ_KWH = { HVS: 2.56, HVM: 2.76, LVS: 4.0 };
-// B-111 (0.44.0): Sensoren von byd_hvs auch unter anderer Entitäts-ID finden. Schlüssel = Ende der alten ID sensor.<prefix>_<k>,
-// Wert = Kennung im unique_id (byd_<Seriennummer>_<Kennung>), die in allen byd_hvs-Fassungen gleich ist.
-const AZ_BYD_UID = { state_of_charge: "soc", state_of_health: "soh", power: "power", battery_voltage: "battery_voltage",
-  output_voltage: "output_voltage", current: "current", min_temperature: "min_temperature", max_temperature: "max_temperature",
-  battery_temperature: "battery_temperature", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta",
-  error_string: "error_string", serial_number: "serial_number", bmu_firmware: "bmu_firmware", bms_firmware: "bms_firmware",
-  param_t: "param_t", battery_type: "battery_type", inverter_type: "inverter_type", grid_type: "grid_type" };
-// je Turm: tower_<t>_<k> → <Kennung>_<t>
-const AZ_BYD_TUID = { soc_diagnosis: "hvs_soc_diagnosis", state_of_health: "soh", battery_voltage: "battery_volt", output_voltage: "out_volt",
-  current: "current", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta", state_string: "state_string",
-  voltage_min_cell_no: "min_cell_voltage_cell", voltage_max_cell_no: "max_cell_voltage_cell" };
+// B-111 (0.44.0), B-119 (0.48.0): Sensoren von byd_hvs auch unter anderer Entitäts-ID finden – gemeinsam mit Akku-Steuerung und Akku-Bilanz
+// >>> byd-sensoren (Sensoren von byd_hvs finden, Quelle cards/byd-sensoren/byd-sensoren.js, eingesetzt von tools/byd_sensoren_sync.py – nicht hier ändern)
+const AZ_BYD = (() => {
+  // Schlüssel = Ende der alten ID sensor.<prefix>_<k>, Wert = Kennung im unique_id (in allen byd_hvs-Fassungen gleich)
+  const UID = { state_of_charge: "soc", state_of_health: "soh", power: "power", battery_voltage: "battery_voltage",
+    output_voltage: "output_voltage", current: "current", min_temperature: "min_temperature", max_temperature: "max_temperature",
+    battery_temperature: "battery_temperature", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta",
+    error_string: "error_string", serial_number: "serial_number", bmu_firmware: "bmu_firmware", bms_firmware: "bms_firmware",
+    param_t: "param_t", battery_type: "battery_type", inverter_type: "inverter_type", grid_type: "grid_type",
+    battery_type_string: "battery_type_string", battery_type_from_serial: "battery_type_from_serial", modules: "modules",
+    towers: "towers", modulecellcount: "module_cell_count" };
+  // je Turm: tower_<t>_<k> → <Kennung>_<t>
+  const TUID = { soc_diagnosis: "hvs_soc_diagnosis", state_of_health: "soh", battery_voltage: "battery_volt", output_voltage: "out_volt",
+    current: "current", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta", state_string: "state_string",
+    voltage_min_cell_no: "min_cell_voltage_cell", voltage_max_cell_no: "max_cell_voltage_cell" };
+  // Entitäten-Registry (nur Einträge von byd_hvs: entity_id, unique_id, disabled_by) – wird nie angezeigt oder kopiert
+  const G = globalThis.__haBydReg;
+  const REG = G && G.v === 1 ? G : (globalThis.__haBydReg = { v: 1, list: null, at: 0, try: 0, busy: null, ent: null, fail: null, cb: new Set() });
+  const st = (h, id) => (h && h.states && id ? h.states[id] : undefined);
+  const ok = (h, id) => { const s = st(h, id); return !!s && !["unknown", "unavailable", ""].includes(s.state); };
+  // erster Modul-Sensor: eigene Angabe (towers/modules der Akku-Zellen-Karte), sonst sensor.<prefix>_tower_1_module_1
+  const first = (c) => (Array.isArray(c.towers) && c.towers[0] && Array.isArray(c.towers[0].modules) && c.towers[0].modules[0])
+    || (Array.isArray(c.modules) && c.modules[0]) || `sensor.${c.prefix || "byd"}_tower_1_module_1`;
+  // byd_hvs liefert Module (sonst ist ein fehlender Kennwert kein eigener Fehler: Start von HA, Akku nicht erreichbar)
+  const live = (h, c) => { const s = st(h, first(c)); return !!s && !["unknown", "unavailable"].includes(s.state); };
+  // Gerät der Modul-Sensoren (bei zwei Akkus mit byd_hvs zuerst dessen Sensoren)
+  const dev = (h, c) => { const e = h && h.entities && h.entities[first(c)]; return e ? e.device_id : null; };
+  // Registry laden (höchstens jede Minute versucht; force: Fenster „Paket“). Die ganze Registry ist groß (mehrere MB): neu nur,
+  // wenn sich die Entitätenliste von HA geändert hat – nicht nach der Uhr; nach einem Fehler erst bei geänderter Liste oder mit force
+  const reg = (o, force) => {
+    const h = o.h, now = Date.now(), ent = h && h.entities;
+    if (REG.list && (REG.ent === ent || now - REG.at < 60e3)) return REG.list;
+    if (!REG.busy && h && h.callWS && (force || (now - REG.try > 60e3 && REG.fail !== ent)) && live(h, o.c)) {
+      REG.try = now;
+      REG.busy = h.callWS({ type: "config/entity_registry/list" })
+        .then((l) => {
+          REG.list = (Array.isArray(l) ? l : []).filter((e) => e && e.platform === "byd_hvs")
+            .map((e) => ({ entity_id: e.entity_id, unique_id: e.unique_id, disabled_by: e.disabled_by || null }));
+          REG.at = Date.now(); REG.ent = ent; REG.fail = null;
+        })
+        .catch((e) => { REG.fail = ent; console.warn(`[${o.tag || "byd"}] Entitäten-Registry`, e); })
+        .finally(() => {
+          REG.busy = null;
+          const f = [...REG.cb];
+          REG.cb.clear();
+          for (const x of f) { try { x(); } catch (e) { console.warn("[byd]", e); } }
+        });
+    }
+    if (REG.busy && o.done) REG.cb.add(o.done); // jede Karte, die gefragt hat, zeichnet danach neu
+    return REG.list;
+  };
+  const find = (o, k, def) => {
+    const h = o.h, tw = /^tower_(\d+)_(.+)$/.exec(k);
+    const uid = tw ? (TUID[tw[2]] ? `${TUID[tw[2]]}_${tw[1]}` : null) : UID[k] || null;
+    const d = dev(h, o.c), cand = [];
+    for (const e of h.entities ? Object.values(h.entities) : []) {
+      if (!e || e.platform !== "byd_hvs" || typeof e.entity_id !== "string" || !e.entity_id.startsWith("sensor.")) continue;
+      const x = e.entity_id.slice(7).replace(/_\d+$/, (m) => (/(^|_)tower_\d+$/.test(e.entity_id.slice(7, -m.length)) ? m : "")); // auch …_2
+      if (x !== k && !x.endsWith(`_${k}`)) continue;
+      if (!tw && /(^|_)tower_\d+_/.test(x)) continue; // Turm-Sensoren nicht für den ganzen Akku
+      cand.push(e);
+    }
+    cand.sort((a, b) => (b.device_id === d) - (a.device_id === d));
+    const good = cand.find((e) => ok(h, e.entity_id));
+    if (good) return { id: good.entity_id, how: good.entity_id === def ? "ok" : "alt", def };
+    const R = uid ? (o.load && o.load(k) ? reg(o) : REG.list) : null;
+    if (R) {
+      const re = new RegExp(`^byd_[A-Za-z0-9]*_${uid}$`), hits = R.filter((e) => re.test(e.unique_id || ""));
+      const on = hits.find((e) => !e.disabled_by && ok(h, e.entity_id));
+      if (on) return { id: on.entity_id, how: on.entity_id === def ? "ok" : "alt", def };
+      if (hits.length && hits.every((e) => e.disabled_by || !st(h, e.entity_id))) {
+        const off = hits.find((e) => e.disabled_by);
+        if (off) return { id: def, how: "dis", def, dis: off.entity_id };
+      }
+    }
+    return { id: def, how: st(h, def) ? "unav" : "miss", def };
+  };
+  const res = (o, k) => {
+    const h = o.h, def = `sensor.${(o.c && o.c.prefix) || "byd"}_${k}`;
+    if (o.u) return { id: o.u, how: ok(h, o.u) ? "user" : st(h, o.u) ? "unav" : "miss", def, user: true };
+    if (!h || ok(h, def)) return { id: def, how: "ok", def };
+    const C = o.cache, x = C && C.get(k);
+    if (x && x.sig === h.entities && x.reg === REG.at && (x.how === "alt" ? ok(h, x.id) : Date.now() - x.at < 10000)) return x;
+    const r = find(o, k, def);
+    if (C) C.set(k, { ...r, sig: h.entities, reg: REG.at, at: Date.now() });
+    return r;
+  };
+  // lädt die Registry gerade (für eine andere Karte)? Dann f danach aufrufen – für Karten, die selbst nicht gefragt haben
+  const wait = (f) => { if (REG.busy && f) REG.cb.add(f); return !!REG.busy; };
+  return { UID, TUID, REG, ok, live, reg, res, wait };
+})();
+// <<< byd-sensoren
 // Kennwerte der Karte (Option entities:) → Schlüssel oben
 const AZ_ENT_DEF = { soc: "state_of_charge", soh: "state_of_health", power: "power", voltage: "battery_voltage", temp_min: "min_temperature",
   temp_max: "max_temperature", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta", error: "error_string",
@@ -139,9 +220,6 @@ const AZ_BYD_MAIN = ["soc", "power", "voltage", "temp_min", "temp_max", "soh"];
 const AZ_BYD_MORE = [["info.current", "current"], ["info.u_link", "output_voltage"], ["info.t_bat", "battery_temperature"],
   ["info.bmu_charged", "charge_total"], ["info.bmu_discharged", "discharge_total"], ["info.type", "battery_type"],
   ["pk.s_fw_bmu", "bmu_firmware"], ["pk.s_fw_bms", "bms_firmware"], ["info.pt", "param_t"], ["info.state", "error_string"]];
-// Entitäten-Registry (auch ausgeschaltete) – nur geladen, wenn byd_hvs Module liefert, aber eine Kachel fehlt, oder im Fenster
-// „Paket“; geteilt von allen Karten. Enthält nur Einträge von byd_hvs und wird nie angezeigt oder kopiert.
-const AZ_BYD_REG = { list: null, at: 0, try: 0, busy: null, ent: null, fail: null };
 const azK = (t, n) => t * 1000 + n; // Schlüssel einer Zelle: Turm t, Zelle n im Turm
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in akku-zellen.i18n.json ändern)
 const AZ_I18N = {
@@ -633,84 +711,25 @@ class AkkuZellenCard extends HTMLElement {
   _ent(key) { return (this._entUser && this._entUser[key]) || this._bid(AZ_ENT_DEF[key] || key); }
   _bid(k) { return this._bydRes(k).id; }
   _ok(id) { const s = this._s(id); return !!s && !["unknown", "unavailable", ""].includes(s.state); }
-  // Reihenfolge: eigene Angabe unter entities: → sensor.<prefix>_<k> mit Wert → dieselbe Integration unter anderer ID
-  // (Frontend-Registry, z. B. sensor.byd_battery_<Seriennummer>_byd_<k>) → Entitäten-Registry über das unique_id (auch
-  // ausgeschaltete; nur für die Kacheln oder im Fenster „Paket“). how: ok | user | alt | dis | unav | miss
+  // Reihenfolge: eigene Angabe unter entities: → sensor.<prefix>_<k> mit Wert → dieselbe Integration unter anderer ID → Entitäten-
+  // Registry über das unique_id (auch ausgeschaltete; nur für die Kacheln von selbst, sonst erst nach dem Fenster „Paket“).
+  // how: ok | user | alt | dis | unav | miss – gemeinsamer Baustein AZ_BYD (cards/byd-sensoren, B-119)
+  _bydO(u) {
+    return { h: this._hass, c: this._config, u: u || null, cache: this._bydC || (this._bydC = new Map()), tag: "akku-zellen-card",
+      load: (k) => AZ_BYD_MAIN.some((x) => AZ_ENT_DEF[x] === k),
+      done: this._bydDone || (this._bydDone = () => { this._bydC = null; this._pkNAt = 0; this._sig = ""; this._draw(); }) };
+  }
   _bydRes(k) {
-    const h = this._hass, p = this._config.prefix || "byd", def = `sensor.${p}_${k}`, U = this._entUser || {};
-    const u = U[k] || (AZ_ENT_KEY[k] && U[AZ_ENT_KEY[k]]);
-    if (u) return { id: u, how: this._ok(u) ? "user" : this._s(u) ? "unav" : "miss", def, user: true };
-    if (!h || this._ok(def)) return { id: def, how: "ok", def };
-    const C = this._bydC || (this._bydC = new Map()), c = C.get(k);
-    if (c && c.sig === h.entities && c.reg === AZ_BYD_REG.at && (c.how === "alt" ? this._ok(c.id) : Date.now() - c.at < 10000)) return c;
-    const r = this._bydFind(k, def);
-    C.set(k, { ...r, sig: h.entities, reg: AZ_BYD_REG.at, at: Date.now() });
-    return r;
-  }
-  _bydFind(k, def) {
-    const h = this._hass, tw = /^tower_(\d+)_(.+)$/.exec(k);
-    const uid = tw ? (AZ_BYD_TUID[tw[2]] ? `${AZ_BYD_TUID[tw[2]]}_${tw[1]}` : null) : AZ_BYD_UID[k] || null;
-    const dev = this._bydDev(), cand = [];
-    for (const e of h.entities ? Object.values(h.entities) : []) {
-      if (!e || e.platform !== "byd_hvs" || typeof e.entity_id !== "string" || !e.entity_id.startsWith("sensor.")) continue;
-      const o = e.entity_id.slice(7).replace(/_\d+$/, (m) => (/(^|_)tower_\d+$/.test(e.entity_id.slice(7, -m.length)) ? m : "")); // auch …_2 (byd_hvs 0.4.14)
-      if (o !== k && !o.endsWith(`_${k}`)) continue;
-      if (!tw && /(^|_)tower_\d+_/.test(o)) continue; // Turm-Sensoren nicht für den ganzen Akku
-      cand.push(e);
-    }
-    cand.sort((a, b) => (b.device_id === dev) - (a.device_id === dev));
-    const good = cand.find((e) => this._ok(e.entity_id));
-    if (good) return { id: good.entity_id, how: good.entity_id === def ? "ok" : "alt", def };
-    // Entitäten-Registry: nur für die Kacheln von selbst, sonst erst, wenn das Fenster „Paket“ sie geladen hat
-    const R = uid ? (AZ_BYD_MAIN.some((x) => AZ_ENT_DEF[x] === k) ? this._bydReg() : AZ_BYD_REG.list) : null;
-    if (R) {
-      const re = new RegExp(`^byd_[A-Za-z0-9]*_${uid}$`), hits = R.filter((e) => re.test(e.unique_id || ""));
-      const on = hits.find((e) => !e.disabled_by && this._ok(e.entity_id));
-      if (on) return { id: on.entity_id, how: on.entity_id === def ? "ok" : "alt", def };
-      if (hits.length && hits.every((e) => e.disabled_by || !this._s(e.entity_id))) {
-        const off = hits.find((e) => e.disabled_by);
-        if (off) return { id: def, how: "dis", def, dis: off.entity_id };
-      }
-    }
-    return { id: def, how: this._s(def) ? "unav" : "miss", def };
-  }
-  // Gerät der Modul-Sensoren (bei zwei Akkus mit byd_hvs zuerst dessen Sensoren)
-  _bydDev() {
-    const h = this._hass, c = this._config, first = (Array.isArray(c.towers) && c.towers[0] && Array.isArray(c.towers[0].modules) && c.towers[0].modules[0])
-      || (Array.isArray(c.modules) && c.modules[0]) || `sensor.${c.prefix || "byd"}_tower_1_module_1`;
-    const e = h && h.entities && h.entities[first];
-    return e ? e.device_id : null;
+    const U = this._entUser || {};
+    return AZ_BYD.res(this._bydO(U[k] || (AZ_ENT_KEY[k] && U[AZ_ENT_KEY[k]])), k);
   }
   // byd_hvs liefert Module (sonst ist ein fehlender Kennwert kein eigener Fehler: Start von HA, Akku nicht erreichbar)
-  _bydLive() {
-    const c = this._config, first = (Array.isArray(c.towers) && c.towers[0] && Array.isArray(c.towers[0].modules) && c.towers[0].modules[0])
-      || (Array.isArray(c.modules) && c.modules[0]) || `sensor.${c.prefix || "byd"}_tower_1_module_1`;
-    const s = this._s(first);
-    return !!s && !["unknown", "unavailable"].includes(s.state);
-  }
-  // Entitäten-Registry laden (höchstens jede Minute versucht, 5 min gültig); force: Fenster „Paket“
-  _bydReg(force) {
-    // Die ganze Registry ist groß (mehrere MB bei vielen Entitäten): neu holen nur, wenn sich die Entitätenliste von HA
-    // geändert hat (Ein-/Ausschalten, Umbenennen ändern sie) – nicht nach der Uhr, auch nicht bei einem dauerhaft
-    // ausgeschalteten Sensor; nach einem Fehler erst wieder bei geänderter Liste oder vom Fenster „Paket“ aus
-    const h = this._hass, now = Date.now(), ent = h && h.entities;
-    if (AZ_BYD_REG.list && (AZ_BYD_REG.ent === ent || now - AZ_BYD_REG.at < 60e3)) return AZ_BYD_REG.list;
-    if (!AZ_BYD_REG.busy && h && h.callWS && (force || (now - AZ_BYD_REG.try > 60e3 && AZ_BYD_REG.fail !== ent)) && this._bydLive()) {
-      AZ_BYD_REG.try = now;
-      AZ_BYD_REG.busy = h.callWS({ type: "config/entity_registry/list" })
-        .then((l) => {
-          AZ_BYD_REG.list = (Array.isArray(l) ? l : []).filter((e) => e && e.platform === "byd_hvs")
-            .map((e) => ({ entity_id: e.entity_id, unique_id: e.unique_id, disabled_by: e.disabled_by || null }));
-          AZ_BYD_REG.at = Date.now(); AZ_BYD_REG.ent = ent; AZ_BYD_REG.fail = null;
-        })
-        .catch((e) => { AZ_BYD_REG.fail = ent; console.warn("[akku-zellen-card] Entitäten-Registry", e); })
-        .finally(() => { AZ_BYD_REG.busy = null; this._bydC = null; this._pkNAt = 0; this._sig = ""; this._draw(); });
-    }
-    return AZ_BYD_REG.list;
-  }
+  _bydLive() { return AZ_BYD.live(this._hass, this._config); }
+  // Entitäten-Registry laden (einmal je Seite für alle Akku-Karten); force: Fenster „Paket“
+  _bydReg(force) { return AZ_BYD.reg(this._bydO(), force); }
   // Kacheln ohne Sensor: [{ key, r }] – nur, wenn byd_hvs Module liefert und die Registry nicht gerade lädt
   _bydMiss() {
-    if (!this._bydLive() || AZ_BYD_REG.busy) return [];
+    if (!this._bydLive() || AZ_BYD.REG.busy) return [];
     return AZ_BYD_MAIN.map((key) => ({ key, r: (this._entUser && this._entUser[key]) ? this._bydRes(key) : this._bydRes(AZ_ENT_DEF[key]) }))
       .filter((x) => ["dis", "unav", "miss"].includes(x.r.how));
   }
@@ -4450,7 +4469,7 @@ Object.assign(AkkuZellenCard.prototype, {
       .then((a) => Object.fromEntries(a));
     const bp = m && h.user && h.user.is_admin ? h.callWS({ type: "blueprint/list", domain: "automation" }).then((l) => azPkBpCount(l, m)).catch(() => ({ err: true })) : Promise.resolve(null);
     if (this._pkSens().some((r) => !["ok", "user", "alt"].includes(r.how))) this._bydReg(true); // ausgeschaltet oder unter anderer ID?
-    const reg = AZ_BYD_REG.busy || Promise.resolve();
+    const reg = AZ_BYD.REG.busy || Promise.resolve();
     AZ_PK.busy = Promise.all([heads, ints, bp, reg]).then(([a, b, c]) => { AZ_PK.heads = a; AZ_PK.ints = b; AZ_PK.bp = c; AZ_PK.at = Date.now(); })
       .catch(() => { AZ_PK.at = Date.now(); }).finally(() => { AZ_PK.busy = null; });
     return AZ_PK.busy;

@@ -116,7 +116,7 @@ schalten nie zwei Stellen den Wechselrichter.
 du in der Karte stellst (z. B. Vollladen „Aus / Nur erinnern / Aktiv“). Sie wirkt wie bei 1.x: Steht sie auf „Aus“, tut
 auch 2.0 nichts. Die Stufe im Menü sagt, ob 2.0 die Funktion ausführt.
 
-**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.44.0) fragt 2.0, ob es eine
+**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.45.0) fragt 2.0, ob es eine
 Funktion ausführt. Die Zeile der Funktion sagt dann zum Beispiel „In 2.0 aus – schaltet nichts“, „2.0 auf Beobachten –
 schaltet nicht“ oder „2.0 beobachtet nur – alte Automation an“. Der Hinweis darunter nennt den Weg ins Menü. Steht die
 Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, steht im Logbuch. Ihre Einrichtung
@@ -159,8 +159,9 @@ Handbetrieb bis“ in der Zukunft liegt, stellt die Akku-Steuerung den Steuermod
 nicht zurück. Im Logbuch steht höchstens alle 30 Minuten, was sie sonst korrigiert hätte. Akku-Modus, Ziel und
 Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Ist die Zeit um, korrigiert die nächste Prüfung wieder.
 Der Helfer kommt aus der Helfer-Datei von 1.x ab 1.56.0, im Dialog „Akku-Steuerung“ steht er unter „Helfer“. Die Karte
-zeigt den Kasten „Handbetrieb“ unter 2.0 erst ab einer späteren Fassung (in Arbeit): Den Helfer stellst du bis dahin
-unter **Einstellungen → Geräte & Dienste → Helfer**.
+zeigt ab 0.45.0 auf der Seite „Steuerung“ den Kasten „Handbetrieb“ auch unter 2.0: „1 h“, „4 h“ und „Beenden“ setzen
+genau den Helfer, den 2.0 liest. Der Kasten erscheint nur für Admins und nur, solange die Akku-Steuerung in 2.0 nicht
+auf „Aus“ steht. Ohne Karte stellst du den Helfer unter **Einstellungen → Geräte & Dienste → Helfer**.
 
 ### Netzladen nach Strompreis (neu, nicht erprobt)
 
@@ -248,7 +249,7 @@ Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.47.0“. Der Knopf „Paket“ (Akku-Zellen und
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.48.0“. Der Knopf „Paket“ (Akku-Zellen und
      Akku-Steuerung) zeigt die Fassung jeder Karte im Browser. Unter 2.0 bleiben dort die Spalte „Server“ und „Karten
      geladen über“ leer – 2.0 lädt die Karten selbst. Die Zeile „Blueprints“ steht unter 2.0 grau da („nicht gebraucht“,
      ab Akku-Zellen 0.45.0).

@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.56.0 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -89,10 +89,10 @@ Nachgezogen aus 1.x v1.47.0 bis v1.56.0 (Integration 1.3.1):
   „Handbetrieb bis“ im Dialog (Abschnitt Helfer, Vorgabe `input_datetime.akku_handbetrieb_bis`); der Umzug übernimmt
   sie aus der alten Automation. Fehlt der Helfer, ändert sich nichts. Mit dem Blueprint aus v1.56.0 verglichen (79
   Abläufe × Deutsch und Englisch, davon 8 neu; die 71 alten Spuren auch mit dem neuen Blueprint unverändert; 79
-  Fehlerproben); im Wegwerf-HA 59/59 in 2026.12.0 und 2024.11.3. Die Karte zeigt den Kasten „Handbetrieb“ unter 2.0
-  noch nicht. Damit sie es kann, meldet das Abo `fronius_battery_manager/funktionen` beim Eintrag
-  `fronius_akku_steuerung` den Helfer im neuen Feld `handbetrieb` (nur solange die Steuerung läuft; Format 1 bleibt,
-  abgestimmt mit 1.x); die Kartenseite baut 1.x.
+  Fehlerproben); im Wegwerf-HA 59/59 in 2026.12.0 und 2024.11.3. Für die Karte meldet das Abo
+  `fronius_battery_manager/funktionen` beim Eintrag `fronius_akku_steuerung` den Helfer im neuen Feld `handbetrieb`
+  (nur solange die Steuerung läuft; Format 1 bleibt, abgestimmt mit 1.x). Ab Akku-Steuerung 0.45.0 (v1.57.0) zeigt die
+  Seite „Steuerung“ damit den Kasten „Handbetrieb“ auch unter 2.0.
 - Laden & Halten: Hält es über die Entladesperre und löst sich die Lade-Bremse, setzt es die Sperre 10 Sekunden nach
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus
@@ -110,6 +110,14 @@ Nachgezogen aus 1.x v1.47.0 bis v1.56.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x v1.57.0 (Tag, d775dfa): Akku-Steuerung 0.45.0, Akku-Bilanz 0.6.0, Akku-Zellen 0.48.0. Akku-Bilanz und
+  Akku-Steuerung finden die Sensoren von byd_hvs auch unter anderen IDs, mit Hinweis für Admins, wenn der Ladestand
+  fehlt (B-119); Akku-Zellen sucht mit demselben Baustein. Unter 2.0 zeigt die Seite „Steuerung“ den Kasten
+  „Handbetrieb“ (B-121): Er setzt den Helfer, den 2.0 im Abo meldet; `manual_entity: false` blendet ihn aus. Geprüft
+  im Wegwerf-HA mit echtem 2.0, je Fassung (2026.12.0, 2024.11.3): Einrichten 17/17, Karten-Test 38/38, Lade-Grenze
+  und Einrichtung 15/15, Fenster „Paket“ ohne neue Warnung. Kasten „Handbetrieb“ (1 h setzt den Helfer, 2.0 stellt
+  nicht zurück, „Beenden“ → nächste Prüfung korrigiert, Stufe „Aus“ → Kasten weg): 11/11 in 2026.12.0 mit dem Tag; in
+  2024.11.3 11/11 mit dem Stand kurz davor (2f4d0a7, nur ohne `manual_entity: false`).
 - Karten aus 1.x v1.56.0 (Tag, ef3ce93): Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0. Sensorsuche, wenn byd_hvs
   andere Entitäts-IDs hat (B-111, Issue #3), Zell-Rangliste im Zustandsbericht (B-113), Ansicht „Zyklen“ in „Verlauf &
   Bericht“ (B-115), Akkugröße ohne Sensor „Type“ (B-116), Kopf-Text (B-117), Handbetrieb in der Karte (B-118, unter 2.0
