@@ -5,7 +5,9 @@
 // „Reparaturen“, nur die alte schreibt), Laden bis zum Ziel mit Push, Modbus-Aussetzer, Sperre für andere Benutzer,
 // Neustart mit abgelaufenem Ende, Neustart mit „Aktiv“ und alter Automation an. Ab 1.44.6 (B-083): Netz-Ladeleistung lässt
 // sich nicht schreiben → 3 Versuche und „Achtung“, die Prüfung alle 5 Minuten schreibt sie nach und meldet „korrigiert“.
-// Ab 1.47.0 (B-073): Steht der Steuermodus gleich nach einer Korrektur wieder auf dem alten Wert, Hinweis im Logbuch. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
+// Ab 1.47.0 (B-073): Steht der Steuermodus gleich nach einer Korrektur wieder auf dem alten Wert, Hinweis im Logbuch.
+// Ab 1.56.0 (B-118): Handbetrieb – solange „Handbetrieb bis“ in der Zukunft liegt, stellt die Prüfung nicht zurück (Logbuch
+// nur zur vollen/halben Stunde); danach korrigiert die nächste Prüfung wieder. Der Helfer ist von Anfang an da (Zeit vorbei). Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -65,6 +67,7 @@ const HELFER = [
   ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
   ["input_boolean", { name: "akku_laden_halten" }], ["input_boolean", { name: "akku_halten_sperre_eingriff" }],
   ["input_boolean", { name: "akku_bremse_eingriff" }],
+  ["input_datetime", { name: "akku_handbetrieb_bis", has_date: true, has_time: true }],  // ab 1.56.0 (B-118)
 ];
 for (const [dom, cfg] of HELFER) {
   if (!(await zustand(`${dom}.${cfg.name}`))) await ha.callWS({ type: `${dom}/create`, ...cfg });
@@ -261,6 +264,38 @@ const p6h = (await pushes()).filter((m) => (m.message || "").includes("gleich na
 check(`Rückfall: Push des Hinweises ${vollHalb ? "ja" : "nein"} (Prüfung ${tTakt.toTimeString().slice(0, 5)})`,
   p6h.length === (vollHalb ? 1 : 0) && (!vollHalb || (p6h[0].title === "Akku-Steuerung – Achtung")), J(p6h));
 await nachbau({ rueckfall: {}, modus: "auto" });
+await sleep(4000);
+
+// ---- 6d) ab 1.56.0 (B-118): Handbetrieb – „Automatik“, der Wechselrichter steht von Hand auf charge_from_grid ----
+const HB = "input_datetime.akku_handbetrieb_bis";
+const haEpoch = async () => Number((await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: J({ template: "{{ now().timestamp() | int }}" }) })).text()).trim());
+// bis 25 s nach der nächsten Prüfung (alle 5 Minuten zur Sekunde 0, nach der Uhr von HA) warten; gibt deren Minute zurück
+const nachPruefung = async () => { const e = await haEpoch(); const p = Math.ceil((e + 1) / 300) * 300; await sleep((p - e + 25) * 1000);
+  return new Date(p * 1000); };
+await svc("input_datetime", "set_datetime", { entity_id: HB, timestamp: (await haEpoch()) + 3600 });
+const hbText = (await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: J({ template: `{{ state_attr('${HB}', 'timestamp') | timestamp_custom('%d.%m. %H:%M') }}` }) })).text()).trim();
+await nachbau({ liste_leeren: true, modus: "charge_from_grid" });
+await svc("nachbau_handy", "leeren");
+const t6d = await haJetzt();
+const p6d = await nachPruefung();
+check("Handbetrieb: Prüfung stellt nicht zurück", !(await geschrieben()).some((x) => x[0] === "steuermodus")
+  && (await wert(SM)) === "charge_from_grid", J({ liste: await geschrieben(), sm: await wert(SM) }));
+check("Handbetrieb: kein Push", (await pushes()).length === 0, J(await pushes()));
+const HAND6D = `Handbetrieb bis ${hbText}: Der Speicher-Steuermodus steht auf „charge_from_grid“, der Akku-Modus ist „Automatik“ – nicht zurückgestellt.`;
+const log6d = (await ha.callWS({ type: "logbook/get_events", start_time: t6d, entity_ids: [MODUS] })).map((e) => e.message || "")
+  .filter((m) => m.startsWith("Handbetrieb"));
+const halb6d = p6d.getMinutes() % 30 < 5;
+check(`Handbetrieb: Logbuch ${halb6d ? "mit" : "ohne"} Zeile (Prüfung ${p6d.toTimeString().slice(0, 5)}), Text wie im Blueprint 1.56.0`,
+  J(log6d) === J(halb6d ? [HAND6D] : []), J({ log6d, HAND6D }));
+// Handbetrieb vorbei → die nächste Prüfung korrigiert wieder
+await svc("input_datetime", "set_datetime", { entity_id: HB, timestamp: (await haEpoch()) - 60 });
+await nachPruefung();
+check("Handbetrieb vorbei: Prüfung korrigiert auf auto", (await bis(async () => (await wert(SM)) === "auto", 20000)) !== null
+  && (await geschrieben()).some((x) => x[0] === "steuermodus" && x[1] === "auto"), J(await geschrieben()));
+check("Handbetrieb vorbei: Push „Akku-Steuerung korrigiert“", (await pushes()).some((m) => (m.title || "").includes("korrigiert")), J(await pushes()));
+await nachbau({ modus: "auto" });
 await sleep(4000);
 
 // ---- 7) Sperre: ein nicht erlaubter Benutzer stellt „Laden aus Netz“ → zurück, Push ----

@@ -12999,6 +12999,928 @@
     "spitze": 10.599,
     "soc": 10.291
    }
+  },
+  {
+   "name": "h1 Handbetrieb: extern hängengeblieben, nicht zurückgestellt (Logbuch zur halben Stunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      1020,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796167800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1800,
+      "logbuch",
+      "Akku-Steuerung",
+      "Handbetrieb bis 01.12. 23:30: Der Speicher-Steuermodus steht auf „charge_from_grid“, der Akku-Modus ist „Automatik“ – nicht zurückgestellt.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.1"
+    },
+    "spitze": 50,
+    "soc": 49.115
+   },
+   "en": {
+    "spur": [
+     [
+      1800,
+      "logbuch",
+      "Battery control",
+      "Manual mode until 01 Dec 23:30: The storage control mode is “charge_from_grid”, the battery mode is “Automatik” – not reset.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "49.1"
+    },
+    "spitze": 50,
+    "soc": 49.115
+   }
+  },
+  {
+   "name": "h2 Handbetrieb endet: die nächste Prüfung korrigiert",
+   "minuten": 30,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 21:50:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796161800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      1203,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 21:50:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.3"
+    },
+    "spitze": 50,
+    "soc": 49.323
+   },
+   "en": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      1203,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 21:50:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.3"
+    },
+    "spitze": 50,
+    "soc": 49.323
+   }
+  },
+  {
+   "name": "h3 Handbetrieb: Laden aus Netz, Netz-Ladeleistung 0 W bleibt",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "number.netz_laden",
+      "0",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796167800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.599,
+    "soc": 10.599
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "10.6"
+    },
+    "spitze": 10.599,
+    "soc": 10.599
+   }
+  },
+  {
+   "name": "h4 Handbetrieb: Neustart mit hängendem Modus (Logbuch sofort)",
+   "minuten": 10,
+   "welt": {
+    "soc": 98,
+    "st": {
+     "select.steuermodus": "charge_from_grid",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00"
+    },
+    "changed": {
+     "input_select.akku_modus": -28800
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796167800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1,
+      "logbuch",
+      "Akku-Steuerung",
+      "Handbetrieb bis 01.12. 23:30: Der Speicher-Steuermodus steht auf „charge_from_grid“, der Akku-Modus ist „Automatik“ – nicht zurückgestellt.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "98.0"
+    },
+    "spitze": 98,
+    "soc": 98.0
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "logbuch",
+      "Battery control",
+      "Manual mode until 01 Dec 23:30: The storage control mode is “charge_from_grid”, the battery mode is “Automatik” – not reset.",
+      "input_select.akku_modus"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "98.0"
+    },
+    "spitze": 98,
+    "soc": 98.0
+   }
+  },
+  {
+   "name": "h5 Handbetrieb schon vorbei: wie ohne",
+   "minuten": 40,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      1020,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 20:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796157000.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      1203,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 20:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.1"
+    },
+    "spitze": 50,
+    "soc": 48.073
+   },
+   "en": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1200,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      1203,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 20:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.1"
+    },
+    "spitze": 50,
+    "soc": 48.073
+   }
+  },
+  {
+   "name": "h6 Handbetrieb-Helfer ohne Zeit",
+   "minuten": 25,
+   "welt": {
+    "soc": 50,
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "unknown"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „charge_from_grid“, obwohl der Akku-Modus „Automatik“ ist – auf „auto“ gestellt."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "unknown",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.8"
+    },
+    "spitze": 50,
+    "soc": 48.802
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “charge_from_grid” although the battery mode is “Automatik” – set to “auto”."
+     ],
+     [
+      303,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "unknown",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.8"
+    },
+    "spitze": 50,
+    "soc": 48.802
+   }
+  },
+  {
+   "name": "h7 Handbetrieb: Moduswechsel und Höchstdauer gelten weiter",
+   "minuten": 50,
+   "welt": {
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      40,
+      "input_number.akku_ziel",
+      "100",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796167800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "100",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "18.7"
+    },
+    "spitze": 19.714,
+    "soc": 18.724
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "100",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "18.7"
+    },
+    "spitze": 19.714,
+    "soc": 18.724
+   }
+  },
+  {
+   "name": "h8 Handbetrieb: Laden aus Netz, Wechselrichter fällt auf auto",
+   "minuten": 12,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "st": {
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796167800.0
+     }
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.1"
+    },
+    "spitze": 10.599,
+    "soc": 10.13
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-01 23:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "10.1"
+    },
+    "spitze": 10.599,
+    "soc": 10.13
+   }
   }
  ]
 }

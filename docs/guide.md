@@ -113,7 +113,7 @@ inverter.
 level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
 The level in the menu says whether 2.0 runs the function.
 
-**What the card shows:** the battery control card (from 0.39.0, 0.42.0 in this version) asks 2.0 whether it runs a
+**What the card shows:** the battery control card (from 0.39.0, 0.44.0 in this version) asks 2.0 whether it runs a
 function. The function's line then says, for example, "Off in 2.0 – switches nothing", "2.0 set to observe – does not
 switch" or "2.0 only observes – old automation on". The hint below it shows the way to the menu. If the level in the
 card is "Off", it shows none of this. The logbook shows what 2.0 did. Its setup (creating automations from the 1.x
@@ -150,6 +150,13 @@ hold, only set the battery mode.
 charge limit). 2.0 does not create helpers. Set the PV charge limit and the battery power in the same dialog, in the
 charge brake section, even if the charge brake stays off. Set the level and the values (power, from state of charge,
 always) in the battery control card.
+
+**Manual mode (from 1.x 1.56.0):** For trying things by hand, e.g. directly in fronius_modbus. While the helper "Battery
+manual mode until" lies in the future, battery control does not reset the control mode or the grid charge/discharge
+power. The logbook says at most every 30 minutes what it would have corrected. Battery mode, target and maximum
+duration still apply, the other functions keep running. When the time is up, the next check corrects again. The helper
+comes from the 1.x helper file from 1.56.0 on; in the dialog "Battery control" it is under "Helpers". Under 2.0 the card
+does not show the "Manual mode" box yet: until then, set the helper under **Settings → Devices & services → Helpers**.
 
 ### Grid charging by price (new, not yet tried)
 
@@ -236,10 +243,10 @@ that does not prove none is loaded.
 2. Reload the page in the browser.
 3. Check:
    - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.43.1". The "Package" button (battery
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.47.0". The "Package" button (battery
      cells and battery control) shows the version of each card in the browser. Under 2.0 the column "Server" and "Cards
-     loaded via" stay empty there – 2.0 loads the cards itself. If the blueprints row says "… outdated – battery
-     control: Update blueprints": does not matter under 2.0, the blueprints of 1.x are not used.
+     loaded via" stay empty there – 2.0 loads the cards itself. Under 2.0 the "Blueprints" row is grey ("not needed",
+     from battery cells 0.45.0).
 
 If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
 cache" in the app settings.

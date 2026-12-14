@@ -1,8 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.47.0 (zuletzt
-geändert in ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur zurückfällt, B-073; davor ``4f8ae10``:
-Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.56.0 (zuletzt
+geändert in ``ef3ce93``: Handbetrieb, B-118; davor ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur
+zurückfällt, B-073; ``4f8ae10``: Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
 fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
 wird, sekundengenau (S-1).
 
@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 import numbers
 
-from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl
+from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
@@ -51,6 +51,9 @@ TEXTE = {
         "ende_auto": "zurück auf Automatik.",
         "korrektur_titel": "Akku-Steuerung korrigiert",
         "korrektur": "Der Speicher-Steuermodus stand auf „{ist}“, obwohl der Akku-Modus „{modus}“ ist – auf „{soll}“ gestellt.",
+        "hand": "Handbetrieb bis {bis}: Der Speicher-Steuermodus steht auf „{ist}“, der Akku-Modus ist „{modus}“ – nicht "
+                "zurückgestellt.",
+        "hand_zeit": "%d.%m. %H:%M",
         "fehler_titel": "Akku-Steuerung – Achtung",
         "fehler": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
                   "„{modus}“). Die Automation versucht es alle 5 Minuten wieder.",
@@ -82,6 +85,8 @@ TEXTE = {
         "ende_auto": "back to automatic.",
         "korrektur_titel": "Battery control corrected",
         "korrektur": "The storage control mode was “{ist}” although the battery mode is “{modus}” – set to “{soll}”.",
+        "hand": "Manual mode until {bis}: The storage control mode is “{ist}”, the battery mode is “{modus}” – not reset.",
+        "hand_zeit": "%d %b %H:%M",
         "fehler_titel": "Battery control – warning",
         "fehler": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
                   "The automation retries every 5 minutes.",
@@ -115,6 +120,7 @@ class SteuerRollen:
     halten: str | None = None  # Schalter „Laden & Halten“
     merker: str | None = None  # Merker „hält über Entladesperre“
     bremse: str | None = None  # Merker „Lade-Bremse greift ein“
+    handbetrieb: str | None = None  # Datum und Uhrzeit „Handbetrieb bis“ (ab 1.56.0, B-118)
 
 
 @dataclass(frozen=True)
@@ -209,6 +215,9 @@ class Grundsteuerung:
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint Schritt für Schritt
         r, o, t = self.r, self.o, self.t
         erlaubt = self.e.erlaubt
+        # Handbetrieb (ab 1.56.0, B-118): bis „Handbetrieb bis“ keine Korrektur durch Prüfung und Neustart
+        hb_ts = w.attribut(r.handbetrieb, "timestamp") if r.handbetrieb else None
+        hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()
         gesperrt = (a.id in LAUF_IDS_SPERRE and len(erlaubt) > 0 and a.neu is not None and a.user_id is not None
                     and a.user_id not in erlaubt and not (a.id == "modus" and a.neu == AUTOMATIK))
 
@@ -264,7 +273,7 @@ class Grundsteuerung:
         rf_start = w.jetzt().timestamp()
         rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5
         rf_seit = w.geaendert(r.modus)
-        rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)
+        rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt and not hand and rf_soll != "" and w.gibt_es(r.modus)
                         and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120
                         and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden, o.entladen))
                              or (rf_modus in (LADEN, ENTLADEN) and rf_vorher == o.auto)))
@@ -276,12 +285,16 @@ class Grundsteuerung:
             ist = w.zustand(r.steuermodus)
             seit = w.geaendert(r.modus)
             ruhig = w.gibt_es(r.modus) and seit is not None and (w.jetzt() - seit).total_seconds() > 120
-            korrektur = (a.id in ("pruefung", "start") and ruhig and ist not in ("unavailable", "unknown", "")
-                         and ((modus == AUTOMATIK and ist in (o.laden, o.entladen)) or (modus in (LADEN, ENTLADEN) and ist == o.auto)))
+            abweichung = (a.id in ("pruefung", "start") and ruhig and ist not in ("unavailable", "unknown", "")
+                          and ((modus == AUTOMATIK and ist in (o.laden, o.entladen)) or (modus in (LADEN, ENTLADEN) and ist == o.auto)))
+            korrektur = abweichung and not hand
             # ab 1.38.0: Steht nach dem Ende von „Laden aus Netz“ schon „Entladen sperren“ für Laden & Halten, nicht
             # mit „auto“ überschreiben
             sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and ist == o.sperren and self._an(w, r.halten)
                              and self._an(w, r.merker))
+            # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
+            if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
+                yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=ist, modus=modus))
             if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt:
                 # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
                 i = 0
@@ -315,7 +328,7 @@ class Grundsteuerung:
         rf_gesetzt = rf_korrektur and w.zustand(r.steuermodus) == rf_soll
 
         # ---- Leistung (ab 1.44.6, B-083): Netz-Lade-/Entladeleistung schreiben, mit Kontrolle und bis zu 3 Versuchen ----
-        yield from self._leistung(w, a, gesperrt)
+        yield from self._leistung(w, a, gesperrt, hand)
 
         # ---- ab 1.47.0 (B-073): Rückfall gleich nach der Korrektur – bis 60 s nach Beginn beobachten ----
         if rf_gesetzt and w.zustand(r.modus) == rf_modus:
@@ -328,7 +341,7 @@ class Grundsteuerung:
                 if rf_melden:
                     yield self._melde("fehler", t["fehler_titel"], text)
 
-    def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool) -> Lauf:
+    def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool, hand: bool = False) -> Lauf:
         """Nach Moduswechsel und geänderter Leistung immer; bei Prüfung und Start nur, wenn sie sichtbar nicht passt (0 W
         oder mehr als eingestellt). Weniger bleibt (Sanftes Netzladen, Lastspitzen). Nur wenn der Steuermodus passt."""
         r, o, t = self.r, self.o, self.t
@@ -349,7 +362,7 @@ class Grundsteuerung:
         s_modus, s_leistung, s_steuer = seit(r.modus), seit(r.leistung), seit(r.steuermodus)
         l_ruhig = s_modus is not None and s_modus > 120 and s_leistung is not None and s_leistung > 60
         # nicht passend heißt auch: noch nicht verfügbar (gleich nach einem oben korrigierten Steuermodus)
-        l_korrektur = a.id in ("pruefung", "start") and l_ruhig and not _passt(l_ist, l_soll)
+        l_korrektur = a.id in ("pruefung", "start") and l_ruhig and not _passt(l_ist, l_soll) and not hand
         # Steuermodus gerade erst (oben) korrigiert: dessen Meldung genügt
         l_frisch = s_steuer is not None and s_steuer < 90
         if gesperrt or l_ent == "" or w.zustand(r.steuermodus) != l_steuer or not (a.id in ("modus", "leistung") or l_korrektur):

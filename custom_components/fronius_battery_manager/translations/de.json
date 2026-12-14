@@ -173,11 +173,13 @@
               "st_ende": "Ende (setzt die Steuerung)",
               "st_halten": "Schalter „Laden & Halten“",
               "st_merker": "Merker „hält über Entladesperre“",
-              "st_bremse": "Merker „Lade-Bremse greift ein“"
+              "st_bremse": "Merker „Lade-Bremse greift ein“",
+              "st_handbetrieb": "Handbetrieb bis (optional)"
             },
             "data_description": {
               "st_modus": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“."
+              "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“.",
+              "st_handbetrieb": "Helfer „Akku Handbetrieb bis“ (ab Paket 1.56.0). Liegt er in der Zukunft, stellt die Prüfung alle 5 Minuten und nach einem Neustart den Steuermodus und die Netz-Lade-/Entladeleistung nicht zurück – zum Probieren von Hand. Ins Logbuch höchstens alle 30 Minuten. Akku-Modus, Ziel und Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Fehlt der Helfer, gilt kein Handbetrieb."
             }
           },
           "erweitert": {

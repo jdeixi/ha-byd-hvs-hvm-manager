@@ -6,7 +6,8 @@
       fährt dieselben Szenarien mit steuerung_kern.py und vergleicht jede Spur mit der eingefrorenen
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
-die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
+die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
+h1–h8: Handbetrieb, ab v1.56.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
 from __future__ import annotations
@@ -180,6 +181,28 @@ def szenarien(probe):
         extern=[(at(3), SM, "auto", None)], fail=[(at(4, 50), at(5, 15))], rueckfall=[(at(5, 15), at(6), 50, "auto")])
     add("r16 Rückfall und „Automatik“ in derselben Sekunde: kein Hinweis", 10, user_events=START + [(at(5, 9), M, "Automatik", ADMIN)],
         extern=[(at(3), SM, "auto", None)], rueckfall=[(at(4, 50), at(5, 5), 9, "auto")])
+    # ---- ab 1.56.0 (B-118): Handbetrieb – bis „Handbetrieb bis“ keine Korrektur durch Prüfung und Neustart ----
+    HB = W.E["handbetrieb"]
+
+    def hand(minuten):
+        ts = W.T0 + timedelta(minutes=minuten)
+        return {"st": {HB: ts.strftime("%Y-%m-%d %H:%M:%S")}, "attrs": {HB: {"timestamp": ts.timestamp()}}}
+
+    h2 = hand(120)
+    add("h1 Handbetrieb: extern hängengeblieben, nicht zurückgestellt (Logbuch zur halben Stunde)", 40, soc=50,
+        extern=[(at(17), SM, "charge_from_grid", None)], **h2)
+    add("h2 Handbetrieb endet: die nächste Prüfung korrigiert", 30, soc=50, extern=[(at(3), SM, "charge_from_grid", None)],
+        **hand(20))
+    add("h3 Handbetrieb: Laden aus Netz, Netz-Ladeleistung 0 W bleibt", 12, user_events=START,
+        extern=[(at(3), NL, "0", None)], **h2)
+    add("h4 Handbetrieb: Neustart mit hängendem Modus (Logbuch sofort)", 10, soc=98, st={SM: "charge_from_grid", **h2["st"]},
+        changed={M: -8 * 3600}, attrs=h2["attrs"])
+    add("h5 Handbetrieb schon vorbei: wie ohne", 40, soc=50, extern=[(at(17), SM, "charge_from_grid", None)], **hand(-60))
+    add("h6 Handbetrieb-Helfer ohne Zeit", 25, soc=50, extern=[(at(3), SM, "charge_from_grid", None)],
+        st={HB: "unknown"})
+    add("h7 Handbetrieb: Moduswechsel und Höchstdauer gelten weiter", 50, user_events=DAUER_ZIEL + START, **h2)
+    add("h8 Handbetrieb: Laden aus Netz, Wechselrichter fällt auf auto", 12, user_events=START,
+        extern=[(at(3), SM, "auto", None)], **h2)
     return s
 
 

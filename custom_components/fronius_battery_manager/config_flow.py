@@ -121,7 +121,8 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
 _ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
           "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
 _ST_HELFER = {"st_modus": "input_select", "st_leistung": "input_number", "st_ziel": "input_number", "st_dauer": "input_number",
-              "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean"}
+              "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean",
+              "st_handbetrieb": "input_datetime"}
 
 
 def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:

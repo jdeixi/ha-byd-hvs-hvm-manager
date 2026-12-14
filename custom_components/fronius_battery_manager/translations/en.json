@@ -173,11 +173,13 @@
               "st_ende": "End (set by the control)",
               "st_halten": "Switch \"Charge & hold\"",
               "st_merker": "Marker \"holding via discharge block\"",
-              "st_bremse": "Marker \"charge brake active\""
+              "st_bremse": "Marker \"charge brake active\"",
+              "st_handbetrieb": "Manual mode until (optional)"
             },
             "data_description": {
               "st_modus": "Empty = default from the 1.x helper file.",
-              "st_halten": "If \"Charge & hold\" holds via the discharge block, the control switches directly to \"block discharging\" when charging from grid ends."
+              "st_halten": "If \"Charge & hold\" holds via the discharge block, the control switches directly to \"block discharging\" when charging from grid ends.",
+              "st_handbetrieb": "Helper “Battery manual mode until” (from package 1.56.0). While it lies in the future, the check every 5 minutes and after a restart does not reset the control mode or the grid charge/discharge power – for trying things by hand. Logbook at most every 30 minutes. Battery mode, target and maximum duration still apply, the other functions keep running. Without the helper there is no manual mode."
             }
           },
           "erweitert": {

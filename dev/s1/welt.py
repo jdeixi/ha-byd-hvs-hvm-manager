@@ -43,7 +43,8 @@ T0 = datetime(2026, 12, 1, 21, 30, tzinfo=timezone.utc)
 E = dict(modus="input_select.akku_modus", leistung="input_number.akku_ladeleistung", ziel="input_number.akku_ziel",
          dauer="input_number.akku_dauer", ende="input_datetime.akku_ende", soc="sensor.soc", steuermodus="select.steuermodus",
          netz_laden="number.netz_laden", netz_entladen="number.netz_entladen", halten="input_boolean.akku_laden_halten",
-         merker="input_boolean.akku_halten_sperre_eingriff", bremse="input_boolean.akku_bremse_eingriff")
+         merker="input_boolean.akku_halten_sperre_eingriff", bremse="input_boolean.akku_bremse_eingriff",
+         handbetrieb="input_datetime.akku_handbetrieb_bis")  # ab 1.56.0 (B-118); in der Welt nur, wenn ein Szenario ihn setzt
 SKRIPT = "script.reset_charging"
 OPTIONEN = ("auto", "charge_from_grid", "discharge_to_grid", "block_discharging", "block_charging", "pv_charge_limit")
 
@@ -352,6 +353,7 @@ class BlueprintAusfuehrer:
                            grid_charge_entity=r["netz_laden"], grid_discharge_entity=r["netz_entladen"], option_auto="auto",
                            option_charge="charge_from_grid", option_discharge="discharge_to_grid", hold_entity=r["halten"],
                            block_marker_entity=r["merker"], brake_active_entity=r["bremse"], option_block="block_discharging",
+                           manual_entity=r.get("handbetrieb") or "",
                            auto_actions=[{"action": skript}] if skript else [], allowed_users=erlaubt,
                            notify_actions=[{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}",
                                                                                  "anlass": "{{ anlass }}"}}])
@@ -360,6 +362,9 @@ class BlueprintAusfuehrer:
         self.env.filters["float"] = self._flt
         self.env.filters["int"] = lambda v, d=0: int(self._flt(v, d))
         self.env.filters["round"] = self._rnd
+        # Ortszeit der Welt = UTC (wie T0); der Kern nimmt die Zeitzone von jetzt()
+        self.env.filters["timestamp_custom"] = (lambda ts, fmt="%Y-%m-%d %H:%M:%S", local=True:
+                                                datetime.fromtimestamp(float(ts), timezone.utc).strftime(fmt))
 
     @staticmethod
     def _flt(v, d="__x"):

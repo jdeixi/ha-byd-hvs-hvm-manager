@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.55.1 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.56.0 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -82,6 +82,14 @@ Nachgezogen aus 1.x v1.47.0 bis v1.55.1 (Integration 1.3.1):
   Logbuch jedes Mal, als Meldung bei der Prüfung alle 5 Minuten nur zur vollen und halben Stunde, nach einem Neustart
   sofort. Ging die Korrektur gar nicht durch, bleibt es bei „ließ sich nicht stellen“. Mit dem Blueprint aus v1.47.0
   verglichen (71 Abläufe × Deutsch und Englisch, davon 16 neu).
+- Akku-Steuerung: Handbetrieb (wie 1.x B-118, Blueprint aus v1.56.0). Liegt der Helfer „Akku Handbetrieb bis“ in der
+  Zukunft, stellt die Prüfung alle 5 Minuten und nach einem Neustart den Steuermodus und die Netz-Lade-/Entladeleistung
+  nicht zurück; ins Logbuch höchstens alle 30 Minuten, was sie sonst korrigiert hätte. Akku-Modus, Ziel und Höchstdauer
+  gelten weiter, die anderen Funktionen laufen weiter. Neue optionale Rolle „Handbetrieb bis“ im Dialog (Abschnitt
+  Helfer, Vorgabe `input_datetime.akku_handbetrieb_bis`); der Umzug übernimmt sie aus der alten Automation. Fehlt der
+  Helfer, ändert sich nichts. Mit dem Blueprint aus v1.56.0 verglichen (79 Abläufe × Deutsch und Englisch, davon 8 neu; die 71
+  alten Spuren auch mit dem neuen Blueprint unverändert; 79 Fehlerproben); im Wegwerf-HA 59/59 in 2026.12.0 und 2024.11.3. Die Karte zeigt den Kasten „Handbetrieb“
+  unter 2.0 noch nicht (an 1.x gemeldet).
 - Laden & Halten: Hält es über die Entladesperre und löst sich die Lade-Bremse, setzt es die Sperre 10 Sekunden nach
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus
@@ -99,11 +107,17 @@ Nachgezogen aus 1.x v1.47.0 bis v1.55.1 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x v1.56.0 (Tag, ef3ce93): Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0. Sensorsuche, wenn byd_hvs
+  andere Entitäts-IDs hat (B-111, Issue #3), Zell-Rangliste im Zustandsbericht (B-113), Ansicht „Zyklen“ in „Verlauf &
+  Bericht“ (B-115), Akkugröße ohne Sensor „Type“ (B-116), Kopf-Text (B-117), Handbetrieb in der Karte (B-118, unter 2.0
+  ausgeblendet). Das Fenster „Paket“ zeigt unter 2.0 die Zeile „Blueprints“ grau als „nicht gebraucht“ (B-114) – der
+  orange Punkt aus v1.55.1 ist weg. Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung (2026.12.0, 2024.11.3):
+  Einrichten 17/17, Karten-Test 38/38, Lade-Grenze und Einrichtung 15/15, Fenster „Paket“ mit Blueprint-Zeile grau.
 - Karten aus 1.x v1.55.1 (Tag, 7be9a60; davor v1.55.0): Knopf „Paket“ in Akku-Zellen 0.43.1 und Akku-Steuerung 0.42.0
   (B-110) – ein Fenster mit der Fassung jeder Karte, den Integrationen und Blueprints, zum Kopieren für die Fehlersuche;
   die anderen Karten melden ihm ihre Fassung. Akku-Zellen 0.43.1 erklärt, wie eine Kapazitätsmessung zustande kommt
   (B-108). Unter 2.0 bekannt: Sind Blueprints von 1.x übrig, warnt das Fenster „… älter – Akku-Steuerung: Blueprints
-  aktualisieren“ (oranger Punkt) – unter 2.0 werden sie nicht gebraucht (an 1.x gemeldet); die Spalte „Server“ und
+  aktualisieren“ (oranger Punkt) – unter 2.0 werden sie nicht gebraucht (behoben mit v1.56.0); die Spalte „Server“ und
   „Karten geladen über“ bleiben leer, weil 2.0 die Karten selbst lädt. Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung: Karten-Test 38/38,
   Lade-Grenze und Einrichtung wie bei v1.54.0 (15/15); das Fenster „Paket“ in 2026.12.0.
 - Karten aus 1.x v1.54.0 (Tag, d9a8878; davor v1.53.2, v1.53.1, v1.53.0): Akku-Zellen 0.42.0 (B-099, B-100, B-103,

@@ -1,5 +1,5 @@
-"""Fehlerprobe für S-1 „Akku-Steuerung“ – der Block „Leistung“ (ab Blueprint v1.44.6, B-083) und der Rückfall-Hinweis
-(ab v1.47.0, B-073).
+"""Fehlerprobe für S-1 „Akku-Steuerung“ – der Block „Leistung“ (ab Blueprint v1.44.6, B-083), der Rückfall-Hinweis
+(ab v1.47.0, B-073) und der Handbetrieb (ab v1.56.0, B-118).
 
   python3 dev/s1/steuerung_fehlerprobe.py            alle Änderungen
   FP_TEIL=2/4 python3 dev/s1/steuerung_fehlerprobe.py nur jede vierte, ab der dritten (zum Aufteilen auf mehrere Läufe)
@@ -79,7 +79,7 @@ M = [
  ('            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:\n                yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre',
   '            yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre'),
  # Aufruf am Ende des Laufs
- ('        yield from self._leistung(w, a, gesperrt)\n', '        yield from self._leistung(w, a, False)\n'),
+ ('        yield from self._leistung(w, a, gesperrt, hand)\n', '        yield from self._leistung(w, a, False, hand)\n'),
  # ---- ab 1.47.0 (B-073): Rückfall-Hinweis ----
  ('rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(rf_modus, "")',
   'rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.laden}.get(rf_modus, "")'),
@@ -89,7 +89,7 @@ M = [
  ('rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5', 'rf_melden = a.id != "pruefung"'),
  ('rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt', 'rf_korrektur = (a.id == "pruefung" and not gesperrt'),
  ('rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt', 'rf_korrektur = (a.id in ("pruefung", "start", "modus") and not gesperrt'),
- ('and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)', 'and rf_soll != "" and w.gibt_es(r.modus)'),
+ ('and not gesperrt and not hand and rf_soll != "" and w.gibt_es(r.modus)', 'and not hand and rf_soll != "" and w.gibt_es(r.modus)'),
  ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 60'),
  ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None'),
  ('and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden, o.entladen))', 'and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden,))'),
@@ -116,12 +116,32 @@ M = [
   '                yield self._melde("fehler", t["fehler_titel"], text)'),
  ('                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n                yield self._log(text)\n',
   '                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n'),
+ # B-118 Handbetrieb
+ ('hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()', 'hand = False'),
+ ('hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()',
+  'hand = isinstance(hb_ts, numbers.Number) and hb_ts >= w.jetzt().timestamp()'),
+ ('hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()', 'hand = hb_ts is not None'),
+ ('hb_ts = w.attribut(r.handbetrieb, "timestamp") if r.handbetrieb else None', 'hb_ts = None'),
+ ('            korrektur = abweichung and not hand\n', '            korrektur = abweichung\n'),
+ ('and l_ruhig and not _passt(l_ist, l_soll) and not hand', 'and l_ruhig and not _passt(l_ist, l_soll)'),
+ ('if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):',
+  'if hand and abweichung and soll != "":'),
+ ('if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):',
+  'if hand and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):'),
+ ('if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):',
+  'if False:'),
+ ('if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):',
+  'if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 10):'),
+ ('yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=ist, modus=modus))',
+  'yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=soll, modus=modus))'),
+ ('yield from self._leistung(w, a, gesperrt, hand)', 'yield from self._leistung(w, a, gesperrt)'),
+ ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
 ]
 
 GLEICHWERTIG = {
  # nur Zahl gegen Gleitkommazahl im Dienstaufruf: der Prüfstand speichert den Wert als Text, die Spur vergleicht als JSON
  # B-073: „gesperrt“ gibt es nur bei modus/leistung/einstellung/direkt, rf_korrektur verlangt pruefung/start (wie im Blueprint)
- ('and not gesperrt and rf_soll != "" and w.gibt_es(r.modus)', 'and rf_soll != "" and w.gibt_es(r.modus)'),
+ ('and not gesperrt and not hand and rf_soll != "" and w.gibt_es(r.modus)', 'and not hand and rf_soll != "" and w.gibt_es(r.modus)'),
  # B-073: rf_korrektur weiter gefasst ändert nichts – rf_gesetzt verlangt, dass der Abgleich im selben Lauf den Steuermodus
  # gesetzt hat, und der setzt bei Prüfung/Start nur unter derselben Bedingung (korrektur); bei „modus“ steht der Akku-Modus
  # keine 120 s
@@ -130,6 +150,9 @@ GLEICHWERTIG = {
  ('and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120', 'and rf_seit is not None'),
  # B-073: ohne die Modus-Prüfung vor dem Warten endet das Warten sofort (Modus anders), und die Prüfung danach verlangt ihn
  ('if rf_gesetzt and w.zustand(r.modus) == rf_modus:', 'if rf_gesetzt:'),
+ # B-118: rf_korrektur ohne „not hand“ ändert nichts – im Handbetrieb setzt der Abgleich bei Prüfung/Start nichts, also
+ # gilt rf_gesetzt nie (der Steuermodus steht dann nicht auf rf_soll, sonst gäbe es nichts zu korrigieren)
+ ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
 }
 
 if __name__ == "__main__":

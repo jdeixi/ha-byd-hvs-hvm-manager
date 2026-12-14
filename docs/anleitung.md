@@ -116,7 +116,7 @@ schalten nie zwei Stellen den Wechselrichter.
 du in der Karte stellst (z. B. Vollladen „Aus / Nur erinnern / Aktiv“). Sie wirkt wie bei 1.x: Steht sie auf „Aus“, tut
 auch 2.0 nichts. Die Stufe im Menü sagt, ob 2.0 die Funktion ausführt.
 
-**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.42.0) fragt 2.0, ob es eine
+**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.44.0) fragt 2.0, ob es eine
 Funktion ausführt. Die Zeile der Funktion sagt dann zum Beispiel „In 2.0 aus – schaltet nichts“, „2.0 auf Beobachten –
 schaltet nicht“ oder „2.0 beobachtet nur – alte Automation an“. Der Hinweis darunter nennt den Weg ins Menü. Steht die
 Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, steht im Logbuch. Ihre Einrichtung
@@ -153,6 +153,14 @@ Laden & Halten, setzen nur den Akku-Modus.
 Lade-Grenze). 2.0 legt keine Helfer an. PV-Ladebegrenzung und Akku-Leistung stellst du im selben Dialog im Abschnitt
 Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt. Stufe und Werte (Leistung, ab Ladestand, immer) stellst du in
 der Akku-Steuerungs-Karte.
+
+**Handbetrieb (ab 1.x 1.56.0):** Zum Probieren von Hand, z. B. direkt in fronius_modbus. Solange der Helfer „Akku
+Handbetrieb bis“ in der Zukunft liegt, stellt die Akku-Steuerung den Steuermodus und die Netz-Lade-/Entladeleistung
+nicht zurück. Im Logbuch steht höchstens alle 30 Minuten, was sie sonst korrigiert hätte. Akku-Modus, Ziel und
+Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Ist die Zeit um, korrigiert die nächste Prüfung wieder.
+Der Helfer kommt aus der Helfer-Datei von 1.x ab 1.56.0, im Dialog „Akku-Steuerung“ steht er unter „Helfer“. Die Karte
+zeigt den Kasten „Handbetrieb“ unter 2.0 noch nicht: Den Helfer stellst du bis dahin unter **Einstellungen → Geräte &
+Dienste → Helfer**.
 
 ### Netzladen nach Strompreis (neu, nicht erprobt)
 
@@ -240,10 +248,10 @@ Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.43.1“. Der Knopf „Paket“ (Akku-Zellen und
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.47.0“. Der Knopf „Paket“ (Akku-Zellen und
      Akku-Steuerung) zeigt die Fassung jeder Karte im Browser. Unter 2.0 bleiben dort die Spalte „Server“ und „Karten
-     geladen über“ leer – 2.0 lädt die Karten selbst. Steht bei den Blueprints „… älter – Akku-Steuerung: Blueprints
-     aktualisieren“: unter 2.0 egal, die Blueprints von 1.x werden nicht gebraucht.
+     geladen über“ leer – 2.0 lädt die Karten selbst. Die Zeile „Blueprints“ steht unter 2.0 grau da („nicht gebraucht“,
+     ab Akku-Zellen 0.45.0).
 
 Zeigt „Akku-Info“ noch die alte Version: Strg+F5 (Mac: Cmd+Shift+R). In der Companion-App: „Frontend-Cache
 zurücksetzen“ in den Einstellungen der App.
