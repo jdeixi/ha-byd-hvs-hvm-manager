@@ -144,11 +144,43 @@ hold, only set the battery mode.
 | Balancing hold | "Balancing hold" |
 | Buttons in notifications | "Battery – buttons in notifications" |
 | Weekly report | "Battery – weekly report" |
+| Grid charging by price | – (new in 2.0) |
 
 **Charge limit:** It needs the three helpers from the 1.x helper file from 1.53.0 on (level, values and memo of the
 charge limit). 2.0 does not create helpers. Set the PV charge limit and the battery power in the same dialog, in the
 charge brake section, even if the charge brake stays off. Set the level and the values (power, from state of charge,
 always) in the battery control card.
+
+### Grid charging by price (new, not yet tried)
+
+New in 2.0, with no counterpart in 1.x and **not yet run on any system**. Off by default. For dynamic electricity
+tariffs: if the PV forecast is weak, the battery charges from the grid at night in the cheapest block.
+
+You need:
+
+- an **electricity price sensor with a price list** as an attribute. Recognised: Nord Pool (from the Marketplace),
+  EPEX Spot (also for aWATTar, smartENERGY, Tibber), ENTSO-e, Energi Data Service, Frank Energie and Amber. Nord Pool
+  and Tibber built into Home Assistant have no list.
+- a **PV forecast in kWh** for today and/or tomorrow.
+- **Charge & hold** and **battery control** must run (in 2.0 or as the old automations). This function only sets the
+  target, "hold until" and the switch "charge & hold", never the inverter.
+
+How it works: at the start of the window (default 22:00–06:00) it works out the plan once: the cheapest block (default
+3 h in one go). It only charges if the forecast is below the limit (default 10 kWh) and the block is at least 20 %
+cheaper than the average of the prices after it. At the start of the block it starts charge & hold with the target
+(default 80 %) until the end of the block. Afterwards the target is back as before. It skips when charge & hold is
+already running, the battery mode is not "Automatik", a power outage is detected, the calibration aid intervenes, the
+full charge is due, the schedule uses the hours or the state of charge already has the target. Every decision is in the
+logbook under "Grid charging by price".
+
+Interplay: winter care, the schedule and balancing hold also start charge & hold. If it is already running, the other
+one skips – never two at once. The charge limit only acts when charging from PV in mode "Automatik"; it writes nothing
+during grid charging. If the control mode falls back, battery control reports it as usual.
+
+Set the stage in the menu or in the select "Grid charging by price" on the device. The battery control card does not
+know the function yet. First a few nights **"Observe only"**: the logbook shows the plan, "would start" and "ended".
+With "Active" the hidden entity "Grid charging by price memo" also shows the status (start, end, target, price,
+reason).
 
 ### Experimental sensors
 

@@ -4,6 +4,22 @@
 
 Neu:
 
+- Netzladen nach Strompreis (Z-047, neu in 2.0, ohne Vorbild in 1.x; **an keiner Anlage gelaufen**, Vorgabe „Aus“):
+  Ist die PV-Prognose für den Tag nach dem Fenster schwach, startet es im billigsten zusammenhängenden Block des
+  Fensters (Vorgabe 22:00–06:00, 3 h, Ziel 80 %) Laden & Halten – über Ziel, „Halten bis“ und den Schalter, nie den
+  Wechselrichter. Einmal je Fenster entscheiden; laden nur, wenn die Prognose unter der Grenze liegt (Vorgabe 10 kWh)
+  und der Block mindestens um den Abstand (Vorgabe 20 %) billiger ist als das Mittel der bekannten Preise danach,
+  optional unter einem höchsten Preis. Aussetzen bei laufendem Laden & Halten, Modus ≠ Automatik, Notstrom,
+  Kalibrierhilfe, fälligem Vollladen, Zeitplan-Fenster im Block, weniger als 15 Minuten, Ladestand am Ziel. Danach das
+  Ziel wie vorher (wenn es niemand geändert hat); im Probelauf „beendet“ 30 s nach dem Blockende, ohne „Achtung“-Zeile.
+  Preisliste als Attribut des Preis-Sensors, Formate am Quelltext geprüft: Nord Pool (Marketplace), EPEX Spot, ENTSO-e,
+  Energi Data Service, Frank Energie, Amber, Tibber-Preise (Marketplace, Diagramm-Entität); Attribut einstellbar (auch
+  `rates` wie bei Octopus, dessen Tagespreise aber auf zwei Ereignis-Entitäten liegen); Abschnitte 15 min bis 1 h und
+  verschieden lang (ein langer Abschnitt zählt ab jetzt bzw. bis zum Blockende), Zeitumstellung beachtet. Nord Pool und Tibber aus HA selbst liefern keine Liste. Eigener Dialog,
+  Stufen-Auswahl am Gerät (lässt sich ohne Preis-Sensor und Prognose nicht einschalten) und die erste eigene
+  Merker-Entität von 2.0 (`text`, versteckt, Diagnose, mit Plan in den Attributen). Kein Helfer, keine Karte, nichts im
+  Umzug oder in der Aufräum-Liste. Geprüft: Unit-Tests (Formate je mit Blocksuche, Blockwahl, Abläufe), Wegwerf-HA in
+  2026.12.0 und 2024.11.3 je 27/27 (`dev/test_preisladen_ha.mjs`).
 - Umzug von 1.x: Die Eingaben der alten Steuer-Automationen (alle 17 Steuer-Blueprints mit der Lade-Grenze, z. B. ein eigener Helfer für die
   Ladeleistung) werden beim Umzug gemerkt. Die Dialoge der Funktionen bieten sie weiter als Vorgabe an, auch wenn die
   alten Automationen danach gelöscht sind (vorher nur, solange es sie gab). Übernommen wird dabei nichts: Jede Funktion

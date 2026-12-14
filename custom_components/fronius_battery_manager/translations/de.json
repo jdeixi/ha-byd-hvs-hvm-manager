@@ -50,6 +50,7 @@
           "vollladen": "Vollladen (BMS genau halten)",
           "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
           "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)",
+          "preisladen": "Netzladen nach Strompreis (bei schwacher PV in den billigsten Stunden laden)",
           "netzziel": "Netzziel (Spitzen kappen und Einspeisen)",
           "lastspitzen": "Lastspitzen (Monatsspitze, Netzladen begrenzen)",
           "reserve": "Reserve nachführen (Notstromreserve folgt der Selbstentladung)",
@@ -465,6 +466,51 @@
           }
         }
       },
+      "preisladen": {
+        "title": "Netzladen nach Strompreis",
+        "description": "Neu in 2.0, an keiner Anlage erprobt. Ist die PV-Prognose für den Tag nach dem Fenster schwach, lädt der Akku im günstigsten Block des Fensters aus dem Netz – über „Laden & Halten“ (Ziel, „Halten bis“), nie direkt in den Wechselrichter. Braucht einen Strompreis-Sensor mit Preisliste (Preise für heute und morgen als Attribut) und eine PV-Prognose in kWh.\n\nEinmal je Fenster rechnet er den Plan. Geladen wird nur, wenn der Block um mindestens den eingestellten Abstand billiger ist als das Mittel der bekannten Preise danach – sonst kosten die Ladeverluste mehr, als das Laden spart. Er setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Vollladen in dieser Nacht fällig ist, der Zeitplan die Stunden belegt oder der Ladestand das Ziel schon hat. Danach steht das Ziel wieder wie vorher.\n\n**Nur beobachten** schreibt nichts; das Logbuch zeigt den Plan und was 2.0 getan hätte. Bei **Aktiv** stehen Plan und Stand zusätzlich in der versteckten Entität „Netzladen nach Strompreis Merker“. Winter-Schonung, Zeitplan und Ausgleichs-Halten starten ebenfalls Laden & Halten: Läuft es schon, setzt die andere aus – nie zwei auf einmal. Die Lade-Grenze wirkt nur beim Laden aus PV. Akku-Modus, Ziel, Ladestand und Laden & Halten kommen aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
+        "data": {
+          "preisladen_stufe": "Stufe"
+        },
+        "sections": {
+          "quellen": {
+            "name": "Preis und Prognose",
+            "data": {
+              "pl_preis": "Strompreis-Sensor (mit Preisliste)",
+              "pl_attribut": "Attribut mit der Preisliste (optional)",
+              "pl_prognose_heute": "PV-Prognose heute (kWh)",
+              "pl_prognose_morgen": "PV-Prognose morgen (kWh)"
+            },
+            "data_description": {
+              "pl_preis": "Erkannt werden die Attribute raw_today/raw_tomorrow (Nord Pool aus dem Marketplace, Energi Data Service), prices_today/prices_tomorrow (ENTSO-e), data (EPEX Spot), prices (Frank Energie) und forecasts (Amber). Nord Pool und Tibber aus Home Assistant selbst haben keine Preisliste – dann EPEX Spot oder Nord Pool aus dem Marketplace nehmen. Die Preise gelten in der Einheit der Liste.",
+              "pl_attribut": "Leer = erkennen. Für eine eigene Vorlage: eine Liste von Einträgen mit start (Zeit mit Zeitzone), optional end, und value.",
+              "pl_prognose_heute": "Gebraucht, wenn das Fenster nach Mitternacht beginnt. Er wartet dann bis zu einer Stunde, bis der Sensor den neuen Tag meldet.",
+              "pl_prognose_morgen": "Gebraucht, wenn das Fenster vor Mitternacht beginnt (Vorgabe 22:00)."
+            }
+          },
+          "einstellungen": {
+            "name": "Fenster und Grenzen",
+            "data": {
+              "pl_von": "Fenster von",
+              "pl_bis": "Fenster bis",
+              "pl_stunden": "Ladezeit am Stück",
+              "pl_ziel": "Laden bis",
+              "pl_prognose_max": "Nur laden, wenn die Prognose unter",
+              "pl_abstand": "Block mindestens so viel billiger als danach",
+              "pl_preis_max": "Höchster Preis (optional)"
+            },
+            "data_description": {
+              "pl_von": "Im Fenster sucht er einmal den günstigsten Block.",
+              "pl_bis": "Ende des Fensters; über Mitternacht geht.",
+              "pl_stunden": "Länge des Blocks. Laden & Halten lädt bis zum Ziel und hält bis zum Blockende.",
+              "pl_ziel": "Ziel-Ladestand während des Blocks.",
+              "pl_prognose_max": "PV-Prognose für den Tag nach dem Fenster.",
+              "pl_abstand": "Verglichen mit dem Mittel aller bekannten Preise nach dem Block. 20 % deckt etwa die Ladeverluste.",
+              "pl_preis_max": "In der Einheit der Preisliste. Leer = egal."
+            }
+          }
+        }
+      },
       "netzziel": {
         "title": "Netzziel",
         "description": "Stellt die Eigenverbrauchs-Optimierung des Wechselrichters für eine Zeit auf einen festen Wert am Netzanschluss – wie die Automation „Spitzen kappen und Einspeisen“ von 1.x. Zwei Aufgaben, beide in der Akku-Steuerungs-Karte geschaltet und eingestellt: **Spitzen kappen** (wird der Akku leer, kommen einige hundert Watt gleichmäßig aus dem Netz, drei Stufen nach Ladestand) und **Einspeisen** (in einem Zeitfenster mit fester Leistung ins Netz, bis der Akku den eingestellten Ladestand hat). Setzt aus, solange der Akku-Modus nicht „Automatik“ ist, Laden & Halten läuft, eine andere Automatik den Steuermodus benutzt oder der Ladestand nicht frisch ist. Stellst du selbst auf „Automatisch“ oder einen eigenen Wert (0 bis 200 W), pausiert es nach drei Minuten. Am Ende stellt es 20 W ein und schaltet zurück auf „Automatisch“. Braucht fronius_modbus mit Web-Zugang (Kunden-Passwort).\n\n**Wichtig:** Der Wechselrichter behält den Wert, auch wenn nichts mehr schreibt – auch wenn du die Stufe hier auf „Aus“ oder „Nur beobachten“ stellst oder Home Assistant ausfällt. Beim Spitzen kappen lädt der Akku dann weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Darum vorher in der Karte beide Stufen-Helfer („Lastspitzen“ und „Einspeisen“) auf „Aus“ stellen und eine Minute warten.\n\nDie Karte schaltet es weiter mit den Stufen-Helfern von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte (dabei nimmt es an, dass der Wechselrichter nach „manual“ 20 W zeigt – den Wert, den Netzziel am Ende immer einstellt). **Aktiv** wirkt erst, wenn keine alte Automation „Spitzen kappen und Einspeisen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_nz}.",
@@ -860,7 +906,8 @@
       "ausgleich_unvollstaendig": "Ausgleichs-Halten: Eine Entität fehlt – nötig sind Zellen, Spreizung, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, „Laden & Halten“ und dessen Merker für die Entladesperre, in „Laden & Halten“ „Halten bis“ und in „Bremsen“ der Merker der Kalibrierhilfe.",
       "knoepfe_unvollstaendig": "Knöpfe in Meldungen: Eine Entität fehlt – nötig sind im Dialog „Akku-Steuerung“ der Schalter „Laden & Halten“ und in „Vollladen“ der Helfer „aussetzen bis“.",
       "woche_unvollstaendig": "Wochenbericht: Eine Entität fehlt – nötig sind der Merker und im Dialog „Akku-Steuerung“ Akku-Modus und Ladestand.",
-      "lade_grenze_unvollstaendig": "Lade-Grenze: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und die Akku-Leistung (Abschnitt Lade-Bremse) und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus."
+      "lade_grenze_unvollstaendig": "Lade-Grenze: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und die Akku-Leistung (Abschnitt Lade-Bremse) und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
+      "preisladen_unvollstaendig": "Für „Beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“."
     }
   },
   "issues": {
@@ -1046,6 +1093,14 @@
           "beobachten": "Beobachten",
           "aktiv": "Aktiv"
         }
+      },
+      "preisladen_stufe": {
+        "name": "Netzladen nach Strompreis",
+        "state": {
+          "aus": "Aus",
+          "beobachten": "Nur beobachten",
+          "aktiv": "Aktiv"
+        }
       }
     },
     "sensor": {
@@ -1108,6 +1163,11 @@
       "test_push": {
         "name": "Test-Push"
       }
+    },
+    "text": {
+      "preisladen_merker": {
+        "name": "Netzladen nach Strompreis Merker"
+      }
     }
   },
   "selector": {
@@ -1163,6 +1223,9 @@
   "exceptions": {
     "alt_aktiv": {
       "message": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) läuft. Beide würden den Akku abfragen und in denselben Ordner schreiben, darum bleibt Fronius Battery Manager stehen. 1.x deaktivieren – nicht löschen –, dann Fronius Battery Manager neu laden."
+    },
+    "preisladen_unvollstaendig": {
+      "message": "Netzladen nach Strompreis ist noch nicht eingerichtet: erst im Dialog der Integration den Strompreis-Sensor und eine PV-Prognose wählen."
     }
   }
 }

@@ -454,6 +454,34 @@ WINTER_EINSTELLUNGEN = {  # Option → (Feld in winter_schonung_kern.WinterEinst
     "ws_spannung": ("spannung", 3.0), "ws_max_soc": ("max_soc", 5), "ws_stunden": ("stunden", 6), "ws_ziel": ("ziel", 10),
     "ws_halten": ("halten", 24),
 }
+# Netzladen nach Strompreis (2.0, Z-047 – preisladen.py, preisladen_kern.py). Neu in 2.0, ohne Blueprint in 1.x: Stufe und
+# Einstellungen nur im Dialog „Netzladen nach Strompreis“ (Vorgabe „aus“), Merker als eigene text-Entität (text.py).
+# Gemeinsam: Akku-Modus, Ziel, Ladestand, Schalter „Laden & Halten“ (Dialog „Akku-Steuerung“), „Halten bis“, gemerkte
+# Reserve, Notstromreserve und Notstrom-Sensoren (Dialog „Laden & Halten“), Merker der Kalibrierhilfe (Entlade-Bremse),
+# die Helfer des Vollladen-Wächters und des Zeitplans (nur gelesen: er weicht ihnen aus).
+CONF_PREISLADEN_STUFE = "preisladen_stufe"
+PREISLADEN_GEMEINSAM = {  # Option → Feld in preisladen_kern.PreisRollen (Vorgaben aus den Tabellen der anderen Dialoge)
+    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
+    "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve", "eb_kalib": "kalib",
+    "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
+    "vl_aussetzen": "voll_aussetzen", "zp_stufe": "zp_stufe", "zp_plan": "zp_plan",
+}
+PREISLADEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_soc", "st_halten", "lh_bis", "lh_vorher", "lh_reserve")
+PREISLADEN_ROLLEN = {  # Option → (Feld in preisladen_kern.PreisRollen, Pflicht); keine Vorgaben (eigene Sensoren)
+    "pl_preis": ("preis", True),
+    "pl_prognose_heute": ("prognose_heute", False),
+    "pl_prognose_morgen": ("prognose_morgen", False),
+}
+PREISLADEN_LISTEN = {"backup": "lh_backup", "netzstatus": "lh_netzstatus"}  # Feld → Option von Laden & Halten
+PREISLADEN_ZEITEN = {"pl_von": ("von", "22:00"), "pl_bis": ("bis", "06:00")}  # Option → (Feld, Vorgabe „HH:MM“)
+PREISLADEN_ZAHLEN = {  # Option → (Feld in preisladen_kern.PreisEinstellungen, Vorgabe)
+    "pl_stunden": ("stunden", 3), "pl_ziel": ("ziel", 80), "pl_prognose_max": ("prognose_max", 10),
+    "pl_abstand": ("abstand", 20),
+}
+CONF_PL_PREIS_MAX = "pl_preis_max"  # höchster Preis (Einheit der Preisliste); fehlt = egal
+CONF_PL_ATTRIBUT = "pl_attribut"  # Attribut mit der Preisliste; leer = bekannte Formate
+PREISLADEN_MERKER_ID = "preisladen_merker"  # unique_id: <entry_id>_preisladen_merker
+
 # Eingaben des Blueprints fronius_akku_winter_schonung (1.x) → Option (nur die eigenen)
 WINTER_BP_EINGABEN = {"cell_min_entity": "ws_zelle_min", "soc_entity": "ws_soc", "reserve_entity": "ws_reserve",
                       "stage_entity": "ws_stufe", "memo_entity": "ws_merker", "values_entity": "ws_werte",

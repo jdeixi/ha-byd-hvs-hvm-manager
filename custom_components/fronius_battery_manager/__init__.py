@@ -90,11 +90,12 @@ from .ausgleich import AusgleichTreiber
 from .knoepfe import KnoepfeTreiber
 from .wochenbericht import WochenberichtTreiber
 from .zeitplan import ZeitplanTreiber
+from .preisladen import PreisladenTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
+PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.TEXT]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)  # nur über die Oberfläche; async_setup meldet die Befehle an
 _ARCHIV_NAME = re.compile(r"(index|\d{8})\.json")
 _VIEWS = f"{DOMAIN}_views"
@@ -175,12 +176,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ausgleich = AusgleichTreiber(hass, entry, verbund)
     knoepfe = KnoepfeTreiber(hass, entry, verbund)
     woche = WochenberichtTreiber(hass, entry, verbund)
+    preisladen = PreisladenTreiber(hass, entry, verbund)
     entry.runtime_data = Runtime(poller, bms, hl, archiv, hinweise, kennzahlen, warnungen=warnungen, steuerung=steuerung,
                                  halten=halten, ladesperre=ladesperre, lade_bremse=lade_bremse,
                                  entlade_bremse=entlade_bremse, vollladen=vollladen,
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
-                                 woche=woche, lade_grenze=lade_grenze, modul_soc=ms)
+                                 woche=woche, lade_grenze=lade_grenze, modul_soc=ms, preisladen=preisladen)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
@@ -213,6 +215,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     kalib.async_start()  # Kalibrierhilfe (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     ausgleich.async_start()  # Ausgleichs-Halten (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     knoepfe.async_start()  # Knöpfe in Meldungen (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    preisladen.async_start()  # Netzladen nach Strompreis (2.0, Z-047, neu): eigene Stufe, Vorgabe „aus“
     woche.async_start()  # Wochenbericht (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     befehle.funktionen_geaendert(hass)  # Abos der Akku-Steuerungs-Karte (Z-008)
     return True
@@ -239,6 +242,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.sanft.async_stop()
     if entry.runtime_data.zeitplan is not None:
         entry.runtime_data.zeitplan.async_stop()
+    if entry.runtime_data.preisladen is not None:
+        entry.runtime_data.preisladen.async_stop()
     if entry.runtime_data.netzziel is not None:
         entry.runtime_data.netzziel.async_stop()
     if entry.runtime_data.lastspitzen is not None:
@@ -299,6 +304,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.sanft.apply()
     if entry.runtime_data.zeitplan is not None:
         entry.runtime_data.zeitplan.apply()
+    if entry.runtime_data.preisladen is not None:
+        entry.runtime_data.preisladen.apply()
     if entry.runtime_data.netzziel is not None:
         entry.runtime_data.netzziel.apply()
     if entry.runtime_data.lastspitzen is not None:
@@ -792,6 +799,7 @@ class Runtime:
     woche: WochenberichtTreiber | None = None  # Wochenbericht (2.0, Baustein 5)
     lade_grenze: LadeGrenzeTreiber | None = None  # Lade-Grenze (2.0, aus 1.x 1.53.0)
     modul_soc: ModulSoc | None = None  # Rückstand je Modul (aus 1.x 1.3.0, experimentell)
+    preisladen: PreisladenTreiber | None = None  # Netzladen nach Strompreis (2.0, Z-047, neu)
 
 
 class Poller:

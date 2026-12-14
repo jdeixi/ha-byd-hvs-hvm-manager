@@ -147,11 +147,43 @@ Laden & Halten, setzen nur den Akku-Modus.
 | Ausgleichs-Halten | „Ausgleichs-Halten“ |
 | Knöpfe in Meldungen | „Akku – Knöpfe in Meldungen“ |
 | Wochenbericht | „Akku – Wochenbericht“ |
+| Netzladen nach Strompreis | – (neu in 2.0) |
 
 **Lade-Grenze:** Sie braucht die drei Helfer aus der Helfer-Datei von 1.x ab 1.53.0 (Stufe, Werte, Merker der
 Lade-Grenze). 2.0 legt keine Helfer an. PV-Ladebegrenzung und Akku-Leistung stellst du im selben Dialog im Abschnitt
 Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt. Stufe und Werte (Leistung, ab Ladestand, immer) stellst du in
 der Akku-Steuerungs-Karte.
+
+### Netzladen nach Strompreis (neu, nicht erprobt)
+
+Neu in 2.0, ohne Vorbild in 1.x und **noch an keiner Anlage gelaufen**. Ab Werk „Aus“. Für dynamische Stromtarife: Ist
+die PV-Prognose schwach, lädt der Akku in der Nacht im billigsten Block aus dem Netz.
+
+Du brauchst:
+
+- einen **Strompreis-Sensor mit Preisliste** als Attribut. Erkannt werden Nord Pool (aus dem Marketplace), EPEX Spot
+  (auch für aWATTar, smartENERGY, Tibber), ENTSO-e, Energi Data Service, Frank Energie und Amber. Nord Pool und Tibber
+  aus Home Assistant selbst haben keine Liste.
+- eine **PV-Prognose in kWh** für heute und/oder morgen.
+- **Laden & Halten** und die **Akku-Steuerung** müssen laufen (in 2.0 oder als alte Automationen). Diese Funktion setzt
+  nur Ziel, „Halten bis“ und den Schalter „Laden & Halten“, nie den Wechselrichter.
+
+So arbeitet sie: Zu Beginn des Fensters (Vorgabe 22:00–06:00) rechnet sie einmal den Plan, den billigsten Block (Vorgabe
+3 h am Stück). Geladen wird nur, wenn die Prognose unter der Grenze liegt (Vorgabe 10 kWh) und der Block mindestens
+20 % billiger ist als das Mittel der Preise danach. Am Blockbeginn startet sie Laden & Halten mit dem Ziel (Vorgabe
+80 %) bis zum Blockende. Danach steht das Ziel wieder wie vorher. Sie setzt aus, wenn Laden & Halten schon läuft, der
+Akku-Modus nicht „Automatik“ ist, Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Vollladen fällig ist, der
+Zeitplan die Stunden belegt oder der Ladestand das Ziel schon hat. Jede Entscheidung steht im Logbuch unter
+„Netzladen nach Strompreis“.
+
+Zusammenspiel: Winter-Schonung, Zeitplan und Ausgleichs-Halten starten ebenfalls Laden & Halten. Läuft es schon, setzt
+die jeweils andere aus – nie zwei auf einmal. Die Lade-Grenze wirkt nur beim Laden aus PV im Modus „Automatik“, beim
+Netzladen schreibt sie nichts. Fällt der Steuermodus zurück, meldet das die Akku-Steuerung wie sonst auch.
+
+Die Stufe stellst du im Menü oder in der Auswahl „Netzladen nach Strompreis“ am Gerät. Die Akku-Steuerungs-Karte kennt
+die Funktion noch nicht. Erst ein paar Nächte **„Nur beobachten“**: Das Logbuch zeigt den Plan, „würde starten“ und
+„beendet“. Bei „Aktiv“ zeigt dazu die versteckte Entität „Netzladen nach Strompreis Merker“ den Stand (Beginn, Ende,
+Ziel, Preis, Grund).
 
 ### Experimentelle Sensoren
 

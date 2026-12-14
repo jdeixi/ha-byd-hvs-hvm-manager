@@ -218,6 +218,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["sanft"] = rt.sanft.diagnose()
         if getattr(rt, "zeitplan", None) is not None:
             data["zeitplan"] = rt.zeitplan.diagnose()
+        if getattr(rt, "preisladen", None) is not None:
+            data["preisladen"] = rt.preisladen.diagnose()
         if getattr(rt, "netzziel", None) is not None:
             data["netzziel"] = rt.netzziel.diagnose()
         if getattr(rt, "lastspitzen", None) is not None:

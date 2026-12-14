@@ -22,7 +22,8 @@ from homeassistant.util import dt as dt_util
 from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
-from .const import (ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
+from .const import (CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
+                    PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
                     CONF_LADE_BREMSE_STUFE, CONF_LADE_GRENZE_SKRIPT, CONF_LADE_GRENZE_STUFE, LADE_GRENZE_LISTEN,
@@ -478,6 +479,32 @@ def _winter_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+# Netzladen nach Strompreis (Z-047, neu in 2.0): eigener Dialog, eigene Stufe, keine Helfer (Merker = eigene Entität)
+_PL_ZAHLEN = {"pl_stunden": (0.25, 12, 0.25, "h"), "pl_ziel": (10, 100, 5, "%"), "pl_prognose_max": (0, 500, 0.5, "kWh"),
+              "pl_abstand": (0, 90, 1, "%")}
+
+
+def _preisladen_schema(o: dict[str, Any]) -> vol.Schema:
+    quellen: dict[Any, Any] = {
+        vol.Optional(opt, description={"suggested_value": o.get(opt)}): EntitySelector(EntitySelectorConfig(domain="sensor"))
+        for opt in PREISLADEN_ROLLEN}
+    quellen[vol.Optional(CONF_PL_ATTRIBUT, description={"suggested_value": o.get(CONF_PL_ATTRIBUT, "")})] = TextSelector()
+    einst: dict[Any, Any] = {}
+    for opt, (_feld, vorgabe) in PREISLADEN_ZEITEN.items():
+        einst[vol.Required(opt, default=str(o.get(opt, vorgabe + ":00")))] = TimeSelector()
+    for opt, (lo, hi, schritt, einheit) in _PL_ZAHLEN.items():
+        einst[vol.Required(opt, default=o.get(opt, PREISLADEN_ZAHLEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
+            min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
+    einst[vol.Optional(CONF_PL_PREIS_MAX, description={"suggested_value": o.get(CONF_PL_PREIS_MAX)})] = NumberSelector(
+        NumberSelectorConfig(min=-1000, max=1000, step="any", mode=NumberSelectorMode.BOX))
+    return vol.Schema({
+        vol.Required(CONF_PREISLADEN_STUFE, default=o.get(CONF_PREISLADEN_STUFE, STUFE_AUS)): SelectSelector(
+            SelectSelectorConfig(options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
+        vol.Required("quellen"): section(vol.Schema(quellen), {"collapsed": False}),
+        vol.Required("einstellungen"): section(vol.Schema(einst), {"collapsed": False}),
+    })
+
+
 # Kalibrierhilfe und Ausgleichs-Halten (Baustein 5): je ein eigener Dialog, eigene Stufe
 _KH_ENT = {"kh_leistung": ("sensor", None), "kh_zelle_min": ("sensor", None), "kh_spannung": ("sensor", None),
            "kh_tuerme": ("sensor", None), "kh_entladegrenze": ("number", "fronius_modbus"), "kh_stufe": ("input_select", None),
@@ -751,7 +778,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
                                                                       "bremsen", "vollladen", "netzladen_sanft",
-                                                                      "zeitplan", "netzziel", "lastspitzen", "reserve",
+                                                                      "zeitplan", "preisladen", "netzziel", "lastspitzen",
+                                                                      "reserve",
                                                                       "winter", "kalibrierhilfe", "ausgleich", "knoepfe",
                                                                       "wochenbericht", "aufraeumen"])
 
@@ -957,6 +985,37 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="zeitplan", data_schema=_zeitplan_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_zp": ", ".join(alte) if alte else "–"})
+
+    async def async_step_preisladen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Netzladen nach Strompreis (Z-047, neu in 2.0): Stufe, Preis-Sensor, PV-Prognose, Fenster und Grenzen. Akku-Modus,
+        Ziel, Ladestand, Laden & Halten, Notstromreserve, Notstrom-Sensoren, Vollladen und Zeitplan kommen aus den anderen
+        Dialogen. Keine Vorgaben aus 1.x (dort gibt es die Funktion nicht)."""
+        from .preisladen import vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in (*PREISLADEN_ROLLEN, CONF_PL_ATTRIBUT):
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in PREISLADEN_ZAHLEN:
+                if opt in neu:
+                    neu[opt] = _zahl_sauber(neu[opt])
+            # leer gelassen = kein Schlüssel: dann gilt „egal“ (nicht der alte Wert)
+            neu[CONF_PL_PREIS_MAX] = (_zahl_sauber(neu[CONF_PL_PREIS_MAX]) if neu.get(CONF_PL_PREIS_MAX) is not None
+                                      else None)
+            if neu.get(CONF_PREISLADEN_STUFE, STUFE_AUS) != STUFE_AUS and (
+                    any(pflicht and not neu[opt] for opt, (_f, pflicht) in PREISLADEN_ROLLEN.items())
+                    or not (neu["pl_prognose_heute"] or neu["pl_prognose_morgen"])
+                    or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in PREISLADEN_PFLICHT_GEMEINSAM)):
+                errors["base"] = "preisladen_unvollstaendig"
+            else:
+                data = {**o, **neu}
+                for opt in (*PREISLADEN_ROLLEN, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX):
+                    if data.get(opt) in (None, ""):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        return self.async_show_form(step_id="preisladen", data_schema=_preisladen_schema(jetzt), errors=errors)
 
     async def async_step_netzziel(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Netzziel – Spitzen kappen und Einspeisen (Baustein 3): Stufe, Eigenverbrauchs-Optimierung und Ziel-Einspeisung,

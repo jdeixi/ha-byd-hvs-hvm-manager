@@ -145,7 +145,7 @@ class Verbund:
             attrs["timestamp"] = ts
         elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
             neu = "on" if s.dienst.endswith("_on") else "off"
-        elif s.dienst == "input_text.set_value":  # Merker (JSON): sonst fände der Probelauf nie zum Lösen
+        elif s.dienst in ("input_text.set_value", "text.set_value"):  # Merker (JSON): sonst fände der Probelauf nie zum Lösen
             neu = str(d["value"])
         else:
             return
