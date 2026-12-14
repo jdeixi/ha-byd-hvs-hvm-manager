@@ -1225,7 +1225,7 @@
       "message": "Die Begleit-Integration aus 1.x (BYD HVS/HVM Logger) läuft. Beide würden den Akku abfragen und in denselben Ordner schreiben, darum bleibt Fronius Battery Manager stehen. 1.x deaktivieren – nicht löschen –, dann Fronius Battery Manager neu laden."
     },
     "preisladen_unvollstaendig": {
-      "message": "Netzladen nach Strompreis ist noch nicht eingerichtet: erst im Dialog der Integration den Strompreis-Sensor und eine PV-Prognose wählen."
+      "message": "Netzladen nach Strompreis ist noch nicht eingerichtet: im Dialog „Netzladen nach Strompreis“ den Strompreis-Sensor und eine PV-Prognose wählen; Notstromreserve und die übrigen Entitäten kommen aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“."
     }
   }
 }

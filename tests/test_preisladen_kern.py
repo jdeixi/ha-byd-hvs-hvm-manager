@@ -147,8 +147,8 @@ def takt(k: P.Preisladen, w: Welt) -> list:
             elif s.dienst == "input_datetime.set_datetime":
                 w.set(s.entity_id, datetime.fromtimestamp(d["timestamp"], TZ).strftime("%Y-%m-%d %H:%M:%S"),
                       {"timestamp": d["timestamp"]})
-            elif s.dienst == "input_boolean.turn_on":
-                w.set(s.entity_id, "on")
+            elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
+                w.set(s.entity_id, "on" if s.dienst.endswith("_on") else "off")
         elif isinstance(s, A.Logbuch):
             w.log.append(s.text)
     return schritte
@@ -547,6 +547,16 @@ class AblaufTest(unittest.TestCase):
         self.assertEqual(self.w.log[-1], "Nur beobachten – beendet · Ziel wieder 50 %")
         self.assertFalse(any("Achtung" in x or "läuft nach dem Blockende" in x for x in self.w.log), self.w.log)
         self.assertEqual(merker(self.w)["s"], "fertig")
+        self.assertEqual(self.w.st[E["halten"]], "off")  # im Schatten wieder aus
+        # zweite beobachtete Nacht: wieder geplant und „würde starten“, nicht „Laden & Halten läuft schon“
+        self.w.now = ort(2026, 12, 15, 22, 0, 50)
+        self.w.set(E["preis"], 0.25, {"unit_of_measurement": "EUR/kWh", "data": stunden_preise(ort(2026, 12, 15, 18), NACHT)})
+        n = len(self.w.log)
+        takt(k, self.w)
+        bis_ende(k, self.w, ort(2026, 12, 16, 1, 0, 50))
+        self.assertEqual(self.w.log[n:], ["Nur beobachten – plant 01:00–04:00: lädt bis 80 % (Ø 0,083 EUR/kWh, 68 % unter "
+                                          "dem Mittel danach; Prognose 4,2 kWh)",
+                                          "Nur beobachten – würde starten: lädt bis 80 % bis 04:00 (Ladestand 35 %)"])
 
     def test_englisch(self):
         takt(kern(sprache="en"), self.w)

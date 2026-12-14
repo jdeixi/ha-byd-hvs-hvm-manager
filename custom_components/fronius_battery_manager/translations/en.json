@@ -1225,7 +1225,7 @@
       "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is running. Both would query the battery and write to the same folder, so Fronius Battery Manager stays stopped. Disable 1.x – do not delete it – then reload Fronius Battery Manager."
     },
     "preisladen_unvollstaendig": {
-      "message": "Grid charging by price is not set up yet: first choose the price sensor and a PV forecast in the dialog of the integration."
+      "message": "Grid charging by price is not set up yet: choose the price sensor and a PV forecast in the dialog “Grid charging by price”; the backup reserve and the other entities come from the dialogs “Battery control” and “Charge & hold”."
     }
   }
 }

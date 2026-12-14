@@ -2,11 +2,12 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_preisladen_ha.mjs <Ordner>
 // Prüft: Merker-Entität (versteckt) und Stufen-Auswahl da; Stufe ohne Preis-Sensor lässt sich nicht einschalten (Auswahl
 // und Dialog); „Nur beobachten“: setzt aus (Prognose zu hoch), nach geänderter Einstellung neu geplant, am Blockbeginn
-// „würde starten“ – Helfer und echter Merker unberührt; „Aktiv“ (über die Auswahl): plant denselben Block, startet
-// Laden & Halten (Ziel, „Halten bis“ = Blockende, Schalter an), beendet → Ziel wieder wie vorher; kein zweiter Plan im
-// selben Fenster. Das Fenster liegt um die Zeit von HA; die Preisliste (EPEX-Spot-Format, Viertelstunden) hat einen
-// billigen Block von 30 Minuten. Laden & Halten selbst läuft hier nicht (Stufe aus); sein Ende spielt der Test von Hand.
-// Dauert 15–25 Minuten.
+// „würde starten“, 30 s nach dem Blockende „beendet“ ohne „Achtung“-Zeile und ohne „würde … ausschalten“ – Helfer und
+// echter Merker unberührt; „Aktiv“ (über die Auswahl): plant den zweiten billigen Block, startet Laden & Halten (Ziel,
+// „Halten bis“ = Blockende, Schalter an), beendet → Ziel wieder wie vorher; kein weiterer Plan im selben Fenster. Das
+// Fenster liegt um die Zeit von HA; die Preisliste (EPEX-Spot-Format, Viertelstunden) hat zwei billige Blöcke von je
+// 30 Minuten (A, 15 Minuten später B). Laden & Halten selbst läuft hier nicht (Stufe aus); sein Ende spielt der Test von
+// Hand. Dauert 60–80 Minuten.
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -118,19 +119,24 @@ check("Dialog „beobachten“ ohne Preis-Sensor → Fehler", r.type === "form" 
 
 // ---- Fenster und Preisliste um die Zeit von HA ----
 const t0 = await epoch();
-const a1 = Math.ceil((t0 + 240) / 900) * 900;  // billiger Block: nächste Viertelstunde, mindestens 4 Minuten weg
-const von = Math.floor(t0 / 60) * 60 - 60, ende = a1 + 3600;
+const a1 = Math.ceil((t0 + 240) / 900) * 900;  // Block A: nächste Viertelstunde, mindestens 4 Minuten weg
+const a2 = a1 + 2700;  // Block B: 15 Minuten nach dem Ende von A
+const von = Math.floor(t0 / 60) * 60 - 60, ende = a2 + 1800 + 1200;
+const billig = (s) => (s >= a1 && s < a1 + 1800) || (s >= a2 && s < a2 + 1800);
 const daten = [];
 for (let s = Math.floor(von / 900) * 900 - 3600; s < a1 + 8 * 3600; s += 900) {
   daten.push({ start_time: new Date(s * 1000).toISOString(), end_time: new Date((s + 900) * 1000).toISOString(),
-    price_per_kwh: s >= a1 && s < a1 + 1800 ? 0.05 : 0.3 });
+    price_per_kwh: billig(s) ? 0.05 : 0.3 });
 }
+// Abstand zum Mittel danach (wie im Kern, zeitgewichtet; alle Abschnitte gleich lang)
+const proz = (e) => { const n = daten.filter((x) => Date.parse(x.start_time) / 1000 >= e).map((x) => x.price_per_kwh);
+  const m = n.reduce((a, b) => a + b, 0) / n.length; return Math.round((m - 0.05) / m * 100); };
 await setzen(PREIS, 0.3, { unit_of_measurement: "EUR/kWh", data: daten, price_per_kwh: 0.3 });
 await setzen(HEUTE, 30, { unit_of_measurement: "kWh" });
 await setzen(MORGEN, 30, { unit_of_measurement: "kWh" });
 const T = { von: await uhr(von, "%H:%M:00"), bis: await uhr(ende, "%H:%M:00") };
-const A1 = await uhr(a1), E1 = await uhr(a1 + 1800);
-console.log(`  Fenster ${T.von}–${T.bis}, billiger Block ${A1}–${E1}`);
+const A1 = await uhr(a1), E1 = await uhr(a1 + 1800), A2 = await uhr(a2), E2 = await uhr(a2 + 1800);
+console.log(`  Fenster ${T.von}–${T.bis}, billig ${A1}–${E1} und ${A2}–${E2}`);
 const QUELLEN = { pl_preis: PREIS, pl_prognose_heute: HEUTE, pl_prognose_morgen: MORGEN };
 
 // ---- Nur beobachten ----
@@ -146,7 +152,7 @@ r = await dialog("beobachten", QUELLEN, { ...T, max: 40 });
 check("Dialog: Prognose-Grenze 40 kWh", r.type === "create_entry", J(r.errors || r.type));
 z = await bisLog(seit, /plant/, 90000);
 check("beobachten: nach der Änderung neu geplant",
-  z === `Nur beobachten – plant ${A1}–${E1}: lädt bis 80 % (Ø 0,050 EUR/kWh, 83 % unter dem Mittel danach; Prognose 30 kWh)`, z);
+  z === `Nur beobachten – plant ${A1}–${E1}: lädt bis 80 % (Ø 0,050 EUR/kWh, ${proz(a1 + 1800)} % unter dem Mittel danach; Prognose 30 kWh)`, z);
 check("beobachten: echter Merker unberührt", (await wert(MERKER)) === merkerVorher, J(await wert(MERKER)));
 const d1 = await diag();
 check("Diagnose: Netzladen nach Strompreis da (Stufe beobachten)", d1 && J(d1).includes("beobachten"), J(d1).slice(0, 300));
@@ -159,21 +165,37 @@ check("beobachten: am Blockbeginn „würde starten“", z === `Nur beobachten �
 check("beobachten: Helfer unberührt", (await wert(HALTEN)) === "off" && Number(await wert(ZIEL)) === 50, J({ h: await wert(HALTEN), z: await wert(ZIEL) }));
 check("beobachten: echter Merker weiter unberührt", (await wert(MERKER)) === merkerVorher);
 
-// ---- Aktiv (über die Auswahl): plant denselben Block neu und startet ----
+// ---- Nur beobachten: Blockende (Laden & Halten läuft nicht wirklich) ----
+const seitA = seit;
+let warten2 = Math.max(0, a1 + 1800 + 30 - (await epoch()));
+console.log(`  warte ${warten2} s auf das Ende von Block A`);
+await sleep(warten2 * 1000);
+z = await bisLog(seitA, /beendet/, 120000);
+check("beobachten: 30 s nach dem Blockende „beendet“", z === "Nur beobachten – beendet · Ziel wieder 50 %", z);
+const logA = await logbuch(seitA);
+check("beobachten: keine „Achtung“-Zeile, kein „würde … auf „aus“ stellen“, kein „läuft weiter“",
+  !logA.some((x) => /Achtung|auf „aus“ stellen|läuft nach dem Blockende/.test(x)), J(logA));
+check("beobachten: echte Helfer und Merker unberührt", (await wert(HALTEN)) === "off" && Number(await wert(ZIEL)) === 50
+  && (await wert(MERKER)) === merkerVorher, J({ h: await wert(HALTEN), z: await wert(ZIEL), m: await wert(MERKER) }));
+
+// ---- Aktiv (über die Auswahl): plant Block B und startet ----
 seit = await haJetzt();
 await svc("select", "select_option", { entity_id: STUFE, option: "aktiv" });
 const opt = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
 check("Auswahl „aktiv“ gespeichert", (await wert(STUFE)) === "aktiv", J(opt && opt.state));
 z = await bisLog(seit, /^plant/, 90000);
-check("aktiv: plant denselben Block", z === `plant ${A1}–${E1}: lädt bis 80 % (Ø 0,050 EUR/kWh, 83 % unter dem Mittel danach; Prognose 30 kWh)`, z);
-z = await bisLog(seit, /^startet/, 90000);
-check("aktiv: startet Laden & Halten", z === `startet: lädt bis 80 % bis ${E1} (Ladestand 35 %)`, z);
+check("aktiv: plant Block B", z === `plant ${A2}–${E2}: lädt bis 80 % (Ø 0,050 EUR/kWh, ${proz(a2 + 1800)} % unter dem Mittel danach; Prognose 30 kWh)`, z);
+warten2 = Math.max(0, a2 - (await epoch()) + 5);
+console.log(`  warte ${warten2} s auf den Beginn von Block B`);
+await sleep(warten2 * 1000);
+z = await bisLog(seit, /^startet/, 120000);
+check("aktiv: startet Laden & Halten", z === `startet: lädt bis 80 % bis ${E2} (Ladestand 35 %)`, z);
 const bisTs = Number((await zustand(BIS))?.attributes?.timestamp);
 check("aktiv: Ziel 80, „Halten bis“ = Blockende, Laden & Halten an",
-  Number(await wert(ZIEL)) === 80 && bisTs === a1 + 1800 && (await wert(HALTEN)) === "on", J({ z: await wert(ZIEL), bis: bisTs - a1, h: await wert(HALTEN) }));
+  Number(await wert(ZIEL)) === 80 && bisTs === a2 + 1800 && (await wert(HALTEN)) === "on", J({ z: await wert(ZIEL), bis: bisTs - a2, h: await wert(HALTEN) }));
 let m = await merker();
 const ma = (await zustand(MERKER))?.attributes || {};
-check("aktiv: Merker „an“ mit Ziel vorher 50 (Attribute lesbar)", m.s === "an" && m.z === 50 && m.g === 80 && m.a === a1 && ma.status === "an"
+check("aktiv: Merker „an“ mit Ziel vorher 50 (Attribute lesbar)", m.s === "an" && m.z === 50 && m.g === 80 && m.a === a2 && ma.status === "an"
   && ma.ziel === 80, J({ m, ma }));
 
 // ---- Ende: Laden & Halten aus (sonst macht es das selbst am Blockende) → Ziel wieder 50 ----
@@ -184,7 +206,7 @@ check("aktiv: beendet, Ziel wieder wie vorher", z === "beendet · Ziel wieder 50
 m = await merker();
 check("aktiv: Merker „fertig“", m.s === "fertig", J(m));
 await sleep(65000);
-check("kein zweiter Plan im selben Fenster", !(await logbuch(seit)).some((x) => /^plant/.test(x)), J(await logbuch(seit)));
+check("kein weiterer Plan im selben Fenster", !(await logbuch(seit)).some((x) => /^plant/.test(x)), J(await logbuch(seit)));
 
 // ---- aufräumen ----
 await svc("select", "select_option", { entity_id: STUFE, option: "aus" });

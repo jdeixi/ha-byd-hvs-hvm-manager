@@ -121,9 +121,17 @@ class PreisladenTreiber(AusloeserTreiber):
         return (self.kern.t["log"], self.kern.r.merker) if self.kern else (self.NAME, None)
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
-        # Probelauf: der Merker still in den Schatten (Buchhaltung, kein Eingriff)
-        if (self.wirksam() != STUFE_AKTIV and self.kern is not None and s.dienst == "text.set_value"
-                and s.entity_id == self.kern.r.merker):
-            self.verbund.schatten_setzen(self, s)
-            return True
+        if self.wirksam() != STUFE_AKTIV and self.kern is not None:
+            # Probelauf: der Merker still in den Schatten (Buchhaltung, kein Eingriff)
+            if s.dienst == "text.set_value" and s.entity_id == self.kern.r.merker:
+                self.verbund.schatten_setzen(self, s)
+                return True
+            # Probelauf am Blockende: den eigenen Schatten „Laden & Halten an“ still wieder aus – das echte Laden & Halten
+            # beendet am „Halten bis“ selbst, eine Zeile „würde ausschalten“ wäre falsch. Ein fremder oder echter Stand
+            # bleibt unberührt.
+            if s.dienst == "input_boolean.turn_off" and s.entity_id == self.kern.r.halten:
+                vorher = self.verbund.schatten.get(s.entity_id)
+                if vorher is not None and vorher.wer is self:
+                    self.verbund.schatten_setzen(self, s)
+                return True
         return await super()._aufruf(s, ctx)

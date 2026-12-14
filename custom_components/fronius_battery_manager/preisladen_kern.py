@@ -133,7 +133,7 @@ class Slot:
 # ENTSO-e (HACS) prices_today/prices_tomorrow („time“ mit Leerzeichen, ohne Ende), EPEX Spot (4.1.0) data (Abschnitte
 # verschieden lang, wenn gleiche Preise zusammengefasst sind), Frank Energie prices (morgen fehlt: Eintrag ohne Zeit),
 # Amber Electric forecasts, Octopus Energy rates (Ereignis-Entitäten je Tag), Tibber-Preise (HACS) data der
-# Diagramm-Entität. Nicht dabei: „forecast“ (bei Energi Data Service eine Vorhersage, bei Zonneplan Beträge in 10⁻⁷ €
+# Diagramm-Entität (nur laut Doku, ab Werk deaktiviert). Nicht dabei: „forecast“ (bei Energi Data Service eine Vorhersage, bei Zonneplan Beträge in 10⁻⁷ €
 # und verschachtelt) – dafür das Attribut im Dialog nennen. Nord Pool und Tibber aus HA selbst haben keine Liste.
 LISTEN_ATTRIBUTE: tuple[tuple[str, str | None], ...] = (
     ("raw_today", "raw_tomorrow"),  # Nord Pool (HACS), Energi Data Service
@@ -512,9 +512,12 @@ class Preisladen:
         if s == "an":
             geaendert = w.geaendert(r.halten)
             # Probelauf: Laden & Halten läuft nicht wirklich, im Schatten bleibt es an – 30 s nach dem Blockende so
-            # weitermachen, als hätte es dort beendet (sonst jede beobachtete Nacht „Achtung … nicht beendet“)
-            if (halten == "off" and geaendert is not None and (j - geaendert).total_seconds() >= 30) or (
-                    self.e.beobachten and halten == "on" and jetzt >= m_e + 30):
+            # weitermachen, als hätte es dort beendet (sonst jede beobachtete Nacht „Achtung … nicht beendet“), und den
+            # Schalter im Schatten wieder aus (sonst hieße es in der nächsten Nacht „Laden & Halten läuft schon“)
+            probe_ende = self.e.beobachten and halten == "on" and jetzt >= m_e + 30
+            if probe_ende:
+                yield Aufruf("input_boolean.turn_off", r.halten, {})
+            if (halten == "off" and geaendert is not None and (j - geaendert).total_seconds() >= 30) or probe_ende:
                 m_z, m_g = zahl(m.get("z", 0), 0), zahl(m.get("g", 0), 0)
                 zurueck = m_z >= 10 and zahl(w.zustand(r.ziel), 0) == m_g
                 if zurueck:
