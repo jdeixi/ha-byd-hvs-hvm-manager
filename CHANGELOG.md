@@ -123,8 +123,8 @@ Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
   „Handbetrieb“ (B-121): Er setzt den Helfer, den 2.0 im Abo meldet; `manual_entity: false` blendet ihn aus. Geprüft
   im Wegwerf-HA mit echtem 2.0, je Fassung (2026.12.0, 2024.11.3): Einrichten 17/17, Karten-Test 38/38, Lade-Grenze
   und Einrichtung 15/15, Fenster „Paket“ ohne neue Warnung. Kasten „Handbetrieb“ (1 h setzt den Helfer, 2.0 stellt
-  nicht zurück, „Beenden“ → nächste Prüfung korrigiert, Stufe „Aus“ → Kasten weg): 11/11 in 2026.12.0 mit dem Tag; in
-  2024.11.3 11/11 mit dem Stand kurz davor (2f4d0a7, nur ohne `manual_entity: false`).
+  nicht zurück, „Beenden“ → nächste Prüfung korrigiert, `manual_entity: false` → Kasten weg, Stufe „Aus“ → Kasten
+  weg): 13/13.
 - Karten aus 1.x v1.56.0 (Tag, ef3ce93): Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0. Sensorsuche, wenn byd_hvs
   andere Entitäts-IDs hat (B-111, Issue #3), Zell-Rangliste im Zustandsbericht (B-113), Ansicht „Zyklen“ in „Verlauf &
   Bericht“ (B-115), Akkugröße ohne Sensor „Type“ (B-116), Kopf-Text (B-117), Handbetrieb in der Karte (B-118, unter 2.0
