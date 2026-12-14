@@ -1,21 +1,21 @@
 {
- "commit": "d9a8878ed29704d80730e40b45cd3fb42aa609ec",
- "tag": "v1.54.0",
+ "commit": "7be9a6019a77b8d6a8459be5ee65db9f5166a3e5",
+ "tag": "v1.55.1",
  "paket": "HA BYD HVS/HVM Logger – Karten",
- "version": "1.54.0",
- "stempel": "e8b8d940c9",
+ "version": "1.55.1",
+ "stempel": "e799523106",
  "dateien": {
-  "akku-bilanz-card.js": "2f6e2d6c91c4b76f",
-  "akku-steuerung-card.js": "f0f583c636a4d4be",
-  "akku-zellen-card.js": "5c5bbae39f252c4e",
-  "byd-akku-dashboard-card.js": "60600b86b9616549",
-  "daten-import-card.js": "7e9cbd9bfb2564c3",
+  "akku-bilanz-card.js": "90255c108923a434",
+  "akku-steuerung-card.js": "0cf9e1f44c0aa153",
+  "akku-zellen-card.js": "f7884e29595907c0",
+  "byd-akku-dashboard-card.js": "65700b29a3f4c1bc",
+  "daten-import-card.js": "6f4824252146e7aa",
   "ha-byd-hvs-hvm-logger-blueprints.js": "03d1ea4489232e51",
-  "ha-byd-hvs-hvm-logger.js": "19c00025f2c9e3c8",
-  "mppt-heatmap-card.js": "8ec6364b7cfea358",
-  "pv-auswertung-neo-card.js": "03cfc7cbcc76f982",
-  "pv-statistik-card.js": "2aa992d507500841",
-  "reiter-card.js": "d7c13690d08cc3fa",
-  "sonnen-vorschau-card.js": "b963fc12bf765398"
+  "ha-byd-hvs-hvm-logger.js": "2344d7824e7513f9",
+  "mppt-heatmap-card.js": "3dbb7403d9a6ab3e",
+  "pv-auswertung-neo-card.js": "046261f0913569af",
+  "pv-statistik-card.js": "c9ed1e5279af1a26",
+  "reiter-card.js": "520df954b29f4d56",
+  "sonnen-vorschau-card.js": "0a2277ce338ae93d"
  }
 }

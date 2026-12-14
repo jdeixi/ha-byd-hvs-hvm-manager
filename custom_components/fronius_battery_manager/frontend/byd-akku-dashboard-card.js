@@ -32,7 +32,7 @@
  * akku.soc_decimals. Alles andere (akku.control, card.tabs, …) bleibt YAML: im selben Fenster „Code-Editor anzeigen“
  * (2024.11) bzw. ⋮ → „In YAML bearbeiten“ (2025.8, 2026.12).
  */
-const BYD_DASHBOARD_VERSION = "0.4.0";
+const BYD_DASHBOARD_VERSION = "0.4.1";
 const BYD_DASHBOARD_TYPE = "byd-akku";
 const BYD_DASHBOARD_CARD = "reiter-neo-card";
 
@@ -243,6 +243,9 @@ class BydAkkuDashboardStrategy extends HTMLElement {
     return true;
   }
 }
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["byd-akku-dashboard"] = K["byd-akku-dashboard"] || { alle: [] }); e.alle.push(BYD_DASHBOARD_VERSION); if (!customElements.get("ll-strategy-dashboard-" + BYD_DASHBOARD_TYPE)) { e.v = BYD_DASHBOARD_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("ll-strategy-dashboard-" + BYD_DASHBOARD_TYPE)) {
   customElements.define("ll-strategy-dashboard-" + BYD_DASHBOARD_TYPE, BydAkkuDashboardStrategy);
   if (!customElements.get("byd-akku-dashboard-editor")) customElements.define("byd-akku-dashboard-editor", BydAkkuDashboardEditor);

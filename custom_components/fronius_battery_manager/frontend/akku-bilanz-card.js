@@ -44,7 +44,7 @@
  *   default_tab: euro           # euro | life | fit
  *   language: auto              # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  */
-const AB_VERSION = "0.5.0";
+const AB_VERSION = "0.5.1";
 const AB_LOGGER = "byd_hvs_logger";
 // ab B-072: Die Begleit-Integration heißt in 2.0 fronius_battery_manager – gleiche Pfade unter /api/<Domain>/, gleiche
 // translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
@@ -893,6 +893,9 @@ td b { font-weight: 600; }
 .msg { padding: 50px 0; text-align: center; color: var(--secondary-text-color); font-size: 14px; }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["akku-bilanz"] = K["akku-bilanz"] || { alle: [] }); e.alle.push(AB_VERSION); if (!customElements.get("akku-bilanz-card")) { e.v = AB_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("akku-bilanz-card")) {
   customElements.define("akku-bilanz-card", AkkuBilanzCard);
   window.customCards = window.customCards || [];

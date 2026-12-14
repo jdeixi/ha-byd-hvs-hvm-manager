@@ -15,7 +15,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Zahlen und Uhrzeiten bleiben im Format von HA)
  */
-const SV_VERSION = "0.4.1";
+const SV_VERSION = "0.4.2";
 
 const SV_COLORS = { pv: "#E8A21A", base: "#5B5FD6", surplus: "#14A38B", compare: "#7D8BA6" };
 // Vorgaben mit fester id (after verweist auf die id); der Anzeigename kommt aus _t("app.<id>")
@@ -775,6 +775,9 @@ rect.hit { cursor: crosshair; }
 }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["sonnen-vorschau"] = K["sonnen-vorschau"] || { alle: [] }); e.alle.push(SV_VERSION); if (!customElements.get("sonnen-vorschau-card")) { e.v = SV_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("sonnen-vorschau-card")) {
   customElements.define("sonnen-vorschau-card", SonnenVorschauCard);
   window.customCards = window.customCards || [];

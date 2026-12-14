@@ -17,7 +17,7 @@
  *   lowest: sensor.akku_tiefste_zellspannung
  *   highest: sensor.akku_hochste_zellspannung
  */
-const DI_VERSION = "0.3.3";
+const DI_VERSION = "0.3.4";
 
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in daten-import.i18n.json ändern)
 const DI_I18N = {
@@ -1176,6 +1176,9 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .txt { padding-left: 28px; } }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["daten-import"] = K["daten-import"] || { alle: [] }); e.alle.push(DI_VERSION); if (!customElements.get("daten-import-card")) { e.v = DI_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (typeof window !== "undefined" && !customElements.get("daten-import-card")) {
   customElements.define("daten-import-card", DatenImportCard);
   window.customCards = window.customCards || [];

@@ -13,7 +13,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Monatsnamen anderer Sprachen über Intl; Zahlen und Datum weiter in der Sprache von HA)
  */
-const PVS_VERSION = "0.7.2";
+const PVS_VERSION = "0.7.3";
 
 const PVS_DEFAULT_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", compare: "#7D8BA6" };
 // Ansichten: Wert (Konfiguration default_view, data-v – nicht übersetzen) und Schlüssel der Beschriftung
@@ -1190,6 +1190,9 @@ rect.hit { cursor: pointer; }
 @container (max-width: 520px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .legend .hint { display: none; } }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["pv-statistik"] = K["pv-statistik"] || { alle: [] }); e.alle.push(PVS_VERSION); if (!customElements.get("pv-statistik-card")) { e.v = PVS_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("pv-statistik-card")) {
   customElements.define("pv-statistik-card", PvStatistikCard);
   window.customCards = window.customCards || [];

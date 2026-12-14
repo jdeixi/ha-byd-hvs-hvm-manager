@@ -28,7 +28,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Zahlen und Datum im Format von HA; Monats-/Wochentagsnamen in der Kartensprache)
  */
-const MHC_VERSION = "0.8.3";
+const MHC_VERSION = "0.8.4";
 // kWp-Verlauf eines Strings: kwp_until { "JJJJ-MM-TT": kWp } = frühere Größe bis einschließlich diesem Tag
 function mhcKwpHist(u) {
   if (!u || typeof u !== "object" || Array.isArray(u)) return null;
@@ -1120,6 +1120,9 @@ canvas { display: block; cursor: crosshair; touch-action: pan-y; }
 .cv { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["mppt-heatmap"] = K["mppt-heatmap"] || { alle: [] }); e.alle.push(MHC_VERSION); if (!customElements.get("mppt-heatmap-card")) { e.v = MHC_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("mppt-heatmap-card")) {
   customElements.define("mppt-heatmap-card", MpptHeatmapCard);
   window.customCards = window.customCards || [];

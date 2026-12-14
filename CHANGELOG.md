@@ -42,7 +42,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.54.0 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.55.1 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -82,6 +82,13 @@ Nachgezogen aus 1.x v1.47.0 bis v1.54.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x v1.55.1 (Tag, 7be9a60; davor v1.55.0): Knopf „Paket“ in Akku-Zellen 0.43.1 und Akku-Steuerung 0.42.0
+  (B-110) – ein Fenster mit der Fassung jeder Karte, den Integrationen und Blueprints, zum Kopieren für die Fehlersuche;
+  die anderen Karten melden ihm ihre Fassung. Akku-Zellen 0.43.1 erklärt, wie eine Kapazitätsmessung zustande kommt
+  (B-108). Unter 2.0 bekannt: Sind Blueprints von 1.x übrig, warnt das Fenster „… älter – Akku-Steuerung: Blueprints
+  aktualisieren“ (oranger Punkt) – unter 2.0 werden sie nicht gebraucht (an 1.x gemeldet); die Spalte „Server“ und
+  „Karten geladen über“ bleiben leer, weil 2.0 die Karten selbst lädt. Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung: Karten-Test 38/38,
+  Lade-Grenze und Einrichtung wie bei v1.54.0 (15/15); das Fenster „Paket“ in 2026.12.0.
 - Karten aus 1.x v1.54.0 (Tag, d9a8878; davor v1.53.2, v1.53.1, v1.53.0): Akku-Zellen 0.42.0 (B-099, B-100, B-103,
   B-106) – im Zustandsbericht (HTML) und im Fenster „Verlauf & Bericht“ zeigt ein Kästchen beim Überfahren eines
   Diagramms alle Werte des Tages; am Handy folgt es dem Finger beim seitlichen Wischen, halten markiert keinen Text.

@@ -1,15 +1,15 @@
 // HA BYD HVS/HVM Logger – lädt alle Karten des Pakets (eine Dashboard-Ressource genügt).
 // Erzeugt von tools/paket_bauen.py; ?v=… sorgt dafür, dass Browser nach einem Update die neue Fassung laden.
-import "./akku-zellen-card.js?v=0.42.0";
-import "./akku-steuerung-card.js?v=0.41.1";
-import "./akku-bilanz-card.js?v=0.5.0";
-import "./pv-statistik-card.js?v=0.7.2";
-import "./mppt-heatmap-card.js?v=0.8.3";
-import "./sonnen-vorschau-card.js?v=0.4.1";
-import "./reiter-card.js?v=0.3.0";
-import "./pv-auswertung-neo-card.js?v=0.11.0";
-import "./daten-import-card.js?v=0.3.3";
-import "./byd-akku-dashboard-card.js?v=0.4.0";
+import "./akku-zellen-card.js?v=0.43.1";
+import "./akku-steuerung-card.js?v=0.42.0";
+import "./akku-bilanz-card.js?v=0.5.1";
+import "./pv-statistik-card.js?v=0.7.3";
+import "./mppt-heatmap-card.js?v=0.8.4";
+import "./sonnen-vorschau-card.js?v=0.4.2";
+import "./reiter-card.js?v=0.3.1";
+import "./pv-auswertung-neo-card.js?v=0.11.1";
+import "./daten-import-card.js?v=0.3.4";
+import "./byd-akku-dashboard-card.js?v=0.4.1";
 // 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
 // von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.

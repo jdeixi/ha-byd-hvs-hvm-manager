@@ -11,7 +11,7 @@
  * tabs:
  *   - { name: Statistik, id: statistik, card: { type: custom:pv-statistik-card, … } }
  */
-const RC_VERSION = "0.3.0";
+const RC_VERSION = "0.3.1";
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in reiter.i18n.json ändern)
 const RC_I18N = {
   "de":{"card.name":"Reiter","card.desc":"Mehrere Karten mit Reitern zum Umschalten"},
@@ -202,6 +202,9 @@ const RC_CSS = `
 .err { padding: 16px; color: var(--error-color, #c00); }
 `;
 
+// B-110: laufende Fassung melden (Fenster „Paket“ in Akku-Zellen). Die zuerst geladene Fassung definiert die Karte und
+// trägt sich als v ein; jede weitere Kopie (zweite Ressource, alte Datei) kommt nur in die Liste alle.
+try { const K = (globalThis.HA_BYD_KARTEN = globalThis.HA_BYD_KARTEN || {}), e = (K["reiter"] = K["reiter"] || { alle: [] }); e.alle.push(RC_VERSION); if (!customElements.get("reiter-card")) { e.v = RC_VERSION; } } catch (e) { /* ohne globalThis/customElements */ }
 if (!customElements.get("reiter-card")) {
   customElements.define("reiter-card", ReiterCard);
   window.customCards = window.customCards || [];
