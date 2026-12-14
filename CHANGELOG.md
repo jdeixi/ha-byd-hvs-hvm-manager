@@ -93,6 +93,13 @@ Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
   `fronius_battery_manager/funktionen` beim Eintrag `fronius_akku_steuerung` den Helfer im neuen Feld `handbetrieb`
   (nur solange die Steuerung läuft; Format 1 bleibt, abgestimmt mit 1.x). Ab Akku-Steuerung 0.45.0 (v1.57.0) zeigt die
   Seite „Steuerung“ damit den Kasten „Handbetrieb“ auch unter 2.0.
+- Abo `fronius_battery_manager/funktionen`: neues Feld `ids` (Z-049, für 1.x B-072 Teil 2, abgestimmt mit 1.x). Steht
+  eine Rolle mit fester Vorgabe in 2.0 auf einer anderen Entität (z. B. `input_number.charging_power` statt
+  `input_number.akku_ladeleistung`), meldet 2.0 der Akku-Steuerungs-Karte „Vorgabe → Entität“. So liest und stellt die
+  Karte den Helfer, den 2.0 liest, statt der festen ID von 1.x. Nur Abweichungen, unabhängig von der Stufe; eine leere
+  Rolle ist die Vorgabe. Zeigen Rollen mit derselben Vorgabe auf verschiedene Ziele, fehlt der Schlüssel und die
+  Vorgabe steht in `ids_konflikt`. Format 1 bleibt, ältere Karten übergehen das Feld; die Kartenseite (Akku-Steuerung
+  0.46.0) baut 1.x. Unit-Tests 119/119 in 2026.12.0 und 2024.11.3; im Wegwerf-HA Abo-Test 24/24 in beiden Fassungen.
 - Laden & Halten: Hält es über die Entladesperre und löst sich die Lade-Bremse, setzt es die Sperre 10 Sekunden nach
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus

@@ -3,7 +3,8 @@
 // Prüft das Abo fronius_battery_manager/funktionen: Nicht-Admin abgelehnt; erster Stand sofort (Format 1, alle Schlüssel,
 // alles „aus“); Vollladen im Menü „Aktiv“ → Ereignis mit Stufe, wirksam, Helfer; alte Vollladen-Automation an →
 // „beobachten“ mit Grund alte_automation und ihrer ID, wieder aus → „aktiv“; Akku-Steuerung „Nur beobachten“ → Feld
-// „handbetrieb“ mit dem Helfer (Z-048), wieder „Aus“ → Feld weg; Eintrag deaktiviert → „geladen“: false,
+// „handbetrieb“ mit dem Helfer (Z-048), wieder „Aus“ → Feld weg; Feld „ids“ (Z-049): eigene Ladeleistung → Zuordnung,
+// auch bei „Aus“, Rolle leer → weg; Vollladen mit eigener höchster Zelle → Konflikt; Eintrag deaktiviert → „geladen“: false,
 // wieder aktiv → true; kein Ereignis ohne Änderung; nach dem Abmelden keins mehr; karten_1x (Z-007) nimmt eine Version an.
 // Zum Schluss Neustart mit deaktiviertem Eintrag: HA richtet die Integration nicht ein, die Befehle fehlen
 // (unknown_command – die Karte nimmt dann Variante 1); Eintrag wieder aktiv → Abo geht, „geladen“: true. Etwa 4 Minuten.
@@ -91,6 +92,7 @@ const HELFER = [
   ["input_select", { name: "akku_netzladen_sanft", options: ["Aus", "Nur beobachten", "Aktiv"] }],
   ["input_number", { name: "akku_vollladen_tage", min: 7, max: 60, step: 1, initial: 14 }],
   ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100 }],
+  ["input_number", { name: "charging_power", min: 500, max: 12800, step: 100 }],  // Z-049: eigener Name wie beim Nutzer
   ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5 }],
   ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5 }],
   ["input_datetime", { name: "akku_zuletzt_voll", has_date: true, has_time: true }],
@@ -130,6 +132,8 @@ check("erster Stand sofort: Format 1, geladen, alle 12 Schlüssel der Karte + La
 check("ab Werk alles aus (an false, wirksam aus, kein Grund)",
   e0 && Object.values(e0.funktionen).every((f) => f.an === false && f.stufe === "aus" && f.wirksam === "aus" && f.grund === null), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
 check("Steuerung aus: kein Feld „handbetrieb“", e0 && !("handbetrieb" in e0.funktionen.fronius_akku_steuerung), e0 ? J(e0.funktionen.fronius_akku_steuerung) : "");
+check("ids leer; Konflikt höchste Zelle (Vollladen eigene, Lade-Bremse/sanft Vorgabe)",
+  e0 && J(e0.ids) === "{}" && J(e0.ids_konflikt) === J(["sensor.akku_hochste_zellspannung"]), e0 ? J({ ids: e0.ids, k: e0.ids_konflikt }) : "");
 const n0 = abo.liste.length;
 await sleep(3000);
 check("ohne Änderung kein weiteres Ereignis", abo.liste.length === n0, `${abo.liste.length - n0} mehr`);
@@ -170,25 +174,33 @@ check("alte Automation aus → wieder wirksam aktiv, alte leer", e3 && e3.funkti
   e3 ? J(e3.funktionen.fronius_akku_vollladen) : "kein Ereignis");
 
 // Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
-const steuerung = (stufe) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",
+const LEISTUNG = "input_number.charging_power";
+const steuerung = (stufe, helfer = {}) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",
   wechselrichter: { st_steuermodus: "select.nachbau_wr_speicher_steuermodus", st_netz_laden: "number.nachbau_wr_netz_ladeleistung",
                     st_netz_entladen: "number.nachbau_wr_netz_entladeleistung", st_soc: "sensor.nachbau_wr_ladestand" },
-  helfer: {}, erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid",
+  helfer, erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid",
                            st_opt_sperren: "block_discharging" } });
-const rs = await steuerung("beobachten");
+const rs = await steuerung("beobachten", { st_leistung: LEISTUNG });
 check("Dialog Akku-Steuerung „Nur beobachten“ gespeichert", rs && rs.type === "create_entry", J(rs && (rs.errors || rs.type)));
 const eh = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "beobachten"
   && "handbetrieb" in e.funktionen.fronius_akku_steuerung, 20000);
 check("Steuerung beobachtet → Feld „handbetrieb“ = input_datetime.akku_handbetrieb_bis (Vorgabe)",
   eh && eh.funktionen.fronius_akku_steuerung.handbetrieb === "input_datetime.akku_handbetrieb_bis", J(letztes() && letztes().funktionen.fronius_akku_steuerung));
-await steuerung("aus");
+check("Z-049: eigene Ladeleistung → ids { akku_ladeleistung: charging_power }, Ladestand vom Wechselrichter mit",
+  eh && J(eh.ids) === J({ "input_number.akku_ladeleistung": LEISTUNG, "sensor.byd_state_of_charge": "sensor.nachbau_wr_ladestand" }),
+  J(letztes() && letztes().ids));
+await steuerung("aus", { st_leistung: LEISTUNG });
 const ea = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "aus", 20000);
 check("Steuerung wieder aus → Feld „handbetrieb“ weg", ea && !("handbetrieb" in ea.funktionen.fronius_akku_steuerung), J(ea && ea.funktionen.fronius_akku_steuerung));
+check("Z-049: ids bleibt bei „Aus“ (Einstellung, kein Zustand)", ea && ea.ids["input_number.akku_ladeleistung"] === LEISTUNG, J(ea && ea.ids));
+await steuerung("aus");
+const ei = await warte((e) => !("input_number.akku_ladeleistung" in e.ids) && "sensor.byd_state_of_charge" in e.ids, 20000);
+check("Z-049: Rolle leer (= Vorgabe) → Schlüssel weg", !!ei, J(letztes() && letztes().ids));
 
 // Eintrag deaktivieren → geladen false; wieder aktiv → true
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: "user" });
 const e4 = await warte((e) => e.geladen === false, 15000);
-check("Eintrag deaktiviert → geladen false, Liste leer, Abo bleibt", e4 && J(e4) === J({ v: 1, geladen: false, funktionen: {} }), J(e4));
+check("Eintrag deaktiviert → geladen false, Liste leer, Abo bleibt", e4 && J(e4) === J({ v: 1, geladen: false, funktionen: {}, ids: {}, ids_konflikt: [] }), J(e4));
 const beispielNicht = e4;
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: null });
 const e5 = await warte((e) => e.geladen === true && e.funktionen.fronius_akku_vollladen && e.funktionen.fronius_akku_vollladen.wirksam === "aktiv", 30000);

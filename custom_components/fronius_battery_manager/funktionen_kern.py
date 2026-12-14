@@ -15,7 +15,17 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
                                  # der Helfer „Handbetrieb bis“, den 2.0 liest. Fehlt, solange die Steuerung nicht läuft
                                  # (Stufe aus, nicht bereit) oder 2.0 den Handbetrieb nicht kennt (b6 und früher).
-    }, …}}
+    }, …},
+     "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
+     "ids_konflikt": ["<1.x-Vorgabe>", …]}
+
+``ids``: Rollen mit fester Vorgabe (``const.*_ROLLEN``), die 2.0 auf eine andere Entität stellt – Schlüssel die Vorgabe
+(= die feste ID der Karte von 1.x), Wert die Entität, die 2.0 liest. Nur Abweichungen; fehlt ein Schlüssel, gilt die
+Vorgabe. Unabhängig von der Stufe (Einstellung, kein Zustand). Eine leere Rolle bekommt in 2.0 die Vorgabe – ``null``
+kommt deshalb nicht vor (die Karte nähme es als „fehlt“). Haben mehrere Rollen dieselbe Vorgabe und zeigen auf
+verschiedene Ziele (eine Rolle auf der Vorgabe zählt mit), fehlt der Schlüssel in ``ids`` und steht in ``ids_konflikt``
+(heute möglich bei ``input_select.akku_netzladen_sanft``, ``sensor.akku_hochste_zellspannung`` und Sensoren von
+byd_hvs). Rollen ohne feste Vorgabe (folgen anderen Rollen, z. B. Zellen der Winter-Schonung) gehören nicht hinein.
 
 Schlüssel: die zwölf aus ``AKS_AUTO_BP`` der Karte (ab 0.40.0 mit der Lade-Grenze), dazu ``fronius_akku_laden_halten`` (Ausgleichs-Halten braucht es)
 und ``fronius_akku_steuerung``. Unbekannte Schlüssel ignoriert die Karte, fehlende nimmt sie wie ohne 2.0.
@@ -23,6 +33,7 @@ und ``fronius_akku_steuerung``. Unbekannte Schlüssel ignoriert die Karte, fehle
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 FORMAT = 1
@@ -71,6 +82,25 @@ def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helf
     return e
 
 
-def stand(geladen: bool, funktionen: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
-    """Die ganze Antwort."""
-    return {"v": FORMAT, "geladen": bool(geladen), "funktionen": dict(funktionen or {}) if geladen else {}}
+def ids(options: dict[str, Any], tabellen: Iterable[dict[str, tuple]]) -> tuple[dict[str, str], list[str]]:
+    """``ids`` und ``ids_konflikt`` aus den Optionen. ``tabellen``: die ``*_ROLLEN`` aus const.py (Option → (Feld,
+    Vorgabe, Pflicht)); Einträge ohne feste Vorgabe (None, oder nur (Feld, Pflicht) wie beim Netzladen nach Strompreis)
+    zählen nicht. Ziel wie in den Treibern: ``options.get(opt) or vorgabe``."""
+    ziele: dict[str, set[str]] = {}
+    for tabelle in tabellen:
+        for opt, eintrag in tabelle.items():
+            vorgabe = eintrag[1] if len(eintrag) >= 3 else None
+            if not isinstance(vorgabe, str) or "." not in vorgabe:
+                continue
+            ziel = str(options.get(opt) or vorgabe).strip() or vorgabe
+            ziele.setdefault(vorgabe, set()).add(ziel)
+    abweichend = {v: next(iter(z)) for v, z in ziele.items() if len(z) == 1 and next(iter(z)) != v}
+    return dict(sorted(abweichend.items())), sorted(v for v, z in ziele.items() if len(z) > 1)
+
+
+def stand(geladen: bool, funktionen: dict[str, dict[str, Any]] | None = None,
+          kennungen: tuple[dict[str, str], list[str]] | None = None) -> dict[str, Any]:
+    """Die ganze Antwort. ``kennungen``: Ergebnis von ``ids()``."""
+    i, k = kennungen if geladen and kennungen else ({}, [])
+    return {"v": FORMAT, "geladen": bool(geladen), "funktionen": dict(funktionen or {}) if geladen else {},
+            "ids": dict(i), "ids_konflikt": list(k)}

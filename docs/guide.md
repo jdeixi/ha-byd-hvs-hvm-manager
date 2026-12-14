@@ -120,6 +120,12 @@ card is "Off", it shows none of this. The logbook shows what 2.0 did. Its setup 
 blueprints) is off under 2.0, from package 1.53.1 / battery control 0.41.1. If you still see the line "Setup: the
 automation is missing for …", an older card is loaded: do not follow the window.
 
+**Helpers with another name:** if you entered a helper with its own name in a 2.0 dialog (e.g. your charge power
+instead of `input_number.akku_ladeleistung`), 2.0 tells the card. From battery control 0.46.0 (in progress) the card then reads
+and sets exactly that helper. This applies to admins; for others the card is view-only anyway (unless
+`admin_only: false`). If two dialogs enter different helpers for the same default, the card stays with the default and
+shows a hint.
+
 **Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
 old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
 the old ones off first.

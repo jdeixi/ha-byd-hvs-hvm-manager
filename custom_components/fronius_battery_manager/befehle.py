@@ -38,7 +38,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from . import funktionen_kern as FK
-from .const import DOMAIN
+from .const import DOMAIN, ROLLEN_TABELLEN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,7 +114,7 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
         f[schluessel] = FK.eintrag(t.stufe, bereit, t.wirksam(), t.alte(),
                                    [getattr(r, x, None) for x in felder] if r is not None else [],
                                    {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None)
-    return FK.stand(True, f)
+    return FK.stand(True, f, FK.ids(dict(entry.options), ROLLEN_TABELLEN))
 
 
 @websocket_api.require_admin

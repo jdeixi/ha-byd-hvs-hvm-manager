@@ -20,6 +20,9 @@ _spec = importlib.util.spec_from_file_location("funktionen_kern", _ORDNER / "fun
 FK = importlib.util.module_from_spec(_spec)
 sys.modules["funktionen_kern"] = FK
 _spec.loader.exec_module(FK)
+_spec_c = importlib.util.spec_from_file_location("fbm_const", _ORDNER / "const.py")  # ohne Imports, ohne Home Assistant
+C = importlib.util.module_from_spec(_spec_c)
+_spec_c.loader.exec_module(C)
 
 # Die zwölf Schlüssel aus AKS_AUTO_BP der Akku-Steuerungs-Karte (1.x, Stand 0.40.0 = fa55ba9) – abgestimmt mit
 # „Entwicklung“ (Lade-Grenze unter dem Blueprint-Namen, so sucht die Karte)
@@ -104,11 +107,17 @@ class Eintrag(unittest.TestCase):
 
 class Stand(unittest.TestCase):
     def test_huelle(self):
-        self.assertEqual(FK.stand(True, {"x": {"an": True}}), {"v": 1, "geladen": True, "funktionen": {"x": {"an": True}}})
+        self.assertEqual(FK.stand(True, {"x": {"an": True}}),
+                         {"v": 1, "geladen": True, "funktionen": {"x": {"an": True}}, "ids": {}, "ids_konflikt": []})
+        self.assertEqual(FK.stand(True, {}, ({"input_number.a": "input_number.b"}, ["sensor.c"])),
+                         {"v": 1, "geladen": True, "funktionen": {}, "ids": {"input_number.a": "input_number.b"},
+                          "ids_konflikt": ["sensor.c"]})
 
     def test_nicht_geladen(self):
-        self.assertEqual(FK.stand(False, {"x": {}}), {"v": 1, "geladen": False, "funktionen": {}})
-        self.assertEqual(FK.stand(False), {"v": 1, "geladen": False, "funktionen": {}})
+        leer = {"v": 1, "geladen": False, "funktionen": {}, "ids": {}, "ids_konflikt": []}
+        self.assertEqual(FK.stand(False, {"x": {}}), leer)
+        self.assertEqual(FK.stand(False), leer)
+        self.assertEqual(FK.stand(False, {}, ({"input_number.a": "input_number.b"}, ["sensor.c"])), leer)
 
     def test_schluessel_der_karte(self):
         self.assertTrue(KARTE <= set(FK.FUNKTIONEN), KARTE - set(FK.FUNKTIONEN))
@@ -143,6 +152,58 @@ class Stand(unittest.TestCase):
         init = (_ORDNER / "__init__.py").read_text(encoding="utf-8")
         for attr, _ in FK.FUNKTIONEN.values():
             self.assertRegex(init, rf"\b{attr}={attr}\b|\b{attr}: ")
+
+
+class Ids(unittest.TestCase):
+    """Feld „ids“ (Z-049 / 1.x B-072 Teil 2): Rollen mit fester Vorgabe, die 2.0 auf eine andere Entität stellt."""
+    T = ({"a": ("f", "input_number.akku_a", True), "b": ("f", "input_select.akku_b", False),
+          "kein": ("f", None, True), "preis": ("f", True)},
+         {"b2": ("f", "input_select.akku_b", True), "a": ("f", "input_number.akku_a", True)})
+
+    def test_ohne_optionen_leer(self):
+        self.assertEqual(FK.ids({}, self.T), ({}, []))
+        self.assertEqual(FK.ids({"a": "", "b": None, "b2": "  "}, self.T), ({}, []))  # leer = Vorgabe (wie die Treiber)
+
+    def test_abweichung(self):
+        self.assertEqual(FK.ids({"a": "input_number.mein_a"}, self.T), ({"input_number.akku_a": "input_number.mein_a"}, []))
+
+    def test_ohne_feste_vorgabe_nicht_dabei(self):
+        self.assertEqual(FK.ids({"kein": "sensor.x", "preis": "sensor.y"}, self.T), ({}, []))
+
+    def test_gleiche_vorgabe_gleiches_ziel(self):
+        self.assertEqual(FK.ids({"b": "input_select.x", "b2": "input_select.x"}, self.T),
+                         ({"input_select.akku_b": "input_select.x"}, []))
+
+    def test_konflikt(self):
+        """Eine Rolle auf der Vorgabe zählt mit: b eigen, b2 Vorgabe → Konflikt, kein Schlüssel."""
+        self.assertEqual(FK.ids({"b": "input_select.x"}, self.T), ({}, ["input_select.akku_b"]))
+        self.assertEqual(FK.ids({"b": "input_select.x", "b2": "input_select.y", "a": "input_number.z"}, self.T),
+                         ({"input_number.akku_a": "input_number.z"}, ["input_select.akku_b"]))
+
+    def test_echte_tabellen(self):
+        """Mit const.ROLLEN_TABELLEN: der Fall beim Nutzer (Ladeleistung) und die heute möglichen Konflikte."""
+        self.assertEqual(FK.ids({}, C.ROLLEN_TABELLEN), ({}, []))
+        self.assertEqual(FK.ids({"st_leistung": "input_number.charging_power"}, C.ROLLEN_TABELLEN),
+                         ({"input_number.akku_ladeleistung": "input_number.charging_power"}, []))
+        self.assertEqual(FK.ids({"ns_stufe": "input_select.x"}, C.ROLLEN_TABELLEN)[1], ["input_select.akku_netzladen_sanft"])
+        self.assertEqual(FK.ids({o: "sensor.x" for o in ("lb_zelle_max", "vl_zelle_max", "ns_zelle_max")}, C.ROLLEN_TABELLEN),
+                         ({"sensor.akku_hochste_zellspannung": "sensor.x"}, []))
+
+    def test_alle_rollen_tabellen(self):
+        """Jede *_ROLLEN-Tabelle in const.py steht in ROLLEN_TABELLEN (sonst fehlten ihre Rollen still in „ids“)."""
+        text = (_ORDNER / "const.py").read_text(encoding="utf-8")
+        namen = set(re.findall(r"^([A-Z_]+_ROLLEN) = \{", text, re.M))
+        self.assertTrue(namen)
+        self.assertEqual({id(getattr(C, n)) for n in namen}, {id(t) for t in C.ROLLEN_TABELLEN})
+
+    def test_treiber_nehmen_leer_als_vorgabe(self):
+        """Die Rechnung von ids() setzt voraus, dass jeder Treiber eine leere Rolle durch ihre Vorgabe ersetzt
+        (``options.get(opt) or …``) – „null“ gibt es deshalb nicht."""
+        for datei in ("steuerung", "halten", "ladesperre", "lade_bremse", "lade_grenze", "entlade_bremse", "vollladen",
+                      "netzladen_sanft", "zeitplan", "netzziel", "lastspitzen", "reserve", "winter_schonung",
+                      "kalibrierhilfe", "ausgleich", "wochenbericht"):
+            with self.subTest(datei):
+                self.assertRegex((_ORDNER / f"{datei}.py").read_text(encoding="utf-8"), r"str\(options\.get\(opt\) or ")
 
 
 if __name__ == "__main__":

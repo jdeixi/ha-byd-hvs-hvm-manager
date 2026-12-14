@@ -123,6 +123,12 @@ Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, ste
 (Automationen aus den Blueprints von 1.x anlegen) ist unter 2.0 aus, ab Paket 1.53.1 / Akku-Steuerung 0.41.1. Siehst du
 trotzdem die Zeile „Einrichtung: Die Automation fehlt für …“, ist eine ältere Karte geladen: dem Fenster nicht folgen.
 
+**Helfer mit anderem Namen:** Hast du in einem Dialog von 2.0 einen Helfer mit eigenem Namen eingetragen (z. B. deine
+Ladeleistung statt `input_number.akku_ladeleistung`), meldet 2.0 das der Karte. Ab Akku-Steuerung 0.46.0 (in Arbeit)
+liest und stellt sie dann genau diesen Helfer. Das gilt für Admins; für andere ist die Karte ohnehin nur zum Ansehen
+(außer mit `admin_only: false`). Tragen zwei Dialoge für dieselbe Vorgabe verschiedene Helfer ein, bleibt die Karte bei
+der Vorgabe und zeigt einen Hinweis.
+
 **Ausnahme Warnungen:** Ihre mittlere Stufe heißt „Beobachten (nichts senden)“. Bei „Aktiv“ senden sie, auch wenn die
 alten Warn-Automationen noch an sind. Dann kommt jede Meldung doppelt, und **Reparaturen** nennt die alten. Darum
 erst die alten ausschalten.

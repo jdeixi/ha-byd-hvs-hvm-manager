@@ -595,3 +595,10 @@ WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE = "wb_uhrzeit", "09:00:00"
 WOCHE_BP_EINGABEN = {"memo_entity": "wb_merker", "stage_entities": "wb_stufen", "calibration_entity": "wb_kal",
                      "pv_entities": "wb_pv", "price_entities": "wb_preis", "capacity_kwh": "wb_kapazitaet",
                      "report_day": "wb_tag", "report_time": "wb_uhrzeit"}
+
+# Alle Rollen-Tabellen (Option → (Feld, Vorgabe, Pflicht)) – für das Feld „ids“ im Abo funktionen (befehle.py,
+# funktionen_kern.ids; Z-049 / 1.x B-072 Teil 2). Eine neue *_ROLLEN-Tabelle gehört hier hinein (Test prüft das).
+ROLLEN_TABELLEN = (STEUER_ROLLEN, HALTEN_ROLLEN, LADESPERRE_ROLLEN, LADE_BREMSE_ROLLEN, LADE_GRENZE_ROLLEN,
+                   ENTLADE_BREMSE_ROLLEN, VOLLLADEN_ROLLEN, SANFT_ROLLEN, ZEITPLAN_ROLLEN, NETZZIEL_ROLLEN,
+                   LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, PREISLADEN_ROLLEN, KALIB_ROLLEN, AUSGLEICH_ROLLEN,
+                   WOCHE_ROLLEN)
