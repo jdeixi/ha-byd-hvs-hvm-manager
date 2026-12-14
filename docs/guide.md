@@ -156,7 +156,8 @@ manual mode until" lies in the future, battery control does not reset the contro
 power. The logbook says at most every 30 minutes what it would have corrected. Battery mode, target and maximum
 duration still apply, the other functions keep running. When the time is up, the next check corrects again. The helper
 comes from the 1.x helper file from 1.56.0 on; in the dialog "Battery control" it is under "Helpers". Under 2.0 the card
-does not show the "Manual mode" box yet: until then, set the helper under **Settings → Devices & services → Helpers**.
+shows the "Manual mode" box only from a later version (in progress): until then, set the helper under **Settings →
+Devices & services → Helpers**.
 
 ### Grid charging by price (new, not yet tried)
 

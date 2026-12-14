@@ -11,7 +11,10 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "wirksam": "aus" | "beobachten" | "aktiv", # was gerade gilt; den Stufen-Helfer rechnet die Karte selbst ein
         "grund": None | "alte_automation" | "nicht_pruefbar" | "nicht_bereit",   # nur wenn wirksam ≠ stufe
         "alte": [entity_id, …],  # eingeschaltete alte Automationen derselben Funktion (aus dem Blueprint)
-        "helfer": [entity_id, …] # Stufen-Helfer, die 2.0 für die Funktion liest (Netzziel: zwei)
+        "helfer": [entity_id, …],# Stufen-Helfer, die 2.0 für die Funktion liest (Netzziel: zwei)
+        "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
+                                 # der Helfer „Handbetrieb bis“, den 2.0 liest. Fehlt, solange die Steuerung nicht läuft
+                                 # (Stufe aus, nicht bereit) oder 2.0 den Handbetrieb nicht kennt (b6 und früher).
     }, …}}
 
 Schlüssel: die zwölf aus ``AKS_AUTO_BP`` der Karte (ab 0.40.0 mit der Lade-Grenze), dazu ``fronius_akku_laden_halten`` (Ausgleichs-Halten braucht es)
@@ -43,11 +46,14 @@ FUNKTIONEN: dict[str, tuple[str, tuple[str, ...]]] = {
     "fronius_akku_ausgleich": ("ausgleich", ("stufe",)),
     "fronius_akku_lade_grenze": ("lade_grenze", ("stufe",)),  # ab Karte 0.40.0 (1.x fa55ba9, B-102)
 }
+# Zusätzliche Felder je Eintrag: Feld in kern.r → Schlüssel im Eintrag (nur, wenn gesetzt)
+ZUSATZ: dict[str, tuple[str, ...]] = {"fronius_akku_steuerung": ("handbetrieb",)}
 
 
-def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helfer: list[str | None]) -> dict[str, Any]:
+def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helfer: list[str | None],
+            zusatz: dict[str, str | None] | None = None) -> dict[str, Any]:
     """Ein Eintrag. ``bereit``: Kern gebaut (sonst fehlt eine Pflicht-Entität); ``wirksam``: Treiber.wirksam();
-    ``alte``: Treiber.alte() (None = nicht prüfbar)."""
+    ``alte``: Treiber.alte() (None = nicht prüfbar); ``zusatz``: Felder aus ZUSATZ (leer oder None = weglassen)."""
     stufe = stufe if stufe in (AUS, BEOBACHTEN, AKTIV) else AUS
     grund = None
     if stufe == AUS:
@@ -58,8 +64,11 @@ def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helf
         wirksam = wirksam if wirksam in (AUS, BEOBACHTEN, AKTIV) else BEOBACHTEN
         if wirksam != stufe:
             grund = NICHT_PRUEFBAR if alte is None else ALTE_AUTOMATION
-    return {"an": stufe != AUS, "stufe": stufe, "wirksam": wirksam, "grund": grund,
-            "alte": sorted(str(a) for a in (alte or [])), "helfer": [str(h) for h in helfer if h]}
+    e = {"an": stufe != AUS, "stufe": stufe, "wirksam": wirksam, "grund": grund,
+         "alte": sorted(str(a) for a in (alte or [])), "helfer": [str(h) for h in helfer if h]}
+    if stufe != AUS and bereit:
+        e.update({k: str(v) for k, v in (zusatz or {}).items() if v})
+    return e
 
 
 def stand(geladen: bool, funktionen: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:

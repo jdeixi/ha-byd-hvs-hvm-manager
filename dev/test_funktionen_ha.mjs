@@ -2,7 +2,8 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_funktionen_ha.mjs <Ordner>
 // Prüft das Abo fronius_battery_manager/funktionen: Nicht-Admin abgelehnt; erster Stand sofort (Format 1, alle Schlüssel,
 // alles „aus“); Vollladen im Menü „Aktiv“ → Ereignis mit Stufe, wirksam, Helfer; alte Vollladen-Automation an →
-// „beobachten“ mit Grund alte_automation und ihrer ID, wieder aus → „aktiv“; Eintrag deaktiviert → „geladen“: false,
+// „beobachten“ mit Grund alte_automation und ihrer ID, wieder aus → „aktiv“; Akku-Steuerung „Nur beobachten“ → Feld
+// „handbetrieb“ mit dem Helfer (Z-048), wieder „Aus“ → Feld weg; Eintrag deaktiviert → „geladen“: false,
 // wieder aktiv → true; kein Ereignis ohne Änderung; nach dem Abmelden keins mehr; karten_1x (Z-007) nimmt eine Version an.
 // Zum Schluss Neustart mit deaktiviertem Eintrag: HA richtet die Integration nicht ein, die Befehle fehlen
 // (unknown_command – die Karte nimmt dann Variante 1); Eintrag wieder aktiv → Abo geht, „geladen“: true. Etwa 4 Minuten.
@@ -128,6 +129,7 @@ check("erster Stand sofort: Format 1, geladen, alle 12 Schlüssel der Karte + La
   e0 ? Object.keys(e0.funktionen).length + " Schlüssel" : "kein Ereignis");
 check("ab Werk alles aus (an false, wirksam aus, kein Grund)",
   e0 && Object.values(e0.funktionen).every((f) => f.an === false && f.stufe === "aus" && f.wirksam === "aus" && f.grund === null), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
+check("Steuerung aus: kein Feld „handbetrieb“", e0 && !("handbetrieb" in e0.funktionen.fronius_akku_steuerung), e0 ? J(e0.funktionen.fronius_akku_steuerung) : "");
 const n0 = abo.liste.length;
 await sleep(3000);
 check("ohne Änderung kein weiteres Ereignis", abo.liste.length === n0, `${abo.liste.length - n0} mehr`);
@@ -166,6 +168,22 @@ await svc("automation", "turn_off", { entity_id: ALT });
 const e3 = await warte((e) => e.funktionen.fronius_akku_vollladen.wirksam === "aktiv", 15000);
 check("alte Automation aus → wieder wirksam aktiv, alte leer", e3 && e3.funktionen.fronius_akku_vollladen.grund === null && J(e3.funktionen.fronius_akku_vollladen.alte) === "[]",
   e3 ? J(e3.funktionen.fronius_akku_vollladen) : "kein Ereignis");
+
+// Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
+const steuerung = (stufe) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",
+  wechselrichter: { st_steuermodus: "select.nachbau_wr_speicher_steuermodus", st_netz_laden: "number.nachbau_wr_netz_ladeleistung",
+                    st_netz_entladen: "number.nachbau_wr_netz_entladeleistung", st_soc: "sensor.nachbau_wr_ladestand" },
+  helfer: {}, erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid",
+                           st_opt_sperren: "block_discharging" } });
+const rs = await steuerung("beobachten");
+check("Dialog Akku-Steuerung „Nur beobachten“ gespeichert", rs && rs.type === "create_entry", J(rs && (rs.errors || rs.type)));
+const eh = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "beobachten"
+  && "handbetrieb" in e.funktionen.fronius_akku_steuerung, 20000);
+check("Steuerung beobachtet → Feld „handbetrieb“ = input_datetime.akku_handbetrieb_bis (Vorgabe)",
+  eh && eh.funktionen.fronius_akku_steuerung.handbetrieb === "input_datetime.akku_handbetrieb_bis", J(letztes() && letztes().funktionen.fronius_akku_steuerung));
+await steuerung("aus");
+const ea = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "aus", 20000);
+check("Steuerung wieder aus → Feld „handbetrieb“ weg", ea && !("handbetrieb" in ea.funktionen.fronius_akku_steuerung), J(ea && ea.funktionen.fronius_akku_steuerung));
 
 // Eintrag deaktivieren → geladen false; wieder aktiv → true
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: "user" });

@@ -89,6 +89,19 @@ class Eintrag(unittest.TestCase):
                         json.dumps(e)
 
 
+    def test_zusatz_handbetrieb(self):
+        """Z-048: „handbetrieb“ nur, wenn gesetzt und die Steuerung läuft (Stufe nicht aus, bereit)."""
+        hb = {"handbetrieb": "input_datetime.akku_handbetrieb_bis"}
+        self.assertEqual(FK.eintrag("aktiv", True, "aktiv", [], [], hb)["handbetrieb"], "input_datetime.akku_handbetrieb_bis")
+        self.assertEqual(FK.eintrag("beobachten", True, "beobachten", [], [], hb)["handbetrieb"], "input_datetime.akku_handbetrieb_bis")
+        self.assertNotIn("handbetrieb", FK.eintrag("aus", True, "aus", [], [], hb))
+        self.assertNotIn("handbetrieb", FK.eintrag("aktiv", False, "aus", [], [], hb))
+        self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], [], {"handbetrieb": None}))
+        self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], [], {"handbetrieb": ""}))
+        self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], []))
+        self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",)})
+
+
 class Stand(unittest.TestCase):
     def test_huelle(self):
         self.assertEqual(FK.stand(True, {"x": {"an": True}}), {"v": 1, "geladen": True, "funktionen": {"x": {"an": True}}})
@@ -123,7 +136,7 @@ class Stand(unittest.TestCase):
                 self.assertIn("self.r = rollen", kern)
                 m = re.search(r"^class \w*Rollen\b.*?(?=^class |^def |\Z)", kern, re.M | re.S)
                 self.assertIsNotNone(m)
-                for feld in felder:
+                for feld in (*felder, *FK.ZUSATZ.get(schluessel, ())):
                     self.assertRegex(m.group(0), rf"(?m)^\s+{feld}: ")
 
     def test_attribute_gibt_es_im_runtime(self):

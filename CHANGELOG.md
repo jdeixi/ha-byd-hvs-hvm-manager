@@ -83,13 +83,16 @@ Nachgezogen aus 1.x v1.47.0 bis v1.56.0 (Integration 1.3.1):
   sofort. Ging die Korrektur gar nicht durch, bleibt es bei „ließ sich nicht stellen“. Mit dem Blueprint aus v1.47.0
   verglichen (71 Abläufe × Deutsch und Englisch, davon 16 neu).
 - Akku-Steuerung: Handbetrieb (wie 1.x B-118, Blueprint aus v1.56.0). Liegt der Helfer „Akku Handbetrieb bis“ in der
-  Zukunft, stellt die Prüfung alle 5 Minuten und nach einem Neustart den Steuermodus und die Netz-Lade-/Entladeleistung
-  nicht zurück; ins Logbuch höchstens alle 30 Minuten, was sie sonst korrigiert hätte. Akku-Modus, Ziel und Höchstdauer
-  gelten weiter, die anderen Funktionen laufen weiter. Neue optionale Rolle „Handbetrieb bis“ im Dialog (Abschnitt
-  Helfer, Vorgabe `input_datetime.akku_handbetrieb_bis`); der Umzug übernimmt sie aus der alten Automation. Fehlt der
-  Helfer, ändert sich nichts. Mit dem Blueprint aus v1.56.0 verglichen (79 Abläufe × Deutsch und Englisch, davon 8 neu; die 71
-  alten Spuren auch mit dem neuen Blueprint unverändert; 79 Fehlerproben); im Wegwerf-HA 59/59 in 2026.12.0 und 2024.11.3. Die Karte zeigt den Kasten „Handbetrieb“
-  unter 2.0 noch nicht (an 1.x gemeldet).
+  Zukunft, stellt die Prüfung alle 5 Minuten und nach einem Neustart den Steuermodus und die
+  Netz-Lade-/Entladeleistung nicht zurück; ins Logbuch höchstens alle 30 Minuten, was sie sonst korrigiert hätte.
+  Akku-Modus, Ziel und Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Neue optionale Rolle
+  „Handbetrieb bis“ im Dialog (Abschnitt Helfer, Vorgabe `input_datetime.akku_handbetrieb_bis`); der Umzug übernimmt
+  sie aus der alten Automation. Fehlt der Helfer, ändert sich nichts. Mit dem Blueprint aus v1.56.0 verglichen (79
+  Abläufe × Deutsch und Englisch, davon 8 neu; die 71 alten Spuren auch mit dem neuen Blueprint unverändert; 79
+  Fehlerproben); im Wegwerf-HA 59/59 in 2026.12.0 und 2024.11.3. Die Karte zeigt den Kasten „Handbetrieb“ unter 2.0
+  noch nicht. Damit sie es kann, meldet das Abo `fronius_battery_manager/funktionen` beim Eintrag
+  `fronius_akku_steuerung` den Helfer im neuen Feld `handbetrieb` (nur solange die Steuerung läuft; Format 1 bleibt,
+  abgestimmt mit 1.x); die Kartenseite baut 1.x.
 - Laden & Halten: Hält es über die Entladesperre und löst sich die Lade-Bremse, setzt es die Sperre 10 Sekunden nach
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus

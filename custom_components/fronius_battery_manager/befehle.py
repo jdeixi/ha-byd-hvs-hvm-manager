@@ -112,7 +112,8 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
         # Vor dem fertigen Start baut kein Treiber seinen Kern – das ist noch kein „nicht bereit“
         bereit = kern is not None or hass.state is not CoreState.running
         f[schluessel] = FK.eintrag(t.stufe, bereit, t.wirksam(), t.alte(),
-                                   [getattr(r, x, None) for x in felder] if r is not None else [])
+                                   [getattr(r, x, None) for x in felder] if r is not None else [],
+                                   {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None)
     return FK.stand(True, f)
 
 

@@ -159,8 +159,8 @@ Handbetrieb bis“ in der Zukunft liegt, stellt die Akku-Steuerung den Steuermod
 nicht zurück. Im Logbuch steht höchstens alle 30 Minuten, was sie sonst korrigiert hätte. Akku-Modus, Ziel und
 Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Ist die Zeit um, korrigiert die nächste Prüfung wieder.
 Der Helfer kommt aus der Helfer-Datei von 1.x ab 1.56.0, im Dialog „Akku-Steuerung“ steht er unter „Helfer“. Die Karte
-zeigt den Kasten „Handbetrieb“ unter 2.0 noch nicht: Den Helfer stellst du bis dahin unter **Einstellungen → Geräte &
-Dienste → Helfer**.
+zeigt den Kasten „Handbetrieb“ unter 2.0 erst ab einer späteren Fassung (in Arbeit): Den Helfer stellst du bis dahin
+unter **Einstellungen → Geräte & Dienste → Helfer**.
 
 ### Netzladen nach Strompreis (neu, nicht erprobt)
 
