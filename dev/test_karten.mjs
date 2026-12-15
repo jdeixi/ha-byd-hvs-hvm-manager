@@ -142,12 +142,14 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
 {
   const ml = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_modul_rueckstand"));
   const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("modul_rueckstand"); c._config = {};
-    const m = (k) => (id && c._s(id) ? c._mlag(1, k) : null); const x = m(2); return { id, s: !!c._s(id), m1: m(1), m2: x, wert: x ? c._mlagVal(x) : null }; })()`;
+    const m = (k) => (id && c._s(id) ? c._mlag(1, k) : null); const x = m(2); const vl = [1, 2, 3].map((k) => { const y = m(k), l = y && y.loss; return l ? { st: l.st, v: l.v, sub: c._mlagLossSub(l), tip: c._mlagLossTip(l) } : null; });
+    return { id, s: !!c._s(id), m1: m(1), m2: x, wert: x ? c._mlagVal(x) : null, verlust: vl }; })()`;
   const vorher = await ev(lg);
   let nachher = null, zustand = null, gelaufen = null, diag = null, kein = null;
   const datei = path.join(dir, ".storage", `${NEU}.modul_soc`), dateiVorher = fs.existsSync(datei) ? fs.readFileSync(datei) : null;
   const komp = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
   const stand = JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), komp, String(Date.now() / 1000)], { encoding: "utf8" }));
+  stand.zustand.towers["1"].verlust.erg = { r: [0.002, 0.05, 0.01], sd: [0.008, 0.009, 0.03], k: 0.9, status: ["keiner", "gelernt", "lernt"], n: 9, tage: 30 };
   if (ml) {
     fs.writeFileSync(datei, J({ version: 1, minor_version: 1, key: `${NEU}.modul_soc`, data: stand }));
     await ha.callWS({ type: "config/entity_registry/update", entity_id: ml.entity_id, disabled_by: null });  // HA lädt den Eintrag nach ~30 s neu
@@ -180,6 +182,16 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     && J(A.status) === J([["gemessen", "gemessen", "gemessen"]]) && J(A.widerstand_bereit) === J([true]) && J(A.ah_zelle) === J([25])
     && A.fehler === null && !("state_class" in A) && J(A.tuerme) === J([1]) && A.rechnet === false && J(A.ohne_ergebnis) === "{}" && A.hinweis === null,
     J(zustand && { state: zustand.state, rueckstand_ah: A.rueckstand_ah, status: A.status, turm: A.turm, modul: A.modul, fehler: A.fehler, tuerme: A.tuerme, rechnet: A.rechnet, ohne: A.ohne_ergebnis, hinweis: A.hinweis }));
+  // Dauerverlust (1.x 1.4.0): im Stand steht ein gelerntes Ergebnis, je Modul ein anderer Status
+  check("„Rückstand je Modul“: Dauerverlust aus dem Speicher – keiner / 0,05 Ah am Tag gelernt / lernt (ohne Zahl); Diagnose nur Status und Zähler",
+    J(A.verlust_status) === J([["keiner", "gelernt", "lernt"]]) && J(A.verlust_ah_tag) === J([[0, 0.05, null]]) && J(A.verlust_unsicherheit) === J([[0.008, 0.009, null]])
+    && J(A.verlust_messungen) === "[9]" && J(A.verlust_tage) === "[30]" && J(A.verlust_grenze_ah_tag) === "[0.03]" && J(A.verlust_min) === J({ messungen: 5, tage: 21 })
+    && J(A.ausgleich_ma) === "[59]" && !!diag && diag.tuerme.every((t) => Array.isArray(t.verlust_status) && typeof t.verlust_messungen === "number") && !/verlust_ah_tag|verlust_unsicherheit|ausgleich_ma/.test(J(diag)),
+    J({ status: A.verlust_status, ah_tag: A.verlust_ah_tag, sd: A.verlust_unsicherheit, messungen: A.verlust_messungen, tage: A.verlust_tage, grenze: A.verlust_grenze_ah_tag, min: A.verlust_min, ma: A.ausgleich_ma }));
+  check("„Rückstand je Modul“: Karte zeigt den Dauerverlust – Modul 2 mit 50 mAh am Tag, Modul 1 keinen, Modul 3 lernt (ab Akku-Zellen 0.51.0)",
+    !!nachher && Array.isArray(nachher.verlust) && J(nachher.verlust.map((x) => x && x.st)) === J(["keiner", "gelernt", "lernt"]) && nachher.verlust[1].v === 50
+    && /50/.test(nachher.verlust[1].sub) && /21/.test(nachher.verlust[2].sub) && nachher.verlust.every((x) => x.sub && x.tip && !/ml[._]loss|undefined|NaN/.test(x.sub + x.tip)),
+    J(nachher && nachher.verlust));
   check("„Rückstand je Modul“: Karte zeigt Modul 2 mit +0,5 Ah ±Spanne, Modul 1 ausgeglichen (B-096)",
     !!nachher && !!nachher.m2 && nachher.m2.st === "gemessen" && Math.abs(nachher.m2.ah - 0.5) <= 0.02 && nachher.m2.sp > 0 && /Ah/.test(nachher.wert || "")
     && !!nachher.m1 && Math.abs(nachher.m1.ah) <= 0.02, J(nachher));

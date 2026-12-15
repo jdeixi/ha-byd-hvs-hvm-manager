@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.58.0 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.60.0 (Integration 1.4.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -117,6 +117,21 @@ Nachgezogen aus 1.x v1.47.0 bis v1.58.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Dauerverlust je Modul (aus der Begleit-Integration 1.4.0, Tag d3146c7): Verliert ein Modul jeden Tag etwas mehr als
+  die übrigen, lernt „Rückstand je Modul“ das aus den Messungen und rechnet es zwischen zwei Messungen mit ein. Gilt
+  erst ab 5 Messungen über 21 Tage und nur, wenn der Verlust mindestens dreimal so groß ist wie seine Unsicherheit und
+  der mitgeschätzte Ausgleichsstrom plausibel bleibt (Faktor 0,5–1,5); bis dahin „lernt“. Dazu zählt der Ausgleich mit,
+  der zwischen der Messung und dem Ende derselben Ladung lief, und der Stand bleibt auf den Median der Module bezogen.
+  `modul_soc.py` ist wieder byte-gleich mit 1.x; neue Attribute `verlust_…` und `ausgleich_ma`, Diagnose nur Status und
+  Zähler. Ein Stand aus 1.3.x bleibt gültig: Der erste Lauf holt die Messungen der letzten Tage aus dem Recorder nach,
+  der Rückstand selbst ändert sich dadurch nicht. Unit-Tests 132/132 in beiden Fassungen (13 neu, erfundene Verläufe);
+  Umzug im Wegwerf-HA, je Fassung: von 1.3.2 mit eingeschaltetem Sensor 85/85, ausgeschaltet 82/82, von 1.4.0 85/85. Das
+  Nachholen prüfen nur die Unit-Tests (der Recorder des Wegwerf-HA hat einen anderen Turm). An keiner Anlage mit 2.0.
+- Karten aus 1.x v1.60.0 (Tag, 904bf61): Akku-Zellen 0.51.0, übrige Karten unverändert. Das Modul-Fenster zeigt den
+  Dauerverlust („Dauerverlust 50 mAh/Tag“, „kein Dauerverlust“, „Dauerverlust: lernt, Tag 6/21“); Tiefstwert, jetzt und
+  Höchstwert unter den Zellbalken sind einzeln schaltbar (0.50.0). Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung:
+  Einrichten 17/17, Karten-Test 40/40 (neu: Dauerverlust vom Speicher bis zur Anzeige), Lade-Grenze und Einrichtung
+  15/15, Fenster „Paket“ ohne neue Warnung.
 - Karten aus 1.x v1.58.0 (Tag, 9d8fabb): Akku-Steuerung 0.46.0, Akku-Bilanz 0.6.0, Akku-Zellen 0.49.0. Die
   Akku-Steuerung nimmt unter 2.0 die Helfer aus dem Feld `ids` (B-072 Teil 2): Weicht eine Rolle von der Vorgabe ab,
   zeigt und stellt sie genau diesen Helfer, auch gegen die eigene Kartenkonfiguration (nur `false` = aus bleibt), und

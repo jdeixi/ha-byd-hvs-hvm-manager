@@ -210,6 +210,11 @@ module box. To turn it off again: ⚙ there → switch off "Enabled" → Update.
   steps (hourly, from the recorder) and measure on the next charge through about 60 % at no more than 6 A. Until
   then it shows "learning 47/100" or "waiting". Right after enabling it shows "pending" for about 3 minutes and
   "computing …" during a run; the tooltip explains "error" or "no data". Tested on one HVS only.
+  Over time 2.0 also learns whether a module loses a little more charge every day than the others (**steady loss**)
+  and includes that between two measurements. This takes at least 5 measurements over 21 days and a clear result;
+  until then the module window shows "steady loss: learning, day 6/21" and the calculation is unchanged. After that it
+  shows, for example, "steady loss 35 mAh/day" or "no steady loss". If the battery balances the same amount every day,
+  it stays at "learning".
 
 More in the [1.x README](https://github.com/jdeixi/ha-byd-hvs-hvm-logger#readme) (Akku-Zellen card).
 
@@ -251,7 +256,7 @@ that does not prove none is loaded.
 2. Reload the page in the browser.
 3. Check:
    - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.49.0". The "Package" button (battery
+   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.51.0". The "Package" button (battery
      cells and battery control) shows the version of each card in the browser. Under 2.0 the column "Server" and "Cards
      loaded via" stay empty there – 2.0 loads the cards itself. Under 2.0 the "Blueprints" row is grey ("not needed",
      from battery cells 0.45.0).

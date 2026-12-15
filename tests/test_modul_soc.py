@@ -13,8 +13,11 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
+import random
+from statistics import median
 import sys
 import threading
 import unittest
@@ -147,6 +150,175 @@ class InfoTest(unittest.TestCase):
     def test_ohne_info_gleich(self):
         ohne = M.lauf(D.recorder(JETZT), "byd", None, JETZT)
         self.assertEqual(ohne, M.lauf(D.recorder(JETZT), "byd", None, JETZT, None, {}))
+
+
+def _bits(an, per=32):
+    """Ausgleichs-Marken eines Turms (hex), Modul m ganz an oder aus."""
+    bits = [b for m in an for b in ([1] * per if m else [0] * per)]
+    return "".join("%04x" % sum(bits[w * 16 + b] << b for b in range(16)) for w in range(len(bits) // 16))
+
+
+def _verlauf(seed, verlust, k, tage, bal, per=32, f=1.0, marken=True):
+    """Erfundener Turm: jedes Modul verliert verlust[m] × f Ah am Tag, der Ausgleich zieht in Wahrheit k × 66 mA; alle 1,5 bis
+    4,5 Tage eine Messung. Fährt _ausgleich und _uebernehmen so, wie messen() es tut."""
+    n = len(verlust)
+    rng, tz, ah, dt = random.Random(seed), M.neuer_turm([per] * n), [0.0] * n, 600.0
+    t, naechste, prev = 0.0, rng.uniform(1.5, 4.5) * TAG, None
+    while t < tage * TAG:
+        an = bal(t / TAG)
+        p = {"t": t, "bal": _bits(an, per) if marken else None}
+        if prev is not None:
+            M._ausgleich(tz, prev, p)
+        prev = p
+        for m in range(n):
+            ah[m] += f * verlust[m] * dt / TAG + (k * M.AUSGLEICH_MA / 1000 * dt / 3600 if an[m] else 0)
+            ah[m] += f * rng.gauss(0, 0.015) * math.sqrt(dt / TAG)
+        if t >= naechste:
+            x = [v + f * rng.gauss(0, 0.1) for v in ah]
+            M._uebernehmen(tz, {"t": t, "ah": [v - median(x) for v in x], "strom": 4.6, "zellen": n * per})
+            naechste = t + rng.uniform(1.5, 4.5) * TAG
+        t += dt
+    return tz
+
+
+def _wechselnd(tag):
+    """Module 3–5 gleichen täglich 2,5 h aus, ab Tag 20 nur 1 h; Modul 2 ein Fünftel davon."""
+    h, n = (tag % 1) * 24, 2.5 if tag < 20 else 1.0
+    return [0, h < n * 0.2, h < n, h < n, h < n]
+
+
+def _versetzt(tag):
+    """Jedes Modul gleicht zu einer anderen Zeit aus, nie zwei zugleich."""
+    h, n = (tag % 1) * 24, 0.5 if int(tag) // 12 % 2 else 5
+    return [0, h < n, 6 <= h < 6 + n, 12 <= h < 12 + n, 18 <= h < 18 + n]
+
+
+def _status(tz):
+    return tz["verlust"]["erg"]["status"]
+
+
+class VerlustTest(unittest.TestCase):
+    """Dauerverlust je Modul (aus 1.x 1.4.0): aus den Messungen gelernt, zwischen zwei Messungen eingerechnet."""
+
+    def test_zu_wenig_messungen_rechnen_wie_bisher(self):
+        tz = _verlauf(1, [0.05, 0, 0, 0, 0], 0.9, 12, _wechselnd)
+        self.assertEqual(_status(tz), ["lernt"] * 5)
+        self.assertEqual(M._verlust_anwenden(tz), ([0.0] * 5, 1.0))
+
+    def test_verlust_gelernt(self):
+        tz = _verlauf(1, [0.05, 0, 0, 0, 0], 0.9, 60, _wechselnd)
+        e = tz["verlust"]["erg"]
+        self.assertEqual(e["status"][0], "gelernt")
+        self.assertAlmostEqual(e["r"][0], 0.05, delta=0.015)
+        self.assertNotIn("gelernt", e["status"][1:])
+        r, k = M._verlust_anwenden(tz)
+        self.assertEqual(r[1:], [0.0] * 4)
+        self.assertAlmostEqual(k, 0.9, delta=0.2)
+
+    def test_ohne_verlust_nichts_behauptet(self):
+        """Ausgleichsstrom 58 statt 66 mA sähe ohne gemeinsames k wie ein Verlust aus."""
+        for seed in range(100, 110):
+            self.assertNotIn("gelernt", _status(_verlauf(seed, [0.0] * 5, 58 / 66, 63, _wechselnd)), seed)
+
+    def test_ausgleich_zu_verschiedenen_zeiten(self):
+        """Der Median wechselt das Modul – verlust_fit rechnet darum nur mit Unterschieden, _bezug bezieht den Stand neu."""
+        tz = _verlauf(9, [0.05, 0, 0, 0, 0], 0.9, 90, _versetzt)
+        e = tz["verlust"]["erg"]
+        self.assertEqual(e["status"][0], "gelernt")
+        self.assertAlmostEqual(e["r"][0], 0.05, delta=0.02)
+        self.assertNotIn("gelernt", e["status"][1:])
+        M._bezug(tz)
+        self.assertAlmostEqual(median(m["ah"] for m in tz["mods"]), 0.0, delta=1e-9)
+        versatz = [{**p, "b": [b + 0.3 * math.sin(i) for b in p["b"]], "y": [y - 0.2 * math.cos(i) for y in p["y"]]}
+                   for i, p in enumerate(tz["verlust"]["punkte"])]
+        a, b = M.verlust_fit(tz["verlust"]["punkte"], 5), M.verlust_fit(versatz, 5)
+        for x, y in zip([*a["r"], a["k"]], [*b["r"], b["k"]]):
+            self.assertAlmostEqual(x, y, delta=1e-6)
+
+    def test_unplausibler_ausgleichsstrom_behauptet_nichts(self):
+        """Zieht der Ausgleich scheinbar das Doppelte (k über VERLUST_K_MAX), passt die Rechnung nicht: bleibt „lernt“."""
+        tz = _verlauf(2, [0.05, 0, 0, 0, 0], 2.2, 90, _versetzt)
+        e = tz["verlust"]["erg"]
+        self.assertGreater(e["k"], M.VERLUST_K_MAX)
+        self.assertGreaterEqual(e["n"], M.VERLUST_N)
+        self.assertGreaterEqual(e["tage"], M.VERLUST_TAGE)
+        self.assertEqual(e["status"], ["lernt"] * 5)
+        self.assertEqual(M._verlust_anwenden(tz), ([0.0] * 5, 1.0))
+
+    def test_ohne_marken_lernt_nie(self):
+        tz = _verlauf(3, [0.05, 0, 0, 0, 0], 1.0, 60, _wechselnd, marken=False)
+        self.assertNotIn("gelernt", (tz["verlust"]["erg"] or {"status": []})["status"])
+
+    def test_hvm_im_massstab_der_zelle(self):
+        tz = _verlauf(5, [0.05, 0, 0], 1.0, 60, lambda tag: [(tag % 1) * 24 < 3] * 3, per=16, f=54 / 25)
+        self.assertEqual(_status(tz)[0], "gelernt")
+        self.assertAlmostEqual(tz["verlust"]["erg"]["r"][0], 0.108, delta=0.04)
+        t = M.ergebnis({"v": M.VERSION, "towers": {"1": tz}}, tz["verlust"]["t"])["tuerme"][0]
+        self.assertEqual(t["verlust_grenze"], 0.065)
+
+    def test_ergebnis_felder(self):
+        tz = _verlauf(1, [0.05, 0, 0, 0, 0], 0.9, 60, _wechselnd)
+        t = M.ergebnis({"v": M.VERSION, "towers": {"1": tz}}, tz["verlust"]["t"])["tuerme"][0]
+        self.assertEqual(t["module"][0]["verlust_status"], "gelernt")
+        self.assertGreater(t["module"][0]["verlust"], 0)
+        for m in t["module"]:
+            self.assertEqual(m["verlust"] is None, m["verlust_status"] == "lernt")
+            self.assertEqual(m["verlust_sd"] is None, m["verlust_status"] == "lernt")
+        self.assertGreaterEqual(t["verlust_messungen"], M.VERLUST_N)
+        self.assertGreaterEqual(t["verlust_tage"], M.VERLUST_TAGE)
+        self.assertEqual(t["verlust_grenze"], M.VERLUST_KEINER)
+        self.assertTrue(40 < t["ausgleich_ma"] < 80, t["ausgleich_ma"])
+
+    def test_nach_einer_messung(self):
+        t = M.ergebnis(M.lauf(D.recorder(JETZT), "byd", None, JETZT), JETZT)["tuerme"][0]
+        self.assertEqual([(m["verlust"], m["verlust_sd"], m["verlust_status"]) for m in t["module"]], [(None, None, "lernt")] * D.MODULE)
+        self.assertEqual((t["verlust_messungen"], t["verlust_tage"], t["ausgleich_ma"]), (1, 0.0, None))
+
+
+class UebergangTest(unittest.TestCase):
+    """Stand aus 1.x 1.3.2 (so bringt ihn der Umzug mit): gleiche VERSION, nur der Schlüssel „verlust“ fehlt."""
+
+    def alt(self):
+        z = json.loads(json.dumps(M.lauf(D.recorder(JETZT), "byd", None, JETZT)))
+        del z["towers"]["1"]["verlust"]
+        return z
+
+    def test_gilt_und_zeigt_dasselbe(self):
+        z = self.alt()
+        self.assertTrue(M.gueltig(z))
+        neu = M.ergebnis(M.lauf(D.recorder(JETZT), "byd", None, JETZT), JETZT)["tuerme"][0]["module"]
+        for a, b in zip(M.ergebnis(z, JETZT)["tuerme"][0]["module"], neu):
+            self.assertEqual({k: a[k] for k in ("ah", "spanne", "status", "gemessen", "messwert")},
+                             {k: b[k] for k in ("ah", "spanne", "status", "gemessen", "messwert")})
+            self.assertEqual(a["verlust_status"], "lernt")
+
+    def test_messungen_werden_nachgeholt(self):
+        z = self.alt()
+        n = M.lauf(D.recorder(JETZT), "byd", copy.deepcopy(z), JETZT + 3600)["towers"]["1"]
+        v = z["towers"]["1"]
+        self.assertEqual(len(n["verlust"]["punkte"]), 1)
+        self.assertEqual((n["messungen"], n["mods"]), (v["messungen"], v["mods"]))  # Rückstand bleibt, wie er war
+        self.assertAlmostEqual(n["lern"]["n"], v["lern"]["n"], delta=0.01)
+
+    def test_abbruch_holt_spaeter_nach(self):
+        stop = threading.Event()
+        stop.set()
+        z = M.lauf(D.recorder(JETZT), "byd", self.alt(), JETZT + 3600, stop)
+        self.assertFalse(z["towers"]["1"].get("verlust"))
+        z = M.lauf(D.recorder(JETZT), "byd", z, JETZT + 7200)
+        self.assertEqual(len(z["towers"]["1"]["verlust"]["punkte"]), 1)
+
+    def test_kaputter_merker_nur_er_neu(self):
+        gut = M.lauf(D.recorder(JETZT), "byd", None, JETZT)
+        for kaputt in ({"b": [0]}, "x", None, {**M._verlust_neu(D.MODULE), "punkte": [{"t": 1}]},
+                       {**M._verlust_neu(D.MODULE), "b": [float("nan")] * D.MODULE}):
+            z = copy.deepcopy(gut)
+            z["towers"]["1"]["verlust"] = kaputt
+            self.assertTrue(M.gueltig(z))
+            self.assertEqual([m["ah"] for m in M.ergebnis(z, JETZT)["tuerme"][0]["module"]],
+                             [m["ah"] for m in M.ergebnis(gut, JETZT)["tuerme"][0]["module"]])
+            M._verlust(z["towers"]["1"])
+            self.assertEqual(z["towers"]["1"]["verlust"], M._verlust_neu(D.MODULE))
 
 
 if __name__ == "__main__":

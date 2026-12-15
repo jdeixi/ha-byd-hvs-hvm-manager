@@ -128,10 +128,13 @@ fs.writeFileSync(datei, J(inhalt));
 // Tagesarchiv: lief „heute 00:25“ erfolgreich (dann ist bis morgen nichts fällig); dazu ein Tag im Archiv
 const archivZuletzt = await vorlage("{{ now().replace(hour=0, minute=25, second=0, microsecond=0).isoformat() }}");
 speichern(`${ALT}.archiv`, { last: archivZuletzt, ok: true, result: "Test" });
-// Rückstand je Modul (1.x ab 1.3.0, B-096): Stand im Speicher von 1.x aus erfundenen Daten, letzter Lauf vor 1 h
+// 1.x liegt im Ordner alt-<Zeit> (dev/wegwerf_ha.sh bindet es von dort ein)
+const altKomp = () => path.join(dir, fs.readdirSync(dir).filter((n) => /^alt-\d+$/.test(n)).sort().pop(), "custom_components", ALT);
+// Rückstand je Modul (1.x ab 1.3.0, B-096): Stand im Speicher von 1.x aus erfundenen Daten, letzter Lauf vor 1 h. Gerechnet
+// mit dem Kern der eingerichteten 1.x – bis 1.3.2 fehlt darin „verlust“, den 2.0 beim ersten Lauf selbst anlegt.
 const mitModulSoc = Object.values(schluessel).includes("modul_rueckstand");
 let modulSocZuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3).toISOString();
-const modulSocStand = mitModulSoc ? JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), KOMP, String(Date.now() / 1000)], { encoding: "utf8" })).zustand : null;
+const modulSocStand = mitModulSoc ? JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), altKomp(), String(Date.now() / 1000)], { encoding: "utf8" })).zustand : null;
 if (MODUL_AN && modulSocStand) modulSocStand.towers["2"] = JSON.parse(J(modulSocStand.towers["1"]));  // Turm ohne Recorder-Daten
 const nachLauf = (ms) => !!ms.zustand && J((ms.zustand.towers || {})["2"]) === J(modulSocStand.towers["2"]) && Date.parse(ms.letzter_lauf) >= Date.parse(modulSocZuletzt);
 if (mitModulSoc) speichern(`${ALT}.modul_soc`, { zustand: modulSocStand, letzter_lauf: modulSocZuletzt });
@@ -207,6 +210,7 @@ if (MODUL_AN) {  // erster Lauf von 2.0 (120 s nach dem Laden) auf dem übernomm
     !!st && st.attributes.fehler === null && Date.parse(st.attributes.letzter_lauf) > Date.parse(modulSocZuletzt) && nachLauf(ms) && ms.letzter_lauf === st.attributes.letzter_lauf,
     J({ letzter_lauf: st && st.attributes.letzter_lauf, fehler: st && st.attributes.fehler, gespeichert: ms.letzter_lauf, tuerme: Object.keys((ms.zustand || {}).towers || {}) }));
   const t1 = ((ms.zustand || {}).towers || {})["1"] || {};
+  messung.push(`Dauerverlust: Stand von 1.x ${"verlust" in modulSocStand.towers["1"] ? "mit" : "ohne"} Merker, nach dem Lauf Turm 1 ${"verlust" in t1 ? "mit" : "ohne"}; Status ${J(st && st.attributes.verlust_status)}`);
   messung.push(`Rückstand je Modul nach dem ersten Lauf von 2.0: Turm 1 ${J(t1.layout) === J(modulSocStand.towers["1"].layout) ? "wie übernommen" : `neu angefangen (Recorder hat ${J(t1.layout)})`}, Zustand ${st && st.state}`);
 }
 // Einstellungen: im Formular „Allgemein“ von 2.0 stehen die Werte von 1.x
