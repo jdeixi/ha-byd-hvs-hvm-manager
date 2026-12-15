@@ -270,6 +270,9 @@ cache" in the app settings.
 - **Settings → Repairs:** 2.0 reports there what is missing (byd_hvs, module sensors, balancing, address, target for
   notifications) and which old automation is still running twice. The notices disappear by themselves once it fits.
 - **Logbook:** what the control did, or with "Observe only" would have done.
+- **The timeline shows "No forecast: the battery discharges, but …":** battery values are missing in Home Assistant.
+  Settings → Dashboards → Energy, section "Home battery storage": one meter each for discharging and charging, not
+  swapped, not the same one twice. With new meters it takes a good week until the forecast is back.
 - **Diagnostics:** Devices & services → Fronius Battery Manager → ⋮ → **Download diagnostics**. The battery address and
   the notification target are redacted.
 

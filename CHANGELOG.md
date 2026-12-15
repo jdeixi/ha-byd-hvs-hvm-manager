@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.61.0 (Integration 1.4.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.61.1 (Integration 1.4.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -127,6 +127,11 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.0 (Integration 1.4.0):
   der Rückstand selbst ändert sich dadurch nicht. Unit-Tests 132/132 in beiden Fassungen (13 neu, erfundene Verläufe);
   Umzug im Wegwerf-HA, je Fassung: von 1.3.2 mit eingeschaltetem Sensor 85/85, ausgeschaltet 82/82, von 1.4.0 85/85. Das
   Nachholen prüfen nur die Unit-Tests (der Recorder des Wegwerf-HA hat einen anderen Turm). An keiner Anlage mit 2.0.
+- Karten aus 1.x v1.61.1 (Tag, f9a7773): Akku-Steuerung 0.47.1 (B-129). Fehlt in den Energie-Einstellungen die Entladung des
+  Akkus, zeigt der Fahrplan statt einer zu flachen Kurve den Hinweis „Keine Prognose …“. 2.0 rechnet selbst kein
+  Verbrauchsprofil, hier ändert sich nur die Karte; Anleitung Kapitel 9 ergänzt. Geprüft im Wegwerf-HA
+  mit echtem 2.0, je Fassung: Einrichten 17/17, Karten-Test 40/40, 15/15, `ids` 20/20, Fenster „Paket“ ohne neue Warnung.
+  Der neue Hinweis selbst ist unter 2.0 nicht eigens geprüft (nur in den Tests von 1.x).
 - Karten aus 1.x v1.61.0 (Tag, b545411): Akku-Steuerung 0.47.0, Akku-Zellen 0.51.1, übrige Karten unverändert. Der
   Fahrplan rechnet die Zeitfenster des Zeitplans und ein fälliges Vollladen der nächsten 24 Stunden mit (B-127), „Demnächst“
   nennt Ziel, Ende und den Grund, wenn der Zeitplan voraussichtlich aussetzt. Steht die Funktion in 2.0 nicht auf „Aktiv“, fehlt

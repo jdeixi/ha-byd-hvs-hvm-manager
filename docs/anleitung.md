@@ -274,6 +274,9 @@ zurücksetzen“ in den Einstellungen der App.
 - **Einstellungen → Reparaturen:** 2.0 meldet dort, was fehlt (byd_hvs, Modul-Sensoren, Balancing, Adresse, Ziel für
   Meldungen) und welche alte Automation noch doppelt läuft. Die Hinweise verschwinden von selbst, wenn es passt.
 - **Logbuch:** Was die Steuerung getan hat, oder bei „Nur beobachten“ getan hätte.
+- **Fahrplan zeigt „Keine Prognose: Der Akku entlädt sich, aber …“:** In Home Assistant fehlen dem Akku Werte.
+  Einstellungen → Dashboards → Energie, Abschnitt „Heimspeicher“: je ein Zähler für Entladen und Laden, nicht
+  vertauscht, nicht zweimal derselbe. Nach neuen Zählern dauert es gut eine Woche, bis die Prognose wiederkommt.
 - **Diagnose:** Geräte & Dienste → Fronius Battery Manager → ⋮ → **Diagnose herunterladen**. Die Adresse des Akkus
   und das Ziel der Meldungen sind darin geschwärzt.
 
