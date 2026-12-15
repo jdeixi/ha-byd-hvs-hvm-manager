@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
+Nachgezogen aus 1.x v1.47.0 bis v1.58.0 (Integration 1.3.1):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -98,8 +98,8 @@ Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
   `input_number.akku_ladeleistung`), meldet 2.0 der Akku-Steuerungs-Karte „Vorgabe → Entität“. So liest und stellt die
   Karte den Helfer, den 2.0 liest, statt der festen ID von 1.x. Nur Abweichungen, unabhängig von der Stufe; eine leere
   Rolle ist die Vorgabe. Zeigen Rollen mit derselben Vorgabe auf verschiedene Ziele, fehlt der Schlüssel und die
-  Vorgabe steht in `ids_konflikt`. Format 1 bleibt, ältere Karten übergehen das Feld; die Kartenseite (Akku-Steuerung
-  0.46.0) baut 1.x. Unit-Tests 119/119 in 2026.12.0 und 2024.11.3; im Wegwerf-HA Abo-Test 24/24 in beiden Fassungen.
+  Vorgabe steht in `ids_konflikt`. Format 1 bleibt, ältere Karten übergehen das Feld; die Kartenseite ist Akku-Steuerung
+  0.46.0 (v1.58.0, siehe unten). Unit-Tests 119/119 in 2026.12.0 und 2024.11.3; im Wegwerf-HA Abo-Test 24/24 in beiden Fassungen.
 - Laden & Halten: Hält es über die Entladesperre und löst sich die Lade-Bremse, setzt es die Sperre 10 Sekunden nach
   ihrem Merker wieder (wie 1.x B-088), nicht erst bei der nächsten Prüfung alle 5 Minuten. Gelingt es, steht es nur im
   Logbuch; scheitert es, kommt eine Meldung wie bei der Prüfung (nur zur vollen und halben Stunde). Mit dem Blueprint aus
@@ -117,6 +117,20 @@ Nachgezogen aus 1.x v1.47.0 bis v1.57.0 (Integration 1.3.1):
   kaputter Stand wird verworfen. Diagnose nur mit Status und Zählern. `modul_soc.py` ist byte-gleich mit 1.x; neu dazu
   `tests/test_modul_soc.py` mit erfundenen Recorder-Daten (`dev/modul_soc_stand.py`). Der Sensor nennt auch die
   Turmnummer je Listenplatz, ob gerade gerechnet wird und warum ein Turm kein Ergebnis hat (B-097).
+- Karten aus 1.x v1.58.0 (Tag, 9d8fabb): Akku-Steuerung 0.46.0, Akku-Bilanz 0.6.0, Akku-Zellen 0.49.0. Die
+  Akku-Steuerung nimmt unter 2.0 die Helfer aus dem Feld `ids` (B-072 Teil 2): Weicht eine Rolle von der Vorgabe ab,
+  zeigt und stellt sie genau diesen Helfer, auch gegen die eigene Kartenkonfiguration (nur `false` = aus bleibt), und
+  „Helfer anlegen“ bietet den ersetzten nicht an. Das gilt für Helfer und tiefste/höchste Zellspannung; andere eigene
+  Sensor-Angaben bleiben. Bei `ids_konflikt` bleibt sie bei der Vorgabe und zeigt „2.0 liest hier mehrere Helfer“.
+  Akku-Zellen (B-123–B-125): Kapazität auch brutto, SOC-Anzeige vor und nach der Korrektur; ohne Akku in den
+  Energie-Einstellungen nimmt die Kachel „rein / raus“ die Akku-Zähler aus dem Tagesarchiv – unter 2.0 die aus den
+  Optionen („Akku geladen/entladen – Energiezähler“), die das Archiv von 2.0 genauso schreibt (unter 2.0 nicht eigens
+  geprüft). Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung (2026.12.0, 2024.11.3): Einrichten 17/17, Karten-Test
+  38/38, Lade-Grenze und Einrichtung 15/15, Kasten „Handbetrieb“ 13/13, Fenster „Paket“ ohne neue Warnung, Helfer
+  aus `ids` 20/20 (Regler „Leistung“ stellt `input_number.charging_power`, „Helfer anlegen“ ohne
+  `input_number.akku_ladeleistung` – auch wenn die Karte die Rolle nicht einträgt –, eigene Sensor-Angaben bleiben,
+  kein Neuaufbau bei gleichen `ids`, Rückfall ohne Abweichung, eigene `power_entity` verliert, `false` bleibt aus,
+  Konflikt beim sanften Netzladen mit Hinweis).
 - Karten aus 1.x v1.57.0 (Tag, d775dfa): Akku-Steuerung 0.45.0, Akku-Bilanz 0.6.0, Akku-Zellen 0.48.0. Akku-Bilanz und
   Akku-Steuerung finden die Sensoren von byd_hvs auch unter anderen IDs, mit Hinweis für Admins, wenn der Ladestand
   fehlt (B-119); Akku-Zellen sucht mit demselben Baustein. Unter 2.0 zeigt die Seite „Steuerung“ den Kasten

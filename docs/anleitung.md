@@ -116,7 +116,7 @@ schalten nie zwei Stellen den Wechselrichter.
 du in der Karte stellst (z. B. Vollladen „Aus / Nur erinnern / Aktiv“). Sie wirkt wie bei 1.x: Steht sie auf „Aus“, tut
 auch 2.0 nichts. Die Stufe im Menü sagt, ob 2.0 die Funktion ausführt.
 
-**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.45.0) fragt 2.0, ob es eine
+**Was die Karte zeigt:** Die Akku-Steuerungs-Karte (ab 0.39.0, in dieser Fassung 0.46.0) fragt 2.0, ob es eine
 Funktion ausführt. Die Zeile der Funktion sagt dann zum Beispiel „In 2.0 aus – schaltet nichts“, „2.0 auf Beobachten –
 schaltet nicht“ oder „2.0 beobachtet nur – alte Automation an“. Der Hinweis darunter nennt den Weg ins Menü. Steht die
 Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, steht im Logbuch. Ihre Einrichtung
@@ -124,8 +124,8 @@ Stufe in der Karte auf „Aus“, zeigt sie nichts davon. Was 2.0 getan hat, ste
 trotzdem die Zeile „Einrichtung: Die Automation fehlt für …“, ist eine ältere Karte geladen: dem Fenster nicht folgen.
 
 **Helfer mit anderem Namen:** Hast du in einem Dialog von 2.0 einen Helfer mit eigenem Namen eingetragen (z. B. deine
-Ladeleistung statt `input_number.akku_ladeleistung`), meldet 2.0 das der Karte. Ab Akku-Steuerung 0.46.0 (in Arbeit)
-liest und stellt sie dann genau diesen Helfer. Das gilt für Admins; für andere ist die Karte ohnehin nur zum Ansehen
+Ladeleistung statt `input_number.akku_ladeleistung`), meldet 2.0 das der Karte. Ab Akku-Steuerung 0.46.0 (Paket 1.58.0)
+liest und stellt sie dann genau diesen Helfer, und „Helfer anlegen“ bietet den ersetzten nicht mehr an. Das gilt für Admins; für andere ist die Karte ohnehin nur zum Ansehen
 (außer mit `admin_only: false`). Tragen zwei Dialoge für dieselbe Vorgabe verschiedene Helfer ein, bleibt die Karte bei
 der Vorgabe und zeigt einen Hinweis.
 
@@ -255,7 +255,7 @@ Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.48.0“. Der Knopf „Paket“ (Akku-Zellen und
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.49.0“. Der Knopf „Paket“ (Akku-Zellen und
      Akku-Steuerung) zeigt die Fassung jeder Karte im Browser. Unter 2.0 bleiben dort die Spalte „Server“ und „Karten
      geladen über“ leer – 2.0 lädt die Karten selbst. Die Zeile „Blueprints“ steht unter 2.0 grau da („nicht gebraucht“,
      ab Akku-Zellen 0.45.0).
