@@ -14188,6 +14188,1763 @@
      "sensor.tiefste_zelle": "3.3"
     }
    }
+  },
+  {
+   "name": "129 Vollladen beginnt am Ende des Haltens: danach Ziel und Stufe zurück",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      62,
+      "input_number.akku_ziel_ladestand",
+      "100.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      63,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      400,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      401,
+      "input_number.akku_ziel_ladestand",
+      "70.0",
+      [
+       null,
+       "vl"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "130 ebenso, Stufe währenddessen auf Aus",
+   "minuten": 8,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      62,
+      "input_number.akku_ziel_ladestand",
+      "100.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      63,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      400,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      401,
+      "input_number.akku_ziel_ladestand",
+      "70.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      200,
+      "input_select.akku_ausgleich",
+      "Aus",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "131 Vollladen endet genau 30 s vor dem Takt: beendet",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      62,
+      "input_number.akku_ziel_ladestand",
+      "100.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      63,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      390,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      391,
+      "input_number.akku_ziel_ladestand",
+      "70.0",
+      [
+       null,
+       "vl"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      420,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      420,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "132 Vollladen endet 29 s vor dem Takt: erst beim nächsten",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      62,
+      "input_number.akku_ziel_ladestand",
+      "100.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      63,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      391,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      392,
+      "input_number.akku_ziel_ladestand",
+      "70.0",
+      [
+       null,
+       "vl"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "133 Vollladen läuft noch: nichts",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      62,
+      "input_number.akku_ziel_ladestand",
+      "100.0",
+      [
+       null,
+       "vl"
+      ]
+     ],
+     [
+      63,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      [
+       null,
+       "vl"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "134 gleich danach von Hand „Laden aus Netz“: lädt bis zum Ziel des Haltens, erst dann zurück",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      80,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "nutzer"
+     ],
+     [
+      400,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "135 Ziel beim Laden von Hand geändert: bleibt, Stufe zurück",
+   "minuten": 10,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796830260,\"z\":50.0,\"g\":70,\"f\":1796826600,\"c\":1}",
+    "ziel": "70.0",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "halten": "on",
+    "bis": 1796830260,
+    "ereignisse": [
+     [
+      80,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "nutzer"
+     ],
+     [
+      200,
+      "input_number.akku_ziel_ladestand",
+      "65.0",
+      "nutzer"
+     ],
+     [
+      400,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}"
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      480,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "136 nach Abbruch durch „Entladen“ von Hand: räumt auf",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"w\":\"modus\"}",
+    "ziel": "70.0",
+    "modus": "Entladen",
+    "halten": "off",
+    "seit": {
+     "input_boolean.akku_laden_halten": 40,
+     "input_select.akku_modus": 100
+    },
+    "bis": 1796830160,
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "137 „Entladen“ genau 30 s vor dem Takt: räumt auf",
+   "minuten": 2,
+   "welt": {
+    "merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"w\":\"modus\"}",
+    "ziel": "70.0",
+    "modus": "Entladen",
+    "halten": "off",
+    "seit": {
+     "input_boolean.akku_laden_halten": 40,
+     "input_select.akku_modus": -30
+    },
+    "bis": 1796830160,
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "138 „Entladen“ 29 s vor dem Takt: erst beim nächsten",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"w\":\"modus\"}",
+    "ziel": "70.0",
+    "modus": "Entladen",
+    "halten": "off",
+    "seit": {
+     "input_boolean.akku_laden_halten": 40,
+     "input_select.akku_modus": -31
+    },
+    "bis": 1796830160,
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "139 Akku-Modus nicht lesbar: räumt auf",
+   "minuten": 2,
+   "welt": {
+    "merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"w\":\"stufe\"}",
+    "ziel": "70.0",
+    "modus": "unavailable",
+    "halten": "off",
+    "seit": {
+     "input_boolean.akku_laden_halten": 40,
+     "input_select.akku_modus": 40
+    },
+    "bis": 1796830160,
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "unavailable",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "unavailable",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "140 Akku-Modus fehlt: räumt auf",
+   "minuten": 2,
+   "welt": {
+    "merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"w\":\"stufe\"}",
+    "ziel": "70.0",
+    "halten": "off",
+    "seit": {
+     "input_boolean.akku_laden_halten": 40
+    },
+    "bis": 1796830160,
+    "lh": false,
+    "ohne": [
+     "input_select.akku_modus"
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:29:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"stufe\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
   }
  ]
 }

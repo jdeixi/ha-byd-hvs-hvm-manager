@@ -1,6 +1,6 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) ohne Home Assistant – Baustein 4 (Z-035).
 
-Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5.
+Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.3.
 Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -9,7 +9,8 @@ Liegt der Akku fast leer (Ladestand höchstens 5 %) und die tiefste Zelle dabei 
 steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert), und die Zählung beginnt von vorn. Sie setzt
 aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, ein Stromausfall erkannt ist, die
 Kalibrierhilfe eingreift oder der Vollladen-Wächter in dieser Zeit ohnehin laden will. Stufe während des Haltens
-umgestellt: beendet Laden & Halten über „Halten bis“. Schreibt nie selbst in den Wechselrichter.
+umgestellt: beendet Laden & Halten über „Halten bis“. Wird nach dem Halten aus dem Netz geladen (etwa vom Vollladen),
+stellt sie das Ziel erst danach zurück. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -33,7 +34,7 @@ from .lastspitzen_kern import _json, _nativ
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Winter-Schonung“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
-AUTOMATIK = "Automatik"
+AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
 UHR = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 UNBEKANNT = re.compile(r"00:00:00$")  # „zuletzt voll“ genau 00:00:00 = noch nicht bekannt
 
@@ -239,12 +240,16 @@ class WinterSchonung:
         geaendert = w.geaendert(r.halten)
         aus_seit = ((w.jetzt() - geaendert).total_seconds() if halten == "off" and w.gibt_es(r.halten) and geaendert
                     else 0)
+        # „ende“ nicht, solange aus dem Netz geladen wird (und 30 s danach): Beginnt das Vollladen genau am Ende des Haltens,
+        # merkt es sich das Ziel von hier und stellt es am Schluss wieder ein – erst dann ist das alte Ziel dran (1.61.3)
+        modus_seit = w.geaendert(r.modus) if w.gibt_es(r.modus) else None
+        laedt = st(r.modus) == LADEN or (modus_seit is not None and (w.jetzt() - modus_seit).total_seconds() < 30)
         until = self._attr(w, r.bis, "timestamp")
         aufgabe = ""
         if not bereit:
             pass
         elif m_s == "an":
-            if halten == "off" and aus_seit >= 30:
+            if halten == "off" and aus_seit >= 30 and not laedt:
                 aufgabe = "ende"
             elif halten == "on" and stufe != AKTIV and jetzt < m_e - 60 and ganz(until, 0) == m_e:
                 aufgabe = "abbruch"

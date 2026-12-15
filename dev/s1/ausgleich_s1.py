@@ -565,6 +565,44 @@ def szenarien():  # noqa: C901, PLR0915
         c_ende("endet", "ends", "Fenster verfehlt: nach 20 min tiefste Zelle nicht über 3.21 V oder Spreizung unter 30 mV",
                "window missed: after 20 min lowest cell not above 3.21 V or spread below 30 mV", "verfehlt"),
         merker=fenster_merker(), spread="28.0", **F, eingaben={"window_spread_min": 30})
+
+    # ---- Ende des Haltens, während aus dem Netz geladen wird (1.61.3) ----
+    def c_ende_bei(sek, ziel="50.0", stufe_zurueck=True):
+        """Genau ein „beendet“, bei ``sek``; davor schreibt niemand."""
+        def c(s):
+            n = [d[1] for d in dienste(s)]
+            soll = (["input_number.set_value"] if ziel else []) + ["input_text.set_value"] + \
+                (["input_select.select_option"] if stufe_zurueck else [])
+            return (n == soll and len(logs(s)) == 1 and len(logs(s, "beendet", "ended")) == 1 and s.spur[0][0] >= sek
+                    and s.spur[-1][0] < sek + 10 and s.st[ZIEL] == (ziel or "65.0") and merker(s).get("s") == "fertig"
+                    and s.st[STUFE] == ("Nur beobachten" if stufe_zurueck else "Aus")), \
+                f"Ziel {s.st[ZIEL]}, Stufe {s.st[STUFE]}, Merker {merker(s)}, Spur {s.spur}"
+        return c
+    AN = dict(merker=lauf_merker("fenster", e=T0S + 60, g=70, f=T0S - STD, c=1), ziel="70.0", soc="70.0", reserve="70.0", halten="on",
+              bis=T0S + 60)  # Laden & Halten endet bei Sekunde 60
+    voll = lambda ende: [(62, ZIEL, "100.0", (None, "vl")), (63, MODUS, "Laden aus Netz", (None, "vl")),  # noqa: E731
+                         (ende, MODUS, "Automatik", (None, "vl")), (ende + 1, ZIEL, "70.0", (None, "vl"))]
+    add("129 Vollladen beginnt am Ende des Haltens: danach Ziel und Stufe zurück", 10, c_ende_bei(480), **AN, ereignisse=voll(400))
+    add("130 ebenso, Stufe währenddessen auf Aus", 8, c_ende_bei(480, stufe_zurueck=False), **AN,
+        ereignisse=voll(400) + [(200, STUFE, "Aus", B.U)])
+    add("131 Vollladen endet genau 30 s vor dem Takt: beendet", 10, c_ende_bei(420), **AN, ereignisse=voll(390))
+    add("132 Vollladen endet 29 s vor dem Takt: erst beim nächsten", 10, c_ende_bei(480), **AN, ereignisse=voll(391))
+    add("133 Vollladen läuft noch: nichts", 10, lambda s: (not s.spur and s.st[ZIEL] == "100.0" and s.st[STUFE] == "Aktiv",
+                                                           f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **AN, ereignisse=voll(400)[:2])
+    add("134 gleich danach von Hand „Laden aus Netz“: lädt bis zum Ziel des Haltens, erst dann zurück", 10, c_ende_bei(480), **AN,
+        ereignisse=[(80, MODUS, "Laden aus Netz", B.U), (400, MODUS, "Automatik", None)])
+    add("135 Ziel beim Laden von Hand geändert: bleibt, Stufe zurück", 10, c_ende_bei(480, None), **AN,
+        ereignisse=[(80, MODUS, "Laden aus Netz", B.U), (200, ZIEL, "65.0", B.U), (400, MODUS, "Automatik", None)])
+    # nach dem Abbruch durch „Entladen“ von Hand steht der Modus nicht auf „Automatik“: aufräumen trotzdem
+    add("136 nach Abbruch durch „Entladen“ von Hand: räumt auf", 1, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="modus"),
+        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 100}, bis=T0S - 40, lh=False)
+    add("137 „Entladen“ genau 30 s vor dem Takt: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="modus"),
+        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 30 - 60}, bis=T0S - 40, lh=False)
+    add("138 „Entladen“ 29 s vor dem Takt: erst beim nächsten", 3, c_ende_bei(120), merker=lauf_merker("ende", g=70, w="modus"),
+        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 29 - 60}, bis=T0S - 40, lh=False)
+    add("139 Akku-Modus nicht lesbar: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="stufe"), ziel="70.0",
+        modus="unavailable", **{**E, "seit": {HALTEN: 40, MODUS: 40}})
+    add("140 Akku-Modus fehlt: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="stufe"), ziel="70.0", **E, ohne=[MODUS])
     return R
 
 

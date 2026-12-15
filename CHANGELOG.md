@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.61.2 (Integration 1.4.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.61.3 (Integration 1.4.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -139,6 +139,19 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.2 (Integration 1.4.0):
   beiden. An keiner Anlage geprüft.
 - Netzladen nach Strompreis: dieselbe Regel beim Zurückstellen des Ziels (nur 2.0, ohne Vorbild in 1.x), mit Unit-Test;
   `dev/test_preisladen_ha.mjs` danach wieder 30/30 in 2026.12.0 und 2024.11.3.
+- Winter-Schonung und Ausgleichs-Halten: lassen nach dem Vollladen kein falsches Ziel stehen (wie 1.x B-131, Blueprints aus
+  v1.61.3). Endete das Halten genau zur Prüfzeit des Vollladens und war es fällig, lud es zwar voll, danach blieb aber das
+  Ziel des Haltens stehen (z. B. 10 oder 70 % statt 80 %). Jetzt stellen beide das alte Ziel erst zurück, wenn nicht mehr
+  aus dem Netz geladen wird und sich der Akku-Modus seit 30 Sekunden nicht geändert hat; das Ausgleichs-Halten stellt auch
+  seine Stufe erst dann auf „Nur beobachten“. Wählst du gleich nach dem Ende von Hand „Laden aus Netz“, lädt der Akku bis
+  zum Ziel des Haltens. Mit den Blueprints verglichen, je Deutsch und Englisch: Winter-Schonung 96 Abläufe (11 neu),
+  Ausgleichs-Halten 141 (12 neu), die alten Spuren unverändert; 139 und 152 Fehlerproben. Im
+  Wegwerf-HA mit echtem Vollladen (`dev/test_halten_vollladen_ha.mjs`, sieben Fälle mit Neustart beim Vollladen): alle
+  bestanden in 2026.12.0 und 2024.11.3; mit dem alten Stand bleibt das Ziel danach auf 10 bzw. 70 % stehen. Den laufenden
+  Durchgang stellt der Test her, er wartet keine Stunden. `dev/test_winter_schonung_ha.mjs` 46/46 und
+  `dev/test_ausgleich_ha.mjs` 52/52 in beiden. An keiner Anlage geprüft.
+- Karten aus 1.x v1.61.3 (Tag, f48f22c): Akku-Steuerung 0.47.3, geändert sind nur die Stände der Blueprints.
+  Geprüft im Wegwerf-HA in 2026.12.0 und 2024.11.3: `dev/test_karten.mjs` je 40/40, Probe im Browser ohne Befund.
 - Karten aus 1.x v1.61.2 (Tag, 84f08ff): Akku-Steuerung 0.47.2 zeigt ein Zeitfenster auch dann als
   „setzt aus“, wenn das alte Ziel noch nicht zurückgestellt ist.
   Geprüft im Wegwerf-HA in 2026.12.0 und 2024.11.3: `dev/test_karten.mjs` je 40/40, Probe im Browser ohne Befund.

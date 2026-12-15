@@ -432,6 +432,35 @@ def szenarien():  # noqa: C901, PLR0915
         halten="on", vorher="7.0", ziel="10.0", bis=T0S - 100, lh=False)
     add("85 „Halten bis“ inzwischen später: kein Achtung", 6, c_bleibt, merker=an_merker(T0S - 3 * STD, T0S - 500), halten="on",
         vorher="7.0", ziel="10.0", bis=T0S + 3 * STD, lh=False)
+
+    # ---- Ende des Haltens, während aus dem Netz geladen wird (1.61.3) ----
+    def c_ende(sek, ziel="80.0", merker_soll=None):
+        """Genau ein „beendet“, bei ``sek``; davor schreibt niemand."""
+        def c(s):
+            n = [(x[0], x[2]) for x in s.spur if x[1] == "dienst"]
+            soll = ([(sek, "input_number.set_value")] if ziel else [])
+            return (len(logs(s)) == 1 and len(logs(s, "beendet", "ended")) == 1 and s.spur[0][0] >= sek and s.spur[-1][0] < sek + 10
+                    and [x[1] for x in n] == [x[1] for x in soll] + ["input_text.set_value"]
+                    and s.st[ZIEL] == (ziel or "50.0") and merker(s) == (merker_soll or {"s": "fertig", "t": T0S - 2 * STD})), \
+                f"Ziel {s.st[ZIEL]}, Merker {merker(s)}, Spur {s.spur}"
+        return c
+    AN = dict(merker=an_merker(T0S - 2 * STD, T0S + 200), halten="on", vorher="7.0", ziel="10.0", bis=T0S + 200)
+    voll = lambda ende: [(202, ZIEL, "100.0", (None, "vl")), (203, MODUS, "Laden aus Netz", (None, "vl")),  # noqa: E731
+                         (ende, MODUS, "Automatik", (None, "vl")), (ende + 1, ZIEL, "10.0", (None, "vl"))]
+    add("86 Vollladen beginnt am Ende des Haltens: danach Ziel wieder 80", 26, c_ende(1500), **AN, ereignisse=voll(1400))
+    add("87 ebenso, Stufe währenddessen auf Aus", 26, c_ende(1500), **AN, ereignisse=voll(1400) + [(700, STUFE, "Aus", B.U)])
+    add("88 Vollladen endet genau 30 s vor dem Takt: beendet", 26, c_ende(1500), **AN, ereignisse=voll(1470))
+    add("89 Vollladen endet 29 s vor dem Takt: erst beim nächsten", 31, c_ende(1800), **AN, ereignisse=voll(1471))
+    add("90 Vollladen läuft noch: nichts", 31, lambda s: (not s.spur and s.st[ZIEL] == "100.0", f"Ziel {s.st[ZIEL]}, Spur {s.spur}"),
+        **AN, ereignisse=voll(1400)[:2])
+    add("91 gleich danach von Hand „Laden aus Netz“: lädt bis zum Ziel des Haltens, erst dann zurück", 16, c_ende(900), **AN,
+        ereignisse=[(220, MODUS, "Laden aus Netz", B.U), (800, MODUS, "Automatik", None)])
+    add("92 Ziel beim Laden von Hand geändert: bleibt", 16, c_ende(900, None), **AN,
+        ereignisse=[(220, MODUS, "Laden aus Netz", B.U), (500, ZIEL, "50.0", B.U), (800, MODUS, "Automatik", None)])
+    add("93 gleich danach von Hand „Entladen“: wartet nicht", 6, c_ende(300), **AN, ereignisse=[(220, MODUS, "Entladen", B.U)])
+    add("94 „Entladen“ erst seit 20 s: beim nächsten Takt", 11, c_ende(600), **AN, ereignisse=[(280, MODUS, "Entladen", B.U)])
+    add("95 Akku-Modus nicht lesbar: wartet nicht", 6, c_ende(300), **AN, ereignisse=[(220, MODUS, "unavailable", None)])
+    add("96 Akku-Modus fehlt: wartet nicht", 6, c_ende(300), **AN, ohne=[MODUS])
     return R
 
 
