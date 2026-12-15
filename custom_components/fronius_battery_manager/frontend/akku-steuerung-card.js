@@ -167,7 +167,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.47.1";
+const AKS_VERSION = "0.47.2";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -316,7 +316,7 @@ const AKS_I18N = {
 };
 // I18N-END
 // BLUEPRINTS-START (von tools/blueprint_stand.py erzeugt – Stand je Blueprint = Paket-Version seiner letzten Änderung)
-const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.33.0","akku_reserve_nachfuehren_en":"1.33.0","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.44.3","fronius_akku_ausgleich_en":"1.44.3","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.33.0","fronius_akku_kalibrierhilfe_en":"1.33.0","fronius_akku_lade_bremse":"1.53.0","fronius_akku_lade_bremse_en":"1.53.0","fronius_akku_lade_grenze":"1.53.0","fronius_akku_lade_grenze_en":"1.53.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.33.0","fronius_akku_ladesperre_en":"1.33.0","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.33.0","fronius_akku_netzladen_sanft_en":"1.33.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.44.3","fronius_akku_winter_schonung_en":"1.44.3","fronius_akku_zeitplan":"1.33.0","fronius_akku_zeitplan_en":"1.33.0"};
+const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.33.0","akku_reserve_nachfuehren_en":"1.33.0","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.44.3","fronius_akku_ausgleich_en":"1.44.3","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.33.0","fronius_akku_kalibrierhilfe_en":"1.33.0","fronius_akku_lade_bremse":"1.53.0","fronius_akku_lade_bremse_en":"1.53.0","fronius_akku_lade_grenze":"1.53.0","fronius_akku_lade_grenze_en":"1.53.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.33.0","fronius_akku_ladesperre_en":"1.33.0","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.33.0","fronius_akku_netzladen_sanft_en":"1.33.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.44.3","fronius_akku_winter_schonung_en":"1.44.3","fronius_akku_zeitplan":"1.61.2","fronius_akku_zeitplan_en":"1.61.2"};
 // BLUEPRINTS-END
 // HELFER-START (von tools/helfer_tabelle.py erzeugt – die Helfer aus fronius-gen24/akku_steuerung_helfer.yaml und …_en.yaml:
 // [Entitäts-ID, [Name deutsch, Name englisch], Felder zum Anlegen])
@@ -2260,7 +2260,7 @@ class AkkuSteuerungCard extends HTMLElement {
     const stufe = (this._s(k.mode) || {}).state, hold = (this._s((c.hold || AKS_HOLD).switch) || {}).state === "on";
     const cur = L.filter((x) => x.from <= now).pop(), next = L.find((x) => x.from > now), t = (m.t || 0) * 1000;
     if (m.s === "an" && hold) return { s: "run", to: (c.hold && this._holdUntil()) || m.e * 1000 };
-    if (cur && t === cur.from && m.s === "aus") return { s: "skip", to: cur.to, w: m.w, from: next && next.from };
+    if (cur && t === cur.from && (m.s === "aus" || (m.s === "an" && m.w))) return { s: "skip", to: cur.to, w: m.w, from: next && next.from };
     if (cur && t === cur.from && m.s === "beob" && stufe !== "Aktiv") return { s: m.w ? "skip" : "run", to: cur.to, w: m.w };
     if (cur && (t < cur.from || m.s === "beob")) return { s: "soon", ...cur };
     return next ? { s: "next", ...next } : { s: "none" };

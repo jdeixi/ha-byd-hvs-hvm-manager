@@ -405,6 +405,32 @@ class AblaufTest(unittest.TestCase):
         bis_ende(k, self.w, ort(2026, 12, 15, 9))
         self.assertEqual(len(self.w.log), anzahl)
 
+    def test_vollladen_beginnt_am_blockende(self):
+        """Z-051: Das Ziel gehört dem Vollladen, bis „Automatik“ seit 30 s wieder steht."""
+        for ziel in (100, 90):
+            with self.subTest(ziel=ziel):
+                w = Welt(ort(2026, 12, 14, 22, 0, 50))
+                standard(w)
+                k = kern(ziel=ziel)
+                takt(k, w)
+                bis_ende(k, w, ort(2026, 12, 15, 4, 0, 0), 10)
+                self.assertEqual(merker(w)["s"], "an")
+                w.set(E["halten"], "off")  # 04:00: Laden & Halten endet, das Vollladen übernimmt
+                w.set(E["ziel"], 100)
+                w.set(E["modus"], "Laden aus Netz")
+                bis_ende(k, w, ort(2026, 12, 15, 5, 30), 10)
+                self.assertEqual((w.st[E["ziel"]], merker(w)["s"]), ("100", "an"))
+                w.set(E["modus"], "unavailable")  # kurz nicht lesbar: weiter warten
+                bis_ende(k, w, ort(2026, 12, 15, 5, 32), 10)
+                self.assertEqual(merker(w)["s"], "an")
+                w.set(E["modus"], "Automatik")
+                bis_ende(k, w, w.now + timedelta(seconds=20), 10)
+                self.assertEqual(merker(w)["s"], "an")
+                w.set(E["ziel"], ziel)  # das Vollladen stellt sein gemerktes Ziel zurück
+                bis_ende(k, w, w.now + timedelta(seconds=10), 10)
+                self.assertEqual((w.st[E["ziel"]], merker(w)["s"]), ("50.0", "fertig"))
+                self.assertEqual(w.log[-1], "beendet · Ziel wieder 50 %")
+
     def test_ziel_von_hand_geaendert_bleibt(self):
         k = kern()
         takt(k, self.w)

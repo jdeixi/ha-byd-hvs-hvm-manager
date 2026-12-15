@@ -184,12 +184,12 @@ Du brauchst:
   nur Ziel, „Halten bis“ und den Schalter „Laden & Halten“, nie den Wechselrichter.
 
 So arbeitet sie: Zu Beginn des Fensters (Vorgabe 22:00–06:00) rechnet sie einmal den Plan, den billigsten Block (Vorgabe
-3 h am Stück). Geladen wird nur, wenn die Prognose unter der Grenze liegt (Vorgabe 10 kWh) und der Block mindestens
-20 % billiger ist als das Mittel der Preise danach. Am Blockbeginn startet sie Laden & Halten mit dem Ziel (Vorgabe
-80 %) bis zum Blockende. Danach steht das Ziel wieder wie vorher. Sie setzt aus, wenn Laden & Halten schon läuft, der
-Akku-Modus nicht „Automatik“ ist, Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Vollladen fällig ist, der
-Zeitplan die Stunden belegt oder der Ladestand das Ziel schon hat. Jede Entscheidung steht im Logbuch unter
-„Netzladen nach Strompreis“.
+3 h am Stück). Geladen wird nur, wenn die Prognose unter der Grenze liegt (Vorgabe 10 kWh) und der Block mindestens 20 %
+billiger ist als das Mittel der Preise danach. Am Blockbeginn startet sie Laden & Halten mit dem Ziel (Vorgabe 80 %) bis
+zum Blockende. Danach steht das Ziel wieder wie vorher, sobald der Akku-Modus „Automatik“ ist. Sie setzt aus, wenn Laden
+& Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, Notstrom erkannt ist, die Kalibrierhilfe eingreift, das
+Vollladen fällig ist, der Zeitplan die Stunden belegt oder der Ladestand das Ziel schon hat. Jede Entscheidung steht im
+Logbuch unter „Netzladen nach Strompreis“.
 
 Zusammenspiel: Winter-Schonung, Zeitplan und Ausgleichs-Halten starten ebenfalls Laden & Halten. Läuft es schon, setzt
 die jeweils andere aus – nie zwei auf einmal. Die Lade-Grenze wirkt nur beim Laden aus PV im Modus „Automatik“, beim

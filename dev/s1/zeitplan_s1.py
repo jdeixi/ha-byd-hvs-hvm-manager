@@ -441,6 +441,87 @@ def szenarien():  # noqa: C901
         return an(s) == 1, f"Logbuch {logs(s)}"
     add("65 Prüfzeit genau am Ende des Zeitfensters: startet", 5, c65, plan=f"15:32-16:00 60 {ALLE}", v_stufe="Aktiv",
         eingaben={"full_check_time": "16:00:00"})
+
+    # ---- 1.x 1.61.2 (B-130): Das Vollladen beginnt genau am Ende des Zeitfensters (16:00 = Sekunde 1800) ----
+    def voll(ende, ziel):
+        """Was der Vollladen-Wächter tut: Ziel 100, „Laden aus Netz“; am Ende „Automatik“, 4 s später sein gemerktes Ziel."""
+        return [(1802, ZIEL, "100.0", "voll"), (1803, MODUS, "Laden aus Netz", "voll"), (ende, MODUS, "Automatik", "voll"),
+                (ende + 4, ZIEL, ziel, "voll")]
+
+    def zurueck(s):
+        """Sekunden, in denen der Zeitplan das Ziel auf 80 stellt."""
+        return [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "input_number.set_value" and float(x[4]["value"]) == 80]
+
+    def setzt_aus(s):
+        return logs(s, "setzt aus", "skips")
+
+    def c66(s):
+        return (merker(s)["s"] == "fertig" and s.st[ZIEL] == "80.0" and zurueck(s) == [3660] and an(s) == 1 and not setzt_aus(s)), \
+            f"Ziel zurück bei {zurueck(s)}, Logbuch {logs(s)}"
+    add("66 Vollladen ab dem Ende, Ziel 100: das Ziel bleibt bis zum Ende des Vollladens", 64, c66, plan=f"15:32-16:00 100 {ALLE}",
+        ereignisse=voll(3600, "100.0"))
+
+    def c67(s):
+        return (s.st[ZIEL] == "80.0" and zurueck(s) == [3660] and merker(s)["s"] == "fertig"), f"Ziel zurück bei {zurueck(s)}, Logbuch {logs(s)}"
+    add("67 ebenso mit Ziel 90; der Takt fällt zwischen „Automatik“ und das Zurückstellen", 64, c67, plan=f"15:32-16:00 90 {ALLE}",
+        ereignisse=voll(3598, "90.0"))
+
+    def c68(s):
+        z = [json.loads(x[1]["value"]) for x in dienste(s, "input_text.set_value") if '"w"' in x[1]["value"]]
+        m = merker(s)
+        return (len(setzt_aus(s)) == 1 and len(z) == 2 and z[0] == {"t": um("16:10"), "e": um("17:30"), "s": "an", "z": 80, "g": 100, "w": "modus"}
+                and m == {"t": um("16:10"), "e": um("17:30"), "s": "aus", "w": "modus"} and an(s) == 1 and zurueck(s) == [3660]
+                and s.st[ZIEL] == "80.0"), f"Merker {z}, Logbuch {logs(s)}"
+    add("68 nächstes Zeitfenster beginnt beim Vollladen: setzt einmal aus, startet auch danach nicht", 70, c68,
+        plan=f"15:32-16:00 100 {ALLE};16:10-17:30 60 {ALLE}", ereignisse=voll(3600, "100.0"))
+
+    def c69(s):
+        return (an(s) == 2 and not setzt_aus(s) and s.st[ZIEL] == "70.0" and merker(s)["z"] == 80), f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("69 direkt anschließendes Zeitfenster, Modus erst nach 70 s wieder „Automatik“: startet", 40, c69,
+        plan=f"15:32-16:00 60 {ALLE};16:00-17:00 70 {ALLE}", ereignisse=[(200, MODUS, "Laden aus Netz", None), (1870, MODUS, "Automatik", None)])
+
+    def c70(s):
+        return (an(s) == 2 and not setzt_aus(s) and s.st[ZIEL] == "70.0"), f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("70 Modus nach dem Ende nicht lesbar: wartet, dann startet das nächste Zeitfenster", 42, c70,
+        plan=f"15:32-16:00 60 {ALLE};16:01-17:00 70 {ALLE}",
+        ereignisse=[(1802, MODUS, "unavailable", None), (2030, MODUS, "unknown", None), (2210, MODUS, "Automatik", None)])
+
+    def c71(s):
+        m = merker(s)
+        return (not setzt_aus(s) and zurueck(s) == [3660] and m["s"] == "beob" and m["t"] == um("16:10") and an(s) == 1), \
+            f"Merker {m}, Logbuch {logs(s)}"
+    add("71 beim Vollladen auf „Nur beobachten“ gestellt: räumt danach auf, dann nur beobachtet", 64, c71,
+        plan=f"15:32-16:00 100 {ALLE};16:10-17:30 60 {ALLE}", ereignisse=voll(3600, "100.0") + [(2000, STUFE, "Nur beobachten", U)])
+
+    def c72(s):
+        return (s.st[ZIEL] == "80.0" and zurueck(s) == [2460] and merker(s)["s"] == "fertig"), f"Ziel zurück bei {zurueck(s)}, Logbuch {logs(s)}"
+    add("72 nach dem Ende von Hand „Entladen“: das Ziel kommt mit „Automatik“ zurück", 43, c72, plan=f"15:32-16:00 60 {ALLE}",
+        ereignisse=[(1805, MODUS, "Entladen", U), (2430, MODUS, "Automatik", U)])
+
+    def c73(s):
+        m = merker(s)
+        return (len(setzt_aus(s)) == 2 and m == {"t": um("16:25"), "e": um("17:30"), "s": "aus", "w": "modus"} and zurueck(s) == [3660]
+                and an(s) == 1), f"Merker {m}, Logbuch {logs(s)}"
+    add("73 zwei Zeitfenster beginnen beim Vollladen: beide setzen aus", 64, c73,
+        plan=f"15:32-16:00 100 {ALLE};16:05-16:20 60 {ALLE};16:25-17:30 60 {ALLE}", ereignisse=voll(3600, "100.0"))
+
+    def c74(s):
+        return (not setzt_aus(s) and merker(s)["s"] == "an" and "w" not in merker(s) and not zurueck(s) and s.st[ZIEL] == "60.0"), \
+            f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("74 von Hand beendet und „Laden aus Netz“ gewählt: dasselbe Zeitfenster setzt nicht noch einmal aus", 20, c74, plan=F1,
+        ereignisse=[(330, HALTEN, "off", U), (335, MODUS, "Laden aus Netz", U)])
+
+    def c75(s):
+        return (s.st[ZIEL] == "95.0" and not zurueck(s) and merker(s)["s"] == "aus" and bool(logs(s, "beendet", "ended"))), \
+            f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("75 ausgesetzt, Ziel beim Vollladen von Hand geändert: bleibt", 64, c75, plan=f"15:32-16:00 100 {ALLE};16:10-17:30 60 {ALLE}",
+        ereignisse=voll(3600, "95.0"))
+
+    def c76(s):
+        return (zurueck(s) == [3660] and merker(s)["s"] == "fertig" and s.st[ZIEL] == "80.0" and not setzt_aus(s)), \
+            f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("76 beim Vollladen ausgeschaltet: räumt danach trotzdem auf", 64, c76, plan=f"15:32-16:00 100 {ALLE};16:10-17:30 60 {ALLE}",
+        ereignisse=voll(3600, "100.0") + [(2000, STUFE, "Aus", U)])
     return R
 
 

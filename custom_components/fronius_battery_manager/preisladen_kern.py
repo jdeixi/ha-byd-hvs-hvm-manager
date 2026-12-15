@@ -17,8 +17,9 @@ Netzladungen zugleich: Wer Laden & Halten schon laufen sieht, setzt aus.
    Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Ladestand das Ziel schon hat oder weniger als 15 Minuten
    übrig sind. Räumt Laden & Halten gerade noch auf (gemerkte Reserve), wartet er. Erst merken, dann Ziel, „Halten bis“
    = Blockende und Laden & Halten an.
-3. **Beenden:** Laden & Halten endet selbst am Blockende. Ist es 30 s aus, steht das Ziel wieder wie vorher (außer jemand
-   hat es inzwischen geändert). Hält 11 Minuten nach dem Blockende noch jemand, gibt er den Merker frei (ohne Ziel).
+3. **Beenden:** Laden & Halten endet selbst am Blockende. Ist es 30 s aus und steht der Akku-Modus seit 30 s auf
+   „Automatik“, steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert). Solange dort etwas anderes
+   steht, gehört das Ziel z. B. dem Vollladen, das genau am Blockende begonnen hat (wie beim Zeitplan, Z-051). Hält 11 Minuten nach dem Blockende noch jemand, gibt er den Merker frei (ohne Ziel).
 
 **Stufe:** nur im Menü von 2.0 (kein Helfer). „Nur beobachten“ schreibt nichts; ins Logbuch kommt, was er täte. Die
 Stufe während eines Blocks umgestellt: Laden & Halten läuft bis zum Blockende weiter.
@@ -517,7 +518,9 @@ class Preisladen:
             probe_ende = self.e.beobachten and halten == "on" and jetzt >= m_e + 30
             if probe_ende:
                 yield Aufruf("input_boolean.turn_off", r.halten, {})
-            if (halten == "off" and geaendert is not None and (j - geaendert).total_seconds() >= 30) or probe_ende:
+            seit = w.geaendert(r.modus) if w.zustand(r.modus) == AUTOMATIK else None
+            if (halten == "off" and geaendert is not None and (j - geaendert).total_seconds() >= 30
+                    and seit is not None and (j - seit).total_seconds() >= 30) or probe_ende:
                 m_z, m_g = zahl(m.get("z", 0), 0), zahl(m.get("g", 0), 0)
                 zurueck = m_z >= 10 and zahl(w.zustand(r.ziel), 0) == m_g
                 if zurueck:

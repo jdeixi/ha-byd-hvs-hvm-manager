@@ -1,6 +1,7 @@
 """Zeitplan (Laden & Halten nach Uhrzeit) ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5.
+Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
+v1.61.2 (B-130).
 Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -9,7 +10,9 @@ und Ende, Ziel in % oder „-“ = nur halten, Wochentage des Beginns). Am Begin
 einmal (Merker), ob er startet: nicht, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft, der
 Vollladen-Wächter in dieser Zeit laden will, der Ladestand beim reinen Halten unter 10 % liegt oder weniger als
 15 Minuten übrig sind. Startet er, merkt er sich das Ziel und stellt es nach dem Ende wieder zurück (außer jemand hat
-es inzwischen geändert). Stufe während des Zeitfensters umgestellt oder Zeitfenster gelöscht: beendet Laden & Halten
+es inzwischen geändert) – aber erst, wenn der Akku-Modus seit 30 s wieder „Automatik“ ist: Beginnt zum Ende des
+Zeitfensters das Vollladen, gehört das Ziel so lange ihm. Ein Zeitfenster, das in dieser Zeit beginnt, setzt aus (Merker
+bleibt „an“, dazu ``w``). Stufe während des Zeitfensters umgestellt oder Zeitfenster gelöscht: beendet Laden & Halten
 über „Halten bis“. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
@@ -211,6 +214,7 @@ class Zeitplan:
         m_s = merker.get("s", "") if ist_map else ""
         m_z = zahl(merker.get("z", 0), 0) if ist_map else 0
         m_g = zahl(merker.get("g", 0), 0) if ist_map else 0
+        m_w = merker.get("w", "") if ist_map else ""
         # nach einem Neustart erst weitermachen, wenn die Helfer da sind (sonst gälte der Zeitplan als leer)
         bereit = (stufe in (AUS, BEOBACHTEN, AKTIV) and halten in ("on", "off") and plan not in ("unavailable", "unknown")
                   and w.zustand(r.merker) != "unavailable")
@@ -222,14 +226,25 @@ class Zeitplan:
 
         # ---------- 1) Der Zeitplan hat Laden & Halten gestartet ----------
         if m_s == "an":
-            geaendert = w.geaendert(r.halten)
-            if halten == "off" and (w.jetzt() - geaendert).total_seconds() >= 30:
-                # beendet (Uhrzeit, von Hand, Stromausfall): Ziel wie vorher – außer jemand hat es inzwischen geändert
+            modus = w.zustand(r.modus)
+            aus_seit = (w.jetzt() - w.geaendert(r.halten)).total_seconds() if halten == "off" else -1
+            if aus_seit >= 30 and modus == AUTOMATIK and (w.jetzt() - w.geaendert(r.modus)).total_seconds() >= 30:
+                # beendet (Uhrzeit, von Hand, Stromausfall): Ziel wie vorher – außer jemand hat es inzwischen geändert.
+                # Erst wenn auch „Automatik“ seit 30 s steht: Das Vollladen stellt sein gemerktes Ziel erst nach dem
+                # Moduswechsel zurück (1.x 1.61.2, B-130)
                 zurueck = m_z >= 10 and zahl(w.zustand(r.ziel), 0) == m_g
                 if zurueck:
                     yield Aufruf("input_number.set_value", r.ziel, {"value": m_z})
-                yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": m_t, "e": m_e, "s": "fertig"})})
+                fertig = {"t": m_t, "e": m_e, "s": "aus", "w": m_w} if m_w else {"t": m_t, "e": m_e, "s": "fertig"}
+                yield Aufruf("input_text.set_value", r.merker, {"value": _json(fertig)})
                 yield Logbuch(t["log"], t["beendet"] + (t["zurueck"].format(z=int(m_z)) if zurueck else ""), r.stufe)
+            elif aus_seit >= 90 and stufe == AKTIV and von_ts > m_t and modus not in (AUTOMATIK, "unavailable", "unknown"):
+                # noch nicht aufgeräumt, und das nächste Zeitfenster beginnt: setzt aus wie sonst auch, das alte Ziel
+                # bleibt gemerkt. 90 s Luft für Zeitfenster, die direkt aneinander anschließen
+                neu_e = next(f[1] for f in fenster if f[0] == von_ts)
+                yield Aufruf("input_text.set_value", r.merker, {"value": _json(
+                    {"t": von_ts, "e": neu_e, "s": "an", "z": m_z, "g": m_g, "w": "modus"})})
+                yield Logbuch(t["log"], t["aussetzen"].format(grund=t["gruende"]["modus"].format(modus=modus)), r.stufe)
             elif (halten == "on" and (stufe != AKTIV or m_t not in [f[0] for f in fenster]) and jetzt < m_e - 60
                   and ganz(bis_attr, 0) == m_e):
                 # ausgeschaltet oder Zeitfenster gelöscht: über „Halten bis“ beenden, dann räumt Laden & Halten auf

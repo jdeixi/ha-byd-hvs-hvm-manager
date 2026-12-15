@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.61.1 (Integration 1.4.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.61.2 (Integration 1.4.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -127,6 +127,21 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.1 (Integration 1.4.0):
   der Rückstand selbst ändert sich dadurch nicht. Unit-Tests 132/132 in beiden Fassungen (13 neu, erfundene Verläufe);
   Umzug im Wegwerf-HA, je Fassung: von 1.3.2 mit eingeschaltetem Sensor 85/85, ausgeschaltet 82/82, von 1.4.0 85/85. Das
   Nachholen prüfen nur die Unit-Tests (der Recorder des Wegwerf-HA hat einen anderen Turm). An keiner Anlage mit 2.0.
+- Zeitplan: nimmt dem Vollladen das Ziel nicht mehr weg (wie 1.x B-130, Blueprint aus v1.61.2). Endete ein Zeitfenster
+  genau zur Prüfzeit des Vollladens und lud vorher nicht mehr, stellte der Zeitplan eine Minute später das alte Ziel zurück:
+  Das Vollladen endete z. B. schon bei 80 %, oder das Ziel blieb danach auf dem Wert des Zeitfensters. Jetzt räumt er erst
+  auf, wenn der Akku-Modus seit 30 Sekunden wieder „Automatik“ ist; ein Zeitfenster, das in dieser Zeit beginnt, setzt
+  aus. Wählst du gleich nach einem Zeitfenster von Hand „Laden aus Netz“ oder „Entladen“, kommt das alte Ziel erst danach
+  zurück. Mit dem Blueprint verglichen (76 Abläufe × Deutsch und Englisch, davon 11 neu; die 65 alten Spuren auch mit dem
+  neuen Blueprint unverändert; 96 Fehlerproben). Im Wegwerf-HA laufen Steuerung, Laden & Halten, Zeitplan und Vollladen
+  zusammen (`dev/test_zeitplan_vollladen_ha.mjs`, acht Fälle mit Neustart beim Vollladen): 48/48 in 2026.12.0 und
+  2024.11.3, mit dem alten Stand fallen in vier Fällen 9 von 27 Prüfungen durch. `dev/test_zeitplan_ha.mjs` 35/35 in
+  beiden. An keiner Anlage geprüft.
+- Netzladen nach Strompreis: dieselbe Regel beim Zurückstellen des Ziels (nur 2.0, ohne Vorbild in 1.x), mit Unit-Test;
+  `dev/test_preisladen_ha.mjs` danach wieder 30/30 in 2026.12.0 und 2024.11.3.
+- Karten aus 1.x v1.61.2 (Tag, 84f08ff): Akku-Steuerung 0.47.2 zeigt ein Zeitfenster auch dann als
+  „setzt aus“, wenn das alte Ziel noch nicht zurückgestellt ist.
+  Geprüft im Wegwerf-HA in 2026.12.0 und 2024.11.3: `dev/test_karten.mjs` je 40/40, Probe im Browser ohne Befund.
 - Karten aus 1.x v1.61.1 (Tag, f9a7773): Akku-Steuerung 0.47.1 (B-129). Fehlt in den Energie-Einstellungen die Entladung des
   Akkus, zeigt der Fahrplan statt einer zu flachen Kurve den Hinweis „Keine Prognose …“. 2.0 rechnet selbst kein
   Verbrauchsprofil, hier ändert sich nur die Karte; Anleitung Kapitel 9 ergänzt. Geprüft im Wegwerf-HA

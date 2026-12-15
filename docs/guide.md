@@ -180,13 +180,13 @@ You need:
 - **Charge & hold** and **battery control** must run (in 2.0 or as the old automations). This function only sets the
   target, "hold until" and the switch "charge & hold", never the inverter.
 
-How it works: at the start of the window (default 22:00–06:00) it works out the plan once: the cheapest block (default
-3 h in one go). It only charges if the forecast is below the limit (default 10 kWh) and the block is at least 20 %
-cheaper than the average of the prices after it. At the start of the block it starts charge & hold with the target
-(default 80 %) until the end of the block. Afterwards the target is back as before. It skips when charge & hold is
-already running, the battery mode is not "Automatik", a power outage is detected, the calibration aid intervenes, the
-full charge is due, the schedule uses the hours or the state of charge already has the target. Every decision is in the
-logbook under "Grid charging by price".
+How it works: at the start of the window (default 22:00–06:00) it works out the plan once: the cheapest block (default 3
+h in one go). It only charges if the forecast is below the limit (default 10 kWh) and the block is at least 20 % cheaper
+than the average of the prices after it. At the start of the block it starts charge & hold with the target (default 80
+%) until the end of the block. Afterwards the target is back as before, once the battery mode is "Automatik". It skips
+when charge & hold is already running, the battery mode is not "Automatik", a power outage is detected, the calibration
+aid intervenes, the full charge is due, the schedule uses the hours or the state of charge already has the target. Every
+decision is in the logbook under "Grid charging by price".
 
 Interplay: winter care, the schedule and balancing hold also start charge & hold. If it is already running, the other
 one skips – never two at once. The charge limit only acts when charging from PV in mode "Automatik"; it writes nothing
