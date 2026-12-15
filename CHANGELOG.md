@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.60.0 (Integration 1.4.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.61.0 (Integration 1.4.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -127,6 +127,15 @@ Nachgezogen aus 1.x v1.47.0 bis v1.60.0 (Integration 1.4.0):
   der Rückstand selbst ändert sich dadurch nicht. Unit-Tests 132/132 in beiden Fassungen (13 neu, erfundene Verläufe);
   Umzug im Wegwerf-HA, je Fassung: von 1.3.2 mit eingeschaltetem Sensor 85/85, ausgeschaltet 82/82, von 1.4.0 85/85. Das
   Nachholen prüfen nur die Unit-Tests (der Recorder des Wegwerf-HA hat einen anderen Turm). An keiner Anlage mit 2.0.
+- Karten aus 1.x v1.61.0 (Tag, b545411): Akku-Steuerung 0.47.0, Akku-Zellen 0.51.1, übrige Karten unverändert. Der
+  Fahrplan rechnet die Zeitfenster des Zeitplans und ein fälliges Vollladen der nächsten 24 Stunden mit (B-127), „Demnächst“
+  nennt Ziel, Ende und den Grund, wenn der Zeitplan voraussichtlich aussetzt. Steht die Funktion in 2.0 nicht auf „Aktiv“, fehlt
+  sie in der Kurve. Beim Dauerverlust steht nach 21 Tagen „lernt, 3/5 Messungen“ oder „noch unklar“. In 2.0 selbst ist dafür
+  nichts geändert. Geprüft gegen die Kerne von 2.0 (Zeitplan und Vollladen zusammen, 20.000 Zufallspläne, 24 h im
+  Minutentakt): 19.990 in jeder Entscheidung gleich, Ladestand höchstens 2,6 Punkte daneben. Im Wegwerf-HA mit echtem
+  2.0, je Fassung: Vorschau gegen echten Zeitplan und echtes Vollladen 8/8 und 11/11 (auch mit eigenen Helfern aus dem
+  Dialog), Einrichten 17/17, Karten-Test 40/40, Lade-Grenze und Einrichtung 15/15, Helfer aus `ids` 20/20, Handbetrieb
+  13/13, Fenster „Paket“ ohne neue Warnung.
 - Karten aus 1.x v1.60.0 (Tag, 904bf61): Akku-Zellen 0.51.0, übrige Karten unverändert. Das Modul-Fenster zeigt den
   Dauerverlust („Dauerverlust 50 mAh/Tag“, „kein Dauerverlust“, „Dauerverlust: lernt, Tag 6/21“); Tiefstwert, jetzt und
   Höchstwert unter den Zellbalken sind einzeln schaltbar (0.50.0). Geprüft im Wegwerf-HA mit echtem 2.0, je Fassung:

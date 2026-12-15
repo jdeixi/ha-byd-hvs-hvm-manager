@@ -215,9 +215,10 @@ eine Zeile mit der Marke „exp.“. Wieder aus: dort ⚙ → „Aktiviert“ au
   während eines Laufs „rechnet …“; „Fehler“ oder „keine Daten“ erklärt der Tooltip. Nur an einer HVS geprüft.
   Mit der Zeit lernt 2.0 auch, ob ein Modul jeden Tag etwas mehr Ladung verliert als die anderen (**Dauerverlust**), und
   rechnet das zwischen zwei Messungen mit ein. Das braucht mindestens 5 Messungen über 21 Tage und ein klares Ergebnis;
-  bis dahin steht im Modul-Fenster „Dauerverlust: lernt, Tag 6/21“ und an der Rechnung ändert sich nichts. Danach steht dort zum
+  bis dahin steht im Modul-Fenster „Dauerverlust: lernt, Tag 6/21“ (nach 21 Tagen „lernt, 3/5 Messungen“ oder „noch
+  unklar“) und an der Rechnung ändert sich nichts. Danach steht dort zum
   Beispiel „Dauerverlust 35 mAh/Tag“ oder „kein Dauerverlust“. Gleicht der Akku jeden Tag gleich viel aus, bleibt es
-  bei „lernt“.
+  bei „noch unklar“.
 
 Mehr dazu im [README von 1.x](https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/README.de.md) (Karte
 Akku-Zellen).
@@ -260,7 +261,7 @@ Karten. Steht dort nichts, ist also nicht sicher, dass keins geladen wird.
 2. Die Seite im Browser neu laden.
 3. Prüfen:
    - **Version von 2.0:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
-   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.51.0“. Der Knopf „Paket“ (Akku-Zellen und
+   - **Version der Karten:** Akku-Zellen → „Akku-Info“, z. B. „Akku-Zellen 0.51.1“. Der Knopf „Paket“ (Akku-Zellen und
      Akku-Steuerung) zeigt die Fassung jeder Karte im Browser. Unter 2.0 bleiben dort die Spalte „Server“ und „Karten
      geladen über“ leer – 2.0 lädt die Karten selbst. Die Zeile „Blueprints“ steht unter 2.0 grau da („nicht gebraucht“,
      ab Akku-Zellen 0.45.0).
