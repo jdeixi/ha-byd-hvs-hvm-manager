@@ -13,8 +13,8 @@ Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigen
 
 ## Was es kann
 
-- **Karten:** jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht, Akku-Bilanz, PV-Statistik,
-  Heatmap, Sonnen-Vorschau. Ein fertiges Dashboard ist dabei.
+- **Karten:** Energiefluss der ganzen Anlage, jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht,
+  Akku-Bilanz, PV-Statistik, Heatmap, Sonnen-Vorschau. Ein fertiges Dashboard ist dabei.
 - **Warnungen aufs Handy:** Zelle zu tief, Spreizung zu groß, BMS-Fehler, ein Modul wird schwächer.
 - **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
 - **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten vor einem Stromausfall, Zeitplan, Zellschutz, Netzladen nach

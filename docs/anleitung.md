@@ -35,7 +35,8 @@ Die Anleitung hat drei Seiten:
 
 Eine Integration für den BYD-Akku (HVS/HVM) am Fronius GEN24. Sie bringt alles mit:
 
-- **Karten:** jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht, Akku-Bilanz, PV-Statistik.
+- **Karten:** die ganze Anlage in einem Bild, jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht,
+  Akku-Bilanz, PV-Statistik.
 - **Warnungen** aufs Handy: Zelle zu tief, Spreizung zu groß, BMS-Fehler, Modul wird schwächer.
 - **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
 - **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten, Zeitplan, Zellschutz. Sie schreibt über fronius_modbus.
@@ -128,8 +129,8 @@ schwächsten Zelle, tiefste und höchste Zellspannung. Eine Ressource trägst du
 
 ![Dashboard hinzufügen](bilder/de/35-dashboard-auswahl.png)
 
-Das Dashboard richtet sich bei jedem Öffnen selbst ein. Es zeigt Statistik, Heatmap, Sonnen-Vorschau und Akku. Mit
-Fronius Modbus kommt der Reiter „Steuerung“ dazu.
+Das Dashboard richtet sich bei jedem Öffnen selbst ein. Es zeigt Energiefluss, Statistik, Heatmap, Sonnen-Vorschau und
+Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu.
 
 ![Dashboard BYD Akku](bilder/de/24-neue-ansicht-akku.png)
 

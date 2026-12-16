@@ -13,8 +13,8 @@ warnings, archive and control in one. No YAML, no blueprints, no resources to ad
 
 ## What it does
 
-- **Cards:** every cell of the battery, a whole day to play back, history & report, battery balance sheet, PV
-  statistics, heatmap, solar preview. A ready-made dashboard is included.
+- **Cards:** energy flow of the whole system, every cell of the battery, a whole day to play back, history & report,
+  battery balance sheet, PV statistics, heatmap, solar preview. A ready-made dashboard is included.
 - **Warnings to your phone:** cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
 - **Battery control:** charging from the grid, charge & hold before a power cut, schedule, cell protection, grid

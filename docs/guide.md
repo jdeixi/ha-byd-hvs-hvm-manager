@@ -35,7 +35,8 @@ The guide has three pages:
 
 One integration for the BYD battery (HVS/HVM) on a Fronius GEN24. It brings everything along:
 
-- **Cards:** every cell of the battery, a whole day to play back, history & report, battery balance, PV statistics.
+- **Cards:** the whole system in one picture, every cell of the battery, a whole day to play back, history & report,
+  battery balance, PV statistics.
 - **Warnings** on your phone: cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
 - **Battery control:** charging from the grid, charge & hold, schedule, cell protection. It writes through
@@ -127,8 +128,8 @@ and highest cell voltage. You do not need to add a resource.
 
 ![Add dashboard](bilder/en/35-dashboard-picker.png)
 
-The dashboard arranges itself every time you open it. It shows statistics, heatmap, solar forecast and battery. With
-Fronius Modbus, the "Control" tab is added.
+The dashboard arranges itself every time you open it. It shows energy flow, statistics, heatmap, solar forecast and
+battery. With Fronius Modbus, the "Control" tab is added.
 
 ![BYD battery dashboard](bilder/en/24-new-view-battery.png)
 

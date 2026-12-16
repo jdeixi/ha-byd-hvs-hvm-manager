@@ -2,10 +2,12 @@
 
 Part of the [guide](guide.md) · Deutsch: [karten.md](karten.md)
 
-All cards come with the integration. They speak twelve languages and use the one set in Home Assistant.
+All cards come with the integration. They speak twelve languages and use the one set in Home Assistant
+(the [energy flow](#energy-flow) German and English).
 
 **Contents**
 
+- [Energy flow](#energy-flow)
 - [Reading the battery card](#reading-the-battery-card)
 - [A closer look at a module](#a-closer-look-at-a-module)
 - [Play back a day](#play-back-a-day)
@@ -22,6 +24,39 @@ All cards come with the integration. They speak twelve languages and use the one
 - ["Package" button](#package-button)
 - [Which cards there are](#which-cards-there-are)
 - [Configure the cards](#configure-the-cards)
+- [Configure the energy flow](#configure-the-energy-flow)
+
+## Energy flow
+
+The first tab of the dashboard: the whole system in one picture. It shows sun, home, grid, battery and your devices.
+
+![Energy flow](bilder/en/56-energy-flow.png)
+
+- **Sun:** the ring has one section per string. Each string is listed on the right.
+- **Home:** the colours of the ring show where the power comes from: yellow sun, green battery, purple grid.
+- **Battery:** filled up to the state of charge. The dashed line is the backup reserve.
+- **Today:** where the solar power went and where the power for your home came from.
+
+**Tap and swipe**
+
+- **Swipe across the sky** to rewind today. ▶ plays it, "Now" takes you back.
+- **Tap the battery** to open the [battery control](control.md) if it is set up. Otherwise you get the history of the
+  state of charge.
+- **Tap a device in the row** to pin it below the home. A long press shows its history.
+
+<img src="bilder/en/57-energy-flow-phone.png" width="300" alt="Energy flow on the phone">
+
+**Where the sensors come from:** the card looks for them itself, first in the energy dashboard, then in the Fronius
+integration of Home Assistant. If something is missing, it says so below the picture. Then you choose the sensor in the
+[form](#configure-the-energy-flow).
+
+In the energy dashboard it pays to:
+
+- add **power sensors** (sun, grid, battery and devices; newer versions of Home Assistant). You only see several strings
+  one by one if your inverter reports them one by one.
+- add **devices**. They hang below the home as soon as they run.
+
+The card switches nothing on its own and speaks German and English.
 
 ## Reading the battery card
 
@@ -237,6 +272,7 @@ The "BYD battery" dashboard shows all important cards. You get them one by one w
 
 | Name in the picker | `type` | shows |
 |---|---|---|
+| PV energy flow | `custom:pv-energiefluss-card` | sun, home, grid, battery and devices in one picture |
 | Battery cells | `custom:akku-zellen-card` | all cells, battery info, history & report, BMS log |
 | Battery balance | `custom:akku-bilanz-card` | what the battery earns and how it ages |
 | Battery control | `custom:akku-steuerung-card` | [control](control.md) of the inverter |
@@ -259,9 +295,9 @@ Usually there is nothing to configure: the cards detect towers, modules and cell
 
 ![Form](bilder/en/40-card-form.png)
 
-**"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off and the decimals of the
-state of charge. In the code editor, settings of the battery card go under `akku:`, those of the control under
-`control:` inside it:
+**"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off, the decimals of the
+state of charge and the "Energy flow" tab. In the code editor, settings of the battery card go under `akku:`, those of
+the control under `control:` inside it:
 
 ```yaml
 type: custom:byd-akku
@@ -305,3 +341,41 @@ For the **PV cards**:
 
 In every card `language: en` fixes the language. Translations other than German and English are machine-made. The data
 import only speaks German and English.
+
+## Configure the energy flow
+
+In the "BYD battery" dashboard: ✏ → edit dashboard → at the very bottom **Settings of the "Energy flow" card**. For the
+single card: **Edit**. Below each field you see what the card has found. Leaving a field empty means: use the sensor
+that was found.
+
+![Energy flow form](bilder/en/58-energy-flow-form.png)
+
+- **Panel power:** the kWp of each string. The card then shows percentages too.
+- **Grid and battery:** one sensor with a sign or two separate ones. If something runs the wrong way: **flip the sign**.
+- **Always on:** fridge or router then stay in the row at the bottom.
+- **"Energy flow" tab:** show, show and open with it, or do not show.
+
+In the code editor of the dashboard it looks like this:
+
+```yaml
+type: custom:byd-akku
+energiefluss: start   # true (default), start or false
+energiefluss_karte:
+  kwp: [6, 4]
+  grid:
+    entity: sensor.my_grid
+    invert: true
+```
+
+More keys of the card (directly in a single card, in the dashboard below `energiefluss_karte:`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `strings` | found | your own strings: `[{ name: South, entity: sensor.…, kwp: 6 }]` |
+| `consumers` | `[auto]` | devices: `[auto, { entity: sensor.…, name: Pump, icon: mdi:pump }]`. Without `auto` only your own, `false` none |
+| `battery: false` | – | without a battery |
+| `home` | found or calculated | `{ entity: sensor.… }` for your own home meter |
+| `weather`, `co2` | found | entity or `false` |
+| `layout` | by width | `wide` (landscape) or `compact` (portrait) |
+| `fill` | `false` | fill the screen height, for wall displays |
+| `colors` | – | `{ pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6" }` |

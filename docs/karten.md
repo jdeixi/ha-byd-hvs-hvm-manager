@@ -2,10 +2,12 @@
 
 Teil der [Anleitung](anleitung.md) · English: [cards.md](cards.md)
 
-Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant.
+Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant (der
+[Energiefluss](#energiefluss) Deutsch und Englisch).
 
 **Inhalt**
 
+- [Energiefluss](#energiefluss)
 - [Die Akku-Karte lesen](#die-akku-karte-lesen)
 - [Ein Modul genauer ansehen](#ein-modul-genauer-ansehen)
 - [Tag abspielen](#tag-abspielen)
@@ -22,6 +24,39 @@ Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen 
 - [Knopf „Paket“](#knopf-paket)
 - [Welche Karten es gibt](#welche-karten-es-gibt)
 - [Karten einstellen](#karten-einstellen)
+- [Energiefluss einstellen](#energiefluss-einstellen)
+
+## Energiefluss
+
+Der erste Reiter im Dashboard: die ganze Anlage in einem Bild. Er zeigt Sonne, Haus, Netz, Akku und deine Geräte.
+
+![Energiefluss](bilder/de/56-energiefluss.png)
+
+- **Sonne:** der Ring hat einen Abschnitt je String. Rechts steht jeder String einzeln.
+- **Haus:** die Farben im Ring zeigen, woher der Strom kommt: gelb Sonne, grün Akku, violett Netz.
+- **Akku:** gefüllt bis zum Ladestand. Der gestrichelte Strich ist die Notstromreserve.
+- **Heute:** wohin der Sonnenstrom ging und woher der Hausstrom kam.
+
+**Antippen und wischen**
+
+- **Über den Himmel wischen** spult den heutigen Tag zurück. ▶ spielt ihn ab, „Jetzt“ bringt dich zurück.
+- **Akku antippen** öffnet die [Akku-Steuerung](steuerung.md), wenn sie eingerichtet ist. Sonst kommt der Verlauf des
+  Ladestands.
+- **Gerät in der Leiste antippen** heftet es unter das Haus. Lange drücken zeigt seinen Verlauf.
+
+<img src="bilder/de/57-energiefluss-handy.png" width="300" alt="Energiefluss am Handy">
+
+**Woher die Sensoren kommen:** Die Karte sucht sie selbst, zuerst im Energie-Dashboard, dann in der Fronius-Integration
+von Home Assistant. Fehlt etwas, steht es unter dem Bild. Dann wählst du den Sensor im
+[Formular](#energiefluss-einstellen).
+
+Im Energie-Dashboard lohnt sich:
+
+- **Leistungen** eintragen (Sonne, Netz, Akku und Geräte; neuere Versionen von Home Assistant). Mehrere Strings siehst
+  du nur einzeln, wenn dein Wechselrichter sie einzeln meldet.
+- **Geräte** eintragen. Sie hängen unter dem Haus, sobald sie laufen.
+
+Die Karte schaltet nichts von selbst und spricht Deutsch und Englisch.
 
 ## Die Akku-Karte lesen
 
@@ -232,6 +267,7 @@ Das Dashboard „BYD Akku“ zeigt alle wichtigen Karten. Einzeln bekommst du si
 
 | Name in der Auswahl | `type` | zeigt |
 |---|---|---|
+| PV-Energiefluss | `custom:pv-energiefluss-card` | Sonne, Haus, Netz, Akku und Geräte in einem Bild |
 | Akku-Zellen | `custom:akku-zellen-card` | alle Zellen, Akku-Info, Verlauf & Bericht, BMS-Log |
 | Akku-Bilanz | `custom:akku-bilanz-card` | was der Akku bringt und wie er altert |
 | Akku-Steuerung | `custom:akku-steuerung-card` | [Steuerung](steuerung.md) des Wechselrichters |
@@ -255,9 +291,9 @@ anzeigen** umschalten.
 
 ![Formular](bilder/de/40-kartenformular.png)
 
-**Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus und die
-Nachkommastellen des Ladestands. Einstellungen der Akku-Karte kommen im Code-Editor unter `akku:`, die der Steuerung
-darin unter `control:`:
+**Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus, die
+Nachkommastellen des Ladestands und den Reiter „Energiefluss“. Einstellungen der Akku-Karte kommen im Code-Editor unter
+`akku:`, die der Steuerung darin unter `control:`:
 
 ```yaml
 type: custom:byd-akku
@@ -301,3 +337,41 @@ Bei den **PV-Karten**:
 
 In jeder Karte legt `language: de` die Sprache fest. Die Übersetzungen außer Deutsch und Englisch sind maschinell
 erstellt. Der Daten-Import spricht nur Deutsch und Englisch.
+
+## Energiefluss einstellen
+
+Im Dashboard „BYD Akku“: ✏ → Dashboard bearbeiten → ganz unten **Einstellungen der Karte „Energiefluss“**. Bei der
+einzelnen Karte: **Bearbeiten**. Unter jedem Feld steht, was die Karte gefunden hat. Leer lassen heißt: den gefundenen
+Sensor nehmen.
+
+![Formular Energiefluss](bilder/de/58-energiefluss-formular.png)
+
+- **Modulleistung:** die kWp je String. Dann zeigt die Karte auch Prozent.
+- **Netz und Akku:** ein Sensor mit Vorzeichen oder zwei getrennte. Läuft etwas verkehrt herum: **Vorzeichen umdrehen**.
+- **Dauerläufer:** Kühlschrank oder Router bleiben dann unten in der Leiste.
+- **Reiter „Energiefluss“:** anzeigen, anzeigen und damit öffnen, oder nicht anzeigen.
+
+Im Code-Editor des Dashboards sieht das so aus:
+
+```yaml
+type: custom:byd-akku
+energiefluss: start   # true (Vorgabe), start oder false
+energiefluss_karte:
+  kwp: [6, 4]
+  grid:
+    entity: sensor.mein_netz
+    invert: true
+```
+
+Weitere Schlüssel der Karte (einzeln direkt in der Karte, im Dashboard unter `energiefluss_karte:`):
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `strings` | gefunden | eigene Strings: `[{ name: Süd, entity: sensor.…, kwp: 6 }]` |
+| `consumers` | `[auto]` | Geräte: `[auto, { entity: sensor.…, name: Pumpe, icon: mdi:pump }]`. Ohne `auto` nur deine eigenen, `false` keine |
+| `battery: false` | – | ohne Akku |
+| `home` | gefunden oder gerechnet | `{ entity: sensor.… }` für einen eigenen Hauszähler |
+| `weather`, `co2` | gefunden | Entität oder `false` |
+| `layout` | nach Breite | `wide` (quer) oder `compact` (hoch) |
+| `fill` | `false` | Bildschirmhöhe füllen, für Wanddisplays |
+| `colors` | – | `{ pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6" }` |
