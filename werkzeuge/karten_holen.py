@@ -12,6 +12,8 @@ Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
   wird nur gemerkt (``globalThis.FBM_LADER_1X``, für die Meldung „Karten doppelt geladen“, Z-007). Die Karte zeigt dann
   keine Paketzeile und prüft nicht (so wie bei einzeln eingebundenen Karten); in 2.0 ändert sich die Adresse des Laders
   ohnehin mit jedem Inhalt (``?v=`` Stempel), und die Version von 2.0 steht auf der Seite der Integration;
+- die eigenen Dateien von 2.0 aus ``karten/`` (Z-057, PV-Energiefluss), unverändert. Der Lader bekommt dafür je Datei eine
+  Zeile hinter die der 1.x-Karten; ``?v=`` ist dort die Prüfsumme des Inhalts;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -28,6 +30,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+EIGENE = REPO / "karten"  # eigene Karten von 2.0 (hier bearbeiten, nie in frontend/)
+EIGENE_REIHE = ("pv-energiefluss-card.js", "dashboard-energiefluss.js")  # Reihenfolge im Lader
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
 STANDARD = "2dcbe66"  # v1.61.6, getaggt 16.12.2026 (Akku-Zellen 0.51.2: „Abfrage zu selten“ bei „Rückstand je Modul“, B-134; davor v1.61.5 = fecbf5c, Akku-Steuerung 0.47.5: nur Blueprint-Stände, B-132/B-133; davor v1.61.3 = f48f22c, Akku-Steuerung 0.47.3: nur Blueprint-Stände, B-131; davor v1.61.2 = 84f08ff, Akku-Steuerung 0.47.2: Zeitplan „setzt aus“ auch, solange das Ziel noch dem Vollladen gehört, B-130; davor v1.61.1 = f9a7773, Akku-Steuerung 0.47.1: Hinweis statt flacher Kurve ohne Akku-Zähler, B-129; davor v1.61.0 = b545411, Akku-Steuerung 0.47.0: Fahrplan rechnet Zeitplan und fälliges Vollladen mit, B-127; Akku-Zellen 0.51.1: „lernt, 3/5 Messungen“; davor v1.60.0 = 904bf61, Akku-Zellen 0.51.0: Dauerverlust je Modul, 0.50.0: Tiefstwert/jetzt/Höchstwert einzeln schaltbar; davor v1.58.0 = 9d8fabb, Akku-Steuerung 0.46.0: Helfer aus „ids“ von 2.0, B-072 Teil 2; Akku-Zellen 0.49.0: Kapazität brutto, SOC vor/nach Korrektur, Kachel mit den Zählern der Kapazität, B-123–B-125; davor v1.57.0 = d775dfa, Akku-Steuerung 0.45.0: Sensorsuche B-119, Handbetrieb unter 2.0 über das Feld „handbetrieb“ B-121; Akku-Zellen 0.48.0, Akku-Bilanz 0.6.0 Sensorsuche; davor v1.56.0 = ef3ce93, Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0: Sensorsuche B-111, Zell-Rangliste B-113, Fenster „Paket“ unter 2.0 B-114, Zyklen B-115, Akkugröße B-116, Kopf-Text B-117, Handbetrieb B-118; davor v1.55.1 = 7be9a60, Akku-Zellen 0.43.1 Kapazitäts-Hinweis B-108; v1.55.0: Knopf „Paket“ in Akku-Zellen 0.43.0 und Akku-Steuerung 0.42.0, B-110; davor v1.54.0 = d9a8878, Akku-Zellen 0.42.0, B-100; v1.53.2 = d4053ce, Werte-Kästchen am Handy beim Wischen, B-106; v1.53.1 = 8f6df87 mit Akku-Steuerung 0.41.1, unter 2.0 keine Einrichtung, B-105; v1.53.0 = 81d1974 mit Abo von 2.0 B-101, Lade-Grenze B-102/B-104, Akku-Zellen 0.41.0; 589553a, 4ca6c53, v1.52.1 = 3ef645f)
@@ -72,6 +76,25 @@ def ohne_paketmeldung(lader: bytes) -> bytes:
     return neu.encode("utf-8")
 
 
+def eigene() -> dict[str, bytes]:
+    """Die eigenen Karten aus ``karten/``. Bricht ab, wenn dort etwas liegt, das der Lader nicht kennt."""
+    da = {p.name: p.read_bytes() for p in sorted(EIGENE.glob("*.js"))}
+    if set(da) != set(EIGENE_REIHE):
+        raise SystemExit(f"karten/ und EIGENE_REIHE passen nicht zusammen: {sorted(set(da) ^ set(EIGENE_REIHE))}")
+    return {n: da[n] for n in EIGENE_REIHE}
+
+
+def mit_eigenen(lader: bytes, dateien: dict[str, bytes]) -> bytes:
+    """Je eigener Datei eine Import-Zeile hinter die letzte der 1.x-Karten."""
+    zeilen = lader.decode("utf-8").split("\n")
+    letzte = max((i for i, z in enumerate(zeilen) if z.startswith('import "./')), default=-1)
+    if letzte < 0:
+        raise SystemExit("Lader: keine Import-Zeilen gefunden – karten_holen.py anpassen")
+    neu = ["// 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)"]
+    neu += [f'import "./{n}?v={hashlib.sha256(b).hexdigest()[:10]}";' for n, b in dateien.items()]
+    return "\n".join(zeilen[: letzte + 1] + neu + zeilen[letzte + 1 :]).encode("utf-8")
+
+
 def git(*args: str) -> bytes:
     return subprocess.run(["git", "-C", str(QUELLE), *args], check=True, capture_output=True).stdout
 
@@ -87,6 +110,12 @@ def holen(commit: str) -> dict[str, bytes]:
         m = re.search(r'^globalThis\.HA_BYD_LOGGER = \{ paket: "(\d+\.\d+\.\d+)"', dateien[LADER].decode("utf-8"), re.M)
         version = m.group(1) if m else ""
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
+    dazu = eigene()
+    if doppelt := set(dazu) & set(dateien):
+        raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}")
+    if LADER in dateien:
+        dateien[LADER] = mit_eigenen(dateien[LADER], dazu)
+    dateien.update(dazu)
     paket = json.loads(git("show", f"{voll}:hacs.json") or b"{}").get("name", "")
     try:  # Paketversion steht im Tag, falls es einen gibt
         tag = git("describe", "--tags", "--exact-match", voll).decode().strip()

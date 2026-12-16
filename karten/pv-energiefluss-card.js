@@ -1,0 +1,2795 @@
+/*
+ * PV-Energiefluss (PV Neo) – die Anlage in einem Bild: Sonne, Haus, Netz, Akku und Geräte, mit Himmel und Rückblick.
+ * type: custom:pv-energiefluss-card   (ohne weitere Angaben: Die Karte sucht ihre Sensoren selbst)
+ *
+ * Quelle: Karte „Energiefluss Neo“ 0.6.2 desselben Autors (Vorläufer von 1.x, SHA-256 6b5a0362…). Hier neu: Sensoren von
+ * selbst finden (efnFinden), Deutsch und Englisch, Formular, Netz mit getrennten Sensoren für Bezug und Einspeisung.
+ * Eigener Name, damit beide Karten in einem Home Assistant nebeneinander laufen können.
+ *
+ * Woher die Sensoren kommen (efnFinden) – was im YAML oder im Formular steht, hat immer Vorrang:
+ *   1. Energie-Dashboard (energy/get_prefs): Leistungen (stat_rate, HA schreibt sie schon mit dem richtigen Vorzeichen:
+ *      Netz + = Bezug, Akku + = Entladen), Ladestand, Kapazität und Geräte. Ältere HA kennen dort keine Leistungen.
+ *   2. Fronius-Integration von Home Assistant: Gerät „Solarnetz“ mit den ab Werk eingeschalteten Sensoren
+ *      (power_photovoltaics, power_grid_import/_export, power_battery_charge/_discharge, power_load_consumed).
+ *   3. Sonst das Formular. Ist etwas nicht eindeutig (z. B. zwei Anlagen), rät die Karte nicht, sondern nennt es.
+ *
+ * Einstellungen (alle freiwillig):
+ *   pv: { entity }                       Leistung der ganzen Anlage, oder
+ *   strings: [{ name, entity, kwp }]     je String; `strings: auto` = aus dem Energie-Dashboard
+ *   kwp: 9.9 | [5.4, 4.5]                Modulleistung, gesamt oder je gefundenem String
+ *   grid: { entity, invert }             + = Bezug, oder { import_entity, export_entity }
+ *   battery: { power_entity, invert } | { charge_entity, discharge_entity }, dazu soc_entity, reserve_entity, reserve,
+ *            capacity_kwh, name, soc_decimals, control (Einstellungen der Akku-Steuerung für das Fenster); false = kein Akku
+ *   home: { entity }                     Hausverbrauch; sonst gerechnet
+ *   consumers: [{ name, entity, icon, auto_flow, off_text, threshold, … }]; false = keine Geräte
+ *   ev: { name, entity, status_entity, mode_entity, icon } · weather: weather.x | false · co2: sensor.x | false
+ *   title, names, colors, max_power, sky, day_curve, energy_today, layout (wide/compact), fill, nav, language
+ *
+ * Bildsprache: runde Knoten mit einer großen Zahl, Mengen sind Formen. Sonne = Ring mit einem Abschnitt je String,
+ * Haus = Ring mit der Herkunft des Stroms, Akku = Flüssigkeit bis zum Ladestand (Strich = Reserve), Netz = Ring der
+ * Leistung. Himmel mit Sonnenbogen, Tageskurve und Wetter. Laufende Geräte hängen unter dem Haus, alle stehen im Dock.
+ * „Heute“: wohin der Sonnenstrom ging und woher der Hausstrom kam. Wischen über den Himmel spult den Tag zurück.
+ * Keine Abhängigkeiten, keine Zugriffe nach außen.
+ */
+const EFN_VERSION = "0.1.0";
+
+const EFN_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", ev: "#C2418F" };
+// Rohzustand → Text (EFN_T „st.…“)
+const EFN_STATUS = {
+  run: "run", running: "run", finished: "finished", ready: "ready", inactive: "off", off: "off", delayedstart: "delayed",
+  pause: "pause", actionrequired: "action", error: "error",
+  // Bambu Lab (Druckstatus): Drucker und Laser
+  finish: "finished", failed: "error", idle: "ready", prepare: "prepare", slicing: "slicing", init: "init", offline: "offline",
+};
+const EFN_BUSY = ["run", "running", "pause", "delayedstart", "actionrequired", "prepare"];
+const EFN_EV_STATUS = { "no car": "nocar", idle: "ready", charging: "charging", waitcar: "waitcar", complete: "finished", ready: "ready", connected: "connected", error: "error", unknown: "none", unavailable: "unreachable" };
+const EFN_PROG = { machine_care: "Maschinenpflege", night_wash: "Nacht", pre_rinse: "Vorspülen", kurz: "Kurz", quick: "Quick", glas: "Glas", intensiv: "Intensiv", eco: "Eco", auto: "Auto", cotton: "Baumwolle", mix: "Mix", synthetic: "Pflegeleicht" };
+// Wetterzustand → Symbol (Name: EFN_T „wx.…“)
+const EFN_WX = {
+  "clear-night": "mdi:weather-night", cloudy: "mdi:weather-cloudy", exceptional: "mdi:alert-circle-outline", fog: "mdi:weather-fog",
+  hail: "mdi:weather-hail", lightning: "mdi:weather-lightning", "lightning-rainy": "mdi:weather-lightning-rainy",
+  partlycloudy: "mdi:weather-partly-cloudy", pouring: "mdi:weather-pouring", rainy: "mdi:weather-rainy", snowy: "mdi:weather-snowy",
+  "snowy-rainy": "mdi:weather-snowy-rainy", sunny: "mdi:weather-sunny", windy: "mdi:weather-windy", "windy-variant": "mdi:weather-windy-variant",
+};
+// Himmel je Wetterzustand: [Bewölkung 0..1, Nebel, Niederschlag "rain" | "snow"]
+const EFN_SKY_WX = {
+  cloudy: [0.8], fog: [0.35, true], partlycloudy: [0.45], rainy: [0.9, false, "rain"], pouring: [1, false, "rain"], snowy: [0.85, false, "snow"],
+  "snowy-rainy": [0.9, false, "snow"], hail: [0.9, false, "rain"], lightning: [0.9], "lightning-rainy": [1, false, "rain"], "windy-variant": [0.6], exceptional: [1],
+};
+// Symbol nach Gerätename, wenn kein icon angegeben ist (Reihenfolge zählt: Pool-Wärmepumpe vor Pool)
+const EFN_GUESS = [
+  [/w[äa]rmepumpe|heat.?pump/i, "mdi:heat-pump"], [/pool/i, "mdi:pool"], [/sp[üu]l|dish/i, "mdi:dishwasher"], [/trock|dryer/i, "mdi:tumble-dryer"],
+  [/wasch|washer|washing/i, "mdi:washing-machine"], [/backofen|ofen|oven/i, "mdi:stove"], [/koch|herd|induk|cooktop|hob/i, "mdi:pot-steam"],
+  [/kaffee|coffee/i, "mdi:coffee-maker"], [/laser/i, "mdi:laser-pointer"], [/drucker|printer|\bh2c\b|\bh2d\b|\bp1s\b|\bp1p\b|\bx1c?\b|\ba1\b|bambu/i, "mdi:printer-3d-nozzle"],
+  [/wattpilot|wallbox|auto\b|car\b|\bev\b/i, "mdi:car-electric"], [/k[üu]hl|fridge|gefrier/i, "mdi:fridge"], [/boiler|warmwasser/i, "mdi:water-boiler"],
+  [/klima|air.?con/i, "mdi:air-conditioner"], [/server|nas\b|rack/i, "mdi:server"], [/licht|light|lamp/i, "mdi:lightbulb"],
+];
+// Ersatzformen (24er-Raster), falls HA-Symbole nicht verfügbar sind
+const EFN_GLYPH = {
+  home: "M12 3 2 12h3v8h5v-6h4v6h5v-8h3z",
+  grid: "M8 2h8l-1.4 5H19v2h-4.8l3 13h-2.3L12 12.6 9.1 22H6.8l3-13H5V7h4.4zM10.2 7h3.6l.5-3H9.7z",
+  pv: "M3.5 15 6 4h12l2.5 11zM8 6.2 7.4 9h4V6.2zm5.6 0V9h4l-.6-2.8zM6.9 11l-.6 2.6h5.1V11zm5.7 0v2.6h5.1l-.6-2.6zM11 16h2v3h3v2H8v-2h3z",
+  ev: "M5 11l1.6-4.6A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.4L19 11v7h-2.2v-2H7.2v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm9 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z",
+  plug: "M9 3v5H7v4a5 5 0 0 0 4 4.9V21h2v-4.1a5 5 0 0 0 4-4.9V8h-2V3h-2v5h-2V3z",
+  cloud: "M6.5 19a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 17.6 9 5 5 0 0 1 17.5 19z",
+  arrow: "M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z",
+};
+const EFN_PIN = "M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z";
+const EFN_PLAY = "M8 5.1v13.8L19 12z", EFN_PAUSE = "M6.5 5h4v14h-4zm7 0h4v14h-4z";
+const EFN_RP_SPEED = 3600e3 / 1.25; // Abspielen: eine Stunde in 1,25 s
+const EFN_RP_IDLE = 30000; // Rückblick ohne Bedienung: nach 30 s zurück zu jetzt
+const EFN_ZERO = { imp: 0, exp: 0, dis: 0, chg: 0, pvHome: 0, batHome: 0, gridHome: 0, pvBat: 0, pvGrid: 0, batGrid: 0, gridBat: 0 };
+
+const efnSvg = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const efnClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const efnF = (v) => (Math.round(v * 10) / 10).toString();
+// Punkt auf einem Kreis; Winkel in Grad, 0 = oben, im Uhrzeigersinn
+const efnPt = (cx, cy, r, a) => { const t = (a * Math.PI) / 180; return [cx + r * Math.sin(t), cy - r * Math.cos(t)]; };
+const efnArc = (cx, cy, r, a0, a1) => {
+  if (a1 - a0 <= 0.05) return "";
+  if (a1 - a0 >= 359.95) a1 = a0 + 359.95;
+  const [x0, y0] = efnPt(cx, cy, r, a0), [x1, y1] = efnPt(cx, cy, r, a1);
+  return `M${efnF(x0)} ${efnF(y0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${efnF(x1)} ${efnF(y1)}`;
+};
+const efnHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const efnMix = (a, b, k) => { const x = efnHex(a), y = efnHex(b); if (!x || !y) return a; return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+const efnSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function efnPretty(raw, lang) {
+  const k = String(raw || "").split(".").pop().replace(/^.*_program_/, ""), PR = lang === "de" ? EFN_PROG : {};
+  if (PR[k]) return PR[k];
+  const m = /^([a-z_]+?)_(\d+)$/.exec(k);
+  if (m) return `${PR[m[1]] || m[1][0].toUpperCase() + m[1].slice(1).replace(/_/g, " ")} ${m[2]}${Number(m[2]) >= 30 ? "°" : ""}`;
+  return k ? k[0].toUpperCase() + k.slice(1).replace(/_/g, " ") : "";
+}
+
+/* Symbole: HA zeichnet mdi-Symbole mit <ha-icon>. Den Pfad holen wir einmal aus dessen Shadow-DOM
+ * (ha-icon → ha-svg-icon.path) und zeichnen ihn selbst ins SVG – so skaliert er sauber mit. */
+const EFN_ICONS = new Map(); // Name → Pfad | null | Promise
+function efnIcon(name, lab) {
+  if (!name) return null;
+  const hit = EFN_ICONS.get(name);
+  if (hit !== undefined) return Promise.resolve(hit);
+  if (!lab || !lab.isConnected) return null; // später noch einmal versuchen
+  const p = (async () => {
+    if (!customElements.get("ha-icon")) await Promise.race([customElements.whenDefined("ha-icon"), efnSleep(4000)]);
+    if (!customElements.get("ha-icon")) return null;
+    const el = document.createElement("ha-icon");
+    el.setAttribute("icon", name);
+    el.icon = name;
+    lab.appendChild(el);
+    try {
+      for (let i = 0; i < 50; i++) {
+        await efnSleep(i < 10 ? 60 : 200);
+        const sv = el.shadowRoot && el.shadowRoot.querySelector("ha-svg-icon");
+        let d = sv && sv.path;
+        if (!d && sv && sv.shadowRoot) { const pe = sv.shadowRoot.querySelector("path"); d = pe && pe.getAttribute("d"); }
+        if (d) return d;
+      }
+      return null;
+    } finally { el.remove(); }
+  })();
+  EFN_ICONS.set(name, p);
+  p.then((d) => EFN_ICONS.set(name, d || null), () => EFN_ICONS.set(name, null));
+  return p;
+}
+
+/* ---------- Texte ---------- Deutsch und Englisch; jede andere Sprache von Home Assistant bekommt Englisch. */
+const EFN_T = {
+  de: {
+    "card.name": "PV-Energiefluss (PV Neo)", "card.desc": "Sonne, Haus, Netz, Akku und Geräte in einem Bild, mit Himmel, Tageskurve und Rückblick. Findet die Sensoren selbst.",
+    "n.pv": "Sonne", "n.home": "Haus", "n.battery": "Akku", "n.grid": "Netz", "n.ev": "Wallbox",
+    "st.run": "läuft", "st.finished": "fertig", "st.ready": "bereit", "st.off": "aus", "st.delayed": "Startzeit gesetzt", "st.pause": "Pause",
+    "st.action": "Eingriff nötig", "st.error": "Fehler", "st.prepare": "bereitet vor", "st.slicing": "wird vorbereitet", "st.init": "startet",
+    "st.offline": "offline", "st.nocar": "kein Auto", "st.charging": "lädt", "st.waitcar": "wartet aufs Auto", "st.connected": "Auto da",
+    "st.none": "–", "st.unreachable": "nicht erreichbar",
+    "wx.clear-night": "klar", "wx.cloudy": "bewölkt", "wx.exceptional": "Unwetter", "wx.fog": "Nebel", "wx.hail": "Hagel", "wx.lightning": "Gewitter",
+    "wx.lightning-rainy": "Gewitter, Regen", "wx.partlycloudy": "teilweise bewölkt", "wx.pouring": "starker Regen", "wx.rainy": "Regen",
+    "wx.snowy": "Schnee", "wx.snowy-rainy": "Schneeregen", "wx.sunny": "sonnig", "wx.windy": "windig", "wx.windy-variant": "windig, bewölkt",
+    "dev.none": "nicht eingebunden", "dev.later": "startet später", "dev.door_open": "Tür offen", "dev.door_closed": "Tür zu",
+    "dev.door_locked": "Tür verriegelt", "dev.unload": "ausräumen", "dev.hint": "Antippen: im Fluss anheften/lösen · lange drücken: Details",
+    "na": "nicht verfügbar", "missing": "fehlt", "till": "bis {t}", "today": "heute", "tomorrow": "morgen", "more": "weitere", "planned": "geplant",
+    "page": "Seite", "weather": "Wetter", "close": "Schließen", "flow": "Energiefluss", "rest": "übriges Haus",
+    "rp.name": "Rückblick", "rp.play": "Abspielen", "rp.pause": "Anhalten", "rp.time": "Uhrzeit im Rückblick", "rp.now": "Jetzt", "rp.none": "kein Verlauf",
+    "rp.aria": "Tag zurückspulen", "rp.hint": "Über den Himmel wischen oder tippen: den heutigen Tag zurückspulen",
+    "td.gen": "Erzeugt", "td.self": "selbst genutzt", "td.use": "Verbraucht", "td.aut": "autark",
+    "cv.title": "Heute: Sonne (Fläche), Prognose (gestrichelt), Hausverbrauch (Linie)", "cv.pv": "Sonne", "cv.fc": "Prognose", "cv.home": "Verbrauch",
+    "night": "Nacht", "night_rise": "Nacht · Aufgang {t}", "of_kwp": "{p} % von {k} kWp", "expected": "erwartet {p} %", "of_fc": "{a} von ~{b}",
+    "own": "{p} % eigener Strom", "import": "Bezug", "export": "Einspeisung", "idle": "ruhig",
+    "bat.wait": "wartet", "bat.chg": "lädt {w}", "bat.dis": "entlädt {w}", "bat.full": "voll {t}", "bat.empty": "reicht bis {t}",
+    "co2.title": "CO₂ im Netz", "co2.good": "sauber", "co2.mid": "mittel", "co2.bad": "hoch",
+    "hint.miss": "Noch nicht gefunden: {l}.", "hint.many": "Mehrere gefunden, bitte auswählen: {l}.",
+    "hint.how": "Wähle die Sensoren im Formular aus: im Dashboard „BYD Akku“ oben rechts auf den Stift, sonst „Karte bearbeiten“. Oder trage die Leistungen im Energie-Dashboard ein, dann findet die Karte sie selbst (neuere Home-Assistant-Versionen).",
+    "hint.pv": "Leistung der Sonne", "hint.grid": "Leistung am Netz", "hint.battery": "Leistung des Akkus", "hint.soc": "Ladestand",
+    "err.obj": "{k}: hier gehören Einstellungen in Klammern hin, z. B. {k}: { entity: sensor.… }", "err.list": "{k}: hier gehört eine Liste hin",
+    "ed.found": "Gefunden: {x}", "ed.none": "Nichts gefunden, bitte auswählen", "ed.sec_pv": "Sonne", "ed.sec_grid": "Netz und Haus", "ed.sec_bat": "Akku", "ed.sec_dev": "Geräte", "ed.sec_more": "Wetter, CO₂ und Aussehen",
+    "ed.pv": "Leistung der ganzen Anlage", "ed.pv_h": "Nur nötig, wenn nichts gefunden wurde oder etwas nicht stimmt", "ed.kwp": "Modulleistung {n}",
+    "ed.grid_entity": "Netz: ein Sensor", "ed.grid_entity_h": "Plus = Bezug, Minus = Einspeisung", "ed.grid_invert": "Netz: Vorzeichen umdrehen",
+    "ed.grid_import": "Netz: Bezug (zwei Sensoren)", "ed.grid_export": "Netz: Einspeisung (zwei Sensoren)", "ed.home": "Hausverbrauch", "ed.home_h": "Ohne Angabe: von Fronius oder aus Sonne, Netz und Akku gerechnet",
+    "ed.akku": "Akku anzeigen", "ed.bat_power": "Akku: ein Sensor", "ed.bat_power_h": "Plus = Entladen, Minus = Laden", "ed.bat_invert": "Akku: Vorzeichen umdrehen", "ed.bat_charge": "Akku: Laden (zwei Sensoren)", "ed.bat_discharge": "Akku: Entladen (zwei Sensoren)",
+    "ed.soc": "Ladestand", "ed.reserve": "Notstromreserve", "ed.reserve_h": "Strich im Akku", "ed.capacity": "Nutzbare Kapazität", "ed.capacity_h": "Für „voll um …“ und „reicht bis …“",
+    "ed.auto": "Geräte aus dem Energie-Dashboard", "ed.devices": "Weitere Geräte (Leistung)", "ed.name": "Name", "ed.icon": "Symbol", "ed.steady": "Dauerläufer", "ed.steady_h": "Nur unten in der Leiste, hängt sich nicht von selbst unter das Haus", "ed.hidden": "Ausblenden", "ed.ev": "Wallbox (Leistung)",
+    "ed.wetter": "Wetter am Himmel", "ed.weather": "Wetter-Entität", "ed.co2an": "CO₂ im Netz anzeigen", "ed.title": "Titel", "ed.sky": "Himmel", "ed.day_curve": "Tageskurve", "ed.energy_today": "Balken „Heute“", "ed.fill": "Bildschirmhöhe füllen", "ed.fill_h": "Für Wanddisplays", "ed.max_power": "Größte Leistung", "ed.max_power_h": "Für die Breite der Linien, Standard 10000 W",
+    "ed.language": "Sprache", "ed.lang_auto": "wie Home Assistant",
+  },
+  en: {
+    "card.name": "PV energy flow (PV Neo)", "card.desc": "Sun, home, grid, battery and devices in one picture, with sky, day curve and replay. Finds its sensors by itself.",
+    "n.pv": "Sun", "n.home": "Home", "n.battery": "Battery", "n.grid": "Grid", "n.ev": "Wallbox",
+    "st.run": "running", "st.finished": "done", "st.ready": "ready", "st.off": "off", "st.delayed": "start time set", "st.pause": "paused",
+    "st.action": "needs attention", "st.error": "error", "st.prepare": "preparing", "st.slicing": "being prepared", "st.init": "starting",
+    "st.offline": "offline", "st.nocar": "no car", "st.charging": "charging", "st.waitcar": "waiting for car", "st.connected": "car connected",
+    "st.none": "–", "st.unreachable": "not reachable",
+    "wx.clear-night": "clear", "wx.cloudy": "cloudy", "wx.exceptional": "severe weather", "wx.fog": "fog", "wx.hail": "hail", "wx.lightning": "thunderstorm",
+    "wx.lightning-rainy": "thunderstorm, rain", "wx.partlycloudy": "partly cloudy", "wx.pouring": "heavy rain", "wx.rainy": "rain",
+    "wx.snowy": "snow", "wx.snowy-rainy": "sleet", "wx.sunny": "sunny", "wx.windy": "windy", "wx.windy-variant": "windy, cloudy",
+    "dev.none": "not set up", "dev.later": "starts later", "dev.door_open": "door open", "dev.door_closed": "door closed",
+    "dev.door_locked": "door locked", "dev.unload": "unload", "dev.hint": "Tap: pin to or remove from the flow · hold: details",
+    "na": "not available", "missing": "missing", "till": "until {t}", "today": "today", "tomorrow": "tomorrow", "more": "more", "planned": "planned",
+    "page": "Page", "weather": "Weather", "close": "Close", "flow": "Energy flow", "rest": "rest of home",
+    "rp.name": "Replay", "rp.play": "Play", "rp.pause": "Pause", "rp.time": "Time in the replay", "rp.now": "Now", "rp.none": "no history",
+    "rp.aria": "Rewind the day", "rp.hint": "Swipe or tap the sky: rewind today",
+    "td.gen": "Produced", "td.self": "used at home", "td.use": "Used", "td.aut": "self-sufficient",
+    "cv.title": "Today: sun (area), forecast (dashed), home consumption (line)", "cv.pv": "Sun", "cv.fc": "Forecast", "cv.home": "Consumption",
+    "night": "Night", "night_rise": "Night · sunrise {t}", "of_kwp": "{p}% of {k} kWp", "expected": "expected {p}%", "of_fc": "{a} of ~{b}",
+    "own": "{p}% own power", "import": "Import", "export": "Export", "idle": "idle",
+    "bat.wait": "idle", "bat.chg": "charging {w}", "bat.dis": "discharging {w}", "bat.full": "full {t}", "bat.empty": "lasts until {t}",
+    "co2.title": "CO₂ in the grid", "co2.good": "clean", "co2.mid": "medium", "co2.bad": "high",
+    "hint.miss": "Not found yet: {l}.", "hint.many": "Found more than one, please choose: {l}.",
+    "hint.how": "Choose the sensors in the form: on the “BYD battery” dashboard use the pencil at the top right, otherwise “Edit card”. Or add the power sensors to the energy dashboard and the card finds them by itself (newer Home Assistant versions).",
+    "hint.pv": "solar power", "hint.grid": "grid power", "hint.battery": "battery power", "hint.soc": "state of charge",
+    "err.obj": "{k}: expected settings in braces, for example {k}: { entity: sensor.… }", "err.list": "{k}: expected a list",
+    "ed.found": "Found: {x}", "ed.none": "Nothing found, please choose", "ed.sec_pv": "Sun", "ed.sec_grid": "Grid and home", "ed.sec_bat": "Battery", "ed.sec_dev": "Devices", "ed.sec_more": "Weather, CO₂ and look",
+    "ed.pv": "Power of the whole system", "ed.pv_h": "Only needed if nothing was found or something is wrong", "ed.kwp": "Panel power {n}",
+    "ed.grid_entity": "Grid: one sensor", "ed.grid_entity_h": "Plus = import, minus = export", "ed.grid_invert": "Grid: flip the sign",
+    "ed.grid_import": "Grid: import (two sensors)", "ed.grid_export": "Grid: export (two sensors)", "ed.home": "Home consumption", "ed.home_h": "If empty: from Fronius, or calculated from sun, grid and battery",
+    "ed.akku": "Show the battery", "ed.bat_power": "Battery: one sensor", "ed.bat_power_h": "Plus = discharging, minus = charging", "ed.bat_invert": "Battery: flip the sign", "ed.bat_charge": "Battery: charging (two sensors)", "ed.bat_discharge": "Battery: discharging (two sensors)",
+    "ed.soc": "State of charge", "ed.reserve": "Backup reserve", "ed.reserve_h": "Line inside the battery", "ed.capacity": "Usable capacity", "ed.capacity_h": "For “full at …” and “lasts until …”",
+    "ed.auto": "Devices from the energy dashboard", "ed.devices": "More devices (power)", "ed.name": "Name", "ed.icon": "Icon", "ed.steady": "Always on", "ed.steady_h": "Only in the row at the bottom, does not attach itself below the home", "ed.hidden": "Hide", "ed.ev": "Wallbox (power)",
+    "ed.wetter": "Weather in the sky", "ed.weather": "Weather entity", "ed.co2an": "Show CO₂ in the grid", "ed.title": "Title", "ed.sky": "Sky", "ed.day_curve": "Day curve", "ed.energy_today": "“Today” bars", "ed.fill": "Fill the screen height", "ed.fill_h": "For wall displays", "ed.max_power": "Largest power", "ed.max_power_h": "For the width of the lines, default 10000 W",
+    "ed.language": "Language", "ed.lang_auto": "same as Home Assistant",
+  },
+};
+const efnSprache = (hass, cfg) => {
+  let l = (cfg && cfg.language && cfg.language !== "auto" && cfg.language) || (hass && ((hass.locale && hass.locale.language) || hass.language));
+  if (!l) { try { l = JSON.parse(localStorage.getItem("selectedLanguage") || "null"); } catch (e) { l = null; } l = l || (typeof navigator !== "undefined" && navigator.language) || "en"; }
+  return /^qps/.test(l) ? "qps" : /^de\b/i.test(l) ? "de" : "en";
+};
+// "qps" (nur Prüfung): jeder übersetzte Text steht in ⟦…⟧ – was ohne Klammern erscheint, ist nicht übersetzt
+const efnText = (l, k, v) => {
+  const D = EFN_T[l] || EFN_T.en, t = D[k] != null ? D[k] : EFN_T.en[k] != null ? EFN_T.en[k] : k;
+  const x = t.replace(/\{(\w+)\}/g, (m, n) => (v && v[n] != null ? v[n] : m));
+  return l === "qps" ? `⟦${x}⟧` : x;
+};
+const efnEsc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+const efnObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const efnIds = (x) => (Array.isArray(x) ? x : [x]).filter((e) => typeof e === "string" && e);
+const efnEin = (l) => (l.length > 1 ? l : l[0]);
+const efnOhneLeere = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+const efnNr = (id) => { const m = /(?:mppt|string|module|modul|pv)[_ ]?(?:module_|modul_)?(\d+)/i.exec(id || ""); return m ? m[1] : null; };
+
+/* ---------- Sensoren von selbst finden ----------
+ * Reine Rechnung aus dem, was Home Assistant ohnehin im Browser hat (Zustände, Register), und den Einstellungen des
+ * Energie-Dashboards. Ergebnis: gefundene Teile, je Teil die Quelle („energie“ | „fronius“ | „geraet“) und was es mehrfach gibt. */
+function efnFinden(hass, prefs) {
+  const S = (hass && hass.states) || {}, E = (hass && hass.entities) || {}, D = (hass && hass.devices) || {};
+  const F = { strings: [], grid: null, battery: null, home: null, consumers: [], weather: null, co2: null, quelle: {}, unklar: [], offen: [] };
+  const da = (id) => typeof id === "string" && !!S[id]; // Statistiken ohne Entität (z. B. importiert) haben keine Leistung
+  const at = (id) => (S[id] && S[id].attributes) || {}, von = (id) => (E[id] || {}).platform, tk = (id) => (E[id] || {}).translation_key || "";
+  const ist = (id, dom) => id.startsWith(dom + ".");
+  const jeGeraet = {};
+  for (const id in E) { const d = E[id].device_id; if (d && S[id]) (jeGeraet[d] = jeGeraet[d] || []).push(id); }
+  const name = (id) => { const d = D[(E[id] || {}).device_id]; return (d && (d.name_by_user || d.name)) || at(id).friendly_name || id; };
+  // Leistungssensor zu einem Energiezähler: auf demselben Gerät, mit derselben MPPT-/Modul-Nummer – nur, wenn es genau einen
+  // gibt. Die Wechselstrom-Leistung eines Fronius-Wechselrichters zählt nicht: Bei Hybriden steckt der Akku mit drin.
+  const zumZaehler = (id, o = {}) => {
+    const d = (E[id] || {}).device_id, n = efnNr(id);
+    if (!d || (o.nummer && n == null)) return null;
+    let k = (jeGeraet[d] || []).filter((e) => e !== id && ist(e, "sensor") && at(e).device_class === "power" && efnNr(e) === n && !(von(e) === "fronius" && /power_ac$/.test(tk(e))));
+    const dc = k.filter((e) => /(^|[._])dc([._]|$)/i.test(e) || /(^|_)dc(_|$)/.test(tk(e)));
+    if (dc.length) k = dc;
+    if (k.length > 1 && o.aehnlich) { // z. B. mehrere Kanäle in einem Gerät: der Name mit dem längsten gleichen Anfang
+      const g = (e) => { let i = 0; while (i < e.length && e[i] === id[i]) i++; return i; }, m = Math.max(...k.map(g));
+      k = k.filter((e) => g(e) === m);
+    }
+    return k.length === 1 ? k[0] : null;
+  };
+  const Q = (prefs && prefs.energy_sources) || [], arten = (t) => Q.filter((x) => x && x.type === t);
+  // Leistungen einer Quelle des Energie-Dashboards (stat_rate; kurzzeitig gab es beim Netz eine Liste `power`)
+  const raten = (s) => { const l = [s.stat_rate, ...((s.power || []).map((x) => x && x.stat_rate))].filter(Boolean); return l.length && l.every(da) ? l : null; };
+  // Fronius-Integration von Home Assistant: je Anlage ein Gerät mit den Leistungen des Hauses
+  const fr = {};
+  for (const id in E) if (E[id].platform === "fronius" && E[id].device_id && tk(id) && S[id]) (fr[E[id].device_id] = fr[E[id].device_id] || {})[tk(id)] = id;
+  const anlagen = Object.values(fr).filter((x) => x.power_photovoltaics || x.power_grid_import || x.power_grid);
+  const ausFronius = (id) => ["fronius", "fronius_modbus"].includes(von(id));
+
+  // Sonne
+  const sol = arten("solar").filter((s) => s.stat_energy_from || s.stat_rate).map((s) => { const r0 = raten(s); return { s, id: r0 ? r0[0] : zumZaehler(s.stat_energy_from) }; });
+  const anl = anlagen.filter((x) => x.power_photovoltaics).map((x) => ({ name: anlagen.length > 1 ? name(x.power_photovoltaics) : null, entity: x.power_photovoltaics }));
+  const nimm = (l) => { const da2 = new Set(); F.strings = l.filter((x) => x.entity && !da2.has(x.entity) && da2.add(x.entity)); };
+  const benannt = sol.map((x, i) => ({ name: x.s.name || (/mppt/i.test(x.s.stat_energy_from || x.id || "") ? `MPPT ${i + 1}` : name(x.s.stat_energy_from || x.id)), entity: x.id }));
+  if (sol.length && sol.every((x) => x.id)) { nimm(benannt); F.quelle.pv = "energie"; }
+  else if (anl.length) {
+    nimm([...anl, ...benannt.filter((x) => x.entity && !ausFronius(x.entity))]);
+    F.quelle.pv = "fronius";
+    F.offen = sol.filter((x) => !x.id && !ausFronius(x.s.stat_energy_from)).map((x) => x.s.name || name(x.s.stat_energy_from));
+  } else if (sol.some((x) => x.id)) { nimm(benannt); F.quelle.pv = "energie"; F.offen = sol.filter((x) => !x.id).map((x) => x.s.name || name(x.s.stat_energy_from)); }
+
+  // Netz
+  const netz = arten("grid"), nr = netz.map(raten);
+  if (netz.length && nr.every(Boolean)) { F.grid = { entity: efnEin(nr.flat()) }; F.quelle.grid = "energie"; }
+  else {
+    const g = anlagen.filter((x) => (x.power_grid_import && x.power_grid_export) || x.power_grid);
+    if (g.length === 1) { F.grid = g[0].power_grid_import && g[0].power_grid_export ? { import_entity: g[0].power_grid_import, export_entity: g[0].power_grid_export } : { entity: g[0].power_grid }; F.quelle.grid = "fronius"; }
+    else if (g.length > 1) F.unklar.push("grid"); // zwei Anlagen, vielleicht am selben Netzanschluss: nicht raten
+  }
+
+  // Akku: nur, wenn es eine Quelle im Energie-Dashboard oder einen Ladestand gibt
+  const ak = arten("battery"), B = {};
+  const soc0 = ak.map((s) => s.stat_soc).filter(da), froSoc = Object.values(fr).map((x) => x.state_of_charge).filter(Boolean);
+  const eine = (plat, re) => { const l = Object.keys(E).filter((id) => E[id].platform === plat && S[id] && re.test(id)); return l.length === 1 ? l[0] : null; };
+  const modSoc = Object.keys(E).filter((id) => E[id].platform === "fronius_modbus" && ist(id, "sensor") && S[id] && at(id).device_class === "battery");
+  const soc = soc0.length ? soc0 : froSoc.length ? froSoc : modSoc.length === 1 ? modSoc : efnIds(eine("byd_hvs", /^sensor\..*(state_of_charge|ladestand|ladezustand)$/));
+  if (ak.length || soc.length) {
+    if (soc.length) B.soc_entity = efnEin(soc);
+    const br = ak.map(raten), zs = ak.map((s) => [zumZaehler(s.stat_energy_to, { nummer: true }), zumZaehler(s.stat_energy_from, { nummer: true })]);
+    const fb = anlagen.filter((x) => x.power_battery_charge && x.power_battery_discharge), fp = anlagen.filter((x) => x.power_battery);
+    if (ak.length && br.every(Boolean)) { B.power_entity = efnEin(br.flat()); F.quelle.battery = "energie"; }
+    else if (fb.length) { B.charge_entity = efnEin(fb.map((x) => x.power_battery_charge)); B.discharge_entity = efnEin(fb.map((x) => x.power_battery_discharge)); F.quelle.battery = "fronius"; }
+    else if (fp.length) { B.power_entity = efnEin(fp.map((x) => x.power_battery)); F.quelle.battery = "fronius"; }
+    else if (ak.length && zs.every(([a, b]) => a && b && a !== b)) { B.charge_entity = efnEin(zs.map((x) => x[0])); B.discharge_entity = efnEin(zs.map((x) => x[1])); F.quelle.battery = "geraet"; }
+    const kwh = ak.map((s) => { if (Number(s.capacity) > 0) return Number(s.capacity); const v = da(s.entity_capacity) ? parseFloat(S[s.entity_capacity].state) : NaN; return v > 0 ? (String(at(s.entity_capacity).unit_of_measurement).toLowerCase() === "wh" ? v / 1000 : v) : NaN; });
+    if (kwh.length && kwh.every((v) => v > 0)) B.capacity_kwh = kwh.reduce((a, b) => a + b, 0);
+    else {
+      const typ = eine("byd_hvs", /battery_type$/), mod = eine("byd_hvs", /_modules$/), tue = eine("byd_hvs", /_towers$/), je = typ && /HVS/i.test(S[typ].state) ? 2.56 : typ && /HVM/i.test(S[typ].state) ? 2.76 : 0;
+      const n = mod ? parseFloat(S[mod].state) * (tue ? parseFloat(S[tue].state) : 1) : NaN;
+      if (je && n > 0) B.capacity_kwh = Math.round(je * n * 100) / 100;
+    }
+    const res = Object.keys(E).filter((id) => E[id].platform === "fronius_modbus" && ist(id, "number") && S[id] && (tk(id) === "backup_reserve" || /(notstromreserve|backup_reserve)$/.test(id)));
+    if (res.length === 1) B.reserve_entity = res[0];
+    F.battery = B;
+  }
+
+  // Haus: eigener Zähler, sonst der Verbrauch von Fronius – aber nur, wenn der alles sieht (eine Anlage, keine fremde Sonne)
+  const haus = arten("home").map((s) => s.stat_rate).find(da), A = anlagen.length === 1 ? anlagen[0] : null;
+  const ausA = (ids) => !!A && ids.length > 0 && ids.every((id) => Object.values(A).includes(id));
+  const netzIds = F.grid ? efnIds(F.grid.import_entity || F.grid.entity) : [], quell = netz.map((s) => (s.power_config || {}).stat_rate_from || (s.power_config || {}).stat_rate).filter(Boolean);
+  if (haus) { F.home = { entity: haus }; F.quelle.home = "energie"; }
+  else if (A && A.power_load_consumed && F.strings.length && !F.offen.length && F.strings.every((x) => ausFronius(x.entity)) && (ausA(netzIds) || ausA(quell))) { F.home = { entity: A.power_load_consumed }; F.quelle.home = "fronius"; }
+
+  // Geräte des Energie-Dashboards. `part_of`: steckt schon in einem anderen Gerät (Unterzähler) und zählt nicht doppelt
+  for (const g of (prefs && prefs.device_consumption) || []) {
+    const id = da(g.stat_rate) ? g.stat_rate : zumZaehler(g.stat_consumption, { aehnlich: true });
+    if (id && !F.consumers.some((x) => x.entity === id)) F.consumers.push({ name: g.name || name(g.stat_consumption), entity: id, stat: g.stat_consumption, part_of: g.included_in_stat || null });
+  }
+  for (const g of F.consumers) if (g.part_of && !F.consumers.some((x) => x.stat === g.part_of)) g.part_of = null;
+
+  const wx = Object.keys(S).filter((id) => ist(id, "weather") && S[id].state !== "unavailable").sort();
+  F.weather = wx.find((id) => /^weather\.(forecast_|home$|zuhause$)/.test(id)) || wx[0] || null;
+  const co = Object.keys(E).filter((id) => E[id].platform === "co2signal" && S[id]);
+  const c1 = co.find((id) => /CO2/i.test(at(id).unit_of_measurement || "")), c2 = co.find((id) => at(id).unit_of_measurement === "%");
+  if (c1) F.co2 = { entity: c1, ...(c2 ? { fossil_entity: c2 } : {}) };
+  return F;
+}
+
+/* Eigene Angaben + Gefundenes = was die Karte zeigt. Eigene Angaben gewinnen immer. */
+function efnWirksam(raw, F, l) {
+  const c = { ...raw }, f = F || { strings: [], consumers: [], quelle: {}, unklar: [] }, T = (k) => efnText(l, k);
+  const eigenPv = Array.isArray(raw.strings) && raw.strings.length > 0, einePv = !!(raw.pv && raw.pv.entity);
+  if (!eigenPv) c.strings = einePv ? [{ name: T("n.pv"), entity: raw.pv.entity }] : f.strings.map((x) => ({ ...x, name: x.name || T("n.pv") }));
+  if (!einePv) c.pv = null;
+  const kw = raw.kwp, echt = c.strings.filter((x) => x.entity);
+  if (Array.isArray(kw)) c.strings = c.strings.map((x, i) => (x.kwp == null && Number(kw[i]) > 0 ? { ...x, kwp: Number(kw[i]) } : x));
+  else if (Number(kw) > 0 && echt.length === 1 && echt[0].kwp == null) c.strings = c.strings.map((x) => (x === echt[0] ? { ...x, kwp: Number(kw) } : x));
+  c.kwp_total = !Array.isArray(kw) && Number(kw) > 0 ? Number(kw) : 0;
+  const g = efnOhneLeere(raw.grid), eigenNetz = !!(g.entity || g.import_entity || g.export_entity);
+  c.grid = eigenNetz ? g : { ...(f.grid || {}), ...g };
+  if (raw.battery === false) c.battery = null;
+  else {
+    const b = efnOhneLeere(raw.battery), q = { ...(f.battery || {}) };
+    if (b.power_entity || b.charge_entity || b.discharge_entity) for (const k of ["power_entity", "charge_entity", "discharge_entity"]) delete q[k];
+    const z = { ...q, ...b };
+    c.battery = z.soc_entity || z.power_entity || z.charge_entity || z.discharge_entity ? z : null;
+  }
+  // Der Verbrauch von Fronius passt nur zu Sonne und Netz von Fronius
+  const eigen = eigenPv || einePv || eigenNetz;
+  c.home = raw.home && raw.home.entity ? raw.home : raw.home === false || (Array.isArray(raw.inverters) && raw.inverters.length) ? null : f.home && !(eigen && f.quelle.home === "fronius") ? f.home : null;
+  // Geräte: ohne Angabe oder mit dem Eintrag `auto` die des Energie-Dashboards; eigene Angaben zum selben Sensor ergänzen sie
+  const L = raw.consumers === false ? [] : Array.isArray(raw.consumers) ? raw.consumers : ["auto"], dev = [];
+  for (const x of L) for (const y of x === "auto" ? f.consumers : [x]) {
+    if (!efnObj(y)) continue;
+    const id = efnIds(y.entity)[0], i = id ? dev.findIndex((z) => efnIds(z.entity)[0] === id) : -1;
+    if (i >= 0) dev[i] = x === "auto" ? { ...y, ...dev[i] } : { ...dev[i], ...efnOhneLeere(y) }; else dev.push({ ...y });
+  }
+  c.consumers = dev.filter((x) => !x.hidden);
+  if (raw.weather == null) c.weather = f.weather; else if (raw.weather === false) c.weather = null;
+  if (raw.co2 == null) c.co2 = f.co2; else if (raw.co2 === false) c.co2 = null;
+  // Was fehlt noch? (Zeile unter dem Bild, erst nach der Suche)
+  const G = c.grid || {}, A = c.battery;
+  c.fehlt = !F ? [] : [!c.strings.some((x) => x.entity) && "pv", !(G.entity || (G.import_entity && G.export_entity)) && "grid",
+    A && !(A.power_entity || (A.charge_entity && A.discharge_entity)) && "battery", A && !A.soc_entity && "soc"].filter(Boolean);
+  c.mehrfach = f.unklar.filter((k) => c.fehlt.includes(k));
+  return c;
+}
+// Falsch geformte Angaben gleich nennen (HA zeigt die Meldung statt der Karte, im Formular den Code-Editor)
+function efnPruefen(c, l) {
+  const fehler = (k, v) => { throw new Error(efnText(l, k, v)); };
+  if (!efnObj(c)) fehler("err.obj", { k: "config" });
+  for (const k of ["pv", "grid", "ev", "names", "colors"]) if (c[k] != null && !efnObj(c[k])) fehler("err.obj", { k });
+  for (const k of ["battery", "home"]) if (c[k] != null && c[k] !== false && !efnObj(c[k])) fehler("err.obj", { k });
+  if (c.strings != null && c.strings !== "auto" && !(Array.isArray(c.strings) && c.strings.every(efnObj))) fehler("err.list", { k: "strings" });
+  if (c.consumers != null && c.consumers !== false && !(Array.isArray(c.consumers) && c.consumers.every((x) => x === "auto" || efnObj(x)))) fehler("err.list", { k: "consumers" });
+}
+// Einstellungen der Akku-Steuerung für das Fenster beim Antippen des Akkus: die des Pakets, wenn es die Helfer gibt
+function efnSteuerung(hass) {
+  try { const A = customElements.get("akku-neo-card"), x = A && A.getStubConfig && A.getStubConfig(hass); return (x && x.control) || null; } catch (e) { return null; }
+}
+
+class PvEnergieflussCard extends HTMLElement {
+  // Kartenauswahl: nichts eintragen – die Karte sucht ihre Sensoren selbst
+  static getStubConfig() { return {}; }
+  static async getConfigElement() {
+    if (!customElements.get("ha-form")) await Promise.race([customElements.whenDefined("ha-form"), new Promise((r, f) => setTimeout(() => f(new Error("ha-form")), 10000))]);
+    return document.createElement("pv-energiefluss-card-editor");
+  }
+  getCardSize() { return 10; }
+  getGridOptions() { return { columns: "full", min_columns: 6 }; }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._uid = "n" + Math.random().toString(36).slice(2, 8);
+    this._t = {};
+    this._d = {};
+    this._energy = null;
+    this._energyAt = 0;
+    this._visible = true;
+    this._raf = null;
+    this._last = 0;
+    this._gkey = null;
+    this._warned = new Set();
+    this._iconUses = new Map();
+    this._order = [];
+    this._devState = {};
+    this._rows = [];
+    this._rowsById = {};
+    this._ph = { wave: 0 };
+    this._rp = null; // Rückblick: { t, playing, data } – Zeitpunkt, den die Karte gerade zeigt
+    this._rpData = null;
+  }
+
+  setConfig(config) {
+    const l = efnSprache(this._hass, config);
+    efnPruefen(config, l);
+    this._raw = JSON.parse(JSON.stringify(config));
+    if (this._hass) { this._l = l; this._use(); }
+  }
+  _T(k, v) { return efnText(this._l || "en", k, v); }
+  _pzl() { return this._l === "de" ? " " : ""; } // 49 % / 49%
+  /* Sensoren suchen: einmal, und solange etwas fehlt noch einmal, wenn Home Assistant neue Entitäten hat (höchstens alle 10 s) */
+  async _suchen() {
+    const h = this._hass;
+    if (!h || this._sucht) return;
+    const n = Object.keys(h.states || {}).length, fehlt = this._config && this._config.fehlt.length;
+    if (this._found && !(fehlt && (h.entities !== this._fE || n !== this._fN) && Date.now() - this._fAt > 10000)) return;
+    this._sucht = true; this._fE = h.entities; this._fN = n; this._fAt = Date.now();
+    let prefs = null;
+    try { prefs = await h.callWS({ type: "energy/get_prefs" }); } catch (e) { prefs = null; /* Energie-Dashboard nicht eingerichtet */ }
+    this._prefs = prefs || { energy_sources: [], device_consumption: [] };
+    const neu = efnFinden(this._hass, prefs), gleich = this._found && JSON.stringify(neu) === JSON.stringify(this._found);
+    this._found = neu; this._sucht = false;
+    if (!gleich) { this._energyAt = 0; this._fcAt = 0; this._use(); if (this.isConnected) this.hass = this._hass; }
+  }
+  _use() {
+    const c = JSON.parse(JSON.stringify(efnWirksam(this._raw, this._found, this._l)));
+    c.strings = Array.isArray(c.strings) ? c.strings : [];
+    c.grid = c.grid || {};
+    c.battery = c.battery || null;
+    c.inverters = Array.isArray(c.inverters) ? c.inverters : [];
+    c.ev = c.ev || null;
+    c.consumers = Array.isArray(c.consumers) ? c.consumers : [];
+    c.names = { ...Object.fromEntries(["pv", "home", "battery", "grid", "ev"].map((k) => [k, this._T("n." + k)])), ...efnOhneLeere(c.names) };
+    c.colors = { ...EFN_COLORS, ...(c.colors || {}) };
+    c.max_power = Number(c.max_power) || 10000;
+    c.energy_today = c.energy_today !== false;
+    c.sky = c.sky !== false;
+    c.layout = c.layout || "auto";
+    c.fill = !!c.fill;
+    c.fill_margin = c.fill_margin != null ? Number(c.fill_margin) : 8;
+    c.nav = Array.isArray(c.nav) ? c.nav.filter((n) => n && n.path) : [];
+    c.nav_show = ["always", "never"].includes(c.nav_show) ? c.nav_show : "auto";
+    if (typeof c.co2 === "string") c.co2 = { entity: c.co2 };
+    c.co2 = c.co2 && c.co2.entity ? { good_below: 120, bad_above: 220, ...c.co2 } : null;
+    if (typeof c.weather === "string") c.weather = { entity: c.weather };
+    c.weather = c.weather && c.weather.entity ? c.weather : null;
+    this._config = c;
+    const guess = (n) => { for (const [re, ic] of EFN_GUESS) if (re.test(n || "")) return ic; return "mdi:power-plug"; };
+    this._devDefs = c.consumers.map((k, i) => {
+      const ents = (Array.isArray(k.entity) ? k.entity : [k.entity]).filter(Boolean);
+      return {
+        id: "dv" + i, name: k.name || (this._hass && ents[0] && ((this._hass.states[ents[0]] || {}).attributes || {}).friendly_name) || ents[0] || k.status_entity, entity: ents[0], entities: ents, status: k.status_entity, end: k.end_entity,
+        hideOff: k.hide_off === true, part: !!k.part_of, program: k.program_entity, progress: k.progress_entity, door: k.door_entity, detail: k.detail_entity,
+        warn: (Array.isArray(k.warnings) ? k.warnings : []).map((w) => (typeof w === "string" ? { entity: w } : w)).filter((w) => w && w.entity),
+        warnStates: Array.isArray(k.warn_states) ? k.warn_states.map(String) : ["present", "on", "true", "problem"],
+        thr: k.threshold != null ? Number(k.threshold) : 30, hold: (k.hold_s != null ? Number(k.hold_s) : 120) * 1000,
+        // auto_flow: false = Dauerläufer (Netzwerkschrank, Kühlgeräte): nur im Dock, in den Fluss nur per Antippen
+        autoFlow: k.auto_flow !== false, offText: k.off_text != null && k.off_text !== "" ? String(k.off_text) : null,
+        info: ents[0] || k.status_entity, pin: ents[0] || k.status_entity || "dv" + i, icon: k.icon || guess(k.name),
+      };
+    });
+    if (c.ev) this._devDefs.push({
+      id: "dvEv", name: c.ev.name || c.names.ev, entity: c.ev.entity, entities: c.ev.entity ? [c.ev.entity] : [], status: c.ev.status_entity,
+      mode: c.ev.mode_entity, isEv: true, planned: !c.ev.entity, thr: 20, hold: 60000, warn: [], warnStates: [],
+      info: c.ev.mode_entity || c.ev.entity, pin: "ev:" + (c.ev.entity || ""), icon: c.ev.icon || "mdi:car-electric",
+    });
+    this._devState = {};
+    this._order = [];
+    this._pins = this._loadPins();
+    this._skel = false;
+    this._gkey = null;
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._raw) return;
+    const l = efnSprache(hass, this._raw);
+    if (l !== this._l || !this._config) { this._l = l; this._use(); }
+    this._suchen();
+    const c = this._config;
+    this._readTargets();
+    this._evalDevices();
+    if (!this._G) this._render();
+    else this._checkShift();
+    if (this._dlg && this._dlg.open && this._dlgCard) this._dlgCard.hass = hass;
+    if (c.energy_today) this._fetchEnergy();
+    if (c.energy_today && c.sky && c.day_curve !== false) this._fetchForecast();
+    if (this._rp) this._fetchReplay();
+    this._paintSlow();
+    this._kick();
+  }
+
+  connectedCallback() {
+    if (!this._ro) { this._ro = new ResizeObserver(() => this._render()); this._ro.observe(this); if (this._stage) this._ro.observe(this._stage); }
+    if (!this._onWin) {
+      this._onWin = () => { clearTimeout(this._winT); this._winT = setTimeout(() => this._render(), 120); };
+      window.addEventListener("resize", this._onWin);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", this._onWin);
+    }
+    if (!this._io && "IntersectionObserver" in window) {
+      this._io = new IntersectionObserver((en) => { this._visible = en.some((e) => e.isIntersecting); this._kick(); });
+      this._io.observe(this);
+    }
+    this._onVis = () => this._kick();
+    document.addEventListener("visibilitychange", this._onVis);
+    this._render();
+    this._retryIcons();
+    this._kick();
+  }
+
+  disconnectedCallback() {
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (this._onWin) {
+      window.removeEventListener("resize", this._onWin);
+      if (window.visualViewport) window.visualViewport.removeEventListener("resize", this._onWin);
+      this._onWin = null;
+    }
+    if (this._io) { this._io.disconnect(); this._io = null; }
+    document.removeEventListener("visibilitychange", this._onVis);
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = null;
+    // Ansicht verlassen: beim Zurückkommen wieder „jetzt“
+    clearTimeout(this._rpIdle);
+    this._rp = null;
+    this._rpE = null;
+    this._drag = null;
+    if (this._dragH) this._dragListen(false);
+    if (this._card) this._card.classList.remove("rp");
+  }
+
+  /* ---------- Werte lesen (aus energiefluss-card) ---------- */
+  // Im Rückblick liefern die zeitabhängigen Entitäten ihren Stand zur Rückblick-Zeit, alle übrigen (z. B. Warnungen) den aktuellen
+  _state(id) {
+    if (!id || !this._hass) return undefined;
+    const rp = this._rp;
+    if (rp && rp.data && rp.data.ids.has(id)) return this._rpState(id, rp.t);
+    return this._hass.states[id];
+  }
+  _now() { return this._rp ? this._rp.t : Date.now(); }
+  _lang() { const h = this._hass; return (h && ((h.locale && h.locale.language) || h.language)) || "de"; }
+  _fmtState(id) {
+    const s = this._state(id);
+    if (!s || ["unknown", "unavailable", ""].includes(s.state)) return null;
+    try { if (this._hass.formatEntityState) { const t = this._hass.formatEntityState(s); if (t && t !== s.state) return t; } } catch (e) { /* ältere HA */ }
+    return efnPretty(s.state, this._l);
+  }
+  _devPower(def) {
+    if (!def.entities || def.entities.length < 2) return this._num(def.entity);
+    let s = null;
+    for (const e of def.entities) { const v = this._num(e); if (v != null) s = (s || 0) + v; }
+    return s;
+  }
+  // Summe mehrerer Leistungen (z. B. zwei Akkus); fehlt eine, gibt es keine Summe
+  _sumP(x) { const l = efnIds(x); if (!l.length) return null; let s = 0; for (const id of l) { const v = this._num(id); if (v == null) return null; s += v; } return s; }
+  _num(id, { power = true } = {}) {
+    if (!id) return null;
+    const s = this._state(id);
+    if (!s) { this._missing(id); return null; }
+    const v = parseFloat(s.state);
+    if (!isFinite(v)) return null;
+    if (!power) return v;
+    const u = String(s.attributes.unit_of_measurement || "").toLowerCase();
+    return u === "kw" ? v * 1000 : u === "mw" ? v * 1e6 : v;
+  }
+  _missing(id) {
+    if (this._warned.has(id)) return;
+    this._warned.add(id);
+    console.warn(`[pv-energiefluss-card] Entität nicht gefunden: ${id}`);
+  }
+  _sl() { return this._config.strings; }
+  // Modulleistung zusammen (kWp): Summe der Strings, sonst die eine Angabe für die ganze Anlage
+  // Gesamt nur, wenn jeder String mit Sensor seine kWp hat – sonst stünde die ganze Leistung gegen einen Teil der Module
+  _kwTot() { const l = this._sl().filter((s) => s.entity); return (l.length && l.every((s) => Number(s.kwp) > 0) ? l.reduce((a, s) => a + Number(s.kwp), 0) : 0) || this._config.kwp_total || 0; }
+
+  _readTargets() {
+    const c = this._config;
+    if (!c || !this._hass) return;
+    const t = {}, ok = {};
+    const SL = this._sl();
+    const sv = SL.map((s) => (s.entity ? this._num(s.entity) : 0));
+    ok.strings = sv.map((v) => v != null);
+    t.strings = sv.map((v) => Math.max(0, v || 0));
+    if (c.pv && c.pv.entity) { const v = this._num(c.pv.entity); ok.pv = v != null; t.pv = Math.max(0, v || 0); }
+    else { ok.pv = ok.strings.some((x, i) => x && SL[i].entity); t.pv = t.strings.reduce((a, b) => a + b, 0); }
+    // ein Sensor (+ = Bezug) oder zwei (Bezug und Einspeisung, beide positiv)
+    let grid = null;
+    if (c.grid.entity) grid = this._sumP(c.grid.entity);
+    else if (c.grid.import_entity && c.grid.export_entity) { const a = this._sumP(c.grid.import_entity), b = this._sumP(c.grid.export_entity); grid = a == null || b == null ? null : Math.abs(a) - Math.abs(b); }
+    ok.grid = grid != null;
+    grid = grid || 0;
+    if (c.grid.invert) grid = -grid;
+    t.grid = grid; // + = Bezug
+    let bat = 0;
+    ok.bat = true;
+    if (c.battery) {
+      if (c.battery.power_entity) {
+        const v = this._sumP(c.battery.power_entity);
+        ok.bat = v != null;
+        bat = (v || 0) * (c.battery.invert ? -1 : 1); // + = Entladen
+      } else {
+        const dv = this._sumP(c.battery.discharge_entity), cv = this._sumP(c.battery.charge_entity);
+        ok.bat = dv != null && cv != null;
+        bat = Math.abs(dv || 0) - Math.abs(cv || 0);
+      }
+      const so = efnIds(c.battery.soc_entity).map((id) => this._num(id, { power: false })).filter((v) => v != null); // mehrere Akkus: Mittel
+      t.soc = so.length ? so.reduce((a, b) => a + b, 0) / so.length : null;
+      t.reserve = c.battery.reserve_entity ? this._num(c.battery.reserve_entity, { power: false }) : (c.battery.reserve ?? null);
+    }
+    t.bat = bat;
+    if (c.home && c.home.entity) {
+      const v = this._num(c.home.entity);
+      ok.home = v != null;
+      t.home = Math.abs(v || 0); // Fronius meldet den Verbrauch auch negativ (power_load)
+    } else if (c.inverters.length) {
+      let sum = 0, invOk = true;
+      c.inverters.forEach((inv, i) => {
+        const v = this._num(inv.entity);
+        const optional = inv.optional != null ? inv.optional : i > 0;
+        if (v == null && !optional) invOk = false;
+        sum += v || 0;
+      });
+      ok.home = ok.grid && invOk;
+      t.home = Math.max(0, grid + sum);
+    } else {
+      ok.home = ok.grid && ok.pv && ok.bat;
+      t.home = Math.max(0, t.pv + grid + bat);
+    }
+    t.ok = ok;
+    t.ev = c.ev && c.ev.entity ? Math.max(0, this._num(c.ev.entity) || 0) : null;
+    const sun = this._state(c.sun_entity || "sun.sun");
+    t.elev = sun && sun.attributes && isFinite(sun.attributes.elevation) ? sun.attributes.elevation : null;
+    if (this._rp) t.elev = this._rpElev(this._rp.t);
+    this._t = t;
+    if (!this._d.strings || this._d.strings.length !== t.strings.length) this._d = JSON.parse(JSON.stringify(t));
+  }
+
+  /* Leistung auf Flüsse aufteilen.
+   * Gemessener Netzbezug geht ins Haus (außer der Akku lädt mehr, als die Sonne übrig hat – dann lädt er aus dem Netz).
+   * Einspeisung kommt zuerst von der Sonne. Den Rest des Hauses deckt die Sonne, dann der Akku; übrige Sonne lädt den Akku.
+   * Bis 0.1.1 kam der Netzbezug zuletzt dran: Weil Sonne und Akku als Gleichstrom (vor den Wechselrichter-
+   * Verlusten) gemessen werden, deckten sie das Haus rechnerisch schon ganz, und kleiner Bezug erschien nicht. */
+  _flows(d) {
+    const load = Math.max(0, d.home), pv = Math.max(0, d.pv);
+    const imp = Math.max(0, d.grid), exp = Math.max(0, -d.grid);
+    const dis = Math.max(0, d.bat), chg = Math.max(0, -d.bat);
+    const gridBat = Math.min(imp, Math.max(0, chg - Math.max(0, pv - load)));
+    const gridHome = Math.min(imp - gridBat, load);
+    // Einspeisung kommt zuerst von der Sonne (entlädt der Akku dabei, ist kleine Einspeisung nur Regelspiel)
+    const pvGrid = Math.min(pv, exp);
+    let need = load - gridHome;
+    const pvHome = Math.min(pv - pvGrid, need); need -= pvHome;
+    const batHome = Math.min(dis, need);
+    const pvBat = Math.min(Math.max(0, pv - pvGrid - pvHome), Math.max(0, chg - gridBat));
+    const batGrid = Math.min(Math.max(0, dis - batHome), Math.max(0, exp - pvGrid));
+    return { imp, exp, dis, chg, pvHome, batHome, gridHome, pvBat, pvGrid, batGrid, gridBat };
+  }
+
+  /* ---------- Heutige Energie aus der HA-Statistik (Energie-Einstellungen) ---------- */
+  async _fetchEnergy() {
+    const now = Date.now();
+    if (this._energyBusy || now - this._energyAt < 5 * 60 * 1000) return;
+    this._energyBusy = true;
+    this._energyAt = now;
+    try {
+      const ids = await this._energyIds();
+      const all = [...new Set(Object.values(ids).flat().filter(Boolean))];
+      const res = {};
+      await Promise.all(all.map((id) => this._hass.callWS({
+        type: "recorder/statistic_during_period", statistic_id: id,
+        calendar: { period: "day" }, types: ["change"], units: { energy: "kWh" },
+      }).then((r) => { res[id] = r && isFinite(r.change) ? r.change : 0; }).catch(() => { res[id] = null; })));
+      const sum = (k) => ids[k].reduce((a, id) => a + (res[id] || 0), 0);
+      const e = { pv: sum("pv"), imp: sum("imp"), exp: sum("exp"), bin: sum("bin"), bout: sum("bout") };
+      e.home = Math.max(0, e.pv + e.imp + e.bout - e.exp - e.bin);
+      e.has = { pv: ids.pv.length > 0, grid: ids.imp.length > 0, bat: ids.bin.length > 0 };
+      try { e.split = await this._fetchSplit(ids, e); } catch (err) { e.split = null; }
+      this._energy = e;
+      this._paintSlow();
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Tagesenergie nicht verfügbar", err);
+    } finally {
+      this._energyBusy = false;
+    }
+  }
+  /* Wohin ging der Sonnenstrom, woher kam der Hausstrom? Je 5 Minuten nach derselben Regel wie der Fluss
+   * (Sonne zuerst ins Haus, dann Akku, dann Netz) und aufsummiert – aus Tagessummen allein lässt sich das nicht
+   * trennen (z. B. Akku nachts aus dem Netz geladen). Der laufende Abschnitt bis jetzt kommt aus dem Tageswert. */
+  async _fetchSplit(ids, e) {
+    const mid = new Date(Date.now()); mid.setHours(0, 0, 0, 0);
+    const all = [...new Set(Object.values(ids).flat())];
+    const st = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: mid.toISOString(), statistic_ids: all,
+      period: "5minute", types: ["change"], units: { energy: "kWh" } });
+    const slot = new Map();
+    const get = (t) => { let o = slot.get(t); if (!o) slot.set(t, (o = { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0 })); return o; };
+    for (const k of ["pv", "imp", "exp", "bin", "bout"]) for (const sid of ids[k]) for (const r of (st && st[sid]) || []) get(r.start)[k] += r.change || 0;
+    if (!slot.size) return null;
+    const acc = { pvHome: 0, pvBat: 0, pvGrid: 0, batHome: 0, gridHome: 0, gridBat: 0, batGrid: 0 }, sum = { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0 };
+    const add = (o) => {
+      const home = Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin);
+      const f = this._flows({ home, pv: o.pv, grid: o.imp - o.exp, bat: o.bout - o.bin });
+      for (const k in acc) acc[k] += f[k];
+      return f;
+    };
+    const flo = new Map();
+    for (const [t, o] of slot) { flo.set(t, add(o)); for (const k in sum) sum[k] += o[k]; }
+    const rest = {};
+    for (const k in sum) rest[k] = Math.max(0, (e[k] || 0) - sum[k]);
+    add(rest);
+    // Tageskurve: Leistung je 5 Minuten (kWh × 12 = kW), Punkt in der Mitte des Abschnitts.
+    // o/f = Energie und Aufteilung des Abschnitts (für den Rückblick „bis HH:MM“)
+    e.curve = [...slot.entries()].map(([t, o]) => [typeof t === "number" ? t : Date.parse(t), o, flo.get(t)]).filter((x) => isFinite(x[0])).sort((a, b) => a[0] - b[0])
+      .map(([t, o, f]) => ({ t: t + 150000, pv: o.pv * 12000, home: Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin) * 12000, o, f }));
+    e.curveV = Date.now();
+    return acc;
+  }
+
+  /* Solarprognose aus den Energie-Einstellungen (z. B. Forecast.Solar je Fläche), alle 30 Minuten.
+   * wh_hours: Zeitpunkt = Beginn des Abschnitts, Wert = Wh bis zum nächsten Zeitpunkt. */
+  async _fetchForecast() {
+    const now = Date.now();
+    if (this._fcBusy || now - (this._fcAt || 0) < 30 * 60 * 1000) return;
+    this._fcBusy = true;
+    this._fcAt = now;
+    try {
+      await this._energyIds();
+      const want = new Set();
+      for (const s of this._prefs.energy_sources || []) if (s.type === "solar") (s.config_entry_solar_forecast || []).forEach((id) => want.add(id));
+      if (!want.size) { this._fcData = null; return; }
+      const res = await this._hass.callWS({ type: "energy/solar_forecast" });
+      // je Solarquelle der Energie-Einstellungen: MPPT-/Modul-Nummer und ihre Prognose-Einträge (für die Soll-Marke je String)
+      const tok = (id) => { const m = /(?:mppt|string|module|modul|pv)[_ ]?(?:module_|modul_)?(\d+)/i.exec(id || ""); return m ? m[1] : null; };
+      this._fcSrc = (this._prefs.energy_sources || []).filter((x) => x.type === "solar").map((x) => ({ tok: tok(x.stat_energy_from), ids: x.config_entry_solar_forecast || [] }));
+      const segs = [];
+      for (const id of want) {
+        const wh = res && res[id] && res[id].wh_hours;
+        if (!wh) continue;
+        const ks = Object.keys(wh).map((k) => [Date.parse(k), Number(wh[k]) || 0]).filter((x) => isFinite(x[0])).sort((a, b) => a[0] - b[0]);
+        ks.forEach(([t0, v], i) => {
+          let dur = i + 1 < ks.length ? ks[i + 1][0] - t0 : 0;
+          const prev = i > 0 ? t0 - ks[i - 1][0] : 3600e3;
+          if (!dur || dur > 2 * 3600e3) dur = Math.min(prev, 3600e3); // letzter Abschnitt des Tages
+          segs.push({ t0, t1: t0 + dur, w: v / (dur / 3600e3), wh: v, id });
+        });
+      }
+      this._fcData = segs.length ? { segs, v: now } : null;
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Solarprognose nicht verfügbar", err);
+    } finally {
+      this._fcBusy = false;
+      this._paintCurve();
+    }
+  }
+  _fcAt_(t, ids) { let w = 0; for (const s of this._fcData.segs) if (t >= s.t0 && t < s.t1 && (!ids || ids.includes(s.id))) w += s.w; return w; }
+
+  /* Soll-Leistung je String laut Prognose, jetzt (höchstens alle 30 s neu). Zuordnung String ↔ Solarquelle über die
+   * MPPT-/Modul-Nummer, sonst über die Reihenfolge. Teilen sich Quellen einen Prognose-Eintrag oder passt nichts,
+   * wird die Gesamtprognose nach kWp aufgeteilt. */
+  _expect() {
+    if (!this._fcData) return null;
+    const now = this._now(), rp = !!this._rp;
+    if (!rp && this._exp && now - this._exp.at < 30000 && now >= this._exp.at && this._exp.v === this._fcData.v) return this._exp.w;
+    if (rp && this._expRp && this._expRp.at === now && this._expRp.v === this._fcData.v) return this._expRp.w;
+    const SL = this._sl(), src = this._fcSrc || [];
+    const tok = (id) => { const m = /(?:mppt|string|module|modul|pv)[_ ]?(?:module_|modul_)?(\d+)/i.exec(id || ""); return m ? m[1] : null; };
+    const real = SL.map((s, i) => [s, i]).filter(([s]) => s.entity);
+    const used = src.flatMap((x) => x.ids), shared = used.length !== new Set(used).size;
+    let map = null;
+    if (!shared && src.length) {
+      map = real.map(([s], k) => src.find((x) => x.tok != null && x.tok === tok(s.entity)) || (src.length === real.length ? src[k] : null));
+      if (map.some((x) => !x || !x.ids.length)) map = null;
+    }
+    const w = SL.map(() => null);
+    if (map) real.forEach(([, i], k) => { w[i] = this._fcAt_(now, map[k].ids); });
+    else {
+      const kw = real.reduce((a, [s]) => a + (Number(s.kwp) || 0), 0), tot = this._fcAt_(now);
+      if (kw) real.forEach(([s, i]) => { w[i] = (tot * (Number(s.kwp) || 0)) / kw; });
+    }
+    if (rp) this._expRp = { at: now, v: this._fcData.v, w };
+    else this._exp = { at: now, v: this._fcData.v, w };
+    return w;
+  }
+  async _energyIds() {
+    if (!this._prefs) this._prefs = await this._hass.callWS({ type: "energy/get_prefs" });
+    const ids = { pv: [], imp: [], exp: [], bin: [], bout: [] };
+    for (const s of this._prefs.energy_sources || []) {
+      if (s.type === "solar") ids.pv.push(s.stat_energy_from);
+      // Akku: gesamt, oder (neuere HA) je Richtung getrennt gezählt
+      if (s.type === "battery") { ids.bout.push(s.stat_energy_from, s.stat_energy_to_home, s.stat_energy_to_grid); ids.bin.push(s.stat_energy_to, s.stat_energy_from_grid, s.stat_energy_from_solar); }
+      if (s.type === "grid") {
+        if (s.stat_energy_from) ids.imp.push(s.stat_energy_from);
+        if (s.stat_energy_to) ids.exp.push(s.stat_energy_to);
+        (s.flow_from || []).forEach((f) => ids.imp.push(f.stat_energy_from));
+        (s.flow_to || []).forEach((f) => ids.exp.push(f.stat_energy_to));
+      }
+    }
+    for (const k in ids) ids[k] = ids[k].filter(Boolean);
+    return ids;
+  }
+
+  /* ---------- Rückblick: der heutige Tag aus der HA-Statistik ----------
+   * Zahlen (Leistung, Ladestand, CO₂ …): 5-Minuten-Mittelwerte, dazwischen linear, nach dem letzten Abschnitt bis zum
+   * aktuellen Wert. Alles ohne Statistik (Gerätezustand, Programm, Endzeit, Reserve …): Verlauf, als Treppe.
+   * Wetter: Verlauf mit Attributen (Temperatur). Geholt beim ersten Wischen, danach höchstens alle 2 Minuten neu. */
+  _rpIds() {
+    const c = this._config, num = new Set(), hist = new Set();
+    const add = (set, x) => { for (const id of efnIds(x)) if (id.includes(".")) set.add(id); };
+    for (const s of this._sl()) add(num, s.entity);
+    if (c.pv) add(num, c.pv.entity);
+    for (const k of ["entity", "import_entity", "export_entity"]) add(num, c.grid[k]);
+    if (c.battery) for (const k of ["power_entity", "charge_entity", "discharge_entity", "soc_entity", "reserve_entity"]) add(num, c.battery[k]);
+    if (c.home) add(num, c.home.entity);
+    for (const inv of c.inverters) add(num, inv && inv.entity);
+    if (c.co2) { add(num, c.co2.entity); add(num, c.co2.fossil_entity); }
+    for (const d of this._devDefs) {
+      for (const e of d.entities || []) add(num, e);
+      for (const k of ["status", "end", "program", "progress", "door", "detail", "mode"]) add(hist, d[k]);
+    }
+    for (const id of num) hist.delete(id);
+    return { num: [...num], hist: [...hist] };
+  }
+  async _fetchReplay() {
+    const now = Date.now();
+    if (this._rpBusy || !this._hass || (this._rpToday() && now - this._rpData.at < 120000)) return;
+    this._rpBusy = true;
+    try {
+      const h = this._hass, c = this._config;
+      const m0 = new Date(now); m0.setHours(0, 0, 0, 0);
+      const iso = m0.toISOString();
+      const { num, hist } = this._rpIds();
+      const st = num.length ? await h.callWS({ type: "recorder/statistics_during_period", start_time: iso, statistic_ids: num,
+        period: "5minute", types: ["mean"], units: { power: "W" } }) : {};
+      const mean = new Map(), more = [...hist];
+      for (const id of num) {
+        const pts = ((st && st[id]) || []).map((r) => [(typeof r.start === "number" ? r.start : Date.parse(r.start)) + 150000, r.mean])
+          .filter((p) => isFinite(p[0]) && p[1] != null && isFinite(p[1])).sort((a, b) => a[0] - b[0]);
+        if (pts.length) mean.set(id, pts); else more.push(id);
+      }
+      const hq = (ids, attrs) => (ids.length ? h.callWS({ type: "history/history_during_period", start_time: iso, entity_ids: ids,
+        minimal_response: !attrs, no_attributes: !attrs, significant_changes_only: false }) : Promise.resolve({}));
+      const wxId = c.weather && c.weather.entity;
+      const [hs, wx] = await Promise.all([hq(more, false), wxId ? hq([wxId], true) : Promise.resolve({})]);
+      // Verlauf: [Zeit ms, Zustand, Attribute] – kurze (s/a/lu) und lange Form (state/attributes/last_updated)
+      const steps = (arr) => {
+        let a = null;
+        return (arr || []).map((x) => {
+          const t = x.lu != null ? x.lu * 1000 : Date.parse(x.last_updated || x.last_changed);
+          if (x.a || x.attributes) a = x.a || x.attributes;
+          return [t, x.s != null ? x.s : x.state, a];
+        }).filter((x) => isFinite(x[0]) && x[1] != null);
+      };
+      const step = new Map();
+      for (const id of more) step.set(id, steps(hs && hs[id]));
+      if (wxId) step.set(wxId, steps(wx && wx[wxId]));
+      this._rpData = { at: now, mid: m0.getTime(), mean, step, ids: new Set([...mean.keys(), ...step.keys()]) };
+      this._rpFail = false;
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Rückblick: Verlauf nicht verfügbar", err);
+      this._rpData = null;
+      this._rpFail = true;
+    } finally {
+      this._rpBusy = false;
+      if (this._rp) { this._rp.data = this._rpData; this._rpDirty = true; this._kick(); }
+    }
+  }
+  // Stand einer Entität zur Zeit t (als HA-Zustand, damit _num, formatEntityState usw. unverändert funktionieren)
+  _rpState(id, t) {
+    const D = this._rp.data, live = this._hass.states[id] || { entity_id: id, state: "unknown", attributes: {} };
+    const la = live.attributes || {};
+    const m = D.mean.get(id);
+    if (m) {
+      const power = /^(m?w|kw)$/i.test(String(la.unit_of_measurement || ""));
+      let v;
+      let i = -1, lo = 0, hi = m.length - 1;
+      while (lo <= hi) { const k = (lo + hi) >> 1; if (m[k][0] <= t) { i = k; lo = k + 1; } else hi = k - 1; }
+      if (i < 0) v = m[0][1];
+      else if (i < m.length - 1) {
+        const [t0, v0] = m[i], [t1, v1] = m[i + 1];
+        v = t1 - t0 > 15 * 60e3 ? v0 : v0 + ((v1 - v0) * (t - t0)) / (t1 - t0); // Lücken (HA aus) nicht überbrücken
+      } else {
+        // nach dem letzten Abschnitt (bis ~10 min alt): zum aktuellen Wert hin
+        const [t0, v0] = m[i], now = Date.now();
+        let lv = parseFloat(live.state);
+        if (power && isFinite(lv)) { const u = String(la.unit_of_measurement).toLowerCase(); lv *= u === "kw" ? 1000 : u === "mw" ? 1e6 : 1; }
+        v = isFinite(lv) && now > t0 ? v0 + (lv - v0) * efnClamp((t - t0) / (now - t0), 0, 1) : v0;
+      }
+      return { ...live, entity_id: id, state: String(v), attributes: power ? { ...la, unit_of_measurement: "W" } : la };
+    }
+    const s = D.step.get(id);
+    if (s && s.length) {
+      let e = s[0];
+      for (const x of s) { if (x[0] <= t) e = x; else break; }
+      return { ...live, entity_id: id, state: String(e[1]), attributes: e[2] ? { ...la, ...e[2] } : la };
+    }
+    return { ...live, entity_id: id, state: "unknown" };
+  }
+  // Sonnenhöhe zur Rückblick-Zeit, genähert (für Himmelsfarbe, Sterne, Tag/Nacht)
+  _rpElev(t) {
+    const dt = this._dayTimes(), cfg = (this._hass && this._hass.config) || {};
+    if (!dt || dt.set <= dt.rise) return null;
+    const lat = isFinite(cfg.latitude) ? cfg.latitude : 48;
+    const d = new Date(t), doy = Math.round((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const decl = 23.44 * Math.sin((2 * Math.PI * (284 + doy)) / 365);
+    const emax = Math.max(5, 90 - Math.abs(lat - decl));
+    if (t >= dt.rise && t <= dt.set) return emax * Math.sin((Math.PI * (t - dt.rise)) / (dt.set - dt.rise));
+    return -Math.min(40, ((t < dt.rise ? dt.rise - t : t - dt.set) / 3600e3) * 11);
+  }
+  // Energie von Mitternacht bis t (aus den 5-Minuten-Abschnitten der Tageskurve)
+  _energyUpTo(t) {
+    const e = this._energy;
+    if (!e || !e.curve || !e.curve.length || !e.curve[0].o) return null;
+    const r = { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0 }, sp = { pvHome: 0, pvBat: 0, pvGrid: 0, batHome: 0, gridHome: 0, gridBat: 0, batGrid: 0 };
+    for (const p of e.curve) {
+      const k = efnClamp((t - (p.t - 150000)) / 300000, 0, 1);
+      if (k <= 0) break;
+      for (const x in r) r[x] += (p.o[x] || 0) * k;
+      for (const x in sp) sp[x] += (p.f[x] || 0) * k;
+    }
+    r.home = Math.max(0, r.pv + r.imp + r.bout - r.exp - r.bin);
+    r.has = e.has;
+    r.split = sp;
+    return r;
+  }
+  _eShown() { return this._rp ? this._rpE || null : this._energy; }
+  /* Zeitachse des Himmels: Bogen = Sonnenauf- bis -untergang (wie Sonne und Tageskurve), links und rechts davon die Nacht
+   * (Mitternacht bis Aufgang, Untergang bis Mitternacht), zusammengedrückt. */
+  _rpAxis() {
+    const G = this._G, Q = this._arcQ, dt = this._dayTimes();
+    const m0 = new Date(Date.now()); m0.setHours(0, 0, 0, 0);
+    const mid = m0.getTime(), end = mid + 864e5;
+    if (!G || !Q || !dt || dt.rise <= mid || dt.set >= end || dt.set <= dt.rise) return { mid, segs: [[0, G ? G.W : 1, mid, end]] };
+    return { mid, segs: [[0, Q.x0, mid, dt.rise], [Q.x0, Q.x1, dt.rise, dt.set], [Q.x1, G.W, dt.set, end]] };
+  }
+  _xToT(x) {
+    const { segs } = this._rpAxis();
+    for (let i = 0; i < segs.length; i++) {
+      const [a, b, ta, tb] = segs[i];
+      if (x <= b || i === segs.length - 1) return ta + ((efnClamp(x, a, b) - a) / Math.max(1e-6, b - a)) * (tb - ta);
+    }
+    return Date.now();
+  }
+  _tToX(t) {
+    const { segs } = this._rpAxis();
+    for (let i = 0; i < segs.length; i++) {
+      const [a, b, ta, tb] = segs[i];
+      if (t <= tb || i === segs.length - 1) return a + ((efnClamp(t, ta, tb) - ta) / Math.max(1, tb - ta)) * (b - a);
+    }
+    return 0;
+  }
+
+  /* ---------- Geräte: Zustand, Text und wer im Fluss hängt (aus energiefluss-card) ---------- */
+  _evalDevices() {
+    const c = this._config;
+    if (!c || !this._hass) return;
+    const lang = this._lang(), W = (w) => this._fmtW(w, lang), T = (k, v) => this._T(k, v);
+    const now = this._now();
+    const rows = [];
+    let sum = 0;
+    for (const def of this._devDefs) {
+      const p = def.planned ? null : this._devPower(def);
+      const noPower = !def.isEv && !def.planned && !(def.entities && def.entities.length);
+      let on = p != null && p > def.thr;
+      if (p != null && !def.part) sum += Math.max(0, p);
+      let txt = def.planned ? (c.ev && c.ev.planned) || T("dev.none") : p == null ? (noPower ? T("st.off") : "–") : on ? W(p) : def.offText || T("st.off");
+      let running = false, pct = null, nodeTxt = null, tip = "", prog = null;
+      if (def.isEv && def.status && this._state(def.status)) {
+        const raw = String(this._state(def.status).state), ek = EFN_EV_STATUS[raw.toLowerCase()], et = ek ? T("st." + ek) : raw;
+        if (!on) txt = et;
+        const mode = def.mode && this._state(def.mode) ? this._fmtState(def.mode) : "";
+        if (mode) prog = mode;
+        tip = `${def.name}${mode ? ` · ${mode}` : ""} · ${et}`;
+      } else if (def.status && this._state(def.status)) {
+        const raw = String(this._state(def.status).state).toLowerCase();
+        const sk = EFN_STATUS[raw], st = sk ? T("st." + sk) : raw;
+        if (!on && sk !== "off" && !["unknown", "unavailable"].includes(raw)) txt = st;
+        const end = def.end && this._state(def.end) ? Date.parse(this._state(def.end).state) : NaN;
+        const hhmm = isFinite(end) ? new Date(end).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : null;
+        const busy = EFN_BUSY.includes(raw);
+        prog = busy && def.program ? this._fmtState(def.program) : null;
+        const pr = busy && def.progress ? this._num(def.progress, { power: false }) : null;
+        if (pr != null && raw !== "delayedstart") pct = Math.max(0, Math.min(100, Math.round(pr)));
+        const door = def.door && this._state(def.door) ? String(this._state(def.door).state).toLowerCase() : null;
+        const det = busy && def.detail ? this._fmtState(def.detail) : null;
+        if (raw === "run" || raw === "running") {
+          running = true;
+          const till = hhmm ? T("till", { t: hhmm }) : "";
+          txt = (on ? W(p) : T("st.run")) + (det ? ` · ${det}` : "") + (hhmm ? ` · ${till}` : "");
+          nodeTxt = pct != null ? `${pct}${this._pzl()}%${hhmm ? ` · ${till}` : ""}` : det ? `${det}${hhmm ? ` · ${till}` : ""}` : hhmm ? till : null;
+        } else if (raw === "pause") {
+          txt = `${T("st.pause")}${pct != null ? ` · ${pct}${this._pzl()}%` : ""}`;
+        } else if (raw === "delayedstart") {
+          txt = hhmm ? `${T("dev.later")} · ${T("till", { t: hhmm })}` : T("st.delayed");
+        } else if (raw === "finished" && !on) {
+          txt = T("st.finished") + (door === "open" ? ` · ${T("dev.door_open")}` : def.door ? ` · ${T("dev.unload")}` : "");
+        } else if (!on && door === "open" && def.door) {
+          txt = T("dev.door_open");
+        }
+        const parts = [prog, det, pct != null ? `${pct}${this._pzl()}%` : null, hhmm && busy ? T("till", { t: hhmm }) : null, on ? W(p) : null,
+          door ? T(door === "open" ? "dev.door_open" : door === "locked" ? "dev.door_locked" : "dev.door_closed") : null].filter(Boolean);
+        tip = `${def.name}: ${st}${parts.length ? " · " + parts.join(" · ") : ""}`;
+      }
+      if (noPower) on = running;
+      const warns = (def.warn || []).filter((w) => { const ws = this._state(w.entity); return ws && def.warnStates.includes(String(ws.state).toLowerCase()); })
+        .map((w) => w.text || (this._state(w.entity).attributes || {}).friendly_name || w.entity);
+      if (warns.length) {
+        if (!on && !running) txt = warns.join(" · ");
+        tip = `${tip || def.name} · ⚠ ${warns.join(" · ")}`;
+      }
+      rows.push({ def, p: p || 0, hasP: p != null && !noPower, on, running, active: on || running, txt, nodeTxt, pct, prog, tip, warn: warns.length > 0 });
+    }
+    // Wer hängt im Fluss? Läuft, angeheftet, oder lief vor kurzem (Nachlauf gegen Flackern).
+    // Im Rückblick eigene Reihenfolge ohne Nachlauf – Zeitsprünge sollen den Stand von „jetzt“ nicht verstellen.
+    if (this._rp) {
+      this._rpOrder = [];
+      for (const r of rows) {
+        r.pinned = this._pins.has(r.def.pin);
+        r.inFlow = !r.def.planned && ((r.active && r.def.autoFlow !== false) || r.pinned);
+        if (r.inFlow) this._rpOrder.push(r.def.id);
+      }
+    } else for (const r of rows) {
+      const id = r.def.id, ds = this._devState[id] || (this._devState[id] = { last: 0, inFlow: false });
+      if (r.active) ds.last = now;
+      const pinned = this._pins.has(r.def.pin);
+      const auto = r.def.autoFlow !== false;
+      const want = !r.def.planned && (pinned || (auto && (r.active || (ds.inFlow && now - ds.last < r.def.hold))));
+      if (want !== ds.inFlow) {
+        ds.inFlow = want;
+        this._order = this._order.filter((x) => x !== id);
+        if (want) this._order.push(id);
+      }
+      r.inFlow = want;
+      r.pinned = pinned;
+    }
+    this._rows = rows;
+    this._rowsById = Object.fromEntries(rows.map((r) => [r.def.id, r]));
+    this._devSum = sum;
+  }
+
+  _pinKey() { return "pv-energiefluss-pins:" + (this._config.pin_key || this._config.title || "standard"); }
+  _loadPins() {
+    try { return new Set(JSON.parse(localStorage.getItem(this._pinKey()) || "[]")); } catch (e) { return new Set(); }
+  }
+  _savePins() { try { localStorage.setItem(this._pinKey(), JSON.stringify([...this._pins])); } catch (e) { /* privates Fenster o. ä. */ } }
+  _togglePin(def) {
+    if (this._pins.has(def.pin)) this._pins.delete(def.pin); else this._pins.add(def.pin);
+    this._savePins();
+    this._evalDevices();
+    this._paintSlow();
+    this._kick();
+  }
+
+  /* ---------- Formate ---------- */
+  _fmtW(w, lang) { const [n, u] = this._fmtWp(w, lang); return `${n} ${u}`; }
+  _fmtWp(w, lang) {
+    const a = Math.abs(w || 0);
+    if (a < 1000) return [String(Math.round(a)), "W"];
+    const dg = a < 10000 ? 2 : 1;
+    return [(a / 1000).toLocaleString(lang, { minimumFractionDigits: dg, maximumFractionDigits: dg }), "kW"];
+  }
+  _fmtK(v, lang, unit = true) { const s = (v || 0).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); return unit ? `${s} kWh` : s; }
+  _clock(ms, lang) { return new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }); }
+  _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+  // Ladestand mit battery.soc_decimals Nachkommastellen (0–2, Standard 1 = Auflösung des Fronius-Sensors); volle 100 % ohne Kommastelle
+  _fmtSoc(v, lang) {
+    const b = this._config.battery || {}, n = b.soc_decimals == null ? NaN : Number(b.soc_decimals);
+    let dg = Number.isFinite(n) ? efnClamp(Math.round(n), 0, 2) : 1;
+    if (Number(Number(v).toFixed(dg)) >= 100) dg = 0;
+    return Number(v).toLocaleString(lang, { minimumFractionDigits: dg, maximumFractionDigits: dg });
+  }
+  // Schrift des Ladestands verkleinern, wenn die Zahl zu breit für die Blase ist; die Blase bleibt gleich groß
+  _fitBat(ir) {
+    const v = this._batVal; if (!v || !v.t) return;
+    // Ziffern sind gleich breit: Die Breite hängt nur an der Zeichenzahl (Rückblick misst nicht jedes Bild neu)
+    const key = `${v.n.textContent.length}|${v.u.textContent}|${efnF(ir)}`;
+    if (v.key === key) return;
+    const set = (fs) => { v.t.setAttribute("font-size", efnF(fs)); v.u.setAttribute("font-size", efnF(fs * 0.55)); v.u.setAttribute("dx", efnF(fs * 0.12)); };
+    set(v.base);
+    let w = 0; try { w = v.t.getComputedTextLength(); } catch (_) { w = 0; }
+    if (!(w > 0)) return; // unsichtbar: beim nächsten Bild erneut messen
+    const max = ir * 1.45; // Luft zum Ring, der Schatten um die Ziffern zählt mit
+    if (w > max) set(Math.max(v.base * 0.55, Math.floor((v.base * max * 2) / w) / 2));
+    v.key = key;
+  }
+  _attr(el, k, v) { if (el && el.getAttribute(k) !== v) el.setAttribute(k, v); }
+  _sty(el, k, v) { if (el && el.style.getPropertyValue(k) !== v) { if (v) el.style.setProperty(k, v); else el.style.removeProperty(k); } }
+  _show(el, on) { if (!el) return; const v = on ? "" : "none"; if (el.style.display !== v) el.style.display = v; }
+  _reduce() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
+  /* ---------- Symbole ---------- */
+  _iconTo(el, name, fb) {
+    if (!el) return;
+    el.dataset.icon = name || "";
+    const hit = EFN_ICONS.get(name);
+    el.setAttribute("d", typeof hit === "string" ? hit : EFN_GLYPH[fb] || EFN_GLYPH.plug);
+    this._iconUses.set(el, { name, fb });
+    if (typeof hit !== "string" && hit !== null) {
+      const p = efnIcon(name, this._lab);
+      if (p) p.then((d) => { if (d && el.dataset.icon === name) el.setAttribute("d", d); });
+    }
+  }
+  _retryIcons() {
+    for (const [el, u] of this._iconUses) {
+      if (!el.isConnected) { this._iconUses.delete(el); continue; }
+      if (typeof EFN_ICONS.get(u.name) !== "string") this._iconTo(el, u.name, u.fb);
+    }
+  }
+
+  /* ---------- Aufbau ---------- */
+  _buildSkeleton() {
+    const c = this._config, root = this.shadowRoot, T = (k, v) => efnEsc(this._T(k, v));
+    const bar = () => `<div class="tb"><i class="s-pv"></i><i class="s-bat"></i><i class="s-grid"></i></div>`;
+    root.innerHTML = `<style>${EFN_CSS}</style><ha-card><div class="head" hidden><span class="title"></span><span class="now"></span></div>`
+      + `<div class="stage"></div><div class="hint" role="status" hidden></div>`
+      + `<div class="rpr" hidden><button class="rpb rpplay" type="button" aria-label="${T("rp.play")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${EFN_PLAY}"/></svg></button>`
+      + `<span class="rplbl">${T("rp.name")}</span><input class="rps" type="range" min="0" max="1440" step="5" value="0" aria-label="${T("rp.time")}">`
+      + `<b class="rptm"></b><button class="rpb rpnow" type="button">${T("rp.now")}</button></div>`
+      + `<div class="today" hidden><div class="tr gen"><div class="tl"><b>${T("td.gen")}</b><span></span></div>${bar()}<div class="tk"><b></b><span>${T("td.self")}</span></div></div>`
+      + `<div class="tr use"><div class="tl"><b>${T("td.use")}</b><span></span></div>${bar()}<div class="tk"><b></b><span>${T("td.aut")}</span></div></div></div>`
+      + `<div class="dock"></div><div class="lab" aria-hidden="true"></div></ha-card>`;
+    const card = root.querySelector("ha-card");
+    card.style.setProperty("--efn-pv", c.colors.pv);
+    card.style.setProperty("--efn-bat", c.colors.battery);
+    card.style.setProperty("--efn-grid", c.colors.grid);
+    card.style.setProperty("--efn-ev", c.colors.ev);
+    this._card = card;
+    this._stage = root.querySelector(".stage");
+    this._lab = root.querySelector(".lab");
+    this._svg = null;
+    const head = root.querySelector(".head");
+    if (c.title) { head.hidden = false; head.querySelector(".title").textContent = c.title; this._headNow = head.querySelector(".now"); }
+    else this._headNow = null;
+    const tr = (cls) => { const r = root.querySelector(".tr." + cls); return { sum: r.querySelector(".tl span"), segs: [...r.querySelectorAll(".tb i")], kpi: r.querySelector(".tk b") }; };
+    this._today = { box: root.querySelector(".today"), gen: tr("gen"), use: tr("use") };
+    {
+      // Rückblick-Leiste: abspielen/anhalten, Schieber über den ganzen Tag, zurück zu jetzt
+      const box = root.querySelector(".rpr");
+      const R = { box, play: box.querySelector(".rpplay"), icon: box.querySelector(".rpplay path"), range: box.querySelector(".rps"), time: box.querySelector(".rptm"), now: box.querySelector(".rpnow") };
+      R.play.addEventListener("click", () => this._rpTogglePlay());
+      R.now.addEventListener("click", () => this._rpExit());
+      R.range.addEventListener("input", () => { const a = this._rpAxis(); this._rpScrub(a.mid + Number(R.range.value) * 60e3, true); });
+      R.range.addEventListener("change", () => this._rpRelease());
+      R.range.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._rpExit(); } });
+      this._rpRow = R;
+    }
+    const hint = root.querySelector(".hint");
+    hint.hidden = !c.fehlt.length;
+    if (c.fehlt.length) {
+      const li = (a) => a.map((k) => this._T("hint." + k)).join(", "), x = c.fehlt.filter((k) => !c.mehrfach.includes(k));
+      for (const t of [x.length && this._T("hint.miss", { l: li(x) }), c.mehrfach.length && this._T("hint.many", { l: li(c.mehrfach) })].filter(Boolean)) { const b = document.createElement("b"); b.textContent = t; hint.appendChild(b); }
+      const p = document.createElement("span"); p.textContent = this._T("hint.how"); hint.appendChild(p);
+    }
+    this._buildDock();
+    if (this._ro) this._ro.observe(this._stage);
+    this._skel = true;
+    this._gkey = null;
+  }
+
+  _buildDock() {
+    const c = this._config, box = this.shadowRoot.querySelector(".dock");
+    box.textContent = "";
+    const mk = (cls, name, icon, fb) => {
+      const el = document.createElement("div");
+      el.className = "dk" + (cls ? " " + cls : "");
+      el.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></div><div class="dn"></div><div class="dv"></div><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="${EFN_PIN}"/></svg>`;
+      el.querySelector(".dn").textContent = name;
+      this._iconTo(el.querySelector(".ic path"), icon, fb);
+      box.appendChild(el);
+      return el;
+    };
+    this._dock = this._devDefs.map((def) => {
+      const el = mk("", def.name, def.icon, def.isEv ? "ev" : "plug");
+      if (def.info && !def.planned) {
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        this._pressable(el, () => this._togglePin(def), () => this._moreInfo(def.info));
+      }
+      return { def, el, v: el.querySelector(".dv") };
+    });
+    this._navEls = c.nav.map((nv) => {
+      const el = mk("navt", nv.hint || this._T("page"), nv.icon || "mdi:arrow-right-circle-outline", "arrow");
+      el.querySelector(".dv").textContent = `${nv.name || nv.path} ›`;
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      const go = () => this._navigate(nv.path);
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      el.hidden = true;
+      return el;
+    });
+    box.hidden = !this._dock.length && !this._navEls.length;
+  }
+
+  // Wie groß wird die Zeichnung? Breit (quer) oder hoch (Handy, Display hochkant)
+  _measure() {
+    const c = this._config, st = this._stage;
+    const wpx = (st && st.clientWidth) || 0;
+    if (!wpx) return null;
+    const fill = this._card.classList.contains("fill");
+    const hpx = fill ? st.clientHeight : 0;
+    let mode = c.layout === "wide" ? "wide" : c.layout === "compact" ? "tall" : null;
+    if (!mode) mode = wpx >= 600 && (!hpx || wpx / hpx >= 1.15) ? "wide" : "tall";
+    let W, H;
+    if (mode === "wide") { H = 560; W = hpx ? efnClamp((560 * wpx) / hpx, 880, 1500) : 980; }
+    else {
+      // hoch: breitere Karten (iPad hochkant) bekommen mehr Breite statt größerer Schrift
+      W = efnClamp(wpx / 1.45, 400, 640);
+      H = hpx ? efnClamp((W * hpx) / wpx, 550, 1150) : 550;
+      // flache Bühne (z. B. Tablet mit Seitenleiste): breiter zeichnen statt seitlich Rand zu lassen
+      if (hpx && (W * hpx) / wpx < 550) W = efnClamp((550 * wpx) / hpx, 400, 780);
+    }
+    // ohne Geräte bliebe unten eine leere Fläche: Zeichnung gleich, nur der Ausschnitt ist niedriger
+    const ohne = !hpx && (!this._devDefs.length || c.devices_in_flow === false) && !(c.consumers.length && c.devices_in_flow !== false);
+    H = Math.round(H / 10) * 10;
+    return { mode, W: Math.round(W / 10) * 10, H, V: ohne ? (mode === "wide" ? 430 : 420) : H };
+  }
+
+  _geom({ mode, W, H, V }) {
+    const G = { mode, W, H, V, wide: mode === "wide" };
+    if (G.wide) {
+      // Netz und Akku haben ihre Beschriftung außen daneben (darunter ist Platz für die Geräte)
+      const cx = W / 2, gx = Math.max(cx - 330, 216), aw = Math.min(W * 0.46, 560);
+      Object.assign(G, {
+        pv: { x: cx, y: 150, r: 54, rw: 7 }, home: { x: cx, y: 318, r: 70, rw: 9 },
+        grid: { x: gx, y: 318, r: 50, rw: 6 }, bat: { x: W - gx, y: 318, r: 50, rw: 3 }, sideLbl: true,
+        sat: { y: 470, r: 25, gap: 100, max: Math.max(3, Math.min(9, Math.floor((W - 160) / 100))), chars: 14 },
+        arc: { x0: cx - aw, x1: cx + aw, y0: 232, apex: 38 }, sky: 330,
+        f: { big: 30, val: 24, small: 22, lbl: 12.5, sub: 12, tiny: 11 },
+        rib: { min: 2.2, max: 13, gap: 26 },
+        legend: { x: cx + 54 + 30, y: 150, w: 200, rows: 5 }, pvLbl: { x: cx - 54 - 30, y: 150 },
+        chip: { y: 26 },
+      });
+    } else {
+      // zusätzliche Höhe (iPad hochkant, Füll-Modus): Ebenen rücken auseinander, Knoten wachsen leicht mit,
+      // die Geräte bleiben unten
+      const ex = H - 550, s = 1 + 0.25 * efnClamp(ex / 450, 0, 1);
+      const cx = W / 2, gx = Math.max(62 * s, W * 0.155), sat = Math.max(4, Math.min(7, Math.floor((W - 40) / (90 * s))));
+      const py = 142 + 0.16 * ex, hy = 312 + 0.46 * ex;
+      const sr = 23 * s;
+      Object.assign(G, {
+        pv: { x: cx, y: py, r: 44 * s, rw: 6 * s }, home: { x: cx, y: hy, r: 58 * s, rw: 8 * s },
+        grid: { x: gx, y: hy - 4, r: 38 * s, rw: 5 * s }, bat: { x: W - gx, y: hy - 4, r: 38 * s, rw: 3 },
+        sat: { y: H - sr - 52 * s, r: sr, gap: Math.min(100 * s, (W - 30) / sat), max: sat, chars: 11 },
+        arc: { x0: cx - Math.min(136 * s, W * 0.34), x1: cx + Math.min(136 * s, W * 0.34), y0: 92 + 0.1 * ex, apex: 22 + 0.03 * ex }, sky: hy + 20,
+        f: { big: 26 * s, val: 20 * s, small: 18 * s, lbl: 11.5 * s, sub: 11 * s, tiny: 10.5 * s },
+        rib: { min: 2 * s, max: 10 * s, gap: 22 * s },
+        legend: { x: cx + 44 * s + 18, y: py, w: 120, rows: 4 }, pvLbl: { x: cx - 44 * s - 18, y: py },
+        chip: { y: 22 * s },
+      });
+    }
+    return G;
+  }
+
+  _render() {
+    const c = this._config;
+    if (!c || !this.shadowRoot || !this._hass) return;
+    if (!this._skel) this._buildSkeleton();
+    this._applyFill();
+    const m = this._measure();
+    if (!m) return;
+    const key = `${m.mode}:${m.W}x${m.H}/${m.V}`;
+    // Im Rückblick bleibt die Zeichnung stehen: Die eingeblendete Leiste verkleinert im Füll-Modus die Bühne, die Zeichnung
+    // wird dann nur etwas kleiner dargestellt statt neu gebaut. Beim Zurück zu „jetzt“ passt die alte Größe wieder.
+    if (this._rp && this._G && key !== this._gkey) { this._applyNav(); this._kick(); return; }
+    if (key !== this._gkey) {
+      this._gkey = key;
+      this._G = this._geom(m);
+      this._buildSvg();
+      this._satSig = null;
+      this._curveSig = null;
+      if (this._hass && this._t.ok) { this._paint(0); this._paintCurve(); }
+      this._paintRp();
+    }
+    this._applyNav();
+    this._kick();
+  }
+
+  _buildSvg() {
+    const G = this._G, c = this._config, col = c.colors, u = this._uid, f = G.f;
+    for (const el of [...this._iconUses.keys()]) if (!el.isConnected || (this._svg && this._svg.contains(el))) this._iconUses.delete(el);
+    if (this._svg) this._svg.remove();
+    const svg = efnSvg("svg", { viewBox: `0 0 ${G.W} ${G.V}`, role: "img", preserveAspectRatio: "xMidYMid meet", class: G.mode });
+    this._stage.appendChild(svg);
+    this._svg = svg;
+    const defs = efnSvg("defs", {}, svg);
+    // Himmel: Verlauf von oben, Farbe nach Sonnenhöhe und Wetter (in _paintSky)
+    const sky = efnSvg("linearGradient", { id: u + "sky", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    this._skyStops = [0, 0.55, 1].map((o) => efnSvg("stop", { offset: o, "stop-color": "#9CC8F5", "stop-opacity": 0 }, sky));
+    const aura = (id, color, a = 0.42) => {
+      const g = efnSvg("radialGradient", { id: u + id }, defs);
+      efnSvg("stop", { offset: 0, "stop-color": color, "stop-opacity": a }, g);
+      efnSvg("stop", { offset: 0.55, "stop-color": color, "stop-opacity": a * 0.3 }, g);
+      efnSvg("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 }, g);
+    };
+    aura("apv", col.pv); aura("asun", col.pv, 0.55); aura("abat", col.battery, 0.3); aura("agrid", col.grid, 0.3);
+    const disc = efnSvg("linearGradient", { id: u + "disc", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    efnSvg("stop", { offset: 0, style: "stop-color: var(--efn-disc-a)" }, disc);
+    efnSvg("stop", { offset: 1, style: "stop-color: var(--efn-disc-b)" }, disc);
+    const liq = efnSvg("linearGradient", { id: u + "liq", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    this._liqStops = [efnSvg("stop", { offset: 0, "stop-color": efnMix(col.battery, "#ffffff", 0.25) }, liq), efnSvg("stop", { offset: 1, "stop-color": col.battery }, liq)];
+
+    /* Himmel */
+    const gSky = efnSvg("g", { class: "skyl" }, svg);
+    efnSvg("rect", { x: -G.W, y: 0, width: 3 * G.W, height: G.sky, fill: `url(#${u}sky)` }, gSky); // reicht über den Rand, falls die Zeichnung schmaler als die Karte ist
+    this._stars = efnSvg("g", { class: "stars" }, gSky);
+    let seed = 11;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 30; i++) efnSvg("circle", { cx: efnF(rnd() * G.W), cy: efnF(6 + rnd() * G.sky * 0.5), r: efnF(0.5 + rnd() * 1.1), opacity: efnF(0.4 + rnd() * 0.6) }, this._stars);
+    // Tageskurve (Füllung in _paintCurve): Sonne und Prognose auf die Kuppel unter dem Sonnenbogen beschnitten (der
+    // Maßstab passt sie darunter), der Verbrauch nur auf den Himmel zwischen Aufgang und Untergang – seine Spitzen
+    // dürfen über den Bogen hinausragen (0.6.2)
+    {
+      const A0 = G.arc, ccy = 2 * A0.apex - A0.y0, ccx = (A0.x0 + A0.x1) / 2;
+      const dome = efnSvg("clipPath", { id: u + "dome" }, defs);
+      efnSvg("path", { d: `M${efnF(A0.x0)} ${A0.y0}Q${efnF(ccx)} ${efnF(ccy)} ${efnF(A0.x1)} ${A0.y0}Z` }, dome);
+      const cgr = efnSvg("linearGradient", { id: u + "cv", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      efnSvg("stop", { offset: 0, "stop-color": col.pv, "stop-opacity": 0.42 }, cgr);
+      efnSvg("stop", { offset: 1, "stop-color": col.pv, "stop-opacity": 0.04 }, cgr);
+      const cg = efnSvg("g", { class: "curve", "clip-path": `url(#${u}dome)` }, gSky);
+      this._cvArea = efnSvg("path", { fill: `url(#${u}cv)` }, cg);
+      this._cvFc = efnSvg("path", { class: "cvfc", stroke: col.pv }, cg);
+      this._cvLine = efnSvg("path", { class: "cvline", stroke: col.pv }, cg);
+      const sky = efnSvg("clipPath", { id: u + "cvsky" }, defs);
+      efnSvg("rect", { x: efnF(A0.x0), y: 3, width: efnF(A0.x1 - A0.x0), height: efnF(A0.y0 - 3) }, sky);
+      const hg = efnSvg("g", { class: "curve", "clip-path": `url(#${u}cvsky)` }, gSky);
+      this._cvHome = efnSvg("path", { class: "cvhome" }, hg);
+      efnSvg("title", {}, cg).textContent = this._T("cv.title");
+      this._cvLeg = null;
+      if (G.wide) {
+        const lg = efnSvg("text", { x: efnF(A0.x0), y: A0.y0 + 16, "font-size": f.tiny - 0.5, class: "sub cvleg" }, gSky);
+        const ts = (txt, cls) => { const t = efnSvg("tspan", cls ? { class: cls } : {}, lg); t.textContent = txt; return t; };
+        ts("▬ ", "lg-pv"); ts(this._T("cv.pv") + "  "); ts("╌ ", "lg-pv"); ts(this._T("cv.fc") + "  "); ts("— ", "lg-home"); ts(this._T("cv.home"));
+        lg.style.display = "none";
+        this._cvLeg = lg;
+      }
+    }
+    this._fog = efnSvg("g", { class: "fog" }, gSky);
+    // Nebel: weiche Schwaden (radialer Verlauf), die langsam ziehen
+    const fogG = efnSvg("radialGradient", { id: u + "fog" }, defs);
+    [[0, 0.9], [0.5, 0.45], [1, 0]].forEach(([o, a]) => efnSvg("stop", { offset: o, style: `stop-color: var(--efn-fog); stop-opacity: ${a}` }, fogG));
+    this._fogBands = [[0.08, 0.2], [0.42, 0.3], [0.78, 0.22], [0.25, 0.48], [0.62, 0.55], [0.95, 0.42]].map(([xf, yf], i) => {
+      const rx = G.W * (G.wide ? 0.2 : 0.32), ry = G.wide ? 26 : 20;
+      const el = efnSvg("ellipse", { cx: 0, cy: efnF(G.sky * yf), rx: efnF(rx), ry, fill: `url(#${u}fog)` }, this._fog);
+      return { el, x: xf * G.W, w: rx, v: (i % 2 ? -1 : 1) * (2.5 + (i % 3)) };
+    });
+    this._cloudG = efnSvg("g", { class: "clouds" }, gSky);
+    this._clouds = [0.12, 0.38, 0.66, 0.9].map((xf, i) => {
+      const sc = (G.wide ? 1.15 : 0.8) * (0.8 + (i % 3) * 0.18);
+      const g = efnSvg("g", {}, this._cloudG);
+      const b = efnSvg("g", { class: "cb", opacity: 0.8 }, g);
+      efnSvg("circle", { cx: 0, cy: 0, r: 13 * sc }, b);
+      efnSvg("circle", { cx: 17 * sc, cy: -8 * sc, r: 17 * sc }, b);
+      efnSvg("circle", { cx: 37 * sc, cy: -1 * sc, r: 12 * sc }, b);
+      efnSvg("rect", { x: 0, y: -2 * sc, width: 38 * sc, height: 15 * sc, rx: 7 * sc }, b);
+      return { g, x: xf * G.W, y: (G.wide ? 52 : 40) + (i % 2) * (G.wide ? 46 : 30), w: 55 * sc, v: 4 + (i % 3) * 2.5 };
+    });
+    this._precipG = efnSvg("g", { class: "precip" }, gSky);
+    this._drops = [];
+    for (let i = 0; i < 34; i++) {
+      const el = efnSvg("line", { x1: 0, y1: 0, x2: -2, y2: 8 }, this._precipG);
+      this._drops.push({ el, x: rnd() * G.W, y: rnd() * G.sky, v: 0.8 + rnd() * 0.5, sway: rnd() * 6.28 });
+    }
+    const A = G.arc, acy = 2 * A.apex - A.y0, acx = (A.x0 + A.x1) / 2;
+    this._arcQ = { x0: A.x0, y0: A.y0, cx: acx, cy: acy, x1: A.x1 };
+    efnSvg("path", { class: "arc", d: `M${efnF(A.x0)} ${A.y0}Q${efnF(acx)} ${efnF(acy)} ${efnF(A.x1)} ${A.y0}` }, gSky);
+    this._arcDone = efnSvg("path", { class: "arcd", stroke: col.pv }, gSky);
+    this._sunG = efnSvg("g", { class: "sun" }, gSky);
+    this._sunGlow = efnSvg("circle", { r: 34, fill: `url(#${u}asun)` }, this._sunG);
+    efnSvg("circle", { r: G.wide ? 11 : 9, fill: col.pv }, this._sunG);
+    this._riseT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x0), y: A.y0 - 9, "text-anchor": "middle", "font-size": f.tiny }, gSky);
+    this._setT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x1), y: A.y0 - 9, "text-anchor": "middle", "font-size": f.tiny }, gSky);
+    // Rückblick: Zeiger (Linie bis zum Bogen), Uhrzeit-Etikett und die Wischfläche über dem ganzen Himmel
+    {
+      const g = efnSvg("g", { class: "rpc" }, gSky);
+      g.style.display = "none";
+      const fs = f.tiny + 1.5, ph = Math.round(fs * 1.75);
+      this._rpCur = { g, line: efnSvg("line", { class: "rpl" }, g), dot: efnSvg("circle", { class: "rpd", r: G.wide ? 3.5 : 3 }, g),
+        pill: efnSvg("rect", { class: "rpp", height: ph, rx: ph / 2 }, g), txt: efnSvg("text", { class: "rpt", "text-anchor": "middle", "font-size": efnF(fs) }, g), ph, fs };
+      const hit = efnSvg("rect", { class: "rph", x: 0, y: 0, width: G.W, height: efnF(A.y0 + (G.wide ? 12 : 8)), fill: "transparent",
+        role: "button", tabindex: 0, "aria-label": this._T("rp.aria") }, gSky);
+      efnSvg("title", {}, hit).textContent = this._T("rp.hint");
+      this._bindScrub(hit);
+    }
+
+    /* Flüsse (unter den Knoten) */
+    const gFlow = efnSvg("g", { class: "flows" }, svg);
+    this._ribs = {};
+    // Fluss: Spur, Leuchten, Kern und Perlen. Geräte-Flüsse haben drei Perlen-Spuren (Sonne/Akku/Netz),
+    // damit die Perlen im Verhältnis der Herkunft gemischt laufen.
+    const mkRib = (k, d, dRev, nl = 1) => {
+      const g = efnSvg("g", {}, gFlow);
+      const trk = efnSvg("path", { class: "trk", d }, g);
+      const glow = efnSvg("path", { class: "fl glow", d }, g);
+      const core = efnSvg("path", { class: "fl core", d }, g);
+      const lanes = [];
+      for (let i = 0; i < nl; i++) lanes.push({ halo: efnSvg("path", { class: "fl halo2", d, "stroke-dasharray": `0 ${G.rib.gap}` }, g), base: 0 });
+      for (const l of lanes) l.bead = efnSvg("path", { class: "fl bead", d, "stroke-dasharray": `0 ${G.rib.gap}` }, g);
+      const all = [glow, core, ...lanes.flatMap((l) => [l.halo, l.bead])];
+      for (const e of all) e.style.display = "none";
+      this._ribs[k] = { g, trk, glow, core, lanes, all, d, dRev, rev: false, off: 0, on: false, speed: 0 };
+    };
+    const off = 6;
+    const link = (A1, a1, B1, b1, k = 0.42) => {
+      const [x0, y0] = efnPt(A1.x, A1.y, A1.r + off, a1), [x3, y3] = efnPt(B1.x, B1.y, B1.r + off, b1);
+      const dist = Math.hypot(x3 - x0, y3 - y0) * k;
+      const [ux, uy] = efnPt(0, 0, 1, a1), [vx, vy] = efnPt(0, 0, 1, b1);
+      return `M${efnF(x0)} ${efnF(y0)}C${efnF(x0 + ux * dist)} ${efnF(y0 + uy * dist)} ${efnF(x3 + vx * dist)} ${efnF(y3 + vy * dist)} ${efnF(x3)} ${efnF(y3)}`;
+    };
+    mkRib("pvHome", link(G.pv, 180, G.home, 0, 0.3));
+    mkRib("pvGrid", link(G.pv, 228, G.grid, 0, 0.45));
+    if (c.battery) mkRib("pvBat", link(G.pv, 132, G.bat, 0, 0.45));
+    mkRib("gridHome", link(G.grid, 90, G.home, 270, 0.3));
+    if (c.battery) mkRib("batHome", link(G.bat, 270, G.home, 90, 0.3));
+    if (c.battery) {
+      // Akku ↔ Netz: Bogen unter dem Haus durch
+      const [sx, sy] = efnPt(G.bat.x, G.bat.y, G.bat.r + off, 252), [ex, ey] = efnPt(G.grid.x, G.grid.y, G.grid.r + off, 108);
+      const target = G.home.y + G.home.r + (G.wide ? 22 : 18), cyy = (target - 0.25 * sy) / 0.75, span = sx - ex;
+      const c1x = sx - 0.2 * span, c2x = ex + 0.2 * span;
+      const d = `M${efnF(sx)} ${efnF(sy)}C${efnF(c1x)} ${efnF(cyy)} ${efnF(c2x)} ${efnF(cyy)} ${efnF(ex)} ${efnF(ey)}`;
+      const dRev = `M${efnF(ex)} ${efnF(ey)}C${efnF(c2x)} ${efnF(cyy)} ${efnF(c1x)} ${efnF(cyy)} ${efnF(sx)} ${efnF(sy)}`;
+      mkRib("batGrid", d, dRev);
+    }
+    for (let i = 0; i < G.sat.max; i++) mkRib("sat" + i, "M0 0", null, 3);
+
+    /* Knoten */
+    const gNodes = efnSvg("g", { class: "nodes" }, svg);
+    const node = (N, key, onTap, title) => {
+      const g = efnSvg("g", { class: "node " + key }, gNodes);
+      if (onTap) {
+        g.setAttribute("role", "button");
+        g.setAttribute("tabindex", "0");
+        g.addEventListener("click", onTap);
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+      }
+      if (title) efnSvg("title", {}, g).textContent = title;
+      return g;
+    };
+    const icon = (g, name, fb, cx, cy, size, cls = "ico") => {
+      const p = efnSvg("path", { class: cls, transform: `translate(${efnF(cx - size / 2)} ${efnF(cy - size / 2)}) scale(${(size / 24).toFixed(3)})` }, g);
+      this._iconTo(p, name, fb);
+      return p;
+    };
+    const text = (g, x, y, size, cls, anchor = "middle") => efnSvg("text", { x: efnF(x), y: efnF(y), "font-size": size, class: cls, "text-anchor": anchor }, g);
+    const valText = (g, x, y, size, cls = "val") => {
+      const t = text(g, x, y, size, cls);
+      const n = efnSvg("tspan", {}, t), un = efnSvg("tspan", { class: "unit", "font-size": efnF(size * 0.55), dx: efnF(size * 0.12) }, t);
+      return { t, n, u: un };
+    };
+    const firstStr = () => { const s = this._sl().find((x) => x.entity); return (c.pv && c.pv.entity) || (s && s.entity); }, gridId = () => efnIds(c.grid.entity || (this._t.grid < 0 ? c.grid.export_entity : c.grid.import_entity))[0];
+
+    // Sonne / PV
+    {
+      const N = G.pv, g = node(N, "pv", () => this._moreInfo(firstStr()), c.names.pv);
+      this._pvAura = efnSvg("circle", { cx: N.x, cy: N.y, r: N.r + 30, fill: `url(#${u}apv)`, opacity: 0 }, g);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: N.r - N.rw / 2 - 3, fill: `url(#${u}disc)`, class: "edge" }, g);
+      const SL = this._sl();
+      const kw = SL.map((s) => (s.entity ? Number(s.kwp) || 0 : 0));
+      const real = kw.filter((x) => x > 0), avg = real.length ? real.reduce((a, b) => a + b, 0) / real.length : 1;
+      const share = SL.map((s, i) => (s.entity ? kw[i] || avg : avg * 0.5));
+      const tot = share.reduce((a, b) => a + b, 0) || 1;
+      const gap = SL.length > 1 ? 5 : 0;
+      let a = 0;
+      this._pvSegs = SL.map((s, i) => {
+        const span = (360 * share[i]) / tot, a0 = a + gap / 2, a1 = a + span - gap / 2;
+        a += span;
+        const tr = efnSvg("path", { class: "rt" + (s.entity ? "" : " planned"), d: efnArc(N.x, N.y, N.r, a0, a1), "stroke-width": N.rw }, g);
+        const fl = efnSvg("path", { class: "rf", stroke: col.pv, "stroke-width": N.rw }, g);
+        if (!s.entity) fl.style.display = "none";
+        const mk = efnSvg("line", { class: "soll" }, g); // Soll laut Prognose
+        mk.style.display = "none";
+        return { a0, a1, tr, fl, mk };
+      });
+      icon(g, "mdi:solar-power-variant", "pv", N.x, N.y - N.r * 0.4, N.r * 0.38);
+      this._pvVal = valText(g, N.x, N.y + N.r * 0.18, f.val);
+      this._pvSub = text(g, N.x, N.y + N.r * 0.46, f.tiny, "sub");
+      // Beschriftung links, Strings rechts
+      const L = G.pvLbl;
+      const lh = f.sub * 1.4;
+      this._pvL = [text(gNodes, L.x, L.y - lh, f.lbl, "lbl halo-s", "end"), text(gNodes, L.x, L.y + 3, f.sub, "sub halo-s", "end"), text(gNodes, L.x, L.y + 3 + lh, f.sub, "sub halo-s", "end")];
+      this._pvL[0].textContent = c.names.pv;
+      this._pvL1 = [efnSvg("tspan", {}, this._pvL[1]), efnSvg("tspan", {}, this._pvL[1])];
+      const LG = G.legend, rows = SL.length > 1 ? Math.min(SL.length, LG.rows) : 0, rh = f.tiny * (G.wide ? 1.75 : 1.65);
+      const y0 = LG.y - ((rows - 1) * rh) / 2 + 4;
+      const barW = G.wide ? 44 : 30, minW = f.tiny * (G.wide ? 5.3 : 4.2), maxW = Math.max(minW, Math.min(f.tiny * 15, G.W - LG.x - barW - 6 - f.tiny * (G.wide ? 9 : 4.6)));
+      const breit = (el, s) => { el.textContent = s; let b = 0; try { b = el.getComputedTextLength(); } catch (e) { /* nicht sichtbar */ } return b || s.length * f.tiny * 0.56; };
+      const probe = text(gNodes, 0, 0, f.tiny, "sub", "start");
+      const kurz = SL.slice(0, rows).map((s, i) => { const voll = s.name || `String ${i + 1}`; let k = voll; while (k.length > 2 && breit(probe, k) > maxW - 6) k = k.replace(/…$/, "").slice(0, -1).trimEnd() + "…"; return { voll, k, b: breit(probe, k) }; });
+      probe.remove();
+      const nameW = Math.max(minW, ...kurz.map((x) => x.b + 6));
+      this._legend = SL.slice(0, rows).map((s, i) => {
+        const y = y0 + i * rh;
+        const nm = text(gNodes, LG.x, y, f.tiny, "sub halo-s", "start");
+        nm.textContent = kurz[i].k;
+        if (kurz[i].k !== kurz[i].voll) efnSvg("title", {}, nm).textContent = kurz[i].voll;
+        const bt = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: barW, height: 5, rx: 2.5, class: "bart" }, gNodes);
+        const bf = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: 0, height: 5, rx: 2.5, fill: col.pv }, gNodes);
+        const vt = text(gNodes, LG.x + nameW + barW + 6, y, f.tiny, (s.entity ? "lv" : "sub") + " halo-s", "start");
+        const bm = efnSvg("line", { class: "soll", y1: y - 8.5, y2: y + 1.5 }, gNodes);
+        bm.style.display = "none";
+        if (!s.entity) { bt.style.display = "none"; bf.style.display = "none"; vt.setAttribute("x", efnF(LG.x + nameW)); vt.textContent = s.planned || this._T("planned"); }
+        return { s, bf, vt, barW, bm, bx: LG.x + nameW };
+      });
+      if (rows && SL.length > rows) { const more = text(gNodes, LG.x, y0 + rows * rh, f.tiny, "sub", "start"); more.textContent = `+${SL.length - rows} ${this._T("more")}`; }
+    }
+    // Haus
+    {
+      const N = G.home, g = node(N, "home", () => this._moreInfo((c.home && c.home.entity) || gridId()), c.names.home);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: N.r - N.rw / 2 - 3, fill: `url(#${u}disc)`, class: "edge" }, g);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: N.r, class: "rt", "stroke-width": N.rw, fill: "none" }, g);
+      this._homeSegs = ["pv", "battery", "grid"].map((k) => efnSvg("path", { class: "rf", stroke: col[k], "stroke-width": N.rw }, g));
+      icon(g, "mdi:home-lightning-bolt-outline", "home", N.x, N.y - N.r * 0.44, N.r * 0.34);
+      this._homeVal = valText(g, N.x, N.y + N.r * 0.14, f.big);
+      this._homeSub = text(g, N.x, N.y + N.r * 0.42, f.tiny, "sub");
+    }
+    // Netz
+    {
+      const N = G.grid, g = node(N, "grid", () => this._moreInfo(gridId()), c.names.grid);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: N.r - N.rw / 2 - 3, fill: `url(#${u}disc)`, class: "edge" }, g);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: N.r, class: "rt", "stroke-width": N.rw, fill: "none" }, g);
+      this._gridRing = efnSvg("path", { class: "rf", "stroke-width": N.rw }, g);
+      icon(g, "mdi:transmission-tower", "grid", N.x, N.y - N.r * 0.42, N.r * 0.38);
+      this._gridVal = valText(g, N.x, N.y + N.r * 0.2, f.small);
+      this._gridSub = text(g, N.x, N.y + N.r * 0.52, f.tiny - 0.5, "sub");
+      const side = !!G.sideLbl, lx = side ? N.x - N.r - 18 : N.x, ly = side ? N.y - 4 : N.y + N.r + 18, an = side ? "end" : "middle";
+      this._gridL = [text(gNodes, lx, ly, f.lbl, "lbl", an), text(gNodes, lx, ly + f.sub * 1.4, f.sub, "sub", an)];
+      this._gridL[0].textContent = c.names.grid;
+    }
+    // Akku: Flüssigkeit bis zum Ladestand
+    if (c.battery) {
+      const N = G.bat, g = node(N, "bat", () => this._openBattery(), c.battery.name || c.names.battery), ir = N.r - 4;
+      this._batAura = efnSvg("circle", { cx: N.x, cy: N.y, r: N.r + 26, fill: `url(#${u}abat)`, opacity: 0 }, g);
+      const clip = efnSvg("clipPath", { id: u + "bclip" }, defs);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: ir }, clip);
+      efnSvg("circle", { cx: N.x, cy: N.y, r: ir, fill: `url(#${u}disc)` }, g);
+      const lq = efnSvg("g", { "clip-path": `url(#${u}bclip)` }, g);
+      this._liqBack = efnSvg("path", { class: "liqb", fill: c.colors.battery }, lq);
+      this._liq = efnSvg("path", { fill: `url(#${u}liq)` }, lq);
+      this._resv = efnSvg("line", { class: "resv", x1: N.x - ir, x2: N.x + ir }, lq);
+      this._batRing = efnSvg("circle", { cx: N.x, cy: N.y, r: N.r, fill: "none", "stroke-width": 2.2, stroke: c.colors.battery }, g);
+      this._batVal = valText(g, N.x, N.y + N.r * 0.08, f.val, "val halo bv");
+      this._batVal.base = f.val; this._batVal.key = "";
+      this._batSub = text(g, N.x, N.y + N.r * 0.42, f.tiny, "sub halo");
+      this._waveAmp = null;
+      const side = !!G.sideLbl, lx = side ? N.x + N.r + 18 : N.x, ly = side ? N.y - 12 : N.y + N.r + 18, an = side ? "start" : "middle";
+      this._batL = [text(gNodes, lx, ly, f.lbl, "lbl", an), text(gNodes, lx, ly + f.sub * 1.4, f.sub, "sub", an), text(gNodes, lx, ly + f.sub * 2.8, f.sub, "sub", an)];
+      const nm = c.battery.name || c.names.battery;
+      this._batL[0].textContent = !G.wide && nm.length > 14 ? c.names.battery : nm;
+    } else this._liq = null;
+    // Satelliten (Geräte im Fluss)
+    this._sats = [];
+    for (let i = 0; i < G.sat.max; i++) {
+      const S = G.sat, g = efnSvg("g", { class: "node sat" }, gNodes);
+      g.style.display = "none";
+      g.setAttribute("role", "button");
+      g.setAttribute("tabindex", "0");
+      const sat = { g, i, id: null };
+      const tap = () => { const r = sat.id && this._rowsById[sat.id]; if (r) this._moreInfo(r.def.info); else if (sat.slot && sat.slot.kind === "rest") this._moreInfo((c.home && c.home.entity) || gridId()); };
+      g.addEventListener("click", tap);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
+      sat.aura = efnSvg("circle", { r: S.r + 16, opacity: 0.0 }, g);
+      sat.disc = efnSvg("circle", { r: S.r, fill: `url(#${u}disc)`, class: "satd" }, g);
+      sat.mix = ["pv", "battery", "grid"].map((k) => efnSvg("path", { class: "rf", stroke: col[k], "stroke-width": 2.6 }, g));
+      sat.prog = efnSvg("path", { class: "prog" }, g);
+      sat.icon = efnSvg("path", { class: "ico", transform: `translate(${efnF(-S.r * 0.45)} ${efnF(-S.r * 0.45)}) scale(${((S.r * 0.9) / 24).toFixed(3)})` }, g);
+      sat.more = text(g, 0, 5, f.lbl + 1, "val");
+      sat.name = text(g, 0, S.r + f.tiny * 1.45, f.tiny, "lbl");
+      sat.val = text(g, 0, S.r + f.tiny * 2.8, f.tiny, "sub");
+      sat.prg = text(g, 0, S.r + f.tiny * 4.1, f.tiny - 0.5, "sub prg");
+      this._sats.push(sat);
+    }
+    // CO₂ (oben links) und Wetter (oben rechts)
+    this._co2 = null;
+    if (c.co2) {
+      const x = G.wide ? 18 : 14, y = G.chip.y;
+      const g = node({}, "chip co2", () => this._moreInfo(c.co2.entity), this._T("co2.title"));
+      efnSvg("rect", { x: x - 6, y: y - 18, width: G.wide ? 170 : 120, height: G.wide ? 48 : 40, fill: "transparent" }, g);
+      const dot = efnSvg("circle", { cx: x + 5, cy: y - 5, r: 5 }, g);
+      const v = text(g, x + 16, y + 1, G.wide ? 18 : 15, "val", "start");
+      const s = text(g, x, y + (G.wide ? 19 : 16), f.tiny, "sub", "start");
+      this._co2 = { dot, v, s };
+    }
+    this._wx = null;
+    if (c.weather) {
+      const xr = G.W - (G.wide ? 18 : 12), y = G.chip.y, is = G.wide ? 30 : 24;
+      const g = node({}, "chip wx", () => this._moreInfo(c.weather.entity), this._T("weather"));
+      efnSvg("rect", { x: xr - (G.wide ? 170 : 120), y: y - 20, width: G.wide ? 176 : 124, height: G.wide ? 48 : 40, fill: "transparent" }, g);
+      const ic = efnSvg("path", { class: "wxi", transform: `translate(${efnF(xr - is)} ${efnF(y - is * 0.62)}) scale(${(is / 24).toFixed(3)})` }, g);
+      const v = text(g, xr - is - 8, y + 1, G.wide ? 18 : 15, "val", "end");
+      const s = text(g, xr - is - 8, y + (G.wide ? 19 : 16), f.tiny, "sub", "end");
+      this._wx = { ic, v, s, cond: null };
+    }
+    this._ariaAt = 0;
+    this._skyKey = null; // neue Farbverläufe: Himmel und Niederschlag neu setzen
+    this._preKind = null;
+    this._skyDrawn = false;
+    this._fogDrawn = false;
+  }
+
+  /* ---------- Zeichnen ---------- */
+  _rib(key, p, color, dt, rev = false, mix = null) {
+    const r = this._ribs && this._ribs[key];
+    if (!r) return;
+    const G = this._G, col = this._config.colors, max = this._config.max_power, g = G.rib.gap;
+    const on = p >= 5;
+    if (on !== r.on) {
+      r.on = on;
+      r.laneSig = null;
+      r.trk.classList.toggle("act", on);
+      for (const e of r.all) e.style.display = "none";
+      if (on) { r.glow.style.display = ""; r.core.style.display = ""; }
+    }
+    if (r.dRev && rev !== r.rev) { r.rev = rev; const d = rev ? r.dRev : r.d; for (const e of r.all) e.setAttribute("d", d); }
+    if (!on) { r.speed = 0; return; }
+    const q = Math.sqrt(Math.min(1, p / max));
+    const w = G.rib.min + (G.rib.max - G.rib.min) * q;
+    const wk = w.toFixed(1);
+    if (r.w !== wk) {
+      r.w = wk;
+      r.core.setAttribute("stroke-width", wk);
+      r.glow.setAttribute("stroke-width", (w * 3.4 + 4).toFixed(1));
+      const bw = Math.max(2.8, w * 0.55 + 1.8);
+      for (const l of r.lanes) { l.bead.setAttribute("stroke-width", bw.toFixed(1)); l.halo.setAttribute("stroke-width", (bw * 2.6).toFixed(1)); }
+    }
+    // Perlen: eine Farbe, oder gemischt nach Herkunft (12er-Muster, Farben gleichmäßig verteilt)
+    let plan = null;
+    if (mix && r.lanes.length === 3) {
+      const sh = [mix.pv, mix.bat, mix.grid], P = 12;
+      if (sh.filter((x) => x >= 0.04).length > 1) {
+        const raw = sh.map((x) => x * P);
+        const cnt = raw.map((x, i) => (sh[i] >= 0.04 ? Math.max(1, Math.floor(x)) : 0));
+        let left = P - cnt.reduce((a, b) => a + b, 0);
+        const ord = raw.map((x, i) => [x - Math.floor(x), i]).filter(([, i]) => sh[i] >= 0.04).sort((a, b) => b[0] - a[0]);
+        for (let k = 0; left > 0 && ord.length; k++, left--) cnt[ord[k % ord.length][1]]++;
+        while (left < 0) { const i = cnt.indexOf(Math.max(...cnt)); cnt[i]--; left++; }
+        const cur = [0, 0, 0], pos = [[], [], []];
+        for (let k = 0; k < P; k++) {
+          for (let i = 0; i < 3; i++) cur[i] += cnt[i];
+          let b = 0;
+          for (let i = 1; i < 3; i++) if (cur[i] > cur[b]) b = i;
+          pos[b].push(k);
+          cur[b] -= P;
+        }
+        const big = sh.indexOf(Math.max(...sh));
+        plan = { sig: cnt.join(","), core: sh[big] >= 0.85 ? [col.pv, col.battery, col.grid][big] : "#8d939b",
+          lanes: pos.map((ps, i) => ({ color: [col.pv, col.battery, col.grid][i], dash: ps.length ? ps.map((x, j) => `0 ${efnF(((j + 1 < ps.length ? ps[j + 1] : ps[0] + P) - x) * g)}`).join(" ") : null, base: ps.length ? ps[0] * g : 0 })) };
+      }
+    }
+    if (!plan) plan = { sig: color, core: color, lanes: r.lanes.map((l, i) => ({ color, dash: i ? null : `0 ${g}`, base: 0 })) };
+    const sig = plan.sig + (this._dark ? "d" : "l");
+    if (r.laneSig !== sig) {
+      r.laneSig = sig;
+      r.glow.setAttribute("stroke", plan.core);
+      r.core.setAttribute("stroke", plan.core);
+      r.lanes.forEach((l, i) => {
+        const pl = plan.lanes[i];
+        const vis = !!pl.dash;
+        l.bead.style.display = vis ? "" : "none";
+        l.halo.style.display = vis ? "" : "none";
+        if (!vis) return;
+        l.base = pl.base;
+        l.halo.setAttribute("stroke", pl.color);
+        l.bead.setAttribute("stroke", this._dark ? efnMix(pl.color, "#ffffff", 0.55) : efnMix(pl.color, "#ffffff", 0.2));
+        l.halo.setAttribute("stroke-dasharray", pl.dash);
+        l.bead.setAttribute("stroke-dasharray", pl.dash);
+      });
+      r.drawn = false;
+    }
+    r.speed = 24 + 150 * q;
+    if (dt || !r.drawn) {
+      r.drawn = true;
+      if (dt) r.off = (r.off - r.speed * dt) % 1e5;
+      for (const l of r.lanes) {
+        if (l.bead.style.display === "none") continue;
+        const o = (r.off - l.base).toFixed(1);
+        l.bead.setAttribute("stroke-dashoffset", o);
+        l.halo.setAttribute("stroke-dashoffset", o);
+      }
+    }
+  }
+
+  _paint(dt) {
+    const G = this._G, c = this._config;
+    if (!G || !this._hass || !this._t.ok || !this._svg) return;
+    const t = this._t, d = this._d.strings ? this._d : t, ok = t.ok, col = c.colors, f = G.f;
+    const lang = this._lang(), T = (k, v) => this._T(k, v);
+    const W = (w) => this._fmtW(w, lang), K = (v, u) => this._fmtK(v, lang, u);
+    const setV = (o, w, isOk = true) => { if (!isOk) { this._txt(o.n, "–"); this._txt(o.u, ""); return; } const [n, un] = this._fmtWp(w, lang); this._txt(o.n, n); this._txt(o.u, un); };
+    const bal = ok.grid && ok.home && ok.bat;
+    const fl = bal ? this._flows(d) : EFN_ZERO;
+    const tot = fl.pvHome + fl.batHome + fl.gridHome;
+    const mix = tot > 0 ? { pv: fl.pvHome / tot, bat: fl.batHome / tot, grid: fl.gridHome / tot } : null;
+    this._mix = mix;
+    const NA = T("na");
+    // Tageswerte: im Rückblick von Mitternacht bis zur Rückblick-Zeit
+    const e = this._eShown(), rp = this._rp, hd = rp ? T("till", { t: this._clock(rp.t, lang) }) : T("today");
+
+    // Flüsse
+    this._rib("pvHome", fl.pvHome, col.pv, dt);
+    this._rib("pvBat", fl.pvBat, col.pv, dt);
+    this._rib("pvGrid", fl.pvGrid, col.pv, dt);
+    this._rib("gridHome", fl.gridHome, col.grid, dt);
+    this._rib("batHome", fl.batHome, col.battery, dt);
+    // Akku ↔ Netz erst ab 30 W: darunter ist es Regel-Rauschen zwischen Gleichstrom- und Netzmessung
+    if (fl.batGrid >= fl.gridBat) this._rib("batGrid", fl.batGrid >= 30 ? fl.batGrid : 0, col.battery, dt, false);
+    else this._rib("batGrid", fl.gridBat >= 30 ? fl.gridBat : 0, col.grid, dt, true);
+    this._paintSats(dt, mix, W);
+
+    // Sonne / PV
+    const SL = this._sl();
+    const kwTot = this._kwTot(), eins = SL.filter((s) => s.entity).length === 1;
+    const pvFrac = kwTot ? d.pv / (kwTot * 1000) : d.pv / c.max_power;
+    setV(this._pvVal, d.pv, ok.pv);
+    this._txt(this._pvSub, ok.pv && kwTot ? `${Math.round(pvFrac * 100)}${this._pzl()}%` : "");
+    // Soll laut Prognose: Marke je String; deutlich darunter (< 50 % ab 100 W Soll) wird sie orange
+    const ex = c.sky !== false && c.day_curve !== false ? this._expect() : null;
+    let exTot = 0, low = false;
+    (this._pvSegs || []).forEach((sg, i) => {
+      const s = SL[i];
+      if (!s || !s.entity) return;
+      const p = ok.strings && ok.strings[i] ? d.strings[i] || 0 : 0;
+      const q = efnClamp(s.kwp ? p / (s.kwp * 1000) : eins ? pvFrac : d.pv > 0 ? p / d.pv : 0, 0, 1);
+      this._attr(sg.fl, "d", efnArc(G.pv.x, G.pv.y, G.pv.r, sg.a0, sg.a0 + (sg.a1 - sg.a0) * q));
+      const e = ex && ex[i] != null && s.kwp ? ex[i] : null;
+      const show = e != null && e >= Number(s.kwp) * 10; // ab 1 % der Modulleistung
+      this._show(sg.mk, show);
+      if (show) {
+        exTot += e;
+        const lo = e >= 100 && p < e * 0.5;
+        const a = sg.a0 + (sg.a1 - sg.a0) * efnClamp(e / (s.kwp * 1000), 0, 1);
+        const [x1, y1] = efnPt(G.pv.x, G.pv.y, G.pv.r - G.pv.rw / 2 - 3, a), [x2, y2] = efnPt(G.pv.x, G.pv.y, G.pv.r + G.pv.rw / 2 + 4, a);
+        this._attr(sg.mk, "x1", efnF(x1)); this._attr(sg.mk, "y1", efnF(y1)); this._attr(sg.mk, "x2", efnF(x2)); this._attr(sg.mk, "y2", efnF(y2));
+        sg.mk.classList.toggle("lo", lo);
+      }
+    });
+    (this._legend || []).forEach((lg, i) => {
+      const s = lg.s;
+      if (!s.entity) return;
+      const p = ok.strings && ok.strings[i] ? d.strings[i] || 0 : 0;
+      const q = s.kwp ? p / (s.kwp * 1000) : null;
+      this._attr(lg.bf, "width", efnF(lg.barW * efnClamp(q != null ? q : d.pv > 0 ? p / d.pv : 0, 0, 1)));
+      const e = ex && ex[i] != null && s.kwp && ex[i] >= Number(s.kwp) * 10 ? ex[i] : null;
+      this._show(lg.bm, e != null);
+      if (e != null) { const x = efnF(lg.bx + lg.barW * efnClamp(e / (s.kwp * 1000), 0, 1)); this._attr(lg.bm, "x1", x); this._attr(lg.bm, "x2", x); lg.bm.classList.toggle("lo", e >= 100 && p < e * 0.5); }
+      this._txt(lg.vt, !this._state(s.entity) ? T("missing") : ok.strings && !ok.strings[i] ? "–" : W(p) + (q != null && G.wide ? ` · ${Math.round(q * 100)}${this._pzl()}%` : ""));
+    });
+    this._attr(this._pvAura, "opacity", (d.pv > 15 ? 0.25 + 0.75 * Math.min(1, pvFrac * 1.5) : 0).toFixed(2));
+    const night = t.elev != null ? t.elev < -0.5 : d.pv < 5;
+    const st = this._sunTimes();
+    let l2 = "";
+    if (!ok.pv) l2 = NA;
+    else if (night && d.pv < 5) l2 = st ? T("night_rise", { t: this._clock(st.rise, lang) }) : T("night");
+    else if (kwTot) l2 = T("of_kwp", { p: Math.round(pvFrac * 100), k: kwTot.toLocaleString(lang, { maximumFractionDigits: 1 }) });
+    low = exTot >= 100 && d.pv < exTot * 0.5; // gesamt deutlich unter der Prognose
+    let l2b = "";
+    if (ok.pv && !(night && d.pv < 5) && kwTot && exTot > 0) {
+      const ep = Math.round((100 * exTot) / (kwTot * 1000));
+      l2 = G.wide ? l2 : `${Math.round(pvFrac * 100)}${this._pzl()}%`;
+      l2b = ` · ${T("expected", { p: ep })}`;
+    }
+    this._txt(this._pvL1[0], l2);
+    this._txt(this._pvL1[1], l2b);
+    this._pvL1[1].classList.toggle("lo", low);
+    this._txt(this._pvL[2], e && e.has.pv ? (this._fcDayWh > 50 ? `${hd} ${T("of_fc", { a: K(e.pv, false), b: K(this._fcDayWh / 1000) })}` : `${hd} ${K(e.pv)}`) : "");
+
+    // Haus: Ring = Herkunft gerade jetzt
+    setV(this._homeVal, d.home, ok.home);
+    const aut = d.home > 0 ? efnClamp(1 - fl.imp / d.home, 0, 1) : 1;
+    this._txt(this._homeSub, bal ? T("own", { p: Math.round(aut * 100) }) : NA);
+    {
+      const N = G.home, parts = mix ? [mix.pv, mix.bat, mix.grid] : [0, 0, 0];
+      const n = parts.filter((x) => x > 0.004).length, gap = n > 1 ? 4 : 0;
+      let a = 0;
+      parts.forEach((sh, i) => {
+        const span = 360 * sh;
+        this._attr(this._homeSegs[i], "d", sh > 0.004 ? efnArc(N.x, N.y, N.r, a + gap / 2, a + span - gap / 2) : "");
+        a += span;
+      });
+    }
+    if (this._headNow) this._txt(this._headNow, bal ? T("own", { p: Math.round(aut * 100) }) : "");
+
+    // Netz
+    {
+      const N = G.grid, imp = Math.max(0, d.grid), exp = Math.max(0, -d.grid), p = Math.max(imp, exp);
+      setV(this._gridVal, p, ok.grid);
+      this._txt(this._gridSub, !ok.grid ? "" : exp >= 5 && exp >= imp ? `↑ ${T("export")}` : imp >= 5 ? `↓ ${T("import")}` : T("idle"));
+      const q = Math.min(1, p / c.max_power), span = p >= 5 ? Math.max(4, 360 * Math.sqrt(q) * 0.999) : 0;
+      const isExp = exp > imp;
+      this._attr(this._gridRing, "d", span ? (isExp ? efnArc(N.x, N.y, N.r, -span, 0) : efnArc(N.x, N.y, N.r, 0, span)) : "");
+      this._attr(this._gridRing, "stroke", isExp ? col.pv : col.grid);
+      this._txt(this._gridL[1], e && e.has.grid ? `${hd} ↓${K(e.imp, false)} ↑${K(e.exp)}` : "");
+    }
+
+    // Akku
+    if (c.battery && this._liq) {
+      const N = G.bat, ir = N.r - 4, soc = d.soc;
+      this._txt(this._batVal.n, soc == null ? "–" : this._fmtSoc(soc, lang));
+      this._txt(this._batVal.u, soc == null ? "" : "%");
+      this._fitBat(ir);
+      const chg = Math.max(0, -d.bat), dis = Math.max(0, d.bat);
+      const moving = ok.bat && (chg > 30 || dis > 30);
+      this._txt(this._batSub, !ok.bat ? "" : chg > 30 ? `▲ ${W(chg)}` : dis > 30 ? `▼ ${W(dis)}` : "");
+      const low = soc != null && soc < 15;
+      const lc = low ? "#E0A100" : col.battery;
+      this._attr(this._batRing, "stroke", lc);
+      this._attr(this._liqBack, "fill", lc);
+      this._attr(this._liqStops[0], "stop-color", efnMix(lc, "#ffffff", 0.28));
+      this._attr(this._liqStops[1], "stop-color", lc);
+      this._attr(this._batAura, "opacity", moving ? "1" : "0");
+      const amp = moving ? (G.wide ? 3.2 : 2.6) : 1.1;
+      if (this._waveAmp !== amp) {
+        this._waveAmp = amp;
+        const lam = ir * 0.95, wave = (a) => { let s = `M${efnF(-2 * ir)} 0`; for (let x = -2 * ir, k = 0; x < 2.2 * ir; x += lam / 2, k++) s += `q${efnF(lam / 4)} ${efnF(k % 2 ? a * 2 : -a * 2)} ${efnF(lam / 2)} 0`; return s + `V${efnF(2.4 * ir)}H${efnF(-2 * ir)}Z`; };
+        this._liq.setAttribute("d", wave(amp));
+        this._liqBack.setAttribute("d", wave(amp * 0.8));
+        this._lam = lam;
+      }
+      if (dt) this._ph.wave = (this._ph.wave + dt * (moving ? 26 : 7)) % this._lam;
+      const lvl = N.y + ir - (2 * ir * efnClamp(soc == null ? 0 : soc, 0, 100)) / 100;
+      const ph = this._ph.wave;
+      this._attr(this._liq, "transform", `translate(${efnF(N.x - ph)} ${efnF(lvl)})`);
+      this._attr(this._liqBack, "transform", `translate(${efnF(N.x - this._lam + ph * 0.7)} ${efnF(lvl - 1.5)})`);
+      const res = d.reserve;
+      if (res != null && res > 0) { const ry = efnF(N.y + ir - (2 * ir * efnClamp(res, 0, 100)) / 100); this._attr(this._resv, "y1", ry); this._attr(this._resv, "y2", ry); this._show(this._resv, true); }
+      else this._show(this._resv, false);
+      // Zeitschätzung (wie energiefluss-card)
+      const cap = (Number(c.battery.capacity_kwh) || 0) * 1000;
+      const clock = (h) => {
+        if (!isFinite(h) || h <= 0 || h > 36) return "";
+        const at = Date.now() + h * 3600e3;
+        return (new Date(at).toDateString() !== new Date(Date.now()).toDateString() ? `${T("tomorrow")} ~` : "~") + this._clock(at, lang);
+      };
+      let s1 = ok.bat ? T("bat.wait") : NA, s2 = "";
+      if (rp) { if (ok.bat && chg > 30) s1 = T("bat.chg", { w: W(chg) }); else if (ok.bat && dis > 30) s1 = T("bat.dis", { w: W(dis) }); } // Rückblick: keine Zeitschätzung
+      else if (ok.bat && chg > 30) { s1 = T("bat.chg", { w: W(chg) }); if (cap && soc != null) { const ct = clock((((100 - soc) / 100) * cap) / chg); if (ct) s2 = T("bat.full", { t: ct }); } }
+      else if (ok.bat && dis > 30) { s1 = T("bat.dis", { w: W(dis) }); if (cap && soc != null) { const r0 = res != null ? res : 5; const ct = clock((((soc - r0) / 100) * cap) / dis); if (ct) s2 = T("bat.empty", { t: ct }); } }
+      if (G.wide) {
+        this._txt(this._batL[1], s2 || s1);
+        this._txt(this._batL[2], e && e.has.bat ? `${hd} +${K(e.bin, false)} / −${K(e.bout)}` : "");
+      } else {
+        this._txt(this._batL[1], s2 || s1);
+        this._txt(this._batL[2], "");
+      }
+    }
+
+    // CO₂ und Wetter
+    if (this._co2) {
+      const v = this._num(c.co2.entity, { power: false }), fos = c.co2.fossil_entity ? this._num(c.co2.fossil_entity, { power: false }) : null;
+      const cls = v == null ? "na" : v < c.co2.good_below ? "good" : v > c.co2.bad_above ? "bad" : "mid";
+      this._attr(this._co2.dot, "class", "co2 " + cls);
+      this._txt(this._co2.v, v == null ? "CO₂ –" : `${Math.round(v)} g/kWh`);
+      const word = cls === "na" ? NA : T("co2." + cls);
+      this._txt(this._co2.s, `${T("co2.title")} · ${word}${fos != null && G.wide ? ` · ${Math.round(fos)}${this._pzl()}% fossil` : ""}`);
+    }
+    if (this._wx) {
+      const s = this._state(c.weather.entity);
+      const cond = s ? s.state : null, info = EFN_WX[cond] ? [T("wx." + cond), EFN_WX[cond]] : [cond && cond !== "unavailable" && cond !== "unknown" ? efnPretty(cond, this._l) : T("na"), "mdi:weather-cloudy"];
+      if (this._wx.cond !== cond) { this._wx.cond = cond; this._iconTo(this._wx.ic, (night && cond === "sunny") ? "mdi:weather-night" : info[1], "cloud"); }
+      const tmp = s && s.attributes ? Number(s.attributes.temperature) : NaN;
+      this._txt(this._wx.v, isFinite(tmp) ? `${tmp.toLocaleString(lang, { maximumFractionDigits: 1 })} ${(s.attributes.temperature_unit || "°C")}` : "–");
+      this._txt(this._wx.s, info[0]);
+    }
+
+    this._paintSky(dt, pvFrac, night, st);
+
+    // Barrierefreiheit (selten)
+    if (!this._ariaAt || Date.now() - this._ariaAt > 10000) {
+      this._ariaAt = Date.now();
+      const parts = [`${c.names.pv} ${W(d.pv)}`, `${c.names.home} ${W(d.home)}`];
+      if (c.battery && d.soc != null) parts.push(`${c.names.battery} ${this._fmtSoc(d.soc, lang)}${this._pzl()}%`);
+      parts.push(`${c.names.grid} ${T(fl.exp > fl.imp ? "export" : "import")} ${W(Math.max(fl.exp, fl.imp))}`);
+      this._svg.setAttribute("aria-label", T("flow") + ": " + parts.join(", "));
+    }
+  }
+
+  // Sonnenauf- und -untergang aus sun.sun: am Tag liegt next_rising schon morgen (−24 h ≈ heute)
+  _sunTimes() {
+    if (this._rp) {
+      // Rückblick: Sonne zur Rückblick-Zeit auf dem heutigen Bogen; „Aufgang“ ist nach Sonnenuntergang der von morgen
+      const dt = this._dayTimes(), T = this._rp.t;
+      if (!dt || dt.set <= dt.rise) return null;
+      return { rise: T > dt.set ? dt.rise + 864e5 : dt.rise, set: dt.set, up: T >= dt.rise && T <= dt.set, frac: (T - dt.rise) / (dt.set - dt.rise) };
+    }
+    const s = this._state(this._config.sun_entity || "sun.sun");
+    if (!s || !s.attributes) return null;
+    const nr = Date.parse(s.attributes.next_rising), ns = Date.parse(s.attributes.next_setting);
+    if (!isFinite(nr) || !isFinite(ns)) return null;
+    const up = s.state === "above_horizon";
+    const rise = up ? nr - 864e5 : nr, set = ns;
+    return { rise, set, up, frac: (Date.now() - rise) / (set - rise) };
+  }
+
+  _paintSky(dt, pvFrac, night, st) {
+    const c = this._config, G = this._G, dark = this._dark;
+    const el = this._t.elev;
+    const wx = c.weather ? this._state(c.weather.entity) : null;
+    const sw = (wx && EFN_SKY_WX[wx.state]) || [0];
+    const cloud = c.sky ? sw[0] || 0 : 0, fog = c.sky && !!sw[1], pre = c.sky ? sw[2] || null : null;
+    // Farbe: Nacht → Dämmerung → Tag, Wolken grauen ein
+    const P = dark
+      ? [[-12, [14, 22, 66], 0.85], [-3, [22, 30, 80], 0.75], [3, [140, 80, 50], 0.5], [12, [40, 92, 150], 0.55]]
+      : [[-12, [122, 136, 196], 0.38], [-3, [150, 160, 210], 0.38], [3, [255, 190, 130], 0.5], [12, [140, 196, 245], 0.5]];
+    const e0 = el == null ? (night ? -12 : 20) : el;
+    let rgb = P[0][1], op = P[0][2];
+    if (e0 >= P[P.length - 1][0]) { rgb = P[P.length - 1][1]; op = P[P.length - 1][2]; }
+    else for (let i = 0; i < P.length - 1; i++) {
+      if (e0 >= P[i][0] && e0 < P[i + 1][0]) {
+        const k = (e0 - P[i][0]) / (P[i + 1][0] - P[i][0]);
+        rgb = P[i][1].map((v, j) => v + (P[i + 1][1][j] - v) * k);
+        op = P[i][2] + (P[i + 1][2] - P[i][2]) * k;
+        break;
+      }
+    }
+    const gray = dark ? [58, 64, 74] : [168, 176, 186], gk = Math.max(cloud, fog ? 0.7 : 0) * 0.65;
+    rgb = rgb.map((v, j) => Math.round(v + (gray[j] - v) * gk));
+    if (!c.sky) op = 0;
+    const hex = "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join("");
+    const key = hex + op.toFixed(2);
+    if (this._skyKey !== key) {
+      this._skyKey = key;
+      this._skyStops.forEach((s, i) => { s.setAttribute("stop-color", hex); s.setAttribute("stop-opacity", (op * [1, 0.45, 0][i]).toFixed(3)); });
+    }
+    const starOp = c.sky ? efnClamp((-(e0) - 2) / 8, 0, 1) * (1 - cloud * 0.85) * (fog ? 0.3 : 1) : 0;
+    this._attr(this._stars, "opacity", starOp.toFixed(2));
+    // Sonne auf dem Tagesbogen
+    const Q = this._arcQ;
+    const lang = this._lang();
+    const day = this._dayTimes();
+    if (day) {
+      this._txt(this._riseT, `↑ ${this._clock(day.rise, lang)}`);
+      this._txt(this._setT, `${this._clock(day.set, lang)} ↓`);
+    } else { this._txt(this._riseT, ""); this._txt(this._setT, ""); }
+    const up = st ? st.up && st.frac > 0 && st.frac < 1 : !night;
+    if (st && up) {
+      const tt = efnClamp(st.frac, 0, 1), m = 1 - tt;
+      const bx = m * m * Q.x0 + 2 * m * tt * Q.cx + tt * tt * Q.x1, by = m * m * Q.y0 + 2 * m * tt * Q.cy + tt * tt * Q.y0;
+      const qx = Q.x0 + tt * (Q.cx - Q.x0), qy = Q.y0 + tt * (Q.cy - Q.y0);
+      this._attr(this._arcDone, "d", `M${efnF(Q.x0)} ${efnF(Q.y0)}Q${efnF(qx)} ${efnF(qy)} ${efnF(bx)} ${efnF(by)}`);
+      this._attr(this._sunG, "transform", `translate(${efnF(bx)} ${efnF(by)})`);
+      this._attr(this._sunGlow, "r", efnF((G.wide ? 22 : 17) + (G.wide ? 34 : 24) * Math.min(1, Math.sqrt(Math.max(0, pvFrac)) * 1.3)));
+      this._attr(this._sunG, "opacity", (1 - cloud * 0.45).toFixed(2));
+      this._show(this._sunG, true);
+      this._show(this._arcDone, true);
+    } else { this._show(this._sunG, false); this._show(this._arcDone, false); }
+    // Wolken, Nebel, Niederschlag. Wolken und Nebel ziehen langsam: nur ca. 8× je Sekunde neu zeichnen.
+    const nCl = Math.round(cloud * 4);
+    this._skyAcc = (this._skyAcc || 0) + (dt || 0);
+    const sdt = this._skyAcc >= 0.12 || !this._skyDrawn ? this._skyAcc : 0;
+    if (sdt || !this._skyDrawn) { this._skyAcc = 0; this._skyDrawn = true; }
+    this._clouds.forEach((cl, i) => {
+      const vis = i < nCl;
+      this._show(cl.g, vis);
+      if (!vis) return;
+      if (!sdt && cl.drawn) return;
+      cl.drawn = true;
+      cl.x += cl.v * sdt;
+      if (cl.x > G.W + 10) cl.x = -cl.w - 10;
+      this._attr(cl.g, "transform", `translate(${efnF(cl.x)} ${efnF(cl.y)})`);
+      this._attr(cl.g, "opacity", (0.55 + cloud * 0.35).toFixed(2));
+    });
+    this._show(this._fog, fog);
+    if (fog && (sdt || !this._fogDrawn)) this._fogDrawn = true, this._fogBands.forEach((b) => { if (sdt) { b.x += b.v * sdt; if (b.x > G.W + b.w) b.x = -b.w; if (b.x < -b.w) b.x = G.W + b.w; } this._attr(b.el, "cx", efnF(b.x)); });
+    this._show(this._precipG, !!pre);
+    if (pre) {
+      if (this._preKind !== pre) {
+        this._preKind = pre;
+        this._precipG.setAttribute("class", "precip " + pre);
+        for (const dr of this._drops) { dr.el.setAttribute("x2", pre === "snow" ? "0" : "-2"); dr.el.setAttribute("y2", pre === "snow" ? "0.1" : "8"); }
+      }
+      const vy = pre === "snow" ? 22 : 150;
+      for (const dr of this._drops) {
+        if (dt) { dr.y += vy * dr.v * dt; dr.sway += dt; if (dr.y > G.sky * 0.85) { dr.y = -10; dr.x = Math.random() * G.W; } }
+        const x = dr.x + (pre === "snow" ? Math.sin(dr.sway) * 6 : 0);
+        dr.el.setAttribute("transform", `translate(${efnF(x)} ${efnF(dr.y)})`);
+      }
+    }
+    this._wxAnim = nCl > 0 || fog || !!pre;
+  }
+
+  // Satelliten: laufende Geräte hängen unter dem Haus, ganz rechts immer „übriges Haus“
+  _paintSats(dt, mix, W) {
+    const G = this._G, S = G.sat, c = this._config, col = c.colors;
+    if (!this._sats) return;
+    const rows = this._rowsById, t = this._t, d = this._d.strings ? this._d : t;
+    const inFlow = c.devices_in_flow !== false;
+    const ids = inFlow ? (this._rp ? this._rpOrder || [] : this._order).filter((id) => rows[id]) : [];
+    const rest = inFlow && c.consumers.length > 0 && c.consumers_rest !== false;
+    const room = S.max - (rest ? 1 : 0);
+    const over = ids.length > room;
+    const shown = over ? ids.slice(0, room - 1) : ids;
+    const slots = shown.map((id) => ({ kind: "dev", id }));
+    if (over) slots.push({ kind: "more", ids: ids.slice(room - 1) });
+    if (rest) slots.push({ kind: "rest" });
+    const n = slots.length;
+    const sig = slots.map((x) => x.kind === "dev" ? x.id : x.kind + (x.ids ? x.ids.length : "")).join(",");
+    const dom = mix ? (mix.pv >= mix.bat && mix.pv >= mix.grid ? col.pv : mix.bat >= mix.grid ? col.battery : col.grid) : null;
+    if (sig !== this._satSig) {
+      this._satSig = sig;
+      const H0 = G.home;
+      this._sats.forEach((sat, i) => {
+        const vis = i < n;
+        this._show(sat.g, vis);
+        const rib = this._ribs["sat" + i];
+        if (!vis) { sat.slot = null; sat.id = null; this._show(rib.g, false); return; }
+        this._show(rib.g, true);
+        const sl = slots[i];
+        sat.slot = sl;
+        sat.id = sl.kind === "dev" ? sl.id : null;
+        const x = G.W / 2 + (i - (n - 1) / 2) * S.gap, y = S.y;
+        sat.g.setAttribute("transform", `translate(${efnF(x)} ${efnF(y)})`);
+        const ang = 180 - (i - (n - 1) / 2) * Math.min(16, 70 / Math.max(1, n));
+        const [sx, sy] = efnPt(H0.x, H0.y, H0.r + 6, ang), ey = y - S.r - 6, k = (ey - sy) * 0.55;
+        const [ux, uy] = efnPt(0, 0, 1, ang);
+        const dd = `M${efnF(sx)} ${efnF(sy)}C${efnF(sx + ux * k * 0.6)} ${efnF(sy + uy * k)} ${efnF(x)} ${efnF(ey - k)} ${efnF(x)} ${efnF(ey)}`;
+        for (const e of [rib.trk, ...rib.all]) e.setAttribute("d", dd);
+        const isMore = sl.kind === "more";
+        this._show(sat.icon, !isMore);
+        this._show(sat.more, isMore);
+        sat.g.classList.toggle("rest", sl.kind === "rest");
+        if (isMore) { this._txt(sat.more, `+${sl.ids.length}`); this._txt(sat.name, this._T("more")); }
+        else if (sl.kind === "rest") { this._iconTo(sat.icon, "mdi:home-outline", "home"); this._txt(sat.name, this._T("rest")); }
+        else {
+          const r = rows[sat.id];
+          this._iconTo(sat.icon, r.def.icon, r.def.isEv ? "ev" : "plug");
+          const nm = r.def.name;
+          this._txt(sat.name, nm.length > S.chars ? nm.slice(0, S.chars - 1) + "…" : nm);
+        }
+      });
+    }
+    this._sats.forEach((sat, i) => {
+      const sl = sat.slot;
+      if (!sl || i >= n) return;
+      let p = 0, live = false, color = dom || col.pv, val = "", pct = null, prg = "";
+      if (sl.kind === "more") {
+        for (const id of sl.ids) p += (rows[id] && rows[id].hasP ? rows[id].p : 0);
+        live = true; val = p > 0 ? W(p) : "";
+      } else if (sl.kind === "rest") {
+        // Ab 0.5.1 nie grau: Seit Dauerläufer (Netzwerkschrank, Kühlgeräte) mitgemessen werden, bleibt oft nur wenig übrig,
+        // und mit Messabweichungen ergeben die Geräte rechnerisch kurz mehr als das Haus. Unter 15 W steht dann „≈ 0 W“.
+        const ok = t.ok && t.ok.home;
+        p = ok ? Math.max(0, (d.home || 0) - (this._devSum || 0)) : 0;
+        live = !!ok; val = ok ? (p > 15 ? W(p) : "≈ 0 W") : "–";
+      } else {
+        const r = rows[sat.id];
+        if (!r) return;
+        p = r.hasP ? r.p : 0;
+        live = r.active;
+        if (r.def.isEv && live) color = col.ev;
+        val = r.nodeTxt || (r.hasP && r.on ? W(r.p) : r.txt);
+        pct = r.pct;
+        prg = r.prog || "";
+        // läuft ein Programm, steht die Leistung bei der Programmzeile (Zeile 2 hat Fortschritt/Ende)
+        if (prg && r.nodeTxt && r.hasP && r.on) prg = `${prg} · ${W(r.p)}`;
+      }
+      this._rib("sat" + i, live ? p : 0, dom || col.pv, dt, false, mix);
+      this._ribs["sat" + i].trk.classList.toggle("off", !live);
+      // Ring = Herkunft des Stroms (wie am Haus); ohne Aufteilung einfarbig
+      const parts = live && mix ? [mix.pv, mix.bat, mix.grid] : [0, 0, 0];
+      const nz = parts.filter((x) => x > 0.004).length, gap = nz > 1 ? 10 : 0;
+      let a = 0;
+      parts.forEach((sh, k) => { this._attr(sat.mix[k], "d", sh > 0.004 ? efnArc(0, 0, S.r, a + gap / 2, a + 360 * sh - gap / 2) : ""); a += 360 * sh; });
+      this._sty(sat.disc, "stroke", live && !mix ? color : "");
+      sat.g.classList.toggle("idle", !live);
+      this._sty(sat.icon, "fill", live ? color : "");
+      this._txt(sat.val, val.length > S.chars + 6 ? val.slice(0, S.chars + 5) + "…" : val);
+      this._txt(sat.prg, prg.length > S.chars + 6 ? prg.slice(0, S.chars + 5) + "…" : prg);
+      this._attr(sat.prog, "d", pct != null && pct > 0 ? efnArc(0, 0, S.r + 4, 0, 3.6 * pct) : "");
+    });
+  }
+
+  // Dock, Heute-Balken, Thema – bei jeder HA-Aktualisierung, nicht in jedem Bild
+  _paintSlow() {
+    const c = this._config;
+    if (!c || !this._hass || !this._skel) return;
+    const dark = this._isDark();
+    if (dark !== this._dark) { this._dark = dark; this._card.classList.toggle("dark", dark); this._skyKey = null; }
+    const lang = this._lang(), W = (w) => this._fmtW(w, lang), col = c.colors;
+    const mix = this._mix;
+    const dom = mix ? (mix.pv >= mix.bat && mix.pv >= mix.grid ? col.pv : mix.bat >= mix.grid ? col.battery : col.grid) : col.pv;
+    for (const it of this._dock || []) {
+      const r = this._rowsById[it.def.id];
+      if (!r) continue;
+      const el = it.el;
+      const show = !it.def.hideOff || r.active || r.warn || r.pinned || r.inFlow;
+      if (el.hidden === show) el.hidden = !show;
+      el.classList.toggle("on", r.active);
+      el.classList.toggle("inflow", !!r.inFlow);
+      el.classList.toggle("pinned", !!r.pinned);
+      el.classList.toggle("warn", r.warn);
+      el.classList.toggle("prog", r.pct != null);
+      const cc = it.def.isEv ? col.ev : dom;
+      if (el.style.getPropertyValue("--dk-c") !== cc) el.style.setProperty("--dk-c", cc);
+      const pg = r.pct != null ? (r.pct / 100).toFixed(3) : "";
+      if (el.style.getPropertyValue("--prog") !== pg) { if (pg) el.style.setProperty("--prog", pg); else el.style.removeProperty("--prog"); }
+      this._txt(it.v, r.txt);
+      const tip = (r.tip || it.def.name) + (it.def.planned ? "" : ` · ${this._T("dev.hint")}`);
+      if (el.title !== tip) el.title = tip;
+    }
+    this._paintToday();
+    this._paintCurve();
+    this._paintRp();
+  }
+
+  // Auf- und Untergang des heutigen Tages (auch nachts: vor Mitternacht der vergangene, danach der kommende Tag)
+  _dayTimes() {
+    const s = this._state(this._config.sun_entity || "sun.sun");
+    if (!s || !s.attributes) return null;
+    const nr = Date.parse(s.attributes.next_rising), ns = Date.parse(s.attributes.next_setting);
+    if (!isFinite(nr) || !isFinite(ns)) return null;
+    if (new Date(nr).toDateString() === new Date(Date.now()).toDateString()) return { rise: nr, set: ns };
+    if (s.state === "above_horizon") return { rise: nr - 864e5, set: ns };
+    return { rise: nr - 864e5, set: ns - 864e5 };
+  }
+
+  /* Tageskurve unter dem Sonnenbogen: Zeitachse = Bogen (links Aufgang, rechts Untergang, Sonne = jetzt).
+   * Fläche = PV-Leistung bis jetzt, gestrichelt = Prognose für den ganzen Tag, dünne Linie = Hausverbrauch.
+   * Maßstab (0.6.2): mindestens ein Viertel der Modulleistung, und so groß, dass jeder PV- und Prognosewert unter den
+   * Bogen an seiner Stelle passt – der Bogen ist zum Rand hin niedriger, vorher wurden Spitzen am Vormittag/Nachmittag
+   * abgeschnitten. Ganz am Rand (unter 30 % der Bogenhöhe) zählt nur diese Höhe, sonst würde ein Wert kurz nach
+   * Aufgang alles platt drücken. Der Verbrauch darf über den Bogen ragen, aber nicht über den Himmel hinaus.
+   * Neu gezeichnet höchstens alle 30 s. */
+  _paintCurve() {
+    const G = this._G, c = this._config;
+    if (!G || !this._cvArea || !this._hass) return;
+    const dt = c.sky && c.day_curve !== false ? this._dayTimes() : null;
+    const e = this._energy, fc = this._fcData;
+    const sig = [this._gkey, dt && dt.rise, e && e.curveV, fc && fc.v, Math.floor(Date.now() / 30000)].join("|");
+    if (sig === this._curveSig) return;
+    this._curveSig = sig;
+    const set = (el, d) => this._attr(el, "d", d);
+    this._fcDayWh = null;
+    if (!dt || dt.set <= dt.rise) { for (const el of [this._cvArea, this._cvLine, this._cvHome, this._cvFc]) set(el, ""); this._show(this._cvLeg, false); return; }
+    const Q = this._arcQ, H = (Q.y0 - Q.cy) / 2, span = dt.set - dt.rise, now = Date.now();
+    const X = (t) => efnF(Q.x0 + ((t - dt.rise) / span) * (Q.x1 - Q.x0));
+    const pts = ((e && e.curve) || []).filter((p) => p.t >= dt.rise - 15 * 60e3 && p.t <= Math.min(now, dt.set + 15 * 60e3));
+    const t = this._t;
+    // aktueller Wert als letzter Punkt (im Rückblick enthält _t die Werte der Rückblick-Zeit – dann weglassen)
+    if (!this._rp && now > dt.rise && now < dt.set && t.ok && t.ok.pv && pts.length) pts.push({ t: now, pv: t.pv, home: t.ok.home ? t.home : null });
+    const fpts = [];
+    if (fc) {
+      for (let tt = dt.rise; tt <= dt.set; tt += 10 * 60e3) fpts.push({ t: tt, w: this._fcAt_(tt) });
+      fpts.push({ t: dt.set, w: 0 });
+      const d0 = new Date(dt.rise); d0.setHours(0, 0, 0, 0);
+      const a = d0.getTime(), b = a + 864e5;
+      this._fcDayWh = fc.segs.reduce((sum, sg) => sum + (sg.t0 >= a && sg.t0 < b ? sg.wh : 0), 0);
+    }
+    const kw = this._kwTot();
+    let pmax = kw ? kw * 250 : 1500;
+    // Höhe des Bogens an der Stelle t (Anteil der Scheitelhöhe), am Rand mindestens 0,3
+    const cap = (tt) => { const u = (tt - dt.rise) / span; return Math.max(0.3, 4 * u * (1 - u)); };
+    const fit = (w, tt) => { if (w > 0) pmax = Math.max(pmax, w, (w * 0.9) / (0.95 * cap(tt))); };
+    for (const p of pts) fit(p.pv, p.t);
+    for (const p of fpts) fit(p.w, p.t);
+    // Verbrauch: höchstens bis 4 px unter den oberen Rand
+    const room = (Q.y0 - 4) / (H * 0.9);
+    for (const p of pts) if (p.home > 0) pmax = Math.max(pmax, p.home / room);
+    const Y = (w) => efnF(Q.y0 - (Math.max(0, w || 0) / pmax) * H * 0.9);
+    if (pts.length >= 2) {
+      const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p.t)} ${Y(p.pv)}`).join("");
+      set(this._cvLine, line);
+      set(this._cvArea, `M${X(pts[0].t)} ${efnF(Q.y0)}` + line.replace(/^M/, "L") + `L${X(pts[pts.length - 1].t)} ${efnF(Q.y0)}Z`);
+      const hp = pts.filter((p) => p.home != null);
+      // Verbrauch leicht glätten (5-Minuten-Spitzen)
+      const sm = hp.map((p, i) => ({ t: p.t, w: (hp[Math.max(0, i - 1)].home + p.home * 2 + hp[Math.min(hp.length - 1, i + 1)].home) / 4 }));
+      set(this._cvHome, sm.length >= 2 ? sm.map((p, i) => `${i ? "L" : "M"}${X(p.t)} ${Y(p.w)}`).join("") : "");
+    } else { set(this._cvLine, ""); set(this._cvArea, ""); set(this._cvHome, ""); }
+    set(this._cvFc, fpts.length >= 2 ? fpts.map((p, i) => `${i ? "L" : "M"}${X(p.t)} ${Y(p.w)}`).join("") : "");
+    this._show(this._cvLeg, pts.length >= 2 || fpts.length >= 2);
+  }
+
+  _paintToday() {
+    const base = this._energy, T = this._today;
+    if (!T) return;
+    // sichtbar nach dem heutigen Stand (sonst springt die Karte im Rückblick kurz nach Mitternacht)
+    const show = !!(base && this._config.energy_today && (base.pv > 0.05 || base.home > 0.05));
+    if (T.box.hidden === show) T.box.hidden = !show;
+    if (!show) return;
+    const e = this._eShown() || { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0, home: 0, split: null };
+    const lang = this._lang(), K = (v) => this._fmtK(v, lang, false);
+    let pvSelf, pvBat, pvExp, fromPv, fromBat, fromGrid;
+    if (e.split) {
+      const s = e.split;
+      pvSelf = s.pvHome; pvBat = s.pvBat; pvExp = s.pvGrid; fromPv = s.pvHome; fromBat = s.batHome; fromGrid = s.gridHome;
+    } else {
+      // Ersatz ohne 5-Minuten-Werte: Einspeisung und Akku-Ladung kamen von der Sonne, der Rest ging ins Haus
+      pvExp = Math.min(e.exp, e.pv);
+      pvBat = Math.min(e.bin, Math.max(0, e.pv - pvExp));
+      pvSelf = Math.max(0, e.pv - pvExp - pvBat);
+      fromGrid = Math.max(0, e.imp - Math.max(0, e.bin - pvBat));
+      fromBat = Math.max(0, e.bout);
+      const tot = fromGrid + fromBat;
+      if (tot > e.home && tot > 0) { fromGrid *= e.home / tot; fromBat *= e.home / tot; }
+      fromPv = Math.max(0, e.home - fromGrid - fromBat);
+    }
+    const genTot = pvSelf + pvBat + pvExp, useTot = fromPv + fromBat + fromGrid;
+    const set = (row, vals, names, total) => {
+      row.segs.forEach((s, i) => {
+        const pc = total > 0 ? (100 * vals[i]) / total : 0;
+        const w = pc.toFixed(2) + "%";
+        if (s.style.width !== w) s.style.width = w;
+        this._txt(s, pc >= 16 ? `${names[i]} ${K(vals[i])}` : pc >= 7 ? K(vals[i]) : "");
+        s.title = `${names[i]}: ${K(vals[i])} kWh`;
+      });
+    };
+    this._txt(T.gen.sum, `${K(e.pv)} kWh`);
+    set(T.gen, [pvSelf, pvBat, pvExp], [this._T("n.home"), this._T("n.battery"), this._T("n.grid")], genTot);
+    this._txt(T.gen.kpi, genTot > 0.05 ? `${Math.round((100 * (pvSelf + pvBat)) / genTot)}${this._pzl()}%` : "–");
+    this._txt(T.use.sum, `${K(e.home)} kWh`);
+    set(T.use, [fromPv, fromBat, fromGrid], [this._T("n.pv"), this._T("n.battery"), this._T("n.grid")], useTot);
+    this._txt(T.use.kpi, useTot > 0.05 ? `${Math.round(100 * (1 - fromGrid / useTot))}${this._pzl()}%` : "–");
+  }
+
+  _isDark() {
+    const h = this._hass;
+    if (h && h.themes && typeof h.themes.darkMode === "boolean") return h.themes.darkMode;
+    try {
+      const cs = getComputedStyle(this);
+      const v = (cs.getPropertyValue("--card-background-color") || cs.getPropertyValue("--primary-background-color") || "").trim();
+      let rgb = null;
+      const hx = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+      if (hx) { const h = hx[1].length === 3 ? hx[1].split("").map((x) => x + x).join("") : hx[1]; rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+      else { const m = v.match(/\d+(\.\d+)?/g); if (m && m.length >= 3) rgb = m.slice(0, 3).map(Number); }
+      if (rgb) return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 < 0.45;
+    } catch (e) { /* ohne Stil */ }
+    return false;
+  }
+
+  /* ---------- Rückblick: Bedienung ----------
+   * Waagrecht über den Himmel wischen = Zeit wählen (senkrecht scrollt die Seite weiter), Tippen = zu dieser Uhrzeit springen.
+   * Loslassen hält die Zeit an; nach 30 s ohne Bedienung, mit „Jetzt“ oder ganz nach rechts gewischt geht es zurück zu jetzt. */
+  /* Bewegen/Loslassen hängen während des Wischens am Fenster, nicht an der Wischfläche: Wird die Zeichnung mitten im
+   * Wischen neu gebaut (Größe ändert sich), läuft das Wischen trotzdem bis zum Loslassen weiter. */
+  _bindScrub(el) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      this._drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), on: false };
+      this._fetchReplay(); // Verlauf schon beim Antippen laden
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ohne Capture */ }
+      this._dragListen(true);
+    });
+    // Safari: waagrechtes Wischen soll die Seite nicht verschieben
+    el.addEventListener("touchmove", (e) => { if (this._drag && this._drag.on && e.cancelable) e.preventDefault(); }, { passive: false });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      this._rpScrub(Date.now() - 3600e3, false);
+      this._rpRelease();
+      if (this._rpRow) this._rpRow.range.focus();
+    });
+  }
+  _dragListen(on) {
+    if (!this._dragH) {
+      const svgX = (e) => {
+        const m = this._svg && this._svg.getScreenCTM();
+        return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x : null;
+      };
+      const move = (e) => {
+        const d = this._drag;
+        if (!d || d.id !== e.pointerId) return;
+        if (!d.on) {
+          const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
+          if (dy > 10 && dy > dx) { this._drag = null; this._dragListen(false); return; } // senkrecht: die Seite scrollt
+          if (dx < 8) return;
+          d.on = true;
+        }
+        const x = svgX(e);
+        if (x != null) this._rpScrub(this._xToT(x), true);
+      };
+      const end = (e, cancel) => {
+        const d = this._drag;
+        if (!d || d.id !== e.pointerId) return;
+        this._drag = null;
+        this._dragListen(false);
+        if (d.on) {
+          const x = cancel ? null : svgX(e);
+          if (x != null) this._rpScrub(this._xToT(x), false); // Stelle beim Loslassen
+          this._rpRelease();
+          return;
+        }
+        if (cancel || Math.abs(e.clientX - d.x) >= 8 || Math.abs(e.clientY - d.y) >= 8 || performance.now() - d.at > 600) return;
+        const x = svgX(e);
+        if (x != null) { this._rpScrub(this._xToT(x), false); this._rpRelease(); }
+      };
+      this._dragH = { move, up: (e) => end(e, false), cancel: (e) => end(e, true), on: false };
+    }
+    const H = this._dragH;
+    if (on === H.on) return;
+    H.on = on;
+    const fn = on ? "addEventListener" : "removeEventListener";
+    window[fn]("pointermove", H.move);
+    window[fn]("pointerup", H.up);
+    window[fn]("pointercancel", H.cancel);
+  }
+  _rpScrub(t, dragging) {
+    const a = this._rpAxis(), now = Date.now();
+    if (!this._rp) {
+      this._rp = { t: now, playing: false, data: this._rpToday() };
+      this._card.classList.add("rp");
+      this._fetchReplay();
+    }
+    this._rp.t = efnClamp(t, a.mid, now);
+    this._rp.playing = false;
+    this._rp.dragging = dragging;
+    this._rpArm(); // Rückweg immer gestellt – auch wenn ein Loslassen verloren geht
+    this._rpDirty = true;
+    this._kick();
+  }
+  // Rückblick-Daten nur vom heutigen Tag (nach Mitternacht nicht die von gestern verwenden)
+  _rpToday() { const D = this._rpData; return D && D.mid === this._rpAxis().mid ? D : null; }
+  _rpRelease() {
+    const rp = this._rp;
+    if (!rp) return;
+    rp.dragging = false;
+    if (Date.now() - rp.t < 3 * 60e3) { this._rpExit(); return; } // bis ans Ende gewischt: wieder jetzt
+    this._rpArm();
+  }
+  _rpArm() { clearTimeout(this._rpIdle); this._rpIdle = setTimeout(() => this._rpExit(), EFN_RP_IDLE); }
+  _rpExit() {
+    clearTimeout(this._rpIdle);
+    if (!this._rp) return;
+    this._rp = null;
+    this._rpE = null;
+    this._rpDirty = false;
+    if (this._card) this._card.classList.remove("rp");
+    this._curveSig = null;
+    this._readTargets();
+    this._evalDevices();
+    this._paintSlow();
+    this._kick();
+  }
+  _rpTogglePlay() {
+    const rp = this._rp;
+    if (!rp) return;
+    if (rp.playing) { rp.playing = false; this._rpArm(); this._paintRp(); return; }
+    // am Ende: von Mitternacht an abspielen
+    if (Date.now() - rp.t < 10 * 60e3) rp.t = this._rpAxis().mid;
+    rp.playing = true;
+    // Rückweg nach der Abspieldauer + 30 s, falls die Wiedergabe (z. B. Karte nicht sichtbar) nicht bis jetzt kommt
+    clearTimeout(this._rpIdle);
+    this._rpIdle = setTimeout(() => this._rpExit(), ((Date.now() - rp.t) / EFN_RP_SPEED) * 1000 + EFN_RP_IDLE);
+    this._rpDirty = true;
+    this._kick();
+  }
+  // Rückblick-Zeit übernehmen: Werte, Geräte, Tageswerte, Zeiger (höchstens einmal je Bild)
+  _rpApply() {
+    const rp = this._rp;
+    if (!rp) return;
+    rp.data = this._rpToday();
+    this._readTargets();
+    this._evalDevices();
+    this._rpE = this._energyUpTo(rp.t);
+    this._paintSlow();
+  }
+  _paintRp() {
+    const rp = this._rp, C = this._rpCur, R = this._rpRow;
+    if (R && R.box.hidden === !!rp) R.box.hidden = !rp;
+    if (C) this._show(C.g, !!rp);
+    if (!rp || !this._G) return;
+    const G = this._G, Q = this._arcQ, lang = this._lang(), hh = this._clock(rp.t, lang);
+    if (C && Q) {
+      const x = this._tToX(rp.t);
+      let ya = Q.y0;
+      if (x > Q.x0 && x < Q.x1) { const u = (x - Q.x0) / (Q.x1 - Q.x0), m = 1 - u; ya = m * m * Q.y0 + 2 * m * u * Q.cy + u * u * Q.y0; }
+      const day = x > Q.x0 && x < Q.x1;
+      this._attr(C.line, "x1", efnF(x)); this._attr(C.line, "x2", efnF(x));
+      this._attr(C.line, "y1", efnF(Q.y0)); this._attr(C.line, "y2", efnF(ya));
+      this._show(C.line, day);
+      this._attr(C.dot, "cx", efnF(x)); this._attr(C.dot, "cy", efnF(Q.y0));
+      const label = rp.data ? hh : this._rpFail ? `${hh} · ${this._T("rp.none")}` : `${hh} …`;
+      this._txt(C.txt, label);
+      const w = Math.round(label.length * C.fs * 0.62 + C.fs * 1.3), off = (G.wide ? 22 : 18) + C.ph / 2;
+      let yc = ya - off;
+      if (yc - C.ph / 2 < 2) yc = ya + off; // oben kein Platz (Sonne im Zenit): darunter
+      const xc = efnClamp(x, w / 2 + 3, G.W - w / 2 - 3);
+      this._attr(C.pill, "x", efnF(xc - w / 2)); this._attr(C.pill, "y", efnF(yc - C.ph / 2)); this._attr(C.pill, "width", String(w));
+      this._attr(C.txt, "x", efnF(xc)); this._attr(C.txt, "y", efnF(yc + C.fs * 0.36));
+    }
+    if (R) {
+      const a = this._rpAxis(), max = Math.max(5, Math.ceil((Date.now() - a.mid) / 300e3) * 5);
+      if (R.range.max !== String(max)) R.range.max = String(max);
+      if (!(rp.dragging && this.shadowRoot.activeElement === R.range)) {
+        const v = String(Math.round((rp.t - a.mid) / 300e3) * 5);
+        if (R.range.value !== v) R.range.value = v;
+      }
+      this._txt(R.time, hh);
+      this._attr(R.icon, "d", rp.playing ? EFN_PAUSE : EFN_PLAY);
+      this._attr(R.play, "aria-label", this._T(rp.playing ? "rp.pause" : "rp.play"));
+    }
+  }
+
+  /* ---------- Füllen, Navigation, Fenster ---------- */
+  _fillBox() {
+    const r = this.getBoundingClientRect();
+    if (!r.width) return null;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    const top = r.top + (window.scrollY || 0);
+    const newW = this._fillTop == null || Math.abs(r.width - (this._fillW || 0)) > 2;
+    const atTop = (window.scrollY || 0) < 8 && r.top >= 0;
+    if (newW || atTop) { this._fillTop = top; this._fillW = r.width; }
+    else this._fillTop = Math.max(this._fillTop, top);
+    if (newW || this._fillH == null || atTop) this._fillH = Math.max(360, Math.floor(vh - this._fillTop - this._config.fill_margin));
+    return { w: r.width, h: this._fillH };
+  }
+  _applyFill() {
+    const card = this._card;
+    if (!card) return;
+    // Füllen nur, wenn die Karte breit genug ist (Wanddisplay, iPad quer). Am Handy wächst sie mit dem Inhalt.
+    const want = this._config.fill && (this.clientWidth || 0) >= 600;
+    if (!want) { card.classList.remove("fill"); card.style.height = ""; return; }
+    const b = this._fillBox();
+    if (!b) return;
+    card.classList.add("fill");
+    const hv = b.h + "px";
+    if (card.style.height !== hv) card.style.height = hv;
+  }
+  _noHeader() { const r = this.getBoundingClientRect(); return r.height > 0 && r.top + (window.scrollY || 0) < 40; }
+  _applyNav() {
+    const els = this._navEls || [];
+    if (!els.length) return;
+    const m = this._config.nav_show, show = m === "always" || (m === "auto" && this._noHeader());
+    els.forEach((e) => { e.hidden = !show; });
+  }
+  _checkShift() {
+    if (!this.isConnected || (window.scrollY || 0) > 8) return;
+    const r = this.getBoundingClientRect();
+    if (!r.height || r.top < 0) return;
+    const top = Math.round(r.top);
+    if (this._lastTop != null && Math.abs(top - this._lastTop) > 4) this._render();
+    else this._applyNav();
+    this._lastTop = top;
+  }
+  _navigate(path) {
+    history.pushState(null, "", path);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false }, bubbles: true, composed: true }));
+  }
+  _openBattery() {
+    const c = this._config, ctl = c.battery.control === undefined ? efnSteuerung(this._hass) : c.battery.control;
+    const fallback = () => this._moreInfo(efnIds(c.battery.soc_entity || c.battery.power_entity || c.battery.discharge_entity)[0]);
+    if (!ctl || !customElements.get("akku-steuerung-card")) return fallback();
+    if (!this._dlg || !this._dlg.isConnected) {
+      const d = document.createElement("dialog");
+      d.className = "bat";
+      d.innerHTML = `<div class="dh"><button class="x" aria-label="${efnEsc(this._T("close"))}">✕</button></div>`;
+      const card = document.createElement("akku-steuerung-card");
+      // Nachkommastellen des Ladestands wie in der Blase (in `control` überschreibbar)
+      const sd = c.battery.soc_decimals == null ? 1 : c.battery.soc_decimals;
+      try { card.setConfig({ soc_decimals: sd, ...(EFN_ED_SPR[c.language] ? { language: c.language } : {}), ...ctl }); } catch (e) { console.warn("[pv-energiefluss-card] Akku-Steuerung", e); return fallback(); }
+      d.appendChild(card);
+      d.querySelector(".x").addEventListener("click", () => d.close());
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+      this.shadowRoot.appendChild(d);
+      this._dlg = d;
+      this._dlgCard = card;
+    }
+    this._dlgCard.hass = this._hass;
+    if (!this._dlg.open) this._dlg.showModal();
+  }
+  _moreInfo(entityId) {
+    if (!entityId) return;
+    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+  }
+  _pressable(el, onTap, onLong) {
+    let timer = null, fired = false;
+    el.addEventListener("pointerdown", () => { fired = false; clearTimeout(timer); timer = setTimeout(() => { fired = true; onLong(); }, 550); });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) el.addEventListener(ev, () => clearTimeout(timer));
+    el.addEventListener("click", () => { if (fired) { fired = false; return; } onTap(); });
+    el.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(timer); if (!fired) { fired = true; onLong(); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+  }
+
+  /* ---------- Animation ---------- */
+  _kick() {
+    if (this._raf || !this._svg || !this._hass) return;
+    if (!this._visible || document.visibilityState === "hidden") return;
+    this._last = 0;
+    this._raf = requestAnimationFrame((ts) => this._frame(ts));
+  }
+  _frame(ts) {
+    this._raf = null;
+    const reduce = this._reduce();
+    // auf ca. 30 Bilder/s begrenzen (schont Wanddisplays)
+    if (this._last && ts - this._last < 30 && !reduce) { this._raf = requestAnimationFrame((x) => this._frame(x)); return; }
+    const raw = this._last ? (ts - this._last) / 1000 : 0.033, dt = Math.min(0.1, raw);
+    this._last = ts;
+    // Rückblick: abspielen (bis jetzt, dann zurück) und neue Rückblick-Zeit übernehmen.
+    // Tempo nach echter Zeit – auch wenn das Gerät weniger Bilder schafft
+    const rp = this._rp;
+    if (rp && rp.playing) {
+      rp.t += Math.min(1, raw) * EFN_RP_SPEED;
+      if (rp.t >= Date.now()) this._rpExit();
+      else this._rpDirty = true;
+    }
+    if (this._rp && this._rpDirty) { this._rpDirty = false; this._rpApply(); }
+    const k = reduce ? 1 : 1 - Math.exp(-dt / 0.45);
+    const t = this._t, d = this._d;
+    if (t && t.strings) {
+      d.strings = t.strings.map((v, i) => (d.strings && isFinite(d.strings[i]) ? d.strings[i] + (v - d.strings[i]) * k : v));
+      for (const key of ["pv", "grid", "bat", "home", "ev", "soc"]) {
+        if (t[key] == null) { d[key] = t[key]; continue; }
+        d[key] = isFinite(d[key]) ? d[key] + (t[key] - d[key]) * k : t[key];
+      }
+      d.reserve = t.reserve; d.elev = t.elev; d.ok = t.ok;
+    }
+    this._paint(reduce ? 0 : dt);
+    const moving = Object.values(this._ribs || {}).some((r) => r.speed) || this._wxAnim || !!this._liq || !!(this._rp && (this._rp.playing || this._rpDirty));
+    const settling = t && t.strings && ["pv", "grid", "bat", "home"].some((key) => t[key] != null && Math.abs((t[key] || 0) - (d[key] || 0)) > 0.5);
+    const playing = !!(this._rp && this._rp.playing);
+    if (!this._raf && (playing || (!reduce && (moving || settling))) && this._visible && document.visibilityState !== "hidden") {
+      this._raf = requestAnimationFrame((x) => this._frame(x));
+    }
+  }
+}
+
+const EFN_CSS = `
+:host { display: block; }
+ha-card { display: block; position: relative; overflow: hidden; padding: 8px 12px 10px; box-sizing: border-box; container-type: inline-size;
+  --efn-track: rgba(127,127,127,.16); --efn-line: rgba(127,127,127,.22); --efn-fog: #9aa5b3;
+  --efn-disc-a: var(--card-background-color, #fff); --efn-disc-b: var(--card-background-color, #fff); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  ha-card { --efn-disc-b: color-mix(in srgb, var(--card-background-color, #fff) 93%, var(--primary-text-color, #000)); }
+  ha-card.dark { --efn-fog: #7d8794; --efn-disc-a: color-mix(in srgb, var(--card-background-color, #1c1c1c) 88%, #fff); --efn-disc-b: var(--card-background-color, #1c1c1c); }
+}
+ha-card.fill { display: flex; flex-direction: column; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 4px 2px; }
+.head[hidden] { display: none; }
+.title { font-size: 16px; font-weight: 500; color: var(--primary-text-color); }
+.now { font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+.stage { position: relative; min-height: 0; }
+ha-card.fill .stage { flex: 1 1 0; }
+.stage > svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; border-radius: 12px; }
+ha-card.fill .stage > svg { height: 100%; }
+.hint { margin: 6px 4px 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--efn-line); background: var(--efn-track); color: var(--primary-text-color); font-size: 14px; line-height: 1.4; display: grid; gap: 4px; }
+.hint[hidden] { display: none; }
+.hint b { font-weight: 600; }
+.hint span { color: var(--secondary-text-color); }
+.lab { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+svg text { font-family: inherit; fill: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+.lbl { fill: var(--secondary-text-color); font-weight: 600; letter-spacing: .02em; }
+.sub, .lv { fill: var(--secondary-text-color); }
+.lv { font-weight: 500; fill: var(--primary-text-color); }
+.val { font-weight: 600; letter-spacing: -.01em; }
+.bv { font-variant-numeric: tabular-nums; }
+.unit { font-weight: 500; fill: var(--secondary-text-color); }
+.halo-s { paint-order: stroke fill; stroke: var(--card-background-color, #fff); stroke-width: 3px; stroke-opacity: .8; stroke-linejoin: round; }
+.halo { paint-order: stroke fill; stroke: var(--card-background-color, #fff); stroke-width: 3.5px; stroke-linejoin: round; }
+.edge { stroke: var(--efn-line); stroke-width: 1; }
+.rt { fill: none; stroke: var(--efn-track); }
+.rt.planned { stroke-dasharray: 1.5 5; stroke-linecap: round; }
+.rf { fill: none; stroke-linecap: round; }
+.ico { fill: var(--secondary-text-color); }
+.wxi { fill: var(--secondary-text-color); }
+.bart { fill: var(--efn-track); } .bart.planned { fill: none; stroke: var(--efn-track); stroke-dasharray: 2 3; }
+.trk { fill: none; stroke: var(--efn-track); stroke-width: 1.5; }
+.trk.off { stroke-dasharray: 2 5; }
+.fl { fill: none; stroke-linecap: round; }
+.glow { opacity: .10; } .core { opacity: .30; } .halo2 { opacity: .30; } .bead { opacity: 1; }
+ha-card.dark .glow { opacity: .14; } ha-card.dark .core { opacity: .42; } ha-card.dark .halo2 { opacity: .35; }
+.node[role=button] { cursor: pointer; outline: none; }
+.node[role=button]:focus-visible .edge, .node[role=button]:focus-visible .satd { stroke: var(--primary-color, #03a9f4); stroke-width: 2; }
+.liqb { opacity: .35; }
+.resv { stroke: var(--primary-text-color); stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.satd { stroke: var(--efn-line); stroke-width: 1.6; transition: stroke .4s; }
+.sat.idle .satd { stroke-dasharray: 3 3; }
+.sat.idle .ico { fill: var(--secondary-text-color); }
+.prg { opacity: .85; }
+.prog { fill: none; stroke: var(--primary-color, #03a9f4); stroke-width: 2.5; stroke-linecap: round; }
+.arc { fill: none; stroke: var(--efn-track); stroke-width: 1.4; stroke-dasharray: 2 6; stroke-linecap: round; }
+.arcd { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.soll { stroke: var(--primary-text-color); stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.soll.lo { stroke: #F08C2E; opacity: 1; }
+tspan.lo { fill: #F08C2E; font-weight: 600; }
+.cvline { fill: none; stroke-width: 1.6; stroke-linejoin: round; opacity: .9; }
+.cvfc { fill: none; stroke-width: 1.4; stroke-dasharray: 4 4; opacity: .7; }
+.cvhome { fill: none; stroke: var(--primary-text-color); stroke-width: 1.2; stroke-linejoin: round; opacity: .28; }
+.cvleg .lg-pv { fill: var(--efn-pv); } .cvleg .lg-home { fill: var(--primary-text-color); opacity: .5; }
+.sunlbl { fill: var(--secondary-text-color); }
+.stars circle { fill: #5E6AA8; } ha-card.dark .stars circle { fill: #ffffff; }
+.clouds .cb { fill: #ffffff; } ha-card.dark .clouds .cb { fill: #6f788a; }
+.fog { opacity: .7; } ha-card.dark .fog { opacity: .45; }
+.precip line { stroke-linecap: round; }
+.precip.rain line { stroke: #5B8FD6; stroke-width: 1.3; opacity: .55; }
+.precip.snow line { stroke: #9DB3CC; stroke-width: 3.2; opacity: .85; } ha-card.dark .precip.snow line { stroke: #ffffff; opacity: .75; }
+/* Rückblick: Wischfläche, Zeiger, Uhrzeit-Etikett. Flüsse und Beschriftungen lassen Wischen und Tippen durch. */
+.flows { pointer-events: none; }
+.nodes > text, .nodes > rect, .nodes > line { pointer-events: none; }
+.rph { cursor: ew-resize; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
+.rph:focus-visible { stroke: var(--primary-color, #03a9f4); stroke-width: 2; }
+.rpl { stroke: var(--primary-text-color); stroke-width: 1.3; stroke-dasharray: 2 3; opacity: .5; }
+.rpd { fill: var(--primary-text-color); opacity: .7; }
+.rpp { fill: var(--primary-text-color); opacity: .86; }
+.rpt { fill: var(--card-background-color, #fff); font-weight: 600; }
+.rpr { display: flex; align-items: center; gap: 10px; margin: 4px 6px 0; font-size: 13px; color: var(--secondary-text-color); }
+.rpr[hidden] { display: none; }
+.rpb { flex: none; font: inherit; font-size: 13px; font-weight: 600; height: 32px; min-width: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: rgba(127,127,127,.14); color: var(--primary-text-color); cursor: pointer; display: inline-grid; place-items: center; }
+.rpb.rpplay { padding: 0; width: 32px; }
+.rpb svg { width: 18px; height: 18px; fill: currentColor; }
+.rpb:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
+.rplbl { font-weight: 600; letter-spacing: .02em; }
+.rps { flex: 1 1 auto; min-width: 80px; margin: 0; accent-color: var(--efn-pv); }
+.rptm { flex: none; min-width: 44px; text-align: right; font-size: 15px; font-weight: 600; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+@container (max-width: 420px) { .rplbl { display: none; } }
+.co2.good { fill: var(--success-color, #43a047); } .co2.mid { fill: #E8A21A; } .co2.bad { fill: var(--error-color, #db4437); } .co2.na { fill: var(--secondary-text-color); }
+/* Heute */
+.today { display: grid; gap: 6px; margin: 6px 4px 2px; font-size: 12.5px; }
+.today[hidden] { display: none; }
+.tr { display: grid; grid-template-columns: 168px 1fr 136px; grid-template-areas: "l b k"; gap: 4px 12px; align-items: center; }
+.tl { grid-area: l; color: var(--secondary-text-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tl b { color: var(--primary-text-color); font-weight: 600; margin-right: 6px; }
+.tb { grid-area: b; display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: var(--efn-track); }
+.tb i { display: flex; align-items: center; justify-content: center; height: 100%; width: 0; font-style: normal; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; transition: width .8s ease; font-variant-numeric: tabular-nums; }
+.tb .s-pv { background: var(--efn-pv); } .tb .s-bat { background: var(--efn-bat); } .tb .s-grid { background: var(--efn-grid); }
+.tk { grid-area: k; text-align: right; white-space: nowrap; color: var(--secondary-text-color); }
+.tk b { font-size: 15px; color: var(--primary-text-color); font-weight: 600; margin-right: 5px; font-variant-numeric: tabular-nums; }
+@container (max-width: 560px) {
+  .tr { grid-template-columns: 1fr auto; grid-template-areas: "l k" "b b"; gap: 2px 8px; }
+}
+/* Dock */
+.dock { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 2px 4px; margin-top: 6px; }
+.dock[hidden] { display: none; }
+.dk { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px; border-radius: 14px; min-width: 0; cursor: default; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: background .25s; outline: none; }
+.dk[role=button] { cursor: pointer; }
+.dk[role=button]:hover, .dk[role=button]:focus-visible { background: rgba(127,127,127,.08); }
+.dk[hidden] { display: none; }
+.dk .ic { position: relative; width: 40px; height: 40px; margin-bottom: 3px; border-radius: 50%; display: grid; place-items: center; background: rgba(127,127,127,.10); color: var(--secondary-text-color); transition: background .3s, color .3s, box-shadow .3s; }
+.dk .ic svg { width: 22px; height: 22px; fill: currentColor; }
+.dk.on .ic { color: var(--dk-c); background: rgba(127,127,127,.12); box-shadow: 0 0 0 1.5px var(--dk-c); }
+@supports (color: color-mix(in srgb, red, blue)) { .dk.on .ic { background: color-mix(in srgb, var(--dk-c) 16%, transparent); } }
+.dk.prog .ic::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(var(--primary-color, #03a9f4) calc(var(--prog, 0) * 1turn), rgba(127,127,127,.18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.dk .dn { max-width: 100%; font-size: 11.5px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk .dv { max-width: 100%; font-size: 12px; font-weight: 500; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.dk.on .dv { color: var(--primary-text-color); }
+.dk.inflow { background: rgba(127,127,127,.06); }
+.dk .pin { position: absolute; top: 4px; right: 10px; width: 13px; height: 13px; fill: var(--primary-color, #03a9f4); opacity: 0; }
+.dk.pinned .pin { opacity: .9; }
+.dk.warn .ic::after { content: ""; position: absolute; top: 0; right: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--warning-color, #ffa600); box-shadow: 0 0 0 2px var(--card-background-color, #fff); }
+.dk.warn .dv { color: var(--warning-color, #ffa600); }
+.dk.rest .ic { background: none; box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.35); }
+.dk.rest.on .ic { color: var(--dk-c); }
+.dk.navt .ic { color: var(--primary-color, #03a9f4); }
+.dk.navt .dv { color: var(--primary-color, #03a9f4); }
+dialog.bat { border: 0; padding: 0; border-radius: 16px; width: min(440px, 94vw); max-height: 92vh; max-height: calc(100dvh - 24px - 2 * max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))); overflow: auto; background: var(--card-background-color, #fff); color: var(--primary-text-color); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+dialog.bat::backdrop { background: rgba(0,0,0,.45); }
+dialog.bat .dh { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; padding: 6px 8px 0; background: var(--card-background-color, #fff); }
+dialog.bat .x { font: inherit; font-size: 18px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(127,127,127,.12); color: var(--primary-text-color); cursor: pointer; }
+dialog.bat akku-steuerung-card { display: block; }
+@media (prefers-reduced-motion: reduce) { .tb i, .dk, .dk .ic, .satd { transition: none; } }
+`;
+
+
+/* ---------- Formular ----------
+ * Zeigt unter jedem Feld, was die Karte selbst gefunden hat; geschrieben wird nur, was man ändert. Alles andere aus dem
+ * YAML (Strings mit eigenen Sensoren, Statussensoren der Geräte, control, …) bleibt unberührt. */
+const EFN_ED = { pv: ["pv", "entity"], grid_entity: ["grid", "entity"], grid_invert: ["grid", "invert"], grid_import: ["grid", "import_entity"], grid_export: ["grid", "export_entity"],
+  home: ["home", "entity"], bat_power: ["battery", "power_entity"], bat_invert: ["battery", "invert"], bat_charge: ["battery", "charge_entity"], bat_discharge: ["battery", "discharge_entity"],
+  soc: ["battery", "soc_entity"], reserve: ["battery", "reserve_entity"], capacity: ["battery", "capacity_kwh"], ev: ["ev", "entity"], title: ["title"], max_power: ["max_power"], language: ["language"], fill: ["fill"],
+  sky: ["sky"], day_curve: ["day_curve"], energy_today: ["energy_today"] };
+const EFN_ED_AN = ["sky", "day_curve", "energy_today"]; // Schalter, die ohne Angabe an sind
+const EFN_ED_SPR = { de: "Deutsch", en: "English" };
+class PvEnergieflussEditor extends HTMLElement {
+  setConfig(c) { const l = efnSprache(this._h, c); efnPruefen(c, l); this._c = c; this._l = l; this._draw(); }
+  set hass(h) { this._h = h; if (this._c) this._l = efnSprache(h, this._c); if (!this._prefs && !this._ruft) this._holen(); this._draw(); }
+  async _holen() {
+    this._ruft = true;
+    try { this._prefs = await this._h.callWS({ type: "energy/get_prefs" }); } catch (e) { this._prefs = { energy_sources: [], device_consumption: [] }; }
+    this._ruft = false; this._F = null; this._draw();
+  }
+  _t(k, v) { return efnText(this._l, k, v); }
+  _name(id) { const s = this._h.states[id]; return (s && s.attributes && s.attributes.friendly_name) || id; }
+  _liste() { const c = this._c; return c.consumers === false ? [] : Array.isArray(c.consumers) ? c.consumers : ["auto"]; }
+  // Geräte, die einzeln eingestellt werden können (mit Leistungssensor), in der Reihenfolge der Karte
+  _geraete() { const l = this._liste(), m = new Map(); for (const x of l) for (const y of x === "auto" ? this._F.consumers : [x]) { const id = efnObj(y) && efnIds(y.entity)[0]; if (id) m.set(id, { ...(m.get(id) || {}), ...efnOhneLeere(y) }); } return [...m.entries()].map(([id, d]) => ({ id, d })); }
+  _form() {
+    const c = this._c, d = {};
+    for (const [k, [a, b]] of Object.entries(EFN_ED)) { const v = b ? (efnObj(c[a]) ? c[a][b] : undefined) : c[a]; d[k] = Array.isArray(v) ? undefined : v; }
+    for (const k of EFN_ED_AN) d[k] = c[k] !== false;
+    d.fill = !!c.fill; d.grid_invert = !!d.grid_invert; d.bat_invert = !!d.bat_invert; d.language = EFN_ED_SPR[c.language] ? c.language : "auto";
+    d.akku = c.battery !== false; d.wetter = c.weather !== false; d.co2an = c.co2 !== false;
+    d.weather = typeof c.weather === "string" ? c.weather : efnObj(c.weather) ? c.weather.entity : undefined;
+    const W = efnWirksam(c, this._F, this._l);
+    W.strings.forEach((s, i) => { d[`kwp_${i}`] = Array.isArray(c.kwp) ? c.kwp[i] || undefined : W.strings.length === 1 ? c.kwp : undefined; });
+    const l = this._liste(), auto = l.includes("auto"), eigene = new Set(auto ? this._F.consumers.map((x) => x.entity) : []);
+    d.auto = auto; d.devices = l.filter(efnObj).map((x) => efnIds(x.entity)[0]).filter((id) => id && !eigene.has(id));
+    this._geraete().forEach(({ d: g }, i) => { d[`d${i}_name`] = g.name; d[`d${i}_icon`] = g.icon; d[`d${i}_steady`] = g.auto_flow === false; d[`d${i}_hidden`] = !!g.hidden; });
+    return d;
+  }
+  _schema(d) {
+    const T = (k, v) => this._t(k, v), an = (name) => ({ name, selector: { boolean: {} } }), w = (name) => ({ name, selector: { entity: { filter: { domain: "sensor", device_class: "power" } } } });
+    const zahl = (name, unit, o) => ({ name, selector: { number: { min: 0, mode: "box", step: 0.01, unit_of_measurement: unit, ...o } } }), teil = (title, schema) => ({ name: "", type: "expandable", title, schema });
+    const c = this._c, S = efnWirksam(c, this._F, this._l).strings, eigene = Array.isArray(c.strings) && c.strings.length > 0;
+    return [
+      teil(T("ed.sec_pv"), [...(eigene ? [] : S.map((s, i) => zahl(`kwp_${i}`, "kWp", { max: 1000 }))), w("pv")]),
+      teil(T("ed.sec_grid"), [w("grid_entity"), an("grid_invert"), w("grid_import"), w("grid_export"), w("home")]),
+      teil(T("ed.sec_bat"), [an("akku"), ...(d.akku ? [{ name: "soc", selector: { entity: { filter: { domain: "sensor", device_class: "battery" } } } }, w("bat_power"), an("bat_invert"), w("bat_charge"), w("bat_discharge"),
+        { name: "reserve", selector: { entity: { filter: [{ domain: "number" }, { domain: "input_number" }, { domain: "sensor" }] } } }, zahl("capacity", "kWh", { max: 500 })] : [])]),
+      teil(T("ed.sec_dev"), [an("auto"), { name: "devices", selector: { entity: { multiple: true, filter: { domain: "sensor", device_class: "power" } } } }, w("ev"),
+        ...this._geraete().map(({ id, d: g }, i) => teil(g.name || this._name(id), [{ name: `d${i}_name`, selector: { text: {} } }, { name: `d${i}_icon`, selector: { icon: {} } }, an(`d${i}_steady`), an(`d${i}_hidden`)]))]),
+      teil(T("ed.sec_more"), [an("wetter"), ...(d.wetter ? [{ name: "weather", selector: { entity: { filter: { domain: "weather" } } } }] : []), an("co2an"), an("sky"), ...(d.sky ? [an("day_curve")] : []), an("energy_today"), an("fill"),
+        { name: "title", selector: { text: {} } }, zahl("max_power", "W", { max: 1000000, step: 100 }),
+        { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: T("ed.lang_auto") }, ...Object.entries(EFN_ED_SPR).map(([value, label]) => ({ value, label }))] } } }]),
+    ];
+  }
+  _label(x) { if (!x.name) return undefined; const k = /^kwp_(\d+)$/.exec(x.name), g = /^d\d+_(\w+)$/.exec(x.name); if (k) { const s = efnWirksam(this._c, this._F, this._l).strings[+k[1]]; return this._t("ed.kwp", { n: (s && s.name) || "" }); } return this._t(`ed.${g ? g[1] : x.name}`); }
+  // Hilfe unter dem Feld: erst, was gefunden wurde, sonst die feste Erklärung
+  _hilfe(x) {
+    const c = this._c, F = this._F, n = (v) => efnIds(v).map((id) => this._name(id)).join(" + "), B = F.battery || {}, G = F.grid || {}, f = (v) => (v ? this._t("ed.found", { x: v }) : undefined);
+    const eG = efnObj(c.grid) && (c.grid.entity || c.grid.import_entity || c.grid.export_entity), eB = efnObj(c.battery) && (c.battery.power_entity || c.battery.charge_entity || c.battery.discharge_entity);
+    const fest = { pv: "pv_h", grid_entity: "grid_entity_h", bat_power: "bat_power_h", home: "home_h", reserve: "reserve_h", capacity: "capacity_h", fill: "fill_h", max_power: "max_power_h" }[x.name];
+    const da = { pv: !(c.pv && c.pv.entity) && F.strings.map((s) => n(s.entity)).join(" + "), grid_entity: !eG && n(G.entity), grid_import: !eG && n(G.import_entity), grid_export: !eG && n(G.export_entity), home: !(c.home && c.home.entity) && F.home && n(F.home.entity),
+      soc: n(B.soc_entity), bat_power: !eB && n(B.power_entity), bat_charge: !eB && n(B.charge_entity), bat_discharge: !eB && n(B.discharge_entity), reserve: n(B.reserve_entity), capacity: B.capacity_kwh && `${B.capacity_kwh} kWh`, weather: F.weather && n(F.weather),
+      auto: F.consumers.length ? F.consumers.map((g) => g.name).join(", ") : undefined }[x.name];
+    if (/^d\d+_steady$/.test(x.name)) return this._t("ed.steady_h");
+    return [fest && this._t(`ed.${fest}`), f(da)].filter(Boolean).join(" · ") || undefined;
+  }
+  _draw() {
+    if (!this._c || !this._h || !this._prefs || !customElements.get("ha-form")) return;
+    if (!this._F || this._Fe !== this._h.entities) { this._F = efnFinden(this._h, this._prefs); this._Fe = this._h.entities; }
+    if (!this._f) {
+      this._f = document.createElement("ha-form");
+      this._f.computeLabel = (x) => this._label(x); this._f.computeHelper = (x) => this._hilfe(x);
+      this._f.addEventListener("value-changed", (ev) => { ev.stopPropagation(); this._changed(ev.detail.value); });
+      this.append(this._f);
+    }
+    const d = this._form(), sig = JSON.stringify([this._l, this._schema(d)]);
+    this._f.hass = this._h;
+    if (sig !== this._sig) { this._sig = sig; this._f.schema = this._schema(d); } // sonst klappten die Abschnitte bei jeder Änderung neu auf
+    this._f.data = d;
+  }
+  _changed(v) {
+    const c = this._c, o = this._form(), n = { ...c }, ch = (k) => JSON.stringify(v[k]) !== JSON.stringify(o[k]) && !(v[k] === "" && o[k] === undefined), leer = (x) => x === undefined || x === null || x === "";
+    const setz = (a, b, x) => { if (!b) { if (leer(x)) delete n[a]; else n[a] = x; return; } const q = { ...(efnObj(n[a]) ? n[a] : {}) }; if (leer(x)) delete q[b]; else q[b] = x; if (Object.keys(q).length) n[a] = q; else delete n[a]; };
+    if (ch("akku")) { if (v.akku) { if (this._bat) n.battery = this._bat; else delete n.battery; } else { this._bat = c.battery; n.battery = false; } }
+    if (ch("wetter")) { if (v.wetter) delete n.weather; else n.weather = false; }
+    if (ch("co2an")) { if (v.co2an) delete n.co2; else n.co2 = false; }
+    if (v.wetter && ch("weather")) setz("weather", null, v.weather);
+    for (const [k, [a, b]] of Object.entries(EFN_ED)) {
+      if (!ch(k) || (a === "battery" && n.battery === false)) continue;
+      if (EFN_ED_AN.includes(k)) { if (v[k]) delete n[k]; else n[k] = false; }
+      else if (k === "language") { if (v[k] === "auto") delete n[k]; else setz(a, b, v[k]); }
+      else setz(a, b, v[k] === false ? undefined : v[k]);
+    }
+    const S = efnWirksam(c, this._F, this._l).strings;
+    if (S.some((s, i) => ch(`kwp_${i}`))) { const l = S.map((s, i) => Number(v[`kwp_${i}`]) || 0); if (l.every((x) => !x)) delete n.kwp; else n.kwp = l.length === 1 ? l[0] : l; }
+    // Geräte
+    const G = this._geraete();
+    if (ch("auto") || ch("devices") || G.some((g, i) => ["name", "icon", "steady", "hidden"].some((k) => ch(`d${i}_${k}`)))) {
+      let L = this._liste().filter(efnObj);
+      const autoIds = new Set(v.auto ? this._F.consumers.map((x) => x.entity) : []), soll = new Set(v.devices || []), war = new Set(o.devices);
+      L = L.filter((x) => { const id = efnIds(x.entity)[0]; return !(id && war.has(id) && !soll.has(id) && !autoIds.has(id)); });
+      for (const id of soll) if (!L.some((x) => efnIds(x.entity)[0] === id)) L.push({ entity: id });
+      G.forEach(({ id, d: g }, i) => {
+        const neu = {};
+        for (const [k, key, f] of [["name", "name", (x) => x], ["icon", "icon", (x) => x], ["steady", "auto_flow", (x) => (x ? false : undefined)], ["hidden", "hidden", (x) => x || undefined]]) if (ch(`d${i}_${k}`)) neu[key] = f(v[`d${i}_${k}`]);
+        if (!Object.keys(neu).length) return;
+        let j = L.findIndex((x) => efnIds(x.entity)[0] === id); if (j < 0) { L.push({ entity: id }); j = L.length - 1; }
+        L[j] = efnOhneLeere({ ...L[j], ...neu });
+      });
+      if (!v.auto) L = L.filter((x) => !(efnIds(x.entity)[0] && Object.keys(x).length === 1 && !soll.has(efnIds(x.entity)[0]) && this._F.consumers.some((y) => y.entity === efnIds(x.entity)[0])));
+      else L = L.filter((x) => !(autoIds.has(efnIds(x.entity)[0]) && Object.keys(x).length === 1)); // nur noch der Sensor: steht schon in `auto`
+      if (v.auto && !L.length) delete n.consumers; else if (!v.auto && !L.length) n.consumers = false; else n.consumers = [...(v.auto ? ["auto"] : []), ...L];
+    }
+    this._c = n; this._draw();
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: n }, bubbles: true, composed: true }));
+  }
+}
+
+if (!customElements.get("pv-energiefluss-card")) {
+  customElements.define("pv-energiefluss-card", PvEnergieflussCard);
+  if (!customElements.get("pv-energiefluss-card-editor")) customElements.define("pv-energiefluss-card-editor", PvEnergieflussEditor);
+  window.customCards = window.customCards || [];
+  const l = efnSprache(null, null);
+  window.customCards.push({ type: "pv-energiefluss-card", name: efnText(l, "card.name"), description: efnText(l, "card.desc"), preview: true, documentationURL: "https://github.com/jdeixi/ha-fronius-battery-manager#readme" });
+  console.info(`%c PV-ENERGIEFLUSS %c ${EFN_VERSION} `, "background:#14A38B;color:#fff;font-weight:600", "background:#333;color:#fff");
+}
+// Für die Prüfung ohne Browser (tests/energiefluss_test.mjs)
+if (typeof globalThis !== "undefined" && globalThis.__EFN_TEST) Object.assign(globalThis.__EFN_TEST, { efnFinden, efnWirksam, efnText, efnSprache, efnPruefen, EFN_T, PvEnergieflussCard, PvEnergieflussEditor });

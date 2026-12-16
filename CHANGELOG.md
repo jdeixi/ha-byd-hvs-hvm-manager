@@ -1,5 +1,23 @@
 # Änderungen
 
+## 2.0.0b8 (in Arbeit)
+
+Neu:
+
+- Karte „PV-Energiefluss“ (`custom:pv-energiefluss-card`, Z-057): die ganze Anlage in einem Bild – Sonne je String,
+  Haus, Netz, Akku und Geräte, mit Himmel, Tageskurve, „Heute“ und Rückblick. Im Dashboard „BYD Akku“ ist sie der erste
+  Reiter; geöffnet wird weiter mit „Akku“. Abschalten oder damit öffnen: `energiefluss: false` bzw. `start`, auch im
+  Formular „Dashboard bearbeiten“. Wer seine Reiter selbst festgelegt hat (`card.tabs`), bekommt nichts dazu.
+- Die Karte sucht ihre Sensoren selbst: Leistungen, Ladestand, Kapazität und Geräte aus dem Energie-Dashboard, sonst die
+  ab Werk eingeschalteten Sensoren der Fronius-Integration von Home Assistant (Netz und Akku dort als je zwei Sensoren).
+  Ist etwas nicht eindeutig, rät sie nicht, sondern nennt es unter dem Bild. Alles lässt sich im Formular überschreiben.
+  Deutsch und Englisch; andere Sprachen sehen Englisch.
+- Herkunft: Karte „Energiefluss Neo“ 0.6.2 desselben Autors. Sie schaltet nichts selbst; ein Tipp auf den Akku öffnet
+  die Akku-Steuerung. Geprüft mit nachgestellten Anlagen (`tests/energiefluss_test.mjs`) und im Wegwerf-HA in 2026.12.0
+  und 2024.11.3 (`dev/test_energiefluss_ha.mjs`); **an keiner echten fremden Anlage gelaufen**.
+- `karten/`: eigene Karten von 2.0. `werkzeuge/karten_holen.py` kopiert sie nach `frontend/` und trägt sie in den Lader
+  ein; die Karten aus 1.x bleiben unverändert.
+
 ## 2.0.0b7 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Neu:
