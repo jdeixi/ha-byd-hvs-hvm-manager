@@ -11,10 +11,11 @@ import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350";
 const NEU = "fronius_battery_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
-// Elemente, die der Lader definieren muss: 9 Karten, die Neo-Fassungen (pv-auswertung-neo) und die Dashboard-Strategie
+// Elemente, die der Lader definieren muss: 9 Karten, die Neo-Fassungen (pv-auswertung-neo), die Dashboard-Strategie und
+// die eigenen von 2.0 (karten/, Z-057)
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
   "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
-  "ll-strategy-dashboard-byd-akku"];
+  "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "fbm-dashboard-editor"];
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRONT = path.join(REPO, "custom_components", NEU, "frontend");
 const dir = process.argv[2];
@@ -280,6 +281,7 @@ check("Ressource wirklich geladen (sonst sagt S-2 nichts)", Array.isArray(gelade
 check(`mit Ressource: alle ${KARTEN.length} Elemente definiert`, (await ev(definiert)) === KARTEN.length, String(await ev(definiert)));
 console.log(`   S-2: Es gewinnt die Fassung aus: ${sieger}`);
 check("S-2: Integration gewinnt vor der Ressource", sieger === "integration", sieger);
+check("mit Ressource: Reiter „Energiefluss“ hängt im Dashboard (Z-057)", (await ev(`customElements.get("ll-strategy-dashboard-byd-akku").generate({ type: "custom:byd-akku" }, document.querySelector("home-assistant").hass).then((o) => o.views[0].cards[0].tabs[0].card.type)`)) === "custom:pv-energiefluss-card");
 const banner2 = konsole.filter((z) => /AKKU-ZELLEN-CARD/.test(z)).length;
 check("beide Fassungen laufen, nur eine wird definiert", banner2 === 2, `Banner „AKKU-ZELLEN-CARD“ ${banner2}×`);
 check("mit Ressource: Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));

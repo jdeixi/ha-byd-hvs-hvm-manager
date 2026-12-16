@@ -1,12 +1,12 @@
 #!/bin/sh
 # Wegwerf-Home-Assistant für 2.0 (nur auf diesem Rechner): sh dev/wegwerf_ha.sh <Ordner> [start|stop] [mit-alt]
-# Container zwei-null-ha, Port 8200. Bindet die Integration aus diesem Repository schreibgeschützt ein.
+# Container zwei-null-ha, Port 8200 (mit HA_CONTAINER=… und HA_PORT=… ein anderer). Bindet die Integration aus diesem Repository schreibgeschützt ein.
 # „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72 = 1.1.0, mit ALT_COMMIT=… eine
 # andere, z. B. b0eb83c = 1.2.0 mit dem Sensor „Ausgleich aufgeholt“) – für die Prüfung „nebeneinander“ und den Umzug.
-# Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
+# Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus, Nachbau fronius (erst nach dem Einrichten aktiv) und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
-D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=zwei-null-ha; P=${HA_PORT:-8200}
+D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=${HA_CONTAINER:-zwei-null-ha}; P=${HA_PORT:-8200}
 [ -n "$D" ] || { echo "Ordner fehlt"; exit 1; }
 docker rm -f $N >/dev/null 2>&1 || true
 [ "$S" = stop ] && exit 0
@@ -34,8 +34,8 @@ grep -q "^automation:" "$D/configuration.yaml" || printf '\nautomation: !include
 grep -q "^script:" "$D/configuration.yaml" || printf '\nscript: !include scripts.yaml\n' >> "$D/configuration.yaml"
 [ -f "$D/scripts.yaml" ] || echo "{}" > "$D/scripts.yaml"
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
-rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus"
-cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius_modbus" "$D/custom_components/"
+rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus" "$D/custom_components/fronius"
+cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius_modbus" "$R/dev/nachbau/fronius" "$D/custom_components/"
 set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_components/fronius_battery_manager:ro"
 if [ "$M" = mit-alt ]; then
   # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner
@@ -45,4 +45,4 @@ if [ "$M" = mit-alt ]; then
 fi
 docker run -d --name $N -p 127.0.0.1:$P:8123 -e TZ=Europe/Vienna -v "$D:/config" "$@" \
   ghcr.io/home-assistant/home-assistant:${HA_TAG:-2026.12.0} >/dev/null
-echo "zwei-null-ha läuft auf http://127.0.0.1:$P (HA ${HA_TAG:-2026.12.0})"
+echo "$N läuft auf http://127.0.0.1:$P (HA ${HA_TAG:-2026.12.0})"
