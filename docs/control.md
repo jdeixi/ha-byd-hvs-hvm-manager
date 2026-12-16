@@ -72,7 +72,7 @@ their stage only in the menu.
   For "Charge from grid", charging the battery from the grid must be allowed as well.
 - The **Fronius Modbus** integration by callifo ([`fronius_modbus`](https://github.com/callifo/fronius_modbus)):
   **Marketplace** → "Fronius Modbus" → **Install**, then add it under Devices & services. Tested with 1.4.2. The
-  built-in "Fronius" integration is not enough, it can only read.
+  built-in "Fronius" integration is not enough: it has no backup reserve, for example.
 - **With web access:** enter user and password of the Fronius web interface in fronius_modbus. Only then is there a
   **backup reserve**. Charge & hold needs it, and many other functions with it.
 - **Backup power** (PV Point or Full Backup) if the battery is to supply the house during a power cut.

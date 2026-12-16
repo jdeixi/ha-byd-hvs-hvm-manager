@@ -12,6 +12,9 @@ Deutsch: [README.de.md](README.de.md)
 An integration for Home Assistant: view, monitor and control a **BYD battery (HVS/HVM) on a Fronius GEN24**. Cards,
 warnings, archive and control in one. No YAML, no blueprints, no resources to add.
 
+**A different inverter?** Only the control needs the GEN24 Plus. Viewing the cells, warnings and archive read the battery
+directly. This should also work without Fronius, but nobody has tried it yet.
+
 ![Energy flow: the whole system in one picture](docs/bilder/en/56-energy-flow.png)
 
 [The cards in pictures](#the-cards-in-pictures) · [What you need](#what-you-need) · [Quick start](#quick-start) ·

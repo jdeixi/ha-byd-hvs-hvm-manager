@@ -52,6 +52,9 @@ Du kannst nach jeder Stufe aufhören. Alles bis dahin läuft für sich:
 | **Warnen:** Meldungen aufs Handy | 4 und 5 |
 | **Steuern:** nur mit Fronius GEN24 Plus | 6 |
 
+Anzeigen und Warnen lesen nur den Akku. Im Programm spricht nichts gegen einen anderen Wechselrichter, ausprobiert hat es
+noch niemand.
+
 ## Voraussetzungen
 
 - Home Assistant **2024.11 oder neuer**: HA OS, Container oder Core
@@ -185,9 +188,15 @@ schreiben** holt fehlende Tage der letzten 9 Tage nach.
 alle 3 Stunden. Dafür braucht sie die **Adresse des Akkus**. Ansehen: Knopf „BMS-Log“ in der Akku-Karte.
 
 **Energiezähler des Wechselrichters (empfohlen).** Das BMS misst bei kleiner Last zu wenig Strom. Genauer rechnet das
-Archiv mit den Zählern des Wechselrichters. Bei Fronius sind das in den Feldern
-„Akku geladen – Energiezähler“ und „Akku entladen – Energiezähler“ die Sensoren `…mppt_module_2_lifetime_energy` und
-`…mppt_module_3_lifetime_energy`. Das Archiv rechnet danach alle Tage einmal neu.
+Archiv mit den Zählern des Wechselrichters. Bei Fronius kommen beide von fronius_modbus:
+
+| Feld | Sensor |
+|---|---|
+| Akku geladen – Energiezähler | **Speicher-Ladeenergie gesamt** |
+| Akku entladen – Energiezähler | **Speicher-Entladeenergie gesamt** |
+
+Andere Zähler gehen auch, wenn sie in Wh, kWh oder MWh zählen und eine Langzeitstatistik haben. Das Archiv rechnet
+danach alle Tage einmal neu.
 
 **Tageslogs (optional, nur HVS).** Wer jede einzelne Abfrage aufheben will, trägt unter **Tageslogs – Ordner** einen
 Ordner ein, den es schon gibt, am besten auf einem NAS. Dort entstehen jede Nacht Dateien im Format des BYD-Loggers,

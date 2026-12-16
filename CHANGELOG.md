@@ -7,6 +7,17 @@ Geändert:
 - Karten aus 1.x v1.62.1 (Tag, `b1257f6`): nur eine Blueprint-Beschreibung anders, Karten und Verhalten wie in b10.
 - Anleitung, „Reserve nachführen“: Bei der HVM sinkt der Ladestand von selbst „vermutlich um weniger“ als bei der HVS. Die
   Angabe „etwa die Hälfte“ aus b10 stützte sich auf eine einzige Anlage. Bild der Akku-Steuerung neu.
+- README und Anleitung sagen deutlicher: Nur die Steuerung braucht den Fronius GEN24 Plus. Zellen, Warnungen und Archiv
+  lesen den Akku direkt. Am Code geprüft, mit einem anderen Wechselrichter nie ausprobiert.
+
+Behoben (nur Texte):
+
+- Dialog „Allgemein“ und Anleitung nannten für die Energiezähler des Akkus Sensoren, die es mit fronius_modbus nicht gibt
+  (`…mppt_module_2/3_lifetime_energy`, sie stammen von einer anderen Integration). Richtig sind „Speicher-Ladeenergie
+  gesamt“ und „Speicher-Entladeenergie gesamt“ von fronius_modbus (am Code von 1.4.2 geprüft). Wer schon passende Zähler
+  eingetragen hat, muss nichts ändern.
+- Anleitung zur Steuerung: Die eingebaute Integration „Fronius“ kann mehr als messen. Sie reicht trotzdem nicht, ihr fehlt
+  zum Beispiel die Notstromreserve.
 
 ## 2.0.0b10 (Vorabversion, nicht an einer Anlage getestet)
 

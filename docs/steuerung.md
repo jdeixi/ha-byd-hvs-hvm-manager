@@ -72,7 +72,7 @@ Meldungen und Wochenbericht.
   erlaubt. Für „Laden aus Netz“ muss auch das Laden der Batterie aus dem Netz erlaubt sein.
 - Die Integration **Fronius Modbus** von callifo ([`fronius_modbus`](https://github.com/callifo/fronius_modbus)):
   **Marketplace** → „Fronius Modbus“ → **Installieren**, dann unter Geräte & Dienste hinzufügen. Getestet mit 1.4.2. Die
-  eingebaute Integration „Fronius“ reicht nicht, sie kann nur messen.
+  eingebaute Integration „Fronius“ reicht nicht: Ihr fehlt zum Beispiel die Notstromreserve.
 - **Mit Web-Zugang:** In fronius_modbus Benutzer und Passwort der Fronius-Oberfläche eintragen. Nur dann gibt es die
   **Notstromreserve**. Die braucht Laden & Halten, und mit ihm viele andere Funktionen.
 - **Notstrom** (PV Point oder Full Backup), wenn der Akku bei einem Stromausfall das Haus versorgen soll.

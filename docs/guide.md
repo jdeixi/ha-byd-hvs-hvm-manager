@@ -53,6 +53,9 @@ You can stop after any stage. Everything up to there works on its own:
 | **Warn:** messages on your phone | 4 and 5 |
 | **Control:** only with a Fronius GEN24 Plus | 6 |
 
+Showing and warning only read the battery. Nothing in the program rules out another inverter, but nobody has tried it
+yet.
+
 ## Requirements
 
 - Home Assistant **2024.11 or newer**: HA OS, Container or Core
@@ -184,9 +187,15 @@ daily archive now** fills in missing days of the last 9 days.
 every 3 hours. It needs the **Battery address** for that. To view it: button "BMS log" in the battery card.
 
 **Energy counters of the inverter (recommended).** At low load the BMS measures too little current. The archive is more
-accurate with the counters of the inverter. On Fronius, the fields "Battery charged – energy counter" and "Battery
-discharged – energy counter" take the sensors `…mppt_module_2_lifetime_energy` and `…mppt_module_3_lifetime_energy`. The
-archive then recalculates all days once.
+accurate with the counters of the inverter. On Fronius, both come from fronius_modbus:
+
+| Field | Sensor |
+|---|---|
+| Battery charged – energy counter | **Storage charging lifetime energy** |
+| Battery discharged – energy counter | **Storage discharging lifetime energy** |
+
+Other counters work too if they count in Wh, kWh or MWh and have long-term statistics. The archive then recalculates all
+days once.
 
 **Daily logs (optional, HVS only).** If you want to keep every single reading, enter an existing folder under **Daily
 logs – folder**, preferably on a NAS. Files in the format of the BYD-Logger are written there every night, about 6 MB
