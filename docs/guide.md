@@ -279,7 +279,7 @@ the one that is still on. Only the warnings send anyway: if the old one is still
 | Cell and early warning | "BYD battery – cell warning", "BYD battery – early warning" |
 | Charge & hold | "Charge & hold", "Charge block while holding" |
 | Brakes | "Charge brake", "Discharge brake", "Charge limit" |
-| Grid target | "Peak shaving and feed-in" |
+| Grid target | "Cap peaks and feed in" |
 | Grid charging by price | – (new in 2.0) |
 | all others | the automation with the same name |
 

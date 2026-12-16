@@ -1,5 +1,21 @@
 # Änderungen
 
+## 2.0.0b9 (in Arbeit)
+
+Geändert:
+
+- Dialoge und Hinweise sind für neue Nutzer geschrieben (Z-058), Deutsch und Englisch. Jeder Dialog sagt jetzt in
+  derselben Reihenfolge: was die Funktion tut, was vorher eingerichtet sein muss, was die beiden Schalter bedeuten.
+  Angaben zu 1.x stehen nur noch im letzten Absatz („Nur beim Umzug von 1.x“).
+- Das Menü unter „Konfigurieren“ sagt, womit man anfängt.
+- Leere Felder: „der Helfer, den die Karte anlegt“ statt „Vorgabe aus der Helfer-Datei von 1.x“. Felder, die man nie von
+  Hand ändert, tragen „(intern)“.
+- Hinweise unter „Reparaturen“ nennen den Weg zur Lösung Schritt für Schritt. Der Hinweis zu ausgeschalteten Sensoren von
+  byd_hvs (Türme, Module, Zellen) sagt, was ohne sie wirklich fehlt.
+- Englisch: überall „Stage“ statt gemischt „Level“ und „Stage“, „Cap peaks“ wie in der Karte.
+- Nur Texte; Verhalten, Vorgaben und Einstellungen sind unverändert.
+- README: jede Karte mit eigenem Bild, der Energiefluss ganz vorne (Z-059). Bilder der Dialoge neu aufgenommen.
+
 ## 2.0.0b8 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
 
 Neu:

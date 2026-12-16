@@ -108,8 +108,8 @@ Entitäten von fronius_modbus:
 
 ![Dialog Akku-Steuerung](bilder/de/55-dialog-steuerung.png)
 
-Die Helfer sind schon eingetragen. **Meldung an:** dein Handy. Stufe **Aktiv** → **OK**. Hinweise auf 1.x im Dialog
-kannst du überlesen, wenn du neu anfängst.
+Die Helfer sind schon eingetragen. **Meldung an:** dein Handy. Stufe **Aktiv** → **OK**. Der letzte
+Absatz im Dialog gilt nur beim Umzug von 1.x.
 
 ### 3. Ausprobieren
 

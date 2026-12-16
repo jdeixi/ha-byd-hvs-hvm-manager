@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Fronius Battery Manager",
-        "description": "Fronius Battery Manager (2.0, in Entwicklung): stößt byd_hvs im gewählten Abstand an und liefert Tagesarchiv und BMS-Log nur mit Anmeldung aus.\n\n**Prüfung** (nur gelesen)\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Recorder von HA läuft (für das Tagesarchiv; SQLite, MariaDB oder PostgreSQL)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. Einrichten geht auch mit ✗; die Integration erinnert dann unter Einstellungen → Reparaturen daran. [Was tun bei ✗?]({l_hilfe})",
+        "description": "Zeigt deinen BYD-Akku bis zur einzelnen Zelle, warnt dich und steuert ihn auf Wunsch. Die Werte kommen aus der Integration **byd_hvs**.\n\nNach dem Einrichten laufen Karten, Tagesarchiv und BMS-Log. Meldungen aufs Handy und die Akku-Steuerung schaltest du danach unter „Konfigurieren“ ein.\n\n**Vorabversion:** noch an keiner echten Anlage getestet.\n\n**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. Einrichten geht auch mit ✗. Home Assistant erinnert dich dann unter Einstellungen → Reparaturen. [Was tun bei ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Abfrageintervall (s)",
           "bmslog_h": "BMS-Log lesen alle (h)",
@@ -11,9 +11,9 @@
           "akku_port": "Port des Akkus"
         },
         "data_description": {
-          "abfrage_s": "0 = aus (es gilt das Intervall von byd_hvs), sonst 10–600 s. Später auch in der Karte („⏱ Abfrage“) änderbar.",
-          "bmslog_h": "0 = aus (dann liest die Automation des Paketteils bmslog wie bisher), sonst 2–24 h. Standard 3 h; kürzer als 2 h bringt meist nichts, weil der Akku erst nach ~1,5 h Ruhe wieder bei den neuesten Einträgen beginnt.",
-          "akku_adresse": "Optional. IP-Adresse oder Name des Akkus im Netzwerk – dieselbe wie in byd_hvs, z. B. 192.168.16.254. Damit liest die Integration das BMS-Log selbst aus dem Akku. Ist byd_hvs eingerichtet, steht dessen Adresse hier schon als Vorschlag; gespeichert wird, was abgeschickt wird. Leer = keine Adresse (später unter „Konfigurieren“ nachtragen).",
+          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs. Später auch in der Karte änderbar („⏱ Abfrage“).",
+          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: 3. Möglich sind 2 bis 24 Stunden, 0 = aus.",
+          "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Meist steht sie schon als Vorschlag da. Ohne Adresse liest die Integration das BMS-Log nicht. Du kannst sie später unter „Konfigurieren“ → „Allgemein“ nachtragen.",
           "akku_port": "Standard 8080."
         }
       },
@@ -41,6 +41,7 @@
     "step": {
       "init": {
         "title": "Fronius Battery Manager",
+        "description": "**Neu hier?** Fang mit „Zell- und Frühwarnung“ an. Für die Steuerung zuerst „Akku-Steuerung“, dann „Laden & Halten“. Alles andere ist freiwillig.",
         "menu_options": {
           "allgemein": "Allgemein (Abfrage, BMS-Log, Tagesarchiv)",
           "warnungen": "Zell- und Frühwarnung",
@@ -50,21 +51,21 @@
           "vollladen": "Vollladen (BMS genau halten)",
           "netzladen_sanft": "Sanftes Netzladen (Leistung am Ende senken)",
           "zeitplan": "Zeitplan (Laden & Halten nach Uhrzeit)",
-          "preisladen": "Netzladen nach Strompreis (bei schwacher PV in den billigsten Stunden laden)",
+          "preisladen": "Netzladen nach Strompreis (nachts in den billigsten Stunden)",
           "netzziel": "Netzziel (Spitzen kappen und Einspeisen)",
           "lastspitzen": "Lastspitzen (Monatsspitze, Netzladen begrenzen)",
           "reserve": "Reserve nachführen (Notstromreserve folgt der Selbstentladung)",
           "winter": "Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen)",
-          "kalibrierhilfe": "Kalibrierhilfe (SOC-Feinkalibrierung des BMS begünstigen)",
-          "ausgleich": "Ausgleichs-Halten (einmal ins Ausgleichsfenster fahren und dort halten)",
-          "knoepfe": "Knöpfe in Meldungen (Vollladen aussetzen, Laden & Halten beenden – am Handy)",
+          "kalibrierhilfe": "Kalibrierhilfe (Ladestand des BMS genauer machen)",
+          "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
+          "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
       "allgemein": {
-        "title": "Einstellungen",
-        "description": "**Prüfung** (nur gelesen)\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Recorder von HA läuft (für das Tagesarchiv; SQLite, MariaDB oder PostgreSQL)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
+        "title": "Allgemein",
+        "description": "**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Abfrageintervall (s)",
           "bmslog_h": "BMS-Log lesen alle (h)",
@@ -77,25 +78,25 @@
           "tageslogs_ordner": "Tageslogs – Ordner (Format des BYD-Loggers)"
         },
         "data_description": {
-          "abfrage_s": "0 = aus (es gilt das Intervall von byd_hvs), sonst 10–600 s.",
-          "bmslog_h": "0 = aus (dann liest die Automation des Paketteils bmslog wie bisher), sonst 2–24 h. Standard 3 h; kürzer als 2 h bringt meist nichts, weil der Akku erst nach ~1,5 h Ruhe wieder bei den neuesten Einträgen beginnt.",
-          "bmslog_quelle": "„Integration“ = diese Integration liest das Log selbst (Adresse des Akkus: siehe nächstes Feld; Datenbank /config/byd_bmslog.db, falls vorhanden). „Skript“ = stößt wie bisher shell_command.byd_bmslog_lesen des Paketteils bmslog an.",
-          "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk – dieselbe wie in byd_hvs, z. B. 192.168.16.254. Nötig, wenn diese Integration das BMS-Log selbst liest („BMS-Log lesen durch“ = Integration). Ist das Feld noch leer und byd_hvs eingerichtet, steht dessen Adresse als Vorschlag da; gespeichert wird sie erst, wenn der Dialog bestätigt wird. Bekommt der Akku eine andere Adresse, hier und in byd_hvs ändern. Leer = keine Adresse.",
+          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs.",
+          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: 3. Möglich sind 2 bis 24 Stunden, 0 = aus.",
+          "bmslog_quelle": "Neu hier? Dann „Integration“. Sie braucht dafür die Adresse im nächsten Feld. „Skript aus 1.x“ ist nur für den Umzug: Dann ruft sie shell_command.byd_bmslog_lesen auf. Eine vorhandene Datenbank /config/byd_bmslog.db wird weiter benutzt.",
+          "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Damit liest die Integration das BMS-Log. Ist das Feld leer, steht die Adresse aus byd_hvs als Vorschlag da. Gespeichert wird sie erst mit „OK“. Bekommt der Akku eine andere Adresse, hier und in byd_hvs ändern.",
           "akku_port": "Standard 8080.",
-          "archiv_quelle": "„Integration“ = diese Integration schreibt das Archiv selbst, jede Nacht ab 00:20 (Vortag aus der HA-Datenbank über den Recorder – SQLite, MariaDB oder PostgreSQL; nach einem Neustart fehlende Tage der letzten 9 Tage nachholen). „Skript“ = wie bisher schreibt die Automation des Paketteils archiv; der Knopf stößt dann shell_command.akku_archiv an.",
-          "akku_energie_laden": "Optional, zusammen mit dem nächsten Feld: Dann nimmt das Tagesarchiv die Akku-Energie (geladen/entladen, Kapazität, kWh je 100 %) aus diesen Zählern des Wechselrichters statt aus der Leistung von byd_hvs – das BMS kann bei kleiner Last zu wenig Strom melden (gemessen an einer HVS 12,8). Fronius: die SunSpec-Sensoren …mppt_module_2_lifetime_energy (geladen) und …mppt_module_3_lifetime_energy (entladen). Alle Tage im Archiv werden einmal neu gerechnet. Nur wenn die Integration das Archiv schreibt.",
-          "akku_energie_entladen": "Der Zähler für die entladene Energie (siehe oben). Beide leer = Energie wie bisher vom BMS.",
-          "tageslogs_ordner": "Optional. Leer = aus. HVS mit 1–3 Türmen (bei 2 oder 3 Türmen je Turm eigene Dateien). Dann schreibt der Nachtlauf den Vortag zusätzlich mit jeder Abfrage (etwa alle 20 s statt alle 2 Minuten) als Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl): JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log, dazu …_BYD_BMS1_HA.log mit dem, was Home Assistant mehr weiß (jeder Temperaturfühler, SOH, Zustand). Etwa 6 MB je Tag. Den vollständigen Pfad eintippen; den Ordner muss es geben. Home Assistant OS: z. B. eine eingebundene Netzwerk-Freigabe (/share/…). Home Assistant Container (Docker): den Ordner als Volume in den Container geben und einen Unterordner aus Sicht des Containers eintragen (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage wird von selbst angelegt, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage werden gleich nach dem Speichern geschrieben. Dateien, die nicht von dieser Integration stammen, werden nie überschrieben. Nur wenn die Integration das Archiv schreibt."
+          "archiv_quelle": "Neu hier? Dann „Integration“. Sie schreibt jede Nacht ab 00:20 den Vortag aus der Datenbank von Home Assistant ins Archiv und holt nach einem Neustart fehlende Tage der letzten 9 Tage nach. „Skript aus 1.x“ ist nur für den Umzug: Dann schreibt dessen Automation weiter, und der Knopf ruft shell_command.akku_archiv auf.",
+          "akku_energie_laden": "Freiwillig, nur zusammen mit dem nächsten Feld. Dann nimmt das Archiv die geladene und entladene Energie aus dem Wechselrichter statt vom BMS. Das ist genauer, denn das BMS kann bei kleiner Last zu wenig Strom melden. Fronius: die Sensoren …mppt_module_2_lifetime_energy (geladen) und …mppt_module_3_lifetime_energy (entladen). Alle Tage im Archiv werden einmal neu gerechnet. Geht nur, wenn die Integration das Archiv schreibt.",
+          "akku_energie_entladen": "Der Zähler für die entladene Energie. Beide Felder leer = Energie vom BMS.",
+          "tageslogs_ordner": "Freiwillig, leer = aus. Nur nötig, wenn du Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl) brauchst. Dann schreibt die Integration jede Nacht den Vortag mit jeder Abfrage dorthin: JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und …_BYD_BMS1_HA.log mit zusätzlichen Werten. Etwa 6 MB je Tag, nur für HVS mit 1 bis 3 Türmen. Den vollständigen Pfad eintippen, den Ordner muss es geben: bei Home Assistant OS z. B. eine Netzwerk-Freigabe (/share/…), bei Docker ein Unterordner in einem eingebundenen Volume (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage geht auch, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage kommen gleich nach dem Speichern. Fremde Dateien werden nie überschrieben. Geht nur, wenn die Integration das Archiv schreibt."
         }
       },
       "warnungen": {
         "title": "Zell- und Frühwarnung",
-        "description": "Die Zellwarnung meldet eine zu tiefe Zelle, eine zu große Spreizung oder einen BMS-Fehler. Die Frühwarnung prüft einmal am Tag, ob sich ein schwaches Modul oder Kapazitätsverlust abzeichnet.\n\n**Beobachten** rechnet mit und zeigt in den Sensoren, was gemeldet worden wäre, schickt aber nichts. Laufen die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“ aus 1.x noch, kommt bei **Aktiv** jede Meldung doppelt: dann die Automationen ausschalten.",
+        "description": "**Zellwarnung:** meldet, wenn eine Zelle zu tief fällt, die Zellen zu weit auseinander liegen oder das BMS einen Fehler hat.\n\n**Frühwarnung:** prüft einmal am Tag, ob ein Modul schwächer wird oder der Akku Kapazität verliert.\n\n**Beobachten** schickt nichts. Die Sensoren zeigen, was gemeldet worden wäre. Erst **Aktiv** schickt Meldungen. Probiere danach am Gerät den Knopf „Test-Push“.\n\n**Nur beim Umzug von 1.x:** Schalte vorher die alten Automationen „BYD-Akku – Zellwarnung“ und „– Frühwarnung“ aus. Sonst kommt jede Meldung doppelt.",
         "data": {
           "zellwarnung_stufe": "Zellwarnung",
           "fruehwarnung_stufe": "Frühwarnung",
           "warn_ziel": "Meldung an",
-          "warn_link": "Link in der Meldung (optional)"
+          "warn_link": "Link in der Meldung (freiwillig)"
         },
         "data_description": {
           "warn_ziel": "Ein Handy mit der Companion-App (notify.mobile_app_…) oder eine Meldung in Home Assistant. Fehlt das Handy, kommt die Meldung in Home Assistant.",
@@ -132,7 +133,7 @@
             "data_description": {
               "frueh_modul_mv": "0 = nicht prüfen. Gesunde Module liegen bei −5 bis −20 mV.",
               "frueh_aenderung_mv": "0 = nicht prüfen.",
-              "frueh_sprung": "0 = nicht prüfen.",
+              "frueh_sprung": "Springt der Ladestand beim Entladen kurz vor leer, hat das BMS vorher falsch gezählt. 0 = nicht prüfen.",
               "frueh_kapazitaet_pct": "0 = nicht prüfen.",
               "frueh_zeit": "Das Tagesarchiv wird nachts (00:20) geschrieben – danach prüfen."
             }
@@ -141,7 +142,7 @@
       },
       "steuerung": {
         "title": "Akku-Steuerung",
-        "description": "Schaltet den Akku nach dem Akku-Modus (Automatik, Laden aus Netz, Entladen) über fronius_modbus – wie die Automation „Akku-Steuerung“ aus 1.x, mit Ziel, Höchstdauer, Wiederholen bei Modbus-Fehlern und Abgleich alle 5 Minuten.\n\n**Nur beobachten** schreibt nichts und schickt nichts. Ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Akku-Steuerung“ aus ist; bis dahin bleibt es beim Beobachten. Gerade an: {alte}.\n\nIm Übergang arbeitet 2.0 auf den Helfern von 1.x, weil die anderen Automationen (Vollladen, Zeitplan …) sie auch benutzen. Vorgaben kommen aus der alten Automation.",
+        "description": "Die Grundlage der Steuerung: **Automatik**, **Laden aus Netz** und **Entladen** über die Integration fronius_modbus. Am Ziel oder nach der Höchstdauer geht es von selbst zurück auf Automatik. Alle 5 Minuten prüft sie, ob der Wechselrichter tut, was er soll.\n\n**Neu hier?** Zuerst die Helfer anlegen: Dashboard „BYD Akku“ → Reiter „Steuerung“ → **Ansehen** → **Anlegen**. Dann hier Speicher-Steuermodus, Netz-Ladeleistung und Netz-Entladeleistung auswählen und die Stufe auf **Aktiv** stellen.\n\n**Nur beobachten** ändert nichts. Im Logbuch steht, was die Steuerung getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Akku-Steuerung“ aus ist. Noch an: {alte}. Deine alten Einstellungen sind schon eingetragen.",
         "data": {
           "steuerung_stufe": "Stufe",
           "steuerung_ziel": "Meldung an"
@@ -164,7 +165,7 @@
             }
           },
           "helfer": {
-            "name": "Helfer (aus 1.x)",
+            "name": "Helfer (legt die Karte an)",
             "data": {
               "st_modus": "Akku-Modus",
               "st_leistung": "Leistung (W)",
@@ -172,14 +173,14 @@
               "st_dauer": "Höchstdauer (h)",
               "st_ende": "Ende (setzt die Steuerung)",
               "st_halten": "Schalter „Laden & Halten“",
-              "st_merker": "Merker „hält über Entladesperre“",
-              "st_bremse": "Merker „Lade-Bremse greift ein“",
-              "st_handbetrieb": "Handbetrieb bis (optional)"
+              "st_merker": "Merker „hält über Entladesperre“ (intern)",
+              "st_bremse": "Merker „Lade-Bremse greift ein“ (intern)",
+              "st_handbetrieb": "Handbetrieb bis (freiwillig)"
             },
             "data_description": {
-              "st_modus": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "st_modus": "Hier musst du nichts ändern. Leer = der Helfer, den die Karte anlegt.",
               "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“.",
-              "st_handbetrieb": "Helfer „Akku Handbetrieb bis“ (ab Paket 1.56.0). Liegt er in der Zukunft, stellt die Prüfung alle 5 Minuten und nach einem Neustart den Steuermodus und die Netz-Lade-/Entladeleistung nicht zurück – zum Probieren von Hand. Ins Logbuch höchstens alle 30 Minuten. Akku-Modus, Ziel und Höchstdauer gelten weiter, die anderen Funktionen laufen weiter. Fehlt der Helfer, gilt kein Handbetrieb."
+              "st_handbetrieb": "Bis zu dieser Zeit stellt die Steuerung Steuermodus und Netz-Lade-/Entladeleistung nicht zurück, damit du von Hand probieren kannst. Akku-Modus, Ziel, Höchstdauer und die anderen Funktionen laufen weiter. Ohne den Helfer gibt es keinen Handbetrieb."
             }
           },
           "erweitert": {
@@ -189,8 +190,8 @@
               "st_opt_laden": "Option „Laden aus Netz“",
               "st_opt_entladen": "Option „Entladen ins Netz“",
               "st_opt_sperren": "Option „Entladen sperren“",
-              "steuerung_erlaubt": "Erlaubte Benutzer-IDs (optional)",
-              "steuerung_skript": "Skript nach „Automatik“ (optional)"
+              "steuerung_erlaubt": "Erlaubte Benutzer-IDs (freiwillig)",
+              "steuerung_skript": "Skript nach „Automatik“ (freiwillig)"
             },
             "data_description": {
               "st_opt_auto": "Nur ändern, wenn fronius_modbus andere Optionsnamen liefert.",
@@ -202,7 +203,7 @@
       },
       "laden_halten": {
         "title": "Laden & Halten",
-        "description": "Lädt den Akku bis zum Ziel und hält ihn bis zu einer Uhrzeit – über die Notstromreserve oder die Entladesperre, wie die Automation „Laden & Halten“ aus 1.x.\n\nAkku-Modus, Ziel-Ladestand, Ladestand, den Schalter „Laden & Halten“ und wohin Meldungen gehen, stellst du im Dialog „Akku-Steuerung“ ein. Das Laden aus dem Netz macht die Akku-Steuerung.\n\n**Nur beobachten** schreibt nichts und schickt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn die alte Automation „Laden & Halten“ aus ist. Gerade an: {alte}.\n\n**Ladesperre beim Halten** (eigener Abschnitt, eigene Stufe): Solange Laden & Halten läuft und der Schalter „Ladesperre“ an ist, steht der Speicher-Steuermodus auf „Laden sperren“ – wie die Automation „Ladesperre beim Halten“ aus 1.x. Gerade an: {alte_ls}.",
+        "description": "Lädt den Akku aus dem Netz bis zum Ziel und hält ihn bis zu einer Uhrzeit, z. B. vor einer angekündigten Abschaltung. Zum Halten hebt sie die Notstromreserve des Wechselrichters an. Unter „Erweitert“ geht es auch über die Entladesperre.\n\n**Vorher einrichten:** „Akku-Steuerung“. Von dort kommen Ziel, Ladestand und wohin Meldungen gehen.\n\n**Nur beobachten** ändert nichts. Im Logbuch steht, was die Funktion getan hätte.\n\n**Ladesperre beim Halten** (eigener Abschnitt, eigene Stufe): Solange Laden & Halten läuft und der Schalter „Ladesperre“ an ist, lädt der Akku nicht. Das hilft, wenn du ein Modul nachrüstest und den Ladestand halten musst.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alten Automationen aus sind. „Laden & Halten“ noch an: {alte}. „Ladesperre beim Halten“ noch an: {alte_ls}.",
         "data": {
           "halten_stufe": "Stufe"
         },
@@ -219,12 +220,12 @@
             },
             "data_description": {
               "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus Speicherreserve“ und nicht „SoC-Minimum“.",
-              "lh_vorher": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "lh_vorher": "Interner Speicher: merkt sich die Reserve von vorher. Leer = der Helfer, den die Karte anlegt.",
               "lh_leistung": "Nur für „Halten über Entladesperre“: erkennt, wenn der Akku trotz Sperre entlädt."
             }
           },
           "notstrom": {
-            "name": "Stromausfall erkennen (optional)",
+            "name": "Stromausfall erkennen (freiwillig)",
             "data": {
               "lh_backup": "Schalt-Sensoren (an = Notstrom)",
               "lh_netzstatus": "Netzstatus (off_grid)"
@@ -252,13 +253,13 @@
             "name": "Ladesperre beim Halten",
             "data": {
               "ladesperre_stufe": "Stufe",
-              "ls_merker": "Merker „Ladesperre Eingriff“",
+              "ls_merker": "Merker „Ladesperre Eingriff“ (intern)",
               "ls_ziel_vorher": "Ziel-Ladestand vor dem Start",
               "ls_opt_sperren": "Option „Laden sperren“"
             },
             "data_description": {
-              "ls_merker": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "ls_ziel_vorher": "Setzt die Karte „Modul nachrüsten“; 0 = nichts zurückzustellen. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
+              "ls_merker": "Leer = der Helfer, den die Karte anlegt.",
+              "ls_ziel_vorher": "Setzt die Karte, wenn du ein Modul nachrüstest. 0 = nichts zurückzustellen. Leer = der Helfer, den die Karte anlegt.",
               "ls_opt_sperren": "Option des Speicher-Steuermodus, die das Laden sperrt (fronius_modbus: block_charging)."
             }
           }
@@ -266,7 +267,7 @@
       },
       "bremsen": {
         "title": "Bremsen",
-        "description": "**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, begrenzt sie die PV-Ladeleistung (Speicher-Steuermodus „PV-Ladebegrenzung“) auf 80 % der Ladeleistung, nie unter die Mindestleistung, und senkt alle 30 s weiter. Unter dem Freigabewert, bei vollem Akku, wenn er nicht mehr lädt, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer auf „Aus“ geht, löst sie – wie die Automation „Lade-Bremse“ aus 1.x.\n\nGeschaltet wird die Bremse weiter mit dem Stufen-Helfer von 1.x auf der Karte (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer sie ausführt. Akku-Modus, Speicher-Steuermodus, Ladestand, der Merker „Bremse greift ein“ und die Option „auto“ kommen aus dem Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; ins Logbuch kommt, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Lade-Bremse an ist – auch keine handgeschriebene, die die Grenze oder den Stufen-Helfer nennt. Gerade an: {alte_lb}.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang) und liegt der Ladestand unter dem Höchstwert, hebt sie die Notstromreserve auf den aktuellen Ladestand (mindestens 5 %) und merkt sich die alte. Gelöst wird 3 Punkte über der angehobenen Reserve, bei Stromausfall, in einem anderen Akku-Modus, wenn Laden & Halten startet oder ihr Stufen-Helfer wechselt – dann kommt die alte Reserve zurück. Ausnahme alle N Tage: Ist die letzte Leer-Kalibrierung des BMS länger her, darf der Akku leer laufen – wie die Automation „Entlade-Bremse“ von 1.x. Die Karte schaltet sie mit ihrem Stufen-Helfer von 1.x; **Aktiv** wirkt nur, solange keine alte Entlade-Bremse an ist. Gerade eingeschaltet: {alte_eb}.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der eingestellten Leistung (Standard 5 kW) – ab einem Ladestand (Standard 80 %) oder immer; Leistung, Ladestand und „immer“ stellt die Karte im Werte-Helfer ein. Lädt der Akku nahe der Grenze, wählt sie den Speicher-Steuermodus „PV-Ladebegrenzung“ und schreibt die Grenze. Gelöst wird nach 2 Minuten ohne Laden, 3 Punkte unter dem Startwert, bei Stromausfall, in einem anderen Akku-Modus oder wenn ihr Stufen-Helfer nicht mehr auf „Aktiv“ steht – wie die Automation „Lade-Grenze“ aus 1.x (ab 1.53.0). Die Lade-Bremse hat Vorrang und gibt beim Lösen an sie zurück. PV-Ladebegrenzung, Akku-Leistung und die Option „PV-Ladebegrenzung“ kommen aus dem Abschnitt Lade-Bremse, Akku-Modus, Steuermodus und Ladestand aus „Akku-Steuerung“. **Aktiv** wirkt nur, solange keine alte Lade-Grenze an ist. Gerade eingeschaltet: {alte_lg}.",
+        "description": "Drei Funktionen, jede mit eigener Stufe:\n\n**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, senkt sie die PV-Ladeleistung auf 80 % und alle 30 Sekunden weiter, nie unter die Mindestleistung. Sie löst, wenn die Zelle unter den Freigabewert fällt, der Akku voll ist oder nicht mehr lädt.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen eine Minute lang unter die Schwelle, hebt sie die Notstromreserve auf den aktuellen Ladestand. So entlädt der Akku nicht weiter. 3 Punkte darüber oder bei Stromausfall kommt die alte Reserve zurück. Alle paar Tage darf der Akku einmal leer laufen, damit das BMS kalibrieren kann.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der Leistung aus der Karte, ab einem Ladestand oder immer (Vorgabe 5 kW ab 80 %). Die Lade-Bremse hat Vorrang.\n\n**Vorher einrichten:** „Akku-Steuerung“. Alle drei lösen auch, wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: Lade-Bremse {alte_lb} · Entlade-Bremse {alte_eb} · Lade-Grenze {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Lade-Bremse",
@@ -277,7 +278,7 @@
               "lb_leistung": "Akku-Leistung",
               "lb_zelle_nr": "Nummer der höchsten Zelle",
               "lb_zellen": "Zellen je Modul",
-              "lb_stufe": "Stufen-Helfer der Lade-Bremse",
+              "lb_stufe": "Schalter in der Karte (Helfer)",
               "lb_start": "Startwert",
               "lb_frei": "Freigabewert",
               "lb_mindest": "Mindestleistung",
@@ -291,11 +292,11 @@
               "lb_leistung": "Beim Laden negativ (byd_hvs: sensor.byd_power). Leer = Vorgabe.",
               "lb_zelle_nr": "Freiwillig, fürs Logbuch (z. B. M2.8).",
               "lb_zellen": "Freiwillig; ohne gelten 32 Zellen je Modul.",
-              "lb_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "lb_grenze": "Schreibt die Bremse; 0 = bremst nicht. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "lb_freigabe": "Wird vor dem Zurückstellen auf „auto“ gesetzt (Vorgabe in 1.x: 12800 W).",
+              "lb_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "lb_grenze": "Schreibt die Bremse; 0 = bremst nicht. Leer = der Helfer, den die Karte anlegt.",
+              "lb_freigabe": "Auf diesen Wert stellt die Bremse die PV-Ladebegrenzung, wenn sie löst. Vorgabe: 12800 W.",
               "lb_opt_pv": "Option des Speicher-Steuermodus, die das PV-Laden begrenzt (fronius_modbus: pv_charge_limit).",
-              "lb_skript": "Freiwillig, läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
+              "lb_skript": "Freiwillig, läuft nach jedem Lösen."
             }
           },
           "entlade_bremse": {
@@ -308,11 +309,11 @@
               "eb_zelle_nr": "Nummer der tiefsten Zelle",
               "eb_zellen": "Zellen je Modul",
               "eb_leer": "Letzte Leer-Kalibrierung",
-              "eb_stufe": "Stufen-Helfer der Entlade-Bremse",
-              "eb_eingriff": "Merker „Entlade-Bremse greift ein“",
-              "eb_merker": "Merker der Reserve",
+              "eb_stufe": "Schalter in der Karte (Helfer)",
+              "eb_eingriff": "Merker „Entlade-Bremse greift ein“ (intern)",
+              "eb_merker": "Merker der Reserve (intern)",
               "eb_werte": "Feineinstellungen (Karte)",
-              "eb_kalib": "Merker „Kalibrierhilfe greift ein“",
+              "eb_kalib": "Merker „Kalibrierhilfe greift ein“ (intern)",
               "eb_backup": "Notstrom aktiv",
               "eb_netzstatus": "Netzstatus",
               "eb_schwelle": "Bremsen unter",
@@ -322,12 +323,12 @@
             "data_description": {
               "eb_leistung": "Positiv beim Entladen (byd_hvs: sensor.byd_power). Leer = Vorgabe.",
               "eb_reserve": "Zahl-Entität von fronius_modbus. Leer = die aus „Laden & Halten“.",
-              "eb_zelle_nr": "Optional, fürs Logbuch (z. B. M2.8).",
-              "eb_zellen": "Optional; ohne sie gelten 32 Zellen je Modul.",
+              "eb_zelle_nr": "Freiwillig, fürs Logbuch (z. B. M2.8).",
+              "eb_zellen": "Freiwillig; ohne sie gelten 32 Zellen je Modul.",
               "eb_leer": "Sensor mit dem Attribut „zeit“. Leer = der eigene Sensor „SOC-Sprung unten“.",
-              "eb_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "eb_merker": "Text-Helfer; hier merkt sich die Bremse die alte Reserve. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "eb_werte": "Optional: Werte von der Karte (Schwelle, Ladestand, Tage) gehen den drei Zahlen unten vor.",
+              "eb_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "eb_merker": "Interner Speicher: merkt sich die alte Reserve. Leer = der Helfer, den die Karte anlegt.",
+              "eb_werte": "Freiwillig: Werte von der Karte (Schwelle, Ladestand, Tage) gehen den drei Zahlen unten vor.",
               "eb_backup": "Leer = die aus „Laden & Halten“.",
               "eb_netzstatus": "Leer = die aus „Laden & Halten“.",
               "eb_ausnahme_tage": "0 = nie."
@@ -337,27 +338,27 @@
             "name": "Lade-Grenze",
             "data": {
               "lade_grenze_stufe": "Stufe",
-              "lg_stufe": "Stufen-Helfer der Lade-Grenze",
+              "lg_stufe": "Schalter in der Karte (Helfer)",
               "lg_werte": "Werte der Lade-Grenze (Karte)",
-              "lg_merker": "Merker der Lade-Grenze",
+              "lg_merker": "Merker der Lade-Grenze (intern)",
               "lg_backup": "Notstrom aktiv",
               "lg_netzstatus": "Netzstatus",
               "lg_skript": "Skript nach dem Lösen"
             },
             "data_description": {
-              "lg_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x. Die Lade-Bremse liest ihn auch.",
-              "lg_werte": "Text-Helfer mit Leistung, Ladestand und „immer“ von der Karte. Ohne ihn: 5 kW ab 80 %. Leer = Vorgabe.",
-              "lg_merker": "Text-Helfer; hier merkt sich die Lade-Grenze, ob sie begrenzt. Die Lade-Bremse liest ihn auch. Leer = Vorgabe.",
+              "lg_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt. Die Lade-Bremse liest ihn auch.",
+              "lg_werte": "Leistung, Ladestand und „immer“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
+              "lg_merker": "Interner Speicher: merkt sich, ob die Lade-Grenze gerade begrenzt. Die Lade-Bremse liest ihn auch. Leer = der Helfer, den die Karte anlegt.",
               "lg_backup": "Leer = die aus „Laden & Halten“.",
               "lg_netzstatus": "Leer = die aus „Laden & Halten“.",
-              "lg_skript": "Freiwillig, läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
+              "lg_skript": "Freiwillig, läuft nach jedem Lösen."
             }
           }
         }
       },
       "vollladen": {
         "title": "Vollladen",
-        "description": "Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt (Helfer „Tage“), dann zur Prüfzeit: Stufen-Helfer „Nur erinnern“ → eine Meldung; „Aktiv“ → über die Akku-Steuerung aus dem Netz auf 100 % laden (Ziel, Leistung und Höchstdauer werden vorher gemerkt und danach zurückgestellt). Zellschutz: über der Bremsspannung sinkt die Leistung auf die Endleistung (nicht, wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung endet es. Einige Stunden vorher kommt eine Vorankündigung; „Nächste Ladung aussetzen“ (Helfer) verschiebt – wie die Automation „Vollladen“ von 1.x.\n\nDie Karte schaltet den Wächter weiter mit dem Stufen-Helfer von 1.x (Aus / Nur erinnern / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Ladestand, der Schalter „Laden & Halten“ und wohin Meldungen gehen, stehen im Dialog „Akku-Steuerung“. Knöpfe und Link der Meldungen: Dialog „Knöpfe in Meldungen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Vollladen“ an ist – auch keine handgeschriebene, die den Merker oder den Eingriff nennt. Gerade an: {alte_vl}.",
+        "description": "Lädt den Akku alle paar Wochen einmal ganz voll, damit das BMS seinen Ladestand genau halten kann. War er länger nicht voll als in der Karte eingestellt, lädt es zur Prüfzeit aus dem Netz auf 100 %. Danach stehen Ziel, Leistung und Höchstdauer wieder wie vorher.\n\nWird eine Zelle zu hoch, sinkt erst die Leistung, dann endet das Laden. Einige Stunden vorher kommt eine Ankündigung. In der Karte kannst du die nächste Ladung aussetzen.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte: „Erinnern“ schickt nur eine Meldung, „Aktiv“ lädt auch. Steht es hier auf „Nur beobachten“, passiert nichts, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Vollladen-Wächter“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stufe"
         },
@@ -377,7 +378,7 @@
               "vl_kapazitaet": "Kapazität (für die Meldung)"
             },
             "data_description": {
-              "vl_hoechstdauer": "Nie länger als das Höchste des Helfers „Höchstdauer“.",
+              "vl_hoechstdauer": "Höchstens so lange, wie der Helfer „Höchstdauer“ erlaubt.",
               "vl_ankuendigen": "Stunden vor der Prüfzeit; 0 = keine Vorankündigung.",
               "vl_neuer_versuch": "Nach einem Versuch, der 100 % nicht erreicht hat."
             }
@@ -386,29 +387,29 @@
             "name": "Helfer und Sensoren",
             "data": {
               "vl_zelle_max": "Höchste Zellspannung",
-              "vl_stufe": "Stufen-Helfer des Vollladens",
+              "vl_stufe": "Schalter in der Karte (Helfer)",
               "vl_tage": "Helfer „spätestens alle … Tage voll“",
               "vl_zuletzt": "Helfer „zuletzt voll“",
-              "vl_eingriff": "Merker „Vollladen greift ein“",
-              "vl_merker": "Merker des Vollladens",
-              "vl_sanft": "Stufe „Sanftes Netzladen“",
+              "vl_eingriff": "Merker „Vollladen greift ein“ (intern)",
+              "vl_merker": "Merker des Vollladens (intern)",
+              "vl_sanft": "Schalter „Sanftes Netzladen“ in der Karte (Helfer)",
               "vl_werte": "Feineinstellungen (Karte)",
               "vl_aussetzen": "Helfer „aussetzen bis“"
             },
             "data_description": {
-              "vl_stufe": "Aus / Nur erinnern / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "vl_zuletzt": "Schreibt der Wächter, wenn der Akku voll ist.",
-              "vl_merker": "Text-Helfer; der Wächter merkt sich hier Ziel, Leistung, Dauer und den letzten Versuch. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "vl_sanft": "Optional: steht es auf „Aktiv“, senkt der Wächter die Leistung nicht selbst.",
-              "vl_werte": "Optional: Werte von der Karte (Uhrzeit, Leistung, Spannungen, Tage) gehen vor die Einstellungen.",
-              "vl_aussetzen": "Optional."
+              "vl_stufe": "Hier schaltest du im Alltag: Aus / Erinnern / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "vl_zuletzt": "Schreibt das Vollladen, wenn der Akku voll ist.",
+              "vl_merker": "Interner Speicher: merkt sich Ziel, Leistung, Dauer und den letzten Versuch. Leer = der Helfer, den die Karte anlegt.",
+              "vl_sanft": "Freiwillig: steht es auf „Aktiv“, senkt das Vollladen die Leistung nicht selbst.",
+              "vl_werte": "Freiwillig: Werte von der Karte (Uhrzeit, Leistung, Spannungen, Tage) gehen vor die Einstellungen.",
+              "vl_aussetzen": "Freiwillig."
             }
           }
         }
       },
       "netzladen_sanft": {
         "title": "Sanftes Netzladen",
-        "description": "Senkt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Speicher-Steuermodus „Laden aus dem Netz“) die Netz-Ladeleistung des Wechselrichters in zwei Stufen, kurz bevor die höchste Zelle steil steigt: wenn die höchste Zelle 30 s über der Spannung der Stufe bleibt (Vorgaben 3,40 V → 1.200 W, 3,41 V → 600 W), nie über die Leistung der Akku-Steuerung. Eine erreichte Stufe bleibt; schreibt jemand die Leistung wieder höher, wird sie wieder gesenkt. Beendet die Ladung nie selbst. Wird der Stufen-Helfer während der Ladung auf „Aus“ oder „Nur beobachten“ gestellt, bekommt der Wechselrichter die Leistung der Akku-Steuerung zurück – wie die Automation „Sanftes Netzladen“ von 1.x.\n\nDie Karte schaltet es weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ladeleistung, Ende, Speicher-Steuermodus und Netz-Ladeleistung stehen im Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Sanftes Netzladen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ns}.",
+        "description": "Lädt der Akku aus dem Netz, senkt es am Ende die Leistung in zwei Stufen, bevor die höchste Zelle steil steigt (Vorgabe: ab 3,40 V 1.200 W, ab 3,41 V 600 W, je nach 30 Sekunden). Eine erreichte Stufe bleibt bis zum Ende der Ladung. Beendet wird die Ladung dadurch nie.\n\n**Vorher einrichten:** „Akku-Steuerung“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Sanftes Netzladen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ns}.",
         "data": {
           "sanft_stufe": "Stufe"
         },
@@ -433,22 +434,22 @@
               "ns_zelle_max": "Höchste Zellspannung",
               "ns_zelle_nr": "Nummer der höchsten Zelle",
               "ns_zellen": "Zellen je Modul",
-              "ns_stufe": "Stufen-Helfer „Sanftes Netzladen“",
-              "ns_merker": "Merker des sanften Netzladens",
+              "ns_stufe": "Schalter in der Karte (Helfer)",
+              "ns_merker": "Merker des sanften Netzladens (intern)",
               "ns_werte": "Feineinstellungen (Karte)"
             },
             "data_description": {
-              "ns_zelle_nr": "Optional, für den Zellnamen im Logbuch (z. B. M2.29).",
-              "ns_zellen": "Optional; ohne gültigen Wert gelten 32 Zellen je Modul.",
-              "ns_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte; der Vollladen-Wächter liest ihn auch. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "ns_merker": "Text-Helfer; merkt sich die erreichte Stufe. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+              "ns_zelle_nr": "Freiwillig, für den Zellnamen im Logbuch (z. B. M2.29).",
+              "ns_zellen": "Freiwillig; ohne gültigen Wert gelten 32 Zellen je Modul.",
+              "ns_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "ns_merker": "Interner Speicher: merkt sich die erreichte Stufe. Leer = der Helfer, den die Karte anlegt."
             }
           }
         }
       },
       "zeitplan": {
         "title": "Zeitplan",
-        "description": "Startet „Laden & Halten“ zu festen Uhrzeiten, z. B. jede Nacht in den günstigen Stunden: aus dem Netz auf das Ziel laden und bis zum Ende des Zeitfensters halten – oder nur halten. Danach steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert). Die Zeiten stellst du in der Akku-Steuerungs-Karte ein („23:00-05:00 60 1234567“: Beginn und Ende, Ziel in % oder „-“ = nur halten, Wochentage des Beginns). Am Beginn jedes Zeitfensters entscheidet er genau einmal: Er setzt aus, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft, der Vollladen-Wächter in dieser Zeit laden will, der Ladestand beim reinen Halten unter 10 % liegt oder weniger als 15 Minuten übrig sind. Wird der Stufen-Helfer umgestellt oder das Zeitfenster gelöscht, während es läuft, beendet er Laden & Halten – wie die Automation „Zeitplan“ von 1.x. Er schreibt nie selbst in den Wechselrichter.\n\nDie Karte schaltet ihn weiter mit dem Stufen-Helfer von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“; „Halten bis“, die gemerkte Reserve und die Notstromreserve in „Laden & Halten“; die Helfer und die Prüfzeit des Vollladen-Wächters in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Zeitplan“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_zp}.",
+        "description": "Startet „Laden & Halten“ zu festen Uhrzeiten, z. B. jede Nacht in den günstigen Stunden: aus dem Netz auf das Ziel laden und bis zum Ende halten, oder nur halten. Danach steht das Ziel wieder wie vorher. Die Zeiten stellst du in der Karte ein.\n\nEin Zeitfenster fällt aus, wenn der Akku-Modus nicht auf „Automatik“ steht, Laden & Halten schon läuft, gerade das Vollladen fällig ist oder weniger als 15 Minuten übrig sind. Nur halten geht erst ab 10 % Ladestand.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Zeitplan“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_zp}.",
         "data": {
           "zeitplan_stufe": "Stufe"
         },
@@ -456,21 +457,21 @@
           "entitaeten": {
             "name": "Helfer",
             "data": {
-              "zp_stufe": "Stufen-Helfer „Zeitplan“",
+              "zp_stufe": "Schalter in der Karte (Helfer)",
               "zp_plan": "Zeiten (Text, schreibt die Karte)",
-              "zp_merker": "Merker des Zeitplans"
+              "zp_merker": "Merker des Zeitplans (intern)"
             },
             "data_description": {
-              "zp_stufe": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "zp_plan": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "zp_merker": "Text-Helfer; merkt sich das zuletzt entschiedene Zeitfenster und das Ziel davor. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+              "zp_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "zp_plan": "Leer = der Helfer, den die Karte anlegt.",
+              "zp_merker": "Interner Speicher: merkt sich das zuletzt entschiedene Zeitfenster und das Ziel davor. Leer = der Helfer, den die Karte anlegt."
             }
           }
         }
       },
       "preisladen": {
         "title": "Netzladen nach Strompreis",
-        "description": "Neu in 2.0, an keiner Anlage erprobt. Ist die PV-Prognose für den Tag nach dem Fenster schwach, lädt der Akku im günstigsten Block des Fensters aus dem Netz – über „Laden & Halten“ (Ziel, „Halten bis“), nie direkt in den Wechselrichter. Braucht einen Strompreis-Sensor mit Preisliste (Preise für heute und morgen als Attribut) und eine PV-Prognose in kWh.\n\nEinmal je Fenster rechnet er den Plan. Geladen wird nur, wenn der Block um mindestens den eingestellten Abstand billiger ist als das Mittel der bekannten Preise danach – sonst kosten die Ladeverluste mehr, als das Laden spart. Er setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Vollladen in dieser Nacht fällig ist, der Zeitplan die Stunden belegt oder der Ladestand das Ziel schon hat. Danach steht das Ziel wieder wie vorher.\n\n**Nur beobachten** schreibt nichts; das Logbuch zeigt den Plan und was 2.0 getan hätte. Bei **Aktiv** stehen Plan und Stand zusätzlich in der versteckten Entität „Netzladen nach Strompreis Merker“. Winter-Schonung, Zeitplan und Ausgleichs-Halten starten ebenfalls Laden & Halten: Läuft es schon, setzt die andere aus – nie zwei auf einmal. Die Lade-Grenze wirkt nur beim Laden aus PV. Akku-Modus, Ziel, Ladestand und Laden & Halten kommen aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
+        "description": "Für dynamische Stromtarife: Ist für den nächsten Tag wenig Sonne vorhergesagt, lädt der Akku nachts in den billigsten Stunden aus dem Netz. Danach steht das Ziel wieder wie vorher. **Noch an keiner Anlage erprobt.**\n\n**Du brauchst:** einen Strompreis-Sensor mit Preisliste und eine PV-Prognose in kWh. **Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\nGeladen wird nur, wenn die Stunden deutlich billiger sind als danach, sonst kosten die Ladeverluste mehr, als es spart. Es fällt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht auf „Automatik“ steht, der Strom ausgefallen ist, die Kalibrierhilfe eingreift, in der Nacht das Vollladen fällig ist, der Zeitplan die Stunden belegt oder das Ziel schon erreicht ist.\n\n**Nur beobachten** ändert nichts. Im Logbuch stehen der Plan und was die Funktion getan hätte.",
         "data": {
           "preisladen_stufe": "Stufe"
         },
@@ -479,15 +480,15 @@
             "name": "Preis und Prognose",
             "data": {
               "pl_preis": "Strompreis-Sensor (mit Preisliste)",
-              "pl_attribut": "Attribut mit der Preisliste (optional)",
+              "pl_attribut": "Attribut mit der Preisliste (freiwillig)",
               "pl_prognose_heute": "PV-Prognose heute (kWh)",
               "pl_prognose_morgen": "PV-Prognose morgen (kWh)"
             },
             "data_description": {
               "pl_preis": "Erkannt werden die Attribute raw_today/raw_tomorrow (Nord Pool aus dem Marketplace, Energi Data Service), prices_today/prices_tomorrow (ENTSO-e), data (EPEX Spot), prices (Frank Energie) und forecasts (Amber). Nord Pool und Tibber aus Home Assistant selbst haben keine Preisliste – dann EPEX Spot oder Nord Pool aus dem Marketplace nehmen. Die Preise gelten in der Einheit der Liste.",
               "pl_attribut": "Leer = erkennen. Für eine eigene Vorlage: eine Liste von Einträgen mit start (Zeit mit Zeitzone), optional end, und value.",
-              "pl_prognose_heute": "Gebraucht, wenn das Fenster nach Mitternacht beginnt. Er wartet dann bis zu einer Stunde, bis der Sensor den neuen Tag meldet.",
-              "pl_prognose_morgen": "Gebraucht, wenn das Fenster vor Mitternacht beginnt (Vorgabe 22:00)."
+              "pl_prognose_heute": "Nur nötig, wenn das Fenster nach Mitternacht beginnt. Die Funktion wartet dann bis zu einer Stunde, bis der Sensor den neuen Tag meldet.",
+              "pl_prognose_morgen": "Nur nötig, wenn das Fenster vor Mitternacht beginnt (Vorgabe 22:00)."
             }
           },
           "einstellungen": {
@@ -499,10 +500,10 @@
               "pl_ziel": "Laden bis",
               "pl_prognose_max": "Nur laden, wenn die Prognose unter",
               "pl_abstand": "Block mindestens so viel billiger als danach",
-              "pl_preis_max": "Höchster Preis (optional)"
+              "pl_preis_max": "Höchster Preis (freiwillig)"
             },
             "data_description": {
-              "pl_von": "Im Fenster sucht er einmal den günstigsten Block.",
+              "pl_von": "In diesem Fenster wird einmal der günstigste Block gesucht.",
               "pl_bis": "Ende des Fensters; über Mitternacht geht.",
               "pl_stunden": "Länge des Blocks. Laden & Halten lädt bis zum Ziel und hält bis zum Blockende.",
               "pl_ziel": "Ziel-Ladestand während des Blocks.",
@@ -515,7 +516,7 @@
       },
       "netzziel": {
         "title": "Netzziel",
-        "description": "Stellt die Eigenverbrauchs-Optimierung des Wechselrichters für eine Zeit auf einen festen Wert am Netzanschluss – wie die Automation „Spitzen kappen und Einspeisen“ von 1.x. Zwei Aufgaben, beide in der Akku-Steuerungs-Karte geschaltet und eingestellt: **Spitzen kappen** (wird der Akku leer, kommen einige hundert Watt gleichmäßig aus dem Netz, drei Stufen nach Ladestand) und **Einspeisen** (in einem Zeitfenster mit fester Leistung ins Netz, bis der Akku den eingestellten Ladestand hat). Setzt aus, solange der Akku-Modus nicht „Automatik“ ist, Laden & Halten läuft, eine andere Automatik den Steuermodus benutzt oder der Ladestand nicht frisch ist. Stellst du selbst auf „Automatisch“ oder einen eigenen Wert (0 bis 200 W), pausiert es nach drei Minuten. Am Ende stellt es 20 W ein und schaltet zurück auf „Automatisch“. Braucht fronius_modbus mit Web-Zugang (Kunden-Passwort).\n\n**Wichtig:** Der Wechselrichter behält den Wert, auch wenn nichts mehr schreibt – auch wenn du die Stufe hier auf „Aus“ oder „Nur beobachten“ stellst oder Home Assistant ausfällt. Beim Spitzen kappen lädt der Akku dann weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Darum vorher in der Karte beide Stufen-Helfer („Lastspitzen“ und „Einspeisen“) auf „Aus“ stellen und eine Minute warten.\n\nDie Karte schaltet es weiter mit den Stufen-Helfern von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 getan hätte (dabei nimmt es an, dass der Wechselrichter nach „manual“ 20 W zeigt – den Wert, den Netzziel am Ende immer einstellt). **Aktiv** wirkt erst, wenn keine alte Automation „Spitzen kappen und Einspeisen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_nz}.",
+        "description": "Stellt am Netzanschluss für eine Zeit einen festen Wert ein. Zwei Aufgaben, beide schaltest du in der Karte:\n\n**Spitzen kappen:** Wird der Akku leer, kommen einige hundert Watt gleichmäßig aus dem Netz. Das vermeidet hohe Spitzen.  \n**Einspeisen:** In einem Zeitfenster geht eine feste Leistung aus dem Akku ins Netz, bis der eingestellte Ladestand erreicht ist.\n\nBeides pausiert, wenn der Akku-Modus nicht auf „Automatik“ steht, Laden & Halten läuft, eine andere Funktion steuert oder du die Eigenverbrauchs-Optimierung selbst umstellst.\n\n**Du brauchst** fronius_modbus mit Web-Zugang (Kunden-Passwort). **Vorher einrichten:** „Akku-Steuerung“.\n\n**Wichtig:** Der Wechselrichter behält den Wert, auch wenn Home Assistant ausfällt oder du hier „Aus“ oder „Nur beobachten“ wählst. Der Akku lädt dann weiter aus dem Netz oder entlädt sich bis zur Notstromreserve. Stelle darum **zuerst in der Karte** „Lastspitzen“ und „Einspeisen“ auf „Aus“ und warte eine Minute.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Spitzen kappen und Einspeisen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_nz}.",
         "data": {
           "netzziel_stufe": "Stufe"
         },
@@ -532,7 +533,7 @@
             }
           },
           "sonne": {
-            "name": "Sonnen-Vorhersage (optional, nur fürs Einspeisen)",
+            "name": "Sonnen-Vorhersage (freiwillig, nur fürs Einspeisen)",
             "data": {
               "nz_prognose": "PV-Vorhersage für morgen (kWh)",
               "nz_prognose_min": "Nur einspeisen, wenn mindestens vorhergesagt sind"
@@ -545,25 +546,25 @@
           "entitaeten": {
             "name": "Helfer",
             "data": {
-              "nz_stufe_k": "Stufen-Helfer „Lastspitzen“",
+              "nz_stufe_k": "Schalter „Lastspitzen“ in der Karte (Helfer)",
               "nz_werte_k": "Einstellungen „Lastspitzen“ (Text, schreibt die Karte)",
-              "nz_stufe_f": "Stufen-Helfer „Einspeisen“",
+              "nz_stufe_f": "Schalter „Einspeisen“ in der Karte (Helfer)",
               "nz_werte_f": "Einstellungen „Einspeisen“ (Text, schreibt die Karte)",
-              "nz_merker": "Merker „Netzziel“"
+              "nz_merker": "Merker „Netzziel“ (intern)"
             },
             "data_description": {
-              "nz_stufe_k": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "nz_werte_k": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "nz_stufe_f": "Aus / Nur beobachten / Aktiv – schaltet die Karte. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "nz_werte_f": "Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "nz_merker": "Text-Helfer; merkt sich gesetzten Wert, Stufe und Zeitfenster. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+              "nz_stufe_k": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "nz_werte_k": "Leer = der Helfer, den die Karte anlegt.",
+              "nz_stufe_f": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "nz_werte_f": "Leer = der Helfer, den die Karte anlegt.",
+              "nz_merker": "Interner Speicher: merkt sich gesetzten Wert, Stufe und Zeitfenster. Leer = der Helfer, den die Karte anlegt."
             }
           }
         }
       },
       "lastspitzen": {
         "title": "Lastspitzen",
-        "description": "Zählt die höchste Viertelstunde Netzbezug jedes Monats (Helfer „Monatsspitzen“, die letzten zwölf Monate) und begrenzt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Speicher-Steuermodus „Laden aus dem Netz“) die Netz-Ladeleistung so, dass Haus und Akku zusammen unter der Obergrenze aus der Karte bleiben – nie über der Leistung der Akku-Steuerung und der erreichten Stufe von „Sanftes Netzladen“, nie unter 100 W, nach oben höchstens 500 W je Minute. Wie die Automation „Lastspitzen“ von 1.x.\n\nDie Karte schaltet das Begrenzen weiter mit dem Stufen-Helfer „Lastspitzen“ von 1.x (Aus / Nur beobachten / Aktiv) – demselben, mit dem Netzziel Spitzen kappt. Gezählt wird auch bei „Aus“. Die Stufe hier sagt nur, wer ausführt – und damit, wer zählt. Speicher-Steuermodus, Netz-Ladeleistung, Akku-Modus und Ladeleistung stehen im Dialog „Akku-Steuerung“, Stufen-Helfer und Einstellungen „Lastspitzen“ im Dialog „Netzziel“, Stufe und Merker von „Sanftes Netzladen“ in dessen Dialog.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 am Wechselrichter getan hätte (nur der erste Eingriff ist aussagekräftig – die echte Netzleistung antwortet ja nicht). Merker und Monatsspitzen führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Lastspitzen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ls}.",
+        "description": "Für Tarife mit Leistungspreis. Zählt die höchste Viertelstunde Netzbezug jedes Monats und zeigt sie in der Karte. Lädt der Akku aus dem Netz, senkt sie auf Wunsch die Ladeleistung, damit Haus und Akku zusammen unter deiner Obergrenze bleiben.\n\n**Vorher einrichten:** „Akku-Steuerung“. Die Stufe in der Karte und die Obergrenze gehören zum Dialog „Netzziel“.\n\n**Zwei Schalter:** Hier auf „Aktiv“ wird gezählt. Begrenzt wird nur, wenn auch „Lastspitzen“ in der Karte auf „Aktiv“ steht. Steht es hier auf „Nur beobachten“, wird nur zum Schein gezählt, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Lastspitzen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ls}.",
         "data": {
           "lastspitzen_stufe": "Stufe"
         },
@@ -583,18 +584,18 @@
             "name": "Helfer",
             "data": {
               "sp_monate": "Monatsspitzen (Text)",
-              "sp_merker": "Merker „Lastspitzen“"
+              "sp_merker": "Merker „Lastspitzen“ (intern)"
             },
             "data_description": {
-              "sp_monate": "Schreibt nur Lastspitzen; die Karte zeigt sie. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "sp_merker": "Text-Helfer; merkt sich Beginn der Viertelstunde, Zählerstand und gesetzte Leistung. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+              "sp_monate": "Schreibt nur Lastspitzen; die Karte zeigt sie. Leer = der Helfer, den die Karte anlegt.",
+              "sp_merker": "Interner Speicher: merkt sich Beginn der Viertelstunde, Zählerstand und gesetzte Leistung. Leer = der Helfer, den die Karte anlegt."
             }
           }
         }
       },
       "reserve": {
         "title": "Reserve nachführen",
-        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve, ohne dass der Wechselrichter aus dem Netz nachlädt. Sinkt der Ladestand durch den Eigenverbrauch des BMS einen ganzen Punkt unter die Reserve, wird sie auf die nächste ganze Zahl über dem Ladestand gesenkt – je Lauf um 1 Punkt, nie unter die Untergrenze, erst nach der Bestätigungszeit. Lädt PV über den Startwert, geht sie auf den Startwert zurück. Pause, solange Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus „Laden aus Netz“ bzw. „Entladen“ ist. Wie die Automation „Reserve nachführen“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Reserve nachführen“ von 1.x (Aus / Nur beobachten / Aktiv); „Aus“ stellt die Reserve von vorher zurück. Die Stufe hier sagt nur, wer ausführt. Akku-Modus und Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“, die Reserve von vorher in „Laden & Halten“, die Merker von Entlade-Bremse und Kalibrierhilfe in „Bremsen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 an der Reserve getan hätte. Den Merker führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Reserve nachführen“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_rn}.",
+        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve für den Notstrom. Das BMS braucht selbst etwas Strom, darum sinkt der Ladestand langsam. Die Funktion senkt die Reserve mit, immer um 1 Punkt, damit der Wechselrichter nicht aus dem Netz nachlädt. Tiefer als die Untergrenze geht sie nie. Lädt PV den Akku wieder über den Startwert, steigt auch die Reserve.\n\nSie pausiert, wenn Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte. Schaltest du sie in der Karte auf „Aus“, kommt die Reserve von vorher zurück.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Reserve nachführen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_rn}.",
         "data": {
           "reserve_stufe": "Stufe"
         },
@@ -604,20 +605,20 @@
             "data": {
               "rn_reserve": "Notstromreserve (Wechselrichter)",
               "rn_soc": "Ladestand (%)",
-              "rn_stufe": "Stufe (Helfer der Karte)",
+              "rn_stufe": "Schalter in der Karte (Helfer)",
               "rn_start": "Startwert (%)",
               "rn_untergrenze": "Untergrenze (%)",
-              "rn_merker": "Merker „Reserve nachführen“",
-              "rn_werte": "Feineinstellungen (Text, optional)"
+              "rn_merker": "Merker „Reserve nachführen“ (intern)",
+              "rn_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
               "rn_reserve": "Zahl in %, unter die der Wechselrichter nicht entlädt (Fronius GEN24: „Notstromreserve“ von fronius_modbus). Leer = die von Laden & Halten.",
               "rn_soc": "Der Ladestand, mit dem der Wechselrichter rechnet. Ein anderer Sensor kann bis ~0,6 Punkte abweichen. Leer = der aus der Akku-Steuerung.",
-              "rn_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "rn_start": "Bis hierher wird normal entladen; darunter hält die Reserve. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "rn_untergrenze": "Tiefer wird die Reserve nie gesenkt. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "rn_merker": "Text-Helfer (mindestens 120 Zeichen); merkt sich die Reserve von vorher, die gesetzte Reserve und die Bestätigungszeiten. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "rn_werte": "Schreibt die Akku-Steuerungs-Karte (JSON). Ein Wert dort gilt statt der Einstellung unten."
+              "rn_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "rn_start": "Bis hierher wird normal entladen; darunter hält die Reserve. Leer = der Helfer, den die Karte anlegt.",
+              "rn_untergrenze": "Tiefer wird die Reserve nie gesenkt. Leer = der Helfer, den die Karte anlegt.",
+              "rn_merker": "Interner Speicher (mindestens 120 Zeichen): merkt sich die Reserve von vorher, die gesetzte Reserve und die Bestätigungszeiten. Leer = der Helfer, den die Karte anlegt.",
+              "rn_werte": "Werte aus den Feineinstellungen der Karte. Sie gehen vor den Einstellungen unten."
             }
           },
           "notstrom": {
@@ -648,7 +649,7 @@
       },
       "winter": {
         "title": "Winter-Schonung",
-        "description": "Für den Winter mit wenig PV und einem schwachen Modul: Liegt der Akku fast leer und die tiefste Zelle dabei viele Stunden unter der Schwelle, startet die Winter-Schonung Laden & Halten – aus dem Netz auf das Ziel laden und dort halten. Danach steht das Ziel wieder wie vorher, und die Zählung beginnt von vorn. Sie schreibt nie selbst in den Wechselrichter; laden und halten übernehmen Akku-Steuerung und Laden & Halten. Sie setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, ein Stromausfall erkannt ist, die Kalibrierhilfe eingreift oder der Vollladen-Wächter in dieser Zeit ohnehin voll laden will. Wie die Automation „Winter-Schonung“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Winter-Schonung“ von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel und Schalter „Laden & Halten“ stehen im Dialog „Akku-Steuerung“, „Halten bis“ und die Reserve von vorher in „Laden & Halten“, der Merker der Kalibrierhilfe in „Bremsen“, die Helfer und die Prüfzeit des Vollladens in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 gestellt hätte. Den Merker führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Winter-Schonung“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ws}.",
+        "description": "Für den Winter mit wenig PV und einem schwachen Modul: Liegt der Akku fast leer und die tiefste Zelle viele Stunden unter der Schwelle, lädt sie ihn aus dem Netz auf ein Ziel und hält ihn dort eine Weile. Danach steht das Ziel wieder wie vorher.\n\nSie wartet, wenn Laden & Halten schon läuft, der Akku-Modus nicht auf „Automatik“ steht, der Strom ausgefallen ist, die Kalibrierhilfe eingreift oder das Vollladen ohnehin bald lädt.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Winter-Schonung“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ws}.",
         "data": {
           "winter_stufe": "Stufe"
         },
@@ -659,17 +660,17 @@
               "ws_zelle_min": "Tiefste Zellspannung (V)",
               "ws_soc": "Ladestand (%)",
               "ws_reserve": "Notstromreserve (Wechselrichter)",
-              "ws_stufe": "Stufe (Helfer der Karte)",
-              "ws_merker": "Merker „Winter-Schonung“",
-              "ws_werte": "Feineinstellungen (Text, optional)"
+              "ws_stufe": "Schalter in der Karte (Helfer)",
+              "ws_merker": "Merker „Winter-Schonung“ (intern)",
+              "ws_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
               "ws_zelle_min": "Ungültige Werte zählen nie. Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
               "ws_soc": "Leer = der aus der Akku-Steuerung.",
               "ws_reserve": "Nur gelesen: Die Winter-Schonung startet nur, solange sie lesbar ist (Laden & Halten stellt sie). Leer = die von Laden & Halten.",
-              "ws_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "ws_merker": "Text-Helfer; merkt sich, seit wann die Zelle tief liegt, und das Ziel von vorher. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "ws_werte": "Schreibt die Akku-Steuerungs-Karte (JSON). Ein Wert dort gilt statt der Einstellung unten."
+              "ws_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "ws_merker": "Interner Speicher: merkt sich, seit wann die Zelle tief liegt, und das Ziel von vorher. Leer = der Helfer, den die Karte anlegt.",
+              "ws_werte": "Werte aus den Feineinstellungen der Karte. Sie gehen vor den Einstellungen unten."
             }
           },
           "notstrom": {
@@ -704,7 +705,7 @@
       },
       "kalibrierhilfe": {
         "title": "Kalibrierhilfe",
-        "description": "Damit das BMS seinen Ladestand genauer nachführen kann: Im Zeitfenster und unter dem Start-Ladestand begrenzt die Kalibrierhilfe das Entladen auf einen kleinen Strom je Turm. So läuft die tiefste Zelle langsam durch die Kalibrierfenster des BMS. Nach mindestens 2 Stunden und tiefster Zelle unter „Durchgang fertig unter“ – oder wenn der Akku nicht mehr entlädt – ist der Durchgang vollständig: Sie löst, merkt sich die Zeit und hilft frühestens nach der Pause wieder. Gelöst wird auch am Ende des Fensters, beim Laden, bei anderem Akku-Modus, solange die Lade-Bremse eingreift und während Laden & Halten. Sie schreibt die Entladebegrenzung und den Speicher-Steuermodus des Wechselrichters. Wie die Automation „Kalibrierhilfe“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Kalibrierhilfe“ von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Ladestand, Akku-Modus, Speicher-Steuermodus, Schalter „Laden & Halten“ und die Option „auto“ stehen im Dialog „Akku-Steuerung“, die Merker „Bremse greift ein“ und „Kalibrierhilfe greift ein“ in „Bremsen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 gestellt hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Kalibrierhilfe“ an ist – auch keine handgeschriebene, die den Helfer „zuletzt“ nennt. Gerade an: {alte_kh}.",
+        "description": "Hilft dem BMS, seinen Ladestand genauer nachzustellen. Dafür muss die tiefste Zelle langsam durch bestimmte Spannungen laufen. Nachts und bei niedrigem Ladestand begrenzt die Kalibrierhilfe darum das Entladen auf einen kleinen Strom. Den Rest des Verbrauchs deckt so lange das Netz.\n\nNach mindestens 2 Stunden und tief genug entladener Zelle ist ein Durchgang fertig. Danach macht sie einige Tage Pause. Sie löst auch am Ende des Zeitfensters, beim Laden, während Laden & Halten und wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Kalibrierhilfe“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_kh}.",
         "data": {
           "kalib_stufe": "Stufe"
         },
@@ -717,19 +718,19 @@
               "kh_spannung": "Akkuspannung (V)",
               "kh_tuerme": "Anzahl Türme",
               "kh_entladegrenze": "Entladebegrenzung (Wechselrichter)",
-              "kh_stufe": "Stufe (Helfer der Karte)",
+              "kh_stufe": "Schalter in der Karte (Helfer)",
               "kh_zuletzt": "Zuletzt vollständig (Helfer)",
-              "kh_werte": "Feineinstellungen (Text, optional)"
+              "kh_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
               "kh_leistung": "Positiv = Entladen. Leer = sensor.byd_power.",
               "kh_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
               "kh_spannung": "Daraus und aus den Türmen rechnet sie die Grenze in Watt. Leer = sensor.byd_battery_voltage.",
               "kh_tuerme": "Leer = sensor.byd_towers.",
-              "kh_entladegrenze": "Number von fronius_modbus (W). Sie wird beim Eingreifen gesenkt und beim Lösen auf „Freigabe beim Lösen“ gestellt.",
-              "kh_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "kh_zuletzt": "Datum/Uhrzeit-Helfer; hier merkt sie sich den letzten vollständigen Durchgang. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "kh_werte": "Schreibt die Akku-Steuerungs-Karte (JSON). Ein Wert dort gilt statt der Einstellung unten."
+              "kh_entladegrenze": "Zahl-Entität von fronius_modbus, die das Entladen begrenzt (W). Beim Lösen kommt sie auf „Freigabe beim Lösen“ zurück.",
+              "kh_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "kh_zuletzt": "Interner Speicher: merkt sich den letzten vollständigen Durchgang. Leer = der Helfer, den die Karte anlegt.",
+              "kh_werte": "Werte aus den Feineinstellungen der Karte. Sie gehen vor den Einstellungen unten."
             }
           },
           "einstellungen": {
@@ -743,7 +744,7 @@
               "kh_tage": "Pause danach",
               "kh_freigabe": "Freigabe beim Lösen",
               "kh_opt_grenze": "Option „Entladebegrenzung“ im Steuermodus",
-              "kh_skript": "Skript nach dem Lösen (optional)"
+              "kh_skript": "Skript nach dem Lösen (freiwillig)"
             },
             "data_description": {
               "kh_start": "Sie greift nur zwischen diesen Uhrzeiten ein.",
@@ -752,14 +753,14 @@
               "kh_tage": "Frühestens so viele Tage nach dem letzten vollständigen Durchgang hilft sie wieder.",
               "kh_freigabe": "Auf diesen Wert stellt sie die Entladebegrenzung beim Lösen zurück.",
               "kh_opt_grenze": "Wert des Speicher-Steuermodus, mit dem fronius_modbus das Entladen begrenzt.",
-              "kh_skript": "Läuft nach jedem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)."
+              "kh_skript": "Läuft nach jedem Lösen."
             }
           }
         }
       },
       "ausgleich": {
         "title": "Ausgleichs-Halten",
-        "description": "Damit das BMS die Zellen ausgleichen kann: Zur Startzeit lädt das Ausgleichs-Halten über Laden & Halten aus dem Netz bis zum oberen Ziel, senkt dann das Ziel aufs Fenster – das Haus entlädt den Akku hinein – und hält dort bis zur Endzeit. Im Fenster prüft es nach einigen Minuten Zellspannung und Spreizung und endet, wenn die Spreizung lange genug klein ist. Abbruch bei hoher Zelle, hohem Ladestand, Stromausfall, Entladesperre, anderem Akku-Modus, tiefer Zelle im Halten oder wenn das obere Ziel nicht erreicht wird. Von Hand geändert: es hält sich heraus. Nach dem Ende steht das Ziel wie vorher und die Stufe der Karte auf „Nur beobachten“. Es schreibt nie selbst in den Wechselrichter; laden und halten übernehmen Akku-Steuerung und Laden & Halten. Wie die Automation „Ausgleichs-Halten“ von 1.x.\n\nDie Karte schaltet weiter mit dem Helfer „Akku Ausgleichs-Halten“ von 1.x (Aus / Nur beobachten / Aktiv). Die Stufe hier sagt nur, wer ausführt. Akku-Modus, Ziel, Schalter „Laden & Halten“ und dessen Merker für die Entladesperre stehen im Dialog „Akku-Steuerung“, „Halten bis“ und die Feinwerte in „Laden & Halten“, der Merker der Kalibrierhilfe in „Bremsen“, die Helfer und die Prüfzeit des Vollladens in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 gestellt hätte. Den Merker führt es dabei nur zum Schein. **Aktiv** wirkt erst, wenn keine alte Automation „Ausgleichs-Halten“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_ag}.",
+        "description": "Gibt dem BMS Zeit, die Zellen anzugleichen. Ein Durchgang dauert eine Nacht: aus dem Netz bis zum oberen Ziel laden, dann in das Fenster entladen, in dem das BMS ausgleicht, und dort bis zur Endzeit halten. Ist die Spreizung klein genug, endet er früher.\n\nEr bricht ab bei zu hoher oder zu tiefer Zelle, zu hohem Ladestand, Stromausfall, Entladesperre, anderem Akku-Modus oder wenn das obere Ziel nicht erreicht wird. Änderst du etwas von Hand, hält er sich heraus. Danach steht das Ziel wie vorher und die Karte auf „Beobachten“. Für den nächsten Durchgang wählst du dort wieder „Aktiv“.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Ausgleichs-Halten“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ag}.",
         "data": {
           "ausgleich_stufe": "Stufe"
         },
@@ -772,8 +773,8 @@
               "ag_spreizung": "Zellspreizung (mV)",
               "ag_soc": "Ladestand (%)",
               "ag_reserve": "Notstromreserve (Wechselrichter)",
-              "ag_stufe": "Stufe (Helfer der Karte)",
-              "ag_merker": "Merker „Ausgleichs-Halten“"
+              "ag_stufe": "Schalter in der Karte (Helfer)",
+              "ag_merker": "Merker „Ausgleichs-Halten“ (intern)"
             },
             "data_description": {
               "ag_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
@@ -781,8 +782,8 @@
               "ag_spreizung": "Leer = die Kennzahl „Zellspreizung“.",
               "ag_soc": "Leer = der aus der Akku-Steuerung.",
               "ag_reserve": "Nur gelesen. Leer = die von Laden & Halten.",
-              "ag_stufe": "Eingabe-Auswahl mit „Aus“, „Nur beobachten“, „Aktiv“. Leer = Vorgabe aus der Helfer-Datei von 1.x.",
-              "ag_merker": "Text-Helfer; merkt sich den Durchgang und das Ziel von vorher. Leer = Vorgabe aus der Helfer-Datei von 1.x."
+              "ag_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
+              "ag_merker": "Interner Speicher: merkt sich den Durchgang und das Ziel von vorher. Leer = der Helfer, den die Karte anlegt."
             }
           },
           "notstrom": {
@@ -826,11 +827,11 @@
       },
       "knoepfe": {
         "title": "Knöpfe in Meldungen",
-        "description": "Für Push-Meldungen an die Companion-App: Die Vorankündigung des Vollladens bekommt den Knopf „Heute nicht“ (setzt genau diese Prüfzeit aus), die Meldungen von Laden & Halten bekommen „Jetzt beenden“ (schaltet Laden & Halten aus; gilt 12 Stunden). Vom Sperrbildschirm lässt sich nur beenden oder aussetzen, nie etwas starten. Wie die Automation „Akku – Knöpfe in Meldungen“ von 1.x.\n\nDie Knöpfe erscheinen nur, wenn die Meldungen an die Companion-App gehen (Dialog „Akku-Steuerung“ → „Meldung an“: ein Handy, notify.mobile_app_…). Der Schalter „Laden & Halten“ steht im Dialog „Akku-Steuerung“, der Helfer „aussetzen bis“ in „Vollladen“.\n\n**Nur beobachten** schreibt nichts; im Logbuch steht, was 2.0 gestellt hätte. **Aktiv** wirkt erst, wenn keine alte Automation „Akku – Knöpfe in Meldungen“ an ist. Gerade an: {alte_kn}.",
+        "description": "Für Meldungen an die Home-Assistant-App: Die Ankündigung des Vollladens bekommt den Knopf „Heute nicht“, Meldungen von Laden & Halten bekommen „Jetzt beenden“ (12 Stunden lang gültig). Vom Sperrbildschirm lässt sich nur beenden oder aussetzen, nie etwas starten.\n\n**Vorher einrichten:** „Akku-Steuerung“ mit einem Handy unter „Meldung an“, und „Vollladen“. Wähle unten, wer die Knöpfe benutzen darf.\n\n**Nur beobachten** ändert nichts. Im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Akku – Knöpfe in Meldungen“ aus ist. Noch an: {alte_kn}.",
         "data": {
           "knoepfe_stufe": "Stufe",
           "kn_personen": "Wer darf die Knöpfe benutzen",
-          "kn_link": "Link in der Meldung (optional)"
+          "kn_link": "Link in der Meldung (freiwillig)"
         },
         "data_description": {
           "kn_personen": "Nur die Benutzer dieser Personen. Ohne Eintrag wirken die Knöpfe für niemanden.",
@@ -839,7 +840,7 @@
       },
       "wochenbericht": {
         "title": "Wochenbericht",
-        "description": "Einmal pro Woche eine Meldung, was der Akku erlebt hat: an wie vielen Tagen jede Automatik eingegriffen hat (oder auf „Nur beobachten“ eingegriffen hätte oder gewarnt hat), wie oft das BMS selbst kalibriert hat, wie oft und wie viel aus dem Netz geladen wurde – und mit Strompreis die Kosten. Nur wenn etwas passiert ist; danach zählt er neu. Wie die Automation „Akku – Wochenbericht“ von 1.x.\n\nGezählt wird laufend in einem Merker (Text-Helfer von 1.x). Akku-Modus und Ladestand stehen im Dialog „Akku-Steuerung“, der Link in der Meldung (Knopf „Prüfstand öffnen“) in „Knöpfe in Meldungen“: gerade {link}.\n\n**Nur beobachten** zählt nur zum Schein und meldet nichts; im Logbuch steht „würde melden: …“. **Aktiv** wirkt erst, wenn keine alte Automation „Akku – Wochenbericht“ an ist – auch keine handgeschriebene, die den Merker nennt. Gerade an: {alte_wb}.",
+        "description": "Einmal pro Woche eine Meldung, was der Akku erlebt hat: an wie vielen Tagen jede Funktion eingegriffen hat, wie oft das BMS kalibriert hat und wie viel aus dem Netz geladen wurde, mit Strompreis auch die Kosten. Ist nichts passiert, kommt keine Meldung.\n\n**Vorher einrichten:** „Akku-Steuerung“. Der Link in der Meldung kommt aus „Knöpfe in Meldungen“, gerade: {link}.\n\n**Nur beobachten** schickt nichts. Im Logbuch steht „würde melden: …“.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Akku – Wochenbericht“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_wb}.",
         "data": {
           "woche_stufe": "Stufe"
         },
@@ -847,16 +848,16 @@
           "entitaeten": {
             "name": "Merker und Sensoren",
             "data": {
-              "wb_merker": "Merker „Wochenbericht“ (Text, 255 Zeichen)",
-              "wb_kal": "Letzte Kalibrierung des BMS (optional)",
+              "wb_merker": "Merker „Wochenbericht“ (intern)",
+              "wb_kal": "Letzte Kalibrierung des BMS (freiwillig)",
               "wb_stufen": "Stufen der Automatiken",
-              "wb_pv": "PV-Leistung (W, optional)",
-              "wb_preis": "Strompreis Bezug (optional)"
+              "wb_pv": "PV-Leistung (W, freiwillig)",
+              "wb_preis": "Strompreis Bezug (freiwillig)"
             },
             "data_description": {
-              "wb_merker": "Leer = Vorgabe aus der Helfer-Datei des Pakets.",
+              "wb_merker": "Interner Speicher: zählt die Woche mit. Leer = der Helfer, den die Karte anlegt.",
               "wb_kal": "Jede Änderung zählt als eine Kalibrierung. Leer = der Sensor „letzte Kalibrierung (BMS)“ dieser Integration.",
-              "wb_stufen": "Logbuch-Einträge zu diesen Helfern zählen; die Reihenfolge ist die im Merker – nur hinten anfügen. Leer = die elf Helfer von 1.x.",
+              "wb_stufen": "Welche Funktionen im Bericht stehen. Leer = alle aus der Karte. Eigene Einträge nur hinten anfügen, sonst stimmt die Zählung der laufenden Woche nicht.",
               "wb_pv": "Unter 50 W gilt wie Nacht: dann zählt ein steigender Ladestand als Nachladen durch den Wechselrichter. Leer = nur die Sonne.",
               "wb_preis": "…/kWh oder …/MWh. Leer = keine Kosten im Bericht."
             }
@@ -931,11 +932,11 @@
     },
     "kennzahl_verwaist": {
       "title": "Kennzahl-Sensoren liefern nichts mehr",
-      "description": "Diese Sensoren stehen nur noch im Register und liefern keine Werte: {kennzahlen_links}. Sie stammen aus einem YAML-Paket oder einem Template-Helfer, den es nicht mehr gibt. Solange die Einträge stehen, legt die Integration ihre eigenen Sensoren unter diesen Entitäts-IDs nicht an – Karten und Automationen des Pakets bekommen dann keine Werte.\n\n**So geht es, für jeden genannten Sensor:**\n1. Auf den Sensor oben tippen. Die Liste der Entitäten öffnet sich mit ihm (bei älteren Home-Assistant-Versionen die Entitäts-ID ins Suchfeld eingeben).\n2. Den Eintrag öffnen → Zahnrad → **Löschen**.\n\nDie Integration legt den Sensor danach von selbst unter derselben Entitäts-ID an, ohne Neustart. Verlauf und Langzeitstatistik laufen weiter.\n\n**Warum kein Knopf zum Löschen?** Die Einträge gehören nicht zu dieser Integration, und eine Integration darf nur löschen, was sie selbst angelegt hat. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst, sobald die Einträge gelöscht sind oder die Sensoren wieder Werte liefern."
+      "description": "Diese Sensoren gibt es nur noch als alten Eintrag, sie liefern keine Werte: {kennzahlen_links}. Sie stammen aus einer früheren Einrichtung, z. B. von 1.x. Solange die alten Einträge da sind, kann die Integration ihre eigenen Sensoren mit diesem Namen nicht anlegen, und die Karten bekommen keine Werte.\n\n**So geht es, für jeden genannten Sensor:**\n1. Auf den Sensor oben tippen. Die Liste der Entitäten öffnet sich mit ihm (bei älteren Versionen von Home Assistant den Namen ins Suchfeld eingeben).\n2. Den Eintrag öffnen → Zahnrad → **Löschen**.\n\nDie Integration legt den Sensor danach von selbst neu an, ohne Neustart. Verlauf und Statistik laufen weiter.\n\n**Warum kein Knopf zum Löschen?** Eine Integration darf nur löschen, was sie selbst angelegt hat. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst."
     },
     "kopf_aus": {
       "title": "byd_hvs: Sensoren für Türme oder Module sind deaktiviert",
-      "description": "Deaktiviert: {kopf_links}. Daraus lesen Teile des Pakets, wie viele Türme, Module und Zellen der Akku hat: die Zell-Warnung (Name der schwächsten Zelle), die Akku-Steuerung (Nennkapazität, wenn `capacity_kwh` nicht eingetragen ist) und die Kennzahl-Vorlagen aus `byd_akku_zellen.yaml` oder den Template-Helfern. Die Kennzahl-Sensoren dieser Integration rechnen ab 1.0.1 auch ohne diese Sensoren (sie zählen die Modul-Sensoren ab).\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → Entitäten → die genannten Sensoren aktivieren. [Mehr dazu in der Anleitung]({l_hilfe})\n\nNicht gewünscht? Dann diesen Hinweis ignorieren. Sonst verschwindet er von selbst, sobald die Sensoren aktiv sind."
+      "description": "In byd_hvs ausgeschaltet: {kopf_links}. Daran liest die Integration ab, wie viele Türme, Module und Zellen der Akku hat. Ohne sie zeigt die Steuerungs-Karte keine Nennkapazität, außer du trägst sie dort selbst ein. Bei mehreren Türmen wird außerdem nur das BMS-Log von Turm 1 gelesen, und die Kalibrierhilfe rechnet mit einem Turm. Zellwarnung und Kennzahlen laufen auch ohne sie.\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → Entitäten → die genannten Sensoren aktivieren. [Mehr dazu in der Anleitung]({l_hilfe})\n\nBrauchst du das nicht, kannst du diesen Hinweis ignorieren. Sonst verschwindet er von selbst, sobald die Sensoren aktiv sind."
     },
     "push_fehlt": {
       "title": "Warnung kam nicht aufs Handy",
@@ -943,123 +944,123 @@
     },
     "warn_doppelt": {
       "title": "Alte Warn-Automation läuft noch",
-      "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
+      "description": "Die Zellwarnung oder die Frühwarnung von Fronius Battery Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
     },
     "steuer_doppelt": {
       "title": "Alte Automation „Akku-Steuerung“ läuft noch",
-      "description": "Die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x sind noch an: {steuer_links}. Damit nie zwei Stellen den Wechselrichter schalten, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+      "description": "Die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x sind noch an: {steuer_links}. Damit nie zwei Stellen den Wechselrichter schalten, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "halten_doppelt": {
       "title": "Alte Automation „Laden & Halten“ läuft noch",
-      "description": "Laden & Halten von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Laden & Halten“ von 1.x sind noch an: {halten_links}. Damit nie zwei Stellen die Notstromreserve schreiben, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+      "description": "Laden & Halten von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Laden & Halten“ von 1.x sind noch an: {halten_links}. Damit nie zwei Stellen die Notstromreserve schreiben, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "halten_ohne_steuerung": {
       "title": "Laden & Halten: niemand lädt aus dem Netz",
-      "description": "Laden & Halten steht auf „Aktiv“, aber weder die Akku-Steuerung von Fronius Battery Manager steht auf „Aktiv“ noch ist eine Automation „Akku-Steuerung“ von 1.x an. Dann stellt Laden & Halten zwar den Akku-Modus auf „Laden aus Netz“, aber niemand schaltet den Wechselrichter um. Stelle die Akku-Steuerung auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren). Dieser Hinweis verschwindet von selbst."
+      "description": "Laden & Halten steht auf „Aktiv“, die Akku-Steuerung aber nicht. Laden & Halten stellt dann zwar den Akku-Modus auf „Laden aus Netz“, aber niemand schaltet den Wechselrichter um.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Akku-Steuerung** auf „Aktiv“ stellen. Dieser Hinweis verschwindet dann von selbst."
     },
     "ladesperre_doppelt": {
       "title": "Alte Automation „Ladesperre beim Halten“ läuft noch",
-      "description": "Die Ladesperre von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Ladesperre beim Halten“ von 1.x sind noch an: {ladesperre_links}. Damit nie zwei Stellen den Speicher-Steuermodus umstellen, arbeitet 2.0 bis dahin nur als „Nur beobachten“. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Geändert wird nichts; dieser Hinweis verschwindet von selbst."
+      "description": "Die Ladesperre von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen aus dem Blueprint „Ladesperre beim Halten“ von 1.x sind noch an: {ladesperre_links}. Damit nie zwei Stellen den Speicher-Steuermodus umstellen, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "lade_bremse_doppelt": {
       "title": "Alte Automation „Lade-Bremse“ läuft noch",
-      "description": "Die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer oder die PV-Ladebegrenzung: {lade_bremse_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer oder die PV-Ladebegrenzung: {lade_bremse_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "lade_bremse_haengt": {
       "title": "Lade-Bremse: niemand löst die Bremse",
-      "description": "Der Merker „Bremse greift ein“ ist an und der Wechselrichter begrenzt das PV-Laden, aber weder die Lade-Bremse von Fronius Battery Manager steht auf „Aktiv“ noch ist eine alte Lade-Bremse an. Die PV-Ladeleistung bliebe begrenzt. Stelle die Lade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – dann löst sie die Bremse von selbst, sobald die Zelle tief genug ist. Dieser Hinweis verschwindet von selbst."
+      "description": "Die Lade-Bremse hat das Laden aus PV begrenzt, steht jetzt aber nicht auf „Aktiv“. Die Begrenzung bliebe darum bestehen.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → „Bremsen“ öffnen und **Lade-Bremse** auf „Aktiv“ stellen. Sie löst die Begrenzung von selbst, sobald die Zelle tief genug ist.\n\nDieser Hinweis verschwindet von selbst."
     },
     "entlade_bremse_doppelt": {
       "title": "Alte Automation „Entlade-Bremse“ läuft noch",
-      "description": "Die Entlade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {entlade_bremse_links}. Damit nie zwei Stellen die Notstromreserve ändern, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Entlade-Bremse von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {entlade_bremse_links}. Damit nie zwei Stellen die Notstromreserve ändern, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "entlade_bremse_haengt": {
       "title": "Entlade-Bremse: niemand stellt die Reserve zurück",
-      "description": "Der Merker „Entlade-Bremse greift ein“ ist an, die Notstromreserve ist also angehoben – aber weder steht die Entlade-Bremse von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Entlade-Bremse an. Die Reserve bliebe oben. Stelle die Entlade-Bremse auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – sie stellt dann die alte Reserve von selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Die Entlade-Bremse hat die Notstromreserve angehoben, steht jetzt aber nicht auf „Aktiv“. Die Reserve bliebe darum oben.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → „Bremsen“ öffnen und **Entlade-Bremse** auf „Aktiv“ stellen. Sie stellt die alte Reserve von selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "vollladen_doppelt": {
       "title": "Alte Automation „Vollladen“ läuft noch",
-      "description": "Das Vollladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {vollladen_links}. Damit nie zwei Stellen aus dem Netz laden, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Das Vollladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {vollladen_links}. Damit nie zwei Stellen aus dem Netz laden, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "vollladen_haengt": {
       "title": "Vollladen: niemand beendet es",
-      "description": "Der Merker „Vollladen greift ein“ ist an, Ziel, Ladeleistung und Höchstdauer der Akku-Steuerung sind also verstellt – aber weder steht das Vollladen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Vollladen“ an. Sie blieben verstellt. Stelle das Vollladen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Vollladen) – es stellt sie dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Das Vollladen hat Ziel, Ladeleistung und Höchstdauer verstellt, steht jetzt aber nicht auf „Aktiv“. Sie blieben darum verstellt.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Vollladen** auf „Aktiv“ stellen. Es stellt alles von selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "sanft_doppelt": {
       "title": "Alte Automation „Sanftes Netzladen“ läuft noch",
-      "description": "Das sanfte Netzladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {sanft_links}. Damit die Netz-Ladeleistung nie von zwei Stellen gesenkt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Das sanfte Netzladen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {sanft_links}. Damit die Netz-Ladeleistung nie von zwei Stellen gesenkt wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "zeitplan_doppelt": {
       "title": "Alte Automation „Zeitplan“ läuft noch",
-      "description": "Der Zeitplan von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {zeitplan_links}. Damit Laden & Halten nie von zwei Stellen gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Der Zeitplan von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {zeitplan_links}. Damit Laden & Halten nie von zwei Stellen gestartet wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "netzziel_doppelt": {
       "title": "Alte Automation „Spitzen kappen und Einspeisen“ läuft noch",
-      "description": "Netzziel von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {netzziel_links}. Damit der Wechselrichter nie von zwei Stellen gestellt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später) – vorher in der Karte beide Stufen-Helfer auf „Aus“ stellen und eine Minute warten, sonst behält der Wechselrichter seinen Wert. Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Netzziel von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {netzziel_links}. Damit der Wechselrichter nie von zwei Stellen gestellt wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später) – vorher in der Karte „Lastspitzen“ und „Einspeisen“ auf „Aus“ stellen und eine Minute warten, sonst behält der Wechselrichter seinen Wert. Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "netzziel_haengt": {
       "title": "Netzziel: niemand stellt zurück",
-      "description": "Laut Merker „Netzziel“ steht die Eigenverbrauchs-Optimierung des Wechselrichters auf einem festen Wert – aber weder steht Netzziel von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Spitzen kappen und Einspeisen“ an. Der Wechselrichter behält den Wert: beim Spitzen kappen lädt der Akku weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve. Stelle in der Karte beide Stufen-Helfer auf „Aus“ und Netzziel auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Netzziel) – es stellt dann von selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Der Wechselrichter steht noch auf dem festen Wert von „Spitzen kappen“ oder „Einspeisen“, aber Netzziel steht nicht auf „Aktiv“. Der Wechselrichter behält den Wert: Beim Spitzen kappen lädt der Akku weiter aus dem Netz, beim Einspeisen entlädt er sich bis zur Notstromreserve.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Netzziel** auf „Aktiv“ stellen. Stelle vorher in der Karte „Lastspitzen“ und „Einspeisen“ auf „Aus“. Dann stellt es den Wechselrichter von selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "lastspitzen_doppelt": {
       "title": "Alte Automation „Lastspitzen“ läuft noch",
-      "description": "Lastspitzen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {lastspitzen_links}. Damit nichts doppelt gezählt oder begrenzt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Lastspitzen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {lastspitzen_links}. Damit nichts doppelt gezählt oder begrenzt wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "lastspitzen_haengt": {
       "title": "Lastspitzen: Netz-Ladeleistung bleibt begrenzt",
-      "description": "Laut Merker „Lastspitzen“ ist die Netz-Ladeleistung beim Laden aus dem Netz gerade begrenzt – aber weder steht Lastspitzen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Lastspitzen“ an. Die Ladung läuft darum bis zu ihrem Ende mit der begrenzten Leistung. Stelle Lastspitzen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Lastspitzen) – es stellt dann von selbst nach. Dieser Hinweis verschwindet von selbst."
+      "description": "Lastspitzen hat die Ladeleistung aus dem Netz begrenzt, steht jetzt aber nicht auf „Aktiv“. Die Ladung läuft darum bis zu ihrem Ende mit weniger Leistung.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Lastspitzen** auf „Aktiv“ stellen. Dann passt es die Leistung wieder laufend an.\n\nDieser Hinweis verschwindet von selbst."
     },
     "lastspitzen_zaehlt_nicht": {
       "title": "Lastspitzen: Monatsspitze zählt niemand",
-      "description": "Im Helfer „Monatsspitzen“ stehen Werte, aber weder steht Lastspitzen von Fronius Battery Manager auf „Aktiv“ (bei „Nur beobachten“ zählt es nur zum Schein), noch ist eine alte Automation „Lastspitzen“ an – die höchste Viertelstunde wird nicht mehr gezählt. Stelle Lastspitzen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Lastspitzen). Brauchst du die Monatsspitze nicht mehr, kannst du diesen Hinweis ignorieren."
+      "description": "Die Karte zeigt deine Monatsspitzen, aber „Lastspitzen“ steht nicht auf „Aktiv“. Die höchste Viertelstunde wird darum nicht mehr gezählt.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Lastspitzen** auf „Aktiv“ stellen.\n\nBrauchst du die Monatsspitze nicht mehr, kannst du diesen Hinweis ignorieren."
     },
     "reserve_doppelt": {
       "title": "Alte Automation „Reserve nachführen“ läuft noch",
-      "description": "Reserve nachführen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {reserve_links}. Damit die Reserve nicht doppelt gestellt wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Reserve nachführen von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {reserve_links}. Damit die Reserve nicht doppelt gestellt wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "reserve_haengt": {
       "title": "Reserve nachführen: Reserve bleibt verstellt",
-      "description": "Laut Merker „Reserve nachführen“ steht die Notstromreserve nicht mehr auf dem Wert von vorher – aber weder steht Reserve nachführen von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Reserve nachführen“ an. Die Reserve bleibt darum stehen: Sie folgt nicht weiter nach unten, PV bringt sie nicht auf den Startwert und „Aus“ stellt sie nicht zurück. Stelle Reserve nachführen auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Reserve nachführen). Dieser Hinweis verschwindet von selbst."
+      "description": "„Reserve nachführen“ hat die Notstromreserve verstellt, steht jetzt aber nicht auf „Aktiv“. Die Reserve bleibt darum stehen: Sie folgt dem Ladestand nicht mehr, und „Aus“ in der Karte stellt sie nicht zurück.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Reserve nachführen** auf „Aktiv“ stellen. Danach kannst du es in der Karte auf „Aus“ stellen, dann kommt die alte Reserve zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "winter_doppelt": {
       "title": "Alte Automation „Winter-Schonung“ läuft noch",
-      "description": "Die Winter-Schonung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {winter_links}. Damit Laden & Halten nicht doppelt gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Winter-Schonung von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {winter_links}. Damit Laden & Halten nicht doppelt gestartet wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "winter_haengt": {
       "title": "Winter-Schonung: Ziel-Ladestand bleibt erhöht",
-      "description": "Laut Merker „Winter-Schonung“ hat sie Laden & Halten gestartet. Das ist vorbei, aber der Ziel-Ladestand steht noch auf ihrem Wert – und weder steht die Winter-Schonung von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Winter-Schonung“ an. Das Ziel wird darum nicht zurückgestellt. Stelle die Winter-Schonung auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Winter-Schonung) oder das Ziel in der Karte selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Die Winter-Schonung hat das Ziel für Laden & Halten erhöht. Das ist vorbei, aber sie steht nicht auf „Aktiv“ und stellt das Ziel darum nicht zurück.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Winter-Schonung** auf „Aktiv“ stellen. Oder stelle das Ziel in der Karte selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "kalib_doppelt": {
       "title": "Alte Automation „Kalibrierhilfe“ läuft noch",
-      "description": "Die Kalibrierhilfe von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Helfer „zuletzt“: {kalib_links}. Damit die Entladebegrenzung nicht doppelt geschrieben wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Kalibrierhilfe von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {kalib_links}. Damit die Entladebegrenzung nicht doppelt geschrieben wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "kalib_haengt": {
       "title": "Kalibrierhilfe: Entladen bleibt begrenzt",
-      "description": "Laut Merker „Kalibrierhilfe greift ein“ begrenzt sie das Entladen, und der Speicher-Steuermodus steht auf „Entladebegrenzung“ – aber weder steht die Kalibrierhilfe von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Kalibrierhilfe“ an. Niemand löst darum die Begrenzung. Stelle die Kalibrierhilfe auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Kalibrierhilfe) oder den Steuermodus selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Die Kalibrierhilfe hat das Entladen begrenzt, steht jetzt aber nicht auf „Aktiv“. Die Begrenzung bliebe darum bestehen.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Kalibrierhilfe** auf „Aktiv“ stellen. Oder stelle den Speicher-Steuermodus selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "ausgleich_doppelt": {
       "title": "Alte Automation „Ausgleichs-Halten“ läuft noch",
-      "description": "Das Ausgleichs-Halten von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schreiben noch denselben Merker: {ausgleich_links}. Damit Laden & Halten nicht doppelt gestartet wird, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Das Ausgleichs-Halten von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen benutzen noch dieselben Helfer: {ausgleich_links}. Damit Laden & Halten nicht doppelt gestartet wird, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "ausgleich_haengt": {
       "title": "Ausgleichs-Halten: Ziel-Ladestand bleibt verstellt",
-      "description": "Laut Merker „Ausgleichs-Halten“ läuft ein Durchgang, und der Ziel-Ladestand steht auf seinem Wert – aber weder steht das Ausgleichs-Halten von Fronius Battery Manager auf „Aktiv“, noch ist eine alte Automation „Ausgleichs-Halten“ an. Niemand führt den Durchgang darum zu Ende und stellt das Ziel zurück. Stelle das Ausgleichs-Halten auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Ausgleichs-Halten) oder das Ziel in der Karte selbst zurück. Dieser Hinweis verschwindet von selbst."
+      "description": "Ein Durchgang des Ausgleichs-Haltens läuft noch, aber es steht nicht auf „Aktiv“. Niemand führt ihn darum zu Ende und stellt das Ziel zurück.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → **Ausgleichs-Halten** auf „Aktiv“ stellen. Oder stelle das Ziel in der Karte selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
     },
     "knoepfe_doppelt": {
       "title": "Alte Automation „Akku – Knöpfe in Meldungen“ läuft noch",
-      "description": "Die Knöpfe in Meldungen von Fronius Battery Manager stehen auf „Aktiv“, aber diese Automationen führen die Knöpfe noch aus: {knoepfe_links}. Damit ein Knopf nicht doppelt wirkt, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Knöpfe in Meldungen von Fronius Battery Manager stehen auf „Aktiv“, aber diese Automationen führen die Knöpfe noch aus: {knoepfe_links}. Damit ein Knopf nicht doppelt wirkt, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "woche_doppelt": {
       "title": "Alte Automation „Akku – Wochenbericht“ läuft noch",
-      "description": "Der Wochenbericht von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen zählen und melden noch: {woche_links}. Damit der Bericht nicht doppelt kommt, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Der Wochenbericht von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen zählen und melden noch: {woche_links}. Damit der Bericht nicht doppelt kommt, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "lade_grenze_doppelt": {
       "title": "Alte Automation „Lade-Grenze“ läuft noch",
-      "description": "Die Lade-Grenze von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {lade_grenze_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet 2.0 bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
+      "description": "Die Lade-Grenze von Fronius Battery Manager steht auf „Aktiv“, aber diese Automationen schalten noch dieselben Helfer: {lade_grenze_links}. Damit nie zwei Stellen den Wechselrichter begrenzen, beobachtet Fronius Battery Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."
     },
     "lade_grenze_haengt": {
       "title": "Lade-Grenze: niemand löst die Begrenzung",
-      "description": "Der Merker der Lade-Grenze steht auf „begrenzt“ und der Wechselrichter begrenzt das PV-Laden, aber weder die Lade-Grenze von Fronius Battery Manager steht auf „Aktiv“ noch ist eine alte Lade-Grenze an. Die Ladeleistung aus PV bliebe begrenzt. Stelle die Lade-Grenze auf „Aktiv“ (Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Bremsen) – dann löst sie die Begrenzung von selbst. Dieser Hinweis verschwindet von selbst."
+      "description": "Die Lade-Grenze hat das Laden aus PV begrenzt, steht jetzt aber nicht auf „Aktiv“. Die Begrenzung bliebe darum bestehen.\n\n**So geht es:** Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren → „Bremsen“ öffnen und **Lade-Grenze** auf „Aktiv“ stellen. Sie löst die Begrenzung dann von selbst.\n\nDieser Hinweis verschwindet von selbst."
     }
   },
   "entity": {
@@ -1176,13 +1177,13 @@
     "bmslog_quelle": {
       "options": {
         "intern": "Integration (liest selbst)",
-        "skript": "Skript des Paketteils bmslog"
+        "skript": "Skript aus 1.x (nur beim Umzug)"
       }
     },
     "archiv_quelle": {
       "options": {
         "intern": "Integration (schreibt selbst)",
-        "skript": "Skript des Paketteils archiv"
+        "skript": "Skript aus 1.x (nur beim Umzug)"
       }
     },
     "stufe": {

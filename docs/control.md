@@ -57,8 +57,7 @@ Most functions have two switches:
 | **Menu** of the integration | Off / Observe only / Active | May the integration run this function at all? You set this once. |
 | **Card** | Off / Observe / Active | the everyday switch |
 
-It only switches when **both** are on "Active". On "Observe" the logbook shows what the function would have done. Some
-dialogs call the stage "Level".
+It only switches when **both** are on "Active". On "Observe" the logbook shows what the function would have done.
 
 How to start: **"Active" in the menu**, **"Observe" in the card**. Look at the logbook after a few days. If it looks
 right, set the card to "Active".
@@ -108,8 +107,8 @@ entities of fronius_modbus there:
 
 ![Battery control dialog](bilder/en/55-control-dialog.png)
 
-The helpers are already filled in. **Notify:** your phone. Set it to **Active** → **Submit**. If you are starting fresh,
-you can ignore the notes about 1.x in the dialog.
+The helpers are already filled in. **Notify:** your phone. Set it to **Active** → **Submit**. The last paragraph in the dialog
+only applies when moving from 1.x.
 
 ### 3. Try it
 
