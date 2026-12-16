@@ -14,6 +14,10 @@ Neu:
 - Karten aus 1.x v1.62.0 (Tag, 6bd5231): Akku-Steuerung 0.48.0 mit dieser Anzeige, übrige Karten unverändert. Der Hinweis in der Karte
   fragt nach dem eingetragenen Sensor statt nach dem „in der Automation“ (12 Sprachen).
 
+Korrigiert:
+
+- Anleitung, „Reserve nachführen“: Der Ladestand sinkt bei der HVS von selbst um rund 3 Punkte am Tag, nicht um „0,6 bis 3“.
+
 ## 2.0.0b9 (Vorabversion, nicht an einer Anlage getestet)
 
 Geändert:

@@ -339,8 +339,9 @@ gesunden Akku endet es sofort. Wie viel es am Rückstand ändert, ist nicht nach
 ## Reserve nachführen
 
 Für den Winter: Der Akku soll eine Reserve behalten, z. B. 40 %, ohne dass der Wechselrichter sie aus dem Netz nachlädt.
-Das tut er nämlich, sobald der Ladestand unter die Reserve sinkt. Und der sinkt von selbst, um etwa 0,6 bis 3 Punkte am
-Tag.
+Das tut er nämlich, sobald der Ladestand unter die Reserve sinkt. Und der sinkt von selbst: bei der HVS um rund 3 Punkte
+am Tag (an einer Anlage gemessen), bei der HVM etwa um die Hälfte (nur ein Anhaltspunkt von einer Anlage). Von 40 auf 5 %
+dauert das bei der HVS also rund zwölf Tage.
 
 - Bis zum **Startwert** wird normal entladen.
 - Darunter senkt die Funktion die Reserve Punkt für Punkt mit, bis zur **Untergrenze**.
