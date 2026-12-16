@@ -13,7 +13,10 @@ English: [README.md](README.md)
 Eine Integration für Home Assistant: **BYD-Akku (HVS/HVM) am Fronius GEN24** ansehen, überwachen und steuern. Karten,
 Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigene Ressourcen.
 
-![Jede Zelle des Akkus](docs/bilder/de/01-uebersicht.png)
+![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
+
+[Die Karten in Bildern](#die-karten-in-bildern) · [Was du brauchst](#was-du-brauchst) · [Schnellstart](#schnellstart) ·
+[Anleitung](#anleitung) · [Hinweise](#hinweise)
 
 ## Was es kann
 
@@ -24,11 +27,71 @@ Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigen
 - **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten vor einem Stromausfall, Zeitplan, Zellschutz, Netzladen nach
   Strompreis. Jede Funktion lässt sich erst beobachten und dann einschalten.
 
-| Dashboard | Steuerung |
-|---|---|
-| ![Dashboard BYD Akku](docs/bilder/de/24-neue-ansicht-akku.png) | ![Seite Steuerung](docs/bilder/de/33-steuerung-seite.png) |
+## Die Karten in Bildern
 
-<sub>Bilder aus der Simulation (keine echte Anlage), Home Assistant im dunklen Design.</sub>
+Antippen vergrößert ein Bild. Mehr zu jeder Karte steht unter [Karten](docs/karten.md).
+
+### Energiefluss
+
+Die ganze Anlage in einem Bild: Sonne je String, Haus, Netz, Akku und Geräte. Über den Himmel wischen spult den Tag
+zurück, ▶ spielt ihn ab.
+
+| Nachts aus dem Akku | Helles Design |
+|---|---|
+| ![Energiefluss in der Nacht](docs/bilder/de/59-energiefluss-nacht.png) | ![Energiefluss im hellen Design](docs/bilder/de/60-energiefluss-hell.png) |
+
+### Akku: jede Zelle
+
+Ein Balken je Zelle, Gelb und Rot zeigen schwache Zellen. Jeder gespeicherte Tag lässt sich abspielen.
+
+| Übersicht | Tag abspielen |
+|---|---|
+| ![Jede Zelle des Akkus](docs/bilder/de/01-uebersicht.png) | ![Tag abspielen](docs/bilder/de/03-tag-abspielen.png) |
+
+| Ein Modul im Detail | Verlauf & Bericht | Ereignislog des BMS |
+|---|---|---|
+| ![Detailansicht eines Moduls](docs/bilder/de/02-detailansicht.png) | ![Verlauf & Bericht](docs/bilder/de/13-verlauf-bericht.png) | ![BMS-Log](docs/bilder/de/06-bms-log.png) |
+
+### Akku-Bilanz
+
+Was der Akku in Euro bringt, dazu die Reiter „Lebenslauf“ und „Passt der Akku?“.
+
+<img src="docs/bilder/de/17-akku-bilanz.png" width="640" alt="Akku-Bilanz">
+
+### Statistik
+
+Erzeugung, Verbrauch und Geld, je Tag, Monat, Jahr oder gesamt.
+
+| Tag | Jahr |
+|---|---|
+| ![Statistik eines Tages](docs/bilder/de/23-neue-ansicht-statistik.png) | ![Statistik eines Jahres](docs/bilder/de/61-statistik-jahr.png) |
+
+### Heatmap und Sonnen-Vorschau
+
+| Heatmap: Schatten und Ausfälle auf einen Blick | Sonnen-Vorschau: wann Waschen am besten passt |
+|---|---|
+| ![Heatmap](docs/bilder/de/26-neue-ansicht-heatmap.png) | ![Sonnen-Vorschau](docs/bilder/de/25-neue-ansicht-vorschau.png) |
+
+### Akku-Steuerung
+
+Fahrplan, Laden aus dem Netz, Laden & Halten und der Schutz der Zellen auf einer Seite. Mehr dazu unter
+[Akku-Steuerung](docs/steuerung.md).
+
+![Seite Steuerung](docs/bilder/de/62-steuerung-oben.png)
+
+| Laden & Halten planen | Was die Funktionen getan haben | Monatsspitze klein halten |
+|---|---|---|
+| ![Fahrplan](docs/bilder/de/34-fahrplan.png) | ![Prüfstand](docs/bilder/de/22-pruefstand.png) | ![Lastspitzen](docs/bilder/de/31-lastspitzen.png) |
+
+### Am Handy und klassisch
+
+Alle Karten passen sich dem Handy an. Wer es nüchterner mag, schaltet auf die klassische Ansicht um.
+
+| Am Handy | Klassische Ansicht |
+|---|---|
+| <img src="docs/bilder/de/57-energiefluss-handy.png" width="230" alt="Energiefluss am Handy"> | <img src="docs/bilder/de/27-ansicht-klassisch.png" width="530" alt="Klassische Ansicht"> |
+
+<sub>Alle Bilder kommen aus der Simulation, nicht von einer echten Anlage.</sub>
 
 ## Was du brauchst
 

@@ -56,6 +56,10 @@ Im Energie-Dashboard lohnt sich:
   du nur einzeln, wenn dein Wechselrichter sie einzeln meldet.
 - **Geräte** eintragen. Sie hängen unter dem Haus, sobald sie laufen.
 
+**Nachts** zeigt das Haus, wie viel aus dem Akku kommt, und beim Akku steht, wie lange er noch reicht.
+
+![Energiefluss in der Nacht](bilder/de/59-energiefluss-nacht.png)
+
 Die Karte schaltet nichts von selbst und spricht Deutsch und Englisch.
 
 ## Die Akku-Karte lesen

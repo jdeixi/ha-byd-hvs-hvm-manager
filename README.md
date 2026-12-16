@@ -12,22 +12,85 @@ Deutsch: [README.de.md](README.de.md)
 An integration for Home Assistant: view, monitor and control a **BYD battery (HVS/HVM) on a Fronius GEN24**. Cards,
 warnings, archive and control in one. No YAML, no blueprints, no resources to add.
 
-![Every cell of the battery](docs/bilder/en/01-overview.png)
+![Energy flow: the whole system in one picture](docs/bilder/en/56-energy-flow.png)
+
+[The cards in pictures](#the-cards-in-pictures) · [What you need](#what-you-need) · [Quick start](#quick-start) ·
+[Guide](#guide) · [Notes](#notes)
 
 ## What it does
 
 - **Cards:** energy flow of the whole system, every cell of the battery, a whole day to play back, history & report,
-  battery balance sheet, PV statistics, heatmap, solar preview. A ready-made dashboard is included.
+  battery balance sheet, PV statistics, heatmap, solar forecast. A ready-made dashboard is included.
 - **Warnings to your phone:** cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
 - **Battery control:** charging from the grid, charge & hold before a power cut, schedule, cell protection, grid
   charging by electricity price. You can observe each function first and switch it on later.
 
-| Dashboard | Control |
-|---|---|
-| ![BYD battery dashboard](docs/bilder/en/24-new-view-battery.png) | ![Control page](docs/bilder/en/33-control-page.png) |
+## The cards in pictures
 
-<sub>Pictures from the simulation (no real system), Home Assistant in dark mode.</sub>
+Tap a picture to enlarge it. More about each card under [Cards](docs/cards.md).
+
+### Energy flow
+
+The whole system in one picture: sun per string, house, grid, battery and devices. Swipe across the sky to rewind the
+day, ▶ plays it back.
+
+| At night from the battery | Light mode |
+|---|---|
+| ![Energy flow at night](docs/bilder/en/59-energy-flow-night.png) | ![Energy flow in light mode](docs/bilder/en/60-energy-flow-light.png) |
+
+### Battery: every cell
+
+One bar per cell, yellow and red mark weak cells. Every stored day can be played back.
+
+| Overview | Play back a day |
+|---|---|
+| ![Every cell of the battery](docs/bilder/en/01-overview.png) | ![Play back a day](docs/bilder/en/03-play-back-day.png) |
+
+| One module in detail | History & report | Event log of the BMS |
+|---|---|---|
+| ![Detail view of a module](docs/bilder/en/02-detail-view.png) | ![History & report](docs/bilder/en/13-history-report.png) | ![BMS log](docs/bilder/en/06-bms-log.png) |
+
+### Battery balance sheet
+
+What the battery earns in euros, plus the tabs "Lifetime" and "Right size?".
+
+<img src="docs/bilder/en/17-battery-balance.png" width="640" alt="Battery balance sheet">
+
+### Statistics
+
+Production, consumption and money, per day, month, year or in total.
+
+| Day | Year |
+|---|---|
+| ![Statistics of a day](docs/bilder/en/23-new-view-statistics.png) | ![Statistics of a year](docs/bilder/en/61-statistics-year.png) |
+
+### Heatmap and solar forecast
+
+| Heatmap: shade and outages at a glance | Solar forecast: the best time for the laundry |
+|---|---|
+| ![Heatmap](docs/bilder/en/26-new-view-heatmap.png) | ![Solar forecast](docs/bilder/en/25-new-view-forecast.png) |
+
+### Battery control
+
+Timeline, charging from the grid, charge & hold and cell protection on one page. More under
+[Battery control](docs/control.md).
+
+![Control page](docs/bilder/en/62-control-top.png)
+
+| Plan charge & hold | What the functions have done | Keep the monthly peak low |
+|---|---|---|
+| ![Timeline](docs/bilder/en/34-timeline.png) | ![Check-up](docs/bilder/en/22-check-up.png) | ![Peak loads](docs/bilder/en/31-peak-loads.png) |
+
+### On the phone and classic
+
+All cards adapt to the phone. If you prefer it plainer, switch to the classic view.
+
+| On the phone | Classic view |
+|---|---|
+| <img src="docs/bilder/en/57-energy-flow-phone.png" width="230" alt="Energy flow on the phone"> | <img src="docs/bilder/en/27-classic-view.png" width="530" alt="Classic view"> |
+
+<sub>All pictures come from the simulation, not from a real system.</sub>
 
 ## What you need
 

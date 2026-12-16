@@ -56,6 +56,10 @@ In the energy dashboard it pays to:
   one by one if your inverter reports them one by one.
 - add **devices**. They hang below the home as soon as they run.
 
+**At night** the house shows how much comes from the battery, and next to the battery you see how long it will last.
+
+![Energy flow at night](bilder/en/59-energy-flow-night.png)
+
 The card switches nothing on its own and speaks German and English.
 
 ## Reading the battery card
