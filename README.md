@@ -51,6 +51,10 @@ One bar per cell, yellow and red mark weak cells. Every stored day can be played
 |---|---|---|
 | ![Detail view of a module](docs/bilder/en/02-detail-view.png) | ![History & report](docs/bilder/en/13-history-report.png) | ![BMS log](docs/bilder/en/06-bms-log.png) |
 
+| Battery info | Three towers (HVM) |
+|---|---|
+| ![Battery info](docs/bilder/en/11-battery-info.png) | ![Battery with three towers](docs/bilder/en/09-hvm-3-towers.png) |
+
 ### Battery balance sheet
 
 What the battery earns in euros, plus the tabs "Lifetime" and "Right size?".
@@ -81,6 +85,14 @@ Timeline, charging from the grid, charge & hold and cell protection on one page.
 | Plan charge & hold | What the functions have done | Keep the monthly peak low |
 |---|---|---|
 | ![Timeline](docs/bilder/en/34-timeline.png) | ![Check-up](docs/bilder/en/22-check-up.png) | ![Peak loads](docs/bilder/en/31-peak-loads.png) |
+
+### Data import and adding a module
+
+Bring in old data from Solar.web and the BYD Logger. And add or replace a module step by step.
+
+| Data import | Add a module |
+|---|---|
+| ![Data import](docs/bilder/en/28-data-import.png) | ![Add a module](docs/bilder/en/12-add-module.png) |
 
 ### On the phone and classic
 

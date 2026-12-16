@@ -52,6 +52,10 @@ Ein Balken je Zelle, Gelb und Rot zeigen schwache Zellen. Jeder gespeicherte Tag
 |---|---|---|
 | ![Detailansicht eines Moduls](docs/bilder/de/02-detailansicht.png) | ![Verlauf & Bericht](docs/bilder/de/13-verlauf-bericht.png) | ![BMS-Log](docs/bilder/de/06-bms-log.png) |
 
+| Akku-Info | Drei Türme (HVM) |
+|---|---|
+| ![Akku-Info](docs/bilder/de/11-akku-info.png) | ![Akku mit drei Türmen](docs/bilder/de/09-hvm-3-tuerme.png) |
+
 ### Akku-Bilanz
 
 Was der Akku in Euro bringt, dazu die Reiter „Lebenslauf“ und „Passt der Akku?“.
@@ -82,6 +86,14 @@ Fahrplan, Laden aus dem Netz, Laden & Halten und der Schutz der Zellen auf einer
 | Laden & Halten planen | Was die Funktionen getan haben | Monatsspitze klein halten |
 |---|---|---|
 | ![Fahrplan](docs/bilder/de/34-fahrplan.png) | ![Prüfstand](docs/bilder/de/22-pruefstand.png) | ![Lastspitzen](docs/bilder/de/31-lastspitzen.png) |
+
+### Daten-Import und Modul nachrüsten
+
+Alte Daten aus Solar.web und vom BYD-Logger übernehmen. Und Schritt für Schritt ein Modul nachrüsten oder tauschen.
+
+| Daten-Import | Modul nachrüsten |
+|---|---|
+| ![Daten-Import](docs/bilder/de/28-daten-import.png) | ![Modul nachrüsten](docs/bilder/de/12-modul-nachruesten.png) |
 
 ### Am Handy und klassisch
 
