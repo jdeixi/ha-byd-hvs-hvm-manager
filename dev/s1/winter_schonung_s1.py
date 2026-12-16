@@ -433,7 +433,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("85 „Halten bis“ inzwischen später: kein Achtung", 6, c_bleibt, merker=an_merker(T0S - 3 * STD, T0S - 500), halten="on",
         vorher="7.0", ziel="10.0", bis=T0S + 3 * STD, lh=False)
 
-    # ---- Ende des Haltens, während aus dem Netz geladen wird (1.61.3) ----
+    # ---- Ende des Haltens, während aus dem Netz geladen (1.61.3) oder entladen wird (1.61.5) ----
     def c_ende(sek, ziel="80.0", merker_soll=None):
         """Genau ein „beendet“, bei ``sek``; davor schreibt niemand."""
         def c(s):
@@ -457,10 +457,22 @@ def szenarien():  # noqa: C901, PLR0915
         ereignisse=[(220, MODUS, "Laden aus Netz", B.U), (800, MODUS, "Automatik", None)])
     add("92 Ziel beim Laden von Hand geändert: bleibt", 16, c_ende(900, None), **AN,
         ereignisse=[(220, MODUS, "Laden aus Netz", B.U), (500, ZIEL, "50.0", B.U), (800, MODUS, "Automatik", None)])
-    add("93 gleich danach von Hand „Entladen“: wartet nicht", 6, c_ende(300), **AN, ereignisse=[(220, MODUS, "Entladen", B.U)])
-    add("94 „Entladen“ erst seit 20 s: beim nächsten Takt", 11, c_ende(600), **AN, ereignisse=[(280, MODUS, "Entladen", B.U)])
+    # „Entladen“ von Hand: warten, solange das alte Ziel zurückkäme (1.61.5)
+    add("93 gleich danach von Hand „Entladen“: Ziel erst danach zurück", 16, c_ende(900), **AN,
+        ereignisse=[(220, MODUS, "Entladen", B.U), (800, MODUS, "Automatik", None)])
+    add("94 eigenes Ziel, „Entladen“ erst seit 20 s: beim nächsten Takt", 11, c_ende(600, None), **AN,
+        ereignisse=[(215, ZIEL, "50.0", B.U), (280, MODUS, "Entladen", B.U)])
     add("95 Akku-Modus nicht lesbar: wartet nicht", 6, c_ende(300), **AN, ereignisse=[(220, MODUS, "unavailable", None)])
     add("96 Akku-Modus fehlt: wartet nicht", 6, c_ende(300), **AN, ohne=[MODUS])
+    add("97 „Entladen“ läuft noch: nichts", 31, lambda s: (not s.spur and s.st[ZIEL] == "10.0", f"Ziel {s.st[ZIEL]}, Spur {s.spur}"),
+        **AN, ereignisse=[(220, MODUS, "Entladen", B.U)])
+    add("98 Ziel beim „Entladen“ von Hand geändert: beim nächsten Takt aufgeräumt, es bleibt", 11, c_ende(600, None), **AN,
+        ereignisse=[(220, MODUS, "Entladen", B.U), (400, ZIEL, "50.0", B.U)])
+    add("99 „Entladen“, kein altes Ziel gemerkt: räumt gleich auf", 6, lambda s: (
+        [x[2] for x in s.spur if x[1] == "dienst"] == ["input_text.set_value"] and s.spur[0][0] == 300 and s.st[ZIEL] == "10.0",
+        f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **{**AN, "merker": an_merker(T0S - 2 * STD, T0S + 200, z=9)}, ereignisse=[(220, MODUS, "Entladen", B.U)])
+    add("100 „Entladen“, altes Ziel genau 10: wartet", 16, c_ende(900, "10.0"), **{**AN, "ziel": "15.0", "merker": an_merker(T0S - 2 * STD, T0S + 200, z=10, g=15)},
+        ereignisse=[(220, MODUS, "Entladen", B.U), (800, MODUS, "Automatik", None)])
     return R
 
 

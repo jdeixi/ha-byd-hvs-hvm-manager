@@ -566,7 +566,7 @@ def szenarien():  # noqa: C901, PLR0915
                "window missed: after 20 min lowest cell not above 3.21 V or spread below 30 mV", "verfehlt"),
         merker=fenster_merker(), spread="28.0", **F, eingaben={"window_spread_min": 30})
 
-    # ---- Ende des Haltens, während aus dem Netz geladen wird (1.61.3) ----
+    # ---- Ende des Haltens, während aus dem Netz geladen (1.61.3) oder entladen wird (1.61.5) ----
     def c_ende_bei(sek, ziel="50.0", stufe_zurueck=True):
         """Genau ein „beendet“, bei ``sek``; davor schreibt niemand."""
         def c(s):
@@ -593,16 +593,40 @@ def szenarien():  # noqa: C901, PLR0915
         ereignisse=[(80, MODUS, "Laden aus Netz", B.U), (400, MODUS, "Automatik", None)])
     add("135 Ziel beim Laden von Hand geändert: bleibt, Stufe zurück", 10, c_ende_bei(480, None), **AN,
         ereignisse=[(80, MODUS, "Laden aus Netz", B.U), (200, ZIEL, "65.0", B.U), (400, MODUS, "Automatik", None)])
-    # nach dem Abbruch durch „Entladen“ von Hand steht der Modus nicht auf „Automatik“: aufräumen trotzdem
-    add("136 nach Abbruch durch „Entladen“ von Hand: räumt auf", 1, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="modus"),
-        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 100}, bis=T0S - 40, lh=False)
-    add("137 „Entladen“ genau 30 s vor dem Takt: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="modus"),
-        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 30 - 60}, bis=T0S - 40, lh=False)
-    add("138 „Entladen“ 29 s vor dem Takt: erst beim nächsten", 3, c_ende_bei(120), merker=lauf_merker("ende", g=70, w="modus"),
-        ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 29 - 60}, bis=T0S - 40, lh=False)
+    # nach dem Abbruch durch „Entladen“ von Hand: warten, solange das alte Ziel zurückkäme (1.61.5)
+    HAND = dict(merker=lauf_merker("ende", g=70, w="modus"), ziel="70.0", modus="Entladen", halten="off", seit={HALTEN: 40, MODUS: 100},
+                bis=T0S - 40, lh=False)
+    add("136 nach Abbruch durch „Entladen“ von Hand: Ziel und Stufe erst danach zurück", 8, c_ende_bei(360), **HAND,
+        ereignisse=[(300, MODUS, "Automatik", None)])
+    EIGEN = {**HAND, "ziel": "65.0"}  # das Ziel hat jemand selbst geändert: Es bleibt, also gleich aufräumen
+    add("137 eigenes Ziel, „Entladen“ genau 30 s vor dem Takt: räumt auf", 2, c_ende_bei(60, None),
+        **{**EIGEN, "seit": {HALTEN: 40, MODUS: 30 - 60}})
+    add("138 eigenes Ziel, „Entladen“ 29 s vor dem Takt: erst beim nächsten", 3, c_ende_bei(120, None),
+        **{**EIGEN, "seit": {HALTEN: 40, MODUS: 29 - 60}})
     add("139 Akku-Modus nicht lesbar: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="stufe"), ziel="70.0",
         modus="unavailable", **{**E, "seit": {HALTEN: 40, MODUS: 40}})
     add("140 Akku-Modus fehlt: räumt auf", 2, c_ende_bei(60), merker=lauf_merker("ende", g=70, w="stufe"), ziel="70.0", **E, ohne=[MODUS])
+    add("141 „Entladen“ läuft noch: nichts", 10, lambda s: (not s.spur and s.st[ZIEL] == "70.0" and s.st[STUFE] == "Aktiv",
+                                                          f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **HAND)
+    add("142 Ziel beim „Entladen“ von Hand geändert: beim nächsten Takt aufgeräumt, es bleibt", 5, c_ende_bei(180, None), **HAND,
+        ereignisse=[(130, ZIEL, "65.0", B.U)])
+    add("143 „Entladen“, kein altes Ziel gemerkt: räumt gleich auf", 2, lambda s: (
+        [d[1] for d in dienste(s)] == ["input_text.set_value", "input_select.select_option"] and s.spur[0][0] == 60 and s.st[ZIEL] == "70.0",
+        f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **{**HAND, "merker": lauf_merker("ende", z=9, g=70, w="modus")})
+    add("144 „Entladen“, altes Ziel genau 10: wartet", 4, c_ende_bei(180, "10.0"), **{**HAND, "merker": lauf_merker("ende", z=10.0, g=70, w="modus")},
+        ereignisse=[(130, MODUS, "Automatik", None)])
+    add("145 nach dem „Entladen“ beginnt das Vollladen: erst nach ihm zurück", 12, c_ende_bei(540), **HAND,
+        ereignisse=[(200, MODUS, "Automatik", None), (202, ZIEL, "100.0", (None, "vl")), (203, MODUS, "Laden aus Netz", (None, "vl")),
+                    (500, MODUS, "Automatik", (None, "vl")), (501, ZIEL, "70.0", (None, "vl"))])
+
+    def c146(s):
+        n = [(x[0], x[2]) for x in s.spur if x[1] == "dienst" and x[3] in (ZIEL, STUFE)]
+        return (len(logs(s, "beendet", "ended")) == 1 and [x[1] for x in n] == ["input_number.set_value", "input_select.select_option"]
+                and 660 <= n[0][0] < 670 and s.st[ZIEL] == "50.0" and s.st[HALTEN] == "off" and merker(s).get("s") == "fertig"), \
+            f"Ziel {s.st[ZIEL]}, Halten {s.st[HALTEN]}, Merker {merker(s)}, Spur {s.spur}"
+    add("146 „Entladen“ von Hand mitten im Halten: bricht ab, wartet, räumt danach auf", 13, c146,
+        merker=lauf_merker("fenster", g=70, f=T0S - STD, c=1), ziel="70.0", soc="75.0", reserve="70.0", halten="on", bis=MORGEN_12,
+        ereignisse=[(100, MODUS, "Entladen", B.U), (620, MODUS, "Automatik", None)])
     return R
 
 

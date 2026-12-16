@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "f48f22c"; // v1.61.3 (B-131)
+const BP_COMMIT = process.env.BP_COMMIT || "fecbf5c"; // v1.61.5 (B-133)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";

@@ -1,11 +1,13 @@
-// Winter-Schonung und Ausgleichs-Halten mit dem Vollladen zusammen im Wegwerf-HA (Z-052, 1.x B-131): Endet das Halten genau zur
-// Prüfzeit des Vollladens, darf das Ziel des Haltens danach nicht stehen bleiben. Steuerung, Laden & Halten, Winter-Schonung,
-// Ausgleichs-Halten und Vollladen von 2.0 laufen echt.
+// Winter-Schonung, Ausgleichs-Halten und Ladesperre („Modul nachrüsten“) zusammen mit Vollladen und „Entladen“ von Hand im Wegwerf-HA
+// (Z-052 bis Z-054, 1.x B-131 bis B-133): Endet das Halten, während aus dem Netz geladen oder entladen wird, darf das alte Ziel erst
+// danach zurückkommen, sonst hört das Laden beim alten Ziel auf bzw. endet „Entladen“ sofort. Steuerung, Laden & Halten, Ladesperre,
+// Winter-Schonung, Ausgleichs-Halten und Vollladen von 2.0 laufen echt.
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_halten_vollladen_ha.mjs <Ordner> [Fälle]
-// Fälle: winter_voll, winter_neustart (HA startet beim Vollladen neu), winter_ohne (kein Vollladen fällig), ausgleich_voll,
-// ausgleich_hand (gleich danach von Hand „Laden aus Netz“), ausgleich_entladen (Abbruch durch „Entladen“ von Hand: räumt auf,
-// obwohl der Modus nicht „Automatik“ ist), ausgleich_ohne. Den laufenden Durchgang stellt der Test über den Merker her, so wie ihn
-// die Funktion schreibt. Alle Fälle etwa 80 Minuten; „winter_neustart“ startet den Container neu (HA_CONTAINER).
+// Fälle: winter_voll, winter_neustart (HA startet beim Vollladen neu), winter_ohne (kein Vollladen fällig), ausgleich_voll, ausgleich_hand
+// (gleich danach von Hand „Laden aus Netz“), ausgleich_ohne; „Entladen“ von Hand: ausgleich_entladen, winter_entladen,
+// ausgleich_geaendert (Ziel dabei selbst geändert); Ladesperre: ls_voll, ls_entladen, ls_zuvor („Entladen“ schon vor dem Ende),
+// ls_neustart. Den laufenden Durchgang von Winter-Schonung und Ausgleichs-Halten stellt der Test über den Merker her, so wie ihn die
+// Funktion schreibt. Alle Fälle gut 2½ Stunden; „…_neustart“ startet den Container neu (HA_CONTAINER).
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
@@ -40,7 +42,9 @@ const E = { w_stufe: "input_select.akku_winter_schonung", w_merker: "input_text.
   a_stufe: "input_select.akku_ausgleich", a_merker: "input_text.akku_ausgleich_merker",
   halten: "input_boolean.akku_laden_halten", bis: "input_datetime.akku_halten_bis", vorher: "input_number.akku_halten_reserve_vorher",
   modus: "input_select.akku_modus", ziel: "input_number.akku_ziel_ladestand", voll: "input_select.akku_vollladen",
-  eingriff: "input_boolean.akku_vollladen_eingriff", vm: "input_text.akku_vollladen_merker", res: RES };
+  eingriff: "input_boolean.akku_vollladen_eingriff", vm: "input_text.akku_vollladen_merker", res: RES,
+  flag: "input_boolean.akku_halten_ladesperre", lsm: "input_boolean.akku_ladesperre_eingriff", zv: "input_number.akku_halten_ziel_vorher",
+  wr: "select.nachbau_wr_speicher_steuermodus" };
 const VW = "input_text.akku_vollladen_werte", VL = "input_datetime.akku_zuletzt_voll", VS = "input_datetime.akku_vollladen_aussetzen";
 const STUFEN = ["Aus", "Nur beobachten", "Aktiv"];
 for (const [dom, cfg] of [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
@@ -51,7 +55,9 @@ for (const [dom, cfg] of [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 
   ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
   ["input_datetime", { name: "akku_handbetrieb_bis", has_date: true, has_time: true }],
   ["input_boolean", { name: "akku_laden_halten" }], ["input_boolean", { name: "akku_halten_sperre_eingriff" }],
-  ["input_boolean", { name: "akku_bremse_eingriff" }],
+  ["input_boolean", { name: "akku_bremse_eingriff" }], ["input_boolean", { name: "akku_halten_ladesperre" }],
+  ["input_boolean", { name: "akku_ladesperre_eingriff" }],
+  ["input_number", { name: "akku_halten_ziel_vorher", min: 0, max: 100, step: 1, mode: "box" }],
   ["input_number", { name: "akku_halten_reserve_vorher", min: 0, max: 100, step: 1, mode: "box" }],
   ["input_datetime", { name: "akku_halten_bis", has_date: true, has_time: true }],
   ["input_select", { name: "akku_winter_schonung", options: STUFEN }], ["input_text", { name: "akku_winter_schonung_merker", max: 120 }],
@@ -69,7 +75,7 @@ await sleep(1500);
 const lage = async () => { const S = Object.fromEntries((await ha.callWS({ type: "get_states" })).map((x) => [x.entity_id, x.state]));
   return Object.fromEntries(Object.entries(E).map(([k, e]) => [k, S[e]])); };
 const bis = async (fn, sek) => { const t0 = Date.now(); while (Date.now() - t0 < sek * 1000) { if (fn(await lage())) return Math.round((Date.now() - t0) / 1000); await sleep(500); } return -1; };
-const zeig = async () => { const s = await lage(); return `Ziel ${+s.ziel}, ${s.modus}, Halten ${s.halten}, Vollladen ${s.eingriff}, Winter ${s.w_stufe} ${s.w_merker}, Ausgleich ${s.a_stufe} ${s.a_merker}`; };
+const zeig = async () => { const s = await lage(); return `Ziel ${+s.ziel}, ${s.modus}, Halten ${s.halten}, Vollladen ${s.eingriff}, Winter ${s.w_stufe} ${s.w_merker}, Ausgleich ${s.a_stufe} ${s.a_merker}, Ladesperre ${s.flag}/${s.lsm}, Ziel vorher ${+s.zv}, WR ${s.wr}`; };
 const waehle = (e, option) => svc("input_select", "select_option", { entity_id: e, option });
 const zahl = (e, value) => svc("input_number", "set_value", { entity_id: e, value });
 const text = (e, value) => svc("input_text", "set_value", { entity_id: e, value });
@@ -91,7 +97,8 @@ const steuerung = (stufe) => optionen("steuerung", { steuerung_stufe: stufe, ste
     st_netz_entladen: "number.nachbau_wr_netz_entladeleistung", st_soc: "sensor.nachbau_wr_ladestand" }, helfer: {},
   erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
 const halten = (stufe) => optionen("laden_halten", { halten_stufe: stufe, entitaeten: { lh_reserve: RES }, notstrom: {},
-  erweitert: { lh_netzladen: true, lh_sperre: false, lh_max_tage: 3, lh_reserve_max: 95, lh_vorzeichen: "discharge" }, ladesperre: { ladesperre_stufe: "aus" } });
+  erweitert: { lh_netzladen: true, lh_sperre: false, lh_max_tage: 3, lh_reserve_max: 95, lh_vorzeichen: "discharge" },
+  ladesperre: { ladesperre_stufe: stufe, ls_merker: E.lsm, ls_ziel_vorher: E.zv, ls_opt_sperren: "block_charging" } });
 const ZMIN = "sensor.test_zelle_min", ZMAX = "sensor.test_zelle_max", SPREAD = "sensor.test_spreizung";
 const sensor = (id, v, unit) => ha.fetchWithAuth(`/api/states/${id}`, { method: "POST", headers: { "Content-Type": "application/json" },
   body: J({ state: String(v), attributes: { unit_of_measurement: unit } }) });
@@ -109,6 +116,7 @@ async function ruhe() {
   await text(E.w_merker, ""); await text(E.a_merker, "");
   await schalte(E.halten, false); await waehle(E.modus, "Automatik");
   if (reserve0 !== undefined) await bis((s) => +s.res === reserve0 && +s.vorher < 5, 90);
+  await schalte(E.flag, false); await bis((s) => s.lsm === "off" && s.wr === "auto", 90); await zahl(E.zv, 0);
   await schalte(E.eingriff, false); await text(E.vm, ""); await text(VW, "");
   await zahl(E.ziel, 80); await zahl("input_number.akku_ladeleistung", 2000); await zahl("input_number.akku_hochstdauer", 6);
   await zahl("input_number.akku_vollladen_tage", 14); await zeit(VS, Date.now() - 30 * TAG); await zeit(VL, Date.now() - TAG);
@@ -175,6 +183,58 @@ async function ohneVollladen(w, a) {
   await zurueck(w, a, t0);
 }
 
+// „Entladen“ läuft über den Takt des Aufräumens hinaus weiter und endet am Ziel des Haltens
+async function entlaedt(w, a) {
+  await sleep((a.takt + 1) * MIN + 8e3);
+  const s = await lage();
+  check(`${w}: ${a.takt + 1} min später entlädt es weiter bis ${a.g} %, der Durchgang ist noch gemerkt`, s.modus === "Entladen" && +s.ziel === a.g
+    && s.wr === "discharge_to_grid" && s.halten === "off" && a.laeuft.test(s[a.merker]) && s[a.stufe] === "Aktiv", await zeig());
+  await nachbau({ soc: a.g });
+  const t = await bis((x) => x.modus === "Automatik", 120);
+  check(`${w}: bei ${a.g} % endet das „Entladen“`, t >= 0, `${t} s · ${await zeig()}`);
+}
+// „Modul nachrüsten“ wie von der Karte gestartet: Ziel 30, altes Ziel 80, Laden gesperrt
+async function sperrt(voll) {
+  await ruhe();
+  const ende = Math.ceil((Date.now() + 330e3) / MIN) * MIN;
+  if (voll) { await zeit(VL, Date.now() - 30 * TAG); await text(VW, J({ u: await hm(ende) })); await waehle(E.voll, "Aktiv"); }
+  await zahl(E.zv, 80); await zahl(E.ziel, 30); await zeit(E.bis, ende); await schalte(E.flag, true); await schalte(E.halten, true);
+  const t = await bis((s) => s.wr === "block_charging" && s.lsm === "on", 90);
+  await sleep(65e3);
+  await svc("nachbau_handy", "leeren"); frueher = [];
+  const s = await lage();
+  check("Aufbau: „Modul nachrüsten“ läuft und sperrt das Laden", t >= 0 && s.halten === "on" && +s.ziel === 30 && +s.zv === 80
+    && s.wr === "block_charging" && Date.now() < ende - 10e3, await zeig());
+  return ende;
+}
+const handy = async () => ((await zustand("sensor.nachbau_handy"))?.attributes.meldungen || []).map((m) => m.message || "");
+let frueher = [];  // Meldungen aufs Handy vor einem Neustart (der Nachbau vergisst sie)
+async function sperreZurueck(w, t0, meldung) {  // 15 s nach dem Moduswechsel, spätestens im 5-Minuten-Takt
+  const t = await bis((s) => +s.ziel === 80 && +s.zv === 0 && s.wr === "auto", 330);
+  check(`${w}: danach steht das Ziel wieder auf 80`, t >= 0 && t <= 40, `${t} s · ${await zeig()}`);
+  await sleep(8e3);
+  const L = await logbuch(t0, "Akku Ladesperre"), P = [...frueher, ...(await handy())];
+  check(`${w}: Logbuch „Ziel-Ladestand wieder 80 % …“ einmal`, L.filter((x) => x === "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)").length === 1, J(L));
+  if (meldung) check(`${w}: die Meldung sagt, dass das Ziel erst danach zurückkommt`, P.filter((x) => meldung.test(x) && /steht danach wieder auf 80 %/.test(x)).length === 1, J(P));
+  else check(`${w}: keine Meldung am Ende (die Sperre war schon gelöst)`, !P.some((x) => /Laden & Halten ist beendet/.test(x)), J(P));
+  check(`${w}: das Ziel bleibt auf 80`, +(await lage()).ziel === 80, await zeig());
+}
+async function sperreEntladen(w, zuvor, mitte = async () => {}) {
+  const t0 = Date.now(); await sperrt(false);
+  if (zuvor) { await waehle(E.modus, "Entladen"); await sleep(30e3); await schalte(E.halten, false); }
+  else { await schalte(E.halten, false); await sleep(4000); await waehle(E.modus, "Entladen"); }
+  await sleep(40e3);
+  let s = await lage();
+  check(`${w}: die Sperre ist gelöst, es entlädt mit Ziel 30`, s.lsm === "off" && s.flag === "off" && s.halten === "off"
+    && s.modus === "Entladen" && s.wr === "discharge_to_grid" && +s.ziel === 30 && +s.zv === 80, await zeig());
+  await mitte(w); await sleep(5 * MIN + 10e3); s = await lage();
+  check(`${w}: gut 5 min später entlädt es weiter`, s.modus === "Entladen" && +s.ziel === 30 && +s.zv === 80, await zeig());
+  await nachbau({ soc: 30 });
+  const t = await bis((x) => x.modus === "Automatik", 120);
+  check(`${w}: bei 30 % endet das „Entladen“`, t >= 0, `${t} s · ${await zeig()}`);
+  await sperreZurueck(w, t0, zuvor ? null : /entlädt der Akku/);
+}
+
 const F = {
   winter_voll: () => mitVollladen("Winter-Schonung", ART.winter),
   winter_neustart: () => mitVollladen("Winter-Schonung, Neustart beim Vollladen", ART.winter, async () => {
@@ -192,15 +252,56 @@ const F = {
     const t = await zurueck(w, a, t0);
     check(`${w}: frühestens 30 s nach dem Laden`, t >= 28, `${t} s`);
   },
+  // „Entladen“ von Hand: läuft bis zum Ziel des Haltens, erst danach kommt das alte (80 %) zurück. Der Ladestand liegt über dem Ziel
+  // des Haltens und unter dem alten – früher endete „Entladen“ hier beim Aufräumen sofort.
   async ausgleich_entladen() {
     const a = ART.ausgleich, w = "Ausgleichs-Halten, Abbruch durch „Entladen“ von Hand", t0 = Date.now();
     await haelt(a, false);
-    await nachbau({ soc: 84 }); await sleep(2000); await waehle(E.modus, "Entladen");  // über beiden Zielen, sonst endet „Entladen“ von selbst
-    const t = await bis((s) => s.halten === "off", 150), s = await lage();
-    check(`${w}: Laden & Halten endet, der Modus bleibt „Entladen“`, t >= 0 && s.modus === "Entladen", `${t} s · ${await zeig()}`);
-    await zurueck(w, a, t0);
-    check(`${w}: aufgeräumt, obwohl der Modus noch „Entladen“ ist`, (await lage()).modus === "Entladen", await zeig());
+    await nachbau({ soc: 75 }); await sleep(2000); await waehle(E.modus, "Entladen");
+    const t = await bis((s) => s.halten === "off", 150);
+    check(`${w}: Laden & Halten endet, der Modus bleibt „Entladen“`, t >= 0 && (await lage()).modus === "Entladen", `${t} s · ${await zeig()}`);
+    await entlaedt(w, a); await zurueck(w, a, t0);
   },
+  async winter_entladen() {
+    const a = ART.winter, w = "Winter-Schonung, gleich nach dem Halten „Entladen“ von Hand", t0 = Date.now();
+    await haelt(a, false);
+    await nachbau({ soc: 60 }); await schalte(E.halten, false); await sleep(4000); await waehle(E.modus, "Entladen");
+    await entlaedt(w, a); await zurueck(w, a, t0);
+  },
+  async ausgleich_geaendert() {
+    const a = ART.ausgleich, w = "Ausgleichs-Halten, Ziel beim „Entladen“ selbst geändert";
+    await haelt(a, false);
+    await nachbau({ soc: 75 }); await sleep(2000); await waehle(E.modus, "Entladen");
+    await bis((s) => s.halten === "off", 150); await zahl(E.ziel, 50);
+    const t = await bis((s) => !a.laeuft.test(s[a.merker]) && s[a.stufe] === a.danach, 130);
+    await sleep(5000);
+    const s = await lage();
+    check(`${w}: räumt gleich auf, das eigene Ziel bleibt, es entlädt weiter`, t >= 0 && +s.ziel === 50 && s.modus === "Entladen"
+      && s.wr === "discharge_to_grid", `${t} s · ${await zeig()}`);
+  },
+  async ls_voll() {
+    const w = "Ladesperre, Vollladen am Ende des Haltens", t0 = Date.now(), ende = await sperrt(true);
+    await vollStartet(w, ende);
+    await bisUhr(ende + 50e3);
+    let s = await lage();
+    check(`${w}: die Sperre ist gleich gelöst, das Ziel bleibt 100`, s.lsm === "off" && s.flag === "off" && s.wr === "charge_from_grid"
+      && +s.ziel === 100 && +s.zv === 80, await zeig());
+    await bisUhr(ende + 6 * MIN + 8e3); s = await lage();  // ein 5-Minuten-Takt ist vorbei
+    check(`${w}: 6 min später lädt es weiter`, s.modus === "Laden aus Netz" && +s.ziel === 100 && +s.zv === 80, await zeig());
+    await nachbau({ soc: 100 });
+    const t = await bis((x) => x.modus === "Automatik" && x.eingriff === "off", 240);
+    check(`${w}: bei 100 % endet das Vollladen`, t >= 0, `${t} s · ${await zeig()}`);
+    await sperreZurueck(w, t0, /lädt der Akku aus dem Netz/);
+  },
+  ls_entladen: () => sperreEntladen("Ladesperre, gleich nach dem Ende „Entladen“", false),
+  ls_zuvor: () => sperreEntladen("Ladesperre, „Entladen“ schon vor dem Ende", true),
+  ls_neustart: () => sperreEntladen("Ladesperre, Neustart beim „Entladen“", false, async (w) => {
+    frueher = await handy(); ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); await verbinden(); await zellen();
+    // Der Nachbau steht nach dem Neustart auf „auto“ (ein echter Wechselrichter behält seinen Modus). Korrigiert wird beim
+    // ersten 5-Minuten-Takt, zu dem der Akku-Modus seit 120 s steht – wie im Blueprint. Das sind bis zu 120 + 300 s.
+    const t = await bis((s) => s.wr === "discharge_to_grid" && s.modus === "Entladen", 450);
+    check(`${w}: entlädt nach dem Neustart weiter, Ziel unverändert`, t >= 0 && +(await lage()).ziel === 30, `${t} s · ${await zeig()}`);
+  }),
 };
 
 for (const x of wahl) if (!F[x]) { console.error(`Fall unbekannt: ${x}`); process.exit(2); }

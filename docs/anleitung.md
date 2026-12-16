@@ -192,10 +192,16 @@ Vollladen fällig ist, der Zeitplan die Stunden belegt oder der Ladestand das Zi
 Logbuch unter „Netzladen nach Strompreis“.
 
 Zusammenspiel: Winter-Schonung, Zeitplan und Ausgleichs-Halten starten ebenfalls Laden & Halten. Läuft es schon, setzt
-die jeweils andere aus – nie zwei auf einmal. Beginnt das Vollladen genau dann, wenn das Halten einer dieser Funktionen
-endet, lädt es den Akku zuerst voll. Das alte Ziel steht erst danach wieder da, beim Ausgleichs-Halten auch die Stufe „Nur
-beobachten“. Die Lade-Grenze wirkt nur beim Laden aus PV im Modus „Automatik“, beim Netzladen schreibt sie nichts. Fällt
-der Steuermodus zurück, meldet das die Akku-Steuerung wie sonst auch.
+die jeweils andere aus – nie zwei auf einmal. Die Lade-Grenze wirkt nur beim Laden aus PV im Modus „Automatik“, beim
+Netzladen schreibt sie nichts. Fällt der Steuermodus zurück, meldet das die Akku-Steuerung wie sonst auch.
+
+Nach dem Halten stellt jede dieser Funktionen das alte Ziel zurück, ebenso „Modul nachrüsten“ in der Karte. Das wartet,
+solange der Akku aus dem Netz lädt oder du „Entladen“ gewählt hast:
+
+- Beginnt das Vollladen genau am Ende des Haltens, lädt es den Akku zuerst voll.
+- Wählst du gleich danach „Entladen“, entlädt der Akku bis zum Ziel des Haltens.
+- Erst dann steht das alte Ziel wieder da, beim Ausgleichs-Halten auch die Stufe „Nur beobachten“.
+- Änderst du das Ziel dabei selbst, bleibt deines. Nur nach „Modul nachrüsten“ kommt am Ende das alte zurück.
 
 Die Stufe stellst du im Menü oder in der Auswahl „Netzladen nach Strompreis“ am Gerät. Die Akku-Steuerungs-Karte kennt
 die Funktion noch nicht. Erst ein paar Nächte **„Nur beobachten“**: Das Logbuch zeigt den Plan, „würde starten“ und

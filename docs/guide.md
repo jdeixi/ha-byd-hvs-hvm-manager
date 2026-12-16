@@ -189,10 +189,16 @@ aid intervenes, the full charge is due, the schedule uses the hours or the state
 decision is in the logbook under "Grid charging by price".
 
 Interplay: winter care, the schedule and balancing hold also start charge & hold. If it is already running, the other
-one skips – never two at once. If the full charge begins exactly when the hold of one of these functions ends, it charges the
-battery fully first. Only then is the old target back, and for balancing hold also the stage "Nur beobachten" (observe
-only). The charge limit only acts when charging from PV in mode "Automatik"; it writes nothing during grid charging. If the
-control mode falls back, battery control reports it as usual.
+one skips – never two at once. The charge limit only acts when charging from PV in mode "Automatik"; it writes nothing
+during grid charging. If the control mode falls back, battery control reports it as usual.
+
+After the hold, each of these functions sets the old target again, and so does "Add a module" in the card. This waits
+as long as the battery charges from the grid or you have selected "Entladen" (discharge):
+
+- If the full charge begins exactly at the end of the hold, it charges the battery fully first.
+- If you select "Entladen" right afterwards, the battery discharges down to the target of the hold.
+- Only then is the old target back, and for balancing hold also the stage "Nur beobachten" (observe only).
+- If you change the target yourself in the meantime, yours stays. Only after "Add a module" does the old one come back.
 
 Set the stage in the menu or in the select "Grid charging by price" on the device. The battery control card does not
 know the function yet. First a few nights **"Observe only"**: the logbook shows the plan, "would start" and "ended".

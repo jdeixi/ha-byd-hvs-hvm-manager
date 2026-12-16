@@ -7,7 +7,7 @@
 
 1.x hat für die Ladesperre keinen Ablauf-Test. Die Szenarien hier decken jeden Zweig des Blueprints ab (sperren, erneut
 sperren, lösen bei Ende, lösen bei Schalter aus / anderem Modus, „lädt trotz Sperre“), dazu Fehler am Wechselrichter,
-Neustart, liegengebliebene Schalter und eine volle Schlange.
+Neustart, liegengebliebene Schalter, eine volle Schlange und das Ende, während geladen oder entladen wird (ab 34).
 """
 from __future__ import annotations
 
@@ -271,6 +271,93 @@ def szenarien():
     def c33(s):
         return (not s.notes and s.st[ZIEL] == "15.0" and s.st[ZV] == "0.0"), f"Ziel {s.st[ZIEL]}"
     add("33 nur das alte Ziel ist liegengeblieben", 6, c33, vorher=15)
+
+    # ---- Ende, während aus dem Netz geladen (1.61.4) oder entladen wird (1.61.5): Sperre gleich lösen, Ziel erst danach ----
+    def ziel_auf(s, v=80):
+        """Sekunden, in denen die Ladesperre das alte Ziel zurückstellt."""
+        return [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZIEL and x[4]["value"] == v]
+
+    def nachgeholt(s):
+        return log_mit(s, "wieder 80 % (Laden & Halten war schon beendet)") + log_mit(s, "back to 80 % (charge & hold had already ended)")
+
+    LAEDT, ENTLAEDT = ("lädt der Akku aus dem Netz", "charging from the grid"), ("entlädt der Akku", "is discharging")
+
+    def c_spaeter(sek, woerter=LAEDT, ziel="80.0", los=215):
+        """Sperre bei ``los`` gelöst und gemeldet (mit „danach wieder auf 80“), Ziel einmal zurück bei ``sek`` (None = noch nicht)."""
+        def c(s):
+            aus = [x[0] for x in s.spur if x[1] == "dienst" and x[3] in (MARKER, FLAG) and x[2].endswith("off")]
+            m = [x[2] for x in s.notes]
+            return (anlaesse(s) == ["ende"] and any(w in m[0] for w in woerter) and ("danach wieder auf 80 %" in m[0] or "at 80 % afterwards" in m[0])
+                    and len(aus) == 2 and aus[0] == aus[1] == los and s.st[STM] != BLOCK and s.st[FLAG] == "off"
+                    and ziel_auf(s) == ([sek] if sek else []) and s.st[ZV] == ("0.0" if sek else "80.0")
+                    and len(nachgeholt(s)) == (1 if sek else 0) and s.st[ZIEL] == ziel), \
+                f"Ziel {s.st[ZIEL]} (bei {ziel_auf(s)}), vorher {s.st[ZV]}, aus {aus}, Meldungen {s.notes}, Logbuch {s.logbuch}"
+        return c
+    ENDE = dict(**GESPERRT, vorher=80)
+    voll = lambda ende=None: ([(200, HOLD, "off", LH), (202, ZIEL, "100.0", (None, "vl")), (203, MODUS, "Laden aus Netz", (None, "vl"))]  # noqa: E731
+                              + ([(ende, MODUS, "Automatik", (None, "vl")), (ende + 1, ZIEL, "50.0", (None, "vl"))] if ende else []))
+    add("34 Vollladen beginnt am Ende des Haltens: Ziel 15 s nach dem Laden zurück", 20, c_spaeter(1015), **ENDE, ereignisse=voll(1000))
+    add("35 Vollladen läuft noch: Ziel bleibt 100", 20, c_spaeter(None, ziel="100.0"), **ENDE, ereignisse=voll())
+    add("36 gleich danach von Hand „Laden aus Netz“", 20, c_spaeter(915), **ENDE,
+        ereignisse=[(200, HOLD, "off", U), (205, MODUS, "Laden aus Netz", U), (900, MODUS, "Automatik", None)])
+    add("37 gleich danach von Hand „Entladen“", 20, c_spaeter(915, ENTLAEDT), **ENDE,
+        ereignisse=[(200, HOLD, "off", U), (205, MODUS, "Entladen", U), (900, MODUS, "Automatik", None)])
+    add("38 „Entladen“ läuft noch: Ziel bleibt", 20, c_spaeter(None, ENTLAEDT, "50.0"), **ENDE,
+        ereignisse=[(200, HOLD, "off", U), (205, MODUS, "Entladen", U)])
+    add("39 kurz: Laden zu Ende, bevor es eine Minute ruhig ist – erst der Takt holt das Ziel nach", 12, c_spaeter(300), **ENDE, ereignisse=voll(235))
+
+    def c40(s):
+        return (not s.notes and ziel_auf(s) == [915] and len(nachgeholt(s)) == 1 and bool(log_mit(s, "Entladen")) and s.st[FLAG] == "off"
+                and s.st[ZV] == "0.0"), f"Ziel bei {ziel_auf(s)}, Meldungen {anlaesse(s)}, Logbuch {s.logbuch}"
+    add("40 „Entladen“ schon vor dem Ende: keine Meldung, Ziel danach", 20, c40, **ENDE,
+        ereignisse=[(60, MODUS, "Entladen", U), (200, HOLD, "off", U), (900, MODUS, "Automatik", None)])
+    # der Modus wechselt, während die Sperre gelöst wird: Es zählt der Modus danach
+    add("41 Laden beginnt, während das Lösen noch dauert", 20, c_spaeter(1015, los=231), **ENDE, haengt=[(200, 9999)],
+        ereignisse=[(200, HOLD, "off", LH), (230, MODUS, "Laden aus Netz", (None, "vl")), (1000, MODUS, "Automatik", (None, "vl"))])
+
+    def c42(s):
+        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [232] and not nachgeholt(s) and s.st[ZV] == "0.0"
+                and ("wieder 80 %" in s.notes[0][2] or "back to 80 %" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
+    add("42 Laden endet, während das Lösen noch dauert: Ziel gleich zurück", 10, c42, **ENDE, haengt=[(200, 9999)],
+        ereignisse=[(200, HOLD, "off", LH), (203, MODUS, "Laden aus Netz", (None, "vl")), (210, STM, BLOCK, (None, "fronius")),
+                    (231, MODUS, "Automatik", (None, "vl"))])
+
+    def c_still(s):
+        return not s.spur and not s.notes and s.st[ZV] == "80.0", f"Spur {s.spur[:3]}"
+    add("43 Ziel gemerkt, es wird noch geladen: nichts", 12, c_still, vorher=80, modus="Laden aus Netz", wr="charge_from_grid")
+    add("44 Ziel gemerkt, es wird noch entladen: nichts", 12, c_still, vorher=80, modus="Entladen", wr="discharge_to_grid")
+
+    def c_holt_nach(sek):
+        return lambda s: (ziel_auf(s) == [sek] and not s.notes and len(nachgeholt(s)) == 1 and s.st[ZIEL] == "80.0" and s.st[ZV] == "0.0",
+                          f"Ziel bei {ziel_auf(s)}, Logbuch {s.logbuch}")
+    add("45 Akku-Modus nicht lesbar: wartet nicht", 6, c_holt_nach(300), vorher=80, modus="unavailable")
+    add("46 Laden endet während HA aus: der Start holt das Ziel nach", 12, c_holt_nach(480), vorher=80, modus="Laden aus Netz", wr="charge_from_grid",
+        ha_aus=[(310, 480)], ereignisse=[(400, MODUS, "Automatik", None)])
+
+    def c47(s):
+        return (anlaesse(s) == ["ende"] and not ziel_auf(s) and s.st[ZIEL] == "50.0" and not any("%" in x[2] for x in s.notes)
+                and ("darf wieder laden" in s.notes[0][2] or "may charge again" in s.notes[0][2])), f"Meldungen {s.notes}"
+    add("47 „Entladen“ ohne gemerktes Ziel: Meldung wie bisher", 6, c47, **GESPERRT, vorher=9,
+        ereignisse=[(60, HOLD, "off", U), (65, MODUS, "Entladen", U)])
+
+    def c48(s):
+        m = [x[2] for x in s.notes]
+        return (anlaesse(s) == ["fehler", "ende"] and ("steht noch auf" in m[0] or "is still" in m[0]) and any(w in m[1] for w in LAEDT)
+                and ziel_auf(s) == [1015] and s.st[MARKER] == "off"), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
+    add("48 Lösen scheitert beim Laden: erst „Fehler“, dann „steht danach wieder auf“", 20, c48, **ENDE, haengt=[(200, 590)],
+        ereignisse=[(200, HOLD, "off", LH), (203, MODUS, "Laden aus Netz", (None, "vl")), (210, STM, BLOCK, (None, "fronius")),
+                    (1000, MODUS, "Automatik", (None, "vl"))])
+    add("49 Ziel beim Entladen von Hand geändert: am Ende kommt trotzdem das alte", 20, c_spaeter(915, ENTLAEDT), **ENDE,
+        ereignisse=[(200, HOLD, "off", U), (205, MODUS, "Entladen", U), (500, ZIEL, "20.0", U), (900, MODUS, "Automatik", None)])
+
+    def c50(s):
+        return ziel_auf(s, 10) == [300] and s.st[ZV] == "0.0", f"Ziel bei {ziel_auf(s, 10)}"
+    add("50 altes Ziel genau 10", 6, c50, vorher=10)
+
+    def c51(s):
+        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [91] and not nachgeholt(s)), f"Ziel bei {ziel_auf(s)}, Logbuch {s.logbuch}"
+    add("51 erst Ladesperre aus, gleich danach Halten aus: Ziel mit der Meldung zurück, kein Nachholen", 3, c51, **ENDE,
+        ereignisse=[(60, FLAG, "off", U), (62, HOLD, "off", U)])
     return R
 
 

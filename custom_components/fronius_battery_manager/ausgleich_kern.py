@@ -1,6 +1,6 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.3 (mit dem
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.5 (mit dem
 frischen Merker aus 1.44.3). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
 und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -9,8 +9,8 @@ Fenster (70 %) – das Haus entlädt den Akku hinein – und hält bis zur Endze
 Fenster prüft sie nach einigen Minuten Zellspannung und Spreizung (verfehlt → Ende) und endet, wenn die Spreizung lange
 genug klein ist. Abbruch bei hoher Zelle, hohem Ladestand, Stromausfall, Entladesperre, anderem Akku-Modus, tiefer Zelle
 im Halten oder wenn das obere Ziel nicht erreicht wird. Von Hand geändert: heraushalten. Nach dem Ende steht das Ziel wie
-vorher und die Stufe auf „Nur beobachten“; wird gerade aus dem Netz geladen (etwa vom Vollladen), erst nach dem Laden.
-Schreibt nie selbst in den Wechselrichter.
+vorher und die Stufe auf „Nur beobachten“; wird gerade aus dem Netz geladen (etwa vom Vollladen) oder von Hand entladen,
+erst danach. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -34,7 +34,7 @@ from .lastspitzen_kern import _json, _nativ
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Ausgleichs-Halten“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
-AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
+AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
 UHR = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 UNBEKANNT = re.compile(r"00:00:00$")  # „zuletzt voll“ genau 00:00:00 = noch nicht bekannt
 LAEUFT = ("laden", "senken", "fenster", "ende")
@@ -308,15 +308,18 @@ class Ausgleich:
         geaendert = w.geaendert(r.halten)
         aus_seit = (j - geaendert).total_seconds() if halten == "off" and w.gibt_es(r.halten) and geaendert else 0
         # „ende“ nicht, solange aus dem Netz geladen wird (und 30 s danach): Beginnt das Vollladen genau am Ende des Haltens,
-        # merkt es sich das Ziel von hier und stellt es am Schluss wieder ein – erst dann ist das alte Ziel dran (1.61.3)
+        # merkt es sich das Ziel von hier und stellt es am Schluss wieder ein – erst dann ist das alte Ziel dran (1.61.3).
+        # Ebenso, solange von Hand entladen wird und das alte Ziel zurückkäme (1.61.5): „Entladen“ endet, sobald der Ladestand
+        # nicht über dem Ziel liegt. Hat jemand das Ziel inzwischen selbst geändert, bleibt es ohnehin: gleich aufräumen.
         modus_seit = w.geaendert(r.modus) if w.gibt_es(r.modus) else None
-        laedt = st(r.modus) == LADEN or (modus_seit is not None and (j - modus_seit).total_seconds() < 30)
+        belegt = bool(st(r.modus) == LADEN or (st(r.modus) == ENTLADEN and m_z >= 10 and ziel_jetzt == m_g)
+                      or (modus_seit is not None and (j - modus_seit).total_seconds() < 30))
         aufgabe = ""
         if not bereit:
             pass
         elif laeuft:
             if halten == "off":
-                aufgabe = "ende" if aus_seit >= 30 and not laedt else ""
+                aufgabe = "ende" if aus_seit >= 30 and not belegt else ""
             elif m_s == "ende":
                 aufgabe = "schalter_aus" if bis_jetzt > 0 and jetzt - bis_jetzt >= 600 else ""
             elif ziel_jetzt != m_g or bis_jetzt != m_e:

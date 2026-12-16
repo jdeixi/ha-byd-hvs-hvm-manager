@@ -2,7 +2,7 @@
 
   python3 dev/s1/ladesperre_fehlerprobe.py
 
-Stand 09.12.: 46 von 47 gefangen, die übrige ist gleichwertig (siehe ``GLEICHWERTIG``).
+Stand 16.12.: 64 von 68 gefangen, die übrigen vier sind gleichwertig (siehe ``GLEICHWERTIG``).
 """
 from pathlib import Path
 import sys
@@ -31,9 +31,9 @@ M = [
  ('automatik = w.zustand(r.modus) == AUTOMATIK', 'automatik = w.zustand(r.modus) != "Entladen"'),
  ('entladesperre = r.halten_merker not in ("", None) and w.zustand(r.halten_merker) == "on"', 'entladesperre = False'),
  ('soll = an and sperre and automatik and not entladesperre', 'soll = an and sperre and automatik'),
- ('if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or vorher >= 20) and (a.id == "halten" or ruhig):'),
- ('if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or vorher >= 10) and ruhig:'),
- ('if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff) and (a.id == "halten" or ruhig):'),
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher >= 20 and not belegt)) and (a.id == "halten" or ruhig):'),
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and ruhig:'),
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff) and (a.id == "halten" or ruhig):'),
  ('if eingriff and wr == e.opt_sperren:\n                yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)\n            geloest',
   'if eingriff:\n                yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)\n            geloest'),
  ('yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)\n            geloest', 'yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 30)\n            geloest'),
@@ -56,13 +56,42 @@ M = [
  ('grund = t["grund_aus"] if not sperre else', 'grund = t["grund_aus"] if sperre else'),
  ('yield Logbuch(t["log"], t["geloest"].format(grund=grund), r.sperre)', 'yield Logbuch(t["log"], t["geloest"].format(grund=grund), r.halten)'),
  ('if a.id == "laedt":', 'if a.id in ("laedt", "takt"):'),
+ # Ende, während geladen oder entladen wird
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher > 10 and not belegt)) and (a.id == "halten" or ruhig):'),
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and not belegt and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
+ ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == LADEN'),
+ ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == ENTLADEN'),
+ ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = not automatik'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10 and not belegt'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher > 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10 and w.zustand(r.modus) != LADEN'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10 and w.zustand(r.modus) != ENTLADEN'),
+ ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10 and w.zustand(r.modus) == AUTOMATIK'),
+ ('if not sperre and not eingriff:', 'if True:'),
+ ('if not sperre and not eingriff:', 'if not eingriff:'),
+ ('if not sperre and not eingriff:', 'if not sperre:'),
+ ('if geloest and vorher >= 10 and not zurueck:', 'if geloest and not zurueck:'),
+ ('if geloest and vorher >= 10 and not zurueck:', 'if vorher >= 10 and not zurueck:'),
+ ('if geloest and vorher >= 10 and not zurueck:', 'if geloest and vorher >= 10 and belegt:'),
+ ('was = t["ende_entladen"] if w.zustand(r.modus) == ENTLADEN else t["ende_laden"]', 'was = t["ende_laden"]'),
+ ('"nachgeholt": "target state of charge back to {v} %', '"nachgeholt": "target SOC back to {v} %'),
+ ('"ende_entladen": "entlädt der Akku"', '"ende_entladen": "entladen"'),
  ('"titel_laedt": "Battery – charge block has no effect"', '"titel_laedt": "Battery – charge block not effective"'),
  ('"erneut": "erneut gesperrt (Steuermodus stand auf „{wr}“)"', '"erneut": "erneut gesperrt (Steuermodus war „{wr}“)"'),
  ('" Target state of charge back to {v} %."', '" Target SOC back to {v} %."'),
 ]
 
 # „geloest“ zählt nur, wenn eingegriffen wurde – ohne Eingriff ist es egal, ob „not eingriff or …“ davorsteht
-GLEICHWERTIG = {'geloest = not eingriff or w.zustand(r.steuermodus) != e.opt_sperren'}
+# „belegt“ in der ersten Bedingung spart nur den leeren Durchlauf: Ob das Ziel zurückkommt, entscheidet danach „zurueck“
+GLEICHWERTIG = {
+ 'geloest = not eingriff or w.zustand(r.steuermodus) != e.opt_sperren',
+ ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):',
+  'if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
+ ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == LADEN'),
+ ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == ENTLADEN'),
+}
 
 if __name__ == "__main__":
     sys.exit(0 if probe("ladesperre_kern.py", "ladesperre_s1.py", M, GLEICHWERTIG) else 1)

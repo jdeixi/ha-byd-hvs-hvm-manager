@@ -1,17 +1,17 @@
 // Baustein 2 im Wegwerf-HA (Z-033): Ladesperre der Integration mit Nachbau fronius_modbus und den Helfern von 1.x.
 //   sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_ladesperre_ha.mjs <Ordner>
 // Prüft: Stufe aus tut nichts, Dialog (Speicher-Steuermodus ist Pflicht), Probelauf „Nur beobachten“ (sperren und lösen nur
-// im Schatten), ganzer Ablauf aktiv (sperren, von außen umgestellt → erneut sperren, Ende mit Ziel zurück), anderer
-// Akku-Modus löst und sperrt wieder, Fehler beim Sperren (eine Meldung), alte Automation „Ladesperre“ an (nur
+// im Schatten), ganzer Ablauf aktiv (sperren, von außen umgestellt → erneut sperren, Ende mit Ziel zurück), Ende beim
+// „Entladen“ (Sperre gleich gelöst, Ziel erst danach zurück), anderer Akku-Modus löst und sperrt wieder, Fehler beim Sperren (eine Meldung), alte Automation „Ladesperre“ an (nur
 // beobachten, Hinweis unter „Reparaturen“). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche
-// Schreibvorgänge und Meldungen wie 2.0. Laden & Halten und Steuerung von 2.0 bleiben aus. Dauert etwa 12 Minuten.
+// Schreibvorgänge und Meldungen wie 2.0. Laden & Halten und Steuerung von 2.0 bleiben aus. Dauert etwa 15 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2 (Ladesperre seit 1.33.0 unverändert)
+const BP_COMMIT = process.env.BP_COMMIT || "fecbf5c"; // v1.61.5 (B-133)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -209,6 +209,32 @@ const liste4 = await geschrieben(), meldungen4 = (await pushes()).map((m) => [m.
 check("Schreibvorgänge: sperren, erneut sperren, lösen", J(liste4) === J([["steuermodus", "block_charging"], ["steuermodus", "block_charging"], ["steuermodus", "auto"]]), J(liste4));
 await ruhe();
 
+// ---- 4b) Ende beim „Entladen“: Sperre gleich lösen, das alte Ziel erst danach (1.61.5) ----
+// (die Akku-Steuerung bleibt hier aus, den Modus stellt der Test; mit ihr zusammen: test_halten_vollladen_ha.mjs)
+async function endeBeimEntladen(wer) {
+  const t = await haJetzt();
+  await karte();
+  await bis(async () => (await wert(LSM)) === "on" && (await pushes()).length === 1, 40000);
+  await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+  await svc("input_select", "select_option", { entity_id: MODUS, option: "Entladen" });
+  const weg = (await bis(async () => (await wert(LSM)) === "off" && (await wert(FLAG)) === "off" && (await wert(SM)) === "auto", 60000)) !== null;  // bis zu zwei Läufe je 15 s
+  const p = await bis(async () => (await pushes()).find((m) => m.title === "Akku – Ladesperre beendet"), 10000);
+  await sleep(65000);  // erst nach einer ruhigen Minute holt der Lauf zum Moduswechsel das Ziel nach (sonst der 5-Minuten-Takt)
+  check(`${wer}, Ende beim „Entladen“: Sperre gelöst, Ziel bleibt 30, altes Ziel 40 gemerkt`, weg && Number(await wert(ZIEL)) === 30 && Number(await wert(ZV)) === 40,
+    J({ ziel: await wert(ZIEL), zv: await wert(ZV), wr: await wert(SM) }));
+  check(`${wer}, Ende beim „Entladen“: Meldung „steht danach wieder auf 40 %“`, p?.message === "Laden & Halten ist beendet, die Ladesperre ist gelöst. "
+    + "Gerade entlädt der Akku – der Ziel-Ladestand steht danach wieder auf 40 %.", p?.message);
+  await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+  check(`${wer}, nach dem „Entladen“: Ziel 40, „Ziel vorher“ 0`, (await bis(async () => Number(await wert(ZIEL)) === 40 && Number(await wert(ZV)) === 0, 30000)) !== null,
+    J({ ziel: await wert(ZIEL), zv: await wert(ZV) }));
+  const L = await bis(async () => { const l = (await logbuch(t)).filter((m) => m.startsWith("Ziel-Ladestand wieder")); return l.length ? l : null; }, 15000);
+  check(`${wer}: Logbuch „Ziel-Ladestand wieder 40 % (Laden & Halten war schon beendet)“`, J(L) === J(["Ziel-Ladestand wieder 40 % (Laden & Halten war schon beendet)"]), J(L));
+  const r = J([await geschrieben(), (await pushes()).map((m) => [m.title, m.message]), L]);
+  await ruhe(); await sleep(20000); await nachbau({ liste_leeren: true }); await svc("nachbau_handy", "leeren");
+  return r;
+}
+const entladen4 = await endeBeimEntladen("2.0");
+
 // ---- 5) Anderer Akku-Modus löst, Automatik sperrt wieder ----
 await karte();
 await bis(async () => (await wert(LSM)) === "on", 30000);
@@ -221,7 +247,7 @@ check("Logbuch „gelöst (Akku-Modus „Laden aus Netz“), Laden & Halten läu
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
 check("Automatik: wieder gesperrt", (await bis(async () => (await wert(SM)) === "block_charging" && (await wert(LSM)) === "on", 30000)) !== null, await wert(SM));
 await ruhe();
-await sleep(20000);  // der Lauf zu „Ladesperre aus“ (15 s) ist durch
+await sleep(60000);  // bis zu drei Läufe (Modus, Halten, Ladesperre) warten nacheinander je 15 s; erst dann ist die Schlange leer
 
 // ---- 6) Fehler beim Sperren: eine Meldung (ein Versuch), Ende ohne „beendet“ ----
 // erst Laden & Halten, dann die Ladesperre: so versucht nur ein Lauf zu sperren (beide zugleich: zwei Versuche, zwei
@@ -282,6 +308,9 @@ await sleep(2000);
 check("1.x: gleiche Schreibvorgänge wie 2.0", J(await geschrieben()) === J(liste4), J(await geschrieben()));
 check("1.x: gleiche Meldungen wie 2.0", J((await pushes()).map((m) => [m.title, m.message])) === J(meldungen4),
   J({ bp: (await pushes()).map((m) => m.title), neu: meldungen4.map((m) => m[0]) }));
+await ruhe(); await sleep(20000); await nachbau({ liste_leeren: true }); await svc("nachbau_handy", "leeren");
+const entladen1x = await endeBeimEntladen("1.x");
+check("1.x, Ende beim „Entladen“: gleiche Schreibvorgänge, Meldungen und Logbuch wie 2.0", entladen1x === entladen4, entladen1x);
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

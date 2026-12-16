@@ -1,13 +1,14 @@
 """Ladesperre beim Halten ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5 (dort
-seit 1.33.0 unverändert). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
-und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.5. Ziel ist
+dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
+und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Ergänzt Laden & Halten: Solange es läuft und der Schalter „Ladesperre“ an ist, steht der Speicher-Steuermodus auf
 „Laden sperren“ (block_charging). Endet Laden & Halten, wird die Sperre gelöst, der Schalter aus- und der Ziel-Ladestand
-zurückgestellt. Hält Laden & Halten über die Entladesperre, sperrt die Ladesperre nicht (der Steuermodus kann nicht
-beides).
+zurückgestellt. Wird dann gerade aus dem Netz geladen (etwa vom Vollladen) oder von Hand entladen, löst sie die Sperre
+trotzdem sofort, das alte Ziel kommt aber erst danach zurück. Hält Laden & Halten über die Entladesperre, sperrt die
+Ladesperre nicht (der Steuermodus kann nicht beides).
 
 **Wie Home Assistant (mode: queued, max 10):** Der Blueprint hat keine Bedingung und keine obersten Variablen, die vom
 Zustand abhängen – alles wird im Lauf gelesen (nach der Pause von 15 s bei „halten“, „sperre“, „modus“).
@@ -36,7 +37,7 @@ from .ablauf import (
     zahl,
 )
 
-AUTOMATIK = "Automatik"
+AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"  # Optionen des Akku-Modus (auch englisch)
 NICHT_DA = ("unavailable", "unknown", "none", "")
 
 TEXTE = {
@@ -47,6 +48,11 @@ TEXTE = {
         "titel_laedt": "Akku – Ladesperre wirkt nicht",
         "ende_ok": "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto).",
         "ende_ziel": " Ziel-Ladestand wieder {v} %.",
+        "ende_spaeter": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade {was} – der Ziel-Ladestand steht danach "
+                        "wieder auf {v} %.",
+        "ende_laden": "lädt der Akku aus dem Netz",
+        "ende_entladen": "entlädt der Akku",
+        "nachgeholt": "Ziel-Ladestand wieder {v} % (Laden & Halten war schon beendet)",
         "ende_nicht": "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „{ist}“ – der Akku lädt NICHT. "
                       "Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
         "sperre_ok": "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel {ziel} %. Nach unten hält die "
@@ -69,6 +75,11 @@ TEXTE = {
         "titel_laedt": "Battery – charge block has no effect",
         "ende_ok": "Charge & hold has ended – the battery may charge again (control mode auto).",
         "ende_ziel": " Target state of charge back to {v} %.",
+        "ende_spaeter": "Charge & hold has ended, the charge block is lifted. The battery is {was} right now – the target "
+                        "state of charge will be back at {v} % afterwards.",
+        "ende_laden": "charging from the grid",
+        "ende_entladen": "discharging",
+        "nachgeholt": "target state of charge back to {v} % (charge & hold had already ended)",
         "ende_nicht": "Charge & hold has ended, but the control mode is still “{ist}” – the battery is NOT charging. Check "
                       "the inverter or fronius_modbus; retrying every 5 minutes.",
         "sperre_ok": "Charging blocked (PV and grid) while charge & hold is running – target {ziel} %. Downwards the "
@@ -170,11 +181,15 @@ class Ladesperre:
         entladesperre = r.halten_merker not in ("", None) and w.zustand(r.halten_merker) == "on"
         soll = an and sperre and automatik and not entladesperre
         vorher = zahl(w.zustand(r.ziel_vorher), 0)
+        # Solange aus dem Netz geladen (Vollladen: 100 %) oder entladen wird, gehört das Ziel diesem Modus: das alte bleibt
+        # gemerkt und kommt 15 s nach dem Moduswechsel oder im 5-Minuten-Takt (1.61.4, 1.61.5). Sonst hörte das Laden beim
+        # alten Ziel auf, und „Entladen“ endete sofort, wenn der Ladestand nicht darüber liegt.
+        belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)
         ziel = zahl(w.zustand(r.ziel), 0)
         ruhig = self._ruhig(w)
 
-        # ---------- Laden & Halten ist aus (gleich warum): Sperre lösen, Schalter aus, Ziel zurück ----------
-        if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):
+        # ---------- Laden & Halten ist aus (gleich warum): Sperre lösen, Schalter aus, Ziel zurück (nicht, solange belegt) ----------
+        if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):
             if eingriff and wr == e.opt_sperren:
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
                 yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)
@@ -183,12 +198,18 @@ class Ladesperre:
                 yield Aufruf("input_boolean.turn_off", r.merker)
             if sperre:
                 yield Aufruf("input_boolean.turn_off", r.sperre)
-            if vorher >= 10:
+            zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)  # neu lesen: das Lösen kann dauern
+            if zurueck:
                 yield Aufruf("input_number.set_value", r.ziel, {"value": min([100, vorher])}, weiter=True)
                 yield Aufruf("input_number.set_value", r.ziel_vorher, {"value": 0})
+                if not sperre and not eingriff:  # nachgeholt: Sperre und Schalter sind schon lange aus
+                    yield Logbuch(t["log"], t["nachgeholt"].format(v=ganz(vorher)), r.sperre)
             # melden nur, wenn wirklich gesperrt war: beim Ende einmal, misslungenes Lösen beim ersten Mal
             if eingriff and (geloest or a.id != "takt"):
-                if geloest:
+                if geloest and vorher >= 10 and not zurueck:
+                    was = t["ende_entladen"] if w.zustand(r.modus) == ENTLADEN else t["ende_laden"]
+                    text = t["ende_spaeter"].format(was=was, v=ganz(vorher))
+                elif geloest:
                     text = t["ende_ok"] + (t["ende_ziel"].format(v=ganz(vorher)) if vorher >= 10 else "")
                 else:
                     text = t["ende_nicht"].format(ist=w.zustand(r.steuermodus))

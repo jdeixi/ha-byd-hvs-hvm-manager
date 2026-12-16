@@ -9198,8 +9198,8 @@
    }
   },
   {
-   "name": "93 gleich danach von Hand „Entladen“: wartet nicht",
-   "minuten": 6,
+   "name": "93 gleich danach von Hand „Entladen“: Ziel erst danach zurück",
+   "minuten": 16,
    "welt": {
     "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
     "halten": "on",
@@ -9212,13 +9212,19 @@
       "input_select.akku_modus",
       "Entladen",
       "nutzer"
+     ],
+     [
+      800,
+      "input_select.akku_modus",
+      "Automatik",
+      null
      ]
     ]
    },
    "de": {
     "spur": [
      [
-      300,
+      900,
       "dienst",
       "input_number.set_value",
       "input_number.akku_ziel_ladestand",
@@ -9227,7 +9233,7 @@
       }
      ],
      [
-      300,
+      900,
       "dienst",
       "input_text.set_value",
       "input_text.akku_winter_schonung_merker",
@@ -9236,7 +9242,7 @@
       }
      ],
      [
-      300,
+      900,
       "logbuch",
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
@@ -9253,7 +9259,7 @@
      "input_number.akku_halten_reserve_vorher": "0.0",
      "input_number.akku_vollladen_tage": "14.0",
      "input_number.akku_ziel_ladestand": "80.0",
-     "input_select.akku_modus": "Entladen",
+     "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_winter_schonung": "Aktiv",
      "input_text.akku_vollladen_werte": "",
@@ -9268,7 +9274,7 @@
    "en": {
     "spur": [
      [
-      300,
+      900,
       "dienst",
       "input_number.set_value",
       "input_number.akku_ziel_ladestand",
@@ -9277,7 +9283,7 @@
       }
      ],
      [
-      300,
+      900,
       "dienst",
       "input_text.set_value",
       "input_text.akku_winter_schonung_merker",
@@ -9286,7 +9292,7 @@
       }
      ],
      [
-      300,
+      900,
       "logbuch",
       "Battery winter care",
       "ended · target back to 80 %",
@@ -9303,7 +9309,7 @@
      "input_number.akku_halten_reserve_vorher": "0.0",
      "input_number.akku_vollladen_tage": "14.0",
      "input_number.akku_ziel_ladestand": "80.0",
-     "input_select.akku_modus": "Entladen",
+     "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_winter_schonung": "Aktiv",
      "input_text.akku_vollladen_werte": "",
@@ -9317,7 +9323,7 @@
    }
   },
   {
-   "name": "94 „Entladen“ erst seit 20 s: beim nächsten Takt",
+   "name": "94 eigenes Ziel, „Entladen“ erst seit 20 s: beim nächsten Takt",
    "minuten": 11,
    "welt": {
     "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
@@ -9326,6 +9332,12 @@
     "ziel": "10.0",
     "bis": 1796830400,
     "ereignisse": [
+     [
+      215,
+      "input_number.akku_ziel_ladestand",
+      "50.0",
+      "nutzer"
+     ],
      [
       280,
       "input_select.akku_modus",
@@ -9339,15 +9351,6 @@
      [
       600,
       "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      600,
-      "dienst",
       "input_text.set_value",
       "input_text.akku_winter_schonung_merker",
       {
@@ -9358,7 +9361,7 @@
       600,
       "logbuch",
       "Akku Winter-Schonung",
-      "beendet · Ziel wieder 80 %",
+      "beendet",
       "input_select.akku_winter_schonung"
      ]
     ],
@@ -9371,7 +9374,7 @@
      "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
      "input_number.akku_halten_reserve_vorher": "0.0",
      "input_number.akku_vollladen_tage": "14.0",
-     "input_number.akku_ziel_ladestand": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
      "input_select.akku_modus": "Entladen",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_winter_schonung": "Aktiv",
@@ -9389,15 +9392,6 @@
      [
       600,
       "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      600,
-      "dienst",
       "input_text.set_value",
       "input_text.akku_winter_schonung_merker",
       {
@@ -9408,7 +9402,7 @@
       600,
       "logbuch",
       "Battery winter care",
-      "ended · target back to 80 %",
+      "ended",
       "input_select.akku_winter_schonung"
      ]
     ],
@@ -9421,7 +9415,7 @@
      "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
      "input_number.akku_halten_reserve_vorher": "0.0",
      "input_number.akku_vollladen_tage": "14.0",
-     "input_number.akku_ziel_ladestand": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
      "input_select.akku_modus": "Entladen",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_winter_schonung": "Aktiv",
@@ -9654,6 +9648,406 @@
      "input_number.akku_halten_reserve_vorher": "0.0",
      "input_number.akku_vollladen_tage": "14.0",
      "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "97 „Entladen“ läuft noch: nichts",
+   "minuten": 31,
+   "welt": {
+    "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
+    "halten": "on",
+    "vorher": "7.0",
+    "ziel": "10.0",
+    "bis": 1796830400,
+    "ereignisse": [
+     [
+      220,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "98 Ziel beim „Entladen“ von Hand geändert: beim nächsten Takt aufgeräumt, es bleibt",
+   "minuten": 11,
+   "welt": {
+    "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":80.0,\"g\":10}",
+    "halten": "on",
+    "vorher": "7.0",
+    "ziel": "10.0",
+    "bis": 1796830400,
+    "ereignisse": [
+     [
+      220,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ],
+     [
+      400,
+      "input_number.akku_ziel_ladestand",
+      "50.0",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Winter-Schonung",
+      "beendet",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery winter care",
+      "ended",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "99 „Entladen“, kein altes Ziel gemerkt: räumt gleich auf",
+   "minuten": 6,
+   "welt": {
+    "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":9,\"g\":10}",
+    "halten": "on",
+    "vorher": "7.0",
+    "ziel": "10.0",
+    "bis": 1796830400,
+    "ereignisse": [
+     [
+      220,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Winter-Schonung",
+      "beendet",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery winter care",
+      "ended",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Entladen",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "100 „Entladen“, altes Ziel genau 10: wartet",
+   "minuten": 16,
+   "welt": {
+    "merker": "{\"s\":\"an\",\"t\":1796823000,\"e\":1796830400,\"z\":10,\"g\":15}",
+    "halten": "on",
+    "vorher": "7.0",
+    "ziel": "15.0",
+    "bis": 1796830400,
+    "ereignisse": [
+     [
+      220,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ],
+     [
+      800,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 10.0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Winter-Schonung",
+      "beendet · Ziel wieder 10 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"s\":\"fertig\",\"t\":1796823000}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 10.0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796823000}"
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery winter care",
+      "ended · target back to 10 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:33:20",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "10.0",
+     "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_winter_schonung": "Aktiv",
      "input_text.akku_vollladen_werte": "",
