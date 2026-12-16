@@ -52,12 +52,11 @@ Neu:
   Battery Manager → Gerät, Zeile „Version …“). Vorher zeigte HA sie nirgends.
 - Diagnose: Ziele von Meldungen (`notify.…`, meist mit dem Namen des Handys) und Links werden in der ganzen Datei
   ersetzt, auch in Fehlertexten der Funktionen. Vorher konnte der Dienst einer fehlgeschlagenen Meldung darin stehen.
-- Anleitung für 2.0, Deutsch und Englisch (`docs/anleitung.md`, `docs/guide.md`): Voraussetzungen, Installieren, Umzug
-  von 1.x, Funktionen einschalten (Stufen, welche alte Automation jede Funktion ersetzt), Aufräumen, zurück zu 1.x,
-  nach jedem Update, wenn etwas nicht klappt. Dazu „HA Container oder Core“ (ohne Marketplace kopieren, Tageslogs auf
-  einem NAS über ein Volume, Netzwerk), „Alles entfernen“ (erst die Steuerung zurückstellen – Löschen setzt am
-  Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
-  (aktivieren, wieder aus). Noch ohne Bilder.
+- Vollständige Anleitung, Deutsch und Englisch, mit Bildern. Drei Seiten: Anleitung (`docs/anleitung.md`,
+  `docs/guide.md`: von byd_hvs über Dashboard und Warnungen bis Umzug von 1.x, Updates, HA Container oder Core,
+  Fehlersuche und „Alles entfernen“), Karten (`docs/karten.md`, `docs/cards.md`) und Akku-Steuerung
+  (`docs/steuerung.md`, `docs/control.md`). Sie kommt ohne die Anleitung von 1.x aus. Dazu eine neue README. Die Links
+  in Dialogen und Reparatur-Hinweisen zeigen jetzt auf diese Anleitung.
 
 Nachgezogen aus 1.x v1.47.0 bis v1.61.6 (Integration 1.5.0):
 

@@ -5,310 +5,409 @@
 
 Deutsch: [anleitung.md](anleitung.md)
 
+The guide has three pages:
+
+| Page | What it covers |
+|---|---|
+| **This page** | setup, warnings, archive, moving from 1.x, updates, troubleshooting |
+| [Cards](cards.md) | reading and using the cards |
+| [Battery control](control.md) | controlling the inverter: charging from the grid, charge & hold, brakes and more |
+
 **Contents**
-1. [What 2.0 is](#1-what-20-is)
-2. [Requirements](#2-requirements)
-3. [Install](#3-install)
-4. [Move from 1.x](#4-move-from-1x)
-5. [Switch functions on](#5-switch-functions-on)
-6. [Clean up](#6-clean-up)
-7. [Back to 1.x](#7-back-to-1x)
-8. [After every update](#8-after-every-update)
-9. [Troubleshooting](#9-troubleshooting)
-10. [Remove everything](#10-remove-everything)
 
-## 1. What 2.0 is
+- [What it does](#what-it-does)
+- [Requirements](#requirements)
+- [1. Set up byd_hvs](#set-up-byd_hvs)
+- [2. Install and set up](#install-and-set-up)
+- [3. Create the dashboard](#create-the-dashboard)
+- [4. Warnings on your phone](#warnings-on-your-phone)
+- [5. Archive, BMS log and meters](#archive-bms-log-and-meters)
+- [6. Battery control](#battery-control)
+- [Bring in old data](#bring-in-old-data)
+- [Experimental sensors](#experimental-sensors)
+- [Moving from 1.x](#moving-from-1x)
+- [After every update](#after-every-update)
+- [HA Container or Core](#ha-container-or-core)
+- [If something does not work](#if-something-does-not-work)
+- [Remove everything](#remove-everything)
 
-One integration instead of many parts. It replaces the 1.x companion integration, the card package and the blueprints:
+## What it does
 
-- **Battery data:** polling of byd_hvs, BMS log, daily archive, daily logs, key figures.
-- **Cards:** come with the integration. You do not add a resource.
-- **Warnings:** cell and early warning without a blueprint.
-- **Control:** all functions of the 1.x control blueprints, in Python. Writing goes through fronius_modbus.
+One integration for the BYD battery (HVS/HVM) on a Fronius GEN24. It brings everything along:
 
-Every function has a **level**:
-- **Off:** does nothing.
-- **Observe only:** writes nothing and sends nothing. The logbook shows what 2.0 would have done.
-- **Active:** switches the inverter.
+- **Cards:** every cell of the battery, a whole day to play back, history & report, battery balance, PV statistics.
+- **Warnings** on your phone: cell too low, spread too large, BMS error, a module getting weaker.
+- **Archive:** every day of the battery is kept, plus the event log of the BMS.
+- **Battery control:** charging from the grid, charge & hold, schedule, cell protection. It writes through
+  fronius_modbus.
 
-**During the transition** the control still works on the 1.x helpers (battery mode, target state of charge,
-switches …). The battery control card reads them too. So for now 2.0 needs the 1.x helper package.
+![Overview](bilder/en/01-overview.png)
 
-## 2. Requirements
+You can stop after any stage. Everything up to there works on its own:
 
-- Home Assistant 2024.11 or newer: HA OS, Container or Core ([what differs with Container and Core](#ha-container-or-core)).
-- The **byd_hvs** integration, with the module sensors ("Aggregate modules") and the balancing sensor.
-- For the control: the **fronius_modbus** integration and the 1.x helper package.
-- For the daily archive: the HA recorder (SQLite, MariaDB or PostgreSQL). It is normally running already.
+| Stage | Steps |
+|---|---|
+| **Show:** cards, archive, BMS log | 1 to 3 |
+| **Warn:** messages on your phone | 4 and 5 |
+| **Control:** only with a Fronius GEN24 Plus | 6 |
 
-During setup the dialog checks this and shows ✓ (found), ✗ (missing) or – (cannot be checked yet). You can set it up
-with ✗ as well. The integration then reminds you under **Settings → Repairs**.
+## Requirements
 
-## 3. Install
+- Home Assistant **2024.11 or newer**: HA OS, Container or Core
+  ([what differs with Container and Core](#ha-container-or-core)).
+- BYD Battery-Box Premium **HVS or HVM**. The battery (BMU) must be reachable in your home network, at the same address
+  you use for BYD Be Connect.
+- The **byd_hvs** integration (step 1).
+- For the control part: a Fronius **GEN24 Plus** and the **fronius_modbus** integration
+  ([details](control.md#requirements)).
+- For statistics, balance and timeline: the **energy dashboard** of Home Assistant with solar, grid and battery.
 
-The repository is not public yet. Once it is:
+The display has been checked on an HVS with one tower. HVM and several towers have been tested with simulated data.
 
-1. **Marketplace** → ⋮ → **Custom repositories** → address of this repository, type **Integration**.
-2. Download "Fronius Battery Manager".
-3. Restart Home Assistant.
+> **Marketplace or HACS?** Since Home Assistant 2026.11, HACS is built in and called **Marketplace**. This guide uses
+> the new name. In older versions, open HACS instead and restart Home Assistant after installing an integration.
+
+## Set up byd_hvs
+
+**Step 1.** All battery data comes through the **byd_hvs** integration ("BYD HVS/HVM/LVS Battery").
+
+1. **Settings → Marketplace** → search for "BYD" → open the entry by **bbr111** → **Install**.
+2. **Settings → Devices & services → Add integration** → "BYD". Enter the address of the battery.
+   ([↗ Start setup](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs))
+3. In byd_hvs, open **Configure** (cogwheel):
+   - Switch on **Aggregate modules**. Without it there is no cell data and the cards stay empty.
+   - Set the polling interval to 30 to 60 s. The default is 600 s.
+4. **Enable the balancing sensor:** in byd_hvs open **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**. With
+   several towers, one per tower. Without it the cards cannot show which cells are being balanced.
+
+> **Only one connection:** The battery usually accepts only one connection. While BYD Be Connect or a logger on a PC is
+> running, values are missing from time to time. Close Be Connect after use.
+
+## Install and set up
+
+**Step 2.** The repository is not public yet. Once it is:
+
+1. **Settings → Marketplace → Add via link** → `https://github.com/jdeixi/ha-fronius-battery-manager` → **Add**. In
+   HACS: ⋮ → **Custom repositories**, type **Integration**.
+2. Open "Fronius Battery Manager" → **Install**. Then **restart** Home Assistant.
 
 Without the Marketplace: copy the folder `custom_components/fronius_battery_manager` to `/config/custom_components/` and
 restart.
 
-**Do you have 1.x?** Then continue with [Move from 1.x](#4-move-from-1x). Otherwise:
+**Do you have 1.x?** Then read [Moving from 1.x](#moving-from-1x) first. Otherwise:
 
-4. **Settings → Devices & services → Add integration** → "Fronius Battery Manager".
-5. Enter the polling interval, the BMS log interval and, if you like, the battery address → **Submit**.
+3. **Settings → Devices & services → Add integration** → "Fronius Battery Manager".
+   ([↗ Start setup](https://my.home-assistant.io/redirect/config_flow_start/?domain=fronius_battery_manager))
+4. The dialog first checks what is there: ✓ found, ✗ missing, – cannot be checked yet. You can continue even with ✗.
+   [What to do about ✗?](#if-something-does-not-work)
+5. Fill in and **Submit**:
 
-### HA Container or Core
+| Field | Recommendation |
+|---|---|
+| Polling interval (s) | 30. With 0 the interval of byd_hvs applies. |
+| Read BMS log every (h) | 3 |
+| Battery address | the suggestion. It is the address from byd_hvs. |
+| Battery port | 8080 |
 
-2.0 also runs with Home Assistant **Container** (Docker) and **Core**. Only this differs:
+![Add integration](bilder/en/50-setup.png)
 
-- **Copying without the Marketplace:** with Container, `/config` is the folder on the host that `docker-compose.yml`
-  mounts under `volumes` (e.g. `./config:/config`); with Core it is the Home Assistant configuration folder. Copy into
-  `custom_components/` there, e.g. with a file manager or `scp`.
-- **Daily logs on a NAS:** without add-ons there is no **Network storage** menu. Mount the share on the host and pass
-  it to the container as a volume (e.g. `/mnt/nas/akkulogs:/media/akkulogs`). Under **General → Daily logs – folder**
-  enter a subfolder as the container sees it (e.g. `/media/akkulogs/byd`). 2.0 does not create this folder itself, so
-  a share that is not connected gets noticed. With Core: a folder on the machine that Home Assistant may write to.
-- **Network:** 2.0 reads the BMS log directly from the battery. The container must reach the battery on the network,
-  just like byd_hvs. With `network_mode: host`, as in the Home Assistant installation guide, that works.
-- **Everything else** (move, functions, cards, warnings) works as with HA OS.
+The cards, the archive and four key figures are now set up as well: cell spread, deviation of the weakest cell, lowest
+and highest cell voltage. You do not need to add a resource.
 
-## 4. Move from 1.x
+**Everything else** is under **Settings → Devices & services → Fronius Battery Manager → Configure**:
 
-The move takes over settings, state and entities of the 1.x companion integration. The entities keep their IDs.
-History, statistics, dashboards and your automations keep working.
+![Configure menu](bilder/en/51-menu.png)
 
-1. Switch off the automation **"Akku – BMS-Log lesen"** if you have it (1.x package part bmslog). Otherwise two places
-   read the BMS log.
-2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. Do not delete it: 2.0 can only take over
-   from a disabled 1.x.
-3. **Add integration** → "Fronius Battery Manager". **"Take over from 1.x"** appears. Leave the box ticked →
-   **Submit**.
-4. Reload the page in the browser. The cards now come from the integration. The 1.x card package may stay for now:
-   the version from 2.0 is the one that loads. When it can go: see [Clean up](#6-clean-up).
+## Create the dashboard
 
-Afterwards:
-- The warnings take over thresholds, target and link from your blueprint automations "Cell warning"/"Early warning" if
-  there is exactly one of each. Their level stays **"Observe (send nothing)"**.
-- All control functions are set to **"Off"**. Their dialogs offer the values of your old automations as defaults.
-- The daily archive and the BMS log files stay where they are.
-- Do not switch 1.x on again. If you do, 2.0 stops, so that the battery is never polled twice.
+**Step 3.** Reload the page in your browser first. Then:
 
-## 5. Switch functions on
+1. **Settings → Dashboards → Add dashboard**.
+2. Under "Community dashboards" choose **BYD battery** and give it a name.
 
-**Settings → Devices & services → Fronius Battery Manager → Configure.** The menu has one entry per function. For
-each function:
+![Add dashboard](bilder/en/35-dashboard-picker.png)
 
-1. Level **"Observe only"**. For a few days, compare in the logbook what 2.0 would have done with what the old
-   automation did.
+The dashboard arranges itself every time you open it. It shows statistics, heatmap, solar forecast and battery. With
+Fronius Modbus, the "Control" tab is added.
+
+![BYD battery dashboard](bilder/en/24-new-view-battery.png)
+
+**No "Community dashboards" on your system** (older versions of Home Assistant)? Then create an empty dashboard, ✏ → ⋮ →
+**Raw configuration editor**, and enter only this:
+
+```yaml
+strategy:
+  type: custom:byd-akku
+```
+
+**Prefer single cards?** On any dashboard: ✏ → **Add card** → e.g. "Battery cells". Which cards there are and how to
+configure them is described under [Cards](cards.md#which-cards-there-are).
+
+## Warnings on your phone
+
+**Step 4.** Menu **Cell and early warning**. Both are set to **"Observe (send nothing)"** by default. They calculate but
+do not send anything.
+
+1. **Send to:** your phone with the Home Assistant app (`notify.mobile_app_…`) or "Notification in Home Assistant".
+2. Set cell warning and early warning to **Active** → **Submit**.
+3. On the "Fronius Battery Manager" device press **Test push**. The message must arrive.
+
+| The cell warning reports | Default |
+|---|---|
+| a cell is too low | below 2.80 V for 1 minute |
+| the spread is too large | above 350 mV for 10 minutes |
+| the BMS reports an error | after 2 minutes |
+
+| The early warning checks once a day (09:00) | Default |
+|---|---|
+| the weakest module is low | below −150 mV (healthy: −5 to −20 mV) |
+| it is getting worse | by more than 40 mV within 30 days |
+| the state of charge jumps when the battery runs empty | from 10 percentage points |
+| the usable capacity is small | below 70 % of the nominal capacity |
+
+You can change every threshold in the same dialog. For the early warning, 0 switches a check off. It needs the archive,
+so give it a few days.
+
+## Archive, BMS log and meters
+
+**Step 5.** The archive and the BMS log are already running. Under **Configure → General** these fields are worth a
+look:
+
+**Daily archive.** Home Assistant usually keeps individual values for only 10 days. The archive saves the previous day
+every night to `/config/byd_hvs_logger/archiv/`. That lets you play back old days, and it feeds "History & report". To
+see whether it works, look at the sensor **Daily archive**: it shows the newest day, i.e. yesterday. The button **Write
+daily archive now** fills in missing days of the last 9 days.
+
+**BMS log.** The battery keeps its own event log: charging, balancing, calibration, errors. The integration reads it
+every 3 hours. It needs the **Battery address** for that. To view it: button "BMS log" in the battery card.
+
+**Energy counters of the inverter (recommended).** At low load the BMS measures too little current. The archive is more
+accurate with the counters of the inverter. On Fronius, the fields "Battery charged – energy counter" and "Battery
+discharged – energy counter" take the sensors `…mppt_module_2_lifetime_energy` and `…mppt_module_3_lifetime_energy`. The
+archive then recalculates all days once.
+
+**Daily logs (optional, HVS only).** If you want to keep every single reading, enter an existing folder under **Daily
+logs – folder**, preferably on a NAS. Files in the format of the BYD-Logger are written there every night, about 6 MB
+per day. On HA OS, add the share under **Settings → System → Storage → Add network storage** (usage "Share") and enter
+`/share/<name>`.
+
+## Battery control
+
+**Step 6, only with a Fronius GEN24 Plus.** Everything is off by default and nothing writes to the inverter. In short:
+
+1. Set up fronius_modbus.
+2. On the "Control" tab of the dashboard create the helpers: **Show → Create**.
+3. Open the function in the menu, choose its fields, set the stage.
+4. Test.
+
+Step by step: **[Set up battery control](control.md#setup)**.
+
+## Bring in old data
+
+The **Data import** card fetches values from the time before Home Assistant: daily logs of the "BYD-Logger mit
+Ladeleistungsbegrenzung" and Excel exports from Fronius Solar.web Premium. You need an administrator account, a browser
+on a PC and Home Assistant 2026.11 or newer.
+
+![Data import](bilder/en/28-data-import.png)
+
+1. On a dashboard: **Add card → Manual** → `type: custom:daten-import-card`.
+2. Tap "BYD-Logger" or "Solar.web" at the top and choose the folder or the files. Solar.web: export a report with all
+   channels and 5-minute values, one file per year. If you have both, start with the BYD-Logger.
+3. **Check the preview.** "Matches Home Assistant" means: where both the file and Home Assistant have values, they
+   agree.
+4. **Import.** The browser downloads a backup first. Values recorded by Home Assistant itself stay unchanged.
+5. To go back, use **Undo** under "Earlier imports" on the same card.
+
+## Experimental sensors
+
+Two sensors are disabled by default. To try one: **Devices & services → Fronius Battery Manager → Entities** → click the
+sensor → ⚙ → **Enabled**. After about 30 seconds the Battery cells card shows a line marked "exp." in the module box.
+
+**Balancing caught up:** how much charge a module has caught up through balancing in 30 days, e.g. "30 d +1.8 Ah". This
+is calculated from the balancing minutes, not measured.
+
+**Module lag:** how much less charge a module holds than the others in its tower, e.g. "1.0 Ah ±0.5" or "on par".
+Checked on an HVS only.
+
+- The sensor first learns the resistance of every cell. That takes days. Until then it shows "learning 47/100".
+- Then it measures on the next charge through about 60 % at no more than 6 A. Until then it shows "waiting".
+- It learns fastest when **⏱ Polling** at the bottom of the card is set to 20 s. With 60 s it takes about twice as long.
+  If the values arrive less often than every 80 s, it does not learn. It then shows "polled too rarely" or "reading too
+  slow".
+- After at least 5 measurements over 21 days it also knows whether a module loses more charge every day than the others
+  ("steady loss 35 mAh/day").
+
+## Moving from 1.x
+
+The move takes over the settings, the state and the entities of the companion integration. The entities keep their IDs.
+History, statistics, dashboards and your automations carry on.
+
+1. Do you have the automation **"Akku – BMS-Log lesen"** (read BMS log)? Switch it off. Otherwise two places read the
+   log.
+2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. **Do not delete it:** 2.0 can only take
+   over from a disabled 1.x.
+3. **Add integration** → "Fronius Battery Manager". **"Take over from 1.x"** appears. Leave the box ticked → **Submit**.
+4. Reload the page in your browser.
+
+![Take over from 1.x](bilder/en/52-move.png)
+
+After that:
+
+- **Warnings:** thresholds and recipient come from your old automations if there is exactly one of each. The stage is
+  "Observe (send nothing)".
+- **Control:** all functions are "Off". Their dialogs suggest the values of your old automations.
+- The 1.x **helpers** stay. 2.0 keeps working with them.
+- **Archive and BMS log** stay where they are.
+- Do not switch 1.x on again. If you do, 2.0 stops, so that the two never poll the battery at the same time.
+
+### Switch functions over
+
+One function at a time, preferably battery control first:
+
+1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
+   what the old automation did.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet.
-3. Level **"Active"**.
+3. Stage **Active**.
 
-While the old automation is still on, 2.0 keeps observing. **Repairs** then names it. So two places never switch the
-inverter.
-
-**The level in the battery control card still counts.** During the transition 2.0 reads the 1.x helpers, including the
-level you set in the card (e.g. the level of Full charge). It works as in 1.x: if it is off, 2.0 does nothing either.
-The level in the menu says whether 2.0 runs the function.
-
-**What the card shows:** the battery control card (from 0.39.0, 0.46.0 in this version) asks 2.0 whether it runs a
-function. The function's line then says, for example, "Off in 2.0 – switches nothing", "2.0 set to observe – does not
-switch" or "2.0 only observes – old automation on". The hint below it shows the way to the menu. If the level in the
-card is "Off", it shows none of this. The logbook shows what 2.0 did. Its setup (creating automations from the 1.x
-blueprints) is off under 2.0, from package 1.53.1 / battery control 0.41.1. If you still see the line "Setup: the
-automation is missing for …", an older card is loaded: do not follow the window.
-
-**Helpers with another name:** if you entered a helper with its own name in a 2.0 dialog (e.g. your charge power
-instead of `input_number.akku_ladeleistung`), 2.0 tells the card. From battery control 0.46.0 (package 1.58.0) the card then reads
-and sets exactly that helper, and "Create helpers" no longer offers the replaced one. This applies to admins; for others the card is view-only anyway (unless
-`admin_only: false`). If two dialogs enter different helpers for the same default, the card stays with the default and
-shows a hint.
-
-**Exception warnings:** their middle level is called "Observe (send nothing)". With "Active" they send even while the
-old warning automations are still on. Then every message arrives twice, and **Repairs** names the old ones. So switch
-the old ones off first.
-
-Start with **Battery control**. It switches the inverter according to the battery mode. Other functions, e.g. Charge &
-hold, only set the battery mode.
+While the old automation is still on, 2.0 keeps observing. So two places never switch the inverter. **Repairs** names
+the one that is still on. Only the warnings send anyway: if the old one is still on, every message arrives twice.
 
 | Menu | replaces the 1.x automation |
 |---|---|
 | Cell and early warning | "BYD battery – cell warning", "BYD battery – early warning" |
-| Battery control | "Battery control" |
 | Charge & hold | "Charge & hold", "Charge block while holding" |
-| Brakes | "Charge brake", "Discharge brake", "Charge limit" (from 1.x 1.53.0) |
-| Full charge | "Full charge" |
-| Gentle grid charging | "Gentle grid charging" |
-| Schedule | "Schedule" |
+| Brakes | "Charge brake", "Discharge brake", "Charge limit" |
 | Grid target | "Peak shaving and feed-in" |
-| Peak loads | "Peak loads" |
-| Follow-down reserve | "Follow-down reserve" |
-| Winter care | "Winter care" |
-| Calibration aid | "Calibration aid" |
-| Balancing hold | "Balancing hold" |
-| Buttons in notifications | "Battery – buttons in notifications" |
-| Weekly report | "Battery – weekly report" |
 | Grid charging by price | – (new in 2.0) |
+| all others | the automation with the same name |
 
-**Charge limit:** It needs the three helpers from the 1.x helper file from 1.53.0 on (level, values and memo of the
-charge limit). 2.0 does not create helpers. Set the PV charge limit and the battery power in the same dialog, in the
-charge brake section, even if the charge brake stays off. Set the level and the values (power, from state of charge,
-always) in the battery control card.
+### Clean up
 
-**Manual mode (from 1.x 1.56.0):** For trying things by hand, e.g. directly in fronius_modbus. While the helper "Battery
-manual mode until" lies in the future, battery control does not reset the control mode or the grid charge/discharge
-power. The logbook says at most every 30 minutes what it would have corrected. Battery mode, target and maximum
-duration still apply, the other functions keep running. When the time is up, the next check corrects again. The helper
-comes from the 1.x helper file from 1.56.0 on; in the dialog "Battery control" it is under "Helpers". Under 2.0 the card
-shows the "Manual mode" box on the "Control" page from 0.45.0 on: "1 h", "4 h" and "End" set exactly the helper 2.0
-reads. The box appears only for admins and only while battery control in 2.0 is not set to "Off". Without the card, set
-the helper under **Settings → Devices & services → Helpers**.
+The menu **Clean-up after the move from 1.x** shows your old automations for each function and what you can do with
+them. It changes and deletes nothing.
 
-### Grid charging by price (new, not yet tried)
+| Verdict | means |
+|---|---|
+| can be deleted | Nothing is lost. |
+| save the dialog … once first | The values are in the dialog but not saved yet. |
+| compare yourself / check yourself | The list cannot tell for sure. It gives the reason. |
+| switch off / still needed | It is still running. |
 
-New in 2.0, with no counterpart in 1.x and **not yet run on any system**. Off by default. For dynamic electricity
-tariffs: if the PV forecast is weak, the battery charges from the grid at night in the cheapest block.
+Do not delete the **helpers**: 2.0 reads them. The 1.x **card package** may stay; the version from 2.0 is loaded. If the
+list names it with version and time, it can go. If nothing is listed, it is not certain that none is loaded: it is only
+detected from 1.x v1.49.0 on.
 
-You need:
+### Back to 1.x
 
-- an **electricity price sensor with a price list** as an attribute. Recognised: Nord Pool (from the Marketplace),
-  EPEX Spot (also for aWATTar, smartENERGY, Tibber), ENTSO-e, Energi Data Service, Frank Energie and Amber. Nord Pool
-  and Tibber built into Home Assistant have no list.
-- a **PV forecast in kWh** for today and/or tomorrow.
-- **Charge & hold** and **battery control** must run (in 2.0 or as the old automations). This function only sets the
-  target, "hold until" and the switch "charge & hold", never the inverter.
-
-How it works: at the start of the window (default 22:00–06:00) it works out the plan once: the cheapest block (default 3
-h in one go). It only charges if the forecast is below the limit (default 10 kWh) and the block is at least 20 % cheaper
-than the average of the prices after it. At the start of the block it starts charge & hold with the target (default 80
-%) until the end of the block. Afterwards the target is back as before, once the battery mode is "Automatik". It skips
-when charge & hold is already running, the battery mode is not "Automatik", a power outage is detected, the calibration
-aid intervenes, the full charge is due, the schedule uses the hours or the state of charge already has the target. Every
-decision is in the logbook under "Grid charging by price".
-
-Interplay: winter care, the schedule and balancing hold also start charge & hold. If it is already running, the other
-one skips – never two at once. The charge limit only acts when charging from PV in mode "Automatik"; it writes nothing
-during grid charging. If the control mode falls back, battery control reports it as usual.
-
-After the hold, each of these functions sets the old target again, and so does "Add a module" in the card. This waits
-as long as the battery charges from the grid or you have selected "Entladen" (discharge):
-
-- If the full charge begins exactly at the end of the hold, it charges the battery fully first.
-- If you select "Entladen" right afterwards, the battery discharges down to the target of the hold.
-- Only then is the old target back, and for balancing hold also the stage "Nur beobachten" (observe only).
-- If you change the target yourself in the meantime, yours stays. Only after "Add a module" does the old one come back.
-
-Set the stage in the menu or in the select "Grid charging by price" on the device. The battery control card does not
-know the function yet. First a few nights **"Observe only"**: the logbook shows the plan, "would start" and "ended".
-With "Active" the hidden entity "Grid charging by price memo" also shows the status (start, end, target, price,
-reason).
-
-### Experimental sensors
-
-They are disabled by default. To try one: **Settings → Devices & services → Fronius Battery Manager → Entities** →
-click the sensor → ⚙ → **Enable**. After about 30 seconds the Akku-Zellen card shows a line with the mark "exp." in the
-module box. To turn it off again: ⚙ there → switch off "Enabled" → Update.
-
-- **Balancing caught up (experimental):** how much a module caught up through balancing in 30 days, e.g.
-  "30 d +1.8 Ah". Calculated from the balancing minutes in the daily archive, not a measurement.
-- **Module lag (experimental):** how much less charge a module holds than the median of the modules in its tower,
-  e.g. "1.0 Ah ±0.5" or "on par". Only once it is enabled does 2.0 learn the resistance of every cell from current
-  steps (hourly, from the recorder) and measure on the next charge through about 60 % at no more than 6 A. Until
-  then it shows "learning 47/100" or "waiting". Right after enabling it shows "pending" for about 3 minutes and
-  "computing …" during a run; the tooltip explains "error" or "no data". Tested on one HVS only.
-  The more often the battery is polled, the faster it learns: best set "⏱ Polling" at the bottom of the card to 20 s
-  (admins only); at 60 s it takes about twice as long. If values arrive less often than every 80 s, it does not learn.
-  It then says "polled too rarely" or, if 20 s is already set, "reading too slow".
-  Over time 2.0 also learns whether a module loses a little more charge every day than the others (**steady loss**)
-  and includes that between two measurements. This takes at least 5 measurements over 21 days and a clear result;
-  until then the module window shows "steady loss: learning, day 6/21" (after 21 days "learning, 3/5 measurements" or
-  "still unclear") and the calculation is unchanged. After that it
-  shows, for example, "steady loss 35 mAh/day" or "no steady loss". If the battery balances the same amount every day,
-  it stays at "still unclear".
-
-More in the [1.x README](https://github.com/jdeixi/ha-byd-hvs-hvm-logger#readme) (Akku-Zellen card).
-
-## 6. Clean up
-
-The menu has **"Clean-up after the move from 1.x (overview only)"**. For each function it shows your old automations
-with a verdict:
-
-- **can be deleted:** nothing gets lost.
-- **first save the dialog … once:** its values are shown in the dialog but not saved yet.
-- **compare yourself** or **check yourself:** the list cannot tell for sure. The reason is given.
-- **turn off / still needed:** it is still running.
-- **not from a 1.x blueprint – check yourself:** your own automation, which the list cannot judge.
-
-It also lists the 1.x blueprint files and how many automations still use them. The list changes and deletes nothing.
-You delete yourself. The **1.x helpers** stay: 2.0 reads them.
-
-**1.x card package:** if a browser has loaded it in addition since the last start of HA, it is in the list, with
-version and time. It can go then (Marketplace → card package → ⋮ → Remove). You need it again to go back to 1.x. The
-card package is recognised from 1.x v1.49.0 on, not older ones and not cards added one by one. So if nothing is listed,
-that does not prove none is loaded.
-
-## 7. Back to 1.x
-
-**One function:** set the level to "Off", switch the old automation on again.
+**One function:** set the stage to "Off" and switch the old automation on again.
 
 **All the way back:**
-1. **Delete** Fronius Battery Manager (Devices & services → ⋮ → Delete).
-2. **Enable** BYD HVS/HVM Logger again. It then has all its old entities back. The history stays. Entities you had
-   disabled or enabled yourself (e.g. an experimental sensor) are back to their defaults.
-3. Switch "Akku – BMS-Log lesen" and the old automations on again.
-4. If you removed the 1.x card package: download it again in the Marketplace (by hand: add the resource again).
-   Without 2.0 the cards only come from there.
-5. If you like: delete the folder `custom_components/fronius_battery_manager` and restart.
 
-## 8. After every update
+1. First [shut the control down](#remove-everything) (step 1 there).
+2. **Delete** Fronius Battery Manager (Devices & services → ⋮ → Delete).
+3. **Enable** BYD HVS/HVM Logger again. It then has all its old entities, and the history stays. What you enabled or
+   disabled yourself, e.g. an experimental sensor, is back at its default.
+4. Switch the old automations on again, including "Akku – BMS-Log lesen".
+5. If you removed the 1.x card package: install it again in the Marketplace.
 
-1. **Restart** Home Assistant. The integration and the cards only arrive with the restart.
-2. Reload the page in the browser.
-3. Check:
-   - **Version of 2.0:** Devices & services → Fronius Battery Manager → device, line "Version …".
-   - **Version of the cards:** Battery cells → "Battery info", e.g. "Battery cells 0.51.1". The "Package" button (battery
-     cells and battery control) shows the version of each card in the browser. Under 2.0 the column "Server" and "Cards
-     loaded via" stay empty there – 2.0 loads the cards itself. Under 2.0 the "Blueprints" row is grey ("not needed",
-     from battery cells 0.45.0).
+## After every update
 
-If "Battery info" still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the companion app: "Reset frontend
-cache" in the app settings.
+1. **Restart** Home Assistant. Integration and cards only change with the restart.
+2. Reload the page in your browser.
+3. Check that the new version is running:
+   - **Integration:** Devices & services → Fronius Battery Manager → device, line "Version …".
+   - **Cards:** button **Package** in the battery card. It shows the version of each card in your browser.
 
-## 9. Troubleshooting
+If the browser still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the app: **Settings → Companion app →
+Troubleshooting → Reset frontend cache**.
 
-- **Settings → Repairs:** 2.0 reports there what is missing (byd_hvs, module sensors, balancing, address, target for
-  notifications) and which old automation is still running twice. The notices disappear by themselves once it fits.
-- **Logbook:** what the control did, or with "Observe only" would have done.
-- **The timeline shows "No forecast: the battery discharges, but …":** battery values are missing in Home Assistant.
-  Settings → Dashboards → Energy, section "Home battery storage": one meter each for discharging and charging, not
-  swapped, not the same one twice. With new meters it takes a good week until the forecast is back.
+If an update brings a new helper, battery control tells you: "Helpers of the package missing" → **Show → Create**.
+
+## HA Container or Core
+
+Everything works as on HA OS. Only this differs:
+
+- **Copying without the Marketplace:** with Container, `/config` is the folder on the host that `docker-compose.yml`
+  mounts under `volumes` (e.g. `./config:/config`). With Core it is the configuration folder of Home Assistant.
+- **Daily logs on a NAS:** there is no **network storage** menu. Mount the share on the host and pass it to the
+  container as a volume, e.g. `/mnt/nas/akkulogs:/media/akkulogs`. As the folder enter a subfolder as the container sees
+  it, e.g. `/media/akkulogs/byd`. The integration does not create it. That way a share that is not connected gets
+  noticed.
+- **Network:** the container must reach the battery. `network_mode: host` does the job.
+
+## If something does not work
+
+First look under **Settings → Repairs**. It says what is missing and how to fix it. The hints disappear by themselves
+once it is right.
+
+### ✗ in the check
+
+| Line | What to do |
+|---|---|
+| ✗ byd_hvs is set up | Install and add byd_hvs: [step 1](#set-up-byd_hvs). |
+| ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. |
+| ✗ Module sensors | byd_hvs → **Configure** → switch on **Aggregate modules**. |
+| ✗ Balancing sensor | byd_hvs → **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**, one per tower. |
+| ✗ Recorder | The recorder is switched off in `configuration.yaml`, or it does not start: Settings → System → Logs. |
+| – | Cannot be checked yet. It clears up once the line above is right. |
+
+### Cards and data
+
+| Problem | Solution |
+|---|---|
+| "Custom element doesn't exist" | Reload the page (Ctrl+F5), in the app reset the frontend cache. Still there? Is Fronius Battery Manager running under Devices & services? |
+| The card says "No cell data" | The card gives the reason. Usually "Aggregate modules" is off in byd_hvs. |
+| Tiles at the top stay empty, the cells are there | The card tells admins which sensor is missing. "Switched off": enable it in byd_hvs under Entities. If it has a different name, enter it in the card: `entities: { soc: sensor.… }`. |
+| "Balancing unknown" | Enable the balancing sensor, see above. |
+| Values arrive rarely | Set **⏱ Polling** at the bottom of the card to 30 s. |
+| byd_hvs is "unavailable" at times | Close Be Connect or a logger on the PC. |
+| Key figure sensors no longer deliver anything | Old entries from 1.x block the name. Repairs lists them: open the sensor → ⚙ → **Delete**. The integration creates it again, and the history carries on. |
+| The trend is empty | It fills up from the day of setup, one point per day. |
+| "Play back a day" only goes back 10 days | Older days come from the archive. Does the sensor "Daily archive" show yesterday? |
+| Message "Battery daily archive failed" | The message gives the reason. Then press **Write daily archive now**. |
+| The "BMS log" button shows old entries | Is the battery address set under **General**? |
+| "Module lag" stays at "learning 0/100" | Do the values arrive often enough? It only learns from current steps between 30 and 90 % state of charge. That takes days. |
+| A warning did not reach the phone | Press **Test push**. If the service is missing, Repairs says so. |
+
+### Balance, statistics and timeline
+
+| Problem | Solution |
+|---|---|
+| "No battery in the energy settings" | Settings → Dashboards → Energy, section "Home battery storage": one counter each for charging and discharging. |
+| "No electricity prices" | In the same dialog enter the prices for import and export at the grid. |
+| Timeline: "No forecast: the battery discharges, but …" | Values are missing for the home battery storage. Do not swap the counters and do not use the same one twice. After new counters it takes a good week. |
+
+Questions about the control part: [If the control does not do what it
+should](control.md#if-the-control-does-not-do-what-it-should).
+
+### Get help
+
+- **"Package" button** in the battery card → **Copy for troubleshooting**. The text contains no serial number, addresses
+  or names.
 - **Diagnostics:** Devices & services → Fronius Battery Manager → ⋮ → **Download diagnostics**. The battery address and
-  the notification target are redacted.
+  the recipient of the messages are redacted in it.
+- Bugs and questions: [issues on GitHub](https://github.com/jdeixi/ha-fronius-battery-manager/issues).
 
-Bugs and questions: [Issues](https://github.com/jdeixi/ha-fronius-battery-manager/issues).
+## Remove everything
 
-## 10. Remove everything
+Best in this order:
 
-Best in this order.
-
-1. **Stop the control:** in the battery control card set the mode to **"Automatik"** and switch Charge & hold off.
-   Wait until the inverter's storage control mode is `auto` and the backup reserve has its usual value. Then set every
-   function in the menu to **"Off"**. Deleting alone resets nothing: the inverter stays as 2.0 last set it.
-2. **Cards:** remove them from your dashboards and delete a "BYD Akku" dashboard (Settings → Dashboards). The cards
-   come with the integration. Without it the dashboard shows an error in their place.
-3. **Delete the integration:** Settings → Devices & services → Fronius Battery Manager → ⋮ → **Delete**. Its entities,
-   the device and its notes under Repairs go with it.
-4. **Files:** in the Marketplace "Fronius Battery Manager" → ⋮ → **Remove**. Without the Marketplace delete the folder
+1. **Shut the control down.** In battery control set the mode to **Automatic**, end charge & hold, set all stages to
+   "Off". Wait until the storage control mode of the inverter is `auto` and the backup reserve has its usual value. Then
+   set every function in the menu to **Off**. Deleting alone resets nothing: the inverter stays as it was last set.
+2. Remove the **cards** from your dashboards and delete the "BYD battery" dashboard (Settings → Dashboards).
+3. **Delete the integration:** Devices & services → Fronius Battery Manager → ⋮ → **Delete**. Entities, device and hints
+   disappear with it.
+4. **Files:** in the Marketplace "Fronius Battery Manager" → ⋮ → **Remove**; without the Marketplace delete the folder
    `custom_components/fronius_battery_manager`. Then restart.
-5. **What stays:**
-   - `/config/byd_hvs_logger/` with the daily archive and the BMS log. **1.x uses the same folder.** Delete it only if
-     you no longer use 1.x either and no longer need the data. Daily logs in a folder of their own stay there.
-   - up to four small files `fronius_battery_manager.…` in `/config/.storage/` (state of BMS log, daily archive,
-     warnings and "Module lag"; only those you used exist). They do no harm. If you set 2.0 up again, it carries on
-     from there.
-   - long-term statistics and the logbook. **Developer tools → Statistics** offers to delete the statistics once the
-     sensors are gone.
-   - the 1.x helpers, byd_hvs and fronius_modbus. They are not part of 2.0. Removing 1.x:
-     [1.x guide](https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#remove-everything).
+5. **Helpers:** Settings → Devices & services → **Helpers**, category "BYD battery". Only delete them if you no longer
+   use 1.x either.
+
+**What stays:**
+
+- `/config/byd_hvs_logger/` with the daily archive and the BMS log. **1.x uses the same folder.** Only delete it if you
+  no longer need the data. Daily logs in a folder of their own stay there.
+- up to four small files `fronius_battery_manager.…` in `/config/.storage/`. They do no harm. If you set the integration
+  up again, it carries on from there.
+- the long-term statistics. **Developer tools → Statistics** offers to delete them once the sensors are gone.
+- byd_hvs and fronius_modbus. They are integrations of their own.

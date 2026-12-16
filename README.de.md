@@ -1,14 +1,64 @@
 # Fronius Battery Manager
 
-**In Entwicklung. Noch nicht nutzbar.** Version 2.0 des BYD-HVS/HVM-Pakets für einen Akku am Fronius GEN24.
-
-Eine Integration, die alles mitbringt: die Karten, die Akku-Steuerung (statt Blueprints), die Zell- und Frühwarnung,
-das Tagesarchiv und das BMS-Log. Jede Funktion der Steuerung lässt sich erst beobachten und dann einschalten.
-
-Anleitung: [docs/anleitung.md](docs/anleitung.md) – mit dem Umzug von 1.x.
-
-Bis 2.0.0 erscheint, bitte die aktuelle Fassung nutzen:
-- Karten: [ha-byd-hvs-hvm-logger](https://github.com/jdeixi/ha-byd-hvs-hvm-logger)
-- Begleit-Integration: [ha-byd-hvs-hvm-logger-integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration)
+> **In Entwicklung, noch nicht für den Alltag.** Es gibt nur Vorabversionen (2.0.0bN), keine davon ist bisher an einer
+> echten Anlage gelaufen. Bis 2.0.0 nimm bitte 1.x: [Karten](https://github.com/jdeixi/ha-byd-hvs-hvm-logger) und
+> [Begleit-Integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration).
 
 English: [README.md](README.md)
+
+Eine Integration für Home Assistant: **BYD-Akku (HVS/HVM) am Fronius GEN24** ansehen, überwachen und steuern. Karten,
+Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigene Ressourcen.
+
+![Jede Zelle des Akkus](docs/bilder/de/01-uebersicht.png)
+
+## Was es kann
+
+- **Karten:** jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht, Akku-Bilanz, PV-Statistik,
+  Heatmap, Sonnen-Vorschau. Ein fertiges Dashboard ist dabei.
+- **Warnungen aufs Handy:** Zelle zu tief, Spreizung zu groß, BMS-Fehler, ein Modul wird schwächer.
+- **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
+- **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten vor einem Stromausfall, Zeitplan, Zellschutz, Netzladen nach
+  Strompreis. Jede Funktion lässt sich erst beobachten und dann einschalten.
+
+| Dashboard | Steuerung |
+|---|---|
+| ![Dashboard BYD Akku](docs/bilder/de/24-neue-ansicht-akku.png) | ![Seite Steuerung](docs/bilder/de/33-steuerung-seite.png) |
+
+<sub>Bilder aus der Simulation (keine echte Anlage), Home Assistant im dunklen Design.</sub>
+
+## Was du brauchst
+
+- Home Assistant 2024.11 oder neuer
+- BYD Battery-Box Premium HVS oder HVM, im Heimnetz erreichbar
+- die Integration [byd_hvs](https://github.com/bbr111/byd_hvs)
+- nur für die Steuerung: Fronius GEN24 Plus und die Integration
+  [fronius_modbus](https://github.com/callifo/fronius_modbus)
+
+## Schnellstart
+
+1. [byd_hvs einrichten](docs/anleitung.md#byd_hvs-einrichten) und dort „Module zusammenfassen“ einschalten.
+2. [Fronius Battery Manager installieren](docs/anleitung.md#installieren-und-einrichten), Home Assistant neu starten,
+   Integration hinzufügen.
+3. [Dashboard „BYD Akku“ anlegen](docs/anleitung.md#dashboard-anlegen).
+
+Warnungen und Steuerung kommen danach, wenn du willst. Von selbst schaltet die Integration nichts.
+
+## Anleitung
+
+| Seite | Worum es geht |
+|---|---|
+| [Anleitung](docs/anleitung.md) | einrichten, Warnungen, Archiv, Updates, Fehlersuche |
+| [Karten](docs/karten.md) | die Karten lesen und bedienen |
+| [Akku-Steuerung](docs/steuerung.md) | den Wechselrichter steuern |
+| [Umzug von 1.x](docs/anleitung.md#umzug-von-1x) | Einstellungen, Verlauf und Entitäten behalten |
+| [Änderungen](CHANGELOG.md) | was in welcher Version neu ist |
+
+## Hinweise
+
+- **Steuerung auf eigene Verantwortung:** Sie schreibt in deinen Wechselrichter. Lies vorher
+  [Sicherheit](docs/steuerung.md#sicherheit).
+- **Datenschutz:** Die Integration spricht nur mit deinem Akku und deinem Home Assistant. Sie schickt nichts ins Netz.
+- **KI-Hinweis:** Code und Anleitung wurden mit Claude (KI von Anthropic) geschrieben. Ich entscheide, was gebaut wird.
+- Kein Produkt von Fronius oder BYD und nicht mit ihnen verbunden.
+
+Lizenz: MIT, siehe [LICENSE](LICENSE). Ohne Gewähr.

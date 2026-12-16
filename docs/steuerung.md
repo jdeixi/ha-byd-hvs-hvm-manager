@@ -1,0 +1,528 @@
+# Akku-Steuerung
+
+Teil der [Anleitung](anleitung.md) · English: [control.md](control.md)
+
+> **Noch an keiner Anlage gelaufen.** Die Abläufe kommen aus 1.x und sind mit ihr verglichen. In 2.0 laufen sie bisher
+> nur in Test-Installationen mit einem nachgebauten Wechselrichter. Teste jede Funktion, bevor du dich auf sie verlässt.
+> Die Steuerung schreibt in deinen Wechselrichter. Du nutzt sie auf eigene Verantwortung.
+
+**Inhalt**
+
+- [Überblick](#überblick)
+- [Voraussetzungen](#voraussetzungen)
+- [Einrichten](#einrichten)
+- [Die Seite „Steuerung“](#die-seite-steuerung)
+- Laden: [aus dem Netz](#laden-aus-dem-netz) · [Laden & Halten](#laden--halten) · [Zeitplan](#zeitplan) ·
+  [Vollladen](#vollladen) · [Sanftes Netzladen](#sanftes-netzladen) ·
+  [Netzladen nach Strompreis](#netzladen-nach-strompreis)
+- Zellschutz: [Lade-Bremse](#lade-bremse) · [Lade-Grenze](#lade-grenze) · [Entlade-Bremse](#entlade-bremse) ·
+  [Kalibrierhilfe](#kalibrierhilfe) · [Winter-Schonung](#winter-schonung) · [Ausgleichs-Halten](#ausgleichs-halten)
+- Reserve und Netz: [Reserve nachführen](#reserve-nachführen) · [Lastspitzen](#lastspitzen) ·
+  [Einspeisen](#einspeisen) · [Eigenverbrauch](#eigenverbrauch)
+- Extras: [Ladesperre](#ladesperre-modul-nachrüsten) · [Handbetrieb](#handbetrieb) ·
+  [Knöpfe in Meldungen](#knöpfe-in-meldungen) · [Wochenbericht](#wochenbericht)
+- [Wenn Home Assistant ausfällt](#wenn-home-assistant-ausfällt)
+- [Sicherheit](#sicherheit)
+- [Testen](#testen)
+- [Wenn die Steuerung nicht tut, was sie soll](#wenn-die-steuerung-nicht-tut-was-sie-soll)
+
+## Überblick
+
+| Funktion | wofür |
+|---|---|
+| **Akku-Steuerung** | die Grundlage: Automatik, Laden aus Netz, Entladen – mit Ziel und Höchstdauer |
+| **Laden & Halten** | voll laden und bis zu einer Uhrzeit halten, z. B. vor einer angekündigten Abschaltung |
+| **Zeitplan** | Laden & Halten jede Nacht zur selben Zeit |
+| **Vollladen** | alle 14 Tage einmal voll, damit der Ladestand stimmt |
+| **Sanftes Netzladen** | beim Laden aus dem Netz am Ende langsamer werden |
+| **Netzladen nach Strompreis** | bei schwacher PV in den billigsten Stunden laden (neu) |
+| **Lade-Bremse** | PV-Ladeleistung senken, wenn eine Zelle zu hoch steigt |
+| **Lade-Grenze** | höchste Ladeleistung aus PV |
+| **Entlade-Bremse** | schützt eine schwache Zelle, wenn der Akku fast leer ist |
+| **Kalibrierhilfe** | hilft dem BMS, seinen Ladestand nachzustellen |
+| **Winter-Schonung** | schwache Zelle im Winter nicht lange fast leer liegen lassen |
+| **Ausgleichs-Halten** | dem BMS Zeit zum Ausgleichen der Zellen geben |
+| **Reserve nachführen** | im Winter eine Reserve halten, ohne dass der Wechselrichter nachlädt |
+| **Lastspitzen** | höchste Viertelstunde im Monat anzeigen und klein halten |
+| **Einspeisen** | abends aus dem Akku ins Netz |
+
+Nur die **Akku-Steuerung** und **Laden & Halten** brauchst du für den Anfang. Der Rest ist freiwillig.
+
+### Zwei Stufen
+
+Die meisten Funktionen haben zwei Schalter:
+
+| Wo | Stufen | Bedeutung |
+|---|---|---|
+| **Menü** der Integration | Aus / Nur beobachten / Aktiv | Darf die Integration diese Funktion überhaupt ausführen? Das stellst du einmal. |
+| **Karte** | Aus / Beobachten / Aktiv | der tägliche Schalter |
+
+Geschaltet wird nur, wenn **beide** auf „Aktiv“ stehen. Bei „Beobachten“ steht im Logbuch, was die Funktion getan hätte.
+
+So fängst du an: im **Menü „Aktiv“**, in der **Karte „Beobachten“**. Nach ein paar Tagen das Logbuch ansehen. Passt es,
+in der Karte auf „Aktiv“.
+
+Nur im Menü gibt es die Stufe bei Akku-Steuerung, Laden & Halten, Ladesperre, Netzladen nach Strompreis, Knöpfen in
+Meldungen und Wochenbericht.
+
+## Voraussetzungen
+
+- Ein Fronius **GEN24 Plus** mit BYD HVS oder HVM.
+- **Am Wechselrichter** (Fronius-Oberfläche, Kommunikation → Modbus): **Modbus TCP** an und die Steuerung über Modbus
+  erlaubt. Für „Laden aus Netz“ muss auch das Laden der Batterie aus dem Netz erlaubt sein.
+- Die Integration **Fronius Modbus** von callifo ([`fronius_modbus`](https://github.com/callifo/fronius_modbus)):
+  **Marketplace** → „Fronius Modbus“ → **Installieren**, dann unter Geräte & Dienste hinzufügen. Getestet mit 1.4.2. Die
+  eingebaute Integration „Fronius“ reicht nicht, sie kann nur messen.
+- **Mit Web-Zugang:** In fronius_modbus Benutzer und Passwort der Fronius-Oberfläche eintragen. Nur dann gibt es die
+  **Notstromreserve**. Die braucht Laden & Halten, und mit ihm viele andere Funktionen.
+- **Notstrom** (PV Point oder Full Backup), wenn der Akku bei einem Stromausfall das Haus versorgen soll.
+
+> **Nur eine Steuerung.** Kein zweites Programm darf den Speicher über Modbus steuern, z. B. evcc oder die
+> Ladeleistungsbegrenzung des BYD-Loggers. Auch kein Zeitplan im Wechselrichter. Sonst überschreiben sie sich
+> gegenseitig.
+
+## Einrichten
+
+### 1. Helfer anlegen
+
+Die Steuerung merkt sich alles in Helfern: Modus, Ziel, Leistung, Stufen. Die Karte legt sie an.
+
+1. Dashboard „BYD Akku“ → Reiter **Steuerung**. Er erscheint, sobald fronius_modbus eingerichtet ist.
+2. Oben steht **„Helfer des Pakets fehlen: 62.“** → **Ansehen** → **Anlegen (62)**.
+
+![Helfer anlegen](bilder/de/54-helfer.png)
+
+Das dauert wenige Sekunden, ohne Neustart. Eingeschaltet wird dadurch nichts: Alle Stufen stehen auf „Aus“, der Modus
+auf „Automatik“. Du findest die Helfer unter Geräte & Dienste → Helfer in der Kategorie „BYD Akku“.
+
+### 2. Akku-Steuerung einschalten
+
+**Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Akku-Steuerung.** Drei Felder sind leer. Wähle dort die
+Entitäten von fronius_modbus:
+
+| Feld | Entität |
+|---|---|
+| Speicher-Steuermodus | die Auswahl mit `auto`, `charge_from_grid` … |
+| Netz-Ladeleistung | die Zahl in Watt |
+| Netz-Entladeleistung | die Zahl in Watt |
+
+![Dialog Akku-Steuerung](bilder/de/55-dialog-steuerung.png)
+
+Die Helfer sind schon eingetragen. **Meldung an:** dein Handy. Stufe **Aktiv** → **OK**. Hinweise auf 1.x im Dialog
+kannst du überlesen, wenn du neu anfängst.
+
+### 3. Ausprobieren
+
+1. In der Karte zuerst **Leistung, Ziel und Höchstdauer** einstellen. Frisch angelegt stehen dort nur 500 W und eine
+   halbe Stunde.
+2. **Laden aus Netz** → den Text lesen → **Starten**.
+3. Nachsehen: Der Wechselrichter lädt mit der eingestellten Leistung.
+4. **Jetzt beenden.** Der Speicher-Steuermodus steht wieder auf `auto`.
+
+### 4. Weitere Funktionen
+
+Eine nach der anderen: im Menü öffnen, leere Felder auswählen, Stufe „Aktiv“, in der Karte „Beobachten“. Diese Felder
+sind am Anfang leer:
+
+| Menü | Feld auswählen |
+|---|---|
+| Laden & Halten | **Notstromreserve**. Nicht „Modbus Speicherreserve“ und nicht „SoC-Minimum“. |
+| Bremsen | **PV-Ladebegrenzung** (Lade-Bremse und Lade-Grenze) |
+| Kalibrierhilfe | **Entladebegrenzung** |
+| Netzziel | **Eigenverbrauchs-Optimierung** und **Ziel-Einspeisung** |
+| Lastspitzen | **Zähler Netzbezug** und **Netzleistung jetzt** |
+| Netzladen nach Strompreis | **Strompreis-Sensor** und **PV-Prognose** |
+
+Reserve nachführen, Winter-Schonung, Ausgleichs-Halten und die Entlade-Bremse nehmen die Notstromreserve aus „Laden &
+Halten“. Fehlt noch etwas, sagt es der Dialog beim Speichern.
+
+**Reihenfolge:** Vollladen, Zeitplan, Winter-Schonung und Ausgleichs-Halten brauchen Akku-Steuerung und Laden & Halten.
+Richte die beiden also zuerst ein und teste sie.
+
+**Stromausfall erkennen** (Laden & Halten): Trage dort die Sensoren ein, die Notstrom melden, z. B. „Netzstatus“ von
+fronius_modbus. Nicht „Netzverbindung“: Die meldet auch nachts „getrennt“, wenn das Netz da ist.
+
+## Die Seite „Steuerung“
+
+![Seite Steuerung](bilder/de/33-steuerung-seite.png)
+
+- **Oben** steht, was der Akku gerade tut und welche Funktion ihn steuert.
+- **Links** alle Funktionen mit Zustand und Schalter. Ein Tipp auf den Namen öffnet die Einstellungen.
+- **Stellschrauben:** Steuermodus, Notstromreserve, Netz-Ladeleistung und Ziel am Zähler, und wer sie gerade hält. Gelb
+  heißt: von außen umgestellt.
+- **Feineinstellungen** (nur Admins): weitere Werte je Funktion, z. B. Spannungen und Uhrzeiten. Ein Wert hier geht vor
+  dem Wert im Menü.
+- **Prüfstand:** was jede Funktion in den letzten Tagen getan hat. Grün = eingegriffen, orange = hätte eingegriffen,
+  rot = Warnung. „Entscheiden“ heißt: lange genug beobachtet, jetzt „Aktiv“ oder „Aus“ wählen.
+
+![Prüfstand](bilder/de/22-pruefstand.png)
+
+**Fahrplan:** der Ladestand der letzten 12 Stunden und die Prognose für die nächsten 24, mit Zeitplan und Vollladen.
+Darunter steht, was als Nächstes kommt. Du kannst den Punkt ziehen, um Laden & Halten zu planen: höher heißt mehr laden,
+weiter rechts länger halten. Die Prognose braucht eine Solarprognose im Energie-Dashboard.
+
+![Fahrplan](bilder/de/34-fahrplan.png)
+
+**„In 2.0 aus – schaltet nichts“** an einer Funktion heißt: Die Stufe im Menü steht auf „Aus“. „2.0 auf Beobachten –
+schaltet nicht“ heißt: Im Menü steht „Nur beobachten“.
+
+## Laden aus dem Netz
+
+![Akku-Steuerung](bilder/de/07-akku-steuerung.png)
+
+1. **Leistung**, **Ziel-Ladestand** und **Höchstens** (Stunden) einstellen.
+2. **Laden aus Netz** → **Starten**.
+3. Am Ziel oder nach der Höchstdauer geht es von selbst zurück auf **Automatik**. „Jetzt beenden“ bricht ab.
+
+Alle 5 Minuten prüft die Steuerung, ob der Wechselrichter wirklich tut, was er soll. Hängt er, stellt sie ihn richtig
+und meldet das.
+
+**Entladen** speist aus dem Akku ins Netz, bis das Ziel erreicht ist. Stelle das Ziel vorher unter den Ladestand. Manche
+Wechselrichter nehmen das nicht an. Dann den Knopf mit `modes: [Automatik, Laden aus Netz]` ausblenden.
+
+**Nur bestimmte Personen:** Im Dialog unter „Erweitert“ lassen sich **Erlaubte Benutzer-IDs** eintragen. Änderungen
+aller anderen nimmt die Steuerung zurück. „Automatik“ darf jeder wählen. Die Sperre gilt nicht für Laden & Halten und
+die anderen Funktionen. Die bedienen in der Karte ohnehin nur Admins.
+
+## Laden & Halten
+
+Lädt bis zum Ziel und hält den Akku dort bis zu einer Uhrzeit.
+
+![Laden & Halten starten](bilder/de/08-laden-halten-starten.png)
+
+1. Ziel einstellen, **Halten bis** wählen → **Starten**.
+2. Liegt der Akku unter dem Ziel, lädt er zuerst aus dem Netz.
+3. Dann hebt die Integration die **Notstromreserve** des Wechselrichters an. Unter die Reserve entlädt er nicht.
+4. Am Ende steht die alte Reserve wieder da. Der Akku entlädt erst nach ein paar Minuten wieder.
+
+**Bei Stromausfall** gibt der Wechselrichter den Akku selbst frei, auch wenn Home Assistant nicht läuft. Dafür ist die
+Reserve da. Wörtlich steht das für die Reserve nicht in der Fronius-Anleitung. Darum **vor dem Ernstfall testen**
+([so geht es](#testen)).
+
+Gut zu wissen:
+
+- **Ziel über 95 %:** Geladen wird bis zum Ziel, gehalten bei 95 %. Mehr hat ein GEN24 als Reserve nicht angenommen. Die
+  Grenze steht in den Feineinstellungen.
+- **Höchstens 3 Tage.** Im Dialog einstellbar.
+- **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
+  wieder da.
+- **„Entladen“ von Hand** danach entlädt bis zum Ziel des Haltens. Erst dann kommt das alte Ziel zurück.
+
+### Halten über Entladesperre
+
+Eine andere Art zu halten, ab Werk aus. Statt die Reserve anzuheben, sperrt sie das Entladen über Modbus. Das geht auch
+über 95 %. Einschalten: Feineinstellungen von Laden & Halten.
+
+**Achtung:** Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht getestet. Schlimmstenfalls
+ist der Akku voll und das Haus dunkel. Für angekündigte Abschaltungen deshalb die Notstromreserve nehmen.
+
+Die Ladesperre und das Ausgleichs-Halten vertragen sich nicht damit.
+
+## Zeitplan
+
+Startet Laden & Halten zu festen Zeiten, z. B. für günstigen Nachtstrom.
+
+<img src="bilder/de/29-zeitplan.png" width="420" alt="Zeitplan">
+
+1. **Zeit hinzufügen** → Beginn, Ende, Wochentage, dazu „Laden und halten“ mit Ziel oder „Nur halten“.
+2. Stufe **Beobachten**, später **Aktiv**.
+
+Leistung und Höchstdauer kommen aus der Akku-Steuerung. Höchstens 8 Zeiten, je mindestens 30 Minuten. Der Zeitplan setzt
+aus, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft oder das Vollladen dran ist. Den Grund nennt
+die Karte.
+
+Lohnt sich nur, wenn der Strom beim Laden mindestens etwa 15 % billiger ist. So viel geht beim Laden und Entladen
+verloren.
+
+## Vollladen
+
+Das BMS rechnet seinen Ladestand mit. Nach einem Vollladen stimmt er am besten. Im Sommer macht das die Sonne, im Winter
+oft wochenlang nicht.
+
+- War der Akku länger als **14 Tage** nicht voll, ist es fällig. Geprüft wird nachts um 01:00.
+- **Erinnern:** nur eine Meldung. **Aktiv:** lädt aus dem Netz auf 100 %, mit 1,5 kW.
+- 3 Stunden vorher kommt eine Ankündigung. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
+- **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
+  Beim ersten Mal dabei sein.
+- **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
+
+## Sanftes Netzladen
+
+Beim Laden aus dem Netz greift die Lade-Bremse nicht. Dafür gibt es diese Funktion: Steigt die höchste Zelle am Ende,
+senkt sie die Leistung. Ab 3,40 V auf 1.200 W, ab 3,41 V auf 600 W.
+
+Das Laden dauert etwas länger. Ob es den Zellen wirklich hilft, ist nicht belegt.
+
+## Netzladen nach Strompreis
+
+**Neu in 2.0, ohne Vorbild in 1.x.** Für dynamische Stromtarife: Ist die PV-Prognose schwach, lädt der Akku nachts im
+billigsten Block.
+
+Du brauchst:
+
+- einen **Strompreis-Sensor mit Preisliste**. Erkannt werden Nord Pool (aus dem Marketplace), EPEX Spot (auch für
+  aWATTar, smartENERGY, Tibber), ENTSO-e, Energi Data Service, Frank Energie und Amber. Nord Pool und Tibber aus Home
+  Assistant selbst haben keine Liste.
+- eine **PV-Prognose in kWh** für morgen. Beginnt dein Fenster nach Mitternacht, für heute.
+- Akku-Steuerung und Laden & Halten auf „Aktiv“.
+
+So arbeitet sie:
+
+1. Zu Beginn des Fensters (22:00 bis 06:00) sucht sie den billigsten Block von 3 Stunden.
+2. Geladen wird nur, wenn die Prognose unter 10 kWh liegt **und** der Block mindestens 20 % billiger ist als die Stunden
+   danach.
+3. Dann startet sie Laden & Halten mit Ziel 80 % bis zum Ende des Blocks. Danach steht das alte Ziel wieder da.
+
+Alle Werte stehen im Dialog. Sie setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist,
+Notstrom erkannt ist, die Kalibrierhilfe eingreift, das Vollladen fällig ist, der Zeitplan die Stunden belegt oder der
+Akku schon voll genug ist. Jede Entscheidung steht im Logbuch unter „Netzladen nach Strompreis“.
+
+Die Karte kennt diese Funktion noch nicht. Die Stufe stellst du im Menü oder am Gerät „Fronius Battery Manager“. Erst
+ein paar Nächte **Nur beobachten**.
+
+## Lade-Bremse
+
+Zellschutz beim Laden aus PV. Erreicht die höchste Zelle **3,45 V**, senkt sie die PV-Ladeleistung in Schritten, nie
+unter 1,8 kW. Unter 3,37 V gibt sie wieder frei.
+
+Sie arbeitet nur im Akku-Modus „Automatik“.
+
+## Lade-Grenze
+
+Der Akku lädt aus PV höchstens mit **5 kW**, ab einem Ladestand von **80 %** oder immer. Was er nicht nimmt, geht ins
+Netz. Die Werte stellst du in der Karte.
+
+Sie greift erst, wenn der Akku nahe an der Grenze lädt. Die Lade-Bremse hat Vorrang. Die **PV-Ladebegrenzung** stellst
+du im Menü „Bremsen“ im Abschnitt Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt.
+
+## Entlade-Bremse
+
+Für einen Akku mit einer schwachen Zelle. Fällt sie beim Entladen unter **3,00 V** und liegt der Ladestand unter 25 %,
+hebt die Bremse die Notstromreserve auf den Ladestand. Der Akku entlädt nicht weiter, das Haus nimmt den Rest aus dem
+Netz.
+
+- Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
+- Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
+
+## Kalibrierhilfe
+
+Das BMS stellt seinen Ladestand nach, wenn die tiefste Zelle bei kleinem Strom langsam durch einen Spannungsbereich
+läuft. Nachts zieht das Haus meist zu viel. Die Kalibrierhilfe begrenzt deshalb zwischen 02:00 und 10:00 und unter 30 %
+Ladestand die Entladeleistung auf wenige hundert Watt. Den Rest nimmt das Haus aus dem Netz.
+
+Nach einem vollständigen Durchgang macht sie 3 Tage Pause. Sie **hilft nur**, erzwingen lässt sich die Kalibrierung
+nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe „Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17
+V** eintragen.
+
+Hast du eine Zelle, die schon unter 2,9 V fällt? Dann lass sie aus.
+
+## Winter-Schonung
+
+Für den Winter mit wenig PV und einem schwachen Modul. Liegt der Akku fast leer (bis 5 %) und die tiefste Zelle 6
+Stunden lang unter 3,00 V, lädt sie über Laden & Halten auf 10 % und hält das 24 Stunden.
+
+**Noch an keiner Anlage gelaufen.** Ob langes Liegen fast leer der Zelle schadet und ob 10 % helfen, kann nur der
+Hersteller sagen. Läuft eine Reklamation, frag vorher dort.
+
+## Ausgleichs-Halten
+
+Für einen Turm, in dem ein Modul den anderen hinterherhinkt. Das BMS gleicht am besten aus, wenn der Akku in einem
+bestimmten Bereich ruht.
+
+1. Um 17:00, nur unter 45 % Ladestand: Laden auf **80 %**.
+2. Das Haus entlädt ihn auf **70 %**. Dort hält er bis 12:00 am nächsten Tag.
+3. Danach steht die Stufe wieder auf „Beobachten“. Jeder Durchgang braucht ein neues „Aktiv“.
+
+Es bricht ab, wenn eine Zelle zu hoch oder zu tief kommt, und endet früher, wenn alles ausgeglichen ist. Bei einem
+gesunden Akku endet es sofort. Wie viel es am Rückstand ändert, ist nicht nachgemessen.
+
+## Reserve nachführen
+
+Für den Winter: Der Akku soll eine Reserve behalten, z. B. 40 %, ohne dass der Wechselrichter sie aus dem Netz nachlädt.
+Das tut er nämlich, sobald der Ladestand unter die Reserve sinkt. Und der sinkt von selbst, um etwa 0,6 bis 3 Punkte am
+Tag.
+
+- Bis zum **Startwert** wird normal entladen.
+- Darunter senkt die Funktion die Reserve Punkt für Punkt mit, bis zur **Untergrenze**.
+- Lädt die Sonne wieder über den Startwert, geht die Reserve dorthin zurück.
+
+**Zuerst testen**, welche Einstellung bei dir das Nachladen auslöst ([Testen](#testen)). Als Ladestand den des
+Wechselrichters nehmen, nicht den von byd_hvs. Solange die Reserve hält, wird der Akku nie leer, und das BMS kalibriert
+unten nicht.
+
+## Lastspitzen
+
+<img src="bilder/de/31-lastspitzen.png" width="420" alt="Lastspitzen">
+
+Manche Netzbetreiber verrechnen die höchste Viertelstunde im Monat. Drei Teile, zwei Menüs:
+
+- **Monatsspitze** (Menü Lastspitzen): zeigt die höchste Viertelstunde der letzten zwölf Monate. Gezählt wird auch, wenn
+  die Karte auf „Aus“ steht.
+- **Netzladen begrenzen** (Menü Lastspitzen): Beim Laden aus dem Netz bleiben Haus und Akku zusammen unter der
+  Obergrenze.
+- **Spitzen kappen** (Menü Netzziel): Wird der Akku leer, holt er schon vorher gleichmäßig etwas Strom aus dem Netz. So
+  bleibt Vorrat für große Verbraucher.
+
+Das Kappen kostet etwas mehr Strom. Es lohnt sich nur, wenn dein Netzbetreiber die Spitze verrechnet.
+
+## Einspeisen
+
+<img src="bilder/de/32-einspeisen.png" width="420" alt="Einspeisen">
+
+Speist zu einer festen Zeit mit fester Leistung ins Netz, bis der Akku den eingestellten Ladestand hat. Gedacht für
+Sommerabende mit hohen Preisen. Bei einem festen Einspeisetarif bringt es kein Geld. Im Menü **Netzziel** kannst du eine
+PV-Prognose eintragen. Dann speist es nur ein, wenn morgen genug Sonne kommt.
+
+> **Spitzen kappen und Einspeisen:** Der Wechselrichter behält den eingestellten Wert, auch wenn Home Assistant ausfällt
+> oder du die Stufe im Menü ausschaltest. Darum zum Beenden **zuerst in der Karte** beide Stufen auf „Aus“ stellen und
+> eine Minute warten. Im Notfall: Karte → Eigenverbrauch → **Automatisch**.
+
+## Eigenverbrauch
+
+Normalerweise regelt der Wechselrichter am Zähler auf 0 W. Hast du einen **zweiten Speicher**, der das auch tut,
+arbeiten beide manchmal gegeneinander. Dann hilft ein eigener Zielwert von z. B. 20 W Einspeisung. Ohne zweiten Speicher
+brauchst du das nicht.
+
+Der Teil steht nur in der Karte und hat keinen Menüpunkt. Nicht umstellen, während aus dem Netz geladen wird.
+
+## Ladesperre (Modul nachrüsten)
+
+Hält den Akku für den Einbau eines Moduls auf etwa 30 %, auch wenn die Sonne scheint. Einrichten: Menü **Laden &
+Halten** → Abschnitt **Ladesperre beim Halten** → Stufe **Aktiv**. Gestartet wird sie in der Akku-Karte unter [Modul
+nachrüsten](karten.md#modul-nachrüsten-oder-tauschen).
+
+**Fällt Home Assistant aus, bleibt das Laden gesperrt**, bis jemand den Steuermodus wieder auf `auto` stellt. Darum nur
+für die Tage bis zum Einbau benutzen.
+
+## Handbetrieb
+
+Zum Probieren von Hand, z. B. direkt in fronius_modbus. Auf der Seite „Steuerung“ unten: **1 h** oder **4 h**. So lange
+stellt die Akku-Steuerung Steuermodus und Leistung nicht zurück. Die anderen Funktionen laufen weiter. Danach gilt
+wieder die normale Prüfung. Der Kasten erscheint nur für Admins und nur, wenn die Akku-Steuerung im Menü nicht auf „Aus“
+steht.
+
+## Knöpfe in Meldungen
+
+Für die Home-Assistant-App: Die Ankündigung des Vollladens bekommt **Heute nicht**, die Meldungen von Laden & Halten
+bekommen **Jetzt beenden**.
+
+1. Im Menü **Akku-Steuerung** unter „Meldung an“ dein Handy wählen.
+2. Menü **Knöpfe in Meldungen**: eintragen, **wer** die Knöpfe benutzen darf. Ohne Eintrag wirken sie für niemanden.
+   Stufe „Aktiv“.
+
+Vom Sperrbildschirm lässt sich nur beenden oder aussetzen, nie etwas starten. Mit **Link in der Meldung** (z. B.
+`/byd-akku/0`) öffnet ein Tipp auf die Meldung gleich deine Seite.
+
+## Wochenbericht
+
+Einmal pro Woche (Montag 09:00) eine Meldung: welche Funktion eingegriffen hat, wie oft das BMS kalibriert hat und wie
+viel aus dem Netz geladen wurde. Mit einem Strompreis-Sensor auch, was es etwa gekostet hat. Ist nichts passiert, kommt
+nichts.
+
+## Wenn Home Assistant ausfällt
+
+| Was gerade läuft | Folge |
+|---|---|
+| Laden & Halten (über Reserve), Entlade-Bremse, Reserve nachführen | Die Reserve bleibt stehen. Der Akku wird nur nicht weiter entladen. |
+| Laden aus Netz | Der Wechselrichter lädt weiter, schlimmstenfalls bis 100 %. |
+| Ladesperre, Entladesperre, Lade-Bremse, Lade-Grenze, Kalibrierhilfe | Die Sperre oder Grenze bleibt stehen. |
+| Spitzen kappen, Einspeisen | Der Wert bleibt stehen. Der Akku lädt oder entlädt weiter. |
+
+Läuft Home Assistant wieder, räumt die Integration auf.
+
+**Empfehlung: den Rückfall des Wechselrichters einschalten.** Die eingebaute Integration **Fronius** (nicht
+fronius_modbus) kann das ab Home Assistant 2026.11: Geräte & Dienste → Fronius → ⋮ → **Neu konfigurieren** → „Die
+Leistungs- und Akku-Begrenzungen zurücksetzen, falls Home Assistant stoppt“. Der Wechselrichter lässt Grenzen dann eine
+Stunde nach dem Ausfall fallen.
+
+- Gemessen ist das an einem GEN24 10.0 beim Netzladen: Es endete nach rund 60 Minuten. Bei den Sperren und Bremsen ist
+  es nicht gemessen.
+- Notstromreserve und Einspeisewert betrifft es nicht.
+- Die Fronius-Integration danach **nicht deaktivieren**. Sonst springt der Steuermodus nach 60 Minuten auf `auto`, auch
+  mitten im Laden.
+
+## Sicherheit
+
+- **Erst beobachten, dann aktiv.** Jede Funktion ein paar Tage auf „Beobachten“ und das Logbuch ansehen.
+- **Nach dem ersten echten Eingriff nachsehen:** Steht der Speicher-Steuermodus wieder auf `auto` und die
+  Notstromreserve auf ihrem alten Wert?
+- **Alles beenden:** Modus auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der Karte auf „Aus“. Den Knopf
+  „Alles zurücksetzen“ aus 1.x gibt es hier nicht.
+- Was kann nebeneinander laufen? Das regeln die Funktionen selbst: Laden & Halten startet nie doppelt, die Lade-Bremse
+  geht vor, und im Akku-Modus „Laden aus Netz“ oder „Entladen“ halten die anderen still.
+- **Auch in 1.x noch nicht oder kaum an einer Anlage gelaufen:** Winter-Schonung, Ausgleichs-Halten, Lade-Grenze,
+  Spitzen kappen, Einspeisen, Vollladen tagsüber und die Entladesperre bei Stromausfall.
+
+### Raten zurücksetzen
+
+Nach manueller Steuerung bleiben beim GEN24 die Lade- und Entladeraten mitunter unter 100 % stehen. Dann lädt oder
+entlädt der Akku nicht richtig, obwohl der Steuermodus auf `auto` steht. Abhilfe ist ein eigenes Skript. Es braucht die
+eingebaute Integration **Modbus** mit einem Hub zum Wechselrichter:
+
+```yaml
+script:
+  akku_raten_zuruecksetzen:
+    alias: Akku – Raten zurücksetzen
+    sequence:
+      - action: modbus.write_register   # keine Vorgabe
+        data: { hub: <HUB>, slave: <ID>, address: 40348, value: 0 }
+      - action: modbus.write_register   # Entladerate 100 %
+        data: { hub: <HUB>, slave: <ID>, address: 40355, value: 10000 }
+      - action: modbus.write_register   # Laderate 100 %
+        data: { hub: <HUB>, slave: <ID>, address: 40356, value: 10000 }
+```
+
+Die Adressen gelten für das Registerformat „int + SF“. Vorher mit der Modbus-Dokumentation von Fronius vergleichen. Das
+Skript trägst du im Dialog **Akku-Steuerung → Erweitert → Skript nach „Automatik“** ein, bei den Bremsen und der
+Kalibrierhilfe unter „Skript nach dem Lösen“.
+
+## Testen
+
+Am besten bei Tag und mit Blick auf die Karte.
+
+**Akku-Steuerung:** Bei „Automatik“ den Speicher-Steuermodus von Hand auf `charge_from_grid` stellen. Nach spätestens 5
+Minuten muss er wieder auf `auto` stehen, mit einer Meldung.
+
+**Laden & Halten – vor dem Ernstfall:**
+
+1. Halten ohne Laden: Ziel = jetziger Ladestand, „Halten bis“ in einer Stunde. Der Akku entlädt nicht mehr, das Haus
+   nimmt den Strom aus dem Netz. Beenden: Die alte Reserve steht wieder da.
+2. Laden und Halten: Ziel 5 bis 10 % höher, kurze Haltezeit.
+3. **Stromausfall:** während des Haltens das Netz trennen. Der Akku muss das Haus versorgen. Nur, wenn du weißt, wie du
+   dein Haus sicher trennst, sonst mit dem Installateur.
+
+Mit Entladesperre denselben Test noch einmal machen, auch Punkt 3: einmal mit, einmal ohne laufendes Home Assistant.
+
+| Funktion | Test |
+|---|---|
+| **Zeitplan** | Eine Zeit anlegen, die gleich beginnt, 30 Minuten dauert und 5 % über dem Ladestand liegt. Es muss von selbst starten und enden. |
+| **Vollladen** | Den Helfer „Akku zuletzt voll“ 15 Tage zurückstellen (Uhrzeit nicht 00:00) und die Prüfzeit auf in 5 Minuten. „Laden aus Netz“ muss mit Ziel 100 % starten. Mit „Automatik“ abbrechen: Ziel, Leistung und Dauer wie vorher. |
+| **Lade-Grenze** | Sonniger Vormittag: Der Akku lädt höchstens mit der Grenze. Abends steht der Steuermodus wieder auf `auto`. |
+| **Entlade-Bremse** | Die Schwelle in den Feineinstellungen kurz über die tiefste Zelle stellen, während der Akku unter 25 % entlädt. Die Reserve muss steigen, der Akku stehen bleiben. Mit „Aus“ kommt die alte Reserve zurück. |
+| **Sanftes Netzladen** | Eine Netzladung ab etwa 75 % begleiten. Bei 3,40 V muss die Leistung auf 1.200 W fallen. |
+| **Reserve nachführen** | Nachts bei ruhendem Akku die Notstromreserve von Hand 3 Punkte über den Ladestand stellen. Lädt der Wechselrichter binnen 15 Minuten nach, passt die Funktion. Danach gleich zurückstellen. Lädt er nicht nach, passt sie bei dir nicht. |
+| **Einspeisen** | Ein Fenster anlegen, das gleich beginnt, mit kleiner Leistung. Am Zähler muss die Einspeisung stehen, am Ende „Automatisch“. |
+| **Ladesperre** | Tag mit PV-Überschuss: „Modul nachrüsten“ mit Ziel = jetziger Ladestand starten. Der Akku darf nicht mehr laden. Beenden: Alles steht wie vorher. |
+| **Knöpfe** | Laden & Halten starten, in der Meldung „Jetzt beenden“ antippen. Es muss enden. |
+
+Nach jedem Test die geänderten Werte zurückstellen.
+
+## Wenn die Steuerung nicht tut, was sie soll
+
+Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
+
+| Problem | Lösung |
+|---|---|
+| Reiter „Steuerung“ fehlt | fronius_modbus einrichten und die Seite neu laden. |
+| „Helfer des Pakets fehlen“ | Als Admin **Ansehen → Anlegen**. |
+| Der Dialog lässt sich nicht speichern | Ein Feld ist leer. Die Meldung sagt, welches. |
+| Knöpfe der Karte ändern nichts am Wechselrichter | Menü → Akku-Steuerung: Stufe „Aktiv“? |
+| „2.0 beobachtet nur – alte Automation an“ | Die alte Automation aus 1.x ausschalten. |
+| „Laden aus Netz“ endet sofort | Das Ziel liegt unter dem Ladestand, oder die Höchstdauer ist zu kurz. |
+| „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
+| „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
+| „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
+| Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |
+| Lastspitzen: keine Balken | Menü → Lastspitzen muss an sein. Der erste Wert kommt nach einer vollen Viertelstunde. |
+| Teil „Eigenverbrauch“ fehlt | fronius_modbus braucht den Web-Zugang. |
+| „2.0 liest hier mehrere Helfer“ | In zwei Dialogen steht für dieselbe Aufgabe ein anderer Helfer. Überall denselben eintragen. |
