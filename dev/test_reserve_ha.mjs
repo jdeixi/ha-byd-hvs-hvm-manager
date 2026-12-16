@@ -333,6 +333,42 @@ await svc("nachbau_handy", "anmelden");
 await svc("persistent_notification", "dismiss", { notification_id: "akku_reserve" });
 await ruhe();
 
+// ---- 4c) Von „Aktiv“ in den Probelauf und zurück: Die Reserve steht weiter im Wechselrichter, der echte Merker bleibt liegen ----
+const t4c = await haJetzt();
+const halten4c = async (w, x) => {  // seit 30 min gehalten bei 36 %, Prüfung auf dem Stand w
+  await svc("input_text", "set_value", { entity_id: MERKER, value: J({ m: "a", v: 20, g: 36, s: Math.floor(Date.now() / 1000) - 1800, q: 38.5, i: 0, lt: 0, ht: 0, f: 0, n: 0, w }) });
+  await svc("number", "set_value", { entity_id: RES, value: 36 });
+  await nachbau({ soc: x });
+  await sleep(1000);
+};
+await svc("nachbau_handy", "leeren");
+check("Wechsel: Reserve nachführen beobachten", (await reserve("beobachten")).type === "create_entry");
+await halten4c([25, 36.9, 1], 35.8);
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+await sleep(2500);
+await stoss();
+await sleep(1500);
+check("Wechsel: im Probelauf keine Warnung, echter Merker und Reserve unberührt", (await achtung(t4c)).length === 0 && (await pushes()).length === 0
+  && J((await merker())?.w) === "[25,36.9,1]" && (await res()) === 36, J({ a: await achtung(t4c), p: await pushes(), m: await merker() }));
+await nachbau({ soc: 36.4 });
+await sleep(1000);
+check("Wechsel: wieder aktiv", (await reserve("aktiv")).type === "create_entry");
+await sleep(1500);
+await stoss();
+check("Wechsel: Reserve hat gehalten → angefangene Prüfung vergessen, keine Warnung", (await bis(async () => (await merker())?.w === 0, 15000)) !== null
+  && (await achtung(t4c)).length === 0 && (await pushes()).length === 0, J({ a: await achtung(t4c), p: await pushes(), m: await merker() }));
+await halten4c([29, 35.8, 2], 35.6);
+await stoss();
+await reserve("beobachten");
+await soc(34);
+await reserve("aktiv");
+await sleep(1500);
+await stoss();
+await sleep(2500);
+check("Wechsel nach einer Meldung: bleibt gemerkt, keine zweite", J((await merker())?.w) === "[29,35.8,2]" && (await achtung(t4c)).length === 0
+  && (await pushes()).length === 0, J({ a: await achtung(t4c), p: await pushes(), m: await merker() }));
+await ruhe();
+
 // ---- 5) Hinweis „Reserve bleibt verstellt“: Merker „Aktiv“ mit Reserve ≠ vorher, aber niemand führt nach ----
 check("Dialog: Reserve nachführen aus", (await reserve("aus")).type === "create_entry");
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
