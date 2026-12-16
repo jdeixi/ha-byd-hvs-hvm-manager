@@ -339,6 +339,10 @@ as soon as the state of charge falls below the reserve. And that falls by itself
 - Down to the **start value** the battery discharges normally.
 - Below that the function lowers the reserve point by point along with it, down to the **lower limit**.
 - When the sun charges above the start value again, the reserve returns there.
+- **If the battery keeps discharging anyway**, you get a notification, and the card shows "reserve did not hold" for
+  24 hours (only on "Active"). For that the state of charge has to fall below the reserve much faster than the battery's
+  own consumption explains. The reserve still goes down with it. What to check is
+  [below](#if-the-control-does-not-do-what-it-should).
 
 **Test first** which setting triggers the recharging on your system ([Testing](#testing)). Use the state of charge of
 the inverter, not that of byd_hvs. As long as the reserve holds, the battery never runs empty, and the BMS does not
@@ -513,6 +517,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |
 | "Backup reserve not found" | fronius_modbus needs web access. |
 | Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. |
+| "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it; why is not proven. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
 | Charge brake or charge limit does not act | Only in the battery mode "Automatic", only when charging from PV, only with both stages on "Active". |
 | Peak loads: no bars | Menu → Peak loads must be on. The first value comes after a full quarter-hour. |
 | The "Self-consumption" part is missing | fronius_modbus needs web access. |

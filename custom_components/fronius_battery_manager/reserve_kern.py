@@ -1,6 +1,6 @@
 """Reserve nachführen (Mindest-Ladestand folgt der Selbstentladung) ohne Home Assistant – Baustein 4 (Z-035 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel
+Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 1.62.0 (B-136). Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -12,7 +12,15 @@ Laden & Halten, Entlade-Bremse, Kalibrierhilfe und den Akku-Modi „Laden aus Ne
 sofort (bis 5 Punkte je Lauf). „Aus“ stellt die Reserve von vorher zurück (höchstens auf den abgerundeten Ladestand),
 solange niemand sie inzwischen geändert hat. Der Merker (Text-Helfer) hält ``{"m": a|b, "v": vorher, "g": gesetzt, "s":
 seit, "q": Ladestand dann, "i": Einschalten, "lt"/"ht": Beginn der Bestätigung, "f": letzte Fehlermeldung, "n":
-Notstrom}``.
+Notstrom, "w": Prüfung „entlädt trotz Reserve“}``.
+
+**Entlädt der Akku trotz Reserve?** (1.x B-136, hier Z-061) Nur auf „Aktiv“, solange gehalten wird, und nur unter der
+Reserve: Sinkt der Ladestand um 2 Punkte in höchstens 2 h (Verdacht) und danach um noch einen in höchstens 1 h, kommen
+Meldung und Logbuch-Eintrag, dann ruht die Prüfung 24 h. ``w`` ist 0 oder ``[Minuten seit s, Ladestand dort, Stufe]``
+(Stufe 0 sucht, 1 Verdacht, 2 gemeldet; die Karte liest das). Es ist nur eine Warnung: Die Reserve folgt weiter, sonst
+könnte der Wechselrichter bis dorthin aus dem Netz nachladen. ``haelt_echt`` gibt es nur in 2.0: Im Probelauf stellt
+niemand die Reserve, der Akku entlädt dann ganz normal – der Treiber schaltet die Prüfung so lange ab. In der Meldung
+heißt es „Ist als „Ladestand“ …“ statt „Steht in der Automation …“: In 2.0 steht der Sensor im Dialog.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -28,12 +36,14 @@ lässt den Lauf mit Fehler enden (wie in HA).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 import json
 import math
 from typing import Any
 
-from .ablauf import AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Warte, Welt, ganz, ist_zahl, zahl
+from .ablauf import (AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Meldung, Warte, Welt, ganz, ist_zahl,
+                     zahl)
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .lastspitzen_kern import _json, _nativ
 
@@ -62,6 +72,14 @@ TEXTE = {
         "notstrom": " · Notstrom",
         "unten": " · Untergrenze erreicht",
         "fehler": "Reserve ließ sich nicht auf {neu} % stellen (steht auf {ist}) – neuer Versuch alle 5 Minuten",
+        "titel": "Akku – Reserve nachführen",
+        "leck": "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand {soc}, Reserve {res} %, "
+                "Startwert {start} %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der "
+                "Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter "
+                "rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur "
+                "Untergrenze {unter} % weiter mitgesenkt.",
+        "leck_log": "Achtung: Der Akku entlädt trotz Reserve weiter (Ladestand {soc}, Reserve {res} %) – hält der "
+                    "Wechselrichter diese Reserve? Steht als „Ladestand“ der Sensor, mit dem er rechnet?",
     },
     "en": {
         "log": "Battery follow-down reserve",
@@ -83,8 +101,19 @@ TEXTE = {
         "notstrom": " · backup power",
         "unten": " · lower limit reached",
         "fehler": "Reserve could not be set to {neu} % (it is {ist}) – retrying every 5 minutes",
+        "titel": "Battery – follow-down reserve",
+        "leck": "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve "
+                "{res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does "
+                "the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does "
+                "another automation change the reserve or the storage control? The reserve is still lowered down "
+                "to the lower limit of {unter} %.",
+        "leck_log": "Warning: the battery keeps discharging despite the reserve (state of charge {soc}, reserve {res} %) – "
+                    "does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
     },
 }
+
+# Prüfung „entlädt trotz Reserve“: (Punkte, höchstens Minuten) für Verdacht und Meldung, danach Ruhe (Minuten)
+LECK_SUCHE, LECK_VERDACHT, LECK_RUHE = (2, 120), (1, 60), 1440
 
 
 @dataclass(frozen=True)
@@ -152,6 +181,11 @@ def _int(v: Any) -> int:
     return r
 
 
+def _ist_w(v: Any) -> bool:
+    """``m_w is sequence and m_w is not string and m_w | length == 3``"""
+    return isinstance(v, (list, tuple)) and len(v) == 3
+
+
 class Reserve:
     """Auslöser, Schnappschuss und ein Ablauf je Auslöser."""
 
@@ -161,6 +195,7 @@ class Reserve:
         self.r = rollen
         self.e = einstellungen or ReserveEinstellungen()
         self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.haelt_echt: Callable[[], bool] = lambda: True  # setzt der Treiber: False im Probelauf (keine Leck-Prüfung)
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -204,6 +239,18 @@ class Reserve:
         """``states(reserve_entity) | float(-1) | round(0) | int``"""
         return _rund(zahl(self._st(w, self.r.reserve), -1))
 
+    @staticmethod
+    def _leck(m_w: Any, jetzt_min: int, soc1: float) -> Any:
+        """Nächster Stand von ``w``, wenn der Ladestand unter der Reserve liegt: neu beginnen, weiterzählen oder lassen."""
+        if not _ist_w(m_w) or m_w[2] == 2:
+            return [jetzt_min, soc1, 0]
+        punkte, minuten = LECK_VERDACHT if m_w[2] == 1 else LECK_SUCHE
+        if not 0 <= jetzt_min - m_w[0] <= minuten:
+            return [jetzt_min, soc1, 0]
+        if round(m_w[1] - soc1, 1) >= punkte:
+            return [jetzt_min, soc1, m_w[2] + 1]
+        return m_w
+
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
         r, t, st = self.r, self.t, lambda e: self._st(w, e)
         margin, confirm_minutes = a.daten if a.daten is not None else (self.e.abstand, self.e.bestaetigung)
@@ -245,6 +292,7 @@ class Reserve:
         m_ht = ganz(merker.get("ht", 0), 0)
         m_f = ganz(merker.get("f", 0), 0)
         m_n = ganz(merker.get("n", 0), 0)
+        m_w = _nativ(merker.get("w", 0))
         n_neu = 1 if notstrom else 0
         cur = _nativ(res if aktiv else (m_g if _nummer(m_g) else res))
         fremd = bool(aktiv and m_m == "a" and _nummer(res) and _nummer(m_g) and res != _int(m_g))
@@ -266,6 +314,19 @@ class Reserve:
                     and ((tief and (notstrom or jetzt - lt_neu >= confirm_s))
                          or ((hoch or auf) and jetzt - ht_neu >= confirm_s)))
         darf = bool(reif and (neu < cur or (_nummer(fs) and neu <= fs)))
+        # Entlädt der Akku trotz Reserve? Gezählt wird nur unter der Reserve: Was PV darüber geladen hat, darf das Haus
+        # wieder verbrauchen.
+        soc1 = _nativ(round(soc, 1) if soc_ok else 0)
+        w_t = (jetzt - m_s) // 60 if m_s > 0 else 0
+        if not (aktiv and m_s > 0 and soc_ok and soc < start and self.haelt_echt()):
+            w_neu: Any = 0
+        elif _ist_w(m_w) and m_w[2] == 2 and 0 <= w_t - m_w[0] < LECK_RUHE:
+            w_neu = m_w
+        elif notstrom or not _nummer(cur) or soc >= cur:
+            w_neu = 0
+        else:
+            w_neu = _nativ(self._leck(m_w, w_t, soc1))
+        leck = _ist_w(w_neu) and w_neu[2] == 2 and not (_ist_w(m_w) and m_w[2] == 2)
 
         def merke(**neu_werte: Any) -> Aufruf:
             return Aufruf("input_text.set_value", r.merker, {"value": _json({**merker, **neu_werte})})
@@ -299,7 +360,7 @@ class Reserve:
         # ---------- Einschalten: merken, noch nichts schreiben (Änderungen nur nach Bestätigung) ----------
         elif (aktiv or beob) and m_m == "" and not pause and soc_ok and _nummer(res):
             m = {"m": "a" if aktiv else "b", "v": res, "g": res, "s": jetzt if soc < start else 0,
-                 "q": soc if soc < start else 0, "i": 1, "lt": 0, "ht": 0, "f": 0, "n": n_neu}
+                 "q": soc1 if soc < start else 0, "i": 1, "lt": 0, "ht": 0, "f": 0, "n": n_neu}
             yield Aufruf("input_text.set_value", r.merker, {"value": _json(m)})
             yield log(t["ein"].format(wer=t["ein_aktiv"] if aktiv else t["ein_beob"], res=res, start=start, unter=unter,
                                       soc=soc_txt))
@@ -314,7 +375,11 @@ class Reserve:
                     yield Warte(lambda: self._reserve_ist(w) == neu, 60)
                 ok = (not aktiv) or self._reserve_ist(w) == neu
                 s_neu = _nativ((m_s if m_s > 0 else jetzt) if neu < start else 0)
-                q_neu = _nativ((m_q if m_s > 0 else soc) if neu < start else 0)
+                q_neu = _nativ((m_q if m_s > 0 else soc1) if neu < start else 0)
+                # beim ersten Senken zählt der Abfall ab der bisherigen Reserve (der Ladestand war eben noch darüber)
+                w_erst = w_neu
+                if aktiv and tief and not notstrom and m_s == 0 and neu < start and self.haelt_echt():
+                    w_erst = _nativ([0, max([cur - 1, soc1]), 0])
                 if hoch and neu > cur and m_s > 0:
                     text = t["wieder"].format(neu=neu)
                 elif hoch:
@@ -325,7 +390,7 @@ class Reserve:
                     text = t["senkt"].format(cur=cur, neu=neu)
                 text = _nativ(text)
                 if ok:
-                    yield merke(g=neu, s=s_neu, q=q_neu, i=0, lt=0, ht=0, n=n_neu)
+                    yield merke(g=neu, s=s_neu, q=q_neu, i=0, lt=0, ht=0, n=n_neu, w=w_erst)
                     # beim Beobachten entlädt der Akku normal weiter: nur den ersten Schritt, jeden 5. Punkt und die Untergrenze
                     if aktiv or not tief or m_s == 0 or neu % 5 == 0 or neu <= unter:
                         zeile = t["betrieb"].format(text=text if aktiv else t["wuerde"] + str(text), soc=soc_txt)
@@ -336,11 +401,19 @@ class Reserve:
                         yield log(zeile)
                 else:
                     yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, n=n_neu,
-                                f=(jetzt if jetzt - m_f > 3600 else m_f))
+                                f=(jetzt if jetzt - m_f > 3600 else m_f), w=w_neu)
                     if jetzt - m_f > 3600:
                         yield log(t["fehler"].format(neu=neu, ist=st(r.reserve)))
             else:
                 # sonst nur Merker nachführen (Bestätigungszeiten, übernommener Wert, Einschalt-Anheben erledigt)
                 i_neu = 1 if auf else 0
-                if fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n:
-                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu)
+                if fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w:
+                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu, w=w_neu)
+            if leck:  # nur warnen – die Reserve folgt weiter
+                werte = {"soc": soc_txt, "res": _rund(zahl(st(r.reserve), cur)), "start": start, "unter": unter}
+                yield log(t["leck_log"].format(**werte))
+                yield Meldung("", t["titel"], t["leck"].format(**werte))
+
+        # ---------- Pause: laufende Prüfung „entlädt trotz Reserve“ vergessen (danach beginnt sie neu) ----------
+        elif pause and aktiv and m_m == "a" and _ist_w(m_w) and m_w[2] != 2:
+            yield merke(w=0)

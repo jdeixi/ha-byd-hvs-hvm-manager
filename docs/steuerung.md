@@ -345,6 +345,10 @@ Tag.
 - Bis zum **Startwert** wird normal entladen.
 - Darunter senkt die Funktion die Reserve Punkt für Punkt mit, bis zur **Untergrenze**.
 - Lädt die Sonne wieder über den Startwert, geht die Reserve dorthin zurück.
+- **Entlädt der Akku trotzdem weiter**, kommt eine Meldung, und die Karte zeigt 24 Stunden lang „Reserve hat nicht
+  gehalten“ (nur auf „Aktiv“). Dafür muss der Ladestand unter der Reserve viel schneller sinken als durch den
+  Eigenverbrauch des Akkus. Die Reserve sinkt trotzdem weiter mit. Was du prüfen kannst, steht
+  [unten](#wenn-die-steuerung-nicht-tut-was-sie-soll).
 
 **Zuerst testen**, welche Einstellung bei dir das Nachladen auslöst ([Testen](#testen)). Als Ladestand den des
 Wechselrichters nehmen, nicht den von byd_hvs. Solange die Reserve hält, wird der Akku nie leer, und das BMS kalibriert
@@ -522,6 +526,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
 | „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
+| „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht; warum, ist nicht belegt. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
 | Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |
 | Lastspitzen: keine Balken | Menü → Lastspitzen muss an sein. Der erste Wert kommt nach einer vollen Viertelstunde. |
 | Teil „Eigenverbrauch“ fehlt | fronius_modbus braucht den Web-Zugang. |

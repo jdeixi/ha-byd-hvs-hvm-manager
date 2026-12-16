@@ -5,6 +5,8 @@
 // ganzer Ablauf aktiv (Einschalten, auf den Ladestand halten, zweimal senken, Pause bei Laden & Halten, PV → Startwert,
 // Helfer „Aus“ → Reserve von vorher), Hinweise „Reserve bleibt verstellt“ und „läuft noch“ (handgeschriebene alte
 // Automation). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Schreibvorgänge, gleiches Logbuch.
+// Dazu „entlädt trotz Reserve“ (Z-061, 1.x B-136): im Probelauf nie eine Warnung, aktiv genau eine Meldung (auch nach dem
+// Neuladen der Integration keine zweite), mit Blueprint und 2.0 gleich.
 // Bestätigungszeit 0 (Feineinstellung {"m":0}); jeder Lauf wird mit einem Stoß am Startwert-Helfer ausgelöst (nur das
 // Symbol ändert sich – der Auslöser „Zustand“ ohne to/from feuert auch dann). Dauert 10–15 Minuten.
 import fs from "node:fs";
@@ -13,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "6bd5231"; // v1.62.0 (B-136)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -115,6 +117,9 @@ const merker = async () => { const t = await wert(MERKER); try { return JSON.par
 const res = async () => Number(await wert(RES));
 const reserveWerte = async () => (await geschrieben()).filter((x) => x[0] === "notstromreserve").map((x) => Number(x[1]));
 const rnZeilen = (log) => log.filter((m) => /^(eingeschaltet|beobachtet ab|hält ab|senkt|Reserve |ausgeschaltet|würde \(nur|Beobachten beendet)/.test(m));
+const pushes = async () => ((await zustand("sensor.nachbau_handy")) || { attributes: { meldungen: [] } }).attributes.meldungen;
+const achtung = async (seit) => (await logbuch(seit)).filter((m) => m.includes("entlädt trotz Reserve"));
+const soc = async (x) => { await nachbau({ soc: x }); await sleep(1000); await stoss(); await sleep(2500); };
 const vorschlag = (schema, name) => { for (const x of schema || []) { if (x.name === name) return x.description?.suggested_value ?? x.default; const y = vorschlag(x.schema, name); if (y !== undefined) return y; } return undefined; };
 
 async function ruhe() {  // Helfer „Aus“, Merker leer, Startwert 40, Untergrenze 5, keine Pause, Ladestand 30,5 %, Reserve 20 %
@@ -199,6 +204,27 @@ check("Probelauf: Notstromreserve und Merker unberührt", (await res()) === 20 &
 await reserve("aus");
 await ruhe();
 
+// ---- 3b) Probelauf, Helfer „Aktiv“: Der Akku entlädt normal (niemand hält ihn) – keine Warnung „entlädt trotz Reserve“ ----
+check("Dialog: Reserve nachführen beobachten", (await reserve("beobachten")).type === "create_entry");
+await svc("nachbau_handy", "leeren");
+await nachbau({ soc: 45 });
+await sleep(1500);
+const t3b = await haJetzt();
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+await sleep(1500);
+await stoss();
+await sleep(1500);
+for (const x of [38.5, 36.9, 36, 35.8, 34, 33]) await soc(x);
+const log3b = await logbuch(t3b);
+check("Probelauf: rechnet mit bis 34 % („senkt Reserve 35 → 34 %“)", rnZeilen(log3b).some((m) => m.startsWith("senkt Reserve 35 → 34 %")), J(rnZeilen(log3b)));
+check("Probelauf: keine Warnung „entlädt trotz Reserve“, kein „würde melden“", !log3b.some((m) => /trotz Reserve|obwohl die Reserve|würde melden/.test(m))
+  && (await pushes()).length === 0, J(log3b.filter((m) => /Achtung|melden/.test(m))));
+check("Probelauf: Notstromreserve und Merker unberührt", (await res()) === 20 && (await wert(MERKER)) === "", J({ res: await wert(RES), m: await wert(MERKER) }));
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
+await sleep(1500);
+await reserve("aus");
+await ruhe();
+
 // ---- 4) Aktiv: ganzer Ablauf ----
 check("Dialog: Reserve nachführen aktiv", (await reserve("aktiv")).type === "create_entry");
 await sleep(1500);
@@ -254,6 +280,59 @@ check("Logbuch: genau diese Zeilen", J(s4.log) === J([
   "ausgeschaltet · Reserve wieder 20 % · Ladestand 45 %"]), J(s4.log));
 await ruhe();
 
+// ---- 4b) Aktiv: Der Akku entlädt trotz Reserve ----
+async function leckAblauf(neuLaden) {  // derselbe Ablauf für 2.0 und 1.x; w ohne die Minuten (hängen vom Takt des Tests ab)
+  const s = { w: [] };
+  const w = async () => { const x = (await merker())?.w; s.w.push(Array.isArray(x) ? x.slice(1) : x); };
+  await svc("nachbau_handy", "leeren");
+  await nachbau({ soc: 45 });
+  await sleep(1000);
+  const t0 = await haJetzt();
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+  await bis(async () => (await merker())?.m === "a", 15000);
+  await stoss();
+  await bis(async () => (await res()) === 40 && (await merker())?.g === 40);
+  for (const x of [38.5, 36.9, 36, 35.8]) { await soc(x); await w(); }
+  if (neuLaden) await neuLaden();
+  for (const x of [34, 33]) { await soc(x); await w(); }
+  s.achtung = await achtung(t0);
+  s.pushes = (await pushes()).map((m) => [m.title, m.message]);
+  await soc(45);
+  await w();
+  s.res = await res();
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
+  await bis(async () => (await res()) === 20 && (await wert(MERKER)) === "", 70000);
+  s.schreiben = await reserveWerte();
+  return s;
+}
+const s4b = await leckAblauf(async () => {
+  await ha.fetchWithAuth(`/api/config/config_entries/entry/${eintrag.entry_id}/reload`, { method: "POST" });
+  await bis(async () => (await diag())?.wirksam === "aktiv", 30000);
+  await sleep(2000);
+});
+check("entlädt trotz Reserve: Suche, Verdacht, gemeldet; über dem Startwert erledigt",
+  J(s4b.w) === J([[39, 0], [36.9, 1], [36.9, 1], [35.8, 2], [35.8, 2], [35.8, 2], 0]), J(s4b.w));
+check("genau ein Eintrag im Logbuch, auch nach dem Neuladen", J(s4b.achtung) === J(["Achtung: Der Akku entlädt trotz Reserve weiter "
+  + "(Ladestand 35,8 %, Reserve 36 %) – hält der Wechselrichter diese Reserve? Steht als „Ladestand“ der Sensor, mit dem er rechnet?"]), J(s4b.achtung));
+check("genau eine Meldung ans Handy, mit Ladestand, Reserve, Startwert und Untergrenze", s4b.pushes.length === 1
+  && s4b.pushes[0][0] === "Akku – Reserve nachführen" && s4b.pushes[0][1].includes("(Ladestand 35,8 %, Reserve 36 %, Startwert 40 %)")
+  && s4b.pushes[0][1].includes("Untergrenze 5 %") && !s4b.pushes[0][1].includes("in der Automation"), J(s4b.pushes));
+check("die Reserve folgt weiter und geht mit PV auf den Startwert", s4b.res === 40
+  && J(s4b.schreiben) === J([40, 39, 38, 37, 36, 35, 34, 40, 20]), J(s4b.schreiben));
+await ruhe();
+// ohne Handy: Meldung in der Seitenleiste
+await svc("nachbau_handy", "abmelden");
+await svc("input_text", "set_value", { entity_id: MERKER, value: J({ m: "a", v: 20, g: 36, s: Math.floor(Date.now() / 1000) - 1800, q: 38.5, i: 0, lt: 0, ht: 0, f: 0, n: 0, w: [0, 36.9, 1] }) });
+await svc("number", "set_value", { entity_id: RES, value: 36 });
+await nachbau({ soc: 35.8 });
+await sleep(1000);
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+const seite = async () => (await ha.callWS({ type: "persistent_notification/get" })).filter((n) => n.notification_id === "akku_reserve");
+check("ohne Handy: Meldung in der Seitenleiste", (await bis(async () => (await seite()).length === 1, 15000)) !== null, J((await seite()).map((n) => n.message)));
+await svc("nachbau_handy", "anmelden");
+await svc("persistent_notification", "dismiss", { notification_id: "akku_reserve" });
+await ruhe();
+
 // ---- 5) Hinweis „Reserve bleibt verstellt“: Merker „Aktiv“ mit Reserve ≠ vorher, aber niemand führt nach ----
 check("Dialog: Reserve nachführen aus", (await reserve("aus")).type === "create_entry");
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
@@ -299,7 +378,8 @@ fs.writeFileSync(path.join(BP, "akku_reserve_nachfuehren.yaml"), bp1x("akku_rese
 await svc("automation", "reload");
 const EIN = { soc_entity: SOC, reserve_entity: RES, stage_entity: STUFE, start_entity: START, floor_entity: UNTER, memo_entity: MERKER,
   values_entity: WERTE, mode_entity: MODUS, hold_entity: HALTEN, hold_before_entity: VORHER, dis_memo_entity: EB_MERKER,
-  cal_active_entity: KALIB, backup_entities: [], grid_status_entities: [], margin: 1, confirm_minutes: 10, reserve_max: 95 };
+  cal_active_entity: KALIB, backup_entities: [], grid_status_entities: [], margin: 1, confirm_minutes: 10, reserve_max: 95,
+  notify_actions: [{ action: "notify.mobile_app_testhandy", data: { title: "{{ title }}", message: "{{ message }}" } }] };
 check("alte Automation angelegt", (await automation("test_alte_reserve", { alias: "Test alte Reserve",
   use_blueprint: { path: "test/akku_reserve_nachfuehren.yaml", input: EIN } })) === 200);
 const ALT = "automation.test_alte_reserve";
@@ -314,6 +394,12 @@ f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { reser
 check("Dialog: aus gespeichert", f.type === "create_entry", J(f.errors));
 const s7 = await ablauf();
 check("1.x: gleiche Zwischenstände, Schreibvorgänge und Logbuch wie 2.0", J(s7) === J(s4), J({ bp: s7, neu: s4 }));
+await ruhe();
+const s7b = await leckAblauf();
+// ein Satz der Meldung nennt in 1.x die Automation, in 2.0 nicht (siehe ANDERS in dev/s1/reserve_s1.py)
+s7b.pushes = s7b.pushes.map(([t, m]) => [t, m.replace("Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet?",
+  "Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet?")]);
+check("1.x: „entlädt trotz Reserve“ gleich wie 2.0 (Prüfung, Logbuch, Meldung, Schreibvorgänge)", J(s7b) === J(s4b), J({ bp: s7b, neu: s4b }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

@@ -12,7 +12,8 @@ Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur,
 nachführen“ an ist (Z-031) – auch keine handgeschriebene, die den Merker nennt.
 
 **Probelauf („Nur beobachten“):** Im Logbuch steht, was 2.0 an der Reserve getan hätte („würde … stellen“). Der Merker
-geht still in den Schatten (er wird fast bei jedem Lauf geschrieben).
+geht still in den Schatten (er wird fast bei jedem Lauf geschrieben). Die Prüfung „entlädt trotz Reserve“ (Z-061) ruht
+dann: Die Reserve steht nur im Schatten, der Akku entlädt ganz normal – sie würde jeden Abend falsch warnen.
 """
 
 from __future__ import annotations
@@ -106,7 +107,9 @@ class ReserveTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Reserve nachführen: Entitäten im Dialog unvollständig – es bleibt aus")
             return False
-        self._kern_setzen(RN.Reserve(r, reserve_einstellungen(o, self.hass.config.language)))
+        kern = RN.Reserve(r, reserve_einstellungen(o, self.hass.config.language))
+        kern.haelt_echt = lambda: self.wirksam() == STUFE_AKTIV
+        self._kern_setzen(kern)
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:

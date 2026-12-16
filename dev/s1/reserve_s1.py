@@ -32,13 +32,20 @@ T0S = int(B.T0.timestamp())
 IMMER = [(0, 99999)]
 
 
+# Ein Satz der Meldung nennt in 1.x die Automation; in 2.0 steht der Sensor im Dialog. Sonst sind alle Texte gleich.
+ANDERS = (("Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet?",
+           "Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet?"),
+          ("Is the “state of charge” sensor in the automation the one the inverter uses?",
+           "Is the sensor entered as “state of charge” the one the inverter uses?"))
+
+
 def js(**x):
     return json.dumps(x, separators=(",", ":"))
 
 
-def mk(m="a", v=40, g=40, s=0, q=0, i=0, lt=0, ht=0, f=0, n=0):
-    """Merker wie der Blueprint ihn schreibt."""
-    return js(m=m, v=v, g=g, s=s, q=q, i=i, lt=lt, ht=ht, f=f, n=n)
+def mk(m="a", v=40, g=40, s=0, q=0, i=0, lt=0, ht=0, f=0, n=0, **w):
+    """Merker wie der Blueprint ihn schreibt (``w`` erst ab 1.62.0; ohne = Merker von vorher)."""
+    return js(m=m, v=v, g=g, s=s, q=q, i=i, lt=lt, ht=ht, f=f, n=n, **w)
 
 
 class Welt(B.Welt):
@@ -112,6 +119,14 @@ def reserven(s):
     return [x[4]["value"] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"]
 
 
+def achtung(s):
+    return len(logs(s, "Achtung: Der Akku entlädt trotz Reserve weiter", "Warning: the battery keeps discharging despite the reserve"))
+
+
+def pushs(s):
+    return [x for x in s.spur if x[1] == "meldung"]
+
+
 def zeiten(s):
     return [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"]
 
@@ -135,7 +150,7 @@ def szenarien():  # noqa: C901 – eine lange Liste
     # ---------- Einschalten ----------
     def c(s):
         m = merker(s)
-        return (not reserven(s) and m == {"m": "a", "v": 40, "g": 40, "s": 0, "q": 0, "i": 0, "lt": 0, "ht": 0, "f": 0, "n": 0}
+        return (not reserven(s) and m == {"m": "a", "v": 40, "g": 40, "s": 0, "q": 0, "i": 0, "lt": 0, "ht": 0, "f": 0, "n": 0, "w": 0}
                 and logs(s) in (["eingeschaltet · Reserve 40 %, Startwert 40 %, Untergrenze 5 % · Ladestand 45 %"],
                                 ["switched on · reserve 40 %, start value 40 %, lower limit 5 % · state of charge 45 %"])), info(s)
     add("1 Einschalten über dem Startwert (merken, nichts schreiben)", 12, c)
@@ -413,7 +428,13 @@ def szenarien():  # noqa: C901 – eine lange Liste
     def c(s):
         return not s.spur, info(s)
     add("60 Reserve 39,6 gilt als 40 (gerundet, nicht abgeschnitten)", 7, c, res="39.6", merker=mk())
-    add("61 Reserve an der Untergrenze, Ladestand darunter: nichts", 7, c, res="5.0", soc="3.5", werte=M0, merker=mk(g=5, s=T0S - 3600, q=6.0))
+
+    def c(s):
+        return not reserven(s) and not logs(s) and len(merker_schreiben(s)) == 1 and merker(s)["w"] == [65, 3.5, 0], info(s)
+    add("61 Reserve an der Untergrenze, Ladestand darunter: nichts stellen, nur die Suche beginnt", 7, c, res="5.0", soc="3.5", werte=M0, merker=mk(g=5, s=T0S - 3600, q=6.0))
+
+    def c(s):
+        return not s.spur, info(s)
     add("62 Notstrom ohne Änderung: n bleibt, kein Anheben im Notstrom", 7, c, backup="on", res="23.0", soc="24.6", werte=M0,
         merker=mk(g=23, s=T0S - 3600, q=22.0, n=1))
     add("63 Merker mit unbekanntem m: nichts", 7, c, soc="38.5", werte=M0, merker='{"m":"x","v":40,"g":40}')
@@ -487,6 +508,80 @@ def szenarien():  # noqa: C901 – eine lange Liste
         return reserven(s) == [40] and zeiten(s) == [900], info(s)
     add("78 Notstrom: Anheben wartet die Bestätigung ab", 16, c, backup="on", res="35.0", soc="45.0",
         merker=mk(g=35, s=T0S - 3600, q=33.0))
+
+    # ---------- Akku entlädt trotz Reserve (1.x B-136, Z-061) ----------
+    def c(s):
+        return (achtung(s) == 1 and len(pushs(s)) == 1 and merker(s)["w"] == [15, 35.8, 2] and reserven(s)[:4] == [39, 38, 37, 36]
+                and bool(logs(s, "(Ladestand 35,8 %, Reserve 36 %)", "(state of charge 35.8 %, reserve 36 %)"))), info(s)
+    add("79 Entlädt trotz Reserve: Suche, Verdacht, genau eine Meldung; die Reserve folgt weiter", 37, c, soc="38.5", werte=M0, merker=mk(),
+        ereignisse=[(400, SOC, "36.9", None), (700, SOC, "36.2", None), (1000, SOC, "35.8", None), (1300, SOC, "33.0", None),
+                    (1600, SOC, "30.0", None)])
+
+    def wfall(name, soc, minuten, w, soll, meldet=False, **kw):
+        """Ein Lauf bei 300 s, ``minuten`` nach ``s``: Was steht danach in ``w``?"""
+        def c(s):
+            return merker(s).get("w") == soll and (achtung(s), len(pushs(s))) == ((1, 1) if meldet else (0, 0)), info(s)
+        kw = {"res": "39.0", "werte": M0, **kw}
+        m = {"g": int(float(kw["res"])), "s": T0S + 300 - minuten * 60, "q": 38.5, **({} if w is None else {"w": w}), **kw.pop("mk", {})}
+        add(name, 7, c, soc=soc, merker=mk(**m), **kw)
+
+    wfall("80 Suche: genau 2 Punkte in genau 120 min → Verdacht", "36.5", 120, [0, 38.5, 0], [120, 36.5, 1])
+    wfall("81 Suche: 2 Punkte in 121 min → beginnt neu", "36.5", 121, [0, 38.5, 0], [121, 36.5, 0])
+    wfall("82 Suche: 1,9 Punkte → bleibt", "36.6", 30, [0, 38.5, 0], [0, 38.5, 0])
+    wfall("83 Suche: auf eine Stelle gerundet sind es 2 Punkte", "36.54", 30, [0, 38.5, 0], [30, 36.5, 1])
+    wfall("84 Verdacht: genau 1 Punkt in genau 60 min → Meldung", "35.5", 90, [30, 36.5, 1], [90, 35.5, 2], True)
+    wfall("85 Verdacht: 1 Punkt in 61 min → beginnt neu", "35.5", 91, [30, 36.5, 1], [91, 35.5, 0])
+    wfall("86 Verdacht: 0,9 Punkte → bleibt", "35.6", 60, [30, 36.5, 1], [30, 36.5, 1])
+    wfall("87 Gemeldet: ruht bis 1439 min", "30.5", 1469, [30, 36.5, 2], [30, 36.5, 2])
+    wfall("88 Gemeldet: ab 1440 min beginnt die Suche neu", "30.5", 1470, [30, 36.5, 2], [1470, 30.5, 0])
+    wfall("89 Uhr zurückgestellt: beginnt neu", "36.5", 10, [30, 38.5, 0], [10, 36.5, 0])
+    wfall("90 Uhr zurückgestellt nach einer Meldung: beginnt neu", "36.5", 10, [30, 38.5, 2], [10, 36.5, 0])
+    wfall("91 Merker von vorher (ohne w), mitten im Halten: Suche beginnt", "38.5", 600, None, [600, 38.5, 0])
+    wfall("92 Ladestand genau auf der Reserve: Prüfung vergessen", "39.0", 30, [0, 39.5, 1], 0)
+    wfall("93 Ladestand über der Reserve, unter dem Startwert: Prüfung vergessen", "39.4", 30, [0, 39.5, 1], 0)
+    wfall("94 Ladestand über der Reserve: eine Meldung bleibt stehen", "39.4", 30, [0, 35.5, 2], [0, 35.5, 2])
+    wfall("95 Ladestand am Startwert: auch eine Meldung ist erledigt", "40.0", 30, [0, 35.5, 2], 0)
+    wfall("96 Notstrom: laufende Prüfung vergessen", "35.0", 30, [0, 36.5, 1], 0, backup="on")
+    wfall("97 Notstrom: eine Meldung bleibt stehen", "35.0", 30, [0, 36.5, 2], [0, 36.5, 2], backup="on")
+    wfall("98 An der Untergrenze: meldet auch ohne Senken", "2.5", 30, [0, 3.5, 1], [30, 2.5, 2], True, res="5.0")
+    wfall("99 Senken geht verloren: w und Meldung trotzdem, mit der echten Reserve", "35.0", 30, [0, 36.5, 1], [30, 35.0, 2], True,
+          haengt=IMMER)
+    wfall("100 Pause: laufende Prüfung vergessen", "35.0", 30, [0, 36.5, 1], 0, modus="Entladen")
+    wfall("101 Pause: Suche vergessen", "35.0", 30, [0, 36.5, 0], 0, halten="on")
+    wfall("102 Pause: eine Meldung bleibt stehen", "35.0", 30, [0, 36.5, 2], [0, 36.5, 2], modus="Entladen")
+    wfall("103 Pause, Stufe „Nur beobachten“: nichts anfassen", "35.0", 30, [0, 36.5, 1], [0, 36.5, 1], modus="Entladen",
+          stufe="Nur beobachten")
+    wfall("104 Nur beobachten: entlädt normal, nie eine Prüfung", "35.0", 30, [0, 36.5, 1], 0, stufe="Nur beobachten", mk={"m": "b"})
+    wfall("105 Ohne Ladestand: nichts", "unavailable", 30, [0, 36.5, 1], [0, 36.5, 1])
+    wfall("106 w ist ein Text mit drei Zeichen: Suche beginnt", "36.5", 30, "abc", [30, 36.5, 0])
+    wfall("107 w hat nur zwei Werte: Suche beginnt", "36.5", 30, [1, 2], [30, 36.5, 0])
+    wfall("108 w ohne Zahl: der Lauf bricht ab", "36.5", 30, ["a", 38.5, 0], ["a", 38.5, 0])
+    wfall("109 s = 0 (hält noch nicht): keine Prüfung", "39.4", 30, [0, 39.5, 1], 0, mk={"s": 0})
+    wfall("110 Von außen höher gestellt: Prüfung läuft weiter", "35.0", 30, [0, 36.5, 1], [30, 35.0, 2], True, mk={"g": 35}, res="45.0")
+
+    def c(s):
+        return merker(s)["w"] == [0, 39, 0] and '"w":[0,39,0]' in s.st[MERKER] and merker(s)["q"] == 39.0, info(s)
+    add("111 Erstes Senken zählt ab der bisherigen Reserve (Gleichstand 39 und 39,0)", 7, c, soc="38.96", werte=M0, merker=mk())
+
+    def c(s):
+        return reserven(s) == [40, 39, 38] and merker(s)["w"] == [5, 10.0, 1] and not pushs(s), info(s)
+    add("112 Reserve weit über dem Ladestand: Zählung ab dem Startwert, keine Meldung", 17, c, soc="10.0", res="41.0", werte=M0,
+        merker=mk(v=41, g=41))
+
+    def c(s):
+        return merker(s)["q"] == 38.5 and merker(s)["w"] == [5, 38.5, 0], info(s)
+    add("113 Einschalten unter dem Startwert: Ladestand mit einer Nachkommastelle, Suche beginnt", 12, c, soc="38.54", res="39.0")
+
+    def c(s):
+        return achtung(s) == 2 and len(pushs(s)) == 2 and 40 in reserven(s) and merker(s)["w"][2] == 2, info(s)
+    add("114 Nach PV über den Startwert beginnt die Prüfung neu und meldet wieder", 52, c, soc="35.5", res="37.0", werte=M0,
+        merker=mk(g=37, s=T0S - 1800, q=38.5, w=[0, 36.5, 1]),
+        ereignisse=[(700, SOC, "45.0", None), (1300, SOC, "38.5", None), (1600, SOC, "36.5", None), (1900, SOC, "35.0", None)])
+
+    def c(s):
+        return reserven(s) == [30] and merker(s)["w"] == 0 and merker(s)["s"] == T0S + 300, info(s)
+    add("115 Nach dem Notstrom auf den Ladestand angehoben: noch keine Zählung", 7, c, soc="30.4", res="20.0", werte=M0,
+        merker=mk(v=40, g=20, n=1))
     return R
 
 
@@ -534,7 +629,10 @@ def pruefen(laut=False):
             w = lauf(B.KernAusfuehrer(fabrik, sprache), sz)
             e_ok, msg = sz["check"](w)
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
-            soll = eintrag[sprache]
+            soll = json.dumps(eintrag[sprache], ensure_ascii=False)
+            for alt, neu in ANDERS:
+                soll = soll.replace(alt, neu)
+            soll = json.loads(soll)
             if ist == soll and e_ok:
                 ok += 1
                 if laut:
