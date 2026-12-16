@@ -1,12 +1,12 @@
 # Änderungen
 
-## 2.0.0b9 (in Arbeit)
+## 2.0.0b9 (Vorabversion, nicht an einer Anlage getestet)
 
 Geändert:
 
 - Dialoge und Hinweise sind für neue Nutzer geschrieben (Z-058), Deutsch und Englisch. Jeder Dialog sagt jetzt in
   derselben Reihenfolge: was die Funktion tut, was vorher eingerichtet sein muss, was die beiden Schalter bedeuten.
-  Angaben zu 1.x stehen nur noch im letzten Absatz („Nur beim Umzug von 1.x“).
+  Angaben zu 1.x sind mit „Nur beim Umzug von 1.x“ markiert, meist im letzten Absatz.
 - Das Menü unter „Konfigurieren“ sagt, womit man anfängt.
 - Leere Felder: „der Helfer, den die Karte anlegt“ statt „Vorgabe aus der Helfer-Datei von 1.x“. Felder, die man nie von
   Hand ändert, tragen „(intern)“.
@@ -16,7 +16,7 @@ Geändert:
 - Nur Texte; Verhalten, Vorgaben und Einstellungen sind unverändert.
 - README: jede Karte mit eigenem Bild, der Energiefluss ganz vorne (Z-059). Bilder der Dialoge neu aufgenommen.
 
-## 2.0.0b8 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b8 (Vorabversion, nicht an einer Anlage getestet)
 
 Neu:
 
@@ -34,7 +34,7 @@ Neu:
 - `karten/`: eigene Karten von 2.0. `werkzeuge/karten_holen.py` kopiert sie nach `frontend/` und trägt sie in den Lader
   ein; die Karten aus 1.x bleiben unverändert.
 
-## 2.0.0b7 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b7 (Vorabversion, nicht an einer Anlage getestet)
 
 Neu:
 
@@ -296,7 +296,7 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.6 (Integration 1.5.0):
     ab, ohne Fehler. „Akku-Info“ zeigt in 2.0 nur die Kartenversion; die Version von 2.0 steht auf der Seite der
     Integration.
 
-## 2.0.0b6 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b6 (Vorabversion, nicht an einer Anlage getestet)
 
 Nachgezogen aus 1.x v1.45.1 bis v1.46.1:
 
@@ -311,7 +311,7 @@ Nachgezogen aus 1.x v1.45.1 bis v1.46.1:
   (1.x B-086). Akku-Steuerung 0.38.2 hat den Knopf „Alles zurücksetzen“ aus 1.x, blendet ihn mit 2.0 aber aus (1.x
   B-087): Er kennt nur die Automationen von 1.x. Für 2.0 soll das Zurücksetzen später die Integration übernehmen.
 
-## 2.0.0b5 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b5 (Vorabversion, nicht an einer Anlage getestet)
 
 Nachgezogen aus 1.x v1.44.7:
 
@@ -322,7 +322,7 @@ Nachgezogen aus 1.x v1.44.7:
   Blueprint aus v1.44.7 (105 Abläufe × DE/EN verglichen, davon 12 neu).
 - Karten aus dem Karten-Paket v1.44.7 (Akku-Steuerung 0.37.5).
 
-## 2.0.0b4 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b4 (Vorabversion, nicht an einer Anlage getestet)
 
 Baustein 5: Damit laufen alle Automatiken von 1.x in der Integration.
 
@@ -354,7 +354,7 @@ Dazu nachgezogen aus 1.x v1.44.6:
   die frühere Abweichung „eine Fehlermeldung statt zwei“ weg – 1.x meldet jetzt auch nur einmal.
 - Karten aus dem Karten-Paket v1.44.6 (Akku-Steuerung 0.37.4).
 
-## 2.0.0b3 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b3 (Vorabversion, nicht an einer Anlage getestet)
 
 Kalibrierhilfe, Ausgleichs-Halten, Knöpfe in der Push-Nachricht und Wochenbericht sind noch nicht dabei (Baustein 5);
 sie laufen weiter über die Blueprints von 1.x.
@@ -426,7 +426,7 @@ sie laufen weiter über die Blueprints von 1.x.
 - Karten aus dem Karten-Paket v1.44.5 (Akku-Zellen 0.33.4: Modul-Fenster springt nicht mehr). Die Blueprints
   „Akku-Steuerung“ und „Laden & Halten“ sind bis v1.44.5 unverändert.
 
-## 2.0.0b1 (Vorabversion zum Testen an einer Anlage, nicht öffentlich)
+## 2.0.0b1 (Vorabversion, nicht an einer Anlage getestet)
 
 - Neues Repository, Domain `fronius_battery_manager`.
 - Übernommen aus der Begleit-Integration `byd_hvs_logger` 1.1.0 (Commit c160d72): Abfrage, Tagesarchiv, BMS-Log,
