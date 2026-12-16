@@ -1,7 +1,11 @@
 # Fronius Battery Manager
 
-> **In Entwicklung, noch nicht für den Alltag.** Es gibt nur Vorabversionen (2.0.0bN), keine davon ist bisher an einer
-> echten Anlage gelaufen. Bis 2.0.0 nimm bitte 1.x: [Karten](https://github.com/jdeixi/ha-byd-hvs-hvm-logger) und
+> [!WARNING]
+> **In Entwicklung und nicht getestet.** Bisher ist keine Version an einer echten Anlage gelaufen, nur in
+> Test-Installationen mit nachgebauten Geräten. Die Akku-Steuerung schreibt in deinen Wechselrichter, Fehler sind
+> möglich. Du nutzt sie auf eigene Verantwortung.
+>
+> Für den Alltag nimm bitte 1.x: [Karten](https://github.com/jdeixi/ha-byd-hvs-hvm-logger) und
 > [Begleit-Integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration).
 
 English: [README.md](README.md)

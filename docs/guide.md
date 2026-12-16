@@ -1,6 +1,7 @@
 # Fronius Battery Manager – Guide
 
-> **In development.** There are only pre-releases (2.0.0bN). None of them has run on a real system yet.
+> [!WARNING]
+> **In development and not tested.** There are only pre-releases (2.0.0bN). None of them has run on a real system yet.
 > If you use 1.x, stay on 1.x until 2.0.0.
 
 Deutsch: [anleitung.md](anleitung.md)
@@ -86,7 +87,7 @@ The display has been checked on an HVS with one tower. HVM and several towers ha
 
 ## Install and set up
 
-**Step 2.** The repository is not public yet. Once it is:
+**Step 2.**
 
 1. **Settings → Marketplace → Add via link** → `https://github.com/jdeixi/ha-fronius-battery-manager` → **Add**. In
    HACS: ⋮ → **Custom repositories**, type **Integration**.

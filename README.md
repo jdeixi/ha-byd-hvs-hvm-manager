@@ -1,7 +1,10 @@
 # Fronius Battery Manager
 
-> **In development, not for everyday use yet.** There are only pre-releases (2.0.0bN), and none of them has run on a
-> real system so far. Until 2.0.0, please use 1.x: [cards](https://github.com/jdeixi/ha-byd-hvs-hvm-logger) and
+> [!WARNING]
+> **In development and not tested.** No version has run on a real system so far, only in test installations with
+> simulated devices. The battery control writes to your inverter, and errors are possible. Use it at your own risk.
+>
+> For everyday use, please take 1.x: [cards](https://github.com/jdeixi/ha-byd-hvs-hvm-logger) and
 > [companion integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration).
 
 Deutsch: [README.de.md](README.de.md)
