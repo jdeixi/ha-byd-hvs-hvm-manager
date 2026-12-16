@@ -1,6 +1,6 @@
 # Änderungen
 
-## 2.0.0b10 (in Arbeit)
+## 2.0.0b10 (Vorabversion, nicht an einer Anlage getestet)
 
 Neu:
 
