@@ -71,17 +71,17 @@ KENNZAHL_IDS = {
 }
 
 # Links aus den Hinweisen und Dialogen (ab 0.8.0). Sie gehen als Platzhalter in die Texte, nicht in die Übersetzungen;
-# die Sprungziele prüft tools/doku_links.py des Projekts mit. Sprache: die von Home Assistant (Deutsch, sonst Englisch).
+# die Sprungziele in docs/ prüft tests/test_links.py mit. Sprache: die von Home Assistant (Deutsch, sonst Englisch).
 LINK_BYD = "/config/integrations/integration/byd_hvs"  # Seite von byd_hvs unter Geräte & Dienste
 LINK_EIGEN = f"/config/integrations/integration/{DOMAIN}"  # die eigene Seite (dort „Konfigurieren“)
 LINKS = {
     "de": {
-        "l_schritt2": "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#2-integration-byd_hvs-einrichten",
-        "l_hilfe": "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt",
+        "l_schritt2": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/anleitung.md#byd_hvs-einrichten",
+        "l_hilfe": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt",
     },
     "en": {
-        "l_schritt2": "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#2-set-up-the-byd_hvs-integration",
-        "l_hilfe": "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#troubleshooting",
+        "l_schritt2": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/guide.md#set-up-byd_hvs",
+        "l_hilfe": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/guide.md#if-something-does-not-work",
     },
 }
 

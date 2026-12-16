@@ -915,7 +915,7 @@
   "issues": {
     "byd_fehlt": {
       "title": "byd_hvs ist nicht eingerichtet",
-      "description": "Die Karten und diese Integration lesen den Akku über die Integration **byd_hvs**. Sie ist hier nicht eingerichtet oder deaktiviert. Ohne sie gibt es keine Zelldaten, das Tagesarchiv bleibt leer, und die Integration kann das BMS-Log nicht selbst lesen.\n\n**So geht es:** byd_hvs über den Marketplace installieren, Home Assistant neu starten, dann unter Einstellungen → Geräte & Dienste hinzufügen. Dort gleich „Module zusammenfassen“ einschalten. [Anleitung, Schritt 2]({l_schritt2})\n\nDieser Hinweis verschwindet von selbst, sobald byd_hvs eingerichtet ist."
+      "description": "Die Karten und diese Integration lesen den Akku über die Integration **byd_hvs**. Sie ist hier nicht eingerichtet oder deaktiviert. Ohne sie gibt es keine Zelldaten, das Tagesarchiv bleibt leer, und die Integration kann das BMS-Log nicht selbst lesen.\n\n**So geht es:** byd_hvs über den Marketplace installieren, Home Assistant neu starten, dann unter Einstellungen → Geräte & Dienste hinzufügen. Dort gleich „Module zusammenfassen“ einschalten. [Anleitung, Schritt 1]({l_schritt2})\n\nDieser Hinweis verschwindet von selbst, sobald byd_hvs eingerichtet ist."
     },
     "module_fehlen": {
       "title": "byd_hvs: Modul-Sensoren fehlen",

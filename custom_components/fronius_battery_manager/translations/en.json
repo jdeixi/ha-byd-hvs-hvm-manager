@@ -915,7 +915,7 @@
   "issues": {
     "byd_fehlt": {
       "title": "byd_hvs is not set up",
-      "description": "The cards and this integration read the battery through the **byd_hvs** integration. It is not set up here, or it is disabled. Without it there is no cell data, the daily archive stays empty, and the integration cannot read the BMS log itself.\n\n**How to fix it:** install byd_hvs from the Marketplace, restart Home Assistant, then add it under Settings → Devices & services. Switch on \"Aggregate modules\" right there. [Guide, step 2]({l_schritt2})\n\nThis notice disappears by itself as soon as byd_hvs is set up."
+      "description": "The cards and this integration read the battery through the **byd_hvs** integration. It is not set up here, or it is disabled. Without it there is no cell data, the daily archive stays empty, and the integration cannot read the BMS log itself.\n\n**How to fix it:** install byd_hvs from the Marketplace, restart Home Assistant, then add it under Settings → Devices & services. Switch on \"Aggregate modules\" right there. [Guide, step 1]({l_schritt2})\n\nThis notice disappears by itself as soon as byd_hvs is set up."
     },
     "module_fehlen": {
       "title": "byd_hvs: module sensors are missing",
