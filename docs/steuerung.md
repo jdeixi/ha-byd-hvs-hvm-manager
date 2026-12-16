@@ -345,6 +345,8 @@ dauert das bei der HVS also rund zwölf Tage.
 
 - Bis zum **Startwert** wird normal entladen.
 - Darunter senkt die Funktion die Reserve Punkt für Punkt mit, bis zur **Untergrenze**.
+- Nach dem Einschalten, oder wenn du den Startwert höher stellst, dauert es 10 bis 15 Minuten, bis die Reserve steigt. So
+  lange entlädt der Akku noch. Liegt er dann schon unter dem Startwert, hält er beim aktuellen Ladestand.
 - Lädt die Sonne wieder über den Startwert, geht die Reserve dorthin zurück.
 - **Entlädt der Akku trotzdem weiter**, kommt eine Meldung, und die Karte zeigt 24 Stunden lang „Reserve hat nicht
   gehalten“ (nur auf „Aktiv“). Dafür muss der Ladestand unter der Reserve viel schneller sinken als durch den

@@ -32,13 +32,6 @@ T0S = int(B.T0.timestamp())
 IMMER = [(0, 99999)]
 
 
-# Ein Satz der Meldung nennt in 1.x die Automation; in 2.0 steht der Sensor im Dialog. Sonst sind alle Texte gleich.
-ANDERS = (("Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet?",
-           "Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet?"),
-          ("Is the “state of charge” sensor in the automation the one the inverter uses?",
-           "Is the sensor entered as “state of charge” the one the inverter uses?"))
-
-
 def js(**x):
     return json.dumps(x, separators=(",", ":"))
 
@@ -582,6 +575,44 @@ def szenarien():  # noqa: C901 – eine lange Liste
         return reserven(s) == [30] and merker(s)["w"] == 0 and merker(s)["s"] == T0S + 300, info(s)
     add("115 Nach dem Notstrom auf den Ladestand angehoben: noch keine Zählung", 7, c, soc="30.4", res="20.0", werte=M0,
         merker=mk(v=40, g=20, n=1))
+
+    # ---- 1.62.1 (B-139, Z-062): unter dem Startwert und noch nicht gehalten (s = 0) → nach der Bestätigung auf den Ladestand ----
+    def setzt(*werte, ab=None, **soll):
+        """Genau diese Reserven, die erste bei ``ab`` s, und im Merker ``soll``."""
+        def c(s):
+            m = merker(s)
+            return (reserven(s) == list(werte) and (ab is None or zeiten(s)[:1] == [ab])
+                    and all(m.get(k) == v for k, v in soll.items()) and not pushs(s)), info(s)
+        return c
+    add("116 Knapp über dem Startwert eingeschaltet, vor der Bestätigung darunter: hält beim Ladestand", 22,
+        setzt(38, ab=1200, g=38, s=T0S + 1200, q=38.7, w=0), soc="41.0", res="10.0",
+        ereignisse=[(700, SOC, "39.4", None), (1000, SOC, "38.7", None)])
+    add("117 Startwert im Betrieb höher gestellt (15 → 40 bei 33,4): hält beim Ladestand", 17,
+        setzt(33, ab=900, g=33, s=T0S + 900, q=33.4), start="15.0", res="15.0", soc="33.4", merker=mk(v=15, g=15),
+        ereignisse=[(30, START, "40.0", B.U)])
+    add("118 Merker aus 1.62.0, der festhängt, heilt nach der Bestätigung", 17, setzt(28, ab=900, g=28, s=T0S + 900),
+        soc="28.4", res="5.0", merker=mk(v=5, g=5, w=0))
+    add("119 Beim Halten lädt die Sonne unter dem Startwert: hebt nicht an", 17, setzt(g=30, s=T0S - 3600), soc="35.0", res="30.0",
+        werte=M0, merker=mk(v=5, g=30, s=T0S - 3600, q=30.5, w=0))
+    add("120 Noch nicht gehalten, Notstrom: hebt nicht an", 17, setzt(g=15, s=0, n=1), soc="33.4", res="15.0", werte=M0,
+        merker=mk(v=15, g=15), backup="on")
+    add("121 Noch nicht gehalten, Notstrom endet: hebt danach an", 12, setzt(33, ab=600, g=33, s=T0S + 600, n=0), soc="33.4", res="15.0",
+        werte=M0, merker=mk(v=15, g=15), backup="on", ereignisse=[(400, BACKUP, "off", None)])
+    add("122 Nur beobachten, noch nicht gehalten: rechnet das Anheben mit, schreibt nichts", 7, setzt(m="b", g=33, s=T0S + 300), soc="33.4",
+        res="15.0", werte=M0, stufe="Nur beobachten", merker=mk(m="b", v=15, g=15))
+    add("123 Noch nicht gehalten, Pause: hebt erst danach an", 12, setzt(33, ab=600, g=33), soc="33.4", res="15.0", werte=M0,
+        merker=mk(v=15, g=15), modus="Entladen", ereignisse=[(400, MODUS, "Automatik", B.U)])
+    add("124 Beim Halten von Hand gesenkt: bleibt so", 12, setzt(g=20, s=T0S - 3600), soc="30.0", res="20.0", werte=M0,
+        merker=mk(v=5, g=36, s=T0S - 3600, q=39.0, w=0))
+    add("125 Von Hand gesenkt, gerade unter dem Startwert: hebt wieder an", 7, setzt(38, ab=300, g=38, s=T0S + 300), soc="38.5", res="20.0",
+        werte=M0, merker=mk())
+
+    def c(s):
+        return zeiten(s) == [300, 600, 900] and merker(s)["g"] == 15 and merker(s)["s"] == 0 and len(logs(s)) == 1, info(s)
+    add("126 Anheben geht still verloren: versucht es alle 5 Minuten weiter, Meldung einmal je Stunde", 17, c, soc="33.4", res="15.0",
+        werte=M0, merker=mk(v=15, g=15), haengt=IMMER)
+    add("127 Noch nicht gehalten, Ladestand schon auf der Reserve: nichts anzuheben", 12, setzt(g=33, s=0, ht=0), soc="33.4", res="33.0",
+        werte=M0, merker=mk(v=15, g=33))
     return R
 
 
@@ -629,10 +660,7 @@ def pruefen(laut=False):
             w = lauf(B.KernAusfuehrer(fabrik, sprache), sz)
             e_ok, msg = sz["check"](w)
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
-            soll = json.dumps(eintrag[sprache], ensure_ascii=False)
-            for alt, neu in ANDERS:
-                soll = soll.replace(alt, neu)
-            soll = json.loads(soll)
+            soll = eintrag[sprache]
             if ist == soll and e_ok:
                 ok += 1
                 if laut:

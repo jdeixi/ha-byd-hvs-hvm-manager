@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "6bd5231"; // v1.62.0 (B-136)
+const BP_COMMIT = process.env.BP_COMMIT || "0462ecc"; // 1.62.1 (B-139)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -369,6 +369,59 @@ check("Wechsel nach einer Meldung: bleibt gemerkt, keine zweite", J((await merke
   && (await pushes()).length === 0, J({ a: await achtung(t4c), p: await pushes(), m: await merker() }));
 await ruhe();
 
+// ---- 4d) Unter dem Startwert, bevor gehalten wird (Z-062, 1.x B-139) ----
+async function einschaltAblauf() {  // derselbe Ablauf für 2.0 und 1.x
+  const s = {}, t0 = await haJetzt();
+  const halt = () => merker().then((m) => [m?.g, m?.i, (m?.s ?? 0) > 0, m?.q]);
+  // knapp über dem Startwert eingeschaltet; ein Takt darüber, dann fällt er vor Ablauf der Bestätigung (1 min) darunter
+  await svc("input_text", "set_value", { entity_id: WERTE, value: J({ m: 1 }) });
+  await nachbau({ soc: 41 });
+  await sleep(1000);
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+  await bis(async () => (await merker())?.m === "a", 15000);
+  await stoss();
+  await bis(async () => (await merker())?.ht > 0, 15000);
+  s.vorher = await halt();
+  await nachbau({ soc: 38.6 });
+  for (let i = 0; i < 12 && (await res()) === 20; i++) { await sleep(10000); await stoss(); await sleep(1500); }
+  s.gehalten = [await res(), await halt()];
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
+  await bis(async () => (await res()) === 20 && (await wert(MERKER)) === "", 70000);
+  // Startwert im Betrieb von 15 auf 40 gestellt, Ladestand dazwischen
+  await svc("input_text", "set_value", { entity_id: WERTE, value: J({ m: 0 }) });
+  await svc("input_number", "set_value", { entity_id: START, value: 15 });
+  await svc("number", "set_value", { entity_id: RES, value: 15 });
+  await nachbau({ soc: 33.4 });
+  await sleep(1000);
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+  await bis(async () => (await merker())?.m === "a", 15000);
+  await stoss();
+  await bis(async () => (await merker())?.i === 0, 15000);
+  s.bereit = [await res(), await halt()];
+  await svc("input_number", "set_value", { entity_id: START, value: 40 });
+  await stoss();
+  await bis(async () => (await res()) === 33, 15000);
+  s.hoeher = [await res(), await halt()];
+  await nachbau({ soc: 36 });  // Sonne beim Halten: nicht mit anheben
+  await sleep(1000);
+  await stoss();
+  await sleep(4000);
+  s.sonne = [await res(), await halt()];
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
+  await bis(async () => (await res()) === 15 && (await wert(MERKER)) === "", 70000);
+  await sleep(1500);
+  s.schreiben = await reserveWerte();
+  s.log = rnZeilen(await logbuch(t0));
+  return s;
+}
+const s4d = await einschaltAblauf();
+check("knapp über dem Startwert eingeschaltet, vor der Bestätigung darunter: hält beim Ladestand (38)",
+  J(s4d.vorher) === J([20, 0, false, 0]) && J(s4d.gehalten) === J([38, [38, 0, true, 38.6]]), J({ v: s4d.vorher, g: s4d.gehalten }));
+check("Startwert im Betrieb von 15 auf 40 gestellt: hält beim Ladestand (33)",
+  J(s4d.bereit) === J([15, [15, 0, false, 0]]) && J(s4d.hoeher) === J([33, [33, 0, true, 33.4]]), J({ b: s4d.bereit, h: s4d.hoeher }));
+check("Sonne beim Halten unter dem Startwert: Reserve steigt nicht mit", J(s4d.sonne) === J([33, [33, 0, true, 33.4]]), J(s4d.sonne));
+await ruhe();
+
 // ---- 5) Hinweis „Reserve bleibt verstellt“: Merker „Aktiv“ mit Reserve ≠ vorher, aber niemand führt nach ----
 check("Dialog: Reserve nachführen aus", (await reserve("aus")).type === "create_entry");
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
@@ -432,10 +485,10 @@ const s7 = await ablauf();
 check("1.x: gleiche Zwischenstände, Schreibvorgänge und Logbuch wie 2.0", J(s7) === J(s4), J({ bp: s7, neu: s4 }));
 await ruhe();
 const s7b = await leckAblauf();
-// ein Satz der Meldung nennt in 1.x die Automation, in 2.0 nicht (siehe ANDERS in dev/s1/reserve_s1.py)
-s7b.pushes = s7b.pushes.map(([t, m]) => [t, m.replace("Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet?",
-  "Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet?")]);
 check("1.x: „entlädt trotz Reserve“ gleich wie 2.0 (Prüfung, Logbuch, Meldung, Schreibvorgänge)", J(s7b) === J(s4b), J({ bp: s7b, neu: s4b }));
+await ruhe();
+const s7d = await einschaltAblauf();
+check("1.x: Einschalten knapp über dem Startwert und höher gestellter Startwert gleich wie 2.0", J(s7d) === J(s4d), J({ bp: s7d, neu: s4d }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

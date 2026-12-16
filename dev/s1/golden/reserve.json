@@ -8917,7 +8917,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,8 %, Reserve 36 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,8 %, Reserve 36 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ],
      [
       1500,
@@ -9126,7 +9126,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.8 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.8 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       1500,
@@ -9670,7 +9670,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,5 %, Reserve 38 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,5 %, Reserve 38 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ]
     ],
     "zustaende": {
@@ -9729,7 +9729,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 38 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 38 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -10936,7 +10936,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 2,5 %, Reserve 5 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 2,5 %, Reserve 5 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ]
     ],
     "zustaende": {
@@ -10979,7 +10979,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 2.5 %, reserve 5 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 2.5 %, reserve 5 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -11054,7 +11054,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 39 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 39 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ]
     ],
     "zustaende": {
@@ -11113,7 +11113,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 39 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 39 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -11871,7 +11871,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 44 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 44 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ]
     ],
     "zustaende": {
@@ -11937,7 +11937,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 44 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 44 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -12429,7 +12429,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,5 %, Reserve 36 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,5 %, Reserve 36 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ],
      [
       900,
@@ -12543,7 +12543,7 @@
       "meldung",
       "",
       "Akku – Reserve nachführen",
-      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 37 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Steht in der Automation unter „Ladestand“ der Sensor, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35 %, Reserve 37 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
      ],
      [
       2400,
@@ -12627,7 +12627,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       900,
@@ -12741,7 +12741,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 37 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the “state of charge” sensor in the automation the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 37 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       2400,
@@ -12883,6 +12883,1287 @@
      "input_text.akku_reserve_werte": "{\"m\":0}",
      "number.notstromreserve": "30.0",
      "sensor.byd_soc": "30.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "116 Knapp über dem Startwert eingeschaltet, vor der Bestätigung darunter: hält beim Ladestand",
+   "minuten": 22,
+   "welt": {
+    "soc": "41.0",
+    "res": "10.0",
+    "ereignisse": [
+     [
+      700,
+      "sensor.byd_soc",
+      "39.4",
+      null
+     ],
+     [
+      1000,
+      "sensor.byd_soc",
+      "38.7",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "eingeschaltet · Reserve 10 %, Startwert 40 %, Untergrenze 5 % · Ladestand 41 %",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830800,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830800,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      1201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":38,\"s\":1796831400,\"q\":38.7,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      1201,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 10 → 38 % · Ladestand 38,7 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":10,\"g\":38,\"s\":1796831400,\"q\":38.7,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "38.7",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery follow-down reserve",
+      "switched on · reserve 10 %, start value 40 %, lower limit 5 % · state of charge 41 %",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830800,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":10,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830800,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      1201,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":10,\"g\":38,\"s\":1796831400,\"q\":38.7,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      1201,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 10 → 38 % · state of charge 38.7 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":10,\"g\":38,\"s\":1796831400,\"q\":38.7,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "38.7",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "117 Startwert im Betrieb höher gestellt (15 → 40 bei 33,4): hält beim Ladestand",
+   "minuten": 17,
+   "welt": {
+    "start": "15.0",
+    "res": "15.0",
+    "soc": "33.4",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+    "ereignisse": [
+     [
+      30,
+      "input_number.akku_reserve_start",
+      "40.0",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830230,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796831100,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 15 → 33 % · Ladestand 33,4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796831100,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830230,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796831100,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 15 → 33 % · state of charge 33.4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796831100,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "118 Merker aus 1.62.0, der festhängt, heilt nach der Bestätigung",
+   "minuten": 17,
+   "welt": {
+    "soc": "28.4",
+    "res": "5.0",
+    "merker": "{\"m\":\"a\",\"v\":5,\"g\":5,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":5,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830500,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 28
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":28,\"s\":1796831100,\"q\":28.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 5 → 28 % · Ladestand 28,4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":28,\"s\":1796831100,\"q\":28.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "28.0",
+     "sensor.byd_soc": "28.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":5,\"s\":0,\"q\":0,\"i\":1,\"lt\":0,\"ht\":1796830500,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 28
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":28,\"s\":1796831100,\"q\":28.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      901,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 5 → 28 % · state of charge 28.4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":28,\"s\":1796831100,\"q\":28.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "",
+     "number.notstromreserve": "28.0",
+     "sensor.byd_soc": "28.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "119 Beim Halten lädt die Sonne unter dem Startwert: hebt nicht an",
+   "minuten": 17,
+   "welt": {
+    "soc": "35.0",
+    "res": "30.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":5,\"g\":30,\"s\":1796826600,\"q\":30.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":30,\"s\":1796826600,\"q\":30.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "30.0",
+     "sensor.byd_soc": "35.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":30,\"s\":1796826600,\"q\":30.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "30.0",
+     "sensor.byd_soc": "35.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "120 Noch nicht gehalten, Notstrom: hebt nicht an",
+   "minuten": 17,
+   "welt": {
+    "soc": "33.4",
+    "res": "15.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+    "backup": "on"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "121 Noch nicht gehalten, Notstrom endet: hebt danach an",
+   "minuten": 12,
+   "welt": {
+    "soc": "33.4",
+    "res": "15.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+    "backup": "on",
+    "ereignisse": [
+     [
+      400,
+      "binary_sensor.notstrom",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 15 → 33 % · Ladestand 33,4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":1,\"w\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 15 → 33 % · state of charge 33.4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "122 Nur beobachten, noch nicht gehalten: rechnet das Anheben mit, schreibt nichts",
+   "minuten": 7,
+   "welt": {
+    "soc": "33.4",
+    "res": "15.0",
+    "werte": "{\"m\":0}",
+    "stufe": "Nur beobachten",
+    "merker": "{\"m\":\"b\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"b\",\"v\":15,\"g\":33,\"s\":1796830500,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "würde (nur beobachtet): hält ab jetzt: Reserve 15 → 33 % · Ladestand 33,4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Nur beobachten",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"b\",\"v\":15,\"g\":33,\"s\":1796830500,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"b\",\"v\":15,\"g\":33,\"s\":1796830500,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery follow-down reserve",
+      "would (observed only): holding from now on: reserve 15 → 33 % · state of charge 33.4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Nur beobachten",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"b\",\"v\":15,\"g\":33,\"s\":1796830500,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "123 Noch nicht gehalten, Pause: hebt erst danach an",
+   "minuten": 12,
+   "welt": {
+    "soc": "33.4",
+    "res": "15.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+    "modus": "Entladen",
+    "ereignisse": [
+     [
+      400,
+      "input_select.akku_modus",
+      "Automatik",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 15 → 33 % · Ladestand 33,4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      601,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      601,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 15 → 33 % · state of charge 33.4 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":1796830800,\"q\":33.4,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "124 Beim Halten von Hand gesenkt: bleibt so",
+   "minuten": 12,
+   "welt": {
+    "soc": "30.0",
+    "res": "20.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":5,\"g\":36,\"s\":1796826600,\"q\":39.0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "Reserve von außen auf 20 % gestellt (war 36 %) – übernommen",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":20,\"s\":1796826600,\"q\":39.0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":20,\"s\":1796826600,\"q\":39.0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "20.0",
+     "sensor.byd_soc": "30.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery follow-down reserve",
+      "Reserve set to 20 % from outside (was 36 %) – adopted",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":5,\"g\":20,\"s\":1796826600,\"q\":39.0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":5,\"g\":20,\"s\":1796826600,\"q\":39.0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "20.0",
+     "sensor.byd_soc": "30.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "125 Von Hand gesenkt, gerade unter dem Startwert: hebt wieder an",
+   "minuten": 7,
+   "welt": {
+    "soc": "38.5",
+    "res": "20.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":40,\"g\":40,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "Reserve von außen auf 20 % gestellt (war 40 %) – übernommen",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796830500,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      301,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "hält ab jetzt: Reserve 20 → 38 % · Ladestand 38,5 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796830500,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "38.5",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery follow-down reserve",
+      "Reserve set to 20 % from outside (was 40 %) – adopted",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796830500,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      301,
+      "logbuch",
+      "Battery follow-down reserve",
+      "holding from now on: reserve 20 → 38 % · state of charge 38.5 %",
+      "input_select.akku_reserve_nachfuhren"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796830500,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "38.5",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "126 Anheben geht still verloren: versucht es alle 5 Minuten weiter, Meldung einmal je Stunde",
+   "minuten": 17,
+   "welt": {
+    "soc": "33.4",
+    "res": "15.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+    "haengt": [
+     [
+      0,
+      99999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "Reserve ließ sich nicht auf 33 % stellen (steht auf 15.0) – neuer Versuch alle 5 Minuten",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      660,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Battery follow-down reserve",
+      "Reserve could not be set to 33 % (it is 15.0) – retrying every 5 minutes",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      660,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 33
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":15,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":1796830500,\"f\":1796830500,\"n\":0,\"w\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "15.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "127 Noch nicht gehalten, Ladestand schon auf der Reserve: nichts anzuheben",
+   "minuten": 12,
+   "welt": {
+    "soc": "33.4",
+    "res": "33.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":15,\"g\":33,\"s\":0,\"q\":0,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "33.0",
+     "sensor.byd_soc": "33.4",
      "sensor.netzstatus": "on_grid"
     }
    }

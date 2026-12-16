@@ -11,11 +11,14 @@ Neu:
   höchstens einer Stunde. Beim selben Halten höchstens alle 24 Stunden. Nur eine Warnung, die Reserve folgt weiter. Laut 1.x
   an den Aufzeichnungen einer HVS (zehn Monate) nachgerechnet ohne Fehlalarm; an einer Anlage noch nicht vorgekommen.
 - Nur in 2.0: Beobachtet die Integration nur, ruht diese Prüfung. Dann hält niemand den Akku, er entlädt ganz normal.
-- Karten aus 1.x v1.62.0 (Tag, 6bd5231): Akku-Steuerung 0.48.0 mit dieser Anzeige, übrige Karten unverändert. Der Hinweis in der Karte
-  fragt nach dem eingetragenen Sensor statt nach dem „in der Automation“ (12 Sprachen).
+- Karten aus 1.x 1.62.1 (`0462ecc`): Akku-Steuerung 0.48.1 mit dieser Anzeige, übrige Karten unverändert.
 
-Korrigiert:
+Behoben:
 
+- Reserve nachführen hob die Reserve nie an, wenn der Akku nach dem Einschalten unter den Startwert fiel, bevor die
+  Bestätigungszeit (10 bis 15 Minuten) um war. Er entlud dann bis zur alten Reserve. Dasselbe geschah, wenn man den
+  Startwert im Betrieb über den Ladestand stellte. Jetzt hält er beim Ladestand, den er nach der Bestätigung hat (wie 1.x
+  B-139; Z-062). Nimmt der Wechselrichter den Wert nicht an, versucht es 2.0 alle 5 Minuten weiter. An keiner Anlage geprüft.
 - Anleitung, „Reserve nachführen“: Der Ladestand sinkt bei der HVS von selbst um rund 3 Punkte am Tag, nicht um „0,6 bis 3“.
 
 ## 2.0.0b9 (Vorabversion, nicht an einer Anlage getestet)

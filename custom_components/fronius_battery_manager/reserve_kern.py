@@ -1,6 +1,6 @@
 """Reserve nachführen (Mindest-Ladestand folgt der Selbstentladung) ohne Home Assistant – Baustein 4 (Z-035 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 1.62.0 (B-136). Ziel
+Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 1.62.1 (B-139). Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -9,7 +9,9 @@ nachlädt. Sinkt der Ladestand durch den Eigenverbrauch des BMS mehr als den Abs
 für Schritt gesenkt (auf die nächste ganze Zahl über dem Ladestand, je Lauf 1 Punkt, nie unter die Untergrenze); lädt PV
 den Akku über den Startwert, geht sie auf den Startwert zurück. Jede Änderung erst nach der Bestätigungszeit. Pause bei
 Laden & Halten, Entlade-Bremse, Kalibrierhilfe und den Akku-Modi „Laden aus Netz“/„Entladen“. Im Notstrom folgt sie
-sofort (bis 5 Punkte je Lauf). „Aus“ stellt die Reserve von vorher zurück (höchstens auf den abgerundeten Ladestand),
+sofort (bis 5 Punkte je Lauf). Liegt der Ladestand schon unter dem Startwert und wird noch nicht gehalten (nach dem
+Einschalten, oder wenn der Startwert höher gestellt wurde), geht die Reserve nach der Bestätigungszeit einmal auf den
+abgerundeten Ladestand (1.x B-139, hier Z-062). „Aus“ stellt die Reserve von vorher zurück (höchstens auf den abgerundeten Ladestand),
 solange niemand sie inzwischen geändert hat. Der Merker (Text-Helfer) hält ``{"m": a|b, "v": vorher, "g": gesetzt, "s":
 seit, "q": Ladestand dann, "i": Einschalten, "lt"/"ht": Beginn der Bestätigung, "f": letzte Fehlermeldung, "n":
 Notstrom, "w": Prüfung „entlädt trotz Reserve“}``.
@@ -19,8 +21,7 @@ Reserve: Sinkt der Ladestand um 2 Punkte in höchstens 2 h (Verdacht) und danach
 Meldung und Logbuch-Eintrag, dann ruht die Prüfung 24 h. ``w`` ist 0 oder ``[Minuten seit s, Ladestand dort, Stufe]``
 (Stufe 0 sucht, 1 Verdacht, 2 gemeldet; die Karte liest das). Es ist nur eine Warnung: Die Reserve folgt weiter, sonst
 könnte der Wechselrichter bis dorthin aus dem Netz nachladen. ``haelt_echt`` gibt es nur in 2.0: Im Probelauf stellt
-niemand die Reserve, der Akku entlädt dann ganz normal – der Treiber schaltet die Prüfung so lange ab. In der Meldung
-heißt es „Ist als „Ladestand“ …“ statt „Steht in der Automation …“: In 2.0 steht der Sensor im Dialog.
+niemand die Reserve, der Akku entlädt dann ganz normal – der Treiber schaltet die Prüfung so lange ab.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -298,7 +299,8 @@ class Reserve:
         fremd = bool(aktiv and m_m == "a" and _nummer(res) and _nummer(m_g) and res != _int(m_g))
         tief = bool(soc_ok and _nummer(cur) and cur > unter and soc < cur - max([zahl(margin, 1), 1]))
         hoch = bool(soc_ok and _nummer(cur) and soc >= start and cur != start)
-        auf = bool((m_i == 1 or (m_n == 1 and not notstrom)) and soc_ok and _nummer(cur) and soc < start and fs > cur)
+        # m_s == 0: hält noch nicht. Beim Halten nie anheben – was PV geladen hat, darf das Haus wieder verbrauchen
+        auf = bool((m_i == 1 or ((m_s == 0 or m_n == 1) and not notstrom)) and soc_ok and _nummer(cur) and soc < start and fs > cur)
         if hoch:
             n: Any = start
         elif tief:

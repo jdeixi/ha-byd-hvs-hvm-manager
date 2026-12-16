@@ -340,6 +340,9 @@ around twelve days with the HVS.
 
 - Down to the **start value** the battery discharges normally.
 - Below that the function lowers the reserve point by point along with it, down to the **lower limit**.
+- After switching on, or when you set the start value higher, it takes 10 to 15 minutes until the reserve rises. Until
+  then the battery still discharges. If it is already below the start value by then, it is held at the current state of
+  charge.
 - When the sun charges above the start value again, the reserve returns there.
 - **If the battery keeps discharging anyway**, you get a notification, and the card shows "reserve did not hold" for
   24 hours (only on "Active"). For that the state of charge has to fall below the reserve much faster than the battery's
