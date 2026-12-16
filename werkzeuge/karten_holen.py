@@ -14,9 +14,6 @@ Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
   ohnehin mit jedem Inhalt (``?v=`` Stempel), und die Version von 2.0 steht auf der Seite der Integration;
 - die eigenen Dateien von 2.0 aus ``karten/`` (Z-057, PV-Energiefluss), unverändert. Der Lader bekommt dafür je Datei eine
   Zeile hinter die der 1.x-Karten; ``?v=`` ist dort die Prüfsumme des Inhalts;
-- in der Akku-Steuerung ein Satz je Sprache (``SATZ``, Z-061): Der Hinweis „Reserve hat nicht gehalten“ fragt in 1.x nach dem
-  Sensor „in der Automation“; in 2.0 steht er im Dialog der Integration. In 1.x als B-137 vorgemerkt – ändert sich der Satz
-  dort, bricht das Holen ab, und ``SATZ`` kann weg;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -37,9 +34,9 @@ EIGENE = REPO / "karten"  # eigene Karten von 2.0 (hier bearbeiten, nie in front
 EIGENE_REIHE = ("pv-energiefluss-card.js", "dashboard-energiefluss.js")  # Reihenfolge im Lader
 ZIEL = REPO / "custom_components" / "fronius_battery_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "6bd5231"  # v1.62.0, getaggt 16.12.2026 (Akku-Steuerung 0.48.0: „Reserve hat nicht gehalten“, B-136; davor v1.61.6 = 2dcbe66, Akku-Zellen 0.51.2: „Abfrage zu selten“ bei „Rückstand je Modul“, B-134; davor v1.61.5 = fecbf5c, Akku-Steuerung 0.47.5: nur Blueprint-Stände, B-132/B-133; davor v1.61.3 = f48f22c, Akku-Steuerung 0.47.3: nur Blueprint-Stände, B-131; davor v1.61.2 = 84f08ff, Akku-Steuerung 0.47.2: Zeitplan „setzt aus“ auch, solange das Ziel noch dem Vollladen gehört, B-130; davor v1.61.1 = f9a7773, Akku-Steuerung 0.47.1: Hinweis statt flacher Kurve ohne Akku-Zähler, B-129; davor v1.61.0 = b545411, Akku-Steuerung 0.47.0: Fahrplan rechnet Zeitplan und fälliges Vollladen mit, B-127; Akku-Zellen 0.51.1: „lernt, 3/5 Messungen“; davor v1.60.0 = 904bf61, Akku-Zellen 0.51.0: Dauerverlust je Modul, 0.50.0: Tiefstwert/jetzt/Höchstwert einzeln schaltbar; davor v1.58.0 = 9d8fabb, Akku-Steuerung 0.46.0: Helfer aus „ids“ von 2.0, B-072 Teil 2; Akku-Zellen 0.49.0: Kapazität brutto, SOC vor/nach Korrektur, Kachel mit den Zählern der Kapazität, B-123–B-125; davor v1.57.0 = d775dfa, Akku-Steuerung 0.45.0: Sensorsuche B-119, Handbetrieb unter 2.0 über das Feld „handbetrieb“ B-121; Akku-Zellen 0.48.0, Akku-Bilanz 0.6.0 Sensorsuche; davor v1.56.0 = ef3ce93, Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0: Sensorsuche B-111, Zell-Rangliste B-113, Fenster „Paket“ unter 2.0 B-114, Zyklen B-115, Akkugröße B-116, Kopf-Text B-117, Handbetrieb B-118; davor v1.55.1 = 7be9a60, Akku-Zellen 0.43.1 Kapazitäts-Hinweis B-108; v1.55.0: Knopf „Paket“ in Akku-Zellen 0.43.0 und Akku-Steuerung 0.42.0, B-110; davor v1.54.0 = d9a8878, Akku-Zellen 0.42.0, B-100; v1.53.2 = d4053ce, Werte-Kästchen am Handy beim Wischen, B-106; v1.53.1 = 8f6df87 mit Akku-Steuerung 0.41.1, unter 2.0 keine Einrichtung, B-105; v1.53.0 = 81d1974 mit Abo von 2.0 B-101, Lade-Grenze B-102/B-104, Akku-Zellen 0.41.0; 589553a, 4ca6c53, v1.52.1 = 3ef645f)
+STANDARD = "0462ecc"  # 1.62.1, noch ohne Tag: vor jedem Hochladen aus dem Tag v1.62.1 neu holen (Akku-Steuerung 0.48.1: neutraler Satz und Überschrift ohne Leistungs-Sensor, B-137/B-138; davor v1.62.0 = 6bd5231, 0.48.0: „Reserve hat nicht gehalten“, B-136; davor v1.61.6 = 2dcbe66, Akku-Zellen 0.51.2: „Abfrage zu selten“ bei „Rückstand je Modul“, B-134; davor v1.61.5 = fecbf5c, Akku-Steuerung 0.47.5: nur Blueprint-Stände, B-132/B-133; davor v1.61.3 = f48f22c, Akku-Steuerung 0.47.3: nur Blueprint-Stände, B-131; davor v1.61.2 = 84f08ff, Akku-Steuerung 0.47.2: Zeitplan „setzt aus“ auch, solange das Ziel noch dem Vollladen gehört, B-130; davor v1.61.1 = f9a7773, Akku-Steuerung 0.47.1: Hinweis statt flacher Kurve ohne Akku-Zähler, B-129; davor v1.61.0 = b545411, Akku-Steuerung 0.47.0: Fahrplan rechnet Zeitplan und fälliges Vollladen mit, B-127; Akku-Zellen 0.51.1: „lernt, 3/5 Messungen“; davor v1.60.0 = 904bf61, Akku-Zellen 0.51.0: Dauerverlust je Modul, 0.50.0: Tiefstwert/jetzt/Höchstwert einzeln schaltbar; davor v1.58.0 = 9d8fabb, Akku-Steuerung 0.46.0: Helfer aus „ids“ von 2.0, B-072 Teil 2; Akku-Zellen 0.49.0: Kapazität brutto, SOC vor/nach Korrektur, Kachel mit den Zählern der Kapazität, B-123–B-125; davor v1.57.0 = d775dfa, Akku-Steuerung 0.45.0: Sensorsuche B-119, Handbetrieb unter 2.0 über das Feld „handbetrieb“ B-121; Akku-Zellen 0.48.0, Akku-Bilanz 0.6.0 Sensorsuche; davor v1.56.0 = ef3ce93, Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0: Sensorsuche B-111, Zell-Rangliste B-113, Fenster „Paket“ unter 2.0 B-114, Zyklen B-115, Akkugröße B-116, Kopf-Text B-117, Handbetrieb B-118; davor v1.55.1 = 7be9a60, Akku-Zellen 0.43.1 Kapazitäts-Hinweis B-108; v1.55.0: Knopf „Paket“ in Akku-Zellen 0.43.0 und Akku-Steuerung 0.42.0, B-110; davor v1.54.0 = d9a8878, Akku-Zellen 0.42.0, B-100; v1.53.2 = d4053ce, Werte-Kästchen am Handy beim Wischen, B-106; v1.53.1 = 8f6df87 mit Akku-Steuerung 0.41.1, unter 2.0 keine Einrichtung, B-105; v1.53.0 = 81d1974 mit Abo von 2.0 B-101, Lade-Grenze B-102/B-104, Akku-Zellen 0.41.0; 589553a, 4ca6c53, v1.52.1 = 3ef645f)
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub)
-STANDARD_TAG = "v1.62.0"
+STANDARD_TAG = ""  # 1.62.1 ist noch nicht getaggt
 LADER = "ha-byd-hvs-hvm-logger.js"
 _ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
@@ -79,36 +76,6 @@ def ohne_paketmeldung(lader: bytes) -> bytes:
     return neu.encode("utf-8")
 
 
-STEUERUNG = "akku-steuerung-card.js"
-# res.leak_ask, zweiter Satz: 1.x → 2.0
-SATZ = (
-    ("Steht in der Automation unter „Ladestand“ der Sensor, mit dem er rechnet?", "Ist als „Ladestand“ der Sensor eingetragen, mit dem er rechnet?"),
-    ("Is the “state of charge” sensor in the automation the one it uses?", "Is the sensor entered as “state of charge” the one it uses?"),
-    ("Nell'automazione il sensore dello stato di carica è quello usato dall'inverter?", "Il sensore inserito per lo stato di carica è quello usato dall'inverter?"),
-    ("Dans l'automatisation, le capteur d'état de charge est-il celui de l'onduleur", "Le capteur d'état de charge indiqué est-il celui de l'onduleur"),
-    ("¿El sensor de estado de carga de la automatización es el que usa el inversor?", "¿El sensor de estado de carga indicado es el que usa el inversor?"),
-    ("O sensor do estado de carga na automação é o que o inversor usa?", "O sensor do estado de carga indicado é o que o inversor usa?"),
-    ("Je v automatizaci zadán snímač stavu nabití, se kterým střídač počítá?", "Je zadán snímač stavu nabití, se kterým střídač počítá?"),
-    ("Czy w automatyzacji podano czujnik stanu naładowania, którego używa falownik?", "Czy podano czujnik stanu naładowania, którego używa falownik?"),
-    ("Ali je v avtomatizaciji vpisan senzor stanja napolnjenosti, ki ga uporablja razsmernik?", "Ali je vpisan senzor stanja napolnjenosti, ki ga uporablja razsmernik?"),
-    ("Je li u automatizaciji upisan senzor stanja napunjenosti koji koristi izmjenjivač?", "Je li upisan senzor stanja napunjenosti koji koristi izmjenjivač?"),
-    ("Je v automatizácii zadaný snímač stavu nabitia, s ktorým striedač počíta?", "Je zadaný snímač stavu nabitia, s ktorým striedač počíta?"),
-    ("Staat in de automatisering de laadtoestandsensor die de omvormer gebruikt?", "Is de laadtoestandsensor ingevuld die de omvormer gebruikt?"),
-)
-
-
-def ohne_automation(karte: bytes) -> bytes:
-    """Den Satz in allen 12 Sprachen ersetzen. Fassungen vor 0.48.0 haben ihn nicht und bleiben, wie sie sind."""
-    text = karte.decode("utf-8")
-    if '"res.leak_ask"' not in text:
-        return karte
-    for alt, neu in SATZ:
-        if text.count(alt) != 1:
-            raise SystemExit(f"{STEUERUNG}: Satz nicht (genau einmal) gefunden – in 1.x geändert (B-137)? SATZ anpassen: {alt}")
-        text = text.replace(alt, neu)
-    return text.encode("utf-8")
-
-
 def eigene() -> dict[str, bytes]:
     """Die eigenen Karten aus ``karten/``. Bricht ab, wenn dort etwas liegt, das der Lader nicht kennt."""
     da = {p.name: p.read_bytes() for p in sorted(EIGENE.glob("*.js"))}
@@ -143,8 +110,6 @@ def holen(commit: str) -> dict[str, bytes]:
         m = re.search(r'^globalThis\.HA_BYD_LOGGER = \{ paket: "(\d+\.\d+\.\d+)"', dateien[LADER].decode("utf-8"), re.M)
         version = m.group(1) if m else ""
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
-    if STEUERUNG in dateien:
-        dateien[STEUERUNG] = ohne_automation(dateien[STEUERUNG])
     dazu = eigene()
     if doppelt := set(dazu) & set(dateien):
         raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}")
