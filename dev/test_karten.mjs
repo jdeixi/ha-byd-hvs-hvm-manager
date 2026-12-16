@@ -145,7 +145,7 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     const m = (k) => (id && c._s(id) ? c._mlag(1, k) : null); const x = m(2); const vl = [1, 2, 3].map((k) => { const y = m(k), l = y && y.loss; return l ? { st: l.st, v: l.v, sub: c._mlagLossSub(l), tip: c._mlagLossTip(l) } : null; });
     return { id, s: !!c._s(id), m1: m(1), m2: x, wert: x ? c._mlagVal(x) : null, verlust: vl }; })()`;
   const vorher = await ev(lg);
-  let nachher = null, zustand = null, gelaufen = null, diag = null, kein = null;
+  let nachher = null, zustand = null, gelaufen = null, diag = null, kein = null, takt = null;
   const datei = path.join(dir, ".storage", `${NEU}.modul_soc`), dateiVorher = fs.existsSync(datei) ? fs.readFileSync(datei) : null;
   const komp = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
   const stand = JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), komp, String(Date.now() / 1000)], { encoding: "utf8" }));
@@ -157,6 +157,19 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     while (Date.now() - t0 < 90000 && !((zustand = (await ha.callWS({ type: "get_states" })).find((z) => z.entity_id === ml.entity_id)) && zustand.state === "0.5")) await sleep(2000);
     await laden();
     nachher = await ev(lg);
+    // B-134 (ab Akku-Zellen 0.51.2, 1.x 1.4.1): Der Stand ist alle 10 s abgefragt. Danach stellt die Zahl-Entität von 2.0 das
+    // Intervall um (der Sensor vergisst den Abstand), und die Karte bekommt einen Sensor „lernt“ mit 120 s Abstand
+    // (bis 80 s lernt er, B-135)
+    const num = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === NEU && e.unique_id.endsWith("_abfrage_s")).entity_id;
+    const zst = async (id) => (await ha.callWS({ type: "get_states" })).find((z) => z.entity_id === id);
+    const stelle = async (v) => { await ha.callWS({ type: "call_service", domain: "number", service: "set_value", service_data: { entity_id: num, value: v } }); await sleep(3000); };
+    const karteAb = (ab) => ev(`(() => { const c = document.createElement("akku-zellen-card"), h = document.querySelector("home-assistant").hass, s = h.states["${ml.entity_id}"];
+      const a = { ...s.attributes, status: [["lernt", "lernt", "lernt"]], widerstand_spruenge: [0], abfrage_abstand_s: [${J(ab)}] }; if (${ab === undefined}) { delete a.abfrage_abstand_s; delete a.abfrage_abstand_max_s; }
+      c._hass = { ...h, states: { ...h.states, [s.entity_id]: { ...s, attributes: a } } }; c._config = {}; return { intervall: c._pollCur(), wert: c._mlagVal(c._mlag(1, 1)) }; })()`);
+    const alt = Number((await zst(num)).state);
+    takt = { vorher: zustand.attributes.abfrage_abstand_s, max: zustand.attributes.abfrage_abstand_max_s };
+    await stelle(60); takt.danach = (await zst(ml.entity_id)).attributes.abfrage_abstand_s; takt.selten = await karteAb(120); takt.ohne = await karteAb(undefined); takt.gut = await karteAb(60);
+    await stelle(20); takt.lang = await karteAb(120); await stelle(alt);
     // erster echter Lauf (120 s nach dem Neuladen): letzter_lauf neu, kein Fehler
     const t1 = Date.now();
     while (Date.now() - t1 < 180000) {
@@ -195,6 +208,11 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
   check("„Rückstand je Modul“: Karte zeigt Modul 2 mit +0,5 Ah ±Spanne, Modul 1 ausgeglichen (B-096)",
     !!nachher && !!nachher.m2 && nachher.m2.st === "gemessen" && Math.abs(nachher.m2.ah - 0.5) <= 0.02 && nachher.m2.sp > 0 && /Ah/.test(nachher.wert || "")
     && !!nachher.m1 && Math.abs(nachher.m1.ah) <= 0.02, J(nachher));
+  check("„Rückstand je Modul“: Sensor nennt den Abstand der Abfragen, nach einer Änderung des Intervalls sofort offen (B-134)",
+    !!takt && J(takt.vorher) === "[10]" && takt.max === 80 && J(takt.danach) === "[null]", J(takt && { vorher: takt.vorher, max: takt.max, danach: takt.danach }));
+  check("„Rückstand je Modul“: Karte sagt bei 120 s „Abfrage zu selten“ (Intervall 60 s) bzw. „Auslesen zu lang“ (20 s), bei 60 s „lernt 0/100“ (B-134, B-135)",
+    !!takt && takt.selten.intervall === 60 && /Abfrage zu selten/.test(takt.selten.wert) && takt.lang.intervall === 20 && /Auslesen zu lang/.test(takt.lang.wert)
+    && /lernt 0\/100/.test(takt.ohne.wert) && /lernt 0\/100/.test(takt.gut.wert), J(takt && { selten: takt.selten, lang: takt.lang, ohne: takt.ohne, gut: takt.gut }));
   check("„Rückstand je Modul“: in 2.0 ab Werk aus; Karte findet ihn erst aktiviert (B-096)", !!ml && ml.disabled_by === "integration" && !vorher.s && !!nachher && nachher.id === ml.entity_id && nachher.s,
     J({ registry: ml && [ml.entity_id, ml.disabled_by], vorher: { id: vorher.id, s: vorher.s } }));
   check("„Rückstand je Modul“: erster Lauf gegen den Recorder ohne Fehler; Diagnose nur Status und Zähler (B-096)",

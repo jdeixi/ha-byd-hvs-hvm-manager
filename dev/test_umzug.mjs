@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { haTest } from "./ha_test.mjs";
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = "zwei-null-ha";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KOMP = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
@@ -137,7 +137,9 @@ let modulSocZuletzt = new Date(Math.floor(Date.now() / 1000) * 1000 - 3600e3).to
 const modulSocStand = mitModulSoc ? JSON.parse(execFileSync("python3", [path.join(REPO, "dev", "modul_soc_stand.py"), altKomp(), String(Date.now() / 1000)], { encoding: "utf8" })).zustand : null;
 if (MODUL_AN && modulSocStand) modulSocStand.towers["2"] = JSON.parse(J(modulSocStand.towers["1"]));  // Turm ohne Recorder-Daten
 const nachLauf = (ms) => !!ms.zustand && J((ms.zustand.towers || {})["2"]) === J(modulSocStand.towers["2"]) && Date.parse(ms.letzter_lauf) >= Date.parse(modulSocZuletzt);
-if (mitModulSoc) speichern(`${ALT}.modul_soc`, { zustand: modulSocStand, letzter_lauf: modulSocZuletzt });
+// ab 1.x 1.4.1 (B-134) steht dort auch, seit wann das Abfrageintervall gilt; der Umzug nimmt es mit, 2.0 stellt es nicht neu
+const modulSocTakt = Math.floor(Date.now() / 1000) - 7200;
+if (mitModulSoc) speichern(`${ALT}.modul_soc`, { zustand: modulSocStand, letzter_lauf: modulSocZuletzt, takt_seit: modulSocTakt });
 fs.mkdirSync(ARCHIV, { recursive: true });
 if (!fs.existsSync(path.join(ARCHIV, "20260102.json"))) fs.writeFileSync(path.join(ARCHIV, "20260102.json"), J({ day: "2026-01-02", test: true }));
 await neustart();
@@ -185,6 +187,7 @@ async function pruefen(name, neu, mitAlt = true) {
     check(`${name}: Stand „Rückstand je Modul“ ${frisch || !MODUL_AN ? "von 1.x übernommen (der jüngere letzte Lauf)" : "baut auf dem übernommenen auf"}`,
       frisch || !MODUL_AN ? ms.letzter_lauf === modulSocZuletzt && J(ms.zustand) === J(modulSocStand) : nachLauf(ms),
       J({ letzter_lauf: ms.letzter_lauf, soll: modulSocZuletzt, tuerme: Object.keys((ms.zustand || {}).towers || {}) }));
+    check(`${name}: „seit wann gilt das Abfrageintervall“ übernommen (B-134)`, ms.takt_seit === modulSocTakt, `${ms.takt_seit} / ${modulSocTakt}`);
   }
   const lz = z[ids.find((i) => /bms_log_zuletzt/.test(i))], nx = z[ids.find((i) => /bms_log_nachster/.test(i))];
   check(`${name}: BMS-Log zuletzt wie bei 1.x, nächstes Lesen 3 h danach (nicht sofort)`, Date.parse(lz) === zuletzt.getTime() && Date.parse(nx) === zuletzt.getTime() + 3 * 3600e3, `${lz} / ${nx}`);

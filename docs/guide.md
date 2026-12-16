@@ -218,6 +218,9 @@ module box. To turn it off again: ⚙ there → switch off "Enabled" → Update.
   steps (hourly, from the recorder) and measure on the next charge through about 60 % at no more than 6 A. Until
   then it shows "learning 47/100" or "waiting". Right after enabling it shows "pending" for about 3 minutes and
   "computing …" during a run; the tooltip explains "error" or "no data". Tested on one HVS only.
+  The more often the battery is polled, the faster it learns: best set "⏱ Polling" at the bottom of the card to 20 s
+  (admins only); at 60 s it takes about twice as long. If values arrive less often than every 80 s, it does not learn.
+  It then says "polled too rarely" or, if 20 s is already set, "reading too slow".
   Over time 2.0 also learns whether a module loses a little more charge every day than the others (**steady loss**)
   and includes that between two measurements. This takes at least 5 measurements over 21 days and a clear result;
   until then the module window shows "steady loss: learning, day 6/21" (after 21 days "learning, 3/5 measurements" or

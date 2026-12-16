@@ -11,7 +11,11 @@ Ein Turm, drei Module zu je 32 Zellen (wie eine HVS), Abfrage alle 10 s:
 
 Alles endet RUHE_BIS_JETZT_S vor ``jetzt``, also „gemessen“ (unter 24 h).
 
-    python3 dev/modul_soc_stand.py <Komponentenordner> [jetzt]   → Inhalt für .storage/<domain>.modul_soc (JSON)
+    python3 dev/modul_soc_stand.py <Komponentenordner> [jetzt] [Takt in s]   → Inhalt für .storage/<domain>.modul_soc (JSON)
+
+Seltener als alle 80 s lernt der Kern nichts und nennt stattdessen den Abstand der Abfragen (1.x 1.4.1/1.5.0, B-134,
+B-135). Über 25 s gibt die Zellspannung beim Lernen nach wie im Kern angenommen: R × (1 + 0,235 · ln(Takt / 22 s)) – das prüft nur
+den Einbau, nicht die Formel (die Belege dafür hat 1.x).
 
 Für dev/test_karten.mjs (Zeile „Rückstand“ in Akku-Zellen) und tests/test_modul_soc.py.
 """
@@ -21,6 +25,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import importlib.util
 import json
+import math
 from pathlib import Path
 import sqlite3
 import sys
@@ -56,29 +61,30 @@ def kern(komponente: str | Path):
     return mod
 
 
-def _abfragen(jetzt: float):
+def _abfragen(jetzt: float, takt: float = TAKT_S, lernen_s: float = LERNEN_S):
     """(t, Strom A, Zellspannungen je Modul) – Strom negativ = Laden."""
-    t = jetzt - RUHE_BIS_JETZT_S - RUHE_S - LADEN_S - PAUSE_S - LERNEN_S
+    t = jetzt - RUHE_BIS_JETZT_S - RUHE_S - LADEN_S - PAUSE_S - lernen_s
+    gibt_nach = 1 + 0.235 * math.log(takt / 22) if takt > 25 else 1.0
     k = 0
-    while k * TAKT_S < LERNEN_S:  # 1. lernen
+    while k * takt < lernen_s:  # 1. lernen
         i = -STROM_A if k % 2 else 0.0
-        yield t, i, [[U_LERNEN + abs(i) * R_MODUL[m]] * ZELLEN for m in range(MODULE)]
-        t += TAKT_S
+        yield t, i, [[U_LERNEN + abs(i) * R_MODUL[m] * gibt_nach] * ZELLEN for m in range(MODULE)]
+        t += takt
         k += 1
-    for _ in range(int(PAUSE_S / TAKT_S)):  # 2. Pause
+    for _ in range(int(PAUSE_S / takt)):  # 2. Pause
         yield t, 0.0, [[U_LERNEN] * ZELLEN for _m in range(MODULE)]
-        t += TAKT_S
+        t += takt
     q = 0.0
-    for _ in range(int(LADEN_S / TAKT_S)):  # 3. laden
-        q += STROM_A * TAKT_S / 3600
+    for _ in range(int(LADEN_S / takt)):  # 3. laden
+        q += STROM_A * takt / 3600
         yield t, -STROM_A, [[U0 + STEIGUNG * (q + VERSATZ_AH[m]) + STROM_A * R_MODUL[m]] * ZELLEN for m in range(MODULE)]
-        t += TAKT_S
-    for _ in range(int(RUHE_S / TAKT_S)):  # 4. Ruhe
+        t += takt
+    for _ in range(int(RUHE_S / takt)):  # 4. Ruhe
         yield t, 0.0, [[U0 + STEIGUNG * (q + VERSATZ_AH[m])] * ZELLEN for m in range(MODULE)]
-        t += TAKT_S
+        t += takt
 
 
-def recorder(jetzt: float, prefix: str = "byd") -> sqlite3.Connection:
+def recorder(jetzt: float, prefix: str = "byd", takt: float = TAKT_S, lernen_s: float = LERNEN_S) -> sqlite3.Connection:
     """SQLite im Speicher mit den Tabellen, die archiv_core liest (states_meta, states, state_attributes)."""
     con = sqlite3.connect(":memory:")
     con.executescript("""
@@ -103,7 +109,7 @@ def recorder(jetzt: float, prefix: str = "byd") -> sqlite3.Connection:
                     (mid(eid), state, t, aid))
 
     erste = True
-    for t, i, zellen in _abfragen(jetzt):
+    for t, i, zellen in _abfragen(jetzt, takt, lernen_s):
         if erste:
             zeile(f"sensor.{prefix}_tower_1_soc_diagnosis", t - 1, str(SOC))
             erste = False
@@ -115,13 +121,13 @@ def recorder(jetzt: float, prefix: str = "byd") -> sqlite3.Connection:
     return con
 
 
-def stand(komponente: str | Path, jetzt: float) -> dict:
+def stand(komponente: str | Path, jetzt: float, takt: float = TAKT_S) -> dict:
     """Zustand nach einem Lauf über die erfundenen Daten (Form wie im Speicher von HA)."""
     ms = kern(komponente)
-    return ms.lauf(recorder(jetzt), "byd", None, jetzt)
+    return ms.lauf(recorder(jetzt, takt=takt), "byd", None, jetzt)
 
 
 if __name__ == "__main__":
     jetzt = float(sys.argv[2]) if len(sys.argv) > 2 else datetime.now(timezone.utc).timestamp()
-    z = stand(sys.argv[1], jetzt)
+    z = stand(sys.argv[1], jetzt, float(sys.argv[3]) if len(sys.argv) > 3 else TAKT_S)
     print(json.dumps({"zustand": z, "letzter_lauf": datetime.fromtimestamp(jetzt, timezone.utc).isoformat()}))

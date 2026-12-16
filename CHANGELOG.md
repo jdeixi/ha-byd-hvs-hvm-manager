@@ -59,7 +59,7 @@ Neu:
   Wechselrichter nichts zurück –, dann Karten, Integration, Dateien; was bleibt) und „Experimentelle Sensoren“
   (aktivieren, wieder aus). Noch ohne Bilder.
 
-Nachgezogen aus 1.x v1.47.0 bis v1.61.5 (Integration 1.4.0):
+Nachgezogen aus 1.x v1.47.0 bis v1.61.6 (Integration 1.5.0):
 
 - Lade-Grenze (neu in 1.x v1.53.0, B-102; Blueprint aus fa55ba9, im Tag gleich): dritter Abschnitt im Dialog „Bremsen“ mit
   eigener Stufe (Vorgabe Aus). Begrenzt im Akku-Modus „Automatik“ die Ladeleistung aus PV über die PV-Ladebegrenzung
@@ -127,6 +127,18 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.5 (Integration 1.4.0):
   der Rückstand selbst ändert sich dadurch nicht. Unit-Tests 132/132 in beiden Fassungen (13 neu, erfundene Verläufe);
   Umzug im Wegwerf-HA, je Fassung: von 1.3.2 mit eingeschaltetem Sensor 85/85, ausgeschaltet 82/82, von 1.4.0 85/85. Das
   Nachholen prüfen nur die Unit-Tests (der Recorder des Wegwerf-HA hat einen anderen Turm). An keiner Anlage mit 2.0.
+- „Rückstand je Modul“ lernt auch bei 30 bis 60 Sekunden Abfrage und sagt, wenn er nicht lernen kann (wie 1.x B-134 und
+  B-135, Begleit-Integration 1.5.0, Tag 3a7a24d). Bisher zählten nur Abfragen im Abstand von höchstens 25 Sekunden, sonst
+  blieb er ohne Grund bei „lernt 0/100“. Jetzt lernt er bis zu einem üblichen Abstand von 80 Sekunden; dass die
+  Zellspannung nach einem Stromsprung noch nachgibt, wird herausgerechnet. Bis 25 Sekunden rechnet er wie bisher. Wer
+  wegen des Abstands nichts lernen konnte, fängt einmal neu an und holt bis zu 10 Tage aus dem Recorder nach, alle anderen
+  behalten das Gelernte. Neue Attribute `abfrage_abstand_s` (je Turm, auch in der Diagnose) und `abfrage_abstand_max_s`;
+  die Karte zeigt damit „Abfrage zu selten“ oder „Auslesen zu lang“. Nach einer Änderung des Abfrageintervalls gilt der alte
+  Abstand nicht mehr, auch bei ausgeschaltetem Sensor; den Zeitpunkt nimmt der Umzug aus 1.x mit. `modul_soc.py` ist
+  byte-gleich mit 1.x. Unit-Tests 143/143 (10 neu, erfundene Verläufe). Im Wegwerf-HA in
+  2026.12.0 und 2024.11.3: Sensor 11/11 (`dev/test_modul_soc_takt_ha.mjs`, neu), Umzug von 1.5.0 mit eingeschaltetem Sensor
+  90/90, ausgeschaltet 87/87, von 1.4.1 90/90. An HVM und an Anlagen mit mehreren Türmen
+  nicht geprüft, auch in 1.x nicht.
 - Zeitplan: nimmt dem Vollladen das Ziel nicht mehr weg (wie 1.x B-130, Blueprint aus v1.61.2). Endete ein Zeitfenster
   genau zur Prüfzeit des Vollladens und lud vorher nicht mehr, stellte der Zeitplan eine Minute später das alte Ziel zurück:
   Das Vollladen endete z. B. schon bei 80 %, oder das Ziel blieb danach auf dem Wert des Zeitfensters. Jetzt räumt er erst
@@ -160,6 +172,8 @@ Nachgezogen aus 1.x v1.47.0 bis v1.61.5 (Integration 1.4.0):
   die echten Blueprints aus v1.61.5, je in beiden Fassungen: Ladesperre 53/53 (in 2024.11.3 ebenfalls in der Wiederholung
   mit längerer Wartezeit), Ausgleichs-Halten 52/52, Winter-Schonung 46/46. Den laufenden Durchgang von
   Winter-Schonung und Ausgleichs-Halten stellt der Test her, er wartet keine Stunden. An keiner Anlage geprüft.
+- Karten aus 1.x v1.61.6 (Tag, 2dcbe66): Akku-Zellen 0.51.2 mit diesem Hinweis, übrige Karten unverändert. Im Wegwerf-HA in beiden
+  Fassungen: `dev/test_karten.mjs` je 42/42 (2 neu), Probe im Browser ohne Befund.
 - Karten aus 1.x v1.61.5 (Tag, fecbf5c): Akku-Steuerung 0.47.5, geändert sind nur die Stände der Blueprints.
   Geprüft im Wegwerf-HA in 2026.12.0 und 2024.11.3: `dev/test_karten.mjs` je 40/40, Probe im Browser ohne Befund.
 - Karten aus 1.x v1.61.3 (Tag, f48f22c): Akku-Steuerung 0.47.3, geändert sind nur die Stände der Blueprints.

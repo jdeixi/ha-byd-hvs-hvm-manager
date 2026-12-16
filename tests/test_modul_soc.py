@@ -5,7 +5,8 @@ Recorder in SQLite (dev/modul_soc_stand.py: lernen, Pause, 7,5 Ah laden, Ruhe). 
 
 Erwartet: Widerstand gelernt (Modul 3 rund 1 mΩ höher), Rückstand 0 / +0,5 / −0,3 Ah, „gemessen“, danach „gerechnet“
 und nach 42 Tagen ohne Zahl; ein zweiter Lauf zählt nichts doppelt; ein fremder Speicherstand wird verworfen;
-``info`` nennt Türme und Gründe ohne Ergebnis (nicht im Stand).
+``info`` nennt Türme und Gründe ohne Ergebnis (nicht im Stand); bis 80 s üblichem Abstand lernt der
+Sensor (B-135), seltener nie – dann nennt das Ergebnis den Abstand (B-134).
 """
 
 from __future__ import annotations
@@ -150,6 +151,115 @@ class InfoTest(unittest.TestCase):
     def test_ohne_info_gleich(self):
         ohne = M.lauf(D.recorder(JETZT), "byd", None, JETZT)
         self.assertEqual(ohne, M.lauf(D.recorder(JETZT), "byd", None, JETZT, None, {}))
+
+
+def _polls(n, takt=20.0, strom=3.0, luecke_nach=None):
+    return [{"t": 1000.0 + takt * k + (900 if luecke_nach is not None and k > luecke_nach else 0), "c": [3300.0] * 64, "f": True,
+             "i": strom, "soc": 50.0, "bal": None} for k in range(n)]
+
+
+class AbstandTest(unittest.TestCase):
+    """B-134/B-135 (aus 1.x 1.4.1 und 1.5.0): Bis 80 s üblichem Abstand lernt der Sensor, seltener nie – dann nennt das
+    Ergebnis den Abstand, damit die Karte den Grund sagen kann."""
+
+    def turm(self, takt, seit=None, n=0):
+        """n Abfragen beim Lernen (0 = 20 Minuten lang)."""
+        z = M.lauf(D.recorder(JETZT, takt=takt, lernen_s=n * takt or D.LERNEN_S), "byd", None, JETZT)
+        return z, M.ergebnis(z, JETZT, seit)["tuerme"][0]
+
+    def test_bis_25_s_wie_bisher(self):
+        for takt in (10, 20, 24):
+            _, t = self.turm(takt)
+            self.assertEqual(t["abstand"], takt)
+            self.assertGreater(t["spruenge"], 0, takt)
+
+    def test_30_bis_75_s_lernt_und_misst(self):
+        for takt in (30, 45, 60, 75):
+            z, t = self.turm(takt, n=130)
+            self.assertEqual((t["abstand"], t["r_bereit"], {m["status"] for m in t["module"]}), (takt, True, {"gemessen"}), takt)
+            r = M.widerstand(z["towers"]["1"])  # das Nachgeben ist herausgerechnet
+            for m, soll in enumerate(D.R_MODUL):
+                self.assertAlmostEqual(median(r[m * D.ZELLEN:(m + 1) * D.ZELLEN]), soll, delta=0.1, msg=takt)
+            for m, soll in zip(t["module"], D.ERWARTET_AH):
+                self.assertAlmostEqual(m["ah"], soll, delta=0.1, msg=takt)
+
+    def test_ueber_80_s_nie_mit_abstand(self):
+        for takt in (90, 120):
+            z, t = self.turm(takt, n=130)
+            self.assertEqual((t["abstand"], t["spruenge"], t["r_bereit"]), (takt, 0, False))
+            self.assertEqual({m["status"] for m in t["module"]}, {"lernt"})
+            self.assertTrue(M.gueltig(json.loads(json.dumps(z))))
+
+    def test_stand_von_1_4_x_holt_einmal_nach(self):
+        con = D.recorder(JETZT, takt=60, lernen_s=130 * 60)
+        frisch = M.lauf(con, "byd", None, JETZT)
+        alt = copy.deepcopy(frisch)  # so sah er unter 1.4.1 aus: gelesen, aber wegen des Abstands nichts gelernt und gemessen
+        tz = alt["towers"]["1"]
+        tz["lern"].update(num=[0.0] * len(tz["lern"]["num"]), den=0.0, n=0.0, t=None)
+        tz["messungen"] = []
+        for m in tz["mods"]:
+            m.update(ah=None, gemessen=None, messwert=None)
+        neu = copy.deepcopy(alt)
+        del tz["lern"]["lang"]
+        self.assertEqual(M.lauf(con, "byd", alt, JETZT), frisch)
+        z = M.lauf(con, "byd", neu, JETZT)  # mit dem Merker nie wieder von vorn
+        self.assertEqual((z["towers"]["1"]["lern"]["n"], z["towers"]["1"]["messungen"]), (0.0, []))
+
+    def test_halb_gelernt_faengt_nicht_neu_an(self):
+        con = D.recorder(JETZT)
+        z = M.lauf(con, "byd", None, JETZT)
+        del z["towers"]["1"]["lern"]["lang"]
+        z["towers"]["1"]["lern"]["n"], z["towers"]["1"]["messungen"] = 60.0, []
+        z2 = M.lauf(con, "byd", z, JETZT + 60)
+        self.assertAlmostEqual(z2["towers"]["1"]["lern"]["n"], 60.0, delta=0.5)
+        self.assertTrue(z2["towers"]["1"]["lern"]["lang"])
+
+    def test_intervall_wechselt(self):
+        def spruenge(dts):
+            t, polls = 1000.0, []
+            for k, dt in enumerate(dts):
+                t += dt
+                i = 3.0 if k % 2 else 6.0
+                polls.append({"t": t, "c": [3300.0 - 2.5 * i] * 64, "f": True, "i": i, "soc": 50.0, "bal": None})
+            tz = M.neuer_turm([32] * 2)
+            M.lernen(tz, polls)
+            return tz["lern"]["n"]
+        self.assertAlmostEqual(spruenge([20] * 30 + [60] + [20] * 5), 34, delta=0.1)  # eine Lücke zählt nicht
+        self.assertTrue(45 <= spruenge([20] * 30 + [60] * 30) <= 50)  # 20 → 60 s: nach etwa zehn Abfragen geht es weiter
+        self.assertEqual(spruenge([120] * 60), 0)
+
+    def test_geaendertes_intervall_verwirft_alte_abstaende(self):
+        z, _ = self.turm(120)
+        self.assertIsNone(M.ergebnis(z, JETZT, JETZT - 1)["tuerme"][0]["abstand"])
+        self.assertEqual(M.ergebnis(z, JETZT, JETZT - TAG)["tuerme"][0]["abstand"], 120)
+
+    def test_speicher_von_vor_1_4_1(self):
+        z = M.lauf(D.recorder(JETZT), "byd", None, JETZT)
+        n = z["towers"]["1"]["lern"]["n"]
+        del z["towers"]["1"]["lern"]["abst"], z["towers"]["1"]["lern"]["lang"]
+        self.assertTrue(M.gueltig(z))
+        self.assertIsNone(M.ergebnis(z, JETZT)["tuerme"][0]["abstand"])
+        z2 = M.lauf(D.recorder(JETZT), "byd", z, JETZT + 3600)  # Gelerntes bleibt, der Lauf fängt nicht neu an
+        self.assertGreater(z2["towers"]["1"]["lern"]["n"], n * 0.99)
+        self.assertEqual(len(z2["towers"]["1"]["messungen"]), 1)
+
+    def test_kaputter_abstand_stoert_nicht(self):
+        z, _ = self.turm(30)
+        for x in ("kaputt", [1, 2], [[1]], None, [["a", "b"]] * 9):
+            k = copy.deepcopy(z)
+            k["towers"]["1"]["lern"]["abst"] = x
+            self.assertIsNone(M.ergebnis(k, JETZT)["tuerme"][0]["abstand"], x)
+            self.assertIsNotNone(M.lauf(D.recorder(JETZT, takt=30), "byd", k, JETZT + 60))
+
+    def test_ruhe_luecke_und_zu_wenig(self):
+        def abstand(polls):
+            tz = M.neuer_turm([32] * 2)
+            M.lernen(tz, polls)
+            return M.abstand(tz)
+        self.assertIsNone(abstand(_polls(50, 300.0, 0.2)))  # ohne Strom schreibt der Recorder seltener – zählt nicht
+        self.assertEqual(abstand(_polls(30, luecke_nach=12)), 20)  # ein Neustart dazwischen ändert nichts
+        self.assertIsNone(abstand(_polls(5)))
+        self.assertEqual(abstand(_polls(6)), 20)
 
 
 def _bits(an, per=32):

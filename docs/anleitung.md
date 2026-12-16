@@ -221,6 +221,9 @@ eine Zeile mit der Marke „exp.“. Wieder aus: dort ⚙ → „Aktiviert“ au
   Stromsprüngen (stündlich, aus dem Recorder) und misst beim nächsten Laden durch etwa 60 % mit höchstens 6 A. Bis
   dahin steht dort „lernt 47/100“ oder „wartet“. Direkt nach dem Aktivieren steht etwa 3 Minuten „noch offen“,
   während eines Laufs „rechnet …“; „Fehler“ oder „keine Daten“ erklärt der Tooltip. Nur an einer HVS geprüft.
+  Je öfter abgefragt wird, desto schneller lernt er: am besten „⏱ Abfrage“ unten in der Karte auf 20 s stellen (nur
+  Admins), mit 60 s dauert es etwa doppelt so lange. Kommen die Werte seltener als alle 80 s, lernt er nicht. Dann steht
+  dort „Abfrage zu selten“ oder, wenn schon 20 s eingestellt sind, „Auslesen zu lang“.
   Mit der Zeit lernt 2.0 auch, ob ein Modul jeden Tag etwas mehr Ladung verliert als die anderen (**Dauerverlust**), und
   rechnet das zwischen zwei Messungen mit ein. Das braucht mindestens 5 Messungen über 21 Tage und ein klares Ergebnis;
   bis dahin steht im Modul-Fenster „Dauerverlust: lernt, Tag 6/21“ (nach 21 Tagen „lernt, 3/5 Messungen“ oder „noch
