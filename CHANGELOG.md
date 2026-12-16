@@ -11,7 +11,8 @@ Neu:
   höchstens einer Stunde. Beim selben Halten höchstens alle 24 Stunden. Nur eine Warnung, die Reserve folgt weiter. Laut 1.x
   an den Aufzeichnungen einer HVS (zehn Monate) nachgerechnet ohne Fehlalarm; an einer Anlage noch nicht vorgekommen.
 - Nur in 2.0: Beobachtet die Integration nur, ruht diese Prüfung. Dann hält niemand den Akku, er entlädt ganz normal.
-- Karten aus 1.x v1.62.0 (Tag, 6bd5231): Akku-Steuerung 0.48.0 mit dieser Anzeige, übrige Karten unverändert.
+- Karten aus 1.x v1.62.0 (Tag, 6bd5231): Akku-Steuerung 0.48.0 mit dieser Anzeige, übrige Karten unverändert. Der Hinweis in der Karte
+  fragt nach dem eingetragenen Sensor statt nach dem „in der Automation“ (12 Sprachen).
 
 ## 2.0.0b9 (Vorabversion, nicht an einer Anlage getestet)
 

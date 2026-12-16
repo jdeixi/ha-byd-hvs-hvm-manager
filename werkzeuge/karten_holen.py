@@ -14,6 +14,9 @@ Schreibt nach ``custom_components/fronius_battery_manager/frontend/``:
   ohnehin mit jedem Inhalt (``?v=`` Stempel), und die Version von 2.0 steht auf der Seite der Integration;
 - die eigenen Dateien von 2.0 aus ``karten/`` (Z-057, PV-Energiefluss), unverändert. Der Lader bekommt dafür je Datei eine
   Zeile hinter die der 1.x-Karten; ``?v=`` ist dort die Prüfsumme des Inhalts;
+- in der Akku-Steuerung ein Satz je Sprache (``SATZ``, Z-061): Der Hinweis „Reserve hat nicht gehalten“ fragt in 1.x nach dem
+  Sensor „in der Automation“; in 2.0 steht er im Dialog der Integration. In 1.x als B-137 vorgemerkt – ändert sich der Satz
+  dort, bricht das Holen ab, und ``SATZ`` kann weg;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -76,6 +79,36 @@ def ohne_paketmeldung(lader: bytes) -> bytes:
     return neu.encode("utf-8")
 
 
+STEUERUNG = "akku-steuerung-card.js"
+# res.leak_ask, zweiter Satz: 1.x → 2.0
+SATZ = (
+    ("Steht in der Automation unter „Ladestand“ der Sensor, mit dem er rechnet?", "Ist als „Ladestand“ der Sensor eingetragen, mit dem er rechnet?"),
+    ("Is the “state of charge” sensor in the automation the one it uses?", "Is the sensor entered as “state of charge” the one it uses?"),
+    ("Nell'automazione il sensore dello stato di carica è quello usato dall'inverter?", "Il sensore inserito per lo stato di carica è quello usato dall'inverter?"),
+    ("Dans l'automatisation, le capteur d'état de charge est-il celui de l'onduleur", "Le capteur d'état de charge indiqué est-il celui de l'onduleur"),
+    ("¿El sensor de estado de carga de la automatización es el que usa el inversor?", "¿El sensor de estado de carga indicado es el que usa el inversor?"),
+    ("O sensor do estado de carga na automação é o que o inversor usa?", "O sensor do estado de carga indicado é o que o inversor usa?"),
+    ("Je v automatizaci zadán snímač stavu nabití, se kterým střídač počítá?", "Je zadán snímač stavu nabití, se kterým střídač počítá?"),
+    ("Czy w automatyzacji podano czujnik stanu naładowania, którego używa falownik?", "Czy podano czujnik stanu naładowania, którego używa falownik?"),
+    ("Ali je v avtomatizaciji vpisan senzor stanja napolnjenosti, ki ga uporablja razsmernik?", "Ali je vpisan senzor stanja napolnjenosti, ki ga uporablja razsmernik?"),
+    ("Je li u automatizaciji upisan senzor stanja napunjenosti koji koristi izmjenjivač?", "Je li upisan senzor stanja napunjenosti koji koristi izmjenjivač?"),
+    ("Je v automatizácii zadaný snímač stavu nabitia, s ktorým striedač počíta?", "Je zadaný snímač stavu nabitia, s ktorým striedač počíta?"),
+    ("Staat in de automatisering de laadtoestandsensor die de omvormer gebruikt?", "Is de laadtoestandsensor ingevuld die de omvormer gebruikt?"),
+)
+
+
+def ohne_automation(karte: bytes) -> bytes:
+    """Den Satz in allen 12 Sprachen ersetzen. Fassungen vor 0.48.0 haben ihn nicht und bleiben, wie sie sind."""
+    text = karte.decode("utf-8")
+    if '"res.leak_ask"' not in text:
+        return karte
+    for alt, neu in SATZ:
+        if text.count(alt) != 1:
+            raise SystemExit(f"{STEUERUNG}: Satz nicht (genau einmal) gefunden – in 1.x geändert (B-137)? SATZ anpassen: {alt}")
+        text = text.replace(alt, neu)
+    return text.encode("utf-8")
+
+
 def eigene() -> dict[str, bytes]:
     """Die eigenen Karten aus ``karten/``. Bricht ab, wenn dort etwas liegt, das der Lader nicht kennt."""
     da = {p.name: p.read_bytes() for p in sorted(EIGENE.glob("*.js"))}
@@ -110,6 +143,8 @@ def holen(commit: str) -> dict[str, bytes]:
         m = re.search(r'^globalThis\.HA_BYD_LOGGER = \{ paket: "(\d+\.\d+\.\d+)"', dateien[LADER].decode("utf-8"), re.M)
         version = m.group(1) if m else ""
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
+    if STEUERUNG in dateien:
+        dateien[STEUERUNG] = ohne_automation(dateien[STEUERUNG])
     dazu = eigene()
     if doppelt := set(dazu) & set(dateien):
         raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}")

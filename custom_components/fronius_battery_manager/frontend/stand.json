@@ -3,10 +3,10 @@
  "tag": "v1.62.0",
  "paket": "HA BYD HVS/HVM Logger – Karten",
  "version": "1.62.0",
- "stempel": "36dedd57ed",
+ "stempel": "142e8b31f4",
  "dateien": {
   "akku-bilanz-card.js": "39afa09030173b78",
-  "akku-steuerung-card.js": "d2a708a5e1dfa8ae",
+  "akku-steuerung-card.js": "84954eacf931e0d6",
   "akku-zellen-card.js": "f67a5d0f31c4fd8a",
   "byd-akku-dashboard-card.js": "65700b29a3f4c1bc",
   "dashboard-energiefluss.js": "2374d8747bfd1dc7",
