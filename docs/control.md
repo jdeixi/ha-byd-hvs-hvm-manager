@@ -335,8 +335,7 @@ at once. How much it changes the lag has not been measured.
 
 For winter: the battery is to keep a reserve, e.g. 40 %, without the inverter recharging it from the grid. It does that
 as soon as the state of charge falls below the reserve. And that falls by itself: with the HVS by around 3 points per day
-(measured on one system), with the HVM by about half of that (only a rough guide from one system). So from 40 to 5 % takes
-around twelve days with the HVS.
+(measured on one system), with the HVM probably by less. So from 40 to 5 % takes around twelve days with the HVS.
 
 - Down to the **start value** the battery discharges normally.
 - Below that the function lowers the reserve point by point along with it, down to the **lower limit**.
