@@ -234,6 +234,42 @@ await sleep(5000);
 await pruefen("Nach dem Neustart", false);
 check("Neustart: Umstieg nicht wiederholt", J(speicher("core.config_entries").data.entries.find((x) => x.entry_id === neu.entry_id).data.umzug_erledigt) === erledigt);
 check("Neustart: kein Hinweis „alte Fassung entfernen“", !(await hinweise()).includes("alt2_entfernen"));
+// 8) Karten nach dem Umstieg (nur mit KARTEN=1 und Chrome auf CHROME_PORT, sh dev/chrome.sh start): Die IDs heißen weiter
+// …fronius_battery_manager_…, die Plattform ist byd_hvs_manager. Finden die Karten Abfrageintervall und nutzbare Kapazität?
+if (process.env.KARTEN === "1") {
+  const CPORT = process.env.CHROME_PORT || "9350";
+  const reg = await ha.callWS({ type: "config/entity_registry/list" });
+  const soll = (tk) => (reg.find((e) => e.platform === NEU && e.translation_key === tk && !e.disabled_by) || {}).entity_id || null;
+  const sollPoll = soll("abfrageintervall"), sollKap = soll("nutzbare_kapazitaet");
+  const page = await (await fetch(`http://127.0.0.1:${CPORT}/json/new?about:blank`, { method: "PUT" })).json();
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  let nr = 0; const pend = new Map();
+  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } });
+  const send = (method, params = {}) => new Promise((res) => { const i = ++nr; pend.set(i, res); ws.send(J({ id: i, method, params })); });
+  const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.text); return r.result.result.value; };
+  const bis = async (expr, ms = 60000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const v = await ev(expr); if (v) return v; } catch { /* lädt noch */ } await sleep(300); } return null; };
+  await send("Page.enable"); await send("Runtime.enable");
+  const rt = JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token;
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("hassTokens", ${J(J({ access_token: "", token_type: "Bearer", expires_in: 1800, expires: 0, hassUrl: URL0, clientId: URL0 + "/", refresh_token: rt }))}); } catch (e) {}` });
+  await send("Page.navigate", { url: `${URL0}/config/integrations` });
+  const bereit = await bis(`(() => { const h = document.querySelector("home-assistant"); return !!(h && h.hass && h.hass.entities && Object.keys(h.hass.entities).length && customElements.get("akku-zellen-card") && customElements.get("akku-bilanz-card")); })()`);
+  check("Karten: im Browser geladen", !!bereit);
+  const r = bereit ? await ev(`(() => {
+    const h = document.querySelector("home-assistant").hass;
+    const z = document.createElement("akku-zellen-card"); z._hass = h;
+    const b = document.createElement("akku-bilanz-card"); b._hass = h;
+    const d = b._lgDom(), E = Object.values(h.entities).find((e) => e.platform === d && e.translation_key === "nutzbare_kapazitaet");
+    return { poll: z._pollEnt(), pollWert: z._pollCur(), dZ: z._lgDom(), dB: d, kap: E ? E.entity_id : null, kapZustand: E && h.states[E.entity_id] ? h.states[E.entity_id].state : null };
+  })()`) : {};
+  messung.push(`Karten nach dem Umstieg: ${J(r)}`);
+  check("Karten: Begleit-Integration erkannt (Zellen, Bilanz)", r.dZ === NEU && r.dB === NEU, `${r.dZ} / ${r.dB}`);
+  check("Karten: Abfrageintervall gefunden (alte ID)", !!sollPoll && r.poll === sollPoll && sollPoll.includes(ALT), `${r.poll} soll ${sollPoll}`);
+  check("Karten: Abfrageintervall-Wert = vor dem Umstieg geändert (30)", r.pollWert === 30, String(r.pollWert));
+  check("Karten: nutzbare Kapazität gefunden (alte ID)", !!sollKap && r.kap === sollKap && sollKap.includes(ALT), `${r.kap} soll ${sollKap}`);
+  ws.close();
+}
+
 const fehler = execFileSync("docker", ["logs", CONTAINER], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).split("\n").filter((z) => /ERROR|Traceback/.test(z) && /byd_hvs_manager|fronius_battery_manager/.test(z));
 messung.push(`Fehler im Log (beide Namen): ${fehler.length}${fehler.length ? " – " + fehler.slice(-2).join(" | ").slice(0, 300) : ""}`);
 

@@ -4,6 +4,7 @@
 
 Nach dem Update: Home Assistant neu starten, dann **Integration hinzufügen → „BYD HVS/HVM Manager“** und den Umstieg
 bestätigen. Danach unter **Reparaturen** die alte Fassung entfernen ([Anleitung](docs/anleitung.md#umstieg-vom-alten-namen)).
+Meldet der Marketplace „No manifest.json file found“: Home Assistant neu starten und das Update noch einmal installieren.
 
 Neu:
 

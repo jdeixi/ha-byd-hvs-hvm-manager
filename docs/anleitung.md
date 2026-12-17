@@ -333,6 +333,8 @@ Bis 2.0.0b10 hieß die Integration **„Fronius Battery Manager“**. Das Update
 neuen Ordner. Die alte Fassung läuft weiter, bis du umsteigst. Dabei geht nichts verloren.
 
 1. Im Marketplace das Update installieren. Home Assistant **neu starten**.
+   Meldet der Marketplace „No manifest.json file found“: Home Assistant neu starten, das Update noch einmal
+   installieren und wieder neu starten. Die alte Fassung läuft bis dahin unverändert.
 2. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint
    **„Umstieg von „Fronius Battery Manager““**. Bestätigen.
 3. Die Seite im Browser neu laden.
