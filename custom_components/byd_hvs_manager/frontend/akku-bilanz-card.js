@@ -46,12 +46,12 @@
  *   default_tab: euro           # euro | life | fit
  *   language: auto              # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  */
-const AB_VERSION = "0.6.0";
+const AB_VERSION = "0.6.1";
 const AB_LOGGER = "byd_hvs_logger";
-// ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager – gleiche Pfade unter /api/<Domain>/, gleiche
+// ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager (B-145; Vorabversionen bis b10: fronius_battery_manager) – gleiche Pfade unter /api/<Domain>/, gleiche
 // translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
 // eingerichtet – Home Assistant führt 1.x bis zum Neustart weiter als geladen), gilt die mit Entitäten, sonst byd_hvs_logger.
-const AB_LOGGERS = [AB_LOGGER, "byd_hvs_manager"];
+const AB_LOGGERS = [AB_LOGGER, "byd_hvs_manager", "fronius_battery_manager"];
 const abLgDom = (h) => {
   const c = h && h.config && h.config.components;
   if (!Array.isArray(c)) return null;
@@ -554,7 +554,7 @@ class AkkuBilanzCard extends HTMLElement {
     return `<div class="bydmiss">${this._e("byd.miss")} ${this._e(w, { id: r.user ? r.id : r.def, opt: "soc:" })} <a href="${url}" target="_blank" rel="noopener">${this._e("byd.link")}</a></div>`;
   }
   _hasLogger() { return !!this._lgDom(); }
-  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 byd_hvs_manager) oder null
+  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 byd_hvs_manager bzw. Vorabversionen fronius_battery_manager) oder null
   _lgDom() { return abLgDom(this._hass); }
   // Nennkapazität: capacity_kwh oder Typ × Module × Türme (byd_hvs)
   _nom() {

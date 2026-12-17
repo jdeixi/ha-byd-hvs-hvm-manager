@@ -26,7 +26,7 @@
  *   soh_entity: sensor.byd_state_of_health   # für den Tooltip „bezogen auf Restkapazität“
  *   soc_entity: sensor.byd_state_of_charge   # Ladestand; ab 0.45.0 (B-119) ohne eigene Angabe (oder gleich der Vorgabe) wie in
  *                            # Akku-Zellen auch unter anderer ID gesucht (ebenso SoH, Typ, Module, Türme); fehlt er, Hinweis für Admins
- *   Unter 2.0 (Integration BYD HVS/HVM Manager) gelten ab 0.46.0 (B-072 Teil 2) für die Helfer der Funktionen die Entitäten,
+ *   Unter 2.0 (Integration Fronius Battery Manager) gelten ab 0.46.0 (B-072 Teil 2) für die Helfer der Funktionen die Entitäten,
  *   die 2.0 liest (Abo funktionen, Feld „ids“) – auch gegen die Angaben hier; nur „false“ (Funktion aus) bleibt. Nur für Admins
  *   (das Abo gibt es nur für sie); ohne Abo gilt die Konfiguration hier.
  *   c_rate: false            # C-Angabe ausblenden
@@ -167,7 +167,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.48.1";
+const AKS_VERSION = "0.48.3";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -316,7 +316,7 @@ const AKS_I18N = {
 };
 // I18N-END
 // BLUEPRINTS-START (von tools/blueprint_stand.py erzeugt – Stand je Blueprint = Paket-Version seiner letzten Änderung)
-const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.62.1","akku_reserve_nachfuehren_en":"1.62.1","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.61.5","fronius_akku_ausgleich_en":"1.61.5","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.33.0","fronius_akku_kalibrierhilfe_en":"1.33.0","fronius_akku_lade_bremse":"1.53.0","fronius_akku_lade_bremse_en":"1.53.0","fronius_akku_lade_grenze":"1.53.0","fronius_akku_lade_grenze_en":"1.53.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.61.5","fronius_akku_ladesperre_en":"1.61.5","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.33.0","fronius_akku_netzladen_sanft_en":"1.33.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.61.5","fronius_akku_winter_schonung_en":"1.61.5","fronius_akku_zeitplan":"1.61.2","fronius_akku_zeitplan_en":"1.61.2"};
+const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.62.2","akku_reserve_nachfuehren_en":"1.62.2","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.61.5","fronius_akku_ausgleich_en":"1.61.5","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.33.0","fronius_akku_kalibrierhilfe_en":"1.33.0","fronius_akku_lade_bremse":"1.53.0","fronius_akku_lade_bremse_en":"1.53.0","fronius_akku_lade_grenze":"1.53.0","fronius_akku_lade_grenze_en":"1.53.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.61.5","fronius_akku_ladesperre_en":"1.61.5","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.33.0","fronius_akku_netzladen_sanft_en":"1.33.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.61.5","fronius_akku_winter_schonung_en":"1.61.5","fronius_akku_zeitplan":"1.61.2","fronius_akku_zeitplan_en":"1.61.2"};
 // BLUEPRINTS-END
 // HELFER-START (von tools/helfer_tabelle.py erzeugt – die Helfer aus fronius-gen24/akku_steuerung_helfer.yaml und …_en.yaml:
 // [Entitäts-ID, [Name deutsch, Name englisch], Felder zum Anlegen])
@@ -354,13 +354,17 @@ const AKS_HAND = "input_datetime.akku_handbetrieb_bis"; // B-118: Handbetrieb (m
 // B-119 (0.45.0): Ladestand, Gesundheit, Typ, Module und Türme von byd_hvs auch unter anderer Entitäts-ID finden – wie Akku-Zellen
 // (B-111). soc_entity/soh_entity gleich der Vorgabe gelten als nicht angegeben („Karte hinzufügen“ trägt die Vorgabe ein).
 const AKS_SOC = "sensor.byd_state_of_charge", AKS_BYD_C = { prefix: "byd" };
+// B-145 (0.48.3): 2.0 heißt nach der Umbenennung „BYD HVS/HVM Manager“, Domain byd_hvs_manager; Vorabversionen bis
+// 2.0.0b10 hießen fronius_battery_manager („Fronius Battery Manager“). Beide gelten als 2.0, die neue zuerst.
+const AKS_20 = ["byd_hvs_manager", "fronius_battery_manager"];
+const aks20Dom = (comp) => (Array.isArray(comp) && AKS_20.find((d) => comp.includes(d))) || AKS_20[0];
 /* B-072 Teil 2 (0.46.0): Unter 2.0 (BYD HVS/HVM Manager) liest die Integration die Helfer über Rollen, Vorgabe = die
    1.x-ID. Weicht eine Rolle ab, nennt 2.0 sie im Abo funktionen: Feld „ids“ {Vorgabe: Entität | null} (nur Abweichungen, unabhängig
    von der Stufe); zeigen Rollen mit derselben Vorgabe auf verschiedene Ziele, steht die Vorgabe nicht in ids, sondern in
    „ids_konflikt“ (abgestimmt mit Tab 2.0 am 14.12.2026). Die Karte nimmt dann an jeder Stelle mit dieser Vorgabe die Entität von
    2.0 – auch gegen die Kartenkonfiguration (2.0 ist, was schaltet; wie beim Handbetrieb B-121). null = fehlt; Konflikt = Vorgabe
    + Hinweis (fbm_conflict). Ohne Feld ids (2.0 bis b7), ohne Abo (Nicht-Admins) oder ohne 2.0 gilt die Konfiguration wie bisher.
-   Zellspannungen und letzte Kalibrierung sucht die Karte unter 2.0 auch über den translation_key (Plattform byd_hvs_manager):
+   Zellspannungen und letzte Kalibrierung sucht die Karte unter 2.0 auch über den translation_key (Plattform byd_hvs_manager bzw. fronius_battery_manager):
    Zellspannungen nur, wenn es die feste ID nicht gibt (2.0 legt sie mit derselben ID an), letzte Kalibrierung zuerst (in 2.0 ohne
    feste ID). ids gilt nur für Helfer (input_…) und die Zellspannungen: Den Ladestand (2.0 liest für die Steuerung womöglich den
    des Wechselrichters) und andere byd_hvs-Sensoren sucht die Karte weiter selbst (B-119), wie Akku-Zellen und Akku-Bilanz. */
@@ -384,7 +388,7 @@ function aksIdRes(d, I, st, E) {
   if (I && aksIdsOk(d) && !I.kf.includes(d) && Object.prototype.hasOwnProperty.call(I.m, d)) v = I.m[d];
   const tk = E && AKS_IDS_TK[d];
   if (tk && v === d && (tk[1] || !st[d])) {
-    const f = Object.values(E).find((e) => e && e.platform === "byd_hvs_manager" && e.translation_key === tk[0] && e.entity_id && st[e.entity_id]);
+    const f = Object.values(E).find((e) => e && AKS_20.includes(e.platform) && e.translation_key === tk[0] && e.entity_id && st[e.entity_id]);
     if (f) v = f.entity_id;
   }
   return v;
@@ -627,7 +631,7 @@ async function aksHelpCreate(hass, row, en) {
    Blueprint des Pakets anzulegen: die Blueprint-Datei, falls sie fehlt, dann die Automation mit den gewählten Entitäten
    des Wechselrichters. Vorhandene Automationen, Helfer und fremde Dateien fasst sie nie an. Nach dem Anlegen schreibt
    nichts in den Wechselrichter: Die Akku-Steuerung entsteht ausgeschaltet, Laden & Halten ruht ohne seinen Schalter.
-   Mit 2.0 (BYD HVS/HVM Manager) gibt es die Einrichtung ab 0.41.1 nicht (B-105, _setupOk).
+   Mit 2.0 (Fronius Battery Manager) gibt es die Einrichtung ab 0.41.1 nicht (B-105, _setupOk).
    Die Logik steht hier oben, damit der Prüfstand sie ohne Browser aufrufen kann (dev/einrichtung/). */
 // EINRICHTUNG-START (von tools/einrichtung_tabelle.py erzeugt und an den Blueprints geprüft – je Funktion: k Schlüssel, bp Blueprint,
 // id Kennung der Automation, names [deutsch, englisch], off = ausgeschaltet anlegen, roles Eingabe → Rolle am Wechselrichter,
@@ -683,8 +687,8 @@ async function aksAutoScan(hass, helpers) {
   return { bp, name, hl, at };
 }
 const aksAutoAll = () => { for (const k of AKS_AUTO.cards) if (k.isConnected) { if (k._hass) k.hass = k._hass; } else AKS_AUTO.cards.delete(k); };
-/* B-101 Teil 2 (0.39.0): Mit 2.0 (BYD HVS/HVM Manager) meldet die Integration je Funktion, was sie tut – Abo
-   byd_hvs_manager/funktionen (nur Admins; ganzer Stand sofort, danach bei jeder Änderung):
+/* B-101 Teil 2 (0.39.0): Mit 2.0 (Fronius Battery Manager) meldet die Integration je Funktion, was sie tut – Abo
+   <Domain von 2.0>/funktionen (B-145: byd_hvs_manager, Vorabversionen fronius_battery_manager; nur Admins; ganzer Stand sofort, danach bei jeder Änderung):
    { v: 1, geladen, funktionen: { <Basisname des 1.x-Blueprints>: { an, stufe, wirksam, grund, alte, helfer } } }.
    Keine Antwort, Fehler (unknown_command, solange 2.0 nicht eingerichtet ist) oder v ≠ 1: wie 0.38.6 (Variante 1 –
    „Keine Automation“ & Co. nicht melden). Ein Abo je Seite für alle Karten; nach einem Fehler erst in 10 min wieder.
@@ -728,7 +732,7 @@ function aksFbmStart(hass) {
     if (r && r.geladen) { AKS_FBM.last = r; AKS_FBM.falseAt = 0; }
     else if (r && !AKS_FBM.falseAt) { AKS_FBM.falseAt = Date.now(); setTimeout(aksFbmAll, AKS_FBM_WAIT + 200); }
     aksFbmAll();
-  }, { type: "byd_hvs_manager/funktionen" }, { resubscribe: false }).then((u) => { // neu abonniert wird hier (ready), nicht in der Bibliothek
+  }, { type: `${aks20Dom(comp)}/funktionen` }, { resubscribe: false }).then((u) => { // neu abonniert wird hier (ready), nicht in der Bibliothek
     if (gen !== AKS_FBM.gen) { try { Promise.resolve(u()).catch(() => {}); } catch (err) { /* egal */ } return; }
     AKS_FBM.busy = false; AKS_FBM.unsub = u;
   }, () => {
@@ -2704,7 +2708,7 @@ class AkkuSteuerungCard extends HTMLElement {
     // letzte echte Kalibrierung laut BMS-Ereignislog (Paketteil bmslog), falls vorhanden
     let bms = "";
     // Sensor des Paketteils bmslog, sonst der der Begleit-Integration (ab 0.2.0 liest sie das BMS-Log selbst)
-    const lg = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => ["byd_hvs_logger", "byd_hvs_manager"].includes(e.platform) && e.translation_key === "letzte_kalibrierung") : null; // 2.0: byd_hvs_manager (B-072)
+    const lg = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => ["byd_hvs_logger", ...AKS_20].includes(e.platform) && e.translation_key === "letzte_kalibrierung") : null; // 2.0: byd_hvs_manager, Vorabversionen fronius_battery_manager (B-072, B-145)
     const bs = (k.bms && this._s(k.bms)) || (lg && this._s(lg.entity_id)), bt = bs ? Date.parse(bs.state) : NaN;
     // ab 0.30.1 übersetzt aus den Zahlen: Bei der Feinkalibrierung springt der Ladestand nicht („angezeigt … · Ziel …“);
     // ohne Liste (ältere Fassung) der fertige Text des Skripts
@@ -3733,7 +3737,7 @@ class AkkuSteuerungCard extends HTMLElement {
   }
   // Stand einer Funktion: null (unbekannt, Stufe „Aus“ oder ohne Helfer), sonst { s: "ok" | "none" | "off" | "unavail" | "dup" | "fbm_…", bp, ids }
   // dup (ab 0.37.0, B-071): zwei oder mehr eingeschaltete Automationen aus dem Blueprint der Funktion hängen an ihrem Stufen-Helfer
-  // B-101 (0.38.6, Variante 1): Mit 2.0 (BYD HVS/HVM Manager) ohne dessen Antwort keine, ausgeschaltete oder nicht verfügbare
+  // B-101 (0.38.6, Variante 1): Mit 2.0 (Fronius Battery Manager) ohne dessen Antwort keine, ausgeschaltete oder nicht verfügbare
   // alte Automation melden – dort ist das richtig (Anleitung 2.0, Kapitel 5); ein Rat „Einschalten“ würfe 2.0 aufs Beobachten zurück.
   // B-101 Teil 2 (0.39.0): Mit der Antwort von 2.0 (aksFbmRes) je Funktion und ihren Voraussetzungen (need):
   //   fbm_old       alte Automation an → 2.0 beobachtet nur (geht vor „dup“: eine ausschalten ließe 2.0 weiter beobachten)
@@ -3790,7 +3794,7 @@ class AkkuSteuerungCard extends HTMLElement {
   _haStarting() { const c = this._hass && this._hass.config; return !!(c && c.state && c.state !== "RUNNING"); }
   _fbm20() {
     const c = this._hass && this._hass.config && this._hass.config.components;
-    return Array.isArray(c) ? c.includes("byd_hvs_manager") : this._rs20();
+    return Array.isArray(c) ? AKS_20.some((d) => c.includes(d)) : this._rs20();
   }
   // Statuszeile der Funktion überschreiben, solange keine Automation da ist (nach den _render…, vor _renderPage)
   _autoMark() {
@@ -3938,7 +3942,7 @@ class AkkuSteuerungCard extends HTMLElement {
      Wechselrichters, Vorschau – erst dann legt „Anlegen“ etwas an. setup: false schaltet das ab; in layout: now gibt es die
      Zeile nicht. Das Fenster zeichnet nur auf Klick neu (die Karte dahinter steht still, wie bei „Helfer anlegen“); vor jedem
      Anlegen, Einschalten und Entfernen wird frisch geprüft. Die Logik steht oben (aksSetup…). */
-  // B-105 (0.41.1): Mit 2.0 (BYD HVS/HVM Manager, _fbm20) gibt es die Einrichtung nicht – 2.0 steuert die Funktionen selbst,
+  // B-105 (0.41.1): Mit 2.0 (Fronius Battery Manager, _fbm20) gibt es die Einrichtung nicht – 2.0 steuert die Funktionen selbst,
   // eine angelegte Automation von 1.x sähe es als alte Automation und fiele aufs Beobachten zurück (Anleitung 2.0, Kapitel 5).
   // Solange HA noch startet, auch nicht: Automationen und Integrationen laden dann noch – die Abfrage meldete sonst „fehlt“
   // und behielte das 10 min.
@@ -4567,13 +4571,13 @@ class AkkuSteuerungCard extends HTMLElement {
     AKS_RS.last = { me: R ? R.me : this._config.mode_entity, at: Date.now(), key, s };
     this._rsLog(this._t({ done: "rs.log_done", helped: "rs.log_helped", fail: "rs.log_fail", backup: "rs.log_backup" }[key], { list: s }));
   }
-  // B-087: Mit der Integration „BYD HVS/HVM Manager“ (2.0, Domain byd_hvs_manager) steuern keine Blueprint-Automationen –
+  // B-087: Mit der Integration „BYD HVS/HVM Manager“ (2.0, Domain byd_hvs_manager, Vorabversionen fronius_battery_manager) steuern keine Blueprint-Automationen –
   // der Knopf sähe nicht, ob 2.0 noch aufräumt (_rsBusy), und könnte zu früh nachhelfen. Dort kommt das Zurücksetzen aus der Integration.
   // B-101: auch die Warnung „Keine Automation“ (B-063) fragt hier nach – mit 2.0 steuert keine Automation.
   _rs20() {
     const E = this._hass && this._hass.entities;
     if (!E) return false;
-    if (this._r20E !== E) { this._r20E = E; this._r20 = Object.values(E).some((e) => e && e.platform === "byd_hvs_manager"); }
+    if (this._r20E !== E) { this._r20E = E; this._r20 = Object.values(E).some((e) => e && AKS_20.includes(e.platform)); }
     return this._r20;
   }
   /* ---------- B-118 Handbetrieb (ab 0.44.0) ----------

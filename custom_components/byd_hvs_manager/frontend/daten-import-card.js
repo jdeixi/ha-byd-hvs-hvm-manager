@@ -17,7 +17,7 @@
  *   lowest: sensor.akku_tiefste_zellspannung
  *   highest: sensor.akku_hochste_zellspannung
  */
-const DI_VERSION = "0.3.4";
+const DI_VERSION = "0.3.5";
 
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in daten-import.i18n.json ändern)
 const DI_I18N = {
@@ -780,9 +780,10 @@ async function diUndoItem(ha, it, name) {
 }
 
 /* ---------- Tagesarchiv: nimmt die Begleit-Integration an (ab 0.6.0) ---------- */
-// ab 0.3.3 (B-072): in 2.0 heißt die Begleit-Integration byd_hvs_manager (gleicher Pfad dahinter). Sind beide geladen
+// ab 0.3.3 (B-072): in 2.0 heißt die Begleit-Integration byd_hvs_manager (ab 0.3.5, B-145; Vorabversionen bis b10:
+// fronius_battery_manager), gleicher Pfad dahinter. Sind beide geladen
 // (Umstieg ohne Neustart), gilt die mit Entitäten; ist nichts bekannt, byd_hvs_logger
-const DI_LOGGERS = ["byd_hvs_logger", "byd_hvs_manager"];
+const DI_LOGGERS = ["byd_hvs_logger", "byd_hvs_manager", "fronius_battery_manager"];
 const DI_ARCH = (ha) => {
   const c = ha && ha.config && ha.config.components, da = Array.isArray(c) ? DI_LOGGERS.filter((d) => c.includes(d)) : [];
   const E = da.length > 1 && ha.entities ? Object.values(ha.entities) : [];

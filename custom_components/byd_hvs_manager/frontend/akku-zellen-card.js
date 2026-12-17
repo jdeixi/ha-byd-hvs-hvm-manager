@@ -96,17 +96,17 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.51.2";
+const AZ_VERSION = "0.51.3";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // „⏱ Abfrage“, die zum Lernen von „Rückstand je Modul“ empfohlen wird (s, B-134): Home Assistant wartet nach jedem Auslesen
 // 10 s bis zum nächsten – kürzer als 20 s bringt darum nur bei kleinen Akkus mehr Werte, aber überall mehr Last
 const AZ_ML_POLL = 20;
 // Begleit-Integration „BYD HVS/HVM Logger“ (byd_hvs_logger): Abfrageintervall, Tagesarchiv und BMS-Log – nur mit Anmeldung
 const AZ_LOGGER = "byd_hvs_logger";
-// ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager – gleiche Pfade unter /api/<Domain>/, gleiche
+// ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager (B-145; Vorabversionen bis b10: fronius_battery_manager) – gleiche Pfade unter /api/<Domain>/, gleiche
 // translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
 // eingerichtet – Home Assistant führt 1.x bis zum Neustart weiter als geladen), gilt die mit Entitäten, sonst byd_hvs_logger.
-const AZ_LOGGERS = [AZ_LOGGER, "byd_hvs_manager"];
+const AZ_LOGGERS = [AZ_LOGGER, "byd_hvs_manager", "fronius_battery_manager"];
 const azLgDom = (h) => {
   const c = h && h.config && h.config.components;
   if (!Array.isArray(c)) return null;
@@ -1109,7 +1109,7 @@ class AkkuZellenCard extends HTMLElement {
   _isAdmin() { return !!(this._hass && this._hass.user && this._hass.user.is_admin); }
   // Begleit-Integration geladen?
   _hasLogger() { return !!this._lgDom(); }
-  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 byd_hvs_manager) oder null
+  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 byd_hvs_manager bzw. Vorabversionen fronius_battery_manager) oder null
   _lgDom() { return azLgDom(this._hass); }
   // Hinweis für Admins im Fenster „Akku-Info“, wenn die Begleit-Integration nicht geladen ist (nicht installiert, kein Neustart
   // oder nicht unter Geräte & Dienste hinzugefügt) – sonst sucht man BMS-Log, Verlauf und ältere Tage vergeblich
@@ -4463,7 +4463,7 @@ const AZ_PK_CARDS = [
 // Entitäts-ID für die Anzeige: Seriennummer o. Ä. (lange Folge aus Buchstaben und Ziffern) durch … ersetzen (B-111)
 function azMaskId(id) { return String(id).replace(/[a-z0-9]{10,}/gi, (m) => (/\d/.test(m) && /[a-z]/i.test(m) ? "…" : m)); }
 const AZ_PK_INTS = [{ d: "byd_hvs", need: "pk.need_req", inh: "pk.i_byd", req: true }, { d: AZ_LOGGER, need: "pk.need_log", inh: "pk.i_log" },
-  { d: "byd_hvs_manager", need: "pk.need_log", inh: "pk.i_fbm", opt: true }];
+  { d: "byd_hvs_manager", need: "pk.need_log", inh: "pk.i_fbm", opt: true }, { d: "fronius_battery_manager", need: "pk.need_log", inh: "pk.i_fbm", opt: true }];
 // Ergebnisse für alle Karten der Seite gemeinsam; geholt erst beim Öffnen des Fensters (jedes Öffnen prüft neu)
 const AZ_PK = { heads: null, ints: null, bp: null, busy: null, at: 0 };
 const azPkReg = () => { try { return globalThis.HA_BYD_KARTEN || {}; } catch (e) { return {}; } };
@@ -4574,9 +4574,9 @@ Object.assign(AkkuZellenCard.prototype, {
     const m = (azPkReg()["akku-steuerung"] || {}).bp, B = AZ_PK.bp, h = this._hass;
     const neu = m ? Object.values(m).reduce((a, v) => (!a || azVerCmp(v, a) > 0 ? v : a), null) : null;
     const r = { k: "blueprints", bv: null, sv: neu, st: "info", t: "pk.bp_na", x: {} };
-    // B-114: unter 2.0 (byd_hvs_manager geladen) steuert die Integration selbst – Blueprints von 1.x, die nach dem
+    // B-114: unter 2.0 (byd_hvs_manager bzw. fronius_battery_manager geladen) steuert die Integration selbst – Blueprints von 1.x, die nach dem
     // Umzug noch daliegen, sind nur Info, kein Punkt am Knopf
-    if (h && h.config && Array.isArray(h.config.components) && h.config.components.includes("byd_hvs_manager")) return { ...r, t: "pk.bp_2" };
+    if (h && h.config && Array.isArray(h.config.components) && ["byd_hvs_manager", "fronius_battery_manager"].some((d) => h.config.components.includes(d))) return { ...r, t: "pk.bp_2" };
     if (!m) return r;
     if (!h || !h.user || !h.user.is_admin) return { ...r, t: "pk.bp_admin" };
     if (!B) return { ...r, t: "pk.wait" };

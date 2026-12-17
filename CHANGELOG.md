@@ -18,7 +18,8 @@ Neu:
 
 Geändert:
 
-- Karten aus 1.x v1.62.1 (Tag, `b1257f6`): nur eine Blueprint-Beschreibung anders, Karten und Verhalten wie in b10.
+- Karten aus 1.x v1.62.3 (Tag, `d90f4ee`): erkennen 2.0 unter beiden Namen und beide ID-Präfixe, Texte mit dem neuen
+  Namen; sonst wie in b10.
 - Anleitung, „Reserve nachführen“: Bei der HVM sinkt der Ladestand von selbst „vermutlich um weniger“ als bei der HVS. Die
   Angabe „etwa die Hälfte“ aus b10 stützte sich auf eine einzige Anlage. Bild der Akku-Steuerung neu.
 - README und Anleitung sagen deutlicher: Nur die Steuerung braucht den Fronius GEN24 Plus. Zellen, Warnungen und Archiv

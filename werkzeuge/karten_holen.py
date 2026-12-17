@@ -12,9 +12,8 @@ Schreibt nach ``custom_components/byd_hvs_manager/frontend/``:
   wird nur gemerkt (``globalThis.FBM_LADER_1X``, für die Meldung „Karten doppelt geladen“, Z-007). Die Karte zeigt dann
   keine Paketzeile und prüft nicht (so wie bei einzeln eingebundenen Karten); in 2.0 ändert sich die Adresse des Laders
   ohnehin mit jedem Inhalt (``?v=`` Stempel), und die Version von 2.0 steht auf der Seite der Integration;
-- neuer Name (Z-067): Die Karten aus 1.x kennen 2.0 nur unter dem alten Namen ``fronius_battery_manager``. Bis 1.x
-  den neuen kennt, ersetzt ``neuer_name`` ihn in der Kopie – gezählt je Datei, sonst Abbruch. Die alten Entitäts-IDs
-  (``…fronius_battery_manager_…``, nach dem Umstieg unverändert) erkennen die Karten weiter, die neuen dazu;
+- neuer Name (Z-067): Die Karten aus 1.x kennen 2.0 ab v1.62.3 (B-145) unter beiden Namen (``byd_hvs_manager`` und
+  ``fronius_battery_manager``) und beide ID-Präfixe. Ältere Commits holt das Werkzeug nicht mehr (Abbruch);
 - die eigenen Dateien von 2.0 aus ``karten/`` (Z-057, PV-Energiefluss), unverändert. Der Lader bekommt dafür je Datei eine
   Zeile hinter die der 1.x-Karten; ``?v=`` ist dort die Prüfsumme des Inhalts;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
@@ -37,9 +36,9 @@ EIGENE = REPO / "karten"  # eigene Karten von 2.0 (hier bearbeiten, nie in front
 EIGENE_REIHE = ("pv-energiefluss-card.js", "dashboard-energiefluss.js")  # Reihenfolge im Lader
 ZIEL = REPO / "custom_components" / "byd_hvs_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-STANDARD = "b1257f6"  # v1.62.1, getaggt 16.12.2026 (Akku-Steuerung 0.48.1: neutraler Satz und Überschrift ohne Leistungs-Sensor, B-137/B-138; davor v1.62.0 = 6bd5231, 0.48.0: „Reserve hat nicht gehalten“, B-136; davor v1.61.6 = 2dcbe66, Akku-Zellen 0.51.2: „Abfrage zu selten“ bei „Rückstand je Modul“, B-134; davor v1.61.5 = fecbf5c, Akku-Steuerung 0.47.5: nur Blueprint-Stände, B-132/B-133; davor v1.61.3 = f48f22c, Akku-Steuerung 0.47.3: nur Blueprint-Stände, B-131; davor v1.61.2 = 84f08ff, Akku-Steuerung 0.47.2: Zeitplan „setzt aus“ auch, solange das Ziel noch dem Vollladen gehört, B-130; davor v1.61.1 = f9a7773, Akku-Steuerung 0.47.1: Hinweis statt flacher Kurve ohne Akku-Zähler, B-129; davor v1.61.0 = b545411, Akku-Steuerung 0.47.0: Fahrplan rechnet Zeitplan und fälliges Vollladen mit, B-127; Akku-Zellen 0.51.1: „lernt, 3/5 Messungen“; davor v1.60.0 = 904bf61, Akku-Zellen 0.51.0: Dauerverlust je Modul, 0.50.0: Tiefstwert/jetzt/Höchstwert einzeln schaltbar; davor v1.58.0 = 9d8fabb, Akku-Steuerung 0.46.0: Helfer aus „ids“ von 2.0, B-072 Teil 2; Akku-Zellen 0.49.0: Kapazität brutto, SOC vor/nach Korrektur, Kachel mit den Zählern der Kapazität, B-123–B-125; davor v1.57.0 = d775dfa, Akku-Steuerung 0.45.0: Sensorsuche B-119, Handbetrieb unter 2.0 über das Feld „handbetrieb“ B-121; Akku-Zellen 0.48.0, Akku-Bilanz 0.6.0 Sensorsuche; davor v1.56.0 = ef3ce93, Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0: Sensorsuche B-111, Zell-Rangliste B-113, Fenster „Paket“ unter 2.0 B-114, Zyklen B-115, Akkugröße B-116, Kopf-Text B-117, Handbetrieb B-118; davor v1.55.1 = 7be9a60, Akku-Zellen 0.43.1 Kapazitäts-Hinweis B-108; v1.55.0: Knopf „Paket“ in Akku-Zellen 0.43.0 und Akku-Steuerung 0.42.0, B-110; davor v1.54.0 = d9a8878, Akku-Zellen 0.42.0, B-100; v1.53.2 = d4053ce, Werte-Kästchen am Handy beim Wischen, B-106; v1.53.1 = 8f6df87 mit Akku-Steuerung 0.41.1, unter 2.0 keine Einrichtung, B-105; v1.53.0 = 81d1974 mit Abo von 2.0 B-101, Lade-Grenze B-102/B-104, Akku-Zellen 0.41.0; 589553a, 4ca6c53, v1.52.1 = 3ef645f)
+STANDARD = "d90f4ee"  # v1.62.3, getaggt 17.12.2026 (Karten erkennen 2.0 auch als „BYD HVS/HVM Manager“, byd_hvs_manager, B-145; davor v1.62.2 = 1b8c641, Akku-Steuerung 0.48.2: nur Blueprint-Stand mit Warnung Sungrow/SMA/GoodWe, B-141–B-144; davor v1.62.1 = b1257f6, Akku-Steuerung 0.48.1: neutraler Satz und Überschrift ohne Leistungs-Sensor, B-137/B-138; davor v1.62.0 = 6bd5231, 0.48.0: „Reserve hat nicht gehalten“, B-136; davor v1.61.6 = 2dcbe66, Akku-Zellen 0.51.2: „Abfrage zu selten“ bei „Rückstand je Modul“, B-134; davor v1.61.5 = fecbf5c, Akku-Steuerung 0.47.5: nur Blueprint-Stände, B-132/B-133; davor v1.61.3 = f48f22c, Akku-Steuerung 0.47.3: nur Blueprint-Stände, B-131; davor v1.61.2 = 84f08ff, Akku-Steuerung 0.47.2: Zeitplan „setzt aus“ auch, solange das Ziel noch dem Vollladen gehört, B-130; davor v1.61.1 = f9a7773, Akku-Steuerung 0.47.1: Hinweis statt flacher Kurve ohne Akku-Zähler, B-129; davor v1.61.0 = b545411, Akku-Steuerung 0.47.0: Fahrplan rechnet Zeitplan und fälliges Vollladen mit, B-127; Akku-Zellen 0.51.1: „lernt, 3/5 Messungen“; davor v1.60.0 = 904bf61, Akku-Zellen 0.51.0: Dauerverlust je Modul, 0.50.0: Tiefstwert/jetzt/Höchstwert einzeln schaltbar; davor v1.58.0 = 9d8fabb, Akku-Steuerung 0.46.0: Helfer aus „ids“ von 2.0, B-072 Teil 2; Akku-Zellen 0.49.0: Kapazität brutto, SOC vor/nach Korrektur, Kachel mit den Zählern der Kapazität, B-123–B-125; davor v1.57.0 = d775dfa, Akku-Steuerung 0.45.0: Sensorsuche B-119, Handbetrieb unter 2.0 über das Feld „handbetrieb“ B-121; Akku-Zellen 0.48.0, Akku-Bilanz 0.6.0 Sensorsuche; davor v1.56.0 = ef3ce93, Akku-Zellen 0.47.0 und Akku-Steuerung 0.44.0: Sensorsuche B-111, Zell-Rangliste B-113, Fenster „Paket“ unter 2.0 B-114, Zyklen B-115, Akkugröße B-116, Kopf-Text B-117, Handbetrieb B-118; davor v1.55.1 = 7be9a60, Akku-Zellen 0.43.1 Kapazitäts-Hinweis B-108; v1.55.0: Knopf „Paket“ in Akku-Zellen 0.43.0 und Akku-Steuerung 0.42.0, B-110; davor v1.54.0 = d9a8878, Akku-Zellen 0.42.0, B-100; v1.53.2 = d4053ce, Werte-Kästchen am Handy beim Wischen, B-106; v1.53.1 = 8f6df87 mit Akku-Steuerung 0.41.1, unter 2.0 keine Einrichtung, B-105; v1.53.0 = 81d1974 mit Abo von 2.0 B-101, Lade-Grenze B-102/B-104, Akku-Zellen 0.41.0; 589553a, 4ca6c53, v1.52.1 = 3ef645f)
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub)
-STANDARD_TAG = "v1.62.1"
+STANDARD_TAG = "v1.62.3"
 LADER = "ha-byd-hvs-hvm-logger.js"
 _ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
@@ -79,36 +78,11 @@ def ohne_paketmeldung(lader: bytes) -> bytes:
     return neu.encode("utf-8")
 
 
-# Z-067: so oft steht der alte Name in den Karten von 1.x (b1257f6 = v1.62.1). Reihenfolge zählt: erst der Name allgemein,
-# dann die beiden Stellen mit festen Entitäts-IDs, die beide Namen kennen müssen (alte IDs bleiben beim Umstieg).
-_NEU = (
-    ("fronius_battery_manager", "byd_hvs_manager"),  # Domain, Plattform, Abo, Pfade unter /api/<Domain>/
-    ('this._s("sensor.byd_hvs_manager_nutzbare_kapazitat")',
-     'this._s("sensor.byd_hvs_hvm_manager_nutzbare_kapazitat") || this._s("sensor.fronius_battery_manager_nutzbare_kapazitat")'),
-    ("(byd_hvs_hvm_logger|byd_hvs_manager)_(abfrageintervall",
-     "(byd_hvs_hvm_logger|byd_hvs_hvm_manager|fronius_battery_manager)_(abfrageintervall"),
-    ("Fronius Battery Manager", "BYD HVS/HVM Manager"),  # Texte (12 Sprachen)
-)
-_NEU_ANZAHL = {
-    "akku-bilanz-card.js": (4, 1, 0, 0),
-    "akku-steuerung-card.js": (9, 0, 0, 91),
-    "akku-zellen-card.js": (7, 0, 1, 12),
-    "daten-import-card.js": (2, 0, 0, 0),
-}
-
-
 def neuer_name(name: str, inhalt: bytes) -> bytes:
-    """Alter Name → neuer Name in einer Karte aus 1.x (Z-067). Bricht ab, wenn die Zahl der Stellen nicht passt – oder
-    wenn 1.x den neuen Namen schon kennt (dann gehört diese Ersetzung weg)."""
-    text = inhalt.decode("utf-8")
-    if "byd_hvs_manager" in text:
-        raise SystemExit(f"{name}: 1.x kennt den neuen Namen schon – neuer_name() in karten_holen.py entfernen")
-    soll = _NEU_ANZAHL.get(name, (0, 0, 0, 0))
-    for (alt, neu), n in zip(_NEU, soll):
-        if text.count(alt) != n:
-            raise SystemExit(f"{name}: „{alt[:40]}“ steht {text.count(alt)}-mal da statt {n}-mal – karten_holen.py anpassen")
-        text = text.replace(alt, neu)
-    return text.encode("utf-8")
+    """Z-067: Die Karten müssen den neuen Namen ``byd_hvs_manager`` kennen (1.x ab v1.62.3). Sonst Abbruch."""
+    if name.endswith("-card.js") and b"fronius_battery_manager" in inhalt and b"byd_hvs_manager" not in inhalt:
+        raise SystemExit(f"{name}: kennt 2.0 nur unter dem alten Namen – Karten ab 1.x v1.62.3 holen")
+    return inhalt
 
 
 def eigene() -> dict[str, bytes]:
