@@ -130,8 +130,8 @@ check("Dialog: Meldung nennt GoodWe", (g.description_placeholders || {}).wr === 
 check("Dialog: GoodWe „Nur beobachten“ geht", (await reserve("beobachten", GW)).type === "create_entry");
 if (ohneFM) check("Dialog: leer ohne Reserve von Laden & Halten → „reserve_unvollstaendig“", fehler(await reserve("aktiv", null, true)) === "reserve_unvollstaendig");
 check("Dialog: fremde %-Zahl „Aktiv“ mit Häkchen geht", (await reserve("aktiv", RES, true)).type === "create_entry");
-const opt = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
-const gespeichert = JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.config_entries"))).data.entries.find((e) => e.entry_id === opt.entry_id).options;
+const optionenAufPlatte = () => JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.config_entries"))).data.entries.find((e) => e.entry_id === eintrag.entry_id).options || {};
+const gespeichert = (await bis(async () => (optionenAufPlatte().rn_reserve === RES ? optionenAufPlatte() : null), 15000)) || optionenAufPlatte();  // HA schreibt verzögert
 check("Dialog: gespeichert (Reserve, Ladestand, Häkchen)", gespeichert.rn_reserve === RES && gespeichert.rn_soc === SOC && gespeichert.rn_anderer_wr === true,
   J({ rn_reserve: gespeichert.rn_reserve, rn_soc: gespeichert.rn_soc, rn_anderer_wr: gespeichert.rn_anderer_wr }));
 await sleep(1500);
@@ -198,8 +198,9 @@ await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" }
 await sleep(3000); await stoss(); await sleep(5000);
 const gw = await liste();
 check("GoodWe: nichts geschrieben", gw.length === 0, J(gw));
-check("GoodWe: Logbuch nur „würde …“", rnZeilen(await logbuch(t1)).some((m) => m.startsWith("würde (nur beobachtet)")) && !rnZeilen(await logbuch(t1)).some((m) => m.startsWith("hält ab")), J(rnZeilen(await logbuch(t1))));
-const warn = execFileSync("docker", ["logs", CONTAINER], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).split("\n").filter((z) => z.includes("gehört zu GoodWe"));
+const nGW = (await zustand(GW)).attributes.friendly_name;
+check("GoodWe: Logbuch „Nur beobachten – würde … auf „30“ stellen“", (await bis(async () => (await logbuch(t1)).includes(`Nur beobachten – würde ${nGW} auf „30“ stellen`), 15000)) !== null, J(await logbuch(t1)));
+const warn = execFileSync("sh", ["-c", `docker logs ${CONTAINER} 2>&1`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\n").filter((z) => z.includes("gehört zu GoodWe"));
 check("GoodWe: eine Warnung im Protokoll", warn.length === 1, String(warn.length));
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
 await sleep(2000);

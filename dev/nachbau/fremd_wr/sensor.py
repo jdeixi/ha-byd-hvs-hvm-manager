@@ -17,7 +17,7 @@ class Ladestand(SensorEntity):
     _attr_native_unit_of_measurement, _attr_device_class = "%", "battery"
 
     def __init__(self, z) -> None:
-        self.z = z
+        self.z, self.entity_id = z, "sensor.fremd_wr_ladestand"
 
     @property
     def native_value(self):
@@ -29,7 +29,7 @@ class Schreiben(SensorEntity):
     _attr_name, _attr_unique_id, _attr_device_info = "Fremd-WR Schreiben", "fremd_wr_schreiben", WR
 
     def __init__(self, z) -> None:
-        self.z = z
+        self.z, self.entity_id = z, "sensor.fremd_wr_schreiben"
 
     @property
     def native_value(self):

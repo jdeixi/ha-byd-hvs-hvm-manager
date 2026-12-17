@@ -5,8 +5,10 @@ from . import DOMAIN
 
 WR = DeviceInfo(identifiers={(DOMAIN, "fremd")}, name="Nachbau Fremd-WR", manufacturer="Nachbau", model="Test")
 GW = DeviceInfo(identifiers={(DOMAIN, "gw")}, name="Nachbau GW", manufacturer="GoodWe", model="Test")
-ZAHLEN = {"reserve": ("Fremd-WR Notstromreserve", "%", 5, 100, WR), "leistung": ("Fremd-WR Leistung", "W", 0, 10000, WR),
-          "gw_reserve": ("GW Notstromreserve", "%", 5, 100, GW)}
+# IDs fest: HA 2026.12 setzt sonst den Gerätenamen davor
+ZAHLEN = {"reserve": ("Fremd-WR Notstromreserve", "%", 5, 100, WR, "number.fremd_wr_notstromreserve"),
+          "leistung": ("Fremd-WR Leistung", "W", 0, 10000, WR, "number.fremd_wr_leistung"),
+          "gw_reserve": ("GW Notstromreserve", "%", 5, 100, GW, "number.gw_notstromreserve")}
 
 
 async def async_setup_entry(hass, entry, add):
@@ -20,8 +22,8 @@ class Zahl(NumberEntity):
     _attr_should_poll = False
     _attr_native_step = 1
 
-    def __init__(self, z, key, name, unit, lo, hi, geraet) -> None:
-        self.z, self.key = z, key
+    def __init__(self, z, key, name, unit, lo, hi, geraet, eid) -> None:
+        self.z, self.key, self.entity_id = z, key, eid
         self._attr_name, self._attr_native_unit_of_measurement = name, unit
         self._attr_native_min_value, self._attr_native_max_value = lo, hi
         self._attr_unique_id, self._attr_device_info = f"fremd_wr_{key}", geraet
