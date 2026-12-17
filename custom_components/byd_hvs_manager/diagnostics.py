@@ -141,11 +141,12 @@ def _helfer(hass: HomeAssistant) -> dict[str, str]:
     return dict(sorted(out.items()))
 
 
-def _wechselrichter(o: Any, sma: Any) -> dict[str, Any]:
-    """Wechselrichter (Z-069): Art, ob eine Adresse gesetzt ist (nie die Adresse), bei SMA Probe und letzte Werte."""
+def _wechselrichter(o: Any, lesen: Any) -> dict[str, Any]:
+    """Wechselrichter (Z-069, Z-071): Art, ob eine Adresse gesetzt ist (nie die Adresse), bei SMA/Kostal Probe und
+    letzte Werte."""
     w: dict[str, Any] = {"typ": o.get(CONF_WR_TYP) or WR_TYP_FRONIUS, "adresse_gesetzt": bool(o.get(CONF_WR_HOST))}
-    if sma is not None and sma.aktiv:
-        w.update(sma.diagnose())
+    if lesen is not None and lesen.aktiv:
+        w.update(lesen.diagnose())
     return w
 
 
@@ -244,7 +245,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["knoepfe"] = rt.knoepfe.diagnose()
         if getattr(rt, "woche", None) is not None:
             data["wochenbericht"] = rt.woche.diagnose()
-    data["wechselrichter"] = _wechselrichter(o, getattr(rt, "sma", None) if rt is not None else None)
+    data["wechselrichter"] = _wechselrichter(o, getattr(rt, "wr", None) if rt is not None else None)
     # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
     data = _tief(data, lambda t: _ohne_ziel(sauber(t)))
     data = async_redact_data(data, _SCHWAERZEN)

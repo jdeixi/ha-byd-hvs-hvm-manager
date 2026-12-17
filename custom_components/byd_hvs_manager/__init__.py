@@ -65,7 +65,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
-               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, sma, umzug)
+               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, umzug, wr_lesen)
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -84,7 +84,7 @@ from .netzladen_sanft import SanftTreiber
 from .netzziel import NetzzielTreiber
 from .lastspitzen import LastspitzenTreiber
 from .reserve import ReserveTreiber
-from .sma import SmaLesen
+from .wr_lesen import WrLesen
 from .winter_schonung import WinterTreiber
 from .kalibrierhilfe import KalibrierhilfeTreiber
 from .ausgleich import AusgleichTreiber
@@ -187,7 +187,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
                                  woche=woche, lade_grenze=lade_grenze, modul_soc=ms, preisladen=preisladen,
-                                 sma=SmaLesen(hass, entry))
+                                 wr=WrLesen(hass, entry))
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     entry.async_on_unload(poller.add_listener(ms.takt_geaendert))  # erst nach dem ersten apply: nur echte Änderungen
@@ -223,7 +223,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     knoepfe.async_start()  # Knöpfe in Meldungen (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     preisladen.async_start()  # Netzladen nach Strompreis (2.0, Z-047, neu): eigene Stufe, Vorgabe „aus“
     woche.async_start()  # Wochenbericht (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
-    entry.runtime_data.sma.async_start()  # SMA nur lesen (Z-069): nur mit SMA und Adresse im Dialog „Wechselrichter“
+    entry.runtime_data.wr.async_start()  # SMA/Kostal nur lesen (Z-069, Z-071): nur mit Adresse im Dialog „Wechselrichter“
     befehle.funktionen_geaendert(hass)  # Abos der Akku-Steuerungs-Karte (Z-008)
     return True
 
@@ -279,8 +279,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.halten.async_stop()
     if entry.runtime_data.steuerung is not None:
         entry.runtime_data.steuerung.async_stop()
-    if entry.runtime_data.sma is not None:
-        entry.runtime_data.sma.async_stop()
+    if entry.runtime_data.wr is not None:
+        entry.runtime_data.wr.async_stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -292,9 +292,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Optionen geändert (Formular oder Entitäten): neue Abstände ohne Neuladen übernehmen."""
-    rt_sma = entry.runtime_data.sma
-    if rt_sma is not None and rt_sma.ziel != sma.einstellungen(dict(entry.options)):
-        # Wechselrichter geändert (Z-069): neu laden – die SMA-Sensoren gibt es nur mit SMA
+    rt_wr = entry.runtime_data.wr
+    if rt_wr is not None and rt_wr.ziel != wr_lesen.einstellungen(dict(entry.options)):
+        # Wechselrichter geändert (Z-069, Z-071): neu laden – die Lese-Sensoren gibt es nur mit SMA bzw. Kostal
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
     entry.runtime_data.poller.apply(entry.options.get(CONF_POLL, 0))
@@ -815,7 +815,7 @@ class Runtime:
     lade_grenze: LadeGrenzeTreiber | None = None  # Lade-Grenze (2.0, aus 1.x 1.53.0)
     modul_soc: ModulSoc | None = None  # Rückstand je Modul (aus 1.x 1.3.0, experimentell)
     preisladen: PreisladenTreiber | None = None  # Netzladen nach Strompreis (2.0, Z-047, neu)
-    sma: SmaLesen | None = None  # SMA-Wechselrichter nur lesen (Z-069)
+    wr: WrLesen | None = None  # SMA- bzw. Kostal-Wechselrichter nur lesen (Z-069, Z-071)
 
 
 class Poller:

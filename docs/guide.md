@@ -251,8 +251,11 @@ Checked on an HVS only.
 
 ## Other inverters (test)
 
-For Fronius there is nothing to do here. 2.0 can **read** an **SMA** inverter as a test: state of charge and power. It
-writes nothing to the inverter. So far this has only been tried with a simulated device.
+For Fronius there is nothing to do here. 2.0 can **read** an **SMA** or **Kostal Plenticore** inverter as a test: state
+of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated devices. The
+control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA or Kostal is still open.
+
+### SMA
 
 1. Turn on Modbus TCP at the inverter (usually needs installer access). Port usually 502, device number usually 3.
 2. **Devices & services → BYD HVS/HVM Manager → Configure → Inverter** → “SMA – read-only (test)”, enter the address,
@@ -267,12 +270,37 @@ Good to know:
 - 2.0 opens one connection per read and closes it right away. Something else reading over Modbus at the same time should
   work. But the SMA only accepts a few connections at once: while testing, watch whether your other Modbus values get
   gaps.
-- The control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA is still open.
 - Hints in the probe (attribute `hinweise`): `steuerung_nicht_verfuegbar` = the inverter does not accept battery
   commands from outside. `rueckfall_bleibt` = after a command from outside it keeps the last value instead of falling
   back. `rueckfall_unbekannt` = could not be read. `soc_weicht_ab` = state of charge from SMA and byd_hvs differ by more
   than 10 points. `geraetetyp_unbekannt` = not a Sunny Tripower Smart Energy from the list.
-- For troubleshooting, download the diagnostics. The inverter's address is not in there.
+
+### Kostal Plenticore
+
+1. Turn on “Modbus / SunSpec (TCP)” in the inverter's web portal. Port 1502, device number (unit ID) usually 71.
+2. **Devices & services → BYD HVS/HVM Manager → Configure → Inverter** → “Kostal Plenticore – read-only (test)”, enter
+   the address, save. If port and device number still say 502 and 3, 2.0 takes 1502 and 71 by itself.
+3. 2.0 reloads and runs a read probe. It takes about 20 seconds, because 2.0 waits 1 second between two reads (as Kostal
+   recommends). The result is in the sensor **Kostal read probe**. To repeat it: button **Start Kostal read probe**.
+4. After that 2.0 reads **Kostal state of charge**, **Kostal battery power** (minus = charging, plus = discharging),
+   **Kostal meter power** (the sign depends on where the meter sits) and **Kostal AC power** every 30 seconds.
+
+Good to know:
+
+- If another program already reads the Kostal over Modbus (e.g. evcc), the two may get in each other's way. While
+  testing, watch whether values go missing there. 2.0 opens one connection per read and closes it right away.
+- “Passed” depends only on state of charge and battery power. The other values are in the attributes as well, together
+  with model, firmware and the byte order (`CDAB` from the factory, or `ABCD`). 2.0 does not read a serial number.
+- Hints in the probe (attribute `hinweise`): `steuerung_nicht_modbus` = external battery control is not set to
+  “Modbus”. Controlling it later would need this setting, usually with installer access. `steuerung_unbekannt` = could
+  not be read (older firmware or a first-generation Plenticore). `byte_reihenfolge` = the state of charge with decimals
+  does not match the whole-number one, so the byte order is probably wrong. Please report it. `soc_weicht_ab` = state
+  of charge from Kostal and byd_hvs differ by more than 10 points.
+
+### Troubleshooting
+
+Download the diagnostics. The inverter's address is not in there. If you switch the type in the dialog, 2.0 removes the
+read sensors of the other type.
 
 ## Moving from 1.x
 

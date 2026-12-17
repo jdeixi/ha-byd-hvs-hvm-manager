@@ -900,7 +900,7 @@
       },
       "wechselrichter": {
         "title": "Wechselrichter",
-        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (Installateur-Zugang).\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„SMA-Lese-Probe“** (Attribute). Wiederholen mit dem Knopf **„SMA-Lese-Probe starten“**.",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA oder Kostal (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„SMA-Lese-Probe“** bzw. **„Kostal-Lese-Probe“** (Attribute). Wiederholen mit dem Knopf **„SMA-Lese-Probe starten“** bzw. **„Kostal-Lese-Probe starten“**.",
         "data": {
           "wr_typ": "Wechselrichter",
           "wr_host": "Adresse (IP oder Name)",
@@ -908,9 +908,9 @@
           "wr_geraet": "Modbus-Gerätenummer (Unit-ID)"
         },
         "data_description": {
-          "wr_host": "Nur für SMA nötig.",
-          "wr_port": "SMA: meist 502.",
-          "wr_geraet": "SMA: meist 3."
+          "wr_host": "Nur für SMA und Kostal nötig.",
+          "wr_port": "SMA: meist 502. Kostal: 1502.",
+          "wr_geraet": "SMA: meist 3. Kostal: meist 71. Stehen hier die Werte des anderen Herstellers, nimmt 2.0 beim Speichern die passenden."
         }
       }
     },
@@ -945,7 +945,7 @@
       "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
       "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
       "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
-      "wr_host": "Für SMA eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
+      "wr_host": "Für SMA oder Kostal eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
     }
   },
   "issues": {
@@ -1221,6 +1221,26 @@
       },
       "sma_ac_w": {
         "name": "SMA AC-Leistung"
+      },
+      "kostal_probe": {
+        "name": "Kostal-Lese-Probe",
+        "state": {
+          "bestanden": "Bestanden",
+          "nicht_bestanden": "Nicht bestanden",
+          "keine_verbindung": "Keine Verbindung"
+        }
+      },
+      "kostal_soc": {
+        "name": "Kostal Ladestand"
+      },
+      "kostal_akku_w": {
+        "name": "Kostal Akkuleistung"
+      },
+      "kostal_netz_w": {
+        "name": "Kostal Leistung am Zähler"
+      },
+      "kostal_ac_w": {
+        "name": "Kostal AC-Leistung"
       }
     },
     "button": {
@@ -1238,6 +1258,9 @@
       },
       "sma_probe": {
         "name": "SMA-Lese-Probe starten"
+      },
+      "kostal_probe": {
+        "name": "Kostal-Lese-Probe starten"
       }
     },
     "text": {
@@ -1298,7 +1321,8 @@
     "wr_typ": {
       "options": {
         "fronius": "Fronius (wie bisher)",
-        "sma": "SMA – nur lesen (Test)"
+        "sma": "SMA – nur lesen (Test)",
+        "kostal": "Kostal Plenticore – nur lesen (Test)"
       }
     }
   },

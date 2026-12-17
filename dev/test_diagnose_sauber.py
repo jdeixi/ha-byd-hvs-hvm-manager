@@ -37,7 +37,7 @@ check("Zeit, Zahlen und Wahrheitswerte unverändert", neu["steuerung"]["letzte"]
 check("Entitäts-IDs bleiben", D._ohne_ziel("input_select.akku_modus / sensor.byd_soc") == "input_select.akku_modus / sensor.byd_soc")
 
 
-class _Sma:  # SMA nur lesen (Z-069): was sma.SmaLesen.diagnose() liefert, mit Testwerten
+class _Sma:  # SMA nur lesen (Z-069): was wr_lesen.WrLesen.diagnose() liefert, mit Testwerten
     aktiv = True
 
     @staticmethod

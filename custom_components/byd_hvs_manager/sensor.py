@@ -28,8 +28,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                         WarnSensor(entry, "zellwarnung"), WarnSensor(entry, "fruehwarnung")])
     if entry.runtime_data.kennzahlen is not None:
         entry.runtime_data.kennzahlen.async_setup_sensors(async_add_entities)
-    if entry.runtime_data.sma is not None and entry.runtime_data.sma.aktiv:  # SMA nur lesen (Z-069)
-        async_add_entities([SmaProbeSensor(entry), *(SmaWertSensor(entry, k) for k in sma_lesen.MESSEN)])
+    wr = entry.runtime_data.wr
+    if wr is not None and wr.aktiv and wr.modul is not None:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
+        async_add_entities([WrProbeSensor(entry, wr.typ), *(WrWertSensor(entry, wr.typ, k) for k in wr.modul.MESSEN)])
 
 
 class BmsTimeSensor(SensorEntity):
@@ -402,70 +403,77 @@ class ModuleLagSensor(SensorEntity):
                 "ausgleich_ma": [t["ausgleich_ma"] for t in tw]}
 
 
-class SmaProbeSensor(SensorEntity):
-    """Ergebnis der SMA-Lese-Probe (Z-069): bestanden / nicht bestanden / keine Verbindung, Einzelheiten als Attribute."""
+class WrProbeSensor(SensorEntity):
+    """Ergebnis der Lese-Probe von SMA (Z-069) bzw. Kostal (Z-071): bestanden / nicht bestanden / keine Verbindung,
+    Einzelheiten als Attribute. Kennung und Name je Hersteller (``sma_probe`` bleibt wie in b12)."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "sma_probe"
     _attr_icon = "mdi:clipboard-check-outline"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = [sma_lesen.BESTANDEN, sma_lesen.NICHT_BESTANDEN, sma_lesen.KEINE_VERBINDUNG]
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
         self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_sma_probe"
+        self._attr_translation_key = f"{typ}_probe"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_probe"
         self._attr_device_info = device_info(entry)
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(self._entry.runtime_data.sma.add_listener(self.async_write_ha_state))
+        self.async_on_remove(self._entry.runtime_data.wr.add_listener(self.async_write_ha_state))
 
     @property
     def native_value(self) -> str | None:
-        p = self._entry.runtime_data.sma.probe
+        p = self._entry.runtime_data.wr.probe
         return p["zustand"] if p else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        rt = self._entry.runtime_data.sma
+        rt = self._entry.runtime_data.wr
         if not rt.probe:
             return None
         p = rt.probe
-        return {"zeit": rt.probe_zeit.isoformat() if rt.probe_zeit else None, "modell": p.get("modell"),
-                "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"], "funktion_04": p.get("funktion_04", []),
-                "fehler": p["fehler"],
-                "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
+        a = {"zeit": rt.probe_zeit.isoformat() if rt.probe_zeit else None, "modell": p.get("modell"),
+             "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"]}
+        if rt.typ == "sma":
+            a["funktion_04"] = p.get("funktion_04", [])
+        else:
+            a["firmware"] = p.get("firmware")
+            a["reihenfolge"] = p.get("reihenfolge")
+        return {**a, "fehler": p["fehler"], "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
 
 
-_SMA_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → Einheit, Geräteklasse, Symbol
+_WR_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → Einheit, Geräteklasse, Symbol
     "soc": (PERCENTAGE, SensorDeviceClass.BATTERY, "mdi:battery"),
     "laden_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-up"),
     "entladen_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-down"),
     "ac_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:solar-power-variant"),
+    "akku_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-sync"),  # Kostal: minus = laden, plus = entladen
+    "netz_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:transmission-tower"),  # Kostal: Leistung am Zähler
 }
 
 
-class SmaWertSensor(SensorEntity):
-    """Ein laufend gelesener SMA-Wert (Z-069). Nicht gelesen = unbekannt, nie der alte Wert."""
+class WrWertSensor(SensorEntity):
+    """Ein laufend gelesener Wert von SMA (Z-069) bzw. Kostal (Z-071). Nicht gelesen = unbekannt, nie der alte Wert."""
 
     _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, entry: ConfigEntry, key: str) -> None:
+    def __init__(self, entry: ConfigEntry, typ: str, key: str) -> None:
         self._entry, self._key = entry, key
-        self._attr_translation_key = f"sma_{key}"
-        self._attr_unique_id = f"{entry.entry_id}_sma_{key}"
-        self._attr_native_unit_of_measurement, self._attr_device_class, self._attr_icon = _SMA_WERTE[key]
+        self._attr_translation_key = f"{typ}_{key}"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_{key}"
+        self._attr_native_unit_of_measurement, self._attr_device_class, self._attr_icon = _WR_WERTE[key]
         self._attr_device_info = device_info(entry)
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(self._entry.runtime_data.sma.add_listener(self.async_write_ha_state))
+        self.async_on_remove(self._entry.runtime_data.wr.add_listener(self.async_write_ha_state))
 
     @property
     def available(self) -> bool:
-        rt = self._entry.runtime_data.sma
+        rt = self._entry.runtime_data.wr
         return rt.zuletzt is not None and rt.fehler is None
 
     @property
     def native_value(self) -> float | int | None:
-        return self._entry.runtime_data.sma.werte.get(self._key)
+        return self._entry.runtime_data.wr.werte.get(self._key)

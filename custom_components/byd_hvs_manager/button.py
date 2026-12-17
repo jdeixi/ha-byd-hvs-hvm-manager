@@ -14,8 +14,9 @@ from .entity import device_info
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([BmsReadButton(entry), ArchivWriteButton(entry), LogsTodayButton(entry), TestPushButton(entry)])
-    if entry.runtime_data.sma is not None and entry.runtime_data.sma.aktiv:  # SMA nur lesen (Z-069)
-        async_add_entities([SmaProbeButton(entry)])
+    wr = entry.runtime_data.wr
+    if wr is not None and wr.aktiv:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
+        async_add_entities([WrProbeButton(entry, wr.typ)])
 
 
 class BmsReadButton(ButtonEntity):
@@ -105,17 +106,17 @@ class TestPushButton(ButtonEntity):
         await self._entry.runtime_data.warnungen.async_test()
 
 
-class SmaProbeButton(ButtonEntity):
-    """SMA-Lese-Probe jetzt wiederholen (Z-069). Liest nur; Ergebnis im Sensor „SMA-Lese-Probe“."""
+class WrProbeButton(ButtonEntity):
+    """Lese-Probe von SMA (Z-069) bzw. Kostal (Z-071) jetzt wiederholen. Liest nur; Ergebnis im Sensor „…-Lese-Probe“."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "sma_probe"
     _attr_icon = "mdi:clipboard-play-outline"
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
         self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_sma_probe_knopf"
+        self._attr_translation_key = f"{typ}_probe"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_probe_knopf"
         self._attr_device_info = device_info(entry)
 
     async def async_press(self) -> None:
-        await self._entry.runtime_data.sma.async_probe()
+        await self._entry.runtime_data.wr.async_probe()

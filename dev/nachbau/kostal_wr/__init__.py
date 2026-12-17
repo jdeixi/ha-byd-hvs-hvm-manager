@@ -1,0 +1,52 @@
+"""Nachbau Kostal Plenticore für das Wegwerf-HA (Z-071): Modbus-TCP-Server auf 127.0.0.1:6502 im Container.
+
+``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
+- ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``geraet``,
+  ``stumm``, ``still`` [Register ohne Antwort]
+- ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
+  Verbindungen
+- ``kostal_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
+Nur Testwerte. Schreib-Anfragen werden nie ausgeführt, nur gezählt.
+"""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+
+from .server import Nachbau, vorgaben
+
+DOMAIN = "kostal_wr"
+PORT = 6502
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    nb = Nachbau()
+    await nb.start("127.0.0.1", PORT)
+    hass.data[DOMAIN] = nb
+
+    async def setzen(call: ServiceCall) -> None:
+        for k, v in (call.data.get("werte") or {}).items():
+            nb.werte[int(k)] = (str(v[0]), v[1])
+        for k in call.data.get("weg") or []:
+            nb.werte.pop(int(k), None)
+        for name in ("abcd", "g1", "stumm"):
+            if name in call.data:
+                setattr(nb, name, bool(call.data[name]))
+        if "geraet" in call.data:
+            nb.geraet = int(call.data["geraet"])
+        if "still" in call.data:
+            nb.still = {int(x) for x in call.data["still"]}
+
+    async def zustand(call: ServiceCall) -> dict:
+        return nb.zustand()
+
+    async def zuruecksetzen(call: ServiceCall) -> None:
+        nb.werte = vorgaben()
+        nb.abcd, nb.g1, nb.geraet, nb.stumm, nb.still = False, False, 71, False, set()
+        nb.anfragen, nb.schreiben, nb.serien, nb.gelesen = {}, [], 0, []
+        nb.verbindungen, nb.hoechstens_offen = 0, nb.offen
+
+    hass.services.async_register(DOMAIN, "setzen", setzen)
+    hass.services.async_register(DOMAIN, "zustand", zustand, supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN, "zuruecksetzen", zuruecksetzen)
+    return True

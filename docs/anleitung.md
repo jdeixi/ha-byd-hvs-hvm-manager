@@ -255,8 +255,12 @@ der Marke „exp.“.
 
 ## Andere Wechselrichter (Test)
 
-Für Fronius gibt es hier nichts zu tun. Einen **SMA**-Wechselrichter kann 2.0 testweise **nur lesen**: Ladestand und
-Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das bisher nur an einem nachgebauten Gerät.
+Für Fronius gibt es hier nichts zu tun. Einen **SMA**- oder **Kostal-Plenticore**-Wechselrichter kann 2.0 testweise
+**nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das bisher nur an
+nachgebauten Geräten. Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA oder Kostal steuert,
+ist noch offen.
+
+### SMA
 
 1. Am Wechselrichter Modbus TCP einschalten (meist mit dem Installateur-Zugang). Port meist 502, Gerätenummer meist 3.
 2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „SMA – nur lesen (Test)“, Adresse
@@ -271,12 +275,38 @@ Gut zu wissen:
 - 2.0 öffnet je Abfrage eine Verbindung und schließt sie gleich wieder. Liest daneben noch etwas anderes per Modbus,
   sollte das gehen. Der SMA nimmt aber nur wenige Verbindungen zugleich an: Achte beim Testen darauf, ob deine anderen
   Modbus-Werte Lücken bekommen.
-- Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA steuert, ist noch offen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_verfuegbar` = der Wechselrichter nimmt keine
   Akku-Vorgaben von außen an. `rueckfall_bleibt` = nach einer Vorgabe von außen behält er den letzten Wert, statt
   zurückzufallen. `rueckfall_unbekannt` = ließ sich nicht lesen. `soc_weicht_ab` = Ladestand von SMA und byd_hvs liegen
   mehr als 10 Punkte auseinander. `geraetetyp_unbekannt` = kein Sunny Tripower Smart Energy aus der Liste.
-- Zur Fehlersuche die Diagnose herunterladen. Die Adresse des Wechselrichters steht dort nicht drin.
+
+### Kostal Plenticore
+
+1. Im Web-Portal des Wechselrichters „Modbus / SunSpec (TCP)“ einschalten. Port 1502, Gerätenummer (Unit-ID) meist 71.
+2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „Kostal Plenticore – nur lesen
+   (Test)“, Adresse eintragen, speichern. Stehen bei Port und Gerätenummer noch 502 und 3, nimmt 2.0 selbst 1502 und 71.
+3. 2.0 lädt neu und macht eine Lese-Probe. Sie dauert rund 20 Sekunden, weil 2.0 zwischen zwei Abfragen 1 Sekunde
+   wartet (so empfiehlt es Kostal). Das Ergebnis steht im Sensor **Kostal-Lese-Probe**. Wiederholen: Knopf
+   **Kostal-Lese-Probe starten**.
+4. Danach liest 2.0 alle 30 Sekunden **Kostal Ladestand**, **Kostal Akkuleistung** (minus = laden, plus = entladen),
+   **Kostal Leistung am Zähler** (das Vorzeichen hängt davon ab, wo der Zähler sitzt) und **Kostal AC-Leistung**.
+
+Gut zu wissen:
+
+- Fragt schon ein anderes Programm den Kostal per Modbus ab (z. B. evcc), kann sich das stören. Achte beim Testen
+  darauf, ob dort Werte fehlen. 2.0 öffnet je Abfrage eine Verbindung und schließt sie gleich wieder.
+- „Bestanden“ hängt nur an Ladestand und Akkuleistung. Die übrigen Werte stehen zusätzlich in den Attributen, dazu
+  Modell, Firmware und die Byte-Reihenfolge (`CDAB` ab Werk oder `ABCD`). Eine Seriennummer liest 2.0 nicht.
+- Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_modbus` = die externe Batteriesteuerung steht nicht auf
+  „Modbus“. Zum Steuern bräuchte es später diese Einstellung, meist mit dem Installateur-Zugang. `steuerung_unbekannt`
+  = ließ sich nicht lesen (ältere Firmware oder Plenticore der ersten Generation). `byte_reihenfolge` = der Ladestand
+  mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt vermutlich nicht. Bitte melden.
+  `soc_weicht_ab` = Ladestand von Kostal und byd_hvs liegen mehr als 10 Punkte auseinander.
+
+### Fehlersuche
+
+Die Diagnose herunterladen. Die Adresse des Wechselrichters steht dort nicht drin. Wechselst du im Dialog die Art,
+entfernt 2.0 die Lese-Sensoren der anderen Art.
 
 ## Umzug von 1.x
 

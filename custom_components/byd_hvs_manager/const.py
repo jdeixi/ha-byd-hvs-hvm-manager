@@ -611,8 +611,11 @@ ROLLEN_TABELLEN = (STEUER_ROLLEN, HALTEN_ROLLEN, LADESPERRE_ROLLEN, LADE_BREMSE_
                    LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, PREISLADEN_ROLLEN, KALIB_ROLLEN, AUSGLEICH_ROLLEN,
                    WOCHE_ROLLEN)
 
-# Wechselrichter (Z-069): Fronius wie bisher; SMA nur lesend (Stufe 2 des Testplans für andere Wechselrichter)
+# Wechselrichter (Z-069, Z-071): Fronius wie bisher; SMA und Kostal nur lesend (Stufe 2 des Testplans für andere
+# Wechselrichter)
 CONF_WR_TYP, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_GERAET = "wr_typ", "wr_host", "wr_port", "wr_geraet"
-WR_TYP_FRONIUS, WR_TYP_SMA = "fronius", "sma"
-WR_PORT_DEFAULT, WR_GERAET_DEFAULT = 502, 3
-SMA_TAKT_S = 30  # laufendes Lesen
+WR_TYP_FRONIUS, WR_TYP_SMA, WR_TYP_KOSTAL = "fronius", "sma", "kostal"
+WR_LESEN_TYPEN = (WR_TYP_SMA, WR_TYP_KOSTAL)  # nur lesen, mit Adresse
+WR_VORGABEN = {WR_TYP_SMA: (502, 3), WR_TYP_KOSTAL: (1502, 71)}  # Port, Gerät (Modbus-Unit-ID)
+WR_PORT_DEFAULT, WR_GERAET_DEFAULT = WR_VORGABEN[WR_TYP_SMA]
+WR_TAKT_S = 30  # laufendes Lesen

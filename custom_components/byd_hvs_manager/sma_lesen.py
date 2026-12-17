@@ -22,6 +22,7 @@ Die gelten als „nicht lesbar“, nie als 0.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 import struct
 from typing import Any
 
@@ -140,11 +141,13 @@ class Leser:
 
 async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], funktion_04: bool = False,
                     funktionen: dict[str, int] | None = None,
+                    wert: Callable[[Leser, str, int], Awaitable[Any]] | None = None,
                     **kw: Any) -> tuple[dict[str, Any], list[str], str | None, dict[str, int]]:
     """``namen`` lesen, danach die Verbindung schließen. → (Werte, nicht lesbar, Fehler-Code oder None, Register mit 04).
 
     - ``funktionen``: Register, die mit 04 zu lesen sind (aus der Probe), sonst 03.
     - ``funktion_04``: lehnt das Gerät 03 für ein Register ab, einmal mit 04 versuchen (nur die Probe).
+    - ``wert``: eigene Lese-Funktion (Leser, Name, Funktion) → Wert oder None, z. B. für Kostal (Z-071); ohne: SMA.
     - Antwortet ein einzelnes Register nicht, steht es als „keine Antwort“ in der Liste; danach neu verbinden (eine
       späte Antwort käme sonst bei der nächsten Anfrage an) und weiterlesen. Antworten die ersten ``MAX_STUMM`` Register
       gar nicht, gilt das Gerät als stumm.
@@ -163,13 +166,13 @@ async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], f
                     fc = vorgabe.get(name, 3)
                     try:
                         try:
-                            v = await leser.wert(name, funktion=fc)
+                            v = await (wert(leser, name, fc) if wert else leser.wert(name, funktion=fc))
                         except Ausnahme as a:
                             if not (funktion_04 and fc == 3):
                                 fehlt.append(f"{name}: Ausnahme {a.code}")
                                 continue
                             try:
-                                v = await leser.wert(name, funktion=4)
+                                v = await (wert(leser, name, 4) if wert else leser.wert(name, funktion=4))
                             except Ausnahme as a4:
                                 fehlt.append(f"{name}: Ausnahme {a.code}/{a4.code}")
                                 continue

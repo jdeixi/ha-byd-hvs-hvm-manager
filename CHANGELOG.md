@@ -1,5 +1,20 @@
 # Änderungen
 
+## 2.0.0b13 (in Arbeit)
+
+Neu:
+
+- Kostal Plenticore nur lesen (Test): Im Dialog „Wechselrichter“ gibt es „Kostal Plenticore – nur lesen (Test)“. Mit
+  Adresse liest 2.0 über Modbus TCP (Port 1502, Gerät 71) Ladestand und Leistungen und macht eine Lese-Probe (Sensor
+  „Kostal-Lese-Probe“, Knopf zum Wiederholen). Die Probe meldet auch, ob die externe Batteriesteuerung über Modbus
+  eingestellt ist. 2.0 schreibt nichts an den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Z-071.
+
+Geändert:
+
+- SMA nur lesen: Wechselst du im Dialog „Wechselrichter“ die Art (etwa zurück auf Fronius), entfernt 2.0 die
+  Lese-Sensoren und den Knopf der anderen Art, statt sie als „nicht verfügbar“ stehen zu lassen. Stehen bei Port und
+  Gerätenummer die Werte des anderen Herstellers, nimmt 2.0 beim Speichern die passenden (SMA 502/3, Kostal 1502/71).
+
 ## 2.0.0b12 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten. Sonst ist nichts zu tun. „Leistung je Turm“ und „Grenze je Turm“ sind aus,
