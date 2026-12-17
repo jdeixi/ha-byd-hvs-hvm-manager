@@ -264,8 +264,9 @@ writes nothing to the inverter. So far this has only been tried with a simulated
 
 Good to know:
 
-- 2.0 opens one connection per read and closes it right away. Something else reading over Modbus at the same time is
-  fine.
+- 2.0 opens one connection per read and closes it right away. Something else reading over Modbus at the same time should
+  work. But the SMA only accepts a few connections at once: while testing, watch whether your other Modbus values get
+  gaps.
 - The control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA is still open.
 - Hints in the probe (attribute `hinweise`): `steuerung_nicht_verfuegbar` = the inverter does not accept battery
   commands from outside. `rueckfall_bleibt` = after a command from outside it keeps the last value instead of falling

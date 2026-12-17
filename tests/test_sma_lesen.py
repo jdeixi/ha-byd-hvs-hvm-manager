@@ -48,8 +48,8 @@ class SmaLesen(unittest.TestCase):
 
     def probe(self, einrichten=lambda nb: None, geraet=3, funktion_04=True, byd_soc=None):
         async def tun(port):
-            w, f, e = await S.durchgang("127.0.0.1", port, geraet, S.PROBE, funktion_04=funktion_04, **SCHNELL)
-            return w, f, e, S.bewerten(w, f, e, byd_soc)
+            w, f, e, m = await S.durchgang("127.0.0.1", port, geraet, S.PROBE, funktion_04=funktion_04, **SCHNELL)
+            return w, f, e, S.bewerten(w, f, e, byd_soc, m)
         return self.lauf(self._mit(einrichten, tun))
 
     def test_dekodieren(self):
@@ -112,15 +112,43 @@ class SmaLesen(unittest.TestCase):
     def test_funktion_04(self):
         nb, (w, f, _e, erg) = self.probe(lambda nb: nb.nur_04.update({30845, 31393}))
         self.assertEqual(w["soc"], 57)
-        self.assertIn("soc: 04", f)
+        self.assertEqual(f, [])
+        self.assertEqual(erg["funktion_04"], ["laden_w", "soc"])
         self.assertEqual(erg["zustand"], S.BESTANDEN)
         self.assertEqual(set(nb.anfragen), {3, 4})
         self.assertEqual(nb.schreiben, [])
-        # laufendes Messen versucht 04 nicht
+        # ohne Versuch über 04 fehlt der Wert
         nb2, (w2, f2, _e2, _erg2) = self.probe(lambda nb: nb.nur_04.add(30845), funktion_04=False)
         self.assertNotIn("soc", w2)
         self.assertIn("soc: Ausnahme 1", f2)
         self.assertEqual(set(nb2.anfragen), {3})
+
+        # laufendes Messen mit den Funktionen aus der Probe: gleich mit 04, kein abgelehntes 03 vorher
+        async def tun(port):
+            return await S.durchgang("127.0.0.1", port, 3, S.MESSEN, funktionen={"soc": 4, "laden_w": 4}, **SCHNELL)
+        nb3, (w3, f3, e3, m3) = self.lauf(self._mit(lambda nb: nb.nur_04.update({30845, 31393}), tun))
+        self.assertEqual((w3["soc"], w3["laden_w"], f3, e3), (57, 800, [], None))
+        self.assertEqual(m3, {"soc": 4, "laden_w": 4})
+        self.assertEqual(nb3.anfragen, {4: 2, 3: 2})
+
+    def test_stilles_register(self):
+        # ein Register ohne jede Antwort bricht die Probe nicht ab: neu verbinden, weiterlesen
+        nb, (w, f, e, erg) = self.probe(lambda nb: nb.still.update({30059, 41193}), byd_soc=57.0)
+        self.assertIsNone(e)
+        self.assertEqual(erg["zustand"], S.BESTANDEN)
+        self.assertIn("firmware: keine Antwort", f)
+        self.assertIn("rueckfall_art: keine Antwort", f)
+        self.assertEqual(w["rueckfall_zeit_s"], 600, "nach dem stillen Register weitergelesen")
+        self.assertEqual(nb.verbindungen, 2, "nach rueckfall_art neu verbunden, firmware ist das letzte")
+        self.assertEqual(nb.offen, 0)
+        # die ersten drei still: Gerät gilt als stumm
+        _nb, (w2, _f2, e2, erg2) = self.probe(lambda nb: nb.still.update({30845, 31393, 31395}))
+        self.assertEqual((w2, e2, erg2["zustand"]), ({}, "zeitueberschreitung", S.KEINE_VERBINDUNG))
+        # still mitten in der Probe, ohne Ladestand: nicht bestanden, aber der Rest ist gelesen
+        _nb, (w3, _f3, e3, erg3) = self.probe(lambda nb: nb.still.add(30845))
+        self.assertIsNone(e3)
+        self.assertEqual(erg3["zustand"], S.NICHT_BESTANDEN)
+        self.assertEqual(w3["laden_w"], 800)
 
     def test_versatz(self):
         # Gerät erwartet Register − 1: jedes Register liest das falsche Wort → Ausnahmen oder Unsinn, nie „bestanden“ mit Unsinn
@@ -128,8 +156,9 @@ class SmaLesen(unittest.TestCase):
         self.assertNotEqual(erg["zustand"], S.BESTANDEN)
 
     def test_falsches_geraet_und_stumm(self):
-        _nb, (w, _f, e, erg) = self.probe(geraet=1)
+        nb, (w, _f, e, erg) = self.probe(geraet=1)
         self.assertEqual(e, "zeitueberschreitung")
+        self.assertEqual(nb.verbindungen, S.MAX_STUMM)
         self.assertEqual(erg["zustand"], S.KEINE_VERBINDUNG)
         self.assertEqual(w, {})
         _nb, (_w, _f, e, erg) = self.probe(lambda nb: setattr(nb, "stumm", True))
@@ -138,7 +167,7 @@ class SmaLesen(unittest.TestCase):
     def test_keine_verbindung_ohne_adresse(self):
         async def tun():
             return await S.durchgang("127.0.0.1", 1, 3, S.MESSEN, **SCHNELL)
-        w, _f, e = self.lauf(tun())
+        w, _f, e, _m = self.lauf(tun())
         self.assertEqual((w, e), ({}, "keine_verbindung"))
         erg = S.bewerten(w, [], e, None)
         self.assertNotIn("127.0.0.1", repr(erg))

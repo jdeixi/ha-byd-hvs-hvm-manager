@@ -269,7 +269,8 @@ Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das bisher
 Gut zu wissen:
 
 - 2.0 öffnet je Abfrage eine Verbindung und schließt sie gleich wieder. Liest daneben noch etwas anderes per Modbus,
-  stört das nicht.
+  sollte das gehen. Der SMA nimmt aber nur wenige Verbindungen zugleich an: Achte beim Testen darauf, ob deine anderen
+  Modbus-Werte Lücken bekommen.
 - Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA steuert, ist noch offen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_verfuegbar` = der Wechselrichter nimmt keine
   Akku-Vorgaben von außen an. `rueckfall_bleibt` = nach einer Vorgabe von außen behält er den letzten Wert, statt

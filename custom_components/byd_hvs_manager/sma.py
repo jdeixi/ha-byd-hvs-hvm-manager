@@ -51,6 +51,8 @@ class SmaLesen:
         self._unsubs: list[Callable[[], None]] = []
         self._hoerer: list[Callable[[], None]] = []
         self._fehler_gemeldet: str | None = None
+        self._gestoppt = False
+        self.funktionen: dict[str, int] = {}  # Register, die das Gerät nur mit 04 liefert (aus der Probe)
 
     @property
     def aktiv(self) -> bool:
@@ -71,11 +73,14 @@ class SmaLesen:
 
         async def _gestartet(_hass: HomeAssistant) -> None:
             await self.async_probe()
+            if self._gestoppt:  # während der ersten Probe entladen: keinen Takt mehr anlegen
+                return
             self._unsubs.append(async_track_time_interval(self.hass, self._takt, timedelta(seconds=SMA_TAKT_S)))
         self._unsubs.append(async_at_started(self.hass, _gestartet))
 
     @callback
     def async_stop(self) -> None:
+        self._gestoppt = True
         for u in self._unsubs:
             u()
         self._unsubs.clear()
@@ -93,8 +98,12 @@ class SmaLesen:
             return None
         host, port, geraet = self.ziel
         async with self._sperre:
-            werte, fehlt, fehler = await sma_lesen.durchgang(host, port, geraet, sma_lesen.PROBE, funktion_04=True)
-        self.probe = sma_lesen.bewerten(werte, fehlt, fehler, self._byd_soc())
+            werte, fehlt, fehler, mit_04 = await sma_lesen.durchgang(host, port, geraet, sma_lesen.PROBE,
+                                                                     funktion_04=True)
+        if self._gestoppt:
+            return None
+        self.funktionen = mit_04
+        self.probe = sma_lesen.bewerten(werte, fehlt, fehler, self._byd_soc(), mit_04)
         self.probe_zeit = dt_util.now()
         _LOGGER.info("SMA-Lese-Probe: %s, Hinweise %s, nicht lesbar %s", self.probe["zustand"], self.probe["hinweise"],
                      self.probe["nicht_lesbar"])
@@ -102,12 +111,14 @@ class SmaLesen:
         return self.probe
 
     async def _takt(self, _now: datetime) -> None:
-        if self.ziel is None or self._sperre.locked():
+        if self.ziel is None or self._sperre.locked() or self._gestoppt:
             return
         host, port, geraet = self.ziel
         async with self._sperre:
-            werte, _fehlt, fehler = await sma_lesen.durchgang(host, port, geraet, sma_lesen.MESSEN)
-        self._uebernehmen(werte, fehler)
+            werte, _fehlt, fehler, _04 = await sma_lesen.durchgang(host, port, geraet, sma_lesen.MESSEN,
+                                                                   funktionen=self.funktionen)
+        if not self._gestoppt:
+            self._uebernehmen(werte, fehler)
 
     def _uebernehmen(self, werte: dict[str, Any], fehler: str | None) -> None:
         for k in sma_lesen.MESSEN:  # nicht gelesen = unbekannt, nie der alte Wert

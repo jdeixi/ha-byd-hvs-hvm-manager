@@ -31,10 +31,8 @@ ABSTAND_S = 0.5  # Pause nach jeder Anfrage
 ZEIT_S = 5.0  # Verbindung aufbauen, Antwort abwarten
 
 # Name: (Register, Typ, Faktor). Typ: "u32", "s32", "enum" (U32 mit eigenem NaN), "roh" (U32 unverändert, z. B. Firmware)
+# Reihenfolge = Reihenfolge der Probe: zuerst, was für „bestanden“ zählt, zuletzt die Register mit unsicherer Quelle
 REGISTER: dict[str, tuple[int, str, float]] = {
-    "geraeteklasse": (30051, "enum", 1),
-    "geraetetyp": (30053, "enum", 1),
-    "firmware": (30059, "roh", 1),
     "soc": (30845, "u32", 1),
     "laden_w": (31393, "u32", 1),
     "entladen_w": (31395, "u32", 1),
@@ -42,10 +40,14 @@ REGISTER: dict[str, tuple[int, str, float]] = {
     "spannung_v": (30851, "u32", 0.01),
     "temperatur_c": (30849, "s32", 0.1),
     "steuerung_verfuegbar": (31061, "enum", 1),
+    "geraeteklasse": (30051, "enum", 1),
+    "geraetetyp": (30053, "enum", 1),
     "rueckfall_art": (41193, "enum", 1),
     "rueckfall_zeit_s": (41195, "u32", 1),
+    "firmware": (30059, "roh", 1),
 }
 PROBE = tuple(REGISTER)  # alles, in dieser Reihenfolge
+MAX_STUMM = 3  # so viele Register ohne Antwort, solange noch nichts gelesen ist: das Gerät gilt als stumm
 MESSEN = ("soc", "laden_w", "entladen_w", "ac_w")  # laufend
 GERAETETYPEN = {19048: "STP5.0-3SE-40", 19049: "STP6.0-3SE-40", 19050: "STP8.0-3SE-40", 19051: "STP10.0-3SE-40"}
 JA, NEIN = 1129, 1130  # 31061 „Steuerung verfügbar“
@@ -137,42 +139,66 @@ class Leser:
 
 
 async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], funktion_04: bool = False,
-                    **kw: Any) -> tuple[dict[str, Any], list[str], str | None]:
-    """Einmal verbinden, ``namen`` lesen, schließen. → (Werte, nicht lesbar, Verbindungsfehler-Code oder None).
+                    funktionen: dict[str, int] | None = None,
+                    **kw: Any) -> tuple[dict[str, Any], list[str], str | None, dict[str, int]]:
+    """``namen`` lesen, danach die Verbindung schließen. → (Werte, nicht lesbar, Fehler-Code oder None, Register mit 04).
 
-    ``funktion_04``: lehnt das Gerät 03 für ein Register ab, einmal mit 04 versuchen (nur die Probe; gelingt es, steht
-    „<name>: 04“ in der Liste). Fehlertexte enthalten nie die Adresse (Diagnose)."""
+    - ``funktionen``: Register, die mit 04 zu lesen sind (aus der Probe), sonst 03.
+    - ``funktion_04``: lehnt das Gerät 03 für ein Register ab, einmal mit 04 versuchen (nur die Probe).
+    - Antwortet ein einzelnes Register nicht, steht es als „keine Antwort“ in der Liste; danach neu verbinden (eine
+      späte Antwort käme sonst bei der nächsten Anfrage an) und weiterlesen. Antworten die ersten ``MAX_STUMM`` Register
+      gar nicht, gilt das Gerät als stumm.
+    Fehlertexte enthalten nie die Adresse (Diagnose)."""
     werte: dict[str, Any] = {}
     fehlt: list[str] = []
+    mit_04: dict[str, int] = {}
+    vorgabe = funktionen or {}
+    offen = list(namen)
+    stumm = 0
     try:
-        async with Leser(host, port, geraet, **kw) as leser:
-            for name in namen:
-                try:
-                    v = await leser.wert(name)
-                except Ausnahme as a:
-                    if not funktion_04:
-                        fehlt.append(f"{name}: Ausnahme {a.code}")
-                        continue
+        while offen:
+            async with Leser(host, port, geraet, **kw) as leser:
+                while offen:
+                    name = offen.pop(0)
+                    fc = vorgabe.get(name, 3)
                     try:
-                        v = await leser.wert(name, funktion=4)
-                    except Ausnahme as a4:
-                        fehlt.append(f"{name}: Ausnahme {a.code}/{a4.code}")
-                        continue
-                    fehlt.append(f"{name}: 04")
-                if v is None:
-                    fehlt.append(f"{name}: NaN")
-                else:
-                    werte[name] = v
-    except asyncio.TimeoutError:
-        return werte, fehlt, "zeitueberschreitung"
+                        try:
+                            v = await leser.wert(name, funktion=fc)
+                        except Ausnahme as a:
+                            if not (funktion_04 and fc == 3):
+                                fehlt.append(f"{name}: Ausnahme {a.code}")
+                                continue
+                            try:
+                                v = await leser.wert(name, funktion=4)
+                            except Ausnahme as a4:
+                                fehlt.append(f"{name}: Ausnahme {a.code}/{a4.code}")
+                                continue
+                            fc = 4
+                    except asyncio.TimeoutError:
+                        fehlt.append(f"{name}: keine Antwort")
+                        stumm += 1
+                        if not werte and stumm >= MAX_STUMM:
+                            return werte, fehlt, "zeitueberschreitung", mit_04
+                        break  # neu verbinden
+                    if fc == 4:
+                        mit_04[name] = 4
+                    if v is None:
+                        fehlt.append(f"{name}: NaN")
+                    else:
+                        werte[name] = v
+    except asyncio.TimeoutError:  # Verbindung kam nicht zustande
+        return werte, fehlt, "zeitueberschreitung", mit_04
     except ModbusFehler:
-        return werte, fehlt, "antwort_passt_nicht"
+        return werte, fehlt, "antwort_passt_nicht", mit_04
     except (OSError, asyncio.IncompleteReadError):
-        return werte, fehlt, "keine_verbindung"
-    return werte, fehlt, None
+        return werte, fehlt, "keine_verbindung", mit_04
+    if not werte and stumm:
+        return werte, fehlt, "zeitueberschreitung", mit_04
+    return werte, fehlt, None, mit_04
 
 
-def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_soc: float | None) -> dict[str, Any]:
+def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_soc: float | None,
+             mit_04: dict[str, int] | None = None) -> dict[str, Any]:
     """Ergebnis der Lese-Probe, sprachneutral (Codes statt Sätze)."""
     hinweise: list[str] = []
     soc = werte.get("soc")
@@ -195,7 +221,7 @@ def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_so
     if soc is not None and byd_soc is not None and abs(soc - byd_soc) > 10:
         hinweise.append("soc_weicht_ab")
     erg: dict[str, Any] = {"zustand": zustand, "fehler": fehler, "werte": dict(werte), "nicht_lesbar": list(fehlt),
-                           "hinweise": hinweise, "byd_soc": byd_soc}
+                           "hinweise": hinweise, "byd_soc": byd_soc, "funktion_04": sorted(mit_04 or {})}
     if (t := werte.get("geraetetyp")) in GERAETETYPEN:
         erg["modell"] = GERAETETYPEN[t]
     if "firmware" in werte:

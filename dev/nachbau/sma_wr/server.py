@@ -6,7 +6,8 @@ antworten mit dem NaN-Muster. Unbekannte Register: Ausnahme 2. Schreib-Anfragen 
 ausgeführt, nur gezählt und mit Ausnahme 1 beantwortet – der Test prüft, dass keine kommt.
 
 Einstellbar: ``versatz`` (−1 = das Gerät erwartet Register − 1, wie manche Quellen), ``geraet`` (Gerätenummer),
-``nur_04`` (Register, die nur mit Funktion 04 antworten), ``stumm`` (keine Antwort).
+``nur_04`` (Register, die nur mit Funktion 04 antworten), ``still`` (Register ohne jede Antwort, wie ein Gerät,
+das ein Register nicht kennt und schweigt), ``stumm`` (gar keine Antwort).
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ class Nachbau:
         self.geraet = geraet
         self.versatz = 0
         self.nur_04: set[int] = set()
+        self.still: set[int] = set()
         self.stumm = False
         self.anfragen: dict[int, int] = {}  # Funktion → Anzahl
         self.schreiben: list[tuple[int, int]] = []  # (Funktion, Adresse) jeder Schreib-Anfrage
@@ -54,7 +56,7 @@ class Nachbau:
             await self._server.wait_closed()
             self._server = None
 
-    def _antwort(self, funktion: int, daten: bytes) -> bytes:
+    def _antwort(self, funktion: int, daten: bytes) -> bytes | None:
         self.anfragen[funktion] = self.anfragen.get(funktion, 0) + 1
         if funktion in (5, 6, 15, 16):
             adr = struct.unpack(">H", daten[:2])[0] if len(daten) >= 2 else -1
@@ -64,6 +66,8 @@ class Nachbau:
             return bytes([funktion | 0x80, 1])
         adr, anzahl = struct.unpack(">HH", daten)
         register = adr - self.versatz  # versatz −1: das Gerät nimmt Adresse = Register − 1
+        if register in self.still:
+            return None
         if anzahl != 2 or register not in self.werte:
             return bytes([funktion | 0x80, 2])
         if (funktion == 3) == (register in self.nur_04):
@@ -85,6 +89,8 @@ class Nachbau:
                 if geraet != self.geraet:
                     continue  # falsches Gerät: keine Antwort, wie ein Gateway ohne dieses Gerät
                 antwort = self._antwort(pdu[0], pdu[1:])
+                if antwort is None:
+                    continue
                 w.write(struct.pack(">HHHB", kennung, 0, len(antwort) + 1, geraet) + antwort)
                 await w.drain()
         except (asyncio.IncompleteReadError, ConnectionError):

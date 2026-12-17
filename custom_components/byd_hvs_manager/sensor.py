@@ -432,7 +432,8 @@ class SmaProbeSensor(SensorEntity):
             return None
         p = rt.probe
         return {"zeit": rt.probe_zeit.isoformat() if rt.probe_zeit else None, "modell": p.get("modell"),
-                "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"], "fehler": p["fehler"],
+                "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"], "funktion_04": p.get("funktion_04", []),
+                "fehler": p["fehler"],
                 "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
 
 

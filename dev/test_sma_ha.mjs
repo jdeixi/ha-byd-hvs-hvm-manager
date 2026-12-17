@@ -89,6 +89,17 @@ const neu = await bis(async () => { const s = await zustand(wId.soc); return s &
 check("laufendes Lesen: Ladestand 63 %", !!neu, neu ? neu.state : (await zustand(wId.soc)).state);
 check("laufendes Lesen: Entladen 1500 W", (await zustand(wId.entladen_w)).state === "1500", (await zustand(wId.entladen_w)).state);
 
+// ---- stilles Register und Ladestand nur über Funktion 04 ----
+await dienst("sma_wr", "setzen", { still: [30059], nur_04: [30845] });
+await dienst("button", "press", { entity_id: knopfId });
+p = await bis(async () => { const s = await zustand(probeId); return s && J(s.attributes.funktion_04) === J(["soc"]) ? s : null; }, 40000);
+check("stilles Register: Probe trotzdem bestanden", p && p.state === "bestanden", p ? p.state : (await zustand(probeId)).state);
+check("stilles Register steht als „keine Antwort“ da", p && p.attributes.nicht_lesbar.includes("firmware: keine Antwort"), p && J(p.attributes.nicht_lesbar));
+await dienst("sma_wr", "setzen", { werte: { 30845: 71 } });
+const ueber04 = await bis(async () => { const s = await zustand(wId.soc); return s && s.state === "71" ? s : null; }, 45000);
+check("laufendes Lesen nimmt 04 aus der Probe: Ladestand 71 %", !!ueber04, (await zustand(wId.soc)).state);
+await dienst("sma_wr", "setzen", { still: [], nur_04: [] });
+
 // ---- Knopf: Probe mit Versatz und mit Unsinn-Werten ----
 await dienst("sma_wr", "setzen", { versatz: -1 });
 await dienst("button", "press", { entity_id: knopfId });
@@ -126,9 +137,8 @@ e = (await eintraege(NEU))[0];
 check("2.0 läuft weiter", e.state === "loaded", e.state);
 
 n = await nachbau();
-// 04 nur in der Probe mit Versatz (dort lehnt der Nachbau jedes 03 ab): je Register genau ein Versuch
 check("über den ganzen Test: keine Schreib-Anfrage, nur 03 und 04", n.schreiben === 0 &&
-  Object.keys(n.anfragen).every((k) => k === "3" || k === "4") && (n.anfragen["4"] || 0) <= 12, J(n));
+  Object.keys(n.anfragen).every((k) => k === "3" || k === "4"), J(n));
 const log = execFileSync("sh", ["-c", `docker logs ${CONTAINER} 2>&1`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const fehler = log.split("\n").filter((z) => /ERROR|Traceback/.test(z) && /byd_hvs_manager|sma_wr/.test(z));
 check("keine Fehler im Protokoll", fehler.length === 0, fehler.slice(0, 3).join(" | ").slice(0, 400));
