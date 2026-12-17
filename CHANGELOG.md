@@ -1,6 +1,6 @@
 # Änderungen
 
-## 2.0.0b11 (in Arbeit)
+## 2.0.0b11 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten, dann **Integration hinzufügen → „BYD HVS/HVM Manager“** und den Umstieg
 bestätigen. Danach unter **Reparaturen** die alte Fassung entfernen ([Anleitung](docs/anleitung.md#umstieg-vom-alten-namen)).
