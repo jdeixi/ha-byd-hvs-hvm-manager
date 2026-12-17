@@ -347,14 +347,16 @@
               "lg_stufe": "Switch in the card (helper)",
               "lg_werte": "Values of the charge limit (card)",
               "lg_merker": "Memo of the charge limit (internal)",
+              "lg_tuerme": "Number of towers",
               "lg_backup": "Backup power active",
               "lg_netzstatus": "Grid status",
               "lg_skript": "Script after releasing"
             },
             "data_description": {
               "lg_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates. The charge brake reads it too.",
-              "lg_werte": "Power, state of charge and “always” from the card. Without it: 5 kW from 80 %. Empty = the helper the card creates.",
+              "lg_werte": "Power, state of charge, “always” and “per tower” from the card. Without it: 5 kW from 80 %. Empty = the helper the card creates.",
               "lg_merker": "Internal memory: remembers whether the charge limit is limiting right now. The charge brake reads it too. Empty = the helper the card creates.",
+              "lg_tuerme": "Only for “Limit per tower” (card). Without a valid value (1 to 4) one tower applies. Empty = sensor.byd_towers (byd_hvs). If your sensor has another name (e.g. with a serial number), enter it here.",
               "lg_backup": "Empty = the ones from “Charge & hold”.",
               "lg_netzstatus": "Empty = the ones from “Charge & hold”.",
               "lg_skript": "Optional, runs after every release."
@@ -427,11 +429,13 @@
               "ns_stufe1_leistung": "Step 1 – power",
               "ns_stufe2_spannung": "Step 2 from highest cell",
               "ns_stufe2_leistung": "Step 2 – power",
-              "ns_hinweis": "Note if less than this is left until the maximum duration"
+              "ns_hinweis": "Note if less than this is left until the maximum duration",
+              "ns_je_turm": "Powers per tower"
             },
             "data_description": {
               "ns_stufe2_spannung": "Preliminary – based on few charges at about 1.2 kW.",
-              "ns_hinweis": "Checked when step 1 is reached – with less power the rest takes longer. 0 = no note."
+              "ns_hinweis": "Checked when step 1 is reached – with less power the rest takes longer. 0 = no note.",
+              "ns_je_turm": "On: the powers of the steps apply per tower (times the number of towers). Off: for the whole battery. The card can switch it."
             }
           },
           "entitaeten": {
@@ -442,13 +446,15 @@
               "ns_zellen": "Cells per module",
               "ns_stufe": "Switch in the card (helper)",
               "ns_merker": "Memo of gentle grid charging (internal)",
-              "ns_werte": "Fine settings (card)"
+              "ns_werte": "Fine settings (card)",
+              "ns_tuerme": "Number of towers"
             },
             "data_description": {
               "ns_zelle_nr": "Optional, for the cell name in the logbook (e.g. M2.29).",
               "ns_zellen": "Optional; without a valid value 32 cells per module apply.",
               "ns_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
-              "ns_merker": "Internal memory: remembers the step reached. Empty = the helper the card creates."
+              "ns_merker": "Internal memory: remembers the step reached. Empty = the helper the card creates.",
+              "ns_tuerme": "Only for “Powers per tower”. Without a valid value (1 to 4) one tower applies. Empty = sensor.byd_towers (byd_hvs). If your sensor has another name (e.g. with a serial number), enter it here."
             }
           }
         }
@@ -654,7 +660,7 @@
           }
         },
         "data_description": {
-          "rn_anderer_wr": "Only needed if the backup reserve does not come from fronius_modbus and the stage is “Active”. On an HVS the function writes about 3 times a day, every 5 minutes if the inverter does not accept the value."
+          "rn_anderer_wr": "Only needed if the backup reserve does not come from fronius_modbus and the stage is “Active”. On an HVS the function writes about 3 times a day. If the inverter does not accept the value, it retries every 5 minutes for 30 minutes, then once an hour."
         }
       },
       "winter": {

@@ -28,6 +28,7 @@ ZMAX, ZNR, ZJM = "sensor.zelle_max", "sensor.zelle_nr", "sensor.zellen_je_modul"
 STUFE, MERKER, WERTE = "input_select.akku_netzladen_sanft", "input_text.akku_netzladen_sanft_merker", "input_text.akku_netzladen_sanft_werte"
 MODUS, LEISTUNG, ENDE = "input_select.akku_modus", "input_number.akku_ladeleistung", "input_datetime.akku_steuerung_ende"
 STM, NETZ = "select.steuermodus", "number.netz_ladeleistung"
+TUERME = "sensor.byd_towers"  # Vorgabe des Blueprints (ab 1.63.0); in allen Szenarien 2 Türme, wenn nicht anders gesetzt
 LADEN, CFG = "Laden aus Netz", "charge_from_grid"
 FR = (None, "fronius")
 T0S = int(B.T0.timestamp())
@@ -53,7 +54,7 @@ class Welt(B.Welt):
         werte = {ZMAX: k.get("zelle", "3.350"), ZNR: str(k.get("nr", 40)), ZJM: str(k.get("zellen", 32)),
                  STUFE: k.get("stufe", "Aktiv"), MERKER: k.get("merker", ""), WERTE: k.get("werte", ""), MODUS: modus,
                  LEISTUNG: _t(k.get("leistung", 2000)), STM: k.get("wr", CFG if modus == LADEN else "auto"),
-                 NETZ: _t(k.get("netz", k.get("leistung", 2000)))}
+                 NETZ: _t(k.get("netz", k.get("leistung", 2000))), TUERME: k.get("tuerme", "2")}
         for e, v in werte.items():
             self.set(e, v, None, init=True)
         if k.get("ende", 10800) is not None:
@@ -71,7 +72,7 @@ class Welt(B.Welt):
     def eingaben_vorgabe(self):
         return {"cell_max_entity": ZMAX, "cell_max_no_entity": ZNR, "cells_per_module_entity": ZJM, "stage_entity": STUFE,
                 "memo_entity": MERKER, "values_entity": WERTE, "mode_entity": MODUS, "power_entity": LEISTUNG,
-                "end_entity": ENDE, "storage_mode_entity": STM, "grid_charge_entity": NETZ}
+                "end_entity": ENDE, "storage_mode_entity": STM, "grid_charge_entity": NETZ, "towers_entity": TUERME}
 
     def physik(self):
         for p in sorted([p for p in self.pending if p[0] <= self.now], key=lambda p: p[0]):
@@ -122,10 +123,11 @@ class Welt(B.Welt):
 
 def fabrik(e, sprache):
     r = NS.SanftRollen(zelle_max=ZMAX, stufe=STUFE, merker=MERKER, modus=MODUS, leistung=LEISTUNG, steuermodus=STM, netz_leistung=NETZ,
-                       ende=ENDE, werte=WERTE, zelle_nr=ZNR, zellen_je_modul=ZJM)
+                       ende=ENDE, werte=WERTE, zelle_nr=ZNR, zellen_je_modul=ZJM, tuerme=e.get("towers_entity", TUERME))
     return NS.NetzladenSanft(r, NS.SanftEinstellungen(
         opt_laden=e.get("option_charge", CFG), stufe1_spannung=e.get("stage1_voltage", 3.4), stufe1_leistung=e.get("stage1_power", 1200),
         stufe2_spannung=e.get("stage2_voltage", 3.41), stufe2_leistung=e.get("stage2_power", 600), hinweis_min=e.get("hint_minutes", 45),
+        je_turm=e.get("per_tower", False),
         sprache=sprache))
 
 
@@ -419,6 +421,26 @@ def szenarien():  # noqa: C901
     def c57(s):
         return (netz(s) == [1200.0] and bool(logs(s, "– V"))), f"Netz {netz(s)}, Logbuch {logs(s)}"
     add("57 Zelle „nan“, Merker Stufe 1", 6, c57, zelle="nan", merker=mk(1, 1200))
+
+    # ---- Leistung je Turm (1.x 1.63.0, Z-070): Akku-Steuerung lädt mit 5 kW ----
+    def stufen(*soll):
+        def c(s):
+            return netz(s) == list(soll), f"Netz {netz(s)}, Logbuch {logs(s)}"
+        return c
+    G = {"leistung": 5000, "netz": 5000, "ereignisse": STUFEN}
+    add("58 je Turm (Karte, t = 1), 2 Türme: 2400 W, dann 1200 W", 4, stufen(2400.0, 1200.0), werte='{"t": 1}', **G)
+    add("59 je Turm (Eingabe), 2 Türme: 2400 W, dann 1200 W", 4, stufen(2400.0, 1200.0), eingaben={"per_tower": True}, **G)
+    add("60 Eingabe je Turm, Karte t = 0: wie bisher", 4, stufen(1200.0, 600.0), eingaben={"per_tower": True}, werte='{"t": 0}', **G)
+    add("61 je Turm, Anzahl nicht verfügbar: ein Turm", 4, stufen(1200.0, 600.0), werte='{"t": 1}', tuerme="unavailable", **G)
+    add("62 je Turm, Anzahl 5: ein Turm", 4, stufen(1200.0, 600.0), werte='{"t": 1}', tuerme="5", **G)
+    add("63 je Turm, 2 Türme, Stufe 1 50 W: erst mindestens 100 W, dann mal 2 (Stufe 2 mit 1200 W senkt nicht mehr)", 4, stufen(200.0),
+        werte='{"t": 1, "p": 50}', **G)
+    add("64 je Turm als Text „1“, Anzahl „3.0“: 3600 W, dann 1800 W", 4, stufen(3600.0, 1800.0), werte='{"t": "1"}', tuerme="3.0",
+        **G)
+    add("65 t = true (keine Zahl): die Eingabe gilt (aus)", 4, stufen(1200.0, 600.0), werte='{"t": true}', **G)
+    add("65b je Turm, Anzahl „2.5“: abgeschnitten auf 2 Türme", 4, stufen(2400.0, 1200.0), werte='{"t": 1}', tuerme="2.5", **G)
+    add("66 je Turm, 4 Türme, Stufe 1 2000 W: 8000 W senkt die 5 kW nicht, erst Stufe 2 mit 2400 W", 4, stufen(2400.0),
+        werte='{"t": 1, "p": 2000}', tuerme="4", **G)
     return R
 
 

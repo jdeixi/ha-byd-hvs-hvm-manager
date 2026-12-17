@@ -13,8 +13,14 @@ sofort (bis 5 Punkte je Lauf). Liegt der Ladestand schon unter dem Startwert und
 Einschalten, oder wenn der Startwert höher gestellt wurde), geht die Reserve nach der Bestätigungszeit einmal auf den
 abgerundeten Ladestand (1.x B-139, hier Z-062). „Aus“ stellt die Reserve von vorher zurück (höchstens auf den abgerundeten Ladestand),
 solange niemand sie inzwischen geändert hat. Der Merker (Text-Helfer) hält ``{"m": a|b, "v": vorher, "g": gesetzt, "s":
-seit, "q": Ladestand dann, "i": Einschalten, "lt"/"ht": Beginn der Bestätigung, "f": letzte Fehlermeldung, "n":
+seit, "q": Ladestand dann, "i": Einschalten, "lt"/"ht": Beginn der Bestätigung, "f": Schreibfehler, "n":
 Notstrom, "w": Prüfung „entlädt trotz Reserve“}``.
+
+**Schreibfehler** (1.x 1.62.6, hier Z-070): ``f < 0`` heißt, seit ``-f`` nimmt der Wechselrichter den Wert nicht an. Dann
+30 Minuten lang alle 5 Minuten ein Versuch, danach einmal je Stunde; eine geänderte Einstellung (Auslöser ``einstellung``)
+oder ein Start (Neustart von HA oder geänderte Optionen dieses Teils) versucht es sofort. Ganz aufhören darf es nicht:
+Bliebe die Reserve stehen, könnte z. B. ein GEN24 aus dem Netz nachladen. ``f > 0`` stammt von älteren Fassungen (Zeit der
+letzten Meldung) und zählt nicht.
 
 **Entlädt der Akku trotz Reserve?** (1.x B-136, hier Z-061) Nur auf „Aktiv“, solange gehalten wird, und nur unter der
 Reserve: Sinkt der Ladestand um 2 Punkte in höchstens 2 h (Verdacht) und danach um noch einen in höchstens 1 h, kommen
@@ -56,8 +62,9 @@ TEXTE = {
         "log": "Akku Reserve nachführen",
         "aus_ok": "ausgeschaltet · Reserve wieder {z} %{vorher} · Ladestand {soc}",
         "vorher": " (vorher {v} %, höchstens der Ladestand)",
-        "aus_fehler": "ausgeschaltet, aber die Reserve ließ sich nicht auf {z} % stellen (steht auf {ist}) – neuer "
-                      "Versuch alle 5 Minuten",
+        "aus_fehler": "ausgeschaltet, aber die Reserve ließ sich nicht auf {z} % stellen (steht auf {ist}) – {f_text}",
+        "f_neu": "neuer Versuch alle 5 Minuten, nach 30 Minuten nur noch einmal je Stunde",
+        "f_seit": "seit {h} h, neuer Versuch in einer Stunde",
         "aus_fremd": "ausgeschaltet · Reserve bleibt {res} % (inzwischen von außen geändert)",
         "beob_ende": "Beobachten beendet",
         "ein": "{wer} · Reserve {res} %, Startwert {start} %, Untergrenze {unter} % · Ladestand {soc}",
@@ -72,11 +79,11 @@ TEXTE = {
         "betrieb": "{text} · Ladestand {soc}",
         "notstrom": " · Notstrom",
         "unten": " · Untergrenze erreicht",
-        "fehler": "Reserve ließ sich nicht auf {neu} % stellen (steht auf {ist}) – neuer Versuch alle 5 Minuten",
+        "fehler": "Reserve ließ sich nicht auf {neu} % stellen (steht auf {ist}) – {f_text}",
         "titel": "Akku – Reserve nachführen",
         "leck": "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand {soc}, Reserve {res} %, "
                 "Startwert {start} %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der "
-                "Wechselrichter diese Reserve? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter "
+                "Wechselrichter diese Reserve (Fronius: Ist Notstrom eingerichtet)? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter "
                 "rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur "
                 "Untergrenze {unter} % weiter mitgesenkt.",
         "leck_log": "Achtung: Der Akku entlädt trotz Reserve weiter (Ladestand {soc}, Reserve {res} %) – hält der "
@@ -86,7 +93,9 @@ TEXTE = {
         "log": "Battery follow-down reserve",
         "aus_ok": "switched off · reserve back to {z} %{vorher} · state of charge {soc}",
         "vorher": " (before {v} %, at most the state of charge)",
-        "aus_fehler": "switched off, but the reserve could not be set to {z} % (it is {ist}) – retrying every 5 minutes",
+        "aus_fehler": "switched off, but the reserve could not be set to {z} % (it is {ist}) – {f_text}",
+        "f_neu": "retrying every 5 minutes, after 30 minutes only once an hour",
+        "f_seit": "for {h} h, retrying in an hour",
         "aus_fremd": "switched off · reserve stays at {res} % (changed from outside in the meantime)",
         "beob_ende": "Observing ended",
         "ein": "{wer} · reserve {res} %, start value {start} %, lower limit {unter} % · state of charge {soc}",
@@ -101,11 +110,11 @@ TEXTE = {
         "betrieb": "{text} · state of charge {soc}",
         "notstrom": " · backup power",
         "unten": " · lower limit reached",
-        "fehler": "Reserve could not be set to {neu} % (it is {ist}) – retrying every 5 minutes",
+        "fehler": "Reserve could not be set to {neu} % (it is {ist}) – {f_text}",
         "titel": "Battery – follow-down reserve",
         "leck": "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve "
                 "{res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does "
-                "the inverter hold this reserve? Is the sensor entered as “state of charge” the one the inverter uses? Does "
+                "the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does "
                 "another automation change the reserve or the storage control? The reserve is still lowered down "
                 "to the lower limit of {unter} %.",
         "leck_log": "Warning: the battery keeps discharging despite the reserve (state of charge {soc}, reserve {res} %) – "
@@ -295,6 +304,12 @@ class Reserve:
         m_n = ganz(merker.get("n", 0), 0)
         m_w = _nativ(merker.get("w", 0))
         n_neu = 1 if notstrom else 0
+        # Schreibfehler (1.x 1.62.6): f < 0 = seit -f; die ersten 30 Minuten alle 5 Minuten, danach einmal je Stunde
+        f_t = -m_f if m_f < 0 else 0
+        versuch = bool(f_t == 0 or jetzt - f_t < 1800 or (jetzt - f_t) % 3600 < 300 or a.id in ("einstellung", "start"))
+        f_fehl = m_f if f_t > 0 else -jetzt
+        f_melden = f_t == 0 or jetzt - f_t >= 1800
+        f_text = t["f_neu"] if f_t == 0 else t["f_seit"].format(h=int(round((jetzt - f_t) / 3600, 0)))
         cur = _nativ(res if aktiv else (m_g if _nummer(m_g) else res))
         fremd = bool(aktiv and m_m == "a" and _nummer(res) and _nummer(m_g) and res != _int(m_g))
         tief = bool(soc_ok and _nummer(cur) and cur > unter and soc < cur - max([zahl(margin, 1), 1]))
@@ -340,16 +355,18 @@ class Reserve:
         if m_m == "a" and not aktiv and not pause:
             if _nummer(res) and _nummer(m_g) and res == _int(m_g) and _nummer(m_v) and _nummer(fs):
                 zurueck = _nativ(min([max([min([_int(m_v), fs]), rmin]), rmax]))
-                if zurueck != res:
+                if zurueck != res and versuch:
                     yield Aufruf("number.set_value", r.reserve, {"value": zurueck}, weiter=True)
                     yield Warte(lambda: self._reserve_ist(w) == zurueck, 60)
                 if self._reserve_ist(w) == zurueck:
                     yield Aufruf("input_text.set_value", r.merker, {"value": ""})
                     vorher = t["vorher"].format(v=_int(m_v)) if zurueck < _int(m_v) else ""
                     yield log(t["aus_ok"].format(z=zurueck, vorher=vorher, soc=soc_txt))
-                elif jetzt - m_f > 3600:
-                    yield merke(f=jetzt)
-                    yield log(t["aus_fehler"].format(z=zurueck, ist=st(r.reserve)))
+                else:  # Merker bleibt, bis die Reserve zurückgestellt ist
+                    if versuch and f_fehl != m_f:
+                        yield merke(f=f_fehl)
+                    if versuch and f_melden:
+                        yield log(t["aus_fehler"].format(z=zurueck, ist=st(r.reserve), f_text=f_text))
             elif _nummer(res) and _nummer(m_g) and res != _int(m_g):  # inzwischen von außen geändert: so lassen
                 yield Aufruf("input_text.set_value", r.merker, {"value": ""})
                 yield log(t["aus_fremd"].format(res=res))
@@ -371,7 +388,7 @@ class Reserve:
         elif ((aktiv and m_m == "a") or (beob and m_m == "b")) and not pause and soc_ok and _nummer(cur):
             if fremd:
                 yield log(t["fremd"].format(res=res, g=_int(m_g)))
-            if darf:
+            if darf and versuch:  # nach Schreibfehlern nur zu den Versuchszeiten
                 if aktiv:
                     yield Aufruf("number.set_value", r.reserve, {"value": neu}, weiter=True)
                     yield Warte(lambda: self._reserve_ist(w) == neu, 60)
@@ -392,7 +409,7 @@ class Reserve:
                     text = t["senkt"].format(cur=cur, neu=neu)
                 text = _nativ(text)
                 if ok:
-                    yield merke(g=neu, s=s_neu, q=q_neu, i=0, lt=0, ht=0, n=n_neu, w=w_erst)
+                    yield merke(g=neu, s=s_neu, q=q_neu, i=0, lt=0, ht=0, f=0, n=n_neu, w=w_erst)
                     # beim Beobachten entlädt der Akku normal weiter: nur den ersten Schritt, jeden 5. Punkt und die Untergrenze
                     if aktiv or not tief or m_s == 0 or neu % 5 == 0 or neu <= unter:
                         zeile = t["betrieb"].format(text=text if aktiv else t["wuerde"] + str(text), soc=soc_txt)
@@ -402,15 +419,17 @@ class Reserve:
                             zeile += t["unten"]
                         yield log(zeile)
                 else:
-                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, n=n_neu,
-                                f=(jetzt if jetzt - m_f > 3600 else m_f), w=w_neu)
-                    if jetzt - m_f > 3600:
-                        yield log(t["fehler"].format(neu=neu, ist=st(r.reserve)))
+                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, n=n_neu, f=f_fehl, w=w_neu)
+                    if f_melden:
+                        yield log(t["fehler"].format(neu=neu, ist=st(r.reserve), f_text=f_text))
             else:
-                # sonst nur Merker nachführen (Bestätigungszeiten, übernommener Wert, Einschalt-Anheben erledigt)
+                # sonst nur Merker nachführen (Bestätigungszeiten, übernommener Wert, Einschalt-Anheben erledigt). Ist nichts
+                # mehr zu schreiben, endet eine Fehlerserie (f = 0); wartet ein Wert auf den nächsten Versuch, bleibt sie.
                 i_neu = 1 if auf else 0
-                if fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w:
-                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu, w=w_neu)
+                f_rest = 0 if f_t > 0 and not darf else m_f
+                if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w
+                        or f_rest != m_f):
+                    yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu, f=f_rest, w=w_neu)
             if leck:  # nur warnen – die Reserve folgt weiter
                 werte = {"soc": soc_txt, "res": _rund(zahl(st(r.reserve), cur)), "start": start, "unter": unter}
                 yield log(t["leck_log"].format(**werte))

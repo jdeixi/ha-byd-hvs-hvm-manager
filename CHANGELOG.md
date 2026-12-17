@@ -8,9 +8,17 @@ Neu:
   Ladestand und Leistungen (alle 30 s) und macht eine Lese-Probe (Sensor „SMA-Lese-Probe“, Knopf zum Wiederholen).
   2.0 schreibt nichts an den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Für Fronius ändert sich nichts.
   Z-069.
+- Lade-Grenze und sanftes Netzladen **je Turm** (wie 1.x 1.63.0): Die Grenze bzw. die Leistungen der Stufen gelten je
+  Turm, mal der Anzahl Türme (Sensor „Towers“ von byd_hvs, im Dialog änderbar). Den Schalter gibt es in der Karte, beim
+  sanften Netzladen auch im Dialog. Der Umzug übernimmt beides aus der alten Automation. Z-070.
+- Karten aus 1.x v1.63.0 (Akku-Steuerung 0.49.0): Schalter „je Turm“, Fahrplan schätzt fehlende Akku-Zähler aus dem
+  Ladestand. „Kapazität messen“ aus 1.63.0 gibt es in 2.0 noch nicht. Z-070.
 
 Geändert:
 
+- „Reserve nachführen“: Nimmt der Wechselrichter den Wert nicht an, versucht 2.0 es 30 Minuten lang alle 5 Minuten,
+  danach einmal je Stunde (wie 1.x 1.62.6). Eine geänderte Einstellung oder ein Neustart versucht es sofort. Die Meldung
+  „Reserve hat nicht gehalten“ fragt bei Fronius auch nach eingerichtetem Notstrom. Z-070.
 - Anleitung: Notstrom (PV Point oder Full Backup) wird vermutlich auch gebraucht, damit der Wechselrichter die
   Notstromreserve hält. An einer Anlage ohne eingerichteten Notstrom entlud der Akku darunter, belegt ist das nicht.
   Hinweis bei Voraussetzungen, „Reserve nachführen“ und Entlade-Bremse. Bei „Reserve hat nicht gehalten“ ist das die

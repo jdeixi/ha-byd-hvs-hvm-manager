@@ -1,6 +1,6 @@
 {
- "blueprint_de": "lg_de.yaml",
- "blueprint_en": "lg_en.yaml",
+ "blueprint_de": "fronius_akku_lade_grenze.yaml",
+ "blueprint_en": "fronius_akku_lade_grenze_en.yaml",
  "quelle": "1.x fa55ba9",
  "szenarien": [
   {
@@ -57,6 +57,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -110,6 +111,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -232,6 +234,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-20.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -335,6 +338,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-20.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -436,6 +440,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "76.5",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -523,6 +528,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "76.5",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -590,6 +596,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "78",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -643,6 +650,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "78",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -668,6 +676,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "79",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -686,6 +695,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "79",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -747,6 +757,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "10",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -800,6 +811,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "10",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -825,6 +837,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3900.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -843,6 +856,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3900.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -903,6 +917,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -956,6 +971,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1057,6 +1073,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1144,6 +1161,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1266,6 +1284,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1374,6 +1393,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1438,6 +1458,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1489,6 +1510,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1547,6 +1569,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-5200.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1591,6 +1614,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-5200.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1616,6 +1640,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1634,6 +1659,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1677,6 +1703,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1712,6 +1739,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1748,6 +1776,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "0.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1776,6 +1805,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "0.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -1877,6 +1907,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -1964,6 +1995,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -2065,6 +2097,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "off_grid_operating"
     }
    },
@@ -2152,6 +2185,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "off_grid_operating"
     }
    }
@@ -2177,6 +2211,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -2195,6 +2230,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -2287,6 +2323,7 @@
      "select.steuermodus": "charge_from_grid",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -2356,6 +2393,7 @@
      "select.steuermodus": "charge_from_grid",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -2497,6 +2535,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -2600,6 +2639,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -2692,6 +2732,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -2761,6 +2802,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -2865,6 +2907,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -2952,6 +2995,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3031,6 +3075,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3084,6 +3129,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3164,6 +3210,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3217,6 +3264,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3287,6 +3335,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3340,6 +3389,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3436,6 +3486,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3514,6 +3565,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3641,6 +3693,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3744,6 +3797,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -3871,6 +3925,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -3974,6 +4029,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4113,6 +4169,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4225,6 +4282,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4276,6 +4334,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4320,6 +4379,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4349,6 +4409,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4367,6 +4428,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4393,6 +4455,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4411,6 +4474,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4487,6 +4551,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4522,6 +4587,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4615,6 +4681,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4668,6 +4735,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4704,6 +4772,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4732,6 +4801,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4818,6 +4888,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -4887,6 +4958,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -4979,6 +5051,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5057,6 +5130,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5118,6 +5192,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-12800.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5171,6 +5246,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-12800.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5242,6 +5318,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-10000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5304,6 +5381,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-10000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5364,6 +5442,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5417,6 +5496,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5477,6 +5557,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-100.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5530,6 +5611,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-100.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5590,6 +5672,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4500.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -5643,6 +5726,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4500.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -5922,6 +6006,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -6188,6 +6273,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -6344,6 +6430,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -6487,6 +6574,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -6612,6 +6700,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -6724,6 +6813,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -6977,6 +7067,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -7209,6 +7300,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -7395,6 +7487,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -7560,6 +7653,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -7790,6 +7884,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -7995,6 +8090,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8060,6 +8156,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8113,6 +8210,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8178,6 +8276,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8231,6 +8330,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8328,6 +8428,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4800.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8411,6 +8512,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-4800.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8498,6 +8600,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8569,6 +8672,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8643,6 +8747,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "0.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8705,6 +8810,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "0.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8807,6 +8913,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8894,6 +9001,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -8923,6 +9031,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -8941,6 +9050,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9042,6 +9152,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9129,6 +9240,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9205,6 +9317,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9256,6 +9369,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9331,6 +9445,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9382,6 +9497,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9483,6 +9599,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9570,6 +9687,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9631,6 +9749,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9684,6 +9803,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9744,6 +9864,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "80",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9797,6 +9918,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "80",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9870,6 +9992,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -9923,6 +10046,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -9977,6 +10101,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -10021,6 +10146,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -10143,6 +10269,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -10244,6 +10371,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -10309,6 +10437,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-80.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -10362,6 +10491,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-80.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -10438,6 +10568,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -10491,6 +10622,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -10561,6 +10693,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5040.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -10614,6 +10747,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5040.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -10923,6 +11057,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11208,6 +11343,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11245,6 +11381,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11273,6 +11410,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11299,6 +11437,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11317,6 +11456,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11344,6 +11484,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "50",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11362,6 +11503,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-3000.0",
      "sensor.byd_soc": "50",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11490,6 +11632,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11593,6 +11736,7 @@
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11641,6 +11785,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-4500.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11676,6 +11821,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-4500.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11726,6 +11872,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "78",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11761,6 +11908,7 @@
      "select.steuermodus": "auto",
      "sensor.byd_power": "-6000.0",
      "sensor.byd_soc": "78",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }
@@ -11835,6 +11983,7 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    },
@@ -11870,6 +12019,1484 @@
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "75 je Turm, 2 Türme, 3 kW: 6 kW",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 6 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 6 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "76 je Turm, 4 Türme, 4 kW: 16 kW, höchstens das Maximum der Zahl",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "4",
+    "werte": "{\"p\":4000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":12800,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 12,8 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":12800,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":4000,\"t\":1}",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-12800.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "4",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":12800,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 12.8 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":12800,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":4000,\"t\":1}",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-12800.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "77 je Turm, Anzahl nicht verfügbar: ein Turm",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "unavailable",
+    "werte": "{\"p\":3000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 3 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "78 je Turm, Anzahl 5: ein Turm",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "5",
+    "werte": "{\"p\":3000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 3 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "5",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "5",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "79 je Turm, Anzahl 0: ein Turm",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "0",
+    "werte": "{\"p\":3000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 3 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "0",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "0",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "80 nicht je Turm (t = 0), 2 Türme: 3 kW",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 3 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":0}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":0}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "81 je Turm als Text „1“, Anzahl „3.0“: 9 kW",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "3.0",
+    "werte": "{\"p\":3000,\"t\":\"1\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":9000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 9000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 9 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":9000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":\"1\"}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "3.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":9000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 9000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 9 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":9000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":\"1\"}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "3.0",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "82 je Turm, 3 Türme, 30 W: erst mal 3, dann mindestens 100 W",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "3",
+    "werte": "{\"p\":30,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 100
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 0,1 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":30,\"t\":1}",
+     "number.pv_ladegrenze": "100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-100.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "3",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 100
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 0.1 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":30,\"t\":1}",
+     "number.pv_ladegrenze": "100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-100.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "3",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "83 je Turm, 1 Turm, 40 W: mindestens 100 W",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "1",
+    "werte": "{\"p\":40,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 100
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 0,1 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":40,\"t\":1}",
+     "number.pv_ladegrenze": "100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-100.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "1",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 100
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 0.1 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":40,\"t\":1}",
+     "number.pv_ladegrenze": "100.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-100.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "1",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "83b je Turm, Anzahl „2.5“: abgeschnitten auf 2 Türme",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "tuerme": "2.5",
+    "werte": "{\"p\":3000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 6 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2.5",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 6 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2.5",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "84 je Turm, 2 Türme, 6 kW, Maximum der Zahl 10 kW: nach dem Wählen gekürzt",
+   "minuten": 4,
+   "welt": {
+    "pv": 13000,
+    "max": 10000,
+    "werte": "{\"p\":6000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":12000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 10000
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 10 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      26,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":10000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":10000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":6000,\"t\":1}",
+     "number.pv_ladegrenze": "10000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-10000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":12000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 10000
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 10 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      26,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":10000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":10000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":6000,\"t\":1}",
+     "number.pv_ladegrenze": "10000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-10000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "85 je Turm in der Karte eingeschaltet: sofort nachstellen",
+   "minuten": 4,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":0}",
+    "ereignisse": [
+     [
+      100,
+      "input_text.akku_lade_grenze_werte",
+      "{\"p\":3000,\"s\":80,\"a\":0,\"t\":1}",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 3 kW · lädt 13 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      101,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung jetzt auf 6 kW (geändert) · lädt 3 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      101,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"s\":80,\"a\":0,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW · charging 13 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      101,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 6 kW now (changed) · charging 3 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      101,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"s\":80,\"a\":0,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"
     }
    }

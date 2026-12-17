@@ -126,12 +126,13 @@ class LadeGrenzeRollen:
     modus: str  # Akku-Modus der Steuerung
     steuermodus: str  # select „Speicher-Steuermodus“
     pv_grenze: str  # number „PV-Ladebegrenzung“
-    werte: str | None = None  # Text-Helfer {"p": W, "s": %, "a": 1 = immer}; ohne: 5000 W ab 80 %
+    werte: str | None = None  # Text-Helfer {"p": W, "s": %, "a": 1 = immer, "t": 1 = je Turm}; ohne: 5000 W ab 80 %
     bremse_eingriff: str | None = None  # Merker „Lade-Bremse greift ein“
     bremse_stufe: str | None = None  # Helfer „Stufe der Lade-Bremse“
     bremse_grenze: str | None = None  # aktuelle Grenze der Lade-Bremse (W)
     backup: tuple[str, ...] = ()  # Binärsensoren „Notstrom an“
     netzstatus: tuple[str, ...] = ()  # Sensoren mit off_grid / off_grid_operating
+    tuerme: str | None = None  # Anzahl Türme (byd_hvs „Towers“), nur für „Grenze je Turm“ (1.x 1.63.0)
 
 
 @dataclass(frozen=True)
@@ -177,7 +178,7 @@ class LadeGrenze:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.soc, r.leistung, r.stufe, r.merker, r.modus, r.steuermodus, r.pv_grenze, r.werte, r.bremse_eingriff,
-               r.bremse_stufe, r.bremse_grenze, *r.backup, *r.netzstatus]
+               r.bremse_stufe, r.bremse_grenze, *r.backup, *r.netzstatus, r.tuerme]
         return [e for e in ids if e]
 
     def _st(self, w: Welt, e: str | None) -> str:
@@ -217,8 +218,11 @@ class LadeGrenze:
         zahl_da = ist_zahl(st(r.pv_grenze))
         # Maximum der Zahl nur, solange sie verfügbar ist (sonst kann es fehlen oder veraltet sein)
         maxw = _nativ(zahl(w.attribut(r.pv_grenze, "max"), 12800) if zahl_da else 12800)
-        # Grenze: mindestens 100 W, höchstens das Maximum der Zahl
-        p = runden(min([max([zahl(werte.get("p", 5000), 5000), 100]), maxw]))
+        # Grenze: mindestens 100 W, höchstens das Maximum der Zahl. Grenze je Turm (1.x 1.63.0, Wert t = 1): mal Anzahl
+        # Türme, erst dann begrenzt; ohne gültige Anzahl (1 bis 4) ein Turm
+        n = ganz(st(r.tuerme) if r.tuerme else "unknown", 0)
+        tuerme = n if ganz(werte.get("t", 0), 0) == 1 and 1 <= n <= 4 else 1
+        p = runden(min([max([zahl(werte.get("p", 5000), 5000) * tuerme, 100]), maxw]))
         ab = _nativ(min([max([zahl(werte.get("s", 80), 80), 0]), 100]))
         immer = ganz(werte.get("a", 0), 0) == 1
         soc = _nativ(zahl(st(r.soc), -1))

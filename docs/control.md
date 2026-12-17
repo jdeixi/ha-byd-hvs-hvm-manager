@@ -250,6 +250,11 @@ in winter often not for weeks.
 The charge brake does not act when charging from the grid. That is what this function is for: when the highest cell
 rises at the end, it lowers the power. From 3.40 V to 1,200 W, from 3.41 V to 600 W.
 
+With several towers you can switch on **Powers per tower** (dialog or card). Then the powers apply per tower, times the
+number of towers. At the end of charging one tower often switches off before the other; the other one then gets the
+whole power alone. 2.0 reads the number of towers from `sensor.byd_towers`. If your sensor has another name, enter it
+in the dialog.
+
 Charging takes a little longer. Whether it really helps the cells has not been proven.
 
 ## Grid charging by price
@@ -288,7 +293,8 @@ It only works in the battery mode "Automatic".
 ## Charge limit
 
 The battery charges from PV with at most **5 kW**, from a state of charge of **80 %** or always. What it does not take
-goes to the grid. You set the values in the card.
+goes to the grid. You set the values in the card. With **Limit per tower** the limit applies per tower, times the
+number of towers (number of towers as for gentle grid charging, changeable in the menu "Brakes").
 
 It only steps in when the battery charges close to the limit. The charge brake has priority. Set the **PV charge limit**
 in the menu "Brakes" in the charge brake section, even if the charge brake stays off.
@@ -368,7 +374,7 @@ developed and observed only on a Fronius GEN24, never tested on other inverters.
   for continuous writing. If 2.0 recognises one of these makers (by the number's name, the integration or the device), the
   dialog does not allow "Active". If 2.0 does not recognise it, the warning still applies.
 - **Others:** "Active" only after the tick "Other inverter: warning read". On an HVS the function writes about 3 times a
-  day, every 5 minutes if the inverter does not accept the value.
+  day. If the inverter does not accept the value, it retries every 5 minutes for 30 minutes, then once an hour.
 - "Observe" writes nothing to the inverter. The logbook shows what the function would have done.
 
 ## Peak loads

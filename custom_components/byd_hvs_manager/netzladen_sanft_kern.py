@@ -93,6 +93,7 @@ class SanftRollen:
     werte: str | None = None  # Feineinstellungen der Karte (JSON)
     zelle_nr: str | None = None  # Nummer der höchsten Zelle
     zellen_je_modul: str | None = None  # Zellen je Modul
+    tuerme: str | None = None  # Anzahl Türme (byd_hvs „Towers“), nur für „Leistung je Turm“ (1.x 1.63.0)
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,7 @@ class SanftEinstellungen:
     stufe2_spannung: Any = 3.41  # V
     stufe2_leistung: Any = 600  # W
     hinweis_min: Any = 45  # Hinweis, wenn bis zur Höchstdauer weniger bleibt (min, 0 = nie)
+    je_turm: bool = False  # Leistungen der Stufen je Turm (mal Anzahl Türme); die Karte überschreibt es mit „t“
     sprache: str = "de"
 
 
@@ -164,7 +166,7 @@ class NetzladenSanft:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_max, r.stufe, r.merker, r.modus, r.leistung, r.steuermodus, r.netz_leistung, r.ende, r.werte,
-               r.zelle_nr, r.zellen_je_modul]
+               r.zelle_nr, r.zellen_je_modul, r.tuerme]
         return [e for e in ids if e]
 
     def _werte(self, w: Welt) -> dict:
@@ -192,11 +194,16 @@ class NetzladenSanft:
 
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser:
         e, werte = self.e, self._werte(w)
+        # Leistung je Turm (1.x 1.63.0): Stufen erst begrenzt, dann mal Anzahl Türme; ohne gültige Anzahl (1 bis 4) ein Turm
+        v = werte.get("t")
+        je_turm = (ganz(v, 0) == 1) if _zahlwert(v) else e.je_turm
+        n = ganz(w.zustand(self.r.tuerme) if self.r.tuerme else "unknown", 0)
+        tuerme = n if je_turm and 1 <= n <= 4 else 1
         return replace(a, daten=Schnappschuss(
             u1=_grenze(werte.get("u"), 3.35, 3.5, e.stufe1_spannung),
-            p1=_grenze(werte.get("p"), 100, 12800, e.stufe1_leistung),
+            p1=(min([max([float(werte["p"]), 100]), 12800]) if _zahlwert(werte.get("p")) else float(e.stufe1_leistung)) * tuerme,
             u2=_grenze(werte.get("v"), 3.35, 3.55, e.stufe2_spannung),
-            p2=_grenze(werte.get("q"), 100, 12800, e.stufe2_leistung),
+            p2=(min([max([float(werte["q"]), 100]), 12800]) if _zahlwert(werte.get("q")) else float(e.stufe2_leistung)) * tuerme,
             hinweis=_grenze(werte.get("m"), 0, 180, e.hinweis_min)))
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------

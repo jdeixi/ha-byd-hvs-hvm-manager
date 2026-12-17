@@ -32,6 +32,7 @@ MODUS, EINGRIFF = "input_select.akku_modus", "input_boolean.akku_bremse_eingriff
 BSTUFE, BGRENZE = "input_select.akku_lade_bremse", "input_number.akku_bremse_grenze"
 STM, PVL = "select.steuermodus", "number.pv_ladegrenze"
 BACKUP, NETZ = "binary_sensor.notstrom", "sensor.netzstatus"
+TUERME = "sensor.byd_towers"  # Vorgabe des Blueprints (ab 1.63.0); in allen Szenarien 2 Türme, wenn nicht anders gesetzt
 PV, BLOCK, AUTO = "pv_charge_limit", "block_discharging", "auto"
 OPTIONEN = [AUTO, PV, "charge_from_grid", "discharge_to_grid", BLOCK, "block_charging"]
 ST = (None, "steuerung")  # von einer anderen Automation geschaltet
@@ -52,7 +53,7 @@ class Welt(B.Welt):
                      MERKER: k.get("merker", ""), MODUS: k.get("modus", "Automatik"), EINGRIFF: k.get("eingriff", "off"),
                      BSTUFE: k.get("bstufe", "Aus"), BGRENZE: str(float(k.get("bgrenze", 0))), STM: wr,
                      PVL: str(float(pvl)) if pvl != "unavailable" else pvl, BACKUP: k.get("backup", "off"),
-                     NETZ: k.get("netz", "on_grid")}.items():
+                     NETZ: k.get("netz", "on_grid"), TUERME: k.get("tuerme", "2")}.items():
             self.set(e, v, None, init=True)
         self.attrs[STM] = {"options": list(OPTIONEN)}
         self.attrs[PVL] = {"min": 0.0, "max": self.maxw, "step": 100.0}
@@ -64,7 +65,7 @@ class Welt(B.Welt):
         return {"soc_entity": SOC, "power_entity": POWER, "cap_mode_entity": STUFE, "cap_values_entity": WERTE,
                 "cap_memo_entity": MERKER, "mode_entity": MODUS, "brake_active_entity": EINGRIFF, "brake_mode_entity": BSTUFE,
                 "brake_limit_entity": BGRENZE, "storage_mode_entity": STM, "pv_limit_entity": PVL,
-                "backup_entities": [BACKUP], "grid_status_entities": [NETZ]}
+                "backup_entities": [BACKUP], "grid_status_entities": [NETZ], "towers_entity": TUERME}
 
     def _leistung(self):
         laden = self.pv
@@ -136,7 +137,7 @@ def fabrik(e, sprache):
     r = LG.LadeGrenzeRollen(soc=SOC, leistung=POWER, stufe=STUFE, merker=MERKER, modus=MODUS, steuermodus=STM, pv_grenze=PVL,
                             werte=e.get("cap_values_entity", WERTE), bremse_eingriff=EINGRIFF, bremse_stufe=BSTUFE,
                             bremse_grenze=BGRENZE, backup=tuple(e.get("backup_entities", [BACKUP])),
-                            netzstatus=tuple(e.get("grid_status_entities", [NETZ])))
+                            netzstatus=tuple(e.get("grid_status_entities", [NETZ])), tuerme=e.get("towers_entity", TUERME))
     skript = e["release_actions"][0]["action"] if e.get("release_actions") else None
     return LG.LadeGrenze(r, LG.LadeGrenzeEinstellungen(opt_auto=e.get("option_auto", AUTO), opt_pv_grenze=e.get("option_pv_limit", PV),
                                                        opt_sperren=e.get("option_block", BLOCK), skript=skript, sprache=sprache))
@@ -540,6 +541,34 @@ def szenarien():  # noqa: C901, PLR0915
         4, c74, merker='{"s":"an","w":5000,"t":1}', wr=PV, pvl=5000, bstufe="Aktiv",
         ereignisse=[(20, BGRENZE, "3000.0", (None, "lade_bremse")), (20, PVL, "3000.0", (None, "lade_bremse")),
                     (100, BGRENZE, "0.0", (None, "lade_bremse"))])
+
+    # ---- Grenze je Turm (1.x 1.63.0, Z-070) ----
+    def je_turm(soll, kw_text):
+        def c(s):
+            return zahlen(s)[-1:] == [soll] and s.st[STM] == PV, f"Zahlen {zahlen(s)}, Logbuch {s.logbuch}"
+        return c
+    add("75 je Turm, 2 Türme, 3 kW: 6 kW", 3, je_turm(6000, ""), pv=13000, werte='{"p":3000,"t":1}')
+    add("76 je Turm, 4 Türme, 4 kW: 16 kW, höchstens das Maximum der Zahl", 3, je_turm(12800, ""), pv=13000, tuerme="4",
+        werte='{"p":4000,"t":1}')
+    add("77 je Turm, Anzahl nicht verfügbar: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="unavailable", werte='{"p":3000,"t":1}')
+    add("78 je Turm, Anzahl 5: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="5", werte='{"p":3000,"t":1}')
+    add("79 je Turm, Anzahl 0: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="0", werte='{"p":3000,"t":1}')
+    add("80 nicht je Turm (t = 0), 2 Türme: 3 kW", 3, je_turm(3000, ""), pv=13000, werte='{"p":3000,"t":0}')
+    add("81 je Turm als Text „1“, Anzahl „3.0“: 9 kW", 3, je_turm(9000, ""), pv=13000, tuerme="3.0", werte='{"p":3000,"t":"1"}')
+    add("82 je Turm, 3 Türme, 30 W: erst mal 3, dann mindestens 100 W", 3, je_turm(100, ""), pv=13000, tuerme="3",
+        werte='{"p":30,"t":1}')
+    add("83 je Turm, 1 Turm, 40 W: mindestens 100 W", 3, je_turm(100, ""), pv=13000, tuerme="1", werte='{"p":40,"t":1}')
+    add("83b je Turm, Anzahl „2.5“: abgeschnitten auf 2 Türme", 3, je_turm(6000, ""), pv=13000, tuerme="2.5", werte='{"p":3000,"t":1}')
+
+    def c84(s):
+        return zahlen(s) == [10000] and bool(logs(s, "auf 10 kW ·", "to 10 kW ·")), f"Zahlen {zahlen(s)}, Logbuch {s.logbuch}"
+    add("84 je Turm, 2 Türme, 6 kW, Maximum der Zahl 10 kW: nach dem Wählen gekürzt", 4, c84, pv=13000, max=10000,
+        werte='{"p":6000,"t":1}')
+
+    def c85(s):
+        return zahlen(s)[-1:] == [6000] and bool(logs(s, "jetzt auf 6 kW (geändert)", "to 6 kW now")), f"Logbuch {s.logbuch}"
+    add("85 je Turm in der Karte eingeschaltet: sofort nachstellen", 4, c85, pv=13000, werte='{"p":3000,"t":0}',
+        ereignisse=[(100, WERTE, '{"p":3000,"s":80,"a":0,"t":1}', U)])
     return R
 
 

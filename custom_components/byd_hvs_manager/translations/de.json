@@ -347,14 +347,16 @@
               "lg_stufe": "Schalter in der Karte (Helfer)",
               "lg_werte": "Werte der Lade-Grenze (Karte)",
               "lg_merker": "Merker der Lade-Grenze (intern)",
+              "lg_tuerme": "Anzahl Türme",
               "lg_backup": "Notstrom aktiv",
               "lg_netzstatus": "Netzstatus",
               "lg_skript": "Skript nach dem Lösen"
             },
             "data_description": {
               "lg_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt. Die Lade-Bremse liest ihn auch.",
-              "lg_werte": "Leistung, Ladestand und „immer“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
+              "lg_werte": "Leistung, Ladestand, „immer“ und „je Turm“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
               "lg_merker": "Interner Speicher: merkt sich, ob die Lade-Grenze gerade begrenzt. Die Lade-Bremse liest ihn auch. Leer = der Helfer, den die Karte anlegt.",
+              "lg_tuerme": "Nur für „Grenze je Turm“ (Karte). Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = sensor.byd_towers (byd_hvs). Heißt der Sensor bei dir anders (z. B. mit Seriennummer), hier eintragen.",
               "lg_backup": "Leer = die aus „Laden & Halten“.",
               "lg_netzstatus": "Leer = die aus „Laden & Halten“.",
               "lg_skript": "Freiwillig, läuft nach jedem Lösen."
@@ -427,11 +429,13 @@
               "ns_stufe1_leistung": "Stufe 1 – Leistung",
               "ns_stufe2_spannung": "Stufe 2 ab höchster Zelle",
               "ns_stufe2_leistung": "Stufe 2 – Leistung",
-              "ns_hinweis": "Hinweis, wenn bis zur Höchstdauer weniger bleibt als"
+              "ns_hinweis": "Hinweis, wenn bis zur Höchstdauer weniger bleibt als",
+              "ns_je_turm": "Leistung je Turm"
             },
             "data_description": {
               "ns_stufe2_spannung": "Vorläufig – aus wenigen Ladungen mit rund 1,2 kW.",
-              "ns_hinweis": "Geprüft beim Erreichen von Stufe 1 – mit weniger Leistung dauert der Rest länger. 0 = kein Hinweis."
+              "ns_hinweis": "Geprüft beim Erreichen von Stufe 1 – mit weniger Leistung dauert der Rest länger. 0 = kein Hinweis.",
+              "ns_je_turm": "An: Die Leistungen der Stufen gelten je Turm (mal Anzahl Türme). Aus: für den ganzen Akku. Die Karte kann es umstellen."
             }
           },
           "entitaeten": {
@@ -442,13 +446,15 @@
               "ns_zellen": "Zellen je Modul",
               "ns_stufe": "Schalter in der Karte (Helfer)",
               "ns_merker": "Merker des sanften Netzladens (intern)",
-              "ns_werte": "Feineinstellungen (Karte)"
+              "ns_werte": "Feineinstellungen (Karte)",
+              "ns_tuerme": "Anzahl Türme"
             },
             "data_description": {
               "ns_zelle_nr": "Freiwillig, für den Zellnamen im Logbuch (z. B. M2.29).",
               "ns_zellen": "Freiwillig; ohne gültigen Wert gelten 32 Zellen je Modul.",
               "ns_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
-              "ns_merker": "Interner Speicher: merkt sich die erreichte Stufe. Leer = der Helfer, den die Karte anlegt."
+              "ns_merker": "Interner Speicher: merkt sich die erreichte Stufe. Leer = der Helfer, den die Karte anlegt.",
+              "ns_tuerme": "Nur für „Leistung je Turm“. Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = sensor.byd_towers (byd_hvs). Heißt der Sensor bei dir anders (z. B. mit Seriennummer), hier eintragen."
             }
           }
         }
@@ -654,7 +660,7 @@
           }
         },
         "data_description": {
-          "rn_anderer_wr": "Nur nötig, wenn die Notstromreserve nicht von fronius_modbus kommt und die Stufe „Aktiv“ ist. Die Funktion schreibt an einer HVS rund 3-mal am Tag, nimmt der Wechselrichter den Wert nicht an, alle 5 Minuten."
+          "rn_anderer_wr": "Nur nötig, wenn die Notstromreserve nicht von fronius_modbus kommt und die Stufe „Aktiv“ ist. Die Funktion schreibt an einer HVS rund 3-mal am Tag. Nimmt der Wechselrichter den Wert nicht an, versucht sie es 30 Minuten lang alle 5 Minuten, danach einmal je Stunde."
         }
       },
       "winter": {

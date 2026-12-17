@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "fa55ba9"; // Paket 1.53.0 (B-102); im Tag v1.53.0 gleich
+const BP_COMMIT = process.env.BP_COMMIT || "9a2dd51"; // v1.63.0 (je Turm; Z-070)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -379,6 +379,25 @@ const alt11 = await ablauf();
 check("1.x: gleiche Schreibvorgänge wie 2.0", J(alt11.liste) === J(neu11.liste), J({ bp: alt11.liste, neu: neu11.liste }));
 check("1.x: gleiches Logbuch wie 2.0", J(alt11.log) === J(neu11.log), J({ bp: alt11.log, neu: neu11.log }));
 await svc("automation", "turn_off", { entity_id: ALT });
+
+// ---- 12) Grenze je Turm (Z-070, 1.x 1.63.0): Werte „t“ = 1 → Grenze mal Anzahl Türme; t = 0 → wieder einfach ----
+const TUERME = "sensor.test_tuerme";
+await sensor(TUERME, 2);
+await ruhe();
+check("je Turm: Dialog mit Anzahl Türme", (await bremsen("aktiv", "aus", LB_EIGEN, { lg_tuerme: TUERME })).type === "create_entry");
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "bremsen" });
+check("je Turm: Anzahl Türme gespeichert", J(f.data_schema || []).includes(TUERME), "");
+await bremsen("aktiv", "aus", LB_EIGEN, { lg_tuerme: TUERME });
+await svc("input_text", "set_value", { entity_id: WERTE, value: '{"p": 2000, "t": 1}' });
+await fenster([22, 40], [52, 59], [0, 10]);
+await laden(5200);
+check("je Turm, 2 Türme: PV-Ladegrenze 2 × 2000 = 4000", (await bis(async () => (await wert(SM)) === "pv_charge_limit"
+  && Number(await wert(PVL)) === 4000, 45000)) !== null, J({ sm: await wert(SM), pvl: await wert(PVL), m: await merker() }));
+await svc("input_text", "set_value", { entity_id: WERTE, value: '{"p": 2000, "t": 0}' });
+check("Karte t = 0: PV-Ladegrenze wieder 2000", (await bis(async () => Number(await wert(PVL)) === 2000, 45000)) !== null,
+  J({ pvl: await wert(PVL), m: await merker() }));
+await bremsen("aus");
 
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_lade_grenze", { method: "DELETE" });

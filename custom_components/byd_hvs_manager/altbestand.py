@@ -608,7 +608,10 @@ def sanft_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
         wert = eingaben.get(feld)
         if isinstance(wert, str) and wert.strip():
             optionen[opt] = wert.strip()
-        elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
+        elif isinstance(wert, bool):
+            if feld == "per_tower":  # „Leistung je Turm“ (1.x 1.63.0)
+                optionen[opt] = wert
+        elif isinstance(wert, (int, float)):
             optionen[opt] = wert
     return optionen
 

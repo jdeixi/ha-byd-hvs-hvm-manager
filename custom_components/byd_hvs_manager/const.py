@@ -241,6 +241,7 @@ LADE_GRENZE_ROLLEN = {  # Option → (Feld in lade_grenze_kern.LadeGrenzeRollen,
     "lg_stufe": ("stufe", "input_select.akku_lade_grenze", True),
     "lg_werte": ("werte", "input_text.akku_lade_grenze_werte", False),
     "lg_merker": ("merker", "input_text.akku_lade_grenze_merker", True),
+    "lg_tuerme": ("tuerme", "sensor.byd_towers", False),  # Anzahl Türme für „Grenze je Turm“ (1.x 1.63.0, Z-070)
 }
 LADE_GRENZE_LISTEN = {"lg_backup": ("backup", "lh_backup"), "lg_netzstatus": ("netzstatus", "lh_netzstatus")}
 # Eingaben des Blueprints fronius_akku_lade_grenze (1.x) → Option: die eigenen und die, die der Dialog „Bremsen“ im
@@ -248,7 +249,7 @@ LADE_GRENZE_LISTEN = {"lg_backup": ("backup", "lh_backup"), "lg_netzstatus": ("n
 LADE_GRENZE_BP_EINGABEN = {"cap_mode_entity": "lg_stufe", "cap_values_entity": "lg_werte", "cap_memo_entity": "lg_merker",
                            "backup_entities": "lg_backup", "grid_status_entities": "lg_netzstatus",
                            "pv_limit_entity": "lb_pv_grenze", "power_entity": "lb_leistung", "brake_mode_entity": "lb_stufe",
-                           "brake_limit_entity": "lb_grenze", "option_pv_limit": "lb_opt_pv"}
+                           "brake_limit_entity": "lb_grenze", "option_pv_limit": "lb_opt_pv", "towers_entity": "lg_tuerme"}
 
 # Entlade-Bremse (2.0, Baustein 2 – entlade_bremse.py, entlade_bremse_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
 # „Bremsen“. Der Helfer „Stufe der Entlade-Bremse“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam mit der
@@ -329,7 +330,9 @@ SANFT_ROLLEN = {  # Option → (Feld in netzladen_sanft_kern.SanftRollen, Vorgab
     "ns_stufe": ("stufe", "input_select.akku_netzladen_sanft", True),
     "ns_merker": ("merker", "input_text.akku_netzladen_sanft_merker", True),
     "ns_werte": ("werte", "input_text.akku_netzladen_sanft_werte", False),
+    "ns_tuerme": ("tuerme", "sensor.byd_towers", False),  # Anzahl Türme für „Leistung je Turm“ (1.x 1.63.0, Z-070)
 }
+CONF_NS_JE_TURM = "ns_je_turm"  # Leistungen der Stufen je Turm (Eingabe per_tower; die Karte überschreibt sie mit „t“)
 SANFT_EINSTELLUNGEN = {  # Option → (Feld in netzladen_sanft_kern.SanftEinstellungen, Vorgabe)
     "ns_stufe1_spannung": ("stufe1_spannung", 3.4), "ns_stufe1_leistung": ("stufe1_leistung", 1200),
     "ns_stufe2_spannung": ("stufe2_spannung", 3.41), "ns_stufe2_leistung": ("stufe2_leistung", 600),
@@ -340,7 +343,8 @@ SANFT_EINSTELLUNGEN = {  # Option → (Feld in netzladen_sanft_kern.SanftEinstel
 SANFT_BP_EINGABEN = {"cell_max_entity": "ns_zelle_max", "cell_max_no_entity": "ns_zelle_nr",
                      "cells_per_module_entity": "ns_zellen", "stage_entity": "ns_stufe", "memo_entity": "ns_merker",
                      "values_entity": "ns_werte", "stage1_voltage": "ns_stufe1_spannung", "stage1_power": "ns_stufe1_leistung",
-                     "stage2_voltage": "ns_stufe2_spannung", "stage2_power": "ns_stufe2_leistung", "hint_minutes": "ns_hinweis"}
+                     "stage2_voltage": "ns_stufe2_spannung", "stage2_power": "ns_stufe2_leistung", "hint_minutes": "ns_hinweis",
+                     "towers_entity": "ns_tuerme", "per_tower": CONF_NS_JE_TURM}
 
 # Zeitplan (2.0, Baustein 3 – zeitplan.py, zeitplan_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Zeitplan“. Der
 # Helfer „Stufe Zeitplan“ von 1.x bleibt eine Rolle (die Karte schaltet ihn, die Karte schreibt auch die Zeiten).

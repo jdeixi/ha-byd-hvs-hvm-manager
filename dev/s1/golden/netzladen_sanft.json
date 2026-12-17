@@ -83,6 +83,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -150,6 +151,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -220,6 +222,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -269,6 +272,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -306,6 +310,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -322,6 +327,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -393,6 +399,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -444,6 +451,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -522,6 +530,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -580,6 +589,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -667,6 +677,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -734,6 +745,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -812,6 +824,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -870,6 +883,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -940,6 +954,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -989,6 +1004,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1071,6 +1087,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1138,6 +1155,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1228,6 +1246,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1298,6 +1317,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1346,6 +1366,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1379,6 +1400,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1467,6 +1489,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1534,6 +1557,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1592,6 +1616,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"m\": 0}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1634,6 +1659,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"m\": 0}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1694,6 +1720,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1736,6 +1763,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1793,6 +1821,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 3.38, \"p\": 1500}",
      "number.netz_ladeleistung": "1500.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.385",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1835,6 +1864,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 3.38, \"p\": 1500}",
      "number.netz_ladeleistung": "1500.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.385",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1914,6 +1944,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 3.0, \"p\": 50, \"q\": \"700\", \"v\": 9}",
      "number.netz_ladeleistung": "100.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.560",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -1972,6 +2003,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 3.0, \"p\": 50, \"q\": \"700\", \"v\": 9}",
      "number.netz_ladeleistung": "100.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.560",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2029,6 +2061,7 @@
      "input_text.akku_netzladen_sanft_werte": "{kaputt",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2071,6 +2104,7 @@
      "input_text.akku_netzladen_sanft_werte": "{kaputt",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2164,6 +2198,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "700.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2231,6 +2266,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "700.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2288,6 +2324,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2330,6 +2367,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2371,6 +2409,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.300",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2404,6 +2443,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.300",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2433,6 +2473,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2455,6 +2496,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2496,6 +2538,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "unavailable",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2529,6 +2572,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "unavailable",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2559,6 +2603,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "4.500",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2575,6 +2620,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "4.500",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2619,6 +2665,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.380",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2652,6 +2699,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.380",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2679,6 +2727,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2695,6 +2744,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2749,6 +2799,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2791,6 +2842,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2823,6 +2875,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2839,6 +2892,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2901,6 +2955,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2943,6 +2998,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -2999,6 +3055,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.420",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3041,6 +3098,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.420",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3098,6 +3156,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.389",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3140,6 +3199,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.389",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3198,6 +3258,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3240,6 +3301,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3302,6 +3364,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3344,6 +3407,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3394,6 +3458,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "unavailable",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "48",
      "sensor.zellen_je_modul": "24"
@@ -3427,6 +3492,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "unavailable",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "48",
      "sensor.zellen_je_modul": "24"
@@ -3469,6 +3535,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3495,6 +3562,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3551,6 +3619,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3592,6 +3661,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3649,6 +3719,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 3.36, \"u\": 3.45}",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3691,6 +3762,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 3.36, \"u\": 3.45}",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3716,6 +3788,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "discharge_to_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.420",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3732,6 +3805,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "discharge_to_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.420",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3846,6 +3920,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -3922,6 +3997,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4000,6 +4076,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"p\": 900}",
      "number.netz_ladeleistung": "900.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4058,6 +4135,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"p\": 900}",
      "number.netz_ladeleistung": "900.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4079,6 +4157,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4095,6 +4174,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4127,6 +4207,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4143,6 +4224,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4166,6 +4248,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4182,6 +4265,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4222,6 +4306,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4255,6 +4340,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4329,6 +4415,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4380,6 +4467,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "auto",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4456,6 +4544,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.433",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4523,6 +4612,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "600.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.433",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4588,6 +4678,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4630,6 +4721,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4698,6 +4790,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.401",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4740,6 +4833,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.401",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4825,6 +4919,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "unavailable",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.380",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4874,6 +4969,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "unavailable",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.380",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4931,6 +5027,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1215.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -4973,6 +5070,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1215.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5030,6 +5128,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 9}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5072,6 +5171,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 9}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5152,6 +5252,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 9}",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5210,6 +5311,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"v\": 9}",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5267,6 +5369,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 9, \"v\": 9}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5309,6 +5412,7 @@
      "input_text.akku_netzladen_sanft_werte": "{\"u\": 9, \"v\": 9}",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.520",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5348,6 +5452,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5374,6 +5479,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5413,6 +5519,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5439,6 +5546,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.350",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5470,6 +5578,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5486,6 +5595,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "2000.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5534,6 +5644,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1210.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5567,6 +5678,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1210.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5624,6 +5736,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5666,6 +5779,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5724,6 +5838,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1151.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5766,6 +5881,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1151.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5864,6 +5980,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5936,6 +6053,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "3.400",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -5977,6 +6095,7 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "nan",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
@@ -6010,7 +6129,1572 @@
      "input_text.akku_netzladen_sanft_werte": "",
      "number.netz_ladeleistung": "1200.0",
      "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
      "sensor.zelle_max": "nan",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "58 je Turm (Karte, t = 1), 2 Türme: 2400 W, dann 1200 W",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1}",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 2400 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 2400 → 1200 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 2400 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 2400 → 1200 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "59 je Turm (Eingabe), 2 Türme: 2400 W, dann 1200 W",
+   "minuten": 4,
+   "welt": {
+    "eingaben": {
+     "per_tower": true
+    },
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 2400 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 2400 → 1200 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 2400 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 2400 → 1200 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "60 Eingabe je Turm, Karte t = 0: wie bisher",
+   "minuten": 4,
+   "welt": {
+    "eingaben": {
+     "per_tower": true
+    },
+    "werte": "{\"t\": 0}",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 0}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 1200 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 1200 → 600 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 0}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "61 je Turm, Anzahl nicht verfügbar: ein Turm",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1}",
+    "tuerme": "unavailable",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "unavailable",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 1200 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 1200 → 600 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "unavailable",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "62 je Turm, Anzahl 5: ein Turm",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1}",
+    "tuerme": "5",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "5",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 1200 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 1200 → 600 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "5",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "63 je Turm, 2 Türme, Stufe 1 50 W: erst mindestens 100 W, dann mal 2 (Stufe 2 mit 1200 W senkt nicht mehr)",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1, \"p\": 50}",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "Stufe erreicht, Netz-Ladeleistung 200 W ist schon nicht höher (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1, \"p\": 50}",
+     "number.netz_ladeleistung": "200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 200 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "Step reached, grid charge power 200 W is not higher anyway (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1, \"p\": 50}",
+     "number.netz_ladeleistung": "200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "64 je Turm als Text „1“, Anzahl „3.0“: 3600 W, dann 1800 W",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": \"1\"}",
+    "tuerme": "3.0",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 3600, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 3600 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 3600
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1800, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 3600 → 1800 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1800
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1800, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": \"1\"}",
+     "number.netz_ladeleistung": "1800.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "3.0",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 3600, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 3600 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 3600
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1800, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 3600 → 1800 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1800
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1800, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": \"1\"}",
+     "number.netz_ladeleistung": "1800.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "3.0",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "65 t = true (keine Zahl): die Eingabe gilt (aus)",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": true}",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": true}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 1200, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 1200 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 1200 → 600 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 600
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 600, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": true}",
+     "number.netz_ladeleistung": "600.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "65b je Turm, Anzahl „2.5“: abgeschnitten auf 2 Türme",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1}",
+    "tuerme": "2.5",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 2400 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 2400 → 1200 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2.5",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 2400, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 2400 W (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      50,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 2400 → 1200 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1200
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 1200, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1}",
+     "number.netz_ladeleistung": "1200.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "2.5",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   }
+  },
+  {
+   "name": "66 je Turm, 4 Türme, Stufe 1 2000 W: 8000 W senkt die 5 kW nicht, erst Stufe 2 mit 2400 W",
+   "minuten": 4,
+   "welt": {
+    "werte": "{\"t\": 1, \"p\": 2000}",
+    "tuerme": "4",
+    "leistung": 5000,
+    "netz": 5000,
+    "ereignisse": [
+     [
+      20,
+      "sensor.zelle_max",
+      "3.400",
+      null
+     ],
+     [
+      100,
+      "sensor.zelle_max",
+      "3.410",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 5000, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "Stufe erreicht, Netz-Ladeleistung 5000 W ist schon nicht höher (Stufe 1) · höchste Zelle M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 2400, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Akku Sanftes Netzladen",
+      "senkt Netz-Ladeleistung 5000 → 2400 W (Stufe 2) · höchste Zelle M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 2400, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1, \"p\": 2000}",
+     "number.netz_ladeleistung": "2400.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "4",
+     "sensor.zelle_max": "3.410",
+     "sensor.zelle_nr": "40",
+     "sensor.zellen_je_modul": "32"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      50,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 1, \"p\": 5000, \"t\": 1796830250}"
+      }
+     ],
+     [
+      50,
+      "logbuch",
+      "Battery gentle grid charging",
+      "Step reached, grid charge power 5000 W is not higher anyway (step 1) · highest cell M2.8 3.400 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzladen_sanft_merker",
+      {
+       "value": "{\"s\": 2, \"p\": 2400, \"t\": 1796830330}"
+      }
+     ],
+     [
+      130,
+      "logbuch",
+      "Battery gentle grid charging",
+      "lowers grid charge power 5000 → 2400 W (step 2) · highest cell M2.8 3.410 V",
+      "input_select.akku_netzladen_sanft"
+     ],
+     [
+      130,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2400
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_steuerung_ende": "2026-12-09 18:30:00",
+     "input_number.akku_ladeleistung": "5000.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_text.akku_netzladen_sanft_merker": "{\"s\": 2, \"p\": 2400, \"t\": 1796830330}",
+     "input_text.akku_netzladen_sanft_werte": "{\"t\": 1, \"p\": 2000}",
+     "number.netz_ladeleistung": "2400.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.byd_towers": "4",
+     "sensor.zelle_max": "3.410",
      "sensor.zelle_nr": "40",
      "sensor.zellen_je_modul": "32"
     }

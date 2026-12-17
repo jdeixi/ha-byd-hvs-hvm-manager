@@ -36,7 +36,7 @@ from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
-                    NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
+                    NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN, CONF_NS_JE_TURM,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AKTIV, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
@@ -228,7 +228,7 @@ _EB_ZAHLEN = {"eb_schwelle": (2.9, 3.2, 0.01, "V"), "eb_max_soc": (5, 50, 1, "%"
 
 # Lade-Grenze (aus 1.x 1.53.0): Dialog „Bremsen“, dritter Abschnitt, eigene Stufe. PV-Ladebegrenzung, Akku-Leistung, Stufe und
 # Grenze der Bremse und die Option „PV-Ladebegrenzung“ stehen im Abschnitt Lade-Bremse (eine Option je Entität).
-_LG_ENT = {"lg_stufe": "input_select", "lg_werte": "input_text", "lg_merker": "input_text"}
+_LG_ENT = {"lg_stufe": "input_select", "lg_werte": "input_text", "lg_merker": "input_text", "lg_tuerme": "sensor"}
 _LG_LISTEN = {"lg_backup": "binary_sensor", "lg_netzstatus": "sensor"}
 
 
@@ -314,7 +314,7 @@ _VL_ZAHLEN = {"vl_ladeleistung": (300, 12800, 100, "W"), "vl_hoechstdauer": (1, 
 
 # Sanftes Netzladen (Baustein 3): eigener Dialog, eigene Stufe
 _NS_ENT = {"ns_zelle_max": "sensor", "ns_zelle_nr": "sensor", "ns_zellen": "sensor", "ns_stufe": "input_select",
-           "ns_merker": "input_text", "ns_werte": "input_text"}
+           "ns_merker": "input_text", "ns_werte": "input_text", "ns_tuerme": "sensor"}
 _NS_ZAHLEN = {"ns_stufe1_spannung": (3.35, 3.5, 0.005, "V"), "ns_stufe1_leistung": (100, 12800, 50, "W"),
               "ns_stufe2_spannung": (3.35, 3.55, 0.005, "V"), "ns_stufe2_leistung": (100, 12800, 50, "W"),
               "ns_hinweis": (0, 180, 5, "min")}
@@ -326,9 +326,10 @@ def _sanft_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
 
-    zahlen = {vol.Required(opt, default=wert(opt, SANFT_EINSTELLUNGEN[opt][1])): NumberSelector(NumberSelectorConfig(
+    zahlen: dict[Any, Any] = {vol.Required(opt, default=wert(opt, SANFT_EINSTELLUNGEN[opt][1])): NumberSelector(NumberSelectorConfig(
         min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
         for opt, (lo, hi, schritt, einheit) in _NS_ZAHLEN.items()}
+    zahlen[vol.Required(CONF_NS_JE_TURM, default=wert(CONF_NS_JE_TURM, False) is True)] = BooleanSelector()
     ent = {vol.Optional(opt, description={"suggested_value": wert(opt, SANFT_ROLLEN[opt][1])}):
            EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _NS_ENT.items()}
     return vol.Schema({

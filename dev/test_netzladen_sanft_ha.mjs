@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "9a2dd51"; // v1.63.0 (je Turm; Z-070)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -278,6 +278,40 @@ check("1.x: gleiche Zwischenstände wie 2.0", J({ ...s6, m1: { ...s6.m1, t: 0 },
 check("1.x: gleiches Logbuch wie 2.0", J(nsZeilen(await logbuch(t6))) === J(log4), J({ bp: nsZeilen(await logbuch(t6)), neu: log4 }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
+
+// ---- 7) Leistung je Turm (Z-070, 1.x 1.63.0): Dialog speichert Schalter und Anzahl Türme, die Stufen gelten mal Türme ----
+const TUERME = "sensor.test_tuerme";
+await sensor(TUERME, 2);
+const ENT7 = { ns_zelle_max: ZMAX, ns_zelle_nr: ZNR, ns_zellen: ZJM, ns_tuerme: TUERME };
+check("je Turm: Dialog aktiv, Stufe 1 800 W, je Turm, Anzahl Türme", (await optionen("netzladen_sanft", { sanft_stufe: "aktiv",
+  einstellungen: { ...EINST, ns_stufe1_leistung: 800, ns_je_turm: true }, entitaeten: ENT7 })).type === "create_entry");
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "netzladen_sanft" });
+const vorschlag = (schema, name) => { for (const x of schema || []) { if (x.name === name) return x.description?.suggested_value; const y = vorschlag(x.schema, name); if (y !== undefined) return y; } return undefined; };
+check("je Turm: Schalter und Anzahl Türme gespeichert", vorgabe(f.data_schema, "ns_je_turm") === true
+  && vorschlag(f.data_schema, "ns_tuerme") === TUERME, J({ t: vorgabe(f.data_schema, "ns_je_turm"), n: vorschlag(f.data_schema, "ns_tuerme") }));
+await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { sanft_stufe: "aktiv",
+  einstellungen: { ...EINST, ns_stufe1_leistung: 800, ns_je_turm: true }, entitaeten: ENT7 });
+await sleep(1500);
+await ruhe();
+const t7 = await haJetzt();
+check("je Turm: Laden aus Netz mit 2000 W", (await laden()) !== null);
+await zelle(3.40);
+check("je Turm, 2 Türme: Stufe 1 = 2 × 800 = 1600 W", (await bis(async () => (await nl()) === 1600, 70000)) !== null,
+  J({ nl: await wert(NL), log: nsZeilen(await logbuch(t7)) }));
+await zelle(3.41);
+check("je Turm, 2 Türme: Stufe 2 = 2 × 600 = 1200 W", (await bis(async () => (await nl()) === 1200, 70000)) !== null,
+  J({ nl: await wert(NL), log: nsZeilen(await logbuch(t7)) }));
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+await ruhe();
+await svc("input_text", "set_value", { entity_id: WERTE, value: '{"t": 0}' });
+check("Karte schaltet „je Turm“ aus (t = 0): Laden aus Netz", (await laden()) !== null);
+await zelle(3.40);
+check("Karte t = 0: Stufe 1 wieder 800 W", (await bis(async () => (await nl()) === 800, 70000)) !== null,
+  J({ nl: await wert(NL), log: nsZeilen(await logbuch(t7)) }));
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+await ruhe();
+check("je Turm wieder aus (Dialog)", (await sanft("aus", { ns_je_turm: false })).type === "create_entry");
 
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_sanft", { method: "DELETE" });

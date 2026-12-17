@@ -253,6 +253,10 @@ oft wochenlang nicht.
 Beim Laden aus dem Netz greift die Lade-Bremse nicht. Dafür gibt es diese Funktion: Steigt die höchste Zelle am Ende,
 senkt sie die Leistung. Ab 3,40 V auf 1.200 W, ab 3,41 V auf 600 W.
 
+Bei mehreren Türmen kannst du **Leistung je Turm** einschalten (Dialog oder Karte). Dann gelten die Leistungen je Turm,
+mal der Anzahl Türme. Am Ladeende schaltet oft ein Turm vor dem anderen ab; der andere bekommt dann allein die ganze
+Leistung. Die Anzahl Türme liest 2.0 aus `sensor.byd_towers`. Heißt der Sensor bei dir anders, trag ihn im Dialog ein.
+
 Das Laden dauert etwas länger. Ob es den Zellen wirklich hilft, ist nicht belegt.
 
 ## Netzladen nach Strompreis
@@ -292,7 +296,8 @@ Sie arbeitet nur im Akku-Modus „Automatik“.
 ## Lade-Grenze
 
 Der Akku lädt aus PV höchstens mit **5 kW**, ab einem Ladestand von **80 %** oder immer. Was er nicht nimmt, geht ins
-Netz. Die Werte stellst du in der Karte.
+Netz. Die Werte stellst du in der Karte. Mit **Grenze je Turm** gilt die Grenze je Turm, mal der Anzahl Türme
+(Anzahl Türme wie beim sanften Netzladen, im Menü „Bremsen“ änderbar).
 
 Sie greift erst, wenn der Akku nahe an der Grenze lädt. Die Lade-Bremse hat Vorrang. Die **PV-Ladebegrenzung** stellst
 du im Menü „Bremsen“ im Abschnitt Lade-Bremse ein, auch wenn die Lade-Bremse aus bleibt.
@@ -373,7 +378,8 @@ beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
   laufendes Schreiben gedacht. Erkennt 2.0 einen dieser Hersteller (am Namen der Zahl, an der Integration oder am Gerät),
   lässt der Dialog „Aktiv“ nicht zu. Erkennt 2.0 ihn nicht, gilt die Warnung trotzdem.
 - **Andere:** „Aktiv“ erst nach dem Häkchen „Anderer Wechselrichter: Warnung gelesen“. Die Funktion schreibt an einer
-  HVS rund 3-mal am Tag, nimmt der Wechselrichter den Wert nicht an, alle 5 Minuten.
+  HVS rund 3-mal am Tag. Nimmt der Wechselrichter den Wert nicht an, versucht sie es 30 Minuten lang alle 5 Minuten,
+  danach einmal je Stunde.
 - „Nur beobachten“ schreibt nichts in den Wechselrichter. Das Logbuch zeigt, was die Funktion getan hätte.
 
 ## Lastspitzen

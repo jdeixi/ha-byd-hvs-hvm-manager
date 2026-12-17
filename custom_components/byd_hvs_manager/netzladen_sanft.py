@@ -21,7 +21,7 @@ from . import altbestand
 from . import netzladen_sanft_kern as NS
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
-from .const import (CONF_SANFT_STUFE, SANFT_EINSTELLUNGEN, SANFT_GEMEINSAM, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
+from .const import (CONF_NS_JE_TURM, CONF_SANFT_STUFE, SANFT_EINSTELLUNGEN, SANFT_GEMEINSAM, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS)
 from .steuerung import stufe
 
@@ -58,7 +58,8 @@ def sanft_einstellungen(options: dict[str, Any], sprache_code: str | None) -> NS
             x = float(vorgabe)
         e[feld] = _zahl(x)
     opt_laden = str(options.get("st_opt_laden") or STEUER_OPTIONEN["st_opt_laden"][1]).strip()
-    return NS.SanftEinstellungen(**e, opt_laden=opt_laden, sprache=sprache(sprache_code))
+    return NS.SanftEinstellungen(**e, opt_laden=opt_laden, je_turm=options.get(CONF_NS_JE_TURM) is True,
+                                 sprache=sprache(sprache_code))
 
 
 class SanftTreiber(AusloeserTreiber):
@@ -76,7 +77,7 @@ class SanftTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_SANFT_STUFE, "st_opt_laden", *SANFT_GEMEINSAM, *SANFT_ROLLEN, *SANFT_EINSTELLUNGEN)
+        keys = (CONF_SANFT_STUFE, "st_opt_laden", CONF_NS_JE_TURM, *SANFT_GEMEINSAM, *SANFT_ROLLEN, *SANFT_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

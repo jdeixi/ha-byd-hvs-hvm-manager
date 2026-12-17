@@ -237,15 +237,17 @@ def szenarien():  # noqa: C901 – eine lange Liste
 
     def c(s):
         return (len(logs(s, "ließ sich nicht auf 40 % stellen (steht auf 36.0)", "could not be set to 40 % (it is 36.0)")) == 2
-                and len(reserven(s)) == 14 and merker(s)["f"] == T0S + 3900), info(s)
-    add("17 Aus scheitert (Modbus): neuer Versuch alle 5 Minuten, Meldung einmal je Stunde", 66, c, res="36.0",
+                and len(logs(s, "seit 1 h, neuer Versuch in einer Stunde", "for 1 h, retrying in an hour")) == 1
+                and zeiten(s) == [30, 300, 600, 900, 1200, 1500, 1800, 3900] and merker(s)["f"] == -(T0S + 30)), info(s)
+    add("17 Aus scheitert (Modbus): 30 Minuten alle 5 Minuten, dann einmal je Stunde (ab 1.62.6)", 66, c, res="36.0",
         merker=mk(g=36), verloren=IMMER, ereignisse=[(30, STUFE, "Aus", B.U)])
 
     def c(s):
         return (len(logs(s, "Reserve ließ sich nicht auf 39 % stellen (steht auf 40.0)", "Reserve could not be set to 39 % (it is 40.0)")) == 2
-                and len(reserven(s)) == 14 and merker(s)["g"] == 40 and merker(s)["lt"] == T0S + 300), info(s)
-    add("18 Senken geht still verloren: Merker hält die Bestätigung, Meldung einmal je Stunde", 72, c, soc="38.5", werte=M0,
-        merker=mk(s=T0S - 600, q=38.5), haengt=IMMER)
+                and zeiten(s) == [300, 600, 900, 1200, 1500, 1800, 3900] and merker(s)["g"] == 40
+                and merker(s)["lt"] == T0S + 300 and merker(s)["f"] == -(T0S + 300)), info(s)
+    add("18 Senken geht still verloren: Merker hält die Bestätigung, 30 Minuten alle 5 Minuten, dann einmal je Stunde", 72, c,
+        soc="38.5", werte=M0, merker=mk(s=T0S - 600, q=38.5), haengt=IMMER)
 
     def c(s):
         return (not reserven(s) and merker(s)["g"] == 30
@@ -613,6 +615,51 @@ def szenarien():  # noqa: C901 – eine lange Liste
         werte=M0, merker=mk(v=15, g=15), haengt=IMMER)
     add("127 Noch nicht gehalten, Ladestand schon auf der Reserve: nichts anzuheben", 12, setzt(g=33, s=0, ht=0), soc="33.4", res="33.0",
         werte=M0, merker=mk(v=15, g=33))
+
+    # ---------- Schreibversuche begrenzt (1.x 1.62.6, Z-070) ----------
+    def c(s):
+        return (zeiten(s) == [300, 600, 900, 1200, 1500, 1800, 2500, 3900, 7500] and merker(s)["f"] == -(T0S + 300)
+                and len(logs(s, "seit 1 h, neuer Versuch in einer Stunde", "for 1 h, retrying in an hour")) == 2
+                and len(logs(s, "seit 2 h", "for 2 h")) == 1), info(s)
+    add("128 Fehlerserie über zwei Stunden: geänderte Untergrenze versucht sofort, danach wieder stündlich", 130, c, soc="38.5",
+        werte=M0, merker=mk(s=T0S - 600, q=38.5), haengt=IMMER, ereignisse=[(2500, UNTER, "4.0", B.U)])
+
+    def c(s):
+        return (merker(s)["f"] == -(T0S + 300) and zeiten(s) == [300, 600, 900, 1200, 1500, 1800]
+                and len(logs(s, "nach 30 Minuten nur noch einmal je Stunde", "after 30 minutes only once an hour")) == 1), info(s)
+    add("129 Alter Merker von 1.62.5 (f > 0): zählt nicht, die Serie beginnt neu", 40, c, soc="38.5", werte=M0,
+        merker=mk(s=T0S - 600, q=38.5, f=T0S - 100), haengt=IMMER)
+
+    def c(s):
+        return (zeiten(s)[-1] == 3900 and reserven(s)[-1] == 39 and merker(s)["g"] == 39 and merker(s)["f"] == 0
+                and s.st[RES] == "39.0"), info(s)
+    add("130 Wechselrichter nimmt nach 40 Minuten wieder an: nächster Versuch zur vollen Stunde, Serie endet", 70, c, soc="38.5",
+        werte=M0, merker=mk(s=T0S - 600, q=38.5), haengt=[(0, 2400)])
+
+    def c(s):
+        return zeiten(s)[-1] == 3900 and s.st[RES] == "40.0", info(s)
+    add("131 Aus scheitert 30 Minuten, dann klappt es: Reserve zurück zur vollen Stunde", 70, c, res="36.0",
+        merker=mk(g=36), verloren=[(0, 2000)], ereignisse=[(30, STUFE, "Aus", B.U)])
+
+    def c(s):
+        return merker(s)["f"] == 0 and zeiten(s) == [300, 600, 900], info(s)
+    add("132 Fehlerserie, dann ist nichts mehr zu schreiben: Serie endet (f = 0)", 30, c, soc="38.5", werte=M0,
+        merker=mk(s=T0S - 600, q=38.5), haengt=IMMER, ereignisse=[(1000, SOC, "45.0", None)])
+
+    def c(s):
+        return zeiten(s) == [300, 600, 900, 1200, 1500, 1800, 2700, 3900] and merker(s)["f"] == -(T0S + 300), info(s)
+    add("133 Fehlerserie, Neustart von Home Assistant: versucht sofort, danach wieder stündlich", 70, c, soc="38.5", werte=M0,
+        merker=mk(s=T0S - 600, q=38.5), haengt=IMMER, neustart=[2700])
+
+    def c(s):
+        return not reserven(s) and not merker_schreiben(s) and merker(s)["f"] == T0S - 100, info(s)
+    add("134 Alter Merker von 1.62.5 (f > 0), nichts zu schreiben: Merker bleibt", 12, c, merker=mk(f=T0S - 100))
+
+    def c(s):
+        return zeiten(s) == [300, 600, 900] and merker(s)["f"] == 0 and merker(s)["i"] == 1, info(s)
+    add("135 Fehlerserie beim Anheben, dann Mindestwert der Reserve über dem Ladestand: nichts mehr zu schreiben, Serie endet", 22,
+        c, soc="33.4", res="15.0", werte=M0, merker=mk(v=15, g=15, i=1), haengt=IMMER,
+        ereignisse=[(1000, RES, {"state": "15.0", "attrs": {"min": 35.0, "max": 100.0, "step": 1.0}}, None)])
     return R
 
 
