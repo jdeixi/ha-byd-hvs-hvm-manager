@@ -1,6 +1,6 @@
 {
-  "domain": "fronius_battery_manager",
-  "name": "Fronius Battery Manager",
+  "domain": "byd_hvs_manager",
+  "name": "BYD HVS/HVM Manager",
   "after_dependencies": [
     "automation",
     "logbook",
@@ -17,10 +17,10 @@
     "frontend",
     "http"
   ],
-  "documentation": "https://github.com/jdeixi/ha-fronius-battery-manager",
+  "documentation": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/jdeixi/ha-fronius-battery-manager/issues",
+  "issue_tracker": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "2.0.0b11.dev0"

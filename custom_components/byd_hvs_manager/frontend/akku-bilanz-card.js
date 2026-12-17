@@ -48,10 +48,10 @@
  */
 const AB_VERSION = "0.6.0";
 const AB_LOGGER = "byd_hvs_logger";
-// ab B-072: Die Begleit-Integration heißt in 2.0 fronius_battery_manager – gleiche Pfade unter /api/<Domain>/, gleiche
+// ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager – gleiche Pfade unter /api/<Domain>/, gleiche
 // translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
 // eingerichtet – Home Assistant führt 1.x bis zum Neustart weiter als geladen), gilt die mit Entitäten, sonst byd_hvs_logger.
-const AB_LOGGERS = [AB_LOGGER, "fronius_battery_manager"];
+const AB_LOGGERS = [AB_LOGGER, "byd_hvs_manager"];
 const abLgDom = (h) => {
   const c = h && h.config && h.config.components;
   if (!Array.isArray(c)) return null;
@@ -554,7 +554,7 @@ class AkkuBilanzCard extends HTMLElement {
     return `<div class="bydmiss">${this._e("byd.miss")} ${this._e(w, { id: r.user ? r.id : r.def, opt: "soc:" })} <a href="${url}" target="_blank" rel="noopener">${this._e("byd.link")}</a></div>`;
   }
   _hasLogger() { return !!this._lgDom(); }
-  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 fronius_battery_manager) oder null
+  // Domain der geladenen Begleit-Integration (byd_hvs_logger, in 2.0 byd_hvs_manager) oder null
   _lgDom() { return abLgDom(this._hass); }
   // Nennkapazität: capacity_kwh oder Typ × Module × Türme (byd_hvs)
   _nom() {
@@ -685,7 +685,7 @@ class AkkuBilanzCard extends HTMLElement {
     // Sensor „nutzbare Kapazität“ der Begleit-Integration: über Plattform + translation_key (die Entitäts-ID hängt am Gerätenamen
     // und an der Sprache beim Anlegen), sonst die üblichen IDs
     const d = this._lgDom() || AB_LOGGER, E = this._hass && this._hass.entities ? Object.values(this._hass.entities).find((e) => e.platform === d && e.translation_key === "nutzbare_kapazitaet") : null;
-    const nu = (E && this._s(E.entity_id)) || this._s("sensor.byd_hvs_hvm_logger_nutzbare_kapazitat") || this._s(`sensor.${AB_LOGGER}_nutzbare_kapazitat`) || this._s("sensor.fronius_battery_manager_nutzbare_kapazitat");
+    const nu = (E && this._s(E.entity_id)) || this._s("sensor.byd_hvs_hvm_logger_nutzbare_kapazitat") || this._s(`sensor.${AB_LOGGER}_nutzbare_kapazitat`) || this._s("sensor.byd_hvs_hvm_manager_nutzbare_kapazitat") || this._s("sensor.fronius_battery_manager_nutzbare_kapazitat");
     const soh = this._v(this._ent("soh"));
     const k100 = abKwh100(hours, soc, res) || (nu && Number(nu.attributes.kwh_je_100_soc)) || (nom ? (nom * (soh || 100)) / 100 : null) || 10;
     const mk = (t) => abKey(t, tz).slice(0, 7);

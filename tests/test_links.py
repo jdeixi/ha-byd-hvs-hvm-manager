@@ -13,11 +13,11 @@ import re
 import unittest
 
 _REPO = Path(__file__).resolve().parents[1]
-_ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or _REPO / "custom_components" / "fronius_battery_manager")
+_ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or _REPO / "custom_components" / "byd_hvs_manager")
 _spec = importlib.util.spec_from_file_location("fbm_const", _ORDNER / "const.py")  # ohne Imports, ohne Home Assistant
 C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
-_BASIS = "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/"
+_BASIS = "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/"
 SEITEN = [_REPO / "README.md", _REPO / "README.de.md", *sorted((_REPO / "docs").glob("*.md"))]
 
 

@@ -8,7 +8,7 @@ Steuerung, wie ihn ``treiber.py`` merkt (``letzte`` → ``fehler`` → ``dienst`
 import sys
 
 sys.path.insert(0, ".")
-from custom_components.fronius_battery_manager import diagnostics as D  # noqa: E402
+from custom_components.byd_hvs_manager import diagnostics as D  # noqa: E402
 
 fehler = gesamt = 0
 

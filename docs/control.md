@@ -96,7 +96,7 @@ This takes a few seconds, without a restart. It does not switch anything on: all
 
 ### 2. Switch battery control on
 
-**Devices & services → Fronius Battery Manager → Configure → Battery control.** Three fields are empty. Choose the
+**Devices & services → BYD HVS/HVM Manager → Configure → Battery control.** Three fields are empty. Choose the
 entities of fronius_modbus there:
 
 | Field | Entity |
@@ -273,7 +273,7 @@ All values are in the dialog. It skips when charge & hold is already running, th
 power cut is detected, the calibration aid is active, the full charge is due, the schedule uses the hours or the battery
 is already full enough. Every decision is in the logbook under "Grid charging by price".
 
-The card does not know this function yet. Set the stage in the menu or on the "Fronius Battery Manager" device. First a
+The card does not know this function yet. Set the stage in the menu or on the "BYD HVS/HVM Manager" device. First a
 few nights on **Observe only**.
 
 ## Charge brake

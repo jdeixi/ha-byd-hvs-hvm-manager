@@ -1,4 +1,4 @@
-# Fronius Battery Manager
+# BYD HVS/HVM Manager – Akku- und Wechselrichter-Steuerung
 
 > [!WARNING]
 > **In Entwicklung und nicht getestet.** Bisher ist keine Version an einer echten Anlage gelaufen, nur in
@@ -9,6 +9,9 @@
 > [Begleit-Integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration).
 
 English: [README.md](README.md)
+
+**Früher „Fronius Battery Manager“** (bis 2.0.0b10). Schon im Einsatz? Der
+[Umstieg](docs/anleitung.md#umstieg-vom-alten-namen) behält Einstellungen, Verlauf und Entitäten.
 
 Eine Integration für Home Assistant: **BYD-Akku (HVS/HVM) am Fronius GEN24** ansehen, überwachen und steuern. Karten,
 Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigene Ressourcen.
@@ -119,7 +122,7 @@ Alle Karten passen sich dem Handy an. Wer es nüchterner mag, schaltet auf die k
 ## Schnellstart
 
 1. [byd_hvs einrichten](docs/anleitung.md#byd_hvs-einrichten) und dort „Module zusammenfassen“ einschalten.
-2. [Fronius Battery Manager installieren](docs/anleitung.md#installieren-und-einrichten), Home Assistant neu starten,
+2. [BYD HVS/HVM Manager installieren](docs/anleitung.md#installieren-und-einrichten), Home Assistant neu starten,
    Integration hinzufügen.
 3. [Dashboard „BYD Akku“ anlegen](docs/anleitung.md#dashboard-anlegen).
 
@@ -133,6 +136,7 @@ Warnungen und Steuerung kommen danach, wenn du willst. Von selbst schaltet die I
 | [Karten](docs/karten.md) | die Karten lesen und bedienen |
 | [Akku-Steuerung](docs/steuerung.md) | den Wechselrichter steuern |
 | [Umzug von 1.x](docs/anleitung.md#umzug-von-1x) | Einstellungen, Verlauf und Entitäten behalten |
+| [Umstieg vom alten Namen](docs/anleitung.md#umstieg-vom-alten-namen) | von „Fronius Battery Manager“ (bis 2.0.0b10) |
 | [Änderungen](CHANGELOG.md) | was in welcher Version neu ist |
 
 ## Hinweise

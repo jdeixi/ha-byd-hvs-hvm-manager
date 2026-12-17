@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import sys
 
-_PFAD = Path(__file__).resolve().parents[1] / "custom_components" / "fronius_battery_manager" / "warnungen_kern.py"
+_PFAD = Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager" / "warnungen_kern.py"
 _spec = importlib.util.spec_from_file_location("warnungen_kern", _PFAD)
 K = importlib.util.module_from_spec(_spec)
 sys.modules["warnungen_kern"] = K

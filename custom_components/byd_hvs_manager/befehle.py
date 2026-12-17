@@ -4,7 +4,7 @@ Betrieb deaktiviert/entladen wird (dann meldet ``funktionen`` „geladen“: fal
 deaktiviert (oder gibt es keinen), richtet HA die Integration gar nicht ein: dann gibt es die Befehle nicht
 (``unknown_command``), bis der Eintrag wieder aktiviert wird.
 
-``fronius_battery_manager/karten_1x`` – der Lader von 2.0 im Browser meldet, dass dort zusätzlich der Lader des
+``byd_hvs_manager/karten_1x`` – der Lader von 2.0 im Browser meldet, dass dort zusätzlich der Lader des
 Karten-Pakets von 1.x gelaufen ist (ab 1.x v1.49.0 meldet der seine Paketversion, B-089; der Lader von 2.0 fängt das ab,
 siehe ``werkzeuge/karten_holen.py``). Die Aufräum-Liste zeigt es dann. Woher die Karten kommen, sagt also der Browser,
 nicht die Ressourcen der Dashboards (R4: nie in ``hass.data["lovelace"]`` greifen).
@@ -13,7 +13,7 @@ Nur positiv: Ein Lader von 1.x vor v1.49.0 oder einzeln eingetragene Karten meld
 (keine Datei in ``.storage``): nach einem Neustart erst wieder, wenn ein Browser eine Seite öffnet. Die Eingabe kommt aus
 einem Browser, auch von Nicht-Admins – angenommen wird darum nur eine Versionsnummer, keine Adresse.
 
-``fronius_battery_manager/funktionen`` (nur Admins, als Abo) – welche Funktion 2.0 ausführt, für die
+``byd_hvs_manager/funktionen`` (nur Admins, als Abo) – welche Funktion 2.0 ausführt, für die
 Akku-Steuerungs-Karte (1.x B-101 Teil 2; Form in ``funktionen_kern.py``). Der ganze Stand kommt sofort und danach bei
 jeder Änderung (1 s Ruhe, nur wenn anders): Optionen, Eintrag geladen/entladen (Signal), an/aus oder Register einer
 ``automation.*`` (alte Automationen), Home Assistant fertig gestartet.
@@ -71,7 +71,7 @@ def karten_1x(hass: HomeAssistant) -> dict[str, Any] | None:
     return x if isinstance(x, dict) and isinstance(x.get("zeit"), datetime) else None
 
 
-# ---- fronius_battery_manager/funktionen (Z-008 Punkt 2, 1.x B-101 Teil 2) ----------------------------------------------
+# ---- byd_hvs_manager/funktionen (Z-008 Punkt 2, 1.x B-101 Teil 2) ----------------------------------------------
 
 SIGNAL_FUNKTIONEN = f"{DOMAIN}_funktionen"  # Optionen geändert, Eintrag geladen/entladen: Abos neu rechnen
 

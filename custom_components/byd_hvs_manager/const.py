@@ -1,9 +1,13 @@
-"""Konstanten von „Fronius Battery Manager“ (2.0, übernommen aus der Begleit-Integration byd_hvs_logger 1.1.0)."""
+"""Konstanten von „BYD HVS/HVM Manager“ (2.0, übernommen aus der Begleit-Integration byd_hvs_logger 1.1.0)."""
 
-DOMAIN = "fronius_battery_manager"
-NAME = "Fronius Battery Manager"
+DOMAIN = "byd_hvs_manager"
+NAME = "BYD HVS/HVM Manager"
 # Die Begleit-Integration aus 1.x. Läuft sie, startet 2.0 nicht (nebeneinander.py, Z-005 im Backlog 2.0).
 LEGACY_DOMAIN = "byd_hvs_logger"
+# Der alte Name von 2.0 bis 2.0.0b10 (Z-067). Läuft er, startet diese Fassung nicht; der Dialog übernimmt von ihm.
+ALT_DOMAIN = "fronius_battery_manager"
+ALT_NAME = "Fronius Battery Manager"
+ALT_REPO = "ha-fronius-battery-manager"  # so steht es in der manifest.json der alten Fassung (Prüfung vor dem Löschen)
 
 # Datenordner unter /config – bewusst NICHT /config/www (dort wäre alles ohne Anmeldung abrufbar).
 # 2.0 nutzt denselben Ordner wie 1.x weiter (Archiv, BMS-Log), darum der alte Name.
@@ -76,12 +80,12 @@ LINK_BYD = "/config/integrations/integration/byd_hvs"  # Seite von byd_hvs unter
 LINK_EIGEN = f"/config/integrations/integration/{DOMAIN}"  # die eigene Seite (dort „Konfigurieren“)
 LINKS = {
     "de": {
-        "l_schritt2": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/anleitung.md#byd_hvs-einrichten",
-        "l_hilfe": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt",
+        "l_schritt2": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/anleitung.md#byd_hvs-einrichten",
+        "l_hilfe": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt",
     },
     "en": {
-        "l_schritt2": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/guide.md#set-up-byd_hvs",
-        "l_hilfe": "https://github.com/jdeixi/ha-fronius-battery-manager/blob/main/docs/guide.md#if-something-does-not-work",
+        "l_schritt2": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/guide.md#set-up-byd_hvs",
+        "l_hilfe": "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/guide.md#if-something-does-not-work",
     },
 }
 

@@ -8,7 +8,7 @@ Vorgänger derselben Integration.
 - **Einstellungen:** Optionen des 1.x-Eintrags (Abfrage, BMS-Log, Adresse, Akku-Zähler, Tageslogs, Quellen); gleiche
   Schlüssel, gleiche Fassung 1.2.
 - **Zustand:** ``.storage/byd_hvs_logger.bmslog``, ``.archiv`` und ``.modul_soc`` (Rückstand je Modul, ab 1.x 1.3.0) →
-  ``fronius_battery_manager.…``. Hat 2.0 dort schon etwas (z. B. nach einem Rückweg und zweitem Umzug), gilt der
+  ``byd_hvs_manager.…``. Hat 2.0 dort schon etwas (z. B. nach einem Rückweg und zweitem Umzug), gilt der
   jüngere „letzte Lauf“. Damit liest das BMS-Log nicht
   sofort, und das Tagesarchiv läuft erst zur gewohnten Zeit.
 - **Entitäten:** über ``async_update_entity_platform`` (öffentlich, „für den Umzug zwischen Integrationen“). Die
@@ -18,10 +18,22 @@ Vorgänger derselben Integration.
   deaktiviert“ bleibt.
 - **Warnungen** (Z-038, ``altbestand.py``): im Dialog aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von
   1.x als Vorgaben; die Stufe bleibt „Nur beobachten“.
+
+**Umstieg vom alten Namen** (Z-067): 2.0 hieß bis 2.0.0b10 „Fronius Battery Manager“ (``fronius_battery_manager``). Der
+Dialog schaltet den alten Eintrag aus und legt den neuen mit ``QUELLE = "2.0"`` an. Beim ersten Start kommt dann alles
+mit, ohne Ausnahme von R9 (es ist dieselbe Integration):
+- **Einstellungen:** die Optionen 1:1 (Stufen, Funktionen, Adresse); dazu die Vorgaben aus dem 1.x-Umzug (``VORGABEN``).
+- **Zustand:** ``.storage/fronius_battery_manager.bmslog``, ``.archiv``, ``.modul_soc``, ``.warnungen``. Der Datenordner
+  ``/config/byd_hvs_logger`` (Archiv, BMS-Log, Tageslogs) hängt nicht am Namen und bleibt, wie er ist.
+- **Entitäten:** wie oben; die IDs bleiben (``…fronius_battery_manager_…``), damit Verlauf, Statistik, Dashboards und
+  Automationen weiterlaufen. „Vom Nutzer deaktiviert“, Namen, Symbole und Räume der Entitäten bleiben.
+- **Gerät:** wird mitgenommen (neue Kennung, neuer Eintrag), damit Raum, Name und Geräte-Automationen bleiben. Erst die
+  Entitäten, dann das Gerät: Sonst löscht HA die Entitäten, die noch am alten Eintrag hängen.
 """
 
 from __future__ import annotations
 
+import inspect
 import logging
 from datetime import UTC, datetime
 from typing import Any
@@ -29,12 +41,13 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_RESTORED
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, LEGACY_DOMAIN
+from .const import ALT_DOMAIN, DOMAIN, LEGACY_DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,7 +55,9 @@ VON = "umzug_von"  # in entry.data: entry_id des 1.x-Eintrags
 ERLEDIGT = "umzug_erledigt"  # in entry.data: Ergebnis (Zahlen), gesetzt nach dem ersten Start
 WARN = "umzug_warnungen"  # in entry.data: was der Dialog aus den Warn-Automationen von 1.x übernommen hat (Z-038)
 VORGABEN = "umzug_vorgaben"  # in entry.data: Eingaben der alten Steuer-Automationen je Funktion, für die Dialoge (Z-038)
+QUELLE = "umzug_quelle"  # in entry.data: "2.0" = vom alten Namen (Z-067); fehlt = aus 1.x
 STORES = ("bmslog", "archiv", "modul_soc")
+STORES_2 = ("bmslog", "archiv", "modul_soc", "warnungen")  # alles, was 2.0 bis 2.0.0b10 unter dem alten Namen speicherte
 
 
 def alt_eintrag(hass: HomeAssistant) -> ConfigEntry | None:
@@ -50,15 +65,25 @@ def alt_eintrag(hass: HomeAssistant) -> ConfigEntry | None:
     return next((e for e in hass.config_entries.async_entries(LEGACY_DOMAIN) if e.disabled_by), None)
 
 
+def alt2_eintrag(hass: HomeAssistant) -> ConfigEntry | None:
+    """Der Eintrag unter dem alten Namen von 2.0 (bis 2.0.0b10), ob aus- oder eingeschaltet (sonst None)."""
+    return next(iter(hass.config_entries.async_entries(ALT_DOMAIN)), None)
+
+
 def einstellungen(alt: ConfigEntry) -> dict[str, Any]:
     """Optionen für den neuen Eintrag: die von 1.x (ab 1.2 steht dort alles, auch die Adresse)."""
     return {**alt.data, **alt.options}
 
 
-def entitaeten(hass: HomeAssistant, alt_id: str) -> list[er.RegistryEntry]:
-    """Die Entitäten des 1.x-Eintrags, die 2.0 übernehmen kann (auch deaktivierte)."""
+def daten2(alt: ConfigEntry) -> dict[str, Any]:
+    """Was vom alten 2.0-Eintrag in ``entry.data`` mitkommt: nur die gemerkten Vorgaben, keine Umzugs-Marken."""
+    return {VORGABEN: alt.data[VORGABEN]} if isinstance(alt.data.get(VORGABEN), dict) else {}
+
+
+def entitaeten(hass: HomeAssistant, alt_id: str, plattform: str = LEGACY_DOMAIN) -> list[er.RegistryEntry]:
+    """Die Entitäten des alten Eintrags (1.x oder alter Name), die 2.0 übernehmen kann (auch deaktivierte)."""
     return [e for e in er.async_entries_for_config_entry(er.async_get(hass), alt_id)
-            if e.platform == LEGACY_DOMAIN and e.unique_id.startswith(f"{alt_id}_")]
+            if e.platform == plattform and e.unique_id.startswith(f"{alt_id}_")]
 
 
 def _zuletzt(data: Any) -> datetime:
@@ -67,10 +92,10 @@ def _zuletzt(data: Any) -> datetime:
     return t if t is not None and t.tzinfo is not None else datetime.min.replace(tzinfo=UTC)
 
 
-async def _stores(hass: HomeAssistant) -> list[str]:
+async def _stores(hass: HomeAssistant, quelle: str = LEGACY_DOMAIN, namen: tuple[str, ...] = STORES) -> list[str]:
     out = []
-    for name in STORES:
-        alt = await Store(hass, 1, f"{LEGACY_DOMAIN}.{name}").async_load()
+    for name in namen:
+        alt = await Store(hass, 1, f"{quelle}.{name}").async_load()
         if alt is None:
             continue
         ziel: Store = Store(hass, 1, f"{DOMAIN}.{name}")
@@ -83,11 +108,12 @@ async def _stores(hass: HomeAssistant) -> list[str]:
 
 
 @callback
-def _entitaeten(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> tuple[list[str], list[str]]:
+def _entitaeten(hass: HomeAssistant, entry: ConfigEntry, alt_id: str, plattform: str = LEGACY_DOMAIN,
+                geraet: str | None = None) -> tuple[list[str], list[str]]:
     reg = er.async_get(hass)
     geladen = entity_sources(hass)
     uebernommen, uebersprungen = [], []
-    for e in entitaeten(hass, alt_id):
+    for e in entitaeten(hass, alt_id, plattform):
         schluessel = e.unique_id[len(alt_id) + 1:]
         neu_uid = f"{entry.entry_id}_{schluessel}"
         if reg.async_get_entity_id(e.domain, DOMAIN, neu_uid) is not None:
@@ -103,8 +129,10 @@ def _entitaeten(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> tuple[l
             # Platzhalter selbst genauso weg (entity_registry: cleanup_restored_states).
             hass.states.async_remove(e.entity_id)
         try:
+            # 1.x: vom alten Gerät lösen (siehe oben). Alter Name: am Gerät lassen, das gleich mit umzieht.
             reg.async_update_entity_platform(e.entity_id, DOMAIN, new_config_entry_id=entry.entry_id,
-                                             new_unique_id=neu_uid, new_device_id=None)
+                                             new_unique_id=neu_uid,
+                                             new_device_id=geraet if geraet and e.device_id == geraet else None)
         except (ValueError, KeyError) as err:  # geladen (sollte bei deaktiviertem 1.x nicht sein) oder schon weg
             uebersprungen.append(f"{e.entity_id} ({err})")
             continue
@@ -114,11 +142,57 @@ def _entitaeten(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> tuple[l
     return uebernommen, uebersprungen
 
 
+def _geraet_alt(hass: HomeAssistant, alt_id: str) -> dr.DeviceEntry | None:
+    """Das Gerät des alten 2.0-Eintrags (``DeviceInfo(identifiers={(DOMAIN, entry_id)})`` wie in dieser Fassung)."""
+    return dr.async_get(hass).async_get_device(identifiers={(ALT_DOMAIN, alt_id)})
+
+
+@callback
+def _geraet_umhaengen(hass: HomeAssistant, entry: ConfigEntry, geraet: dr.DeviceEntry, alt_id: str) -> str:
+    """Das alte Gerät auf den neuen Eintrag umhängen: gleiche Geräte-ID, Raum, Name und Geräte-Automationen bleiben.
+
+    Erst nach den Entitäten aufrufen. HA ab 2026.x: ``new_config_entry_id`` (ein Gerät gehört genau einem Eintrag, der
+    Zustand „deaktiviert“ folgt dem neuen Eintrag). Ältere Fassungen: Eintrag hinzufügen und den alten entfernen.
+    """
+    reg = dr.async_get(hass)
+    if reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)}) is not None:
+        return "2.0 hat schon ein Gerät"
+    neu: dict[str, Any] = {"new_identifiers": {(DOMAIN, entry.entry_id)}}
+    if "new_config_entry_id" in inspect.signature(reg.async_update_device).parameters:
+        neu["new_config_entry_id"] = entry.entry_id
+    else:
+        neu.update(add_config_entry_id=entry.entry_id, remove_config_entry_id=alt_id)
+        if geraet.disabled_by is dr.DeviceEntryDisabler.CONFIG_ENTRY:
+            neu["disabled_by"] = None  # „vom Nutzer deaktiviert“ bleibt
+    try:
+        reg.async_update_device(geraet.id, **neu)
+    except (ValueError, KeyError, HomeAssistantError) as err:
+        return f"nicht umgehängt ({err})"
+    return "umgehängt"
+
+
+async def _ausfuehren2(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> dict[str, Any]:
+    """Vom alten Namen (Z-067): Zustand, Entitäten, Gerät."""
+    stores = await _stores(hass, ALT_DOMAIN, STORES_2)
+    geraet = _geraet_alt(hass, alt_id)
+    uebernommen, uebersprungen = _entitaeten(hass, entry, alt_id, ALT_DOMAIN, geraet.id if geraet else None)
+    geraet_stand = _geraet_umhaengen(hass, entry, geraet, alt_id) if geraet else "keins"
+    ergebnis = {"quelle": "2.0", "entitaeten": len(uebernommen), "uebersprungen": uebersprungen, "zustand": stores,
+                "geraet": geraet_stand}
+    _LOGGER.info("Umstieg vom alten Namen (%s): %s Entitäten übernommen (IDs bleiben), Zustand %s, Gerät %s, "
+                 "übersprungen %s", ALT_DOMAIN, len(uebernommen), stores or "–", geraet_stand, uebersprungen or "–")
+    return ergebnis
+
+
 async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any] | None:
     """Beim ersten Start eines übernommenen Eintrags, vor dem Laden des Zustands und vor den Plattformen."""
     alt_id = entry.data.get(VON)
     if not alt_id or entry.data.get(ERLEDIGT):
         return None
+    if entry.data.get(QUELLE) == "2.0":
+        ergebnis = await _ausfuehren2(hass, entry, alt_id)
+        hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
+        return ergebnis
     stores = await _stores(hass)
     uebernommen, uebersprungen = _entitaeten(hass, entry, alt_id)
     ergebnis = {"entitaeten": len(uebernommen), "uebersprungen": uebersprungen, "zustand": stores}

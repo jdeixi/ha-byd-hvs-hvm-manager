@@ -1,4 +1,4 @@
-"""Fronius Battery Manager (2.0) – übernommen aus der Begleit-Integration „BYD HVS/HVM Logger“ 1.1.0.
+"""BYD HVS/HVM Manager (2.0) – übernommen aus der Begleit-Integration „BYD HVS/HVM Logger“ 1.1.0.
 
 Sie macht sechs Dinge, die eine Karte allein nicht sauber kann:
 
@@ -6,7 +6,7 @@ Sie macht sechs Dinge, die eine Karte allein nicht sauber kann:
    ``homeassistant.update_entity`` auf eine ihrer Entitäten – byd_hvs aktualisiert dann alle Werte). Die Einstellungen
    von byd_hvs bleiben dabei unverändert. 0 = aus, dann gilt das Intervall von byd_hvs.
 2. **Tagesarchiv** für „Tag abspielen“: liefert ``/config/byd_hvs_logger/archiv/*.json`` aus – nur mit Anmeldung
-   (``/api/fronius_battery_manager/archiv/<datei>``) – und schreibt es ab 0.4.0 jede Nacht ab 00:20 **selbst** aus der
+   (``/api/byd_hvs_manager/archiv/<datei>``) – und schreibt es ab 0.4.0 jede Nacht ab 00:20 **selbst** aus der
    HA-Datenbank (Logik aus dem Paket-Skript, siehe archiv_core.py) oder überlässt es wie bisher der Automation des
    Paketteils archiv (Einstellung „Tagesarchiv schreiben durch“). Knopf „Tagesarchiv jetzt schreiben“, Sensor
    „Tagesarchiv“ (neuester Tag, Attribut ``archiv_quelle`` – daran erkennt die Automation des Paketteils, dass sie
@@ -17,7 +17,7 @@ Sie macht sechs Dinge, die eine Karte allein nicht sauber kann:
    Nachtlauf schreibt den Vortag mit jeder Abfrage als JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und
    …_BYD_BMS1_HA.log in einen Ordner (z. B. eine eingebundene Freigabe), Knopf „Tageslogs von heute schreiben“.
 3. **BMS-Ereignislog** für das Fenster „BMS-Log“: liefert ``/config/byd_hvs_logger/bmslog/ereignisse.json`` aus – nur mit
-   Anmeldung (``/api/fronius_battery_manager/bmslog``) – und liest im gewählten Abstand (Standard alle 3 h) **selbst** aus dem
+   Anmeldung (``/api/byd_hvs_manager/bmslog``) – und liest im gewählten Abstand (Standard alle 3 h) **selbst** aus dem
    Akku (ab 0.2.0; Lese-Logik aus dem Paket-Skript, siehe bmslog_core.py; die Adresse des Akkus steht ab 0.9.0 in
    den eigenen Einstellungen, byd_hvs liefert nur noch den Vorschlag dafür – siehe adresse.py) oder stößt wie bisher
    die Aktion ``shell_command.byd_bmslog_lesen`` des Paketteils bmslog an (Einstellung „BMS-Log lesen durch“).
@@ -57,7 +57,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, Unauthorized
-from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
@@ -65,7 +65,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
-               modul_soc, nebeneinander, pruefung, recorder_lesen, umzug)
+               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, umzug)
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -131,12 +131,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Datenordner anlegen, Ansichten registrieren, Abfrage starten."""
     if nebeneinander.alt_aktiv(hass):  # 1.x läuft noch: nichts starten, nichts schreiben (Z-005)
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="alt_aktiv")
+    if nebeneinander.alt2_aktiv(hass):  # 2.0 unter dem alten Namen läuft wieder: nicht doppelt steuern (Z-067)
+        raise ConfigEntryError(translation_domain=DOMAIN, translation_key="alt2_aktiv")
     # Abos der Akku-Steuerungs-Karte (Z-008): nach dem Entladen (auch nach einem Fehler beim Einrichten) neu rechnen –
     # HA ruft das nach async_unload_entry, gleich danach gilt NOT_LOADED
     entry.async_on_unload(lambda: befehle.funktionen_geaendert(hass))
     data_dir = Path(hass.config.path(DATA_DIR))
     await hass.async_add_executor_job(_make_dirs, data_dir)
     await umzug.async_ausfuehren(hass, entry)  # aus 1.x übernommen (Dialog): einmal, vor dem Zustand und den Plattformen
+    await repairs.async_pruefen(hass)  # alter Name (Z-067): Hinweis „alte Fassung entfernen“, solange sie noch da ist
     if not hass.data.get(_VIEWS):  # Ansichten lassen sich nicht wieder abmelden – nur einmal registrieren
         hass.http.register_view(ArchivView(hass, data_dir))
         hass.http.register_view(ArchivImportView(hass, data_dir))
@@ -279,6 +282,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Die Integration wird gelöscht: ihre Hinweise unter „Reparaturen“ auch."""
     alle_entfernen(hass)
+    ir.async_delete_issue(hass, DOMAIN, repairs.ISSUE)
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -498,7 +502,7 @@ class BmsScheduler(_Listeners):
             return False
         host, port = self._bmu()
         if not host:
-            _LOGGER.warning("Adresse des Akkus fehlt – unter Geräte & Dienste → Fronius Battery Manager → „Konfigurieren“ eintragen")
+            _LOGGER.warning("Adresse des Akkus fehlt – unter Geräte & Dienste → BYD HVS/HVM Manager → „Konfigurieren“ eintragen")
             return False
         async with self._run_lock:
             was_retry, self.retry_at = self.retry_at is not None, None

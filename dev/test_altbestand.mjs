@@ -22,7 +22,7 @@ const BP_COMMIT = process.env.BP_COMMIT || "0e59278"; // v1.44.2
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
-const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const NEU = "byd_hvs_manager", ALT = "byd_hvs_logger";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
@@ -326,7 +326,7 @@ check("Fremde und Steuer-Automation laufen unverändert", (await zustand(A.fremd
 const py = `
 import json,sys
 sys.path.insert(0,"/config")
-from custom_components.fronius_battery_manager.altbestand import warn_optionen as w
+from custom_components.byd_hvs_manager.altbestand import warn_optionen as w
 H=[{"action":"notify.mobile_app_a","data":{}}]
 f={}
 o,n=w({"zellwarnung":[("automation.a",{"min_cell_v":2.7}),("automation.b",{"min_cell_v":2.6})],"fruehwarnung":[]}); f["zwei"]=[o,n]

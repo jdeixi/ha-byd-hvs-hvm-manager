@@ -13,9 +13,9 @@ from types import SimpleNamespace
 import sys
 
 sys.path.insert(0, ".")
-from custom_components.fronius_battery_manager import altbestand as A  # noqa: E402
-from custom_components.fronius_battery_manager import aufraeumen as AR  # noqa: E402
-from custom_components.fronius_battery_manager.config_flow import bremsen_vorgaben  # noqa: E402
+from custom_components.byd_hvs_manager import altbestand as A  # noqa: E402
+from custom_components.byd_hvs_manager import aufraeumen as AR  # noqa: E402
+from custom_components.byd_hvs_manager.config_flow import bremsen_vorgaben  # noqa: E402
 
 fehler = gesamt = 0
 

@@ -11,7 +11,7 @@ import "./pv-auswertung-neo-card.js?v=0.11.1";
 import "./daten-import-card.js?v=0.3.4";
 import "./byd-akku-dashboard-card.js?v=0.4.1";
 // 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)
-import "./pv-energiefluss-card.js?v=19cb9fab2e";
+import "./pv-energiefluss-card.js?v=c31969e223";
 import "./dashboard-energiefluss.js?v=2374d8747b";
 // 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
@@ -27,7 +27,7 @@ try {
     const senden = (n) => {
       try {
         const ha = document.querySelector("home-assistant"), h = ha && ha.hass;
-        if (h && h.connection && h.callWS) h.callWS({ type: "fronius_battery_manager/karten_1x", paket: p }).catch(() => {});
+        if (h && h.connection && h.callWS) h.callWS({ type: "byd_hvs_manager/karten_1x", paket: p }).catch(() => {});
         else if (n < 60) setTimeout(() => senden(n + 1), 2000);
       } catch (e) { /* still */ }
     };

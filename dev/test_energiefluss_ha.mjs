@@ -21,7 +21,7 @@ const setzen = (d) => ha.callWS({ type: "call_service", domain: "fronius", servi
 const zustand = (id, state, attributes = {}) => ha.api(`/api/states/${id}`, { state: String(state), attributes });
 
 // ---- 0) 2.0 einrichten wie ein neuer Nutzer (nur OK drücken), ohne 1.x ----
-const NEU = "fronius_battery_manager";
+const NEU = "byd_hvs_manager";
 if (!(await ha.callWS({ type: "config_entries/get", domain: NEU })).length) {
   let f = await ha.api("/api/config/config_entries/flow", { handler: NEU, show_advanced_options: false });
   for (let i = 0; i < 8 && f.type === "form"; i++) {

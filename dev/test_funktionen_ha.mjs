@@ -1,6 +1,6 @@
 // Stand der Funktionen für die Akku-Steuerungs-Karte (Z-008 Punkt 2, 1.x B-101 Teil 2) im Wegwerf-HA.
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_funktionen_ha.mjs <Ordner>
-// Prüft das Abo fronius_battery_manager/funktionen: Nicht-Admin abgelehnt; erster Stand sofort (Format 1, alle Schlüssel,
+// Prüft das Abo byd_hvs_manager/funktionen: Nicht-Admin abgelehnt; erster Stand sofort (Format 1, alle Schlüssel,
 // alles „aus“); Vollladen im Menü „Aktiv“ → Ereignis mit Stufe, wirksam, Helfer; alte Vollladen-Automation an →
 // „beobachten“ mit Grund alte_automation und ihrer ID, wieder aus → „aktiv“; Akku-Steuerung „Nur beobachten“ → Feld
 // „handbetrieb“ mit dem Helfer (Z-048), wieder „Aus“ → Feld weg; Feld „ids“ (Z-049): eigene Ladeleistung → Zuordnung,
@@ -17,7 +17,7 @@ const BP_COMMIT = process.env.BP_COMMIT || "4ca6c53"; // 1.53.0 (Eingaben wie im
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
 const CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
-const NEU = "fronius_battery_manager";
+const NEU = "byd_hvs_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
 let ok = 0, fail = 0;

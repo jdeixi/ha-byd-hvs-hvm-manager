@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
-SRC = Path(os.environ.get("FBM_KOMPONENTE") or REPO / "custom_components" / "fronius_battery_manager")
+SRC = Path(os.environ.get("FBM_KOMPONENTE") or REPO / "custom_components" / "byd_hvs_manager")
 
 
 def probe(datei, skript, aenderungen, gleichwertig=()):

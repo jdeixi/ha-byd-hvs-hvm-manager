@@ -6,7 +6,7 @@ import importlib.util
 from pathlib import Path
 import sys
 
-P = Path(__file__).resolve().parents[1] / "custom_components" / "fronius_battery_manager" / "aufraeumen.py"
+P = Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager" / "aufraeumen.py"
 spec = importlib.util.spec_from_file_location("aufraeumen", P)
 A = importlib.util.module_from_spec(spec)
 sys.modules["aufraeumen"] = A  # dataclasses sucht das Modul dort

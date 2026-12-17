@@ -9,7 +9,7 @@ import json, sys, datetime, importlib.util
 from zoneinfo import ZoneInfo
 S = sys.argv[1]  # Ordner mit den Daten (außerhalb des Repositorys)
 R = str(__import__("pathlib").Path(__file__).resolve().parents[1])
-spec = importlib.util.spec_from_file_location("warnungen_kern", R + "/custom_components/fronius_battery_manager/warnungen_kern.py")
+spec = importlib.util.spec_from_file_location("warnungen_kern", R + "/custom_components/byd_hvs_manager/warnungen_kern.py")
 K = importlib.util.module_from_spec(spec); sys.modules["warnungen_kern"] = K; spec.loader.exec_module(K)
 TZ = ZoneInfo(sys.argv[2])  # Zeitzone des HA (wie in den Einstellungen), z. B. Europe/Berlin
 h = json.load(open(f"{S}/echt_zellen.json"))

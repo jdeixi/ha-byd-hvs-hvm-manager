@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
-const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const NEU = "byd_hvs_manager", ALT = "byd_hvs_logger";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 
@@ -49,7 +49,7 @@ check("2.0 fragt zuerst „Von 1.x übernehmen“", f.type === "form" && f.step_
 f = await step(f.flow_id, { uebernehmen: false });  // Umzug prüft dev/test_umzug.mjs; hier neu einrichten
 check("2.0 zeigt den Dialog", f.type === "form" && f.step_id === "user", `${f.type} ${f.step_id || f.reason || ""}`);
 let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
-check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "Fronius Battery Manager", `${r.type} ${r.title || ""}`);
+check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BYD HVS/HVM Manager", `${r.type} ${r.title || ""}`);
 check("2.0 läuft", await warteAuf(NEU, "loaded"), await zustand(NEU));
 const neu = (await eintraege(NEU))[0];
 
@@ -64,9 +64,9 @@ const reg = await ha.callWS({ type: "config/entity_registry/list" });
 const eig = reg.filter((e) => e.platform === NEU);
 check("2.0 legt Entitäten an", eig.length > 0, `${eig.length}: ${eig.map((e) => e.entity_id).slice(0, 6).join(", ")} …`);
 const ger = (await ha.callWS({ type: "config/device_registry/list" })).filter((d) => d.identifiers.some(([dom]) => dom === NEU));
-check("Gerät heißt „Fronius Battery Manager“", ger.length === 1 && ger[0].name === "Fronius Battery Manager", ger.map((d) => d.name).join(","));
+check("Gerät heißt „BYD HVS/HVM Manager“", ger.length === 1 && ger[0].name === "BYD HVS/HVM Manager", ger.map((d) => d.name).join(","));
 { // Version von 2.0 am Gerät (Anleitung „Nach jedem Update“): genau die aus manifest.json
-  const ver = JSON.parse(fs.readFileSync(new URL("../custom_components/fronius_battery_manager/manifest.json", import.meta.url), "utf8")).version;
+  const ver = JSON.parse(fs.readFileSync(new URL("../custom_components/byd_hvs_manager/manifest.json", import.meta.url), "utf8")).version;
   check("Gerät zeigt die Version von 2.0", ger.length === 1 && ger[0].sw_version === ver, `${ger.map((d) => d.sw_version).join(",")} (manifest ${ver})`);
 }
 

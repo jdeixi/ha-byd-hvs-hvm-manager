@@ -18,7 +18,7 @@ import sys
 import unittest
 
 _PFAD = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
-             / "fronius_battery_manager") / "health.py"
+             / "byd_hvs_manager") / "health.py"
 _spec = importlib.util.spec_from_file_location("health_ausgleich", _PFAD)
 H = importlib.util.module_from_spec(_spec)
 sys.modules["health_ausgleich"] = H

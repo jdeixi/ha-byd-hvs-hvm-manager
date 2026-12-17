@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Fronius Battery Manager",
+        "title": "BYD HVS/HVM Manager",
         "description": "Shows your BYD battery down to the single cell, warns you and controls it if you like. The values come from the integration **byd_hvs**.\n\nAfter setup the cards, the daily archive and the BMS log are running. You switch on messages to your phone and the battery control afterwards under “Configure”.\n\n**Preview version:** not yet tested on a real system.\n\n**Is everything there?**\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors are there (“Aggregate modules” in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} Home Assistant's database is running (for the daily archive)\n\n✓ found · ✗ missing · – cannot be checked yet. You can continue with ✗ as well. Home Assistant then reminds you under Settings → Repairs. [What to do about ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Polling interval (s)",
@@ -19,13 +19,17 @@
       },
       "umzug": {
         "title": "Take over from 1.x",
-        "description": "The companion integration from 1.x (“{titel}”) is disabled. Fronius Battery Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Warnings:** thresholds, target and link from the 1.x blueprint automations “Cell warning”/“Early warning”, if there is exactly one of each. The stage stays “Observe (send nothing)” – set “Active” only after switching the old automations off, otherwise every message arrives twice.\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
+        "description": "The companion integration from 1.x (“{titel}”) is disabled. BYD HVS/HVM Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Warnings:** thresholds, target and link from the 1.x blueprint automations “Cell warning”/“Early warning”, if there is exactly one of each. The stage stays “Observe (send nothing)” – set “Active” only after switching the old automations off, otherwise every message arrives twice.\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
         "data": {
           "uebernehmen": "Take over settings, state and entities"
         },
         "data_description": {
           "uebernehmen": "Off = set up fresh (new entities, 1.x keeps its own)."
         }
+      },
+      "umzug2": {
+        "title": "Switch over from “Fronius Battery Manager”",
+        "description": "Up to 2.0.0b10 this integration was called **{alt}** (“{titel}”). It is still set up here. After you confirm, BYD HVS/HVM Manager takes over everything:\n\n- **Settings:** all functions and stages, exactly as before\n- **State:** BMS log, daily archive, lag per module, warnings\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Device:** area, name and device automations stay\n\nThe old entry is switched off for this, not deleted. The daily archive and the BMS log files stay where they are. Afterwards a hint under **Repairs** removes the old version."
       }
     },
     "error": {
@@ -34,13 +38,14 @@
     },
     "abort": {
       "single_instance_allowed": "Already configured.",
-      "alt_aktiv": "The companion integration from 1.x (BYD HVS/HVM Logger) is still running. Both would query the battery and write to the same folder. Disable it first – do not delete it, so Fronius Battery Manager can take over its settings and entities with the same IDs – then add Fronius Battery Manager."
+      "alt_aktiv": "The companion integration from 1.x (BYD HVS/HVM Logger) is still running. Both would query the battery and write to the same folder. Disable it first – do not delete it, so BYD HVS/HVM Manager can take over its settings and entities with the same IDs – then add BYD HVS/HVM Manager.",
+      "alt2_laeuft": "The old version “Fronius Battery Manager” could not be stopped. Restart Home Assistant, then add BYD HVS/HVM Manager again."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Fronius Battery Manager",
+        "title": "BYD HVS/HVM Manager",
         "description": "**New here?** Start with “Cell and early warning”. For the control, set up “Battery control” first, then “Charge & hold”. Everything else is optional.",
         "menu_options": {
           "allgemein": "General (polling, BMS log, daily archive)",
@@ -928,7 +933,7 @@
     },
     "adresse_fehlt": {
       "title": "Battery address is missing",
-      "description": "This integration reads the BMS log from the battery itself. For that it needs the battery's address, and its settings do not have one yet. Until then the BMS log is not read: the “BMS log” window of the card and the “BMS last calibration” sensor stay as they are.\n\n**How to fix it:** [open Fronius Battery Manager]({l_eigen}) → “Configure” → enter the **Battery address** (the same as in byd_hvs; if byd_hvs is set up, it is already suggested there) → confirm the dialog.\n\nNot needed? Then set “Read BMS log every (h)” to 0 there. This notice disappears by itself as soon as the address is entered."
+      "description": "This integration reads the BMS log from the battery itself. For that it needs the battery's address, and its settings do not have one yet. Until then the BMS log is not read: the “BMS log” window of the card and the “BMS last calibration” sensor stay as they are.\n\n**How to fix it:** [open BYD HVS/HVM Manager]({l_eigen}) → “Configure” → enter the **Battery address** (the same as in byd_hvs; if byd_hvs is set up, it is already suggested there) → confirm the dialog.\n\nNot needed? Then set “Read BMS log every (h)” to 0 there. This notice disappears by itself as soon as the address is entered."
     },
     "kennzahl_verwaist": {
       "title": "Key-figure sensors no longer deliver values",
@@ -940,127 +945,142 @@
     },
     "push_fehlt": {
       "title": "Warning did not reach the phone",
-      "description": "The warning should have gone to {ziel}, but the service is missing or reported an error. It is therefore shown as a notification in Home Assistant. Choose another target under Settings → Fronius Battery Manager → Cell and early warning, then check with the “Test push” button."
+      "description": "The warning should have gone to {ziel}, but the service is missing or reported an error. It is therefore shown as a notification in Home Assistant. Choose another target under Settings → BYD HVS/HVM Manager → Cell and early warning, then check with the “Test push” button."
     },
     "warn_doppelt": {
       "title": "Old warning automation is still running",
-      "description": "The cell warning or the early warning of Fronius Battery Manager is set to “Active”, and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors “lowest cell voltage” or “cell spread”. If one of them is not an old cell warning, ignore this notice."
+      "description": "The cell warning or the early warning of BYD HVS/HVM Manager is set to “Active”, and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors “lowest cell voltage” or “cell spread”. If one of them is not an old cell warning, ignore this notice."
     },
     "steuer_doppelt": {
       "title": "Old “Battery control” automation is still running",
-      "description": "The battery control of Fronius Battery Manager is set to “Active”, but these automations from the 1.x blueprint “Battery control” are still switched on: {steuer_links}. So that never two places switch the inverter, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The battery control of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Battery control” are still switched on: {steuer_links}. So that never two places switch the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "halten_doppelt": {
       "title": "Old “Charge & hold” automation is still running",
-      "description": "Charge & hold of Fronius Battery Manager is set to “Active”, but these automations from the 1.x blueprint “Charge & hold” are still switched on: {halten_links}. So that never two places write the backup reserve, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "Charge & hold of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge & hold” are still switched on: {halten_links}. So that never two places write the backup reserve, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "halten_ohne_steuerung": {
       "title": "Charge & hold: nobody charges from the grid",
-      "description": "Charge & hold is set to “Active”, but the battery control is not. Charge & hold then sets the battery mode to “Charge from grid”, but nobody switches the inverter.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Battery control** to “Active”. This notice then disappears by itself."
+      "description": "Charge & hold is set to “Active”, but the battery control is not. Charge & hold then sets the battery mode to “Charge from grid”, but nobody switches the inverter.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Battery control** to “Active”. This notice then disappears by itself."
     },
     "ladesperre_doppelt": {
       "title": "Old “Charge block while holding” automation is still running",
-      "description": "The charge block of Fronius Battery Manager is set to “Active”, but these automations from the 1.x blueprint “Charge block while holding” are still switched on: {ladesperre_links}. So that never two places switch the storage control mode, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge block of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge block while holding” are still switched on: {ladesperre_links}. So that never two places switch the storage control mode, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_bremse_doppelt": {
       "title": "Old “Charge brake” automation is still running",
-      "description": "The charge brake of Fronius Battery Manager is set to “Active”, but these automations still switch the same helpers or the PV charge limit: {lade_bremse_links}. So that never two places limit the inverter, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers or the PV charge limit: {lade_bremse_links}. So that never two places limit the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_bremse_haengt": {
       "title": "Charge brake: nobody releases the brake",
-      "description": "The charge brake has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → open “Brakes” and set the **charge brake** to “Active”. It releases the limit by itself as soon as the cell is low enough.\n\nThis notice disappears by itself."
+      "description": "The charge brake has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **charge brake** to “Active”. It releases the limit by itself as soon as the cell is low enough.\n\nThis notice disappears by itself."
     },
     "entlade_bremse_doppelt": {
       "title": "Old “Discharge brake” automation is still running",
-      "description": "The discharge brake of Fronius Battery Manager is set to “Active”, but these automations still switch the same helpers: {entlade_bremse_links}. So that never two places change the backup reserve, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The discharge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {entlade_bremse_links}. So that never two places change the backup reserve, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "entlade_bremse_haengt": {
       "title": "Discharge brake: nobody restores the reserve",
-      "description": "The discharge brake has raised the backup reserve, but is not on “Active” now. The reserve would therefore stay raised.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → open “Brakes” and set the **discharge brake** to “Active”. It restores the old reserve by itself.\n\nThis notice disappears by itself."
+      "description": "The discharge brake has raised the backup reserve, but is not on “Active” now. The reserve would therefore stay raised.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **discharge brake** to “Active”. It restores the old reserve by itself.\n\nThis notice disappears by itself."
     },
     "vollladen_doppelt": {
       "title": "Old “Full charge” automation is still running",
-      "description": "The full charge of Fronius Battery Manager is set to “Active”, but these automations still switch the same helpers: {vollladen_links}. So that never two places charge from the grid, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The full charge of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {vollladen_links}. So that never two places charge from the grid, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "vollladen_haengt": {
       "title": "Full charge: nobody ends it",
-      "description": "The full charge has changed target, charging power and maximum duration, but is not on “Active” now. They would therefore stay changed.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Full charge** to “Active”. It restores everything by itself.\n\nThis notice disappears by itself."
+      "description": "The full charge has changed target, charging power and maximum duration, but is not on “Active” now. They would therefore stay changed.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Full charge** to “Active”. It restores everything by itself.\n\nThis notice disappears by itself."
     },
     "sanft_doppelt": {
       "title": "Old automation “Gentle grid charging” is still running",
-      "description": "Gentle grid charging of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {sanft_links}. So that the grid charge power is never lowered from two places, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Gentle grid charging of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {sanft_links}. So that the grid charge power is never lowered from two places, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "zeitplan_doppelt": {
       "title": "Old automation “Schedule” is still running",
-      "description": "The schedule of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {zeitplan_links}. So that charge & hold is never started from two places, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The schedule of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {zeitplan_links}. So that charge & hold is never started from two places, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "netzziel_doppelt": {
       "title": "Old automation “Cap peaks and feed in” is still running",
-      "description": "Grid target of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {netzziel_links}. So that the inverter is never set from two places, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set “Peak loads” and “Feed-in” to “Off” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
+      "description": "Grid target of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {netzziel_links}. So that the inverter is never set from two places, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later) – but first set “Peak loads” and “Feed-in” to “Off” in the card and wait a minute, otherwise the inverter keeps its value. Nothing is changed for you; this notice disappears by itself."
     },
     "netzziel_haengt": {
       "title": "Grid target: nobody resets it",
-      "description": "The inverter is still at the fixed value of “Cap peaks” or “Feed-in”, but grid target is not on “Active” now. The inverter keeps the value: while capping peaks, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Grid target** to “Active”. Before that, set “Peak loads” and “Feed-in” to “Off” in the card. It then resets the inverter by itself.\n\nThis notice disappears by itself."
+      "description": "The inverter is still at the fixed value of “Cap peaks” or “Feed-in”, but grid target is not on “Active” now. The inverter keeps the value: while capping peaks, the battery keeps charging from the grid; while feeding in, it discharges down to the backup reserve.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Grid target** to “Active”. Before that, set “Peak loads” and “Feed-in” to “Off” in the card. It then resets the inverter by itself.\n\nThis notice disappears by itself."
     },
     "lastspitzen_doppelt": {
       "title": "Old automation “Peak loads” is still running",
-      "description": "Peak loads of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {lastspitzen_links}. So that nothing is counted or limited twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Peak loads of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {lastspitzen_links}. So that nothing is counted or limited twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "lastspitzen_haengt": {
       "title": "Peak loads: grid charging power stays limited",
-      "description": "Peak loads has limited the charging power from the grid, but is not on “Active” now. The charge therefore runs with less power until it ends.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Peak loads** to “Active”. It then keeps adjusting the power again.\n\nThis notice disappears by itself."
+      "description": "Peak loads has limited the charging power from the grid, but is not on “Active” now. The charge therefore runs with less power until it ends.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Peak loads** to “Active”. It then keeps adjusting the power again.\n\nThis notice disappears by itself."
     },
     "lastspitzen_zaehlt_nicht": {
       "title": "Peak loads: nobody counts the monthly peak",
-      "description": "The card shows your monthly peaks, but “Peak loads” is not on “Active” now. The highest quarter-hour is therefore not counted any more.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Peak loads** to “Active”.\n\nIf you no longer need the monthly peak, you can ignore this notice."
+      "description": "The card shows your monthly peaks, but “Peak loads” is not on “Active” now. The highest quarter-hour is therefore not counted any more.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Peak loads** to “Active”.\n\nIf you no longer need the monthly peak, you can ignore this notice."
     },
     "reserve_doppelt": {
       "title": "Old automation “Follow-down reserve” is still running",
-      "description": "Follow-down reserve of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {reserve_links}. So that the reserve is not set twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Follow-down reserve of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {reserve_links}. So that the reserve is not set twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "reserve_haengt": {
       "title": "Follow-down reserve: reserve stays changed",
-      "description": "“Follow-down reserve” has changed the backup reserve, but is not on “Active” now. The reserve therefore stays where it is: it no longer follows the state of charge, and “Off” in the card does not restore it.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Follow-down reserve** to “Active”. After that you can set it to “Off” in the card, and the old reserve comes back.\n\nThis notice disappears by itself."
+      "description": "“Follow-down reserve” has changed the backup reserve, but is not on “Active” now. The reserve therefore stays where it is: it no longer follows the state of charge, and “Off” in the card does not restore it.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Follow-down reserve** to “Active”. After that you can set it to “Off” in the card, and the old reserve comes back.\n\nThis notice disappears by itself."
     },
     "winter_doppelt": {
       "title": "Old automation “Winter care” is still running",
-      "description": "Winter care of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {winter_links}. So that charge & hold is not started twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "Winter care of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {winter_links}. So that charge & hold is not started twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "winter_haengt": {
       "title": "Winter care: target state of charge stays raised",
-      "description": "Winter care has raised the target for charge & hold. That is over, but it is not on “Active” now and therefore does not set the target back.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Winter care** to “Active”. Or set the target back in the card yourself.\n\nThis notice disappears by itself."
+      "description": "Winter care has raised the target for charge & hold. That is over, but it is not on “Active” now and therefore does not set the target back.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Winter care** to “Active”. Or set the target back in the card yourself.\n\nThis notice disappears by itself."
     },
     "kalib_doppelt": {
       "title": "Old automation “Calibration aid” is still running",
-      "description": "The calibration aid of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {kalib_links}. So that the discharge limit is not written twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The calibration aid of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {kalib_links}. So that the discharge limit is not written twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "kalib_haengt": {
       "title": "Calibration aid: discharging stays limited",
-      "description": "The calibration aid has limited discharging, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Calibration aid** to “Active”. Or set the storage control mode back yourself.\n\nThis notice disappears by itself."
+      "description": "The calibration aid has limited discharging, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Calibration aid** to “Active”. Or set the storage control mode back yourself.\n\nThis notice disappears by itself."
     },
     "ausgleich_doppelt": {
       "title": "Old automation “Balancing hold” is still running",
-      "description": "The balancing hold of Fronius Battery Manager is set to “Active”, but these automations still use the same helpers: {ausgleich_links}. So that charge & hold is not started twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The balancing hold of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {ausgleich_links}. So that charge & hold is not started twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "ausgleich_haengt": {
       "title": "Balancing hold: target state of charge stays changed",
-      "description": "A run of the balancing hold is still going on, but it is not on “Active” now. So nobody finishes it and sets the target back.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → set **Balancing hold** to “Active”. Or set the target back in the card yourself.\n\nThis notice disappears by itself."
+      "description": "A run of the balancing hold is still going on, but it is not on “Active” now. So nobody finishes it and sets the target back.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Balancing hold** to “Active”. Or set the target back in the card yourself.\n\nThis notice disappears by itself."
     },
     "knoepfe_doppelt": {
       "title": "Old automation “Battery – buttons in notifications” is still running",
-      "description": "The buttons in notifications of Fronius Battery Manager are set to “Active”, but these automations still carry out the buttons: {knoepfe_links}. So that a button does not act twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The buttons in notifications of BYD HVS/HVM Manager are set to “Active”, but these automations still carry out the buttons: {knoepfe_links}. So that a button does not act twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "woche_doppelt": {
       "title": "Old automation “Battery – weekly report” is still running",
-      "description": "The weekly report of Fronius Battery Manager is set to “Active”, but these automations still count and notify: {woche_links}. So that the report does not come twice, Fronius Battery Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
+      "description": "The weekly report of BYD HVS/HVM Manager is set to “Active”, but these automations still count and notify: {woche_links}. So that the report does not come twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_grenze_doppelt": {
       "title": "Old “Charge limit” automation is still running",
-      "description": "The charge limit of Fronius Battery Manager is set to “Active”, but these automations still switch the same helpers: {lade_grenze_links}. So that never two places limit the inverter, Fronius Battery Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge limit of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {lade_grenze_links}. So that never two places limit the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_grenze_haengt": {
       "title": "Charge limit: nobody releases the limit",
-      "description": "The charge limit has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → Fronius Battery Manager → Configure → open “Brakes” and set the **charge limit** to “Active”. It then releases the limit by itself.\n\nThis notice disappears by itself."
+      "description": "The charge limit has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **charge limit** to “Active”. It then releases the limit by itself.\n\nThis notice disappears by itself."
+    },
+    "alt2_entfernen": {
+      "title": "Remove the old version “Fronius Battery Manager”",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove the old version",
+            "description": "BYD HVS/HVM Manager has taken over everything. Still left: old entries {eintraege} (switched off), folder {ordner}.\n\nAfter you confirm, both are removed. Entities, history, settings and the daily archive stay with BYD HVS/HVM Manager."
+          }
+        },
+        "abort": {
+          "alt2_laeuft": "The old version is switched on again. Nothing was removed. Switch it off first, then try again.",
+          "ordner_fremd": "The old entry is removed. The folder custom_components/fronius_battery_manager stays: it is not the old version of this integration. Please check it yourself."
+        }
+      }
     }
   },
   "entity": {
@@ -1225,10 +1245,13 @@
   },
   "exceptions": {
     "alt_aktiv": {
-      "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is running. Both would query the battery and write to the same folder, so Fronius Battery Manager stays stopped. Disable 1.x – do not delete it – then reload Fronius Battery Manager."
+      "message": "The companion integration from 1.x (BYD HVS/HVM Logger) is running. Both would query the battery and write to the same folder, so BYD HVS/HVM Manager stays stopped. Disable 1.x – do not delete it – then reload BYD HVS/HVM Manager."
     },
     "preisladen_unvollstaendig": {
       "message": "Grid charging by price is not set up yet: choose the price sensor and a PV forecast in the dialog “Grid charging by price”; the backup reserve and the other entities come from the dialogs “Battery control” and “Charge & hold”."
+    },
+    "alt2_aktiv": {
+      "message": "The old version “Fronius Battery Manager” is switched on again. Both would control the battery, so BYD HVS/HVM Manager stays stopped. Switch the old one off (Devices & services), then reload BYD HVS/HVM Manager."
     }
   }
 }

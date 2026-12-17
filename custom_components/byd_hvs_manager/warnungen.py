@@ -12,7 +12,7 @@ Ersetzt die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“
 - **Wohin:** an den gewählten Dienst ``notify.<…>`` (meist das Handy), sonst als Meldung in HA (wie die Vorgabe der
   Blueprints). Fehlt der Dienst oder schlägt er fehl, kommt die Meldung in HA, dazu ein Hinweis unter „Reparaturen“ –
   eine Warnung geht nie verloren. Der Knopf „Test-Push“ nimmt denselben Weg.
-- **Sperrzeit und Wiederholzeit** liegen im Speicher (``.storage/fronius_battery_manager.warnungen``) und überstehen
+- **Sperrzeit und Wiederholzeit** liegen im Speicher (``.storage/byd_hvs_manager.warnungen``) und überstehen
   einen Neustart, wie ``last_triggered`` einer Automation.
 """
 
@@ -46,8 +46,8 @@ ISSUE_PUSH = "push_fehlt"
 # Sensoren von byd_hvs: unique_id byd_<Seriennummer>_<Name>
 _BYD_UID = {"fehler": "error_number", "fehler_text": "error_string", "soc": "soc"}
 _BYD_ERSATZ = {"fehler": "sensor.byd_error_number", "fehler_text": "sensor.byd_error_string", "soc": "sensor.byd_state_of_charge"}
-TEST_TEXT = {"de": ("Fronius Battery Manager: Test", "Test-Push – so kommen Zellwarnung und Frühwarnung an."),
-             "en": ("Fronius Battery Manager: test", "Test push – this is how cell warning and early warning arrive.")}
+TEST_TEXT = {"de": ("BYD HVS/HVM Manager: Test", "Test-Push – so kommen Zellwarnung und Frühwarnung an."),
+             "en": ("BYD HVS/HVM Manager: test", "Test push – this is how cell warning and early warning arrive.")}
 
 
 def _zeit(wert: Any) -> datetime | None:

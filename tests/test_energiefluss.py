@@ -17,7 +17,7 @@ class Energiefluss(unittest.TestCase):
 
     def test_frontend_ist_aktuell(self) -> None:
         """Wer karten/ ändert, muss werkzeuge/karten_holen.py laufen lassen – sonst bekäme der Nutzer die alte Karte."""
-        vorn = HIER.parent / "custom_components/fronius_battery_manager/frontend"
+        vorn = HIER.parent / "custom_components/byd_hvs_manager/frontend"
         for p in sorted((HIER.parent / "karten").glob("*.js")):
             self.assertEqual(p.read_bytes(), (vorn / p.name).read_bytes(), p.name)
 

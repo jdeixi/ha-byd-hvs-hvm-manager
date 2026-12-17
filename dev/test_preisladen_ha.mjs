@@ -11,7 +11,7 @@
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
-const NEU = "fronius_battery_manager";
+const NEU = "byd_hvs_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
 let ok = 0, fail = 0;

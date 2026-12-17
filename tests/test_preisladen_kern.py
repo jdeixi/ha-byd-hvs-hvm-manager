@@ -19,7 +19,7 @@ import unittest
 from zoneinfo import ZoneInfo
 
 _ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
-               / "fronius_battery_manager")
+               / "byd_hvs_manager")
 if "fbm" not in sys.modules:
     _pkg = types.ModuleType("fbm")
     _pkg.__path__ = [str(_ORDNER)]

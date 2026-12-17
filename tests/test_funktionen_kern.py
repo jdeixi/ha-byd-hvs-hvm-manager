@@ -15,7 +15,7 @@ import sys
 import unittest
 
 _ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
-               / "fronius_battery_manager")
+               / "byd_hvs_manager")
 _spec = importlib.util.spec_from_file_location("funktionen_kern", _ORDNER / "funktionen_kern.py")
 FK = importlib.util.module_from_spec(_spec)
 sys.modules["funktionen_kern"] = FK

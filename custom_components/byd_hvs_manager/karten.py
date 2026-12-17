@@ -2,7 +2,7 @@
 
 Die Karten liegen im Ordner ``frontend/`` der Integration (geholt mit ``werkzeuge/karten_holen.py`` aus einem festen
 Commit des Karten-Pakets). Sie werden so geladen, wie es die Prüfer des Katalogs verlangen (#14721, R3):
-- ein statischer Pfad ``/fronius_battery_manager/frontend/…`` über ``hass.http.async_register_static_paths``,
+- ein statischer Pfad ``/byd_hvs_manager/frontend/…`` über ``hass.http.async_register_static_paths``,
 - der Lader ``ha-byd-hvs-hvm-logger.js`` über ``frontend.add_extra_js_url`` – nichts wird in die Ressourcen der
   Dashboards oder nach ``/config/www`` geschrieben (R4, R8).
 

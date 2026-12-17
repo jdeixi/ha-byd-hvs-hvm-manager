@@ -2,6 +2,19 @@
 
 ## 2.0.0b11 (in Arbeit)
 
+Nach dem Update: Home Assistant neu starten, dann **Integration hinzufügen → „BYD HVS/HVM Manager“** und den Umstieg
+bestätigen. Danach unter **Reparaturen** die alte Fassung entfernen ([Anleitung](docs/anleitung.md#umstieg-vom-alten-namen)).
+
+Neu:
+
+- Neuer Name: **BYD HVS/HVM Manager – Akku- und Wechselrichter-Steuerung** (Domain `byd_hvs_manager`). Bis b10 hieß 2.0
+  „Fronius Battery Manager“ (`fronius_battery_manager`). Z-067.
+- Umstieg vom alten Namen: Der Dialog erkennt die alte Fassung, schaltet sie nach Bestätigung aus und übernimmt alles.
+  Einstellungen und Stufen, Zustand (BMS-Log, Tagesarchiv, Rückstand je Modul, Warnungen), alle Entitäten mit denselben
+  IDs und das Gerät mit Raum und Namen. Danach entfernt ein Hinweis unter „Reparaturen“ den alten Eintrag und den alten
+  Ordner. Läuft die alte Fassung wieder, hält die neue an.
+- Karten: erkennen 2.0 unter dem neuen Namen und weiter die alten Entitäts-IDs.
+
 Geändert:
 
 - Karten aus 1.x v1.62.1 (Tag, `b1257f6`): nur eine Blueprint-Beschreibung anders, Karten und Verhalten wie in b10.

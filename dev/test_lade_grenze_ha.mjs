@@ -20,7 +20,7 @@ const BP_COMMIT = process.env.BP_COMMIT || "fa55ba9"; // Paket 1.53.0 (B-102); i
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
-const NEU = "fronius_battery_manager";
+const NEU = "byd_hvs_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
 let ok = 0, fail = 0;

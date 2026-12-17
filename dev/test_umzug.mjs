@@ -11,7 +11,7 @@ import crypto from "node:crypto";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
-const NEU = "fronius_battery_manager", ALT = "byd_hvs_logger";
+const NEU = "byd_hvs_manager", ALT = "byd_hvs_logger";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KOMP = process.env.KOMPONENTE || path.join(REPO, "custom_components", NEU);
 const dir = process.argv[2];
@@ -163,7 +163,7 @@ async function pruefen(name, neu, mitAlt = true) {
   check(`${name}: gehören jetzt 2.0 (Plattform, Eintrag, unique_id)`, meine.every((e) => e && e.platform === NEU && e.config_entry_id === neu.entry_id && e.unique_id === `${neu.entry_id}_${schluessel[e.entity_id]}`),
     J(meine.filter((e) => e && (e.platform !== NEU || e.unique_id !== `${neu.entry_id}_${schluessel[e.entity_id]}`)).map((e) => [e.entity_id, e.platform, e.unique_id])));
   check(`${name}: eingeschaltet, nur die vom Nutzer ausgeschaltete bleibt aus`, meine.every((e) => e && e.disabled_by === sollAus(e.entity_id, null)), J(meine.filter((e) => e && e.disabled_by).map((e) => [e.entity_id, e.disabled_by])));
-  check(`${name}: am Gerät „Fronius Battery Manager“`, !!dev && dev.name === "Fronius Battery Manager" && meine.filter((e) => e && !e.disabled_by).every((e) => e.device_id === dev.id), dev ? dev.name : "kein Gerät");
+  check(`${name}: am Gerät „BYD HVS/HVM Manager“`, !!dev && dev.name === "BYD HVS/HVM Manager" && meine.filter((e) => e && !e.disabled_by).every((e) => e.device_id === dev.id), dev ? dev.name : "kein Gerät");
   check(`${name}: keine ID mit „_2“ von 2.0`, !reg.some((e) => e.platform === NEU && /_2$/.test(e.entity_id)), reg.filter((e) => e.platform === NEU && /_2$/.test(e.entity_id)).map((e) => e.entity_id).join(", "));
   check(`${name}: Werte da (Kennzahl 3,3 V)`, z["sensor.akku_tiefste_zellspannung"] === "3.3" && ids.filter((i) => !ohneZustand(i)).every((i) => z[i] !== undefined && z[i] !== "unavailable"),
     J(ids.filter((i) => !ohneZustand(i) && (z[i] === undefined || z[i] === "unavailable"))));

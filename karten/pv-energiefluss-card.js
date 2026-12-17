@@ -2788,7 +2788,7 @@ if (!customElements.get("pv-energiefluss-card")) {
   if (!customElements.get("pv-energiefluss-card-editor")) customElements.define("pv-energiefluss-card-editor", PvEnergieflussEditor);
   window.customCards = window.customCards || [];
   const l = efnSprache(null, null);
-  window.customCards.push({ type: "pv-energiefluss-card", name: efnText(l, "card.name"), description: efnText(l, "card.desc"), preview: true, documentationURL: "https://github.com/jdeixi/ha-fronius-battery-manager#readme" });
+  window.customCards.push({ type: "pv-energiefluss-card", name: efnText(l, "card.name"), description: efnText(l, "card.desc"), preview: true, documentationURL: "https://github.com/jdeixi/ha-byd-hvs-hvm-manager#readme" });
   console.info(`%c PV-ENERGIEFLUSS %c ${EFN_VERSION} `, "background:#14A38B;color:#fff;font-weight:600", "background:#333;color:#fff");
 }
 // Für die Prüfung ohne Browser (tests/energiefluss_test.mjs)

@@ -1,4 +1,4 @@
-# Fronius Battery Manager – Anleitung
+# BYD HVS/HVM Manager – Anleitung
 
 > [!WARNING]
 > **In Entwicklung und nicht getestet.** Es gibt nur Vorabversionen (2.0.0bN). Keine davon ist bisher an einer echten
@@ -10,7 +10,7 @@ Die Anleitung hat drei Seiten:
 
 | Seite | Worum es geht |
 |---|---|
-| **Diese Seite** | einrichten, Warnungen, Archiv, Umzug von 1.x, Updates, Fehlersuche |
+| **Diese Seite** | einrichten, Warnungen, Archiv, Umzug von 1.x und vom alten Namen, Updates, Fehlersuche |
 | [Karten](karten.md) | die Karten lesen und bedienen |
 | [Akku-Steuerung](steuerung.md) | den Wechselrichter steuern: Laden aus dem Netz, Laden & Halten, Bremsen und mehr |
 
@@ -27,6 +27,7 @@ Die Anleitung hat drei Seiten:
 - [Alte Daten übernehmen](#alte-daten-übernehmen)
 - [Experimentelle Sensoren](#experimentelle-sensoren)
 - [Umzug von 1.x](#umzug-von-1x)
+- [Umstieg vom alten Namen](#umstieg-vom-alten-namen)
 - [Nach jedem Update](#nach-jedem-update)
 - [HA Container oder Core](#ha-container-oder-core)
 - [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
@@ -93,17 +94,17 @@ Geprüft ist die Anzeige an einer HVS mit einem Turm. HVM und mehrere Türme sin
 **Schritt 2.**
 
 1. **Einstellungen → Marketplace → Über Link hinzufügen** →
-   `https://github.com/jdeixi/ha-fronius-battery-manager` → **Hinzufügen**. In HACS: ⋮ → **Benutzerdefinierte
+   `https://github.com/jdeixi/ha-byd-hvs-hvm-manager` → **Hinzufügen**. In HACS: ⋮ → **Benutzerdefinierte
    Repositories**, Typ **Integration**.
-2. „Fronius Battery Manager“ öffnen → **Installieren**. Danach Home Assistant **neu starten**.
+2. „BYD HVS/HVM Manager“ öffnen → **Installieren**. Danach Home Assistant **neu starten**.
 
-Ohne Marketplace: den Ordner `custom_components/fronius_battery_manager` nach `/config/custom_components/` kopieren und
+Ohne Marketplace: den Ordner `custom_components/byd_hvs_manager` nach `/config/custom_components/` kopieren und
 neu starten.
 
 **Hast du 1.x?** Dann lies zuerst [Umzug von 1.x](#umzug-von-1x). Sonst:
 
-3. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „Fronius Battery Manager“.
-   ([↗ Einrichtung starten](https://my.home-assistant.io/redirect/config_flow_start/?domain=fronius_battery_manager))
+3. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD HVS/HVM Manager“.
+   ([↗ Einrichtung starten](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs_manager))
 4. Der Dialog prüft zuerst, was da ist: ✓ gefunden, ✗ fehlt, – noch nicht prüfbar. Einrichten geht auch mit ✗.
    [Was tun bei ✗?](#wenn-etwas-nicht-klappt)
 5. Ausfüllen und **OK**:
@@ -120,7 +121,7 @@ neu starten.
 Fertig eingerichtet sind jetzt auch die Karten, das Archiv und vier Kennzahlen: Zellen-Spreizung, Abweichung der
 schwächsten Zelle, tiefste und höchste Zellspannung. Eine Ressource trägst du nicht ein.
 
-**Alles Weitere** steht unter **Einstellungen → Geräte & Dienste → Fronius Battery Manager → Konfigurieren**:
+**Alles Weitere** steht unter **Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren**:
 
 ![Menü Konfigurieren](bilder/de/51-menue.png)
 
@@ -156,7 +157,7 @@ mit, schicken aber nichts.
 
 1. **Meldung an:** dein Handy mit der Home-Assistant-App (`notify.mobile_app_…`) oder „Meldung in Home Assistant“.
 2. Zellwarnung und Frühwarnung auf **Aktiv** stellen → **OK**.
-3. Am Gerät „Fronius Battery Manager“ auf **Test-Push** drücken. Die Meldung muss ankommen.
+3. Am Gerät „BYD HVS/HVM Manager“ auf **Test-Push** drücken. Die Meldung muss ankommen.
 
 | Zellwarnung meldet | Vorgabe |
 |---|---|
@@ -234,7 +235,7 @@ Browser am PC und Home Assistant 2026.11 oder neuer.
 
 ## Experimentelle Sensoren
 
-Zwei Sensoren sind ab Werk deaktiviert. Zum Ausprobieren: **Geräte & Dienste → Fronius Battery Manager → Entitäten** →
+Zwei Sensoren sind ab Werk deaktiviert. Zum Ausprobieren: **Geräte & Dienste → BYD HVS/HVM Manager → Entitäten** →
 Sensor anklicken → ⚙ → **Aktiviert**. Nach etwa 30 Sekunden zeigt die Karte Akku-Zellen im Modulkasten eine Zeile mit
 der Marke „exp.“.
 
@@ -260,7 +261,7 @@ Verlauf, Statistik, Dashboards und deine Automationen laufen weiter.
 1. Hast du die Automation **„Akku – BMS-Log lesen“**? Dann ausschalten. Sonst lesen zwei Stellen das Log.
 2. **Einstellungen → Geräte & Dienste → BYD HVS/HVM Logger** → ⋮ → **Deaktivieren**. **Nicht löschen:** Nur aus einer
    deaktivierten 1.x kann 2.0 übernehmen.
-3. **Integration hinzufügen** → „Fronius Battery Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
+3. **Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
    **OK**.
 4. Die Seite im Browser neu laden.
 
@@ -320,18 +321,39 @@ wird: Erkannt wird es erst ab 1.x v1.49.0.
 **Ganz zurück:**
 
 1. Zuerst die [Steuerung stilllegen](#alles-entfernen) (dort Schritt 1).
-2. Fronius Battery Manager **löschen** (Geräte & Dienste → ⋮ → Löschen).
+2. BYD HVS/HVM Manager **löschen** (Geräte & Dienste → ⋮ → Löschen).
 3. BYD HVS/HVM Logger wieder **aktivieren**. Er hat danach alle alten Entitäten wieder, der Verlauf bleibt. Was du
    selbst ein- oder ausgeschaltet hattest, z. B. einen experimentellen Sensor, steht wieder wie ab Werk.
 4. Die alten Automationen wieder einschalten, auch „Akku – BMS-Log lesen“.
 5. Hast du das Karten-Paket von 1.x entfernt: im Marketplace wieder installieren.
+
+## Umstieg vom alten Namen
+
+Bis 2.0.0b10 hieß die Integration **„Fronius Battery Manager“**. Das Update auf den neuen Namen legt sie in einen
+neuen Ordner. Die alte Fassung läuft weiter, bis du umsteigst. Dabei geht nichts verloren.
+
+1. Im Marketplace das Update installieren. Home Assistant **neu starten**.
+2. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint
+   **„Umstieg von „Fronius Battery Manager““**. Bestätigen.
+3. Die Seite im Browser neu laden.
+4. **Einstellungen → Reparaturen** → „Alte Fassung „Fronius Battery Manager“ entfernen“ → bestätigen. Das löscht den
+   alten, ausgeschalteten Eintrag und den alten Ordner.
+
+Danach gilt:
+
+- **Einstellungen und Stufen** sind wie vorher. Was auf „Aktiv“ stand, bleibt aktiv.
+- **Entitäten** behalten ihre IDs (`…fronius_battery_manager_…`). Verlauf, Statistik, Dashboards und Automationen
+  laufen weiter. Der angezeigte Name beginnt jetzt mit „BYD HVS/HVM Manager“, außer du hast selbst einen vergeben.
+- **Das Gerät** bleibt dasselbe, mit Raum und Namen.
+- **Archiv, BMS-Log und Tageslogs** bleiben, wo sie sind.
+- Die alte Fassung nicht wieder einschalten. Sonst hält die neue an, damit nie beide den Akku steuern.
 
 ## Nach jedem Update
 
 1. Home Assistant **neu starten**. Integration und Karten kommen erst mit dem Neustart.
 2. Die Seite im Browser neu laden.
 3. Nachsehen, ob die neue Fassung läuft:
-   - **Integration:** Geräte & Dienste → Fronius Battery Manager → Gerät, Zeile „Version …“.
+   - **Integration:** Geräte & Dienste → BYD HVS/HVM Manager → Gerät, Zeile „Version …“.
    - **Karten:** Knopf **Paket** in der Akku-Karte. Dort steht die Version jeder Karte im Browser.
 
 Zeigt der Browser noch die alte Fassung: Strg+F5 (Mac: Cmd+Shift+R). In der App: **Einstellungen → Companion App →
@@ -372,7 +394,7 @@ verschwinden von selbst, wenn es passt.
 
 | Problem | Lösung |
 |---|---|
-| „Custom element doesn't exist“ | Seite neu laden (Strg+F5), in der App den Frontend-Cache zurücksetzen. Hilft das nicht: Läuft Fronius Battery Manager unter Geräte & Dienste? |
+| „Custom element doesn't exist“ | Seite neu laden (Strg+F5), in der App den Frontend-Cache zurücksetzen. Hilft das nicht: Läuft BYD HVS/HVM Manager unter Geräte & Dienste? |
 | Karte zeigt „Keine Zelldaten“ | Die Karte nennt den Grund. Meist fehlt „Module zusammenfassen“ in byd_hvs. |
 | Kacheln oben bleiben leer, die Zellen sind da | Die Karte sagt Admins, welcher Sensor fehlt. „Ausgeschaltet“: bei byd_hvs unter Entitäten einschalten. Heißt er ganz anders, in der Karte angeben: `entities: { soc: sensor.… }`. |
 | „Ausgleich unbekannt“ | Balancing-Sensor einschalten, siehe oben. |
@@ -401,9 +423,9 @@ soll](steuerung.md#wenn-die-steuerung-nicht-tut-was-sie-soll).
 
 - **Knopf „Paket“** in der Akku-Karte → **Für Fehlersuche kopieren**. Der Text enthält keine Seriennummer, Adressen oder
   Namen.
-- **Diagnose:** Geräte & Dienste → Fronius Battery Manager → ⋮ → **Diagnose herunterladen**. Die Adresse des Akkus und
+- **Diagnose:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Diagnose herunterladen**. Die Adresse des Akkus und
   das Ziel der Meldungen sind darin geschwärzt.
-- Fehler und Fragen: [Issues auf GitHub](https://github.com/jdeixi/ha-fronius-battery-manager/issues).
+- Fehler und Fragen: [Issues auf GitHub](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues).
 
 ## Alles entfernen
 
@@ -414,10 +436,10 @@ Am besten in dieser Reihenfolge:
    ihren gewohnten Wert hat. Dann im Menü jede Funktion auf **Aus**. Löschen allein stellt nichts zurück: Der
    Wechselrichter bleibt, wie er zuletzt gestellt wurde.
 2. **Karten** von den Dashboards nehmen, das Dashboard „BYD Akku“ löschen (Einstellungen → Dashboards).
-3. **Integration löschen:** Geräte & Dienste → Fronius Battery Manager → ⋮ → **Löschen**. Entitäten, Gerät und Hinweise
+3. **Integration löschen:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Löschen**. Entitäten, Gerät und Hinweise
    verschwinden damit.
-4. **Dateien:** im Marketplace „Fronius Battery Manager“ → ⋮ → **Entfernen**, ohne Marketplace den Ordner
-   `custom_components/fronius_battery_manager` löschen. Dann neu starten.
+4. **Dateien:** im Marketplace „BYD HVS/HVM Manager“ → ⋮ → **Entfernen**, ohne Marketplace den Ordner
+   `custom_components/byd_hvs_manager` löschen. Dann neu starten.
 5. **Helfer:** Einstellungen → Geräte & Dienste → **Helfer**, Kategorie „BYD Akku“. Nur löschen, wenn du auch 1.x nicht
    mehr nutzt.
 
@@ -425,7 +447,7 @@ Am besten in dieser Reihenfolge:
 
 - `/config/byd_hvs_logger/` mit Tagesarchiv und BMS-Log. **1.x nutzt denselben Ordner.** Nur löschen, wenn du die Daten
   nicht mehr brauchst. Tageslogs in einem eigenen Ordner bleiben dort.
-- bis zu vier kleine Dateien `fronius_battery_manager.…` in `/config/.storage/`. Sie stören nicht. Richtest du die
+- bis zu vier kleine Dateien `byd_hvs_manager.…` in `/config/.storage/`. Sie stören nicht. Richtest du die
   Integration neu ein, macht sie dort weiter.
 - die Langzeitstatistik. **Entwicklerwerkzeuge → Statistik** bietet sie zum Löschen an, sobald es die Sensoren nicht
   mehr gibt.

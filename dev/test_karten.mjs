@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350";
-const NEU = "fronius_battery_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
+const NEU = "byd_hvs_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
 // Elemente, die der Lader definieren muss: 9 Karten, die Neo-Fassungen (pv-auswertung-neo), die Dashboard-Strategie und
 // die eigenen von 2.0 (karten/, Z-057)
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
@@ -88,7 +88,7 @@ const doppelteAuswahl = `(() => { const t = (window.customCards || []).map((c) =
 check("Kartenauswahl ohne doppelte Einträge", !(await ev(doppelteAuswahl)).length, J(await ev(doppelteAuswahl)));
 // B-072 (ab v1.44.1): Die Karten finden die Begleit-Integration auch unter dem Namen von 2.0 (1.x ist hier aus)
 const domain = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; return c._lgDom(); })()`;
-check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "fronius_battery_manager", await ev(domain));
+check("Karte erkennt 2.0 als Begleit-Integration (B-072)", (await ev(domain)) === "byd_hvs_manager", await ev(domain));
 // B-089 (ab v1.49.0): Der Lader von 1.x meldet die Paketversion von 1.x (globalThis.HA_BYD_LOGGER). Für 2.0 nimmt
 // werkzeuge/karten_holen.py die Zeile heraus: „Akku-Info“ zeigt nur die Kartenversion, keine Nummer von 1.x, keine Prüfung.
 const verZeile = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass;
@@ -101,7 +101,7 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
 // Modul 1 holt je Tag 10 min × 66 mA = 0,011 Ah gegenüber dem Median auf → 30 Tage 0,33 Ah (wie tests/test_health_ausgleich.py).
 // Hinweis: Danach bleibt der Sensor „vom Nutzer“ aus (HA lässt „integration“ nicht setzen) – jeder Lauf braucht einen frischen Ordner.
 {
-  const ag = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_ausgleich_aufgeholt"));
+  const ag = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "byd_hvs_manager" && e.unique_id.endsWith("_ausgleich_aufgeholt"));
   const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("ausgleich_aufgeholt"); c._config = {}; const g = id && c._s(id) ? c._bgain(1, 1) : null; return { id, s: !!c._s(id), g }; })()`;
   const vorher = await ev(lg);
   let nachher = null, zustand = null;
@@ -133,7 +133,7 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
     J({ registry: ag && [ag.entity_id, ag.disabled_by], vorher, nachher }));
 }
 // B-096/B-097 (ab v1.52.1, Integration 1.3.1): Sensor „Rückstand je Modul“ (experimentell, ab Werk aus). Er rechnet stündlich aus
-// dem Recorder, aber nur aktiviert; den Stand hält er in .storage/fronius_battery_manager.modul_soc. Für einen echten Wert
+// dem Recorder, aber nur aktiviert; den Stand hält er in .storage/byd_hvs_manager.modul_soc. Für einen echten Wert
 // legt der Test dort einen Stand aus erfundenen Daten an (dev/modul_soc_stand.py: 1 Turm, 3 Module, Rückstand 0 / +0,5 /
 // −0,3 Ah) und aktiviert den Sensor: Beim Neuladen liest 2.0 den Stand, Sensor und Karte zeigen ihn – vor dem ersten Lauf
 // (120 s nach dem Laden). Danach läuft der erste Lauf wirklich gegen den Recorder des Wegwerf-HA (ohne Fehler, Diagnose
@@ -141,7 +141,7 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
 // kein Ergebnis hat; die Karte zeigt dann „noch offen“ / „keine Daten“ statt nichts (hier an Turm 9, den es nicht gibt).
 // Hinweis wie oben: Danach bleibt der Sensor „vom Nutzer“ aus.
 {
-  const ml = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "fronius_battery_manager" && e.unique_id.endsWith("_modul_rueckstand"));
+  const ml = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === "byd_hvs_manager" && e.unique_id.endsWith("_modul_rueckstand"));
   const lg = `(() => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; const id = c._lgEnt("modul_rueckstand"); c._config = {};
     const m = (k) => (id && c._s(id) ? c._mlag(1, k) : null); const x = m(2); const vl = [1, 2, 3].map((k) => { const y = m(k), l = y && y.loss; return l ? { st: l.st, v: l.v, sub: c._mlagLossSub(l), tip: c._mlagLossTip(l) } : null; });
     return { id, s: !!c._s(id), m1: m(1), m2: x, wert: x ? c._mlagVal(x) : null, verlust: vl }; })()`;
@@ -229,7 +229,7 @@ check("keine Paketversion von 1.x in 2.0, Akku-Info nur mit Kartenversion (B-089
 // B-087 (ab v1.46.1): Die Akku-Steuerung erkennt 2.0 an seinen Entitäten und blendet „Alles zurücksetzen“ aus (der Knopf kennt
 // nur die Automationen von 1.x). Gegenprobe: dieselbe Karte ohne die Entitäten von 2.0 zeigt ihn.
 const rs20 = `(() => { const h = document.querySelector("home-assistant").hass, mk = (hh) => { const c = document.createElement("akku-steuerung-card"); c._hass = hh; return c._rs20(); };
-  const ohne = Object.fromEntries(Object.entries(h.entities).filter(([, e]) => e.platform !== "fronius_battery_manager"));
+  const ohne = Object.fromEntries(Object.entries(h.entities).filter(([, e]) => e.platform !== "byd_hvs_manager"));
   return { mit: mk(h), ohne: mk({ ...h, entities: ohne }), zahl: Object.keys(h.entities).length - Object.keys(ohne).length }; })()`;
 const r20 = await ev(rs20);
 check("Akku-Steuerung erkennt 2.0, „Alles zurücksetzen“ ausgeblendet; ohne 2.0 nicht (B-087)", r20.mit === true && r20.ohne === false && r20.zahl > 0, J(r20));
@@ -240,7 +240,7 @@ fs.writeFileSync(idx, J([{ day: "2026-01-02", ml: [[-1, 0]], msoc: 5 }]));
 const abruf = `(async () => { const c = document.createElement("akku-zellen-card"); c._hass = document.querySelector("home-assistant").hass; c._config = {};
   const base = c._rpBase(); try { const r = await c._apiGet(base + "/index.json"); return { base, tage: (r || []).map((e) => e.day) }; } catch (e) { return { base, fehler: String(e && (e.status_code || e.message || e.error || e)) }; } })()`;
 const ab = await ev(abruf);
-check("Karte holt das Tagesarchiv bei 2.0 (/api/fronius_battery_manager/archiv/…)", ab.base === "fronius_battery_manager/archiv" && J(ab.tage) === J(["2026-01-02"]), J(ab));
+check("Karte holt das Tagesarchiv bei 2.0 (/api/byd_hvs_manager/archiv/…)", ab.base === "byd_hvs_manager/archiv" && J(ab.tage) === J(["2026-01-02"]), J(ab));
 if (idxVorher) fs.writeFileSync(idx, idxVorher); else fs.rmSync(idx, { force: true });
 // gezählt wird der import(…): die Seite nennt die Adresse ein zweites Mal in ihrer Fehlermeldung
 const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;

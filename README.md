@@ -1,4 +1,4 @@
-# Fronius Battery Manager
+# BYD HVS/HVM Manager – Battery & Inverter Control
 
 > [!WARNING]
 > **In development and not tested.** No version has run on a real system so far, only in test installations with
@@ -8,6 +8,9 @@
 > [companion integration](https://github.com/jdeixi/ha-byd-hvs-hvm-logger-integration).
 
 Deutsch: [README.de.md](README.de.md)
+
+**Formerly “Fronius Battery Manager”** (up to 2.0.0b10). Already using it?
+[Switching over](docs/guide.md#switching-from-the-old-name) keeps settings, history and entities.
 
 An integration for Home Assistant: view, monitor and control a **BYD battery (HVS/HVM) on a Fronius GEN24**. Cards,
 warnings, archive and control in one. No YAML, no blueprints, no resources to add.
@@ -118,7 +121,7 @@ All cards adapt to the phone. If you prefer it plainer, switch to the classic vi
 ## Quick start
 
 1. [Set up byd_hvs](docs/guide.md#set-up-byd_hvs) and switch on "Aggregate modules" there.
-2. [Install Fronius Battery Manager](docs/guide.md#install-and-set-up), restart Home Assistant, add the integration.
+2. [Install BYD HVS/HVM Manager](docs/guide.md#install-and-set-up), restart Home Assistant, add the integration.
 3. [Create the "BYD battery" dashboard](docs/guide.md#create-the-dashboard).
 
 Warnings and control come afterwards, if you want them. The integration switches nothing on its own.
@@ -131,6 +134,7 @@ Warnings and control come afterwards, if you want them. The integration switches
 | [Cards](docs/cards.md) | read and use the cards |
 | [Battery control](docs/control.md) | control the inverter |
 | [Moving from 1.x](docs/guide.md#moving-from-1x) | keep settings, history and entities |
+| [Switching from the old name](docs/guide.md#switching-from-the-old-name) | from “Fronius Battery Manager” (up to 2.0.0b10) |
 | [Changelog](CHANGELOG.md) | what is new in which version (German) |
 
 ## Notes

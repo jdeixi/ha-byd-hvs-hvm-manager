@@ -24,7 +24,7 @@ import threading
 import unittest
 
 _REPO = Path(__file__).resolve().parents[1]
-_KOMPONENTE = Path(os.environ.get("FBM_KOMPONENTE") or _REPO / "custom_components" / "fronius_battery_manager")
+_KOMPONENTE = Path(os.environ.get("FBM_KOMPONENTE") or _REPO / "custom_components" / "byd_hvs_manager")
 _spec = importlib.util.spec_from_file_location("modul_soc_stand", _REPO / "dev" / "modul_soc_stand.py")
 D = importlib.util.module_from_spec(_spec)
 sys.modules["modul_soc_stand"] = D

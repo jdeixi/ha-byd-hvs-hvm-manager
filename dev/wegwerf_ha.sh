@@ -3,6 +3,8 @@
 # Container zwei-null-ha, Port 8200 (mit HA_CONTAINER=… und HA_PORT=… ein anderer). Bindet die Integration aus diesem Repository schreibgeschützt ein.
 # „mit-alt“: zusätzlich die Begleit-Integration aus 1.x (byd_hvs_logger, Commit c160d72 = 1.1.0, mit ALT_COMMIT=… eine
 # andere, z. B. b0eb83c = 1.2.0 mit dem Sensor „Ausgleich aufgeholt“) – für die Prüfung „nebeneinander“ und den Umzug.
+# MIT_2ALT=<Tag>: zusätzlich 2.0 unter dem alten Namen (fronius_battery_manager, z. B. v2.0.0b10) als beschreibbare Kopie
+# in custom_components/ – wie nach einem Update über den Marketplace (Z-067). Quelle: dieses Repository (ALT2_REPO=… ein anderes).
 # Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus, Nachbau fronius (erst nach dem Einrichten aktiv) und Test-Handy aus dev/nachbau/ (in eine Kopie gesetzt, eindeutiger Ordner je Start).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
@@ -24,7 +26,7 @@ recorder:
 logger:
   default: warning
   logs:
-    custom_components.fronius_battery_manager: debug
+    custom_components.byd_hvs_manager: debug
 Y
 grep -q "^nachbau_handy:" "$D/configuration.yaml" || printf '\nnachbau_handy:\n' >> "$D/configuration.yaml"
 grep -q "^fronius_modbus:" "$D/configuration.yaml" || printf '\nfronius_modbus:\n' >> "$D/configuration.yaml"
@@ -36,12 +38,16 @@ grep -q "^script:" "$D/configuration.yaml" || printf '\nscript: !include scripts
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
 rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus" "$D/custom_components/fronius"
 cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius_modbus" "$R/dev/nachbau/fronius" "$D/custom_components/"
-set -- -v "$R/custom_components/fronius_battery_manager:/config/custom_components/fronius_battery_manager:ro"
+set -- -v "$R/custom_components/byd_hvs_manager:/config/custom_components/byd_hvs_manager:ro"
 if [ "$M" = mit-alt ]; then
   # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner
   rm -rf "$D"/alt*; A="$D/alt-$(date +%s)"; mkdir -p "$A"
   git -C "$R/../ha-byd-hvs-hvm-logger-integration" archive "${ALT_COMMIT:-c160d72}" custom_components/byd_hvs_logger | tar -x -C "$A"
   set -- "$@" -v "$A/custom_components/byd_hvs_logger:/config/custom_components/byd_hvs_logger:ro"
+fi
+rm -rf "$D/custom_components/fronius_battery_manager"
+if [ -n "$MIT_2ALT" ]; then
+  git -C "${ALT2_REPO:-$R}" archive "$MIT_2ALT" custom_components/fronius_battery_manager | tar -x -C "$D"
 fi
 docker run -d --name $N -p 127.0.0.1:$P:8123 -e TZ=Europe/Vienna -v "$D:/config" "$@" \
   ghcr.io/home-assistant/home-assistant:${HA_TAG:-2026.12.0} >/dev/null

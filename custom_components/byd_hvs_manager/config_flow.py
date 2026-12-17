@@ -7,11 +7,13 @@ im Betrieb nach. Geprüft wird nur die Form – verbunden wird im Dialog nicht."
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (ConfigEntry, ConfigEntryDisabler, ConfigEntryState, ConfigFlow, ConfigFlowResult,
+                                          OptionsFlow)
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, EntitySelectorConfig, NumberSelector,
@@ -29,7 +31,7 @@ from .const import (CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, 
                     CONF_LADE_BREMSE_STUFE, CONF_LADE_GRENZE_SKRIPT, CONF_LADE_GRENZE_STUFE, LADE_GRENZE_LISTEN,
                     LADE_GRENZE_PFLICHT_BREMSE, LADE_GRENZE_PFLICHT_GEMEINSAM, LADE_GRENZE_ROLLEN, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_WINTER_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
-                    CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
+                    ALT_DOMAIN, ALT_NAME, CONF_VOLLLADEN_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
@@ -721,6 +723,8 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if nebeneinander.alt_aktiv(self.hass):  # 1.x läuft noch: nicht einrichten (Z-005)
             return self.async_abort(reason="alt_aktiv")
+        if umzug.alt2_eintrag(self.hass) is not None:  # 2.0 unter dem alten Namen: nur übernehmen, nie daneben (Z-067)
+            return await self.async_step_umzug2()
         if user_input is None and not self._ohne_umzug and umzug.alt_eintrag(self.hass) is not None:
             return await self.async_step_umzug()
         errors: dict[str, str] = {}
@@ -757,6 +761,30 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="umzug", data_schema=vol.Schema({vol.Required("uebernehmen", default=True): bool}),
                                     description_placeholders={"anzahl": str(len(umzug.entitaeten(self.hass, alt.entry_id))),
                                                               "titel": alt.title})
+
+    async def async_step_umzug2(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """2.0 unter dem alten Namen „Fronius Battery Manager“ (bis 2.0.0b10): ausschalten und alles übernehmen (Z-067).
+
+        Nur mit Bestätigung. Der alte Eintrag wird nur ausgeschaltet, nicht gelöscht: Bis zum ersten Start der neuen
+        Fassung liegen seine Daten unverändert da. Löschen bietet danach die Reparatur „alter Name“ an (repairs.py).
+        """
+        alt = umzug.alt2_eintrag(self.hass)
+        if alt is None:
+            return await self.async_step_user()
+        if user_input is not None:
+            if not alt.disabled_by:
+                await self.hass.config_entries.async_set_disabled_by(alt.entry_id, ConfigEntryDisabler.USER)
+                await asyncio.sleep(2)  # verzögertes Speichern der alten Fassung (Warnungen: 1 s) abwarten, dann erst kopieren
+            if alt.state not in (ConfigEntryState.NOT_LOADED, ConfigEntryState.MIGRATION_ERROR,
+                                 ConfigEntryState.SETUP_ERROR):
+                return self.async_abort(reason="alt2_laeuft")  # ließ sich nicht entladen: erst HA neu starten
+            return self.async_create_entry(
+                title=NAME, data={umzug.VON: alt.entry_id, umzug.QUELLE: "2.0", **umzug.daten2(alt)},
+                options=dict(alt.options))
+        return self.async_show_form(step_id="umzug2", data_schema=vol.Schema({}),
+                                    description_placeholders={
+                                        "anzahl": str(len(umzug.entitaeten(self.hass, alt.entry_id, ALT_DOMAIN))),
+                                        "titel": alt.title, "alt": ALT_NAME})
 
     @staticmethod
     @callback

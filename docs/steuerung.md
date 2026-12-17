@@ -97,7 +97,7 @@ auf „Automatik“. Du findest die Helfer unter Geräte & Dienste → Helfer in
 
 ### 2. Akku-Steuerung einschalten
 
-**Geräte & Dienste → Fronius Battery Manager → Konfigurieren → Akku-Steuerung.** Drei Felder sind leer. Wähle dort die
+**Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Akku-Steuerung.** Drei Felder sind leer. Wähle dort die
 Entitäten von fronius_modbus:
 
 | Feld | Entität |
@@ -277,7 +277,7 @@ Alle Werte stehen im Dialog. Sie setzt aus, wenn Laden & Halten schon läuft, de
 Notstrom erkannt ist, die Kalibrierhilfe eingreift, das Vollladen fällig ist, der Zeitplan die Stunden belegt oder der
 Akku schon voll genug ist. Jede Entscheidung steht im Logbuch unter „Netzladen nach Strompreis“.
 
-Die Karte kennt diese Funktion noch nicht. Die Stufe stellst du im Menü oder am Gerät „Fronius Battery Manager“. Erst
+Die Karte kennt diese Funktion noch nicht. Die Stufe stellst du im Menü oder am Gerät „BYD HVS/HVM Manager“. Erst
 ein paar Nächte **Nur beobachten**.
 
 ## Lade-Bremse

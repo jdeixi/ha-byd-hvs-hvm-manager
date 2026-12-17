@@ -8,7 +8,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha", NEU = "fronius_battery_manager";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha", NEU = "byd_hvs_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
@@ -115,7 +115,7 @@ check("C: Beobachten schickt nichts", (await pushes()).length === 2, String((awa
 // D: Test-Push
 await svc("button", "press", { entity_id: E.test });
 const pD = await bis(async () => { const p = await pushes(); return p.length >= 3 ? p : null; });
-check("D: Test-Push kam", !!pD && pD[2].title === "Fronius Battery Manager: Test", pD ? J(pD[2]) : "");
+check("D: Test-Push kam", !!pD && pD[2].title === "BYD HVS/HVM Manager: Test", pD ? J(pD[2]) : "");
 // Diagnose nach echten Pushes: Der Handy-Dienst trägt meist den Vornamen und darf nirgends drinstehen (Option, Attribute, Speicher)
 const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
 check("Diagnose: Warnungen drin, Name des Handys nirgends", diag.includes('"warnungen"') && !/testhandy/i.test(diag),
@@ -157,7 +157,7 @@ a=lambda x:{k:v for k,v in x["a"].items() if k not in weg}
 q=K.FruehQuellen(modul_zustand=d["modul"]["s"],modul=a(d["modul"]),sprung=a(d["sprung"]),kapazitaet_zustand=d["kap"]["s"],kapazitaet=a(d["kap"]))
 b=K.frueh_befunde(q,K.FruehEinstellungen(),datetime.datetime.now(),"de")
 print(json.dumps({"befunde":b,"meldung":K.frueh_meldung(b,"/lovelace/akku","de")},ensure_ascii=False))`;
-  const kern = JSON.parse(execFileSync("python3", ["-c", py, path.resolve("custom_components/fronius_battery_manager/warnungen_kern.py")], { input: J(q) }).toString());
+  const kern = JSON.parse(execFileSync("python3", ["-c", py, path.resolve("custom_components/byd_hvs_manager/warnungen_kern.py")], { input: J(q) }).toString());
   check("G: zwei Befunde (Grenze und Verschlechterung)", fG.attributes.befunde_letzte_pruefung.length === 2, J(fG.attributes.befunde_letzte_pruefung));
   check("G: Befunde gleich wie der Kern auf den Sensorwerten", J(fG.attributes.befunde_letzte_pruefung) === J(kern.befunde), J({ ha: fG.attributes.befunde_letzte_pruefung, kern: kern.befunde }));
   check("G: Push-Text gleich wie der Kern", pG[0].title === kern.meldung[0] && pG[0].message === kern.meldung[1], J({ push: pG[0], kern: kern.meldung }));

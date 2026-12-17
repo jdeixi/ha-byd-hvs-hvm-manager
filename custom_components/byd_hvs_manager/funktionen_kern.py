@@ -1,6 +1,6 @@
 """Stand der Funktionen für die Akku-Steuerungs-Karte (Z-008 Punkt 2 / 1.x B-101 Teil 2) – ohne Home Assistant (testbar).
 
-Die Karte fragt über ``fronius_battery_manager/funktionen`` (befehle.py), welche Funktion 2.0 ausführt. Ohne diese
+Die Karte fragt über ``byd_hvs_manager/funktionen`` (befehle.py), welche Funktion 2.0 ausführt. Ohne diese
 Antwort meldete sie unter 2.0 „Keine Automation – schaltet nichts“, obwohl 2.0 steuert (B-063 kennt 2.0 nicht).
 
 Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::

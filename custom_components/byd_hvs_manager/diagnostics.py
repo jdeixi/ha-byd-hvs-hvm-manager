@@ -1,4 +1,4 @@
-"""Diagnose zum Herunterladen (ab 0.8.0): Einstellungen → Geräte & Dienste → Fronius Battery Manager → ⋮ →
+"""Diagnose zum Herunterladen (ab 0.8.0): Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → ⋮ →
 „Diagnosedaten herunterladen“.
 
 Die Datei ist dafür gedacht, sie in einem Forum oder einem GitHub-Issue anzuhängen. Deshalb steht nichts Persönliches

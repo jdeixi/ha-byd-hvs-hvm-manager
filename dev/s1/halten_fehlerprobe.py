@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
-SRC = REPO / "custom_components" / "fronius_battery_manager"
+SRC = REPO / "custom_components" / "byd_hvs_manager"
 GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt",
                 'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
                 # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
