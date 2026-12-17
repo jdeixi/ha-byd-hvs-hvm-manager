@@ -1,6 +1,9 @@
 # Änderungen
 
-## 2.0.0b12 (in Arbeit)
+## 2.0.0b12 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten. Sonst ist nichts zu tun. „Leistung je Turm“ und „Grenze je Turm“ sind aus,
+bis du sie in der Karte (sanftes Netzladen auch im Dialog) einschaltest.
 
 Neu:
 
