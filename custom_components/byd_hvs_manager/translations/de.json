@@ -600,9 +600,10 @@
       },
       "reserve": {
         "title": "Reserve nachführen",
-        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve für den Notstrom. Das BMS braucht selbst etwas Strom, darum sinkt der Ladestand langsam. Die Funktion senkt die Reserve mit, immer um 1 Punkt, damit der Wechselrichter nicht aus dem Netz nachlädt. Tiefer als die Untergrenze geht sie nie. Lädt PV den Akku wieder über den Startwert, steigt auch die Reserve.\n\nSie pausiert, wenn Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte. Schaltest du sie in der Karte auf „Aus“, kommt die Reserve von vorher zurück.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Reserve nachführen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_rn}.",
+        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve für den Notstrom. Das BMS braucht selbst etwas Strom, darum sinkt der Ladestand langsam. Die Funktion senkt die Reserve mit, immer um 1 Punkt, damit der Wechselrichter nicht aus dem Netz nachlädt. Tiefer als die Untergrenze geht sie nie. Lädt PV den Akku wieder über den Startwert, steigt auch die Reserve.\n\nSie pausiert, wenn Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte. Schaltest du sie in der Karte auf „Aus“, kommt die Reserve von vorher zurück.\n\n**Andere Wechselrichter:** Entwickelt und beobachtet an einem Fronius GEN24, an anderen nie getestet. Bei Sungrow, SMA und GoodWe gibt es hier kein „Aktiv“: Ein Sungrow lädt aus dem Netz nach, sobald der Ladestand unter der Reserve liegt – diese Funktion hält die Reserve aber absichtlich knapp darüber. SMA und GoodWe speichern die Reserve dauerhaft im Gerät und sind nicht für laufendes Schreiben gedacht. „Nur beobachten“ schreibt nichts in den Wechselrichter.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Reserve nachführen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_rn}.",
         "data": {
-          "reserve_stufe": "Stufe"
+          "reserve_stufe": "Stufe",
+          "rn_anderer_wr": "Anderer Wechselrichter: Warnung gelesen"
         },
         "sections": {
           "entitaeten": {
@@ -617,7 +618,7 @@
               "rn_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
-              "rn_reserve": "Zahl in %, unter die der Wechselrichter nicht entlädt (Fronius GEN24: „Notstromreserve“ von fronius_modbus). Leer = die von Laden & Halten.",
+              "rn_reserve": "Zahl in %, unter die der Wechselrichter nicht entlädt (Fronius GEN24: „Notstromreserve“ von fronius_modbus; andere Wechselrichter: die entsprechende Zahl ihrer Integration, Warnung oben). Leer = die von Laden & Halten.",
               "rn_soc": "Der Ladestand, mit dem der Wechselrichter rechnet. Ein anderer Sensor kann bis ~0,6 Punkte abweichen. Leer = der aus der Akku-Steuerung.",
               "rn_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "rn_start": "Bis hierher wird normal entladen; darunter hält die Reserve. Leer = der Helfer, den die Karte anlegt.",
@@ -650,6 +651,9 @@
               "rn_reserve_max": "Höher stellt Reserve nachführen die Reserve nie. Ein Fronius GEN24 hat über 95 % abgelehnt; nur anheben, wenn der eigene Wechselrichter mehr annimmt."
             }
           }
+        },
+        "data_description": {
+          "rn_anderer_wr": "Nur nötig, wenn die Notstromreserve nicht von fronius_modbus kommt und die Stufe „Aktiv“ ist. Die Funktion schreibt an einer HVS rund 3-mal am Tag, nimmt der Wechselrichter den Wert nicht an, alle 5 Minuten."
         }
       },
       "winter": {
@@ -915,7 +919,10 @@
       "knoepfe_unvollstaendig": "Knöpfe in Meldungen: Eine Entität fehlt – nötig sind im Dialog „Akku-Steuerung“ der Schalter „Laden & Halten“ und in „Vollladen“ der Helfer „aussetzen bis“.",
       "woche_unvollstaendig": "Wochenbericht: Eine Entität fehlt – nötig sind der Merker und im Dialog „Akku-Steuerung“ Akku-Modus und Ladestand.",
       "lade_grenze_unvollstaendig": "Lade-Grenze: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und die Akku-Leistung (Abschnitt Lade-Bremse) und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
-      "preisladen_unvollstaendig": "Für „Beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“."
+      "preisladen_unvollstaendig": "Für „Beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
+      "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
+      "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
+      "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten."
     }
   },
   "issues": {

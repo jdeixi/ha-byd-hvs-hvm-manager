@@ -600,9 +600,10 @@
       },
       "reserve": {
         "title": "Follow-down reserve",
-        "description": "For winter with little PV: below the start value the battery keeps a reserve for backup power. The BMS itself needs a little power, so the state of charge sinks slowly. The function lowers the reserve along with it, always by 1 point, so that the inverter does not charge from the grid. It never goes below the floor. When PV charges the battery above the start value again, the reserve rises too.\n\nIt pauses when charge & hold, the discharge brake or the calibration aid are acting or the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done. If you switch it “Off” in the card, the reserve from before comes back.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Follow-down reserve” (or one you wrote yourself with the same helpers) is off. Still on: {alte_rn}.",
+        "description": "For winter with little PV: below the start value the battery keeps a reserve for backup power. The BMS itself needs a little power, so the state of charge sinks slowly. The function lowers the reserve along with it, always by 1 point, so that the inverter does not charge from the grid. It never goes below the floor. When PV charges the battery above the start value again, the reserve rises too.\n\nIt pauses when charge & hold, the discharge brake or the calibration aid are acting or the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done. If you switch it “Off” in the card, the reserve from before comes back.\n\n**Other inverters:** Developed and observed on a Fronius GEN24, never tested on other inverters. On Sungrow, SMA and GoodWe there is no “Active” here: a Sungrow recharges from the grid as soon as the state of charge is below the reserve – but this function deliberately keeps the reserve just above it. SMA and GoodWe store the reserve permanently in the device and do not intend it for continuous writing. “Observe” writes nothing to the inverter.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Follow-down reserve” (or one you wrote yourself with the same helpers) is off. Still on: {alte_rn}.",
         "data": {
-          "reserve_stufe": "Stage"
+          "reserve_stufe": "Stage",
+          "rn_anderer_wr": "Other inverter: warning read"
         },
         "sections": {
           "entitaeten": {
@@ -617,7 +618,7 @@
               "rn_werte": "Fine settings (text, optional)"
             },
             "data_description": {
-              "rn_reserve": "Number in % below which the inverter does not discharge (Fronius GEN24: “backup reserve” of fronius_modbus). Empty = the one of charge & hold.",
+              "rn_reserve": "Number in % below which the inverter does not discharge (Fronius GEN24: “backup reserve” of fronius_modbus; other inverters: the matching number of their integration, see the warning above). Empty = the one of charge & hold.",
               "rn_soc": "The state of charge the inverter works with. Another sensor can differ by up to ~0.6 points. Empty = the one from battery control.",
               "rn_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "rn_start": "Down to here the battery discharges normally; below it the reserve holds. Empty = the helper the card creates.",
@@ -650,6 +651,9 @@
               "rn_reserve_max": "Follow-down reserve never sets the reserve higher. A Fronius GEN24 rejected values above 95 %; only raise it if your inverter accepts more."
             }
           }
+        },
+        "data_description": {
+          "rn_anderer_wr": "Only needed if the backup reserve does not come from fronius_modbus and the stage is “Active”. On an HVS the function writes about 3 times a day, every 5 minutes if the inverter does not accept the value."
         }
       },
       "winter": {
@@ -915,7 +919,10 @@
       "knoepfe_unvollstaendig": "Buttons in notifications: an entity is missing – needed are the switch “Charge & hold” in the dialog “Battery control” and the helper “skip until” in “Full charge”.",
       "woche_unvollstaendig": "Weekly report: an entity is missing – needed are the memo and, in the dialog “Battery control”, battery mode and state of charge.",
       "lade_grenze_unvollstaendig": "Charge limit: an entity is missing – the PV charge limit and the battery power (charge brake section) and, in the “Battery control” dialog, the storage control mode are needed.",
-      "preisladen_unvollstaendig": "For “Observe” or “Active” the price sensor, a PV forecast or entities from the dialogs “Battery control” and “Charge & hold” are missing."
+      "preisladen_unvollstaendig": "For “Observe” or “Active” the price sensor, a PV forecast or entities from the dialogs “Battery control” and “Charge & hold” are missing.",
+      "reserve_einheit": "Follow-down reserve: the backup reserve must be a number in %.",
+      "reserve_wr_gefahr": "Follow-down reserve: the backup reserve belongs to {wr}. “Active” is not possible there (see “Other inverters” above). “Observe” works.",
+      "reserve_anderer_wr": "Follow-down reserve: the backup reserve does not come from fronius_modbus. For “Active”, read the warning “Other inverters” and switch on “Other inverter: warning read”."
     }
   },
   "issues": {

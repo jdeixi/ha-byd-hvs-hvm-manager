@@ -357,6 +357,18 @@ zwölf Tage.
 Wechselrichters nehmen, nicht den von byd_hvs. Solange die Reserve hält, wird der Akku nie leer, und das BMS kalibriert
 unten nicht.
 
+**Andere Wechselrichter:** Als Notstromreserve geht jede Zahl in %, nicht nur die von fronius_modbus. Entwickelt und
+beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
+
+- **Sungrow, SMA und GoodWe:** kein „Aktiv“, nur „Nur beobachten“. Ein Sungrow lädt aus dem Netz nach, sobald der
+  Ladestand unter der Reserve liegt, laut einem Nutzerbericht mit voller Leistung. Diese Funktion hält die Reserve aber
+  absichtlich knapp über dem Ladestand. SMA und GoodWe speichern die Reserve dauerhaft im Gerät und sind nicht für
+  laufendes Schreiben gedacht. Erkennt 2.0 einen dieser Hersteller (an der Integration oder am Gerät), lässt der Dialog
+  „Aktiv“ nicht zu.
+- **Andere:** „Aktiv“ erst nach dem Häkchen „Anderer Wechselrichter: Warnung gelesen“. Die Funktion schreibt an einer
+  HVS rund 3-mal am Tag, nimmt der Wechselrichter den Wert nicht an, alle 5 Minuten.
+- „Nur beobachten“ schreibt nichts in den Wechselrichter. Das Logbuch zeigt, was die Funktion getan hätte.
+
 ## Lastspitzen
 
 <img src="bilder/de/31-lastspitzen.png" width="420" alt="Lastspitzen">
@@ -507,7 +519,7 @@ Mit Entladesperre denselben Test noch einmal machen, auch Punkt 3: einmal mit, e
 | **Lade-Grenze** | Sonniger Vormittag: Der Akku lädt höchstens mit der Grenze. Abends steht der Steuermodus wieder auf `auto`. |
 | **Entlade-Bremse** | Die Schwelle in den Feineinstellungen kurz über die tiefste Zelle stellen, während der Akku unter 25 % entlädt. Die Reserve muss steigen, der Akku stehen bleiben. Mit „Aus“ kommt die alte Reserve zurück. |
 | **Sanftes Netzladen** | Eine Netzladung ab etwa 75 % begleiten. Bei 3,40 V muss die Leistung auf 1.200 W fallen. |
-| **Reserve nachführen** | Nachts bei ruhendem Akku die Notstromreserve von Hand 3 Punkte über den Ladestand stellen. Lädt der Wechselrichter binnen 15 Minuten nach, passt die Funktion. Danach gleich zurückstellen. Lädt er nicht nach, passt sie bei dir nicht. |
+| **Reserve nachführen** | Nachts bei ruhendem Akku die Notstromreserve von Hand 3 Punkte über den Ladestand stellen. Lädt der Wechselrichter binnen 15 Minuten nach, passt die Funktion. Danach gleich zurückstellen. Lädt er nicht nach, passt sie bei dir nicht. Nicht bei Sungrow, SMA und GoodWe. |
 | **Einspeisen** | Ein Fenster anlegen, das gleich beginnt, mit kleiner Leistung. Am Zähler muss die Einspeisung stehen, am Ende „Automatisch“. |
 | **Ladesperre** | Tag mit PV-Überschuss: „Modul nachrüsten“ mit Ziel = jetziger Ladestand starten. Der Akku darf nicht mehr laden. Beenden: Alles steht wie vorher. |
 | **Knöpfe** | Laden & Halten starten, in der Meldung „Jetzt beenden“ antippen. Es muss enden. |

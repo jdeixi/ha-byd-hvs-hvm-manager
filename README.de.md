@@ -17,7 +17,9 @@ Eine Integration für Home Assistant: **BYD-Akku (HVS/HVM) am Fronius GEN24** an
 Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigene Ressourcen.
 
 **Anderer Wechselrichter?** Den GEN24 Plus braucht nur die Steuerung. Zellen ansehen, Warnungen und Archiv lesen den Akku
-direkt. Das sollte auch ohne Fronius gehen, ausprobiert hat es noch niemand.
+direkt. Das sollte auch ohne Fronius gehen, ausprobiert hat es noch niemand. Ausnahme in der Steuerung: „Reserve
+nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei Sungrow, SMA und GoodWe
+([mehr](docs/steuerung.md#reserve-nachführen)).
 
 ![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
 

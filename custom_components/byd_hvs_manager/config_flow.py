@@ -36,7 +36,7 @@ from .const import (CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, 
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
                     NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
-                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AUS,
+                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AKTIV, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
                     NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN, LASTSPITZEN_PFLICHT_GEMEINSAM,
@@ -406,8 +406,10 @@ def _lastspitzen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Sche
 
 
 
-# Reserve nachführen (Baustein 4): eigener Dialog, eigene Stufe
-_RN_ENT = {"rn_reserve": ("number", "fronius_modbus"), "rn_soc": ("sensor", None), "rn_stufe": ("input_select", None),
+# Reserve nachführen (Baustein 4): eigener Dialog, eigene Stufe. Notstromreserve: jede Zahl (Z-064, wie 1.x), außer
+# fronius_modbus nur in % und nur mit Warnung (siehe reserve.py)
+CONF_RN_ANDERER_WR = "rn_anderer_wr"
+_RN_ENT = {"rn_reserve": ("number", None), "rn_soc": ("sensor", None), "rn_stufe": ("input_select", None),
            "rn_start": ("input_number", None), "rn_untergrenze": ("input_number", None), "rn_merker": ("input_text", None),
            "rn_werte": ("input_text", None)}
 _RN_LISTEN = {"rn_backup": "binary_sensor", "rn_netzstatus": "sensor"}
@@ -439,6 +441,7 @@ def _reserve_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
         vol.Required(CONF_RESERVE_STUFE, default=o.get(CONF_RESERVE_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
             options=list(STUFEN), translation_key="steuer_stufe", mode=SelectSelectorMode.LIST)),
         vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
+        vol.Required(CONF_RN_ANDERER_WR, default=bool(o.get(CONF_RN_ANDERER_WR, False))): BooleanSelector(),
         vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
         vol.Required("einstellungen"): section(vol.Schema(einst), {"collapsed": True}),
     })
@@ -1108,10 +1111,11 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         """Reserve nachführen (Baustein 4): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus und
         Schalter „Laden & Halten“ kommen aus „Akku-Steuerung“, die Reserve von vorher aus „Laden & Halten“, die Merker
         von Entlade-Bremse und Kalibrierhilfe aus „Bremsen“. Vorgaben aus der alten Automation „Reserve nachführen“."""
-        from .reserve import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        from .reserve import WR_ANDERS, WR_FRONIUS, WR_GEFAHR, einheit, vorgabe_eigen, vorgabe_gemeinsam, wr_art  # noqa: PLC0415
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben = self._vorgaben("reserve")
+        wr_name = "–"
         if user_input is not None:
             neu = _flach(user_input)
             for opt in RESERVE_ROLLEN:
@@ -1123,7 +1127,18 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 if opt in neu:
                     x = round(float(neu[opt]), 1)
                     neu[opt] = int(x) if x == int(x) else x
-            if neu.get(CONF_RESERVE_STUFE, STUFE_AUS) != STUFE_AUS and (
+            # Z-064: andere Wechselrichter – nur Zahlen in %, bei Sungrow/SMA/GoodWe nie „Aktiv“, sonst nur mit Häkchen
+            res = neu.get("rn_reserve") or vorgabe_eigen("rn_reserve", o)
+            art, wr = wr_art(self.hass, res)
+            neu[CONF_RN_ANDERER_WR] = bool(neu.get(CONF_RN_ANDERER_WR))
+            if art != WR_FRONIUS and res and einheit(self.hass, res) != "%":
+                errors["base"] = "reserve_einheit"
+            elif neu.get(CONF_RESERVE_STUFE) == STUFE_AKTIV and art == WR_GEFAHR:
+                errors["base"] = "reserve_wr_gefahr"
+                wr_name = wr or "–"
+            elif neu.get(CONF_RESERVE_STUFE) == STUFE_AKTIV and art == WR_ANDERS and not neu[CONF_RN_ANDERER_WR]:
+                errors["base"] = "reserve_anderer_wr"
+            elif neu.get(CONF_RESERVE_STUFE, STUFE_AUS) != STUFE_AUS and (
                     any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o))
                         for opt, (_f, _v, pflicht) in RESERVE_ROLLEN.items())
                     or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in RESERVE_GEMEINSAM)):
@@ -1141,7 +1156,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         alte = altbestand.alte_reserve(self.hass, jetzt) or []
         return self.async_show_form(
             step_id="reserve", data_schema=_reserve_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
-            description_placeholders={"alte_rn": ", ".join(alte) if alte else "–"})
+            description_placeholders={"alte_rn": ", ".join(alte) if alte else "–", "wr": wr_name})
 
     async def async_step_winter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Winter-Schonung (Baustein 4): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus, Ziel und

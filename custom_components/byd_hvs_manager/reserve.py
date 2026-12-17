@@ -14,6 +14,14 @@ nachführen“ an ist (Z-031) – auch keine handgeschriebene, die den Merker ne
 **Probelauf („Nur beobachten“):** Im Logbuch steht, was 2.0 an der Reserve getan hätte („würde … stellen“). Der Merker
 geht still in den Schatten (er wird fast bei jedem Lauf geschrieben). Die Prüfung „entlädt trotz Reserve“ (Z-061) ruht
 dann: Die Reserve steht nur im Schatten, der Akku entlädt ganz normal – sie würde jeden Abend falsch warnen.
+
+**Andere Wechselrichter** (Z-064): Die Notstromreserve darf jede Zahl in % sein (1.x: jede Zahl). Entwickelt und beobachtet
+ist die Funktion nur an einem Fronius GEN24. Bei Sungrow, SMA und GoodWe nie „Aktiv“ (Wortlaut wie 1.x v1.62.2): Ein
+Sungrow lädt aus dem Netz nach, sobald der Ladestand unter der Reserve liegt – die Funktion hält die Reserve aber
+absichtlich knapp über dem Ladestand; SMA und GoodWe speichern die Reserve dauerhaft (Flash) und sind nicht für laufendes
+Schreiben gedacht. ``wr_art`` erkennt sie an der Integration oder am Hersteller des Geräts. Der Dialog lässt bei ihnen
+„Aktiv“ nicht zu, bei anderen nur mit Häkchen; ``wirksam`` hält sie auch dann bei „Nur beobachten“, wenn die Optionen
+anders entstanden sind (Umzug von 1.x). Der Kern bleibt gleich wie 1.x (S-1).
 """
 
 from __future__ import annotations
@@ -21,18 +29,62 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.core import Context
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from . import altbestand
 from . import reserve_kern as RN
 from .ablauf import Aufruf, sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_RESERVE_STUFE, ENTLADE_BREMSE_ROLLEN, HALTEN_ROLLEN, RESERVE_EINSTELLUNGEN, RESERVE_GEMEINSAM,
-                    RESERVE_LISTEN, RESERVE_ROLLEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS)
+                    RESERVE_LISTEN, RESERVE_ROLLEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN)
 from .entlade_bremse import _liste
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
+
+
+WR_FRONIUS, WR_GEFAHR, WR_ANDERS = "fronius", "gefahr", "anders"
+
+
+def _gefahr_name(text: str) -> str | None:
+    """Sungrow, SMA oder GoodWe in einem Namen (Integration, Hersteller, Modell, Gerät)? „SMA“ nur als eigenes Wort."""
+    t = text.strip().lower()
+    if "sungrow" in t:
+        return "Sungrow"
+    if "goodwe" in t:
+        return "GoodWe"
+    if t == "sma" or t.startswith(("sma ", "sma_", "sma-", "pysma")):
+        return "SMA"
+    return None
+
+
+def wr_art(hass: HomeAssistant, entity_id: str | None) -> tuple[str, str | None]:
+    """Zu welchem Wechselrichter gehört die Notstromreserve? (WR_FRONIUS, None) für fronius_modbus und für leer (= die von
+    Laden & Halten, die nur fronius_modbus zulässt); (WR_GEFAHR, „Sungrow“/„SMA“/„GoodWe“), wenn die Integration oder das
+    Gerät so heißt; sonst (WR_ANDERS, None) – auch ohne Eintrag in der Registry (dann nicht erkennbar)."""
+    if not entity_id:
+        return WR_FRONIUS, None
+    eintrag = er.async_get(hass).async_get(entity_id)
+    if eintrag is None:
+        return WR_ANDERS, None
+    if eintrag.platform == "fronius_modbus":
+        return WR_FRONIUS, None
+    namen = [eintrag.platform or ""]
+    if eintrag.device_id and (geraet := dr.async_get(hass).async_get(eintrag.device_id)) is not None:
+        namen += [geraet.manufacturer or "", geraet.model or "", geraet.name or ""]
+    for n in namen:
+        if wr := _gefahr_name(n):
+            return WR_GEFAHR, wr
+    return WR_ANDERS, None
+
+
+def einheit(hass: HomeAssistant, entity_id: str) -> str | None:
+    """Einheit einer Zahl: aus dem Zustand, sonst aus der Registry (Entität noch nicht geladen)."""
+    if (st := hass.states.get(entity_id)) is not None and st.attributes.get("unit_of_measurement") is not None:
+        return st.attributes.get("unit_of_measurement")
+    eintrag = er.async_get(hass).async_get(entity_id)
+    return eintrag.unit_of_measurement if eintrag is not None else None
 
 
 def vorgabe_gemeinsam(opt: str) -> str | None:
@@ -86,6 +138,7 @@ class ReserveTreiber(AusloeserTreiber):
 
     NAME = "Reserve nachführen"
     MELDUNG = "akku_reserve"
+    _gefahr_gemeldet: str | None = None  # Z-064: einmal ins Protokoll, solange derselbe Wechselrichter
 
     @property
     def stufe(self) -> str:
@@ -93,6 +146,21 @@ class ReserveTreiber(AusloeserTreiber):
 
     def alte(self) -> list[str] | None:
         return altbestand.alte_reserve(self.hass, self.entry.options)
+
+    def wirksam(self) -> str:
+        """Wie sonst – aber bei Sungrow, SMA und GoodWe nie „Aktiv“ (Z-064), auch wenn die Optionen anders entstanden."""
+        s = super().wirksam()
+        if s != STUFE_AKTIV or self.kern is None:
+            return s
+        art, wr = wr_art(self.hass, self.kern.r.reserve)
+        if art != WR_GEFAHR:
+            self._gefahr_gemeldet = None
+            return s
+        if self._gefahr_gemeldet != wr:
+            self._gefahr_gemeldet = wr
+            _LOGGER.warning("Reserve nachführen: %s gehört zu %s – dort nie „Aktiv“ (Sungrow lädt aus dem Netz nach, SMA und "
+                            "GoodWe speichern die Reserve im Flash). Es bleibt bei „Nur beobachten“.", self.kern.r.reserve, wr)
+        return STUFE_BEOBACHTEN
 
     def _stand(self) -> tuple:
         o = self.entry.options

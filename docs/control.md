@@ -352,6 +352,18 @@ as soon as the state of charge falls below the reserve. And that falls by itself
 the inverter, not that of byd_hvs. As long as the reserve holds, the battery never runs empty, and the BMS does not
 calibrate at the bottom.
 
+**Other inverters:** Any number in % works as the backup reserve, not only the one of fronius_modbus. The function was
+developed and observed only on a Fronius GEN24, never tested on other inverters.
+
+- **Sungrow, SMA and GoodWe:** no "Active", only "Observe". A Sungrow recharges from the grid as soon as the state of
+  charge is below the reserve, according to one user report at full power. But this function deliberately keeps the
+  reserve just above the state of charge. SMA and GoodWe store the reserve permanently in the device and do not intend it
+  for continuous writing. If 2.0 recognises one of these makers (by the integration or the device), the dialog does not
+  allow "Active".
+- **Others:** "Active" only after the tick "Other inverter: warning read". On an HVS the function writes about 3 times a
+  day, every 5 minutes if the inverter does not accept the value.
+- "Observe" writes nothing to the inverter. The logbook shows what the function would have done.
+
 ## Peak loads
 
 <img src="bilder/en/31-peak-loads.png" width="420" alt="Peak loads">
@@ -499,7 +511,7 @@ With the discharge block do the same test again, including point 3: once with an
 | **Charge limit** | Sunny morning: the battery charges with no more than the limit. In the evening the control mode is back to `auto`. |
 | **Discharge brake** | Set the threshold in the fine settings just above the lowest cell while the battery discharges below 25 %. The reserve must rise and the battery stop. With "Off" the old reserve returns. |
 | **Gentle grid charging** | Watch a grid charge from about 75 %. At 3.40 V the power must drop to 1,200 W. |
-| **Follow-down reserve** | At night with the battery idle, set the backup reserve 3 points above the state of charge by hand. If the inverter recharges within 15 minutes, the function fits. Set it back right away. If it does not recharge, the function does not fit your system. |
+| **Follow-down reserve** | At night with the battery idle, set the backup reserve 3 points above the state of charge by hand. If the inverter recharges within 15 minutes, the function fits. Set it back right away. If it does not recharge, the function does not fit your system. Not on Sungrow, SMA or GoodWe. |
 | **Feed-in** | Create a window that starts shortly, with low power. The feed-in must show at the meter, and "Automatic" at the end. |
 | **Charge block** | Day with PV surplus: start "Add a module" with target = current state of charge. The battery must not charge any more. Stop: everything as before. |
 | **Buttons** | Start charge & hold, tap "Stop now" in the message. It must end. |
