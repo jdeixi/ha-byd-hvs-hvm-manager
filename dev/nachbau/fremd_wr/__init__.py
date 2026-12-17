@@ -13,7 +13,7 @@ DOMAIN = "fremd_wr"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    z = hass.data.setdefault(DOMAIN, {"zahlen": {"reserve": 20, "leistung": 0, "gw_reserve": 20}, "soc": 50.0,
+    z = hass.data.setdefault(DOMAIN, {"zahlen": {"reserve": 20, "leistung": 0, "gw_reserve": 20, "sg_reserve": 20}, "soc": 50.0,
                                       "annehmen": True, "liste": [], "entities": []})
 
     async def setzen(call: ServiceCall) -> None:

@@ -48,7 +48,8 @@ WR_FRONIUS, WR_GEFAHR, WR_ANDERS = "fronius", "gefahr", "anders"
 
 
 def _gefahr_name(text: str) -> str | None:
-    """Sungrow, SMA oder GoodWe in einem Namen (Integration, Hersteller, Modell, Gerät)? „SMA“ nur als eigenes Wort."""
+    """Sungrow, SMA oder GoodWe in einem Namen (Entität, Integration, Hersteller, Modell, Gerät)? „SMA“ nur als eigenes
+    Wort am Anfang."""
     t = text.strip().lower()
     if "sungrow" in t:
         return "Sungrow"
@@ -61,18 +62,20 @@ def _gefahr_name(text: str) -> str | None:
 
 def wr_art(hass: HomeAssistant, entity_id: str | None) -> tuple[str, str | None]:
     """Zu welchem Wechselrichter gehört die Notstromreserve? (WR_FRONIUS, None) für fronius_modbus und für leer (= die von
-    Laden & Halten, die nur fronius_modbus zulässt); (WR_GEFAHR, „Sungrow“/„SMA“/„GoodWe“), wenn die Integration oder das
-    Gerät so heißt; sonst (WR_ANDERS, None) – auch ohne Eintrag in der Registry (dann nicht erkennbar)."""
+    Laden & Halten, die nur fronius_modbus zulässt); (WR_GEFAHR, „Sungrow“/„SMA“/„GoodWe“), wenn Entitäts-ID, Name,
+    Integration oder Gerät so heißen (auch ohne Gerät, z. B. Modbus oder Vorlage von Hand); sonst (WR_ANDERS, None)."""
     if not entity_id:
         return WR_FRONIUS, None
     eintrag = er.async_get(hass).async_get(entity_id)
-    if eintrag is None:
-        return WR_ANDERS, None
-    if eintrag.platform == "fronius_modbus":
+    if eintrag is not None and eintrag.platform == "fronius_modbus":
         return WR_FRONIUS, None
-    namen = [eintrag.platform or ""]
-    if eintrag.device_id and (geraet := dr.async_get(hass).async_get(eintrag.device_id)) is not None:
-        namen += [geraet.manufacturer or "", geraet.model or "", geraet.name or ""]
+    namen = [entity_id.partition(".")[2]]
+    if (st := hass.states.get(entity_id)) is not None:
+        namen.append(str(st.attributes.get("friendly_name") or ""))
+    if eintrag is not None:
+        namen += [eintrag.platform or "", eintrag.name or "", eintrag.original_name or ""]
+        if eintrag.device_id and (geraet := dr.async_get(hass).async_get(eintrag.device_id)) is not None:
+            namen += [geraet.manufacturer or "", geraet.model or "", geraet.name_by_user or "", geraet.name or ""]
     for n in namen:
         if wr := _gefahr_name(n):
             return WR_GEFAHR, wr

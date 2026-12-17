@@ -39,6 +39,7 @@ const fremd = (d) => svc("fremd_wr", "nachbau_setzen", d);
 const liste = async () => ((await zustand("sensor.fremd_wr_schreiben")) || { attributes: { liste: [] } }).attributes.liste;
 
 const RES = "number.fremd_wr_notstromreserve", LEISTUNG = "number.fremd_wr_leistung", GW = "number.gw_notstromreserve";
+const SG = "number.sungrow_backup_reserve";  // ohne Gerät, Name „Reserve Keller“ – nur die ID verrät Sungrow
 const SOC = "sensor.fremd_wr_ladestand";
 const MODUS = "input_select.akku_modus", HALTEN = "input_boolean.akku_laden_halten", VORHER = "input_number.akku_halten_reserve_vorher";
 const EB_MERKER = "input_text.akku_entlade_bremse_merker", KALIB = "input_boolean.akku_kalibrierhilfe_eingriff";
@@ -59,7 +60,7 @@ if (!(await ha.callWS({ type: "config_entries/get", domain: "fremd_wr" })).lengt
   const f = await ha.api("/api/config/config_entries/flow", { handler: "fremd_wr" });
   check("Nachbau fremder Wechselrichter eingerichtet", f.type === "create_entry", f.type);
 }
-check("fremde Zahlen und Ladestand da", (await bis(async () => (await zustand(RES)) && (await zustand(LEISTUNG)) && (await zustand(GW)) && (await zustand(SOC)), 20000)) !== null);
+check("fremde Zahlen und Ladestand da", (await bis(async () => (await zustand(RES)) && (await zustand(LEISTUNG)) && (await zustand(GW)) && (await zustand(SG)) && (await zustand(SOC)), 20000)) !== null);
 
 const START_CFG = { name: "akku_reserve_start", min: 5, max: 100, step: 1, mode: "slider" };
 const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
@@ -127,6 +128,9 @@ check("Dialog: fremde %-Zahl „Aktiv“ ohne Häkchen → „reserve_anderer_wr
 const g = await reserve("aktiv", GW, true);
 check("Dialog: GoodWe „Aktiv“ (auch mit Häkchen) → „reserve_wr_gefahr“", fehler(g) === "reserve_wr_gefahr", fehler(g));
 check("Dialog: Meldung nennt GoodWe", (g.description_placeholders || {}).wr === "GoodWe", J(g.description_placeholders));
+const sg = await reserve("aktiv", SG, true);
+check("Dialog: Zahl ohne Gerät, nur die ID nennt Sungrow, „Aktiv“ → „reserve_wr_gefahr“ (Sungrow)", fehler(sg) === "reserve_wr_gefahr"
+  && (sg.description_placeholders || {}).wr === "Sungrow", J({ f: fehler(sg), p: sg.description_placeholders }));
 check("Dialog: GoodWe „Nur beobachten“ geht", (await reserve("beobachten", GW)).type === "create_entry");
 if (ohneFM) check("Dialog: leer ohne Reserve von Laden & Halten → „reserve_unvollstaendig“", fehler(await reserve("aktiv", null, true)) === "reserve_unvollstaendig");
 check("Dialog: fremde %-Zahl „Aktiv“ mit Häkchen geht", (await reserve("aktiv", RES, true)).type === "create_entry");

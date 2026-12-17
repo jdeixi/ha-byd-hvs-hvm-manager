@@ -8,7 +8,8 @@ GW = DeviceInfo(identifiers={(DOMAIN, "gw")}, name="Nachbau GW", manufacturer="G
 # IDs fest: HA 2026.12 setzt sonst den Gerätenamen davor
 ZAHLEN = {"reserve": ("Fremd-WR Notstromreserve", "%", 5, 100, WR, "number.fremd_wr_notstromreserve"),
           "leistung": ("Fremd-WR Leistung", "W", 0, 10000, WR, "number.fremd_wr_leistung"),
-          "gw_reserve": ("GW Notstromreserve", "%", 5, 100, GW, "number.gw_notstromreserve")}
+          "gw_reserve": ("GW Notstromreserve", "%", 5, 100, GW, "number.gw_notstromreserve"),
+          "sg_reserve": ("Reserve Keller", "%", 5, 100, None, "number.sungrow_backup_reserve")}  # ohne Gerät
 
 
 async def async_setup_entry(hass, entry, add):

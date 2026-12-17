@@ -16,9 +16,9 @@ Neu:
   Ordner. Läuft die alte Fassung wieder, hält die neue an.
 - Karten: erkennen 2.0 unter dem neuen Namen und weiter die alten Entitäts-IDs.
 - „Reserve nachführen“ mit anderen Wechselrichtern (Z-064): Als Notstromreserve geht jede Zahl in % (wie in 1.x).
-  Ungetestet an anderen Wechselrichtern. Bei Sungrow, SMA und GoodWe (erkannt an Integration oder Gerät) gibt es kein
-  „Aktiv“, nur „Nur beobachten“ – auch nicht, wenn die Einstellung aus einem Umzug kommt. Bei anderen „Aktiv“ nur mit dem
-  Häkchen „Anderer Wechselrichter: Warnung gelesen“.
+  Ungetestet an anderen Wechselrichtern. Bei Sungrow, SMA und GoodWe (erkannt an Name, Integration oder Gerät) gibt es
+  kein „Aktiv“, nur „Nur beobachten“ – auch nicht, wenn die Einstellung aus einem Umzug kommt. Bei anderen „Aktiv“ nur mit
+  dem Häkchen „Anderer Wechselrichter: Warnung gelesen“.
 
 Geändert:
 

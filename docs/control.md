@@ -358,8 +358,8 @@ developed and observed only on a Fronius GEN24, never tested on other inverters.
 - **Sungrow, SMA and GoodWe:** no "Active", only "Observe". A Sungrow recharges from the grid as soon as the state of
   charge is below the reserve, according to one user report at full power. But this function deliberately keeps the
   reserve just above the state of charge. SMA and GoodWe store the reserve permanently in the device and do not intend it
-  for continuous writing. If 2.0 recognises one of these makers (by the integration or the device), the dialog does not
-  allow "Active".
+  for continuous writing. If 2.0 recognises one of these makers (by the number's name, the integration or the device), the
+  dialog does not allow "Active". If 2.0 does not recognise it, the warning still applies.
 - **Others:** "Active" only after the tick "Other inverter: warning read". On an HVS the function writes about 3 times a
   day, every 5 minutes if the inverter does not accept the value.
 - "Observe" writes nothing to the inverter. The logbook shows what the function would have done.

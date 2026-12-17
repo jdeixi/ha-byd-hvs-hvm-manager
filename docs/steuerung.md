@@ -363,8 +363,8 @@ beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
 - **Sungrow, SMA und GoodWe:** kein „Aktiv“, nur „Nur beobachten“. Ein Sungrow lädt aus dem Netz nach, sobald der
   Ladestand unter der Reserve liegt, laut einem Nutzerbericht mit voller Leistung. Diese Funktion hält die Reserve aber
   absichtlich knapp über dem Ladestand. SMA und GoodWe speichern die Reserve dauerhaft im Gerät und sind nicht für
-  laufendes Schreiben gedacht. Erkennt 2.0 einen dieser Hersteller (an der Integration oder am Gerät), lässt der Dialog
-  „Aktiv“ nicht zu.
+  laufendes Schreiben gedacht. Erkennt 2.0 einen dieser Hersteller (am Namen der Zahl, an der Integration oder am Gerät),
+  lässt der Dialog „Aktiv“ nicht zu. Erkennt 2.0 ihn nicht, gilt die Warnung trotzdem.
 - **Andere:** „Aktiv“ erst nach dem Häkchen „Anderer Wechselrichter: Warnung gelesen“. Die Funktion schreibt an einer
   HVS rund 3-mal am Tag, nimmt der Wechselrichter den Wert nicht an, alle 5 Minuten.
 - „Nur beobachten“ schreibt nichts in den Wechselrichter. Das Logbuch zeigt, was die Funktion getan hätte.
