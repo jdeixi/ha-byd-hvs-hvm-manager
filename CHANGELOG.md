@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.0.0b12 (in Arbeit)
+
+Geändert:
+
+- Anleitung: Notstrom (PV Point oder Full Backup) wird vermutlich auch gebraucht, damit der Wechselrichter die
+  Notstromreserve hält. An einer Anlage ohne eingerichteten Notstrom entlud der Akku darunter, belegt ist das nicht.
+  Hinweis bei Voraussetzungen, „Reserve nachführen“ und Entlade-Bremse. Bei „Reserve hat nicht gehalten“ ist das die
+  erste Prüfung. Z-068.
+
 ## 2.0.0b11 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten, dann **Integration hinzufügen → „BYD HVS/HVM Manager“** und den Umstieg
