@@ -12,8 +12,10 @@ Neu:
 Geändert:
 
 - SMA nur lesen: Wechselst du im Dialog „Wechselrichter“ die Art (etwa zurück auf Fronius), entfernt 2.0 die
-  Lese-Sensoren und den Knopf der anderen Art, statt sie als „nicht verfügbar“ stehen zu lassen. Stehen bei Port und
-  Gerätenummer die Werte des anderen Herstellers, nimmt 2.0 beim Speichern die passenden (SMA 502/3, Kostal 1502/71).
+  Lese-Sensoren und den Knopf der anderen Art, statt sie als „nicht verfügbar“ stehen zu lassen. Steht bei Port oder
+  Gerätenummer der Wert des anderen Herstellers, nimmt 2.0 beim Speichern den passenden (SMA 502/3, Kostal 1502/71).
+- SMA nur lesen: Kam bei der Lese-Probe keine Verbindung zustande (etwa beim Start von Home Assistant), wiederholt 2.0
+  sie alle 30 Sekunden von selbst, statt nur die Werte zu lesen. Vorher half nur der Knopf.
 
 ## 2.0.0b12 (Vorabversion, nicht an einer Anlage getestet)
 

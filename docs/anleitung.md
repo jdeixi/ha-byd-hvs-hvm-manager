@@ -284,7 +284,8 @@ Gut zu wissen:
 
 1. Im Web-Portal des Wechselrichters „Modbus / SunSpec (TCP)“ einschalten. Port 1502, Gerätenummer (Unit-ID) meist 71.
 2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „Kostal Plenticore – nur lesen
-   (Test)“, Adresse eintragen, speichern. Stehen bei Port und Gerätenummer noch 502 und 3, nimmt 2.0 selbst 1502 und 71.
+   (Test)“, Adresse eintragen, speichern. Steht bei Port noch 502 oder bei der Gerätenummer noch 3, nimmt 2.0 selbst
+   1502 bzw. 71.
 3. 2.0 lädt neu und macht eine Lese-Probe. Sie dauert rund 20 Sekunden, weil 2.0 zwischen zwei Abfragen 1 Sekunde
    wartet (so empfiehlt es Kostal). Das Ergebnis steht im Sensor **Kostal-Lese-Probe**. Wiederholen: Knopf
    **Kostal-Lese-Probe starten**.
@@ -297,16 +298,20 @@ Gut zu wissen:
   darauf, ob dort Werte fehlen. 2.0 öffnet je Abfrage eine Verbindung und schließt sie gleich wieder.
 - „Bestanden“ hängt nur an Ladestand und Akkuleistung. Die übrigen Werte stehen zusätzlich in den Attributen, dazu
   Modell, Firmware und die Byte-Reihenfolge (`CDAB` ab Werk oder `ABCD`). Eine Seriennummer liest 2.0 nicht.
+- **Kostal Leistung am Zähler** und **Kostal AC-Leistung** zeigt 2.0 erst, wenn die Probe die Byte-Reihenfolge bestätigt
+  hat (der Ladestand mit Kommastelle passt zum ganzen). Sonst bleiben sie leer, statt falsche Zahlen zu zeigen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_modbus` = die externe Batteriesteuerung steht nicht auf
   „Modbus“. Zum Steuern bräuchte es später diese Einstellung, meist mit dem Installateur-Zugang. `steuerung_unbekannt`
   = ließ sich nicht lesen (ältere Firmware oder Plenticore der ersten Generation). `byte_reihenfolge` = der Ladestand
-  mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt vermutlich nicht. Bitte melden.
+  mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt vermutlich nicht. Zähler- und
+  AC-Leistung bleiben dann leer. Bitte melden.
   `soc_weicht_ab` = Ladestand von Kostal und byd_hvs liegen mehr als 10 Punkte auseinander.
 
 ### Fehlersuche
 
-Die Diagnose herunterladen. Die Adresse des Wechselrichters steht dort nicht drin. Wechselst du im Dialog die Art,
-entfernt 2.0 die Lese-Sensoren der anderen Art.
+Die Diagnose herunterladen. Die Adresse des Wechselrichters steht dort nicht drin. Kam bei der Probe keine Verbindung
+zustande, wiederholt 2.0 sie alle 30 Sekunden von selbst. Wechselst du im Dialog die Art, entfernt 2.0 die
+Lese-Sensoren der anderen Art.
 
 ## Umzug von 1.x
 

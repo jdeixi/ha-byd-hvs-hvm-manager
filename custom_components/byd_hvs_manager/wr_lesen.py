@@ -129,7 +129,12 @@ class WrLesen:
         if self.typ == "kostal":
             if probe:
                 self.dekoder = kostal_lesen.Dekoder()
-            return await kostal_lesen.lesen(host, port, geraet, namen, self.dekoder)
+            elif not self.dekoder.geprueft:  # Wortfolge nicht bestätigt: keine Float32-Register lesen
+                namen = tuple(n for n in namen if n not in kostal_lesen.F32)
+            werte, fehlt, fehler = await kostal_lesen.lesen(host, port, geraet, namen, self.dekoder)
+            if probe:
+                self.dekoder.geprueft = kostal_lesen.wortfolge_geprueft(werte)
+            return werte, fehlt, fehler
         if probe:
             werte, fehlt, fehler, mit_04 = await sma_lesen.durchgang(host, port, geraet, namen, funktion_04=True)
             self.funktionen = mit_04
@@ -158,6 +163,9 @@ class WrLesen:
     async def _takt(self, _now: datetime) -> None:
         if self.ziel is None or self.modul is None or self._sperre.locked() or self._gestoppt:
             return
+        if self.probe is None or self.probe["zustand"] == sma_lesen.KEINE_VERBINDUNG:
+            await self.async_probe()  # Gerät war nicht erreichbar (etwa beim Start): Probe wiederholen, nicht nur Werte
+            return
         async with self._sperre:
             werte, _fehlt, fehler = await self._lesen(self.modul.MESSEN, False)
         if not self._gestoppt:
@@ -165,6 +173,8 @@ class WrLesen:
 
     def _uebernehmen(self, werte: dict[str, Any], fehler: str | None) -> None:
         assert self.modul is not None
+        if self.typ == "kostal":  # Float32 nur mit bestätigter Wortfolge, sonst leer
+            werte = kostal_lesen.veroeffentlichen(werte, self.dekoder.geprueft)
         for k in self.modul.MESSEN:  # nicht gelesen = unbekannt, nie der alte Wert
             self.werte[k] = werte.get(k)
         self.fehler = fehler

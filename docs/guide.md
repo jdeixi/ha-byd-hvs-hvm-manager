@@ -279,7 +279,7 @@ Good to know:
 
 1. Turn on “Modbus / SunSpec (TCP)” in the inverter's web portal. Port 1502, device number (unit ID) usually 71.
 2. **Devices & services → BYD HVS/HVM Manager → Configure → Inverter** → “Kostal Plenticore – read-only (test)”, enter
-   the address, save. If port and device number still say 502 and 3, 2.0 takes 1502 and 71 by itself.
+   the address, save. If the port still says 502 or the device number still says 3, 2.0 takes 1502 or 71 by itself.
 3. 2.0 reloads and runs a read probe. It takes about 20 seconds, because 2.0 waits 1 second between two reads (as Kostal
    recommends). The result is in the sensor **Kostal read probe**. To repeat it: button **Start Kostal read probe**.
 4. After that 2.0 reads **Kostal state of charge**, **Kostal battery power** (minus = charging, plus = discharging),
@@ -291,16 +291,19 @@ Good to know:
   testing, watch whether values go missing there. 2.0 opens one connection per read and closes it right away.
 - “Passed” depends only on state of charge and battery power. The other values are in the attributes as well, together
   with model, firmware and the byte order (`CDAB` from the factory, or `ABCD`). 2.0 does not read a serial number.
+- 2.0 only shows **Kostal meter power** and **Kostal AC power** once the probe has confirmed the byte order (the state of
+  charge with decimals matches the whole-number one). Until then they stay empty instead of showing wrong numbers.
 - Hints in the probe (attribute `hinweise`): `steuerung_nicht_modbus` = external battery control is not set to
   “Modbus”. Controlling it later would need this setting, usually with installer access. `steuerung_unbekannt` = could
   not be read (older firmware or a first-generation Plenticore). `byte_reihenfolge` = the state of charge with decimals
-  does not match the whole-number one, so the byte order is probably wrong. Please report it. `soc_weicht_ab` = state
+  does not match the whole-number one, so the byte order is probably wrong. Meter and AC power then stay empty.
+  Please report it. `soc_weicht_ab` = state
   of charge from Kostal and byd_hvs differ by more than 10 points.
 
 ### Troubleshooting
 
-Download the diagnostics. The inverter's address is not in there. If you switch the type in the dialog, 2.0 removes the
-read sensors of the other type.
+Download the diagnostics. The inverter's address is not in there. If the probe got no connection, 2.0 repeats it every
+30 seconds by itself. If you switch the type in the dialog, 2.0 removes the read sensors of the other type.
 
 ## Moving from 1.x
 

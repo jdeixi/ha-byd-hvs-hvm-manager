@@ -819,8 +819,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     async def async_step_wechselrichter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wechselrichter (Z-069, Z-071): Fronius wie bisher, oder SMA bzw. Kostal nur lesen (Probe und Werte, nie
-        schreiben). Port und Gerät: stehen dort die Standardwerte eines anderen Herstellers (etwa 502/3 nach der Wahl
-        „Kostal“), nimmt 2.0 die des gewählten (Kostal 1502/71) – sonst stünde nach dem Speichern „keine Verbindung“."""
+        schreiben). Port und Gerät: steht in einem Feld der Standardwert eines anderen Herstellers (etwa 502 oder 3 nach der
+        Wahl „Kostal“), nimmt 2.0 den des gewählten (Kostal 1502 bzw. 71) – sonst stünde nach dem Speichern „keine
+        Verbindung“."""
         o = self._entry.options
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -828,8 +829,12 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
             host = adresse.sauber(user_input.get(CONF_WR_HOST))
             port = min(65535, max(1, int(user_input.get(CONF_WR_PORT) or WR_PORT_DEFAULT)))
             geraet = min(247, max(1, int(user_input.get(CONF_WR_GERAET) or WR_GERAET_DEFAULT)))
-            if typ in WR_VORGABEN and any((port, geraet) == v for t, v in WR_VORGABEN.items() if t != typ):
-                port, geraet = WR_VORGABEN[typ]
+            if typ in WR_VORGABEN:  # je Feld: Standardwert eines anderen Herstellers → der des gewählten
+                andere = [v for t, v in WR_VORGABEN.items() if t != typ]
+                if any(port == v[0] for v in andere):
+                    port = WR_VORGABEN[typ][0]
+                if any(geraet == v[1] for v in andere):
+                    geraet = WR_VORGABEN[typ][1]
             if typ in WR_LESEN_TYPEN and not adresse.gueltig(host):
                 errors[CONF_WR_HOST] = "wr_host"
             else:

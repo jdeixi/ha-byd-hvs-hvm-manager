@@ -107,6 +107,19 @@ class KostalLesen(unittest.TestCase):
         self.assertEqual(fehler, [5, 6, 15, 16, 6])  # der Leser kennt keine Schreib-Funktion
         self.assertEqual((nb.zustand()["anfragen"], nb.zustand()["schreiben"]), ({}, 0))  # nichts kam an
 
+    def test_float32_erst_mit_gepruefter_wortfolge(self):
+        self.assertEqual(set(K.F32), {"soc_genau", "netz_w", "ac_w", "haus_aus_akku_w", "strom_a", "spannung_v",
+                                      "temperatur_c", "min_soc", "max_soc", "lade_max_w", "entlade_max_w", "sollwert_w"})
+        self.assertTrue(K.wortfolge_geprueft({"soc": 57, "soc_genau": 57.4}))
+        self.assertTrue(K.wortfolge_geprueft({"soc": 57, "soc_genau": 59.0}))
+        self.assertFalse(K.wortfolge_geprueft({"soc": 57, "soc_genau": -0.0}))
+        self.assertFalse(K.wortfolge_geprueft({"soc": 57}))  # 210 nicht lesbar: nicht bestätigt
+        self.assertFalse(K.wortfolge_geprueft({"soc_genau": 57.4}))
+        w = {"soc": 57, "akku_w": -800, "netz_w": 2.1, "ac_w": 1.0}
+        self.assertEqual(K.veroeffentlichen(w, False), {"soc": 57, "akku_w": -800})
+        self.assertEqual(K.veroeffentlichen(w, True), w)
+        self.assertIsNot(K.veroeffentlichen(w, True), w)
+
     # ---- Probe ----
     def test_probe_cdab(self):
         nb, (w, f, e, erg, d) = self.probe()
@@ -145,6 +158,8 @@ class KostalLesen(unittest.TestCase):
         self.assertEqual(erg["zustand"], K.BESTANDEN)  # hängt nur an 514 und 582
         self.assertIn("byte_reihenfolge", erg["hinweise"])
         self.assertNotEqual(w.get("soc_genau"), 57.4)
+        self.assertFalse(K.wortfolge_geprueft(w))
+        self.assertNotIn("netz_w", K.veroeffentlichen(w, K.wortfolge_geprueft(w)))
 
     def test_g1(self):
         _nb, (w, f, e, erg, d) = self.probe(lambda nb: setattr(nb, "g1", True))

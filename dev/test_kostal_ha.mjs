@@ -69,6 +69,11 @@ check("Dialog danach: Kostal, 1502, 71", vorgaben(await wrDialog()) === J([["wr_
   vorgaben(await wrDialog()));
 const reg = async () => (await ha.callWS({ type: "config/entity_registry/list" })).filter((x) => x.platform === NEU);
 const id = async (schluessel) => ((await reg()).find((x) => x.unique_id === `${e.entry_id}_${schluessel}`) || {}).entity_id;
+for (const [pt, gr] of [[1502, 3], [502, 71]]) {
+  r = await wrDialog({ wr_typ: "kostal", wr_host: ADR, wr_port: pt, wr_geraet: gr });
+  check(`Kostal mit ${pt}/${gr} → 1502/71`, r.type === "create_entry" && vorgaben(await wrDialog()) ===
+    J([["wr_typ", "kostal"], ["wr_host", null], ["wr_port", 1502], ["wr_geraet", 71]]), vorgaben(await wrDialog()));
+}
 let probeId = await bis(() => id("kostal_probe"), 30000);
 let p = await bis(async () => { const s = await zustand(probeId); return s && s.state === "keine_verbindung" ? s : null; }, 40000);
 check("1502 (nichts da): Probe „keine Verbindung“ ohne Hinweise", p && J(p.attributes.hinweise) === "[]", p ? J(p.attributes).slice(0, 200) : "kein Ergebnis");
@@ -127,18 +132,29 @@ await dienst("button", "press", { entity_id: knopfId });
 p = await bis(async () => { const s = await zustand(probeId); return s && s.attributes.reihenfolge === "CDAB" ? s : null; }, 60000);
 check("Wortfolge passt nicht + 1080 = 0: zwei Hinweise", p && p.state === "bestanden" &&
   J([...p.attributes.hinweise].sort()) === J(["byte_reihenfolge", "steuerung_nicht_modbus"]), p ? J(p.attributes.hinweise) : "unverändert");
+const leerZaehler = async () => J([(await zustand(wId.netz_w)).state, (await zustand(wId.ac_w)).state]);
+check("Wortfolge passt nicht: Zähler und AC leer statt falscher Zahl", (await leerZaehler()) === J(["unknown", "unknown"]), await leerZaehler());
+await sleep(35000);
+check("… auch nach dem laufenden Lesen, Ladestand bleibt", (await leerZaehler()) === J(["unknown", "unknown"]) &&
+  (await zustand(wId.soc)).state === "63", `${await leerZaehler()} ${(await zustand(wId.soc)).state}`);
 await dienst("kostal_wr", "setzen", { abcd: false, g1: true });
 await dienst("button", "press", { entity_id: knopfId });
 p = await bis(async () => { const s = await zustand(probeId); return s && s.attributes.reihenfolge == null && s.state === "bestanden" ? s : null; }, 60000);
 check("G1: bestanden, Hinweis Steuerung unbekannt", p && J(p.attributes.hinweise) === J(["steuerung_unbekannt"]), p ? J(p.attributes.hinweise) : "unverändert");
 check("G1: Register 5 und 1080 nicht lesbar", p && p.attributes.nicht_lesbar.includes("reihenfolge: Ausnahme 2") &&
   p.attributes.nicht_lesbar.includes("steuerung: Ausnahme 2"), p && J(p.attributes.nicht_lesbar));
+check("G1 (ab Werk CDAB, 210 passt): Zähler wieder −420,5 W", (await zustand(wId.netz_w)).state === "-420.5", (await zustand(wId.netz_w)).state);
 await dienst("kostal_wr", "setzen", { g1: false, stumm: true });
 await dienst("button", "press", { entity_id: knopfId });
 p = await bis(async () => { const s = await zustand(probeId); return s && s.state === "keine_verbindung" ? s : null; }, 60000);
 check("stummes Gerät: keine Verbindung", !!p, p ? p.attributes.fehler : (await zustand(probeId)).state);
 check("Wert-Sensoren dann nicht verfügbar", (await zustand(wId.soc)).state === "unavailable", (await zustand(wId.soc)).state);
 await dienst("kostal_wr", "setzen", { stumm: false });
+p = await bis(async () => { const s = await zustand(probeId); return s && s.state === "bestanden" ? s : null; }, 100000);
+check("Gerät wieder da: Probe läuft von selbst wieder (ohne Knopf)", !!p, (await zustand(probeId)).state);
+const zurueck = await bis(async () => { const s = await zustand(wId.netz_w); return s && s.state === "-420.5" ? s : null; }, 45000);
+check("… und Zähler −420,5 W, Ladestand 63 %", !!zurueck && (await zustand(wId.soc)).state === "63",
+  `${(await zustand(wId.netz_w)).state} ${(await zustand(wId.soc)).state}`);
 
 // ---- Diagnose ----
 const dg = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${e.entry_id}`)).json();

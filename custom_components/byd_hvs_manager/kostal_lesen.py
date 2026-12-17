@@ -15,7 +15,8 @@ mehreren offenen Projekten (nymea ``kostal-registers.json``, openWB ``kostal_ple
 **Byte-Reihenfolge:** 32-Bit-Werte (Float32) stehen ab Werk als CDAB (niedriges Wort zuerst), umschaltbar auf ABCD;
 Register 5 sagt, was gilt (0 = CDAB, 1 = ABCD). Ob ein G1 Register 5 hat, ist nicht belegt. Darum hängt „bestanden“ nur
 an 514 und 582 (je ein Register, ohne Reihenfolge); 210 (Ladestand mit Nachkommastellen) dient als Gegenprobe: weicht er
-von 514 ab, stimmt die Reihenfolge vermutlich nicht. NaN oder unendlich gilt als „nicht lesbar“, nie als 0.
+von 514 ab, stimmt die Reihenfolge vermutlich nicht. Float32-Werte (Zähler, AC) kommen erst in die Sensoren, wenn eine
+Probe die Reihenfolge so bestätigt hat – sonst bleiben sie leer. NaN oder unendlich gilt als „nicht lesbar“, nie als 0.
 
 **Schonend:** Kostal empfiehlt mindestens 1 s zwischen zwei Anfragen (``ABSTAND_S``). Andere Modbus-Programme am selben
 Wechselrichter können stören (evcc: „nur ein System“).
@@ -83,11 +84,28 @@ def dekodieren(worte: list[int] | tuple[int, ...], typ: str, abcd: bool = False)
     raise ValueError(typ)
 
 
+F32 = tuple(n for n, (_r, t, _c) in REGISTER.items() if t == "f32")
+
+
+def wortfolge_geprueft(werte: dict[str, Any]) -> bool:
+    """Passt der Ladestand mit Kommastelle (210, Float32) zum ganzen (514, U16)? Nur dann stimmt die Wortfolge sicher."""
+    soc, genau = werte.get("soc"), werte.get("soc_genau")
+    return soc is not None and genau is not None and abs(genau - soc) <= SOC_TOLERANZ
+
+
+def veroeffentlichen(werte: dict[str, Any], geprueft: bool) -> dict[str, Any]:
+    """Werte für die Sensoren: Float32 nur mit geprüfter Wortfolge – sonst leer, nie eine falsche Zahl."""
+    return dict(werte) if geprueft else {k: v for k, v in werte.items() if k not in F32}
+
+
 class Dekoder:
-    """Lese-Funktion für ``sma_lesen.durchgang``: liest ein Register aus ``REGISTER`` und merkt sich Register 5."""
+    """Lese-Funktion für ``sma_lesen.durchgang``: liest ein Register aus ``REGISTER`` und merkt sich Register 5.
+    ``geprueft``: die letzte Probe hat die Wortfolge bestätigt (210 passt zu 514); ohne das liest das laufende Lesen keine
+    Float32-Register."""
 
     def __init__(self, abcd: bool | None = None) -> None:
         self.abcd = abcd  # None = noch nicht gelesen → CDAB (ab Werk)
+        self.geprueft = False
 
     async def __call__(self, leser: Leser, name: str, funktion: int) -> Any:
         reg, typ, anzahl = REGISTER[name]
@@ -122,9 +140,8 @@ def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_so
         hinweise.append("steuerung_unbekannt")
     elif st != STEUERUNG_MODBUS:
         hinweise.append("steuerung_nicht_modbus")  # Installateur: „extern über Protokoll (Modbus TCP)“
-    genau = werte.get("soc_genau")  # 210 (Float32) gegen 514 (U16): weit weg = Wortfolge falsch
-    if soc is not None and genau is not None and abs(genau - soc) > SOC_TOLERANZ:
-        hinweise.append("byte_reihenfolge")
+    if soc is not None and werte.get("soc_genau") is not None and not wortfolge_geprueft(werte):
+        hinweise.append("byte_reihenfolge")  # 210 (Float32) weit weg von 514 (U16): Wortfolge falsch
     if soc is not None and byd_soc is not None and abs(soc - byd_soc) > 10:
         hinweise.append("soc_weicht_ab")
     erg: dict[str, Any] = {"zustand": zustand, "fehler": fehler, "werte": dict(werte), "nicht_lesbar": list(fehlt),
