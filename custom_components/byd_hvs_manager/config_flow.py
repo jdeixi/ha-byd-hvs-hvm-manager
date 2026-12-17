@@ -24,7 +24,8 @@ from homeassistant.util import dt as dt_util
 from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
-from .const import (CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
+from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT, WR_PORT_DEFAULT,
+                    WR_TYP_FRONIUS, WR_TYP_SMA, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
                     PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
                     CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
@@ -813,7 +814,35 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                                                                       "zeitplan", "preisladen", "netzziel", "lastspitzen",
                                                                       "reserve",
                                                                       "winter", "kalibrierhilfe", "ausgleich", "knoepfe",
-                                                                      "wochenbericht", "aufraeumen"])
+                                                                      "wochenbericht", "wechselrichter", "aufraeumen"])
+
+    async def async_step_wechselrichter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Wechselrichter (Z-069): Fronius wie bisher, oder SMA nur lesen (Probe und Werte, nie schreiben)."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            typ = user_input.get(CONF_WR_TYP) or WR_TYP_FRONIUS
+            host = adresse.sauber(user_input.get(CONF_WR_HOST))
+            if typ == WR_TYP_SMA and not adresse.gueltig(host):
+                errors[CONF_WR_HOST] = "wr_host"
+            else:
+                data = {**o, CONF_WR_TYP: typ, CONF_WR_HOST: host,
+                        CONF_WR_PORT: min(65535, max(1, int(user_input.get(CONF_WR_PORT) or WR_PORT_DEFAULT))),
+                        CONF_WR_GERAET: min(247, max(1, int(user_input.get(CONF_WR_GERAET) or WR_GERAET_DEFAULT)))}
+                if not host:
+                    data.pop(CONF_WR_HOST, None)
+                return self.async_create_entry(data=data)
+        cur = user_input if user_input is not None else o
+        schema = vol.Schema({
+            vol.Required(CONF_WR_TYP, default=cur.get(CONF_WR_TYP) or WR_TYP_FRONIUS): SelectSelector(SelectSelectorConfig(
+                options=[WR_TYP_FRONIUS, WR_TYP_SMA], translation_key=CONF_WR_TYP, mode=SelectSelectorMode.LIST)),
+            vol.Optional(CONF_WR_HOST, description={"suggested_value": str(cur.get(CONF_WR_HOST) or "")}): TextSelector(),
+            vol.Required(CONF_WR_PORT, default=int(cur.get(CONF_WR_PORT) or WR_PORT_DEFAULT)): NumberSelector(
+                NumberSelectorConfig(min=1, max=65535, step=1, mode=NumberSelectorMode.BOX)),
+            vol.Required(CONF_WR_GERAET, default=int(cur.get(CONF_WR_GERAET) or WR_GERAET_DEFAULT)): NumberSelector(
+                NumberSelectorConfig(min=1, max=247, step=1, mode=NumberSelectorMode.BOX)),
+        })
+        return self.async_show_form(step_id="wechselrichter", data_schema=schema, errors=errors)
 
     async def async_step_aufraeumen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Aufräum-Liste nach dem Umzug (Z-038): alte Automationen und Blueprint-Dateien von 1.x mit Urteil. Nur lesend –

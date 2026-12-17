@@ -253,6 +253,30 @@ der Marke „exp.“.
 - Nach mindestens 5 Messungen über 21 Tage weiß er auch, ob ein Modul jeden Tag mehr Ladung verliert als die anderen
   („Dauerverlust 35 mAh/Tag“).
 
+## Andere Wechselrichter (Test)
+
+Für Fronius gibt es hier nichts zu tun. Einen **SMA**-Wechselrichter kann 2.0 testweise **nur lesen**: Ladestand und
+Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das bisher nur an einem nachgebauten Gerät.
+
+1. Am Wechselrichter Modbus TCP einschalten (meist mit dem Installateur-Zugang). Port meist 502, Gerätenummer meist 3.
+2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „SMA – nur lesen (Test)“, Adresse
+   eintragen, speichern.
+3. 2.0 lädt neu und macht eine Lese-Probe. Das Ergebnis steht im Sensor **SMA-Lese-Probe**: „Bestanden“, „Nicht
+   bestanden“ oder „Keine Verbindung“, Einzelheiten in den Attributen. Wiederholen: Knopf **SMA-Lese-Probe starten**.
+4. Danach liest 2.0 alle 30 Sekunden **SMA Ladestand**, **SMA Ladeleistung**, **SMA Entladeleistung** und **SMA
+   AC-Leistung**.
+
+Gut zu wissen:
+
+- 2.0 öffnet je Abfrage eine Verbindung und schließt sie gleich wieder. Liest daneben noch etwas anderes per Modbus,
+  stört das nicht.
+- Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA steuert, ist noch offen.
+- Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_verfuegbar` = der Wechselrichter nimmt keine
+  Akku-Vorgaben von außen an. `rueckfall_bleibt` = nach einer Vorgabe von außen behält er den letzten Wert, statt
+  zurückzufallen. `rueckfall_unbekannt` = ließ sich nicht lesen. `soc_weicht_ab` = Ladestand von SMA und byd_hvs liegen
+  mehr als 10 Punkte auseinander. `geraetetyp_unbekannt` = kein Sunny Tripower Smart Energy aus der Liste.
+- Zur Fehlersuche die Diagnose herunterladen. Die Adresse des Wechselrichters steht dort nicht drin.
+
 ## Umzug von 1.x
 
 Der Umzug übernimmt Einstellungen, Zustand und Entitäten der Begleit-Integration. Die Entitäten behalten ihre IDs.

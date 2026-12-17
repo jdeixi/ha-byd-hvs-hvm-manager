@@ -24,11 +24,11 @@ from homeassistant.loader import async_get_integration
 from . import adresse, pruefung
 from .const import (ARCHIV_SERVICE, BMS_DB_OLD, BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
-                    CONF_WARN_ZIEL, DOMAIN)
+                    CONF_WARN_ZIEL, CONF_WR_HOST, CONF_WR_TYP, DOMAIN, WR_TYP_FRONIUS)
 
 # zweites Netz, falls so ein Schlüssel doch einmal in die Daten gerät
 # CONF_WARN_ZIEL: Name des Handy-Dienstes (notify.mobile_app_<Name>) – trägt meist einen Personennamen
-_SCHWAERZEN = {CONF_LOGS_DIR, CONF_HOST, CONF_PORT, CONF_WARN_ZIEL, "host", "ip_address", "port", "serial", "serial_number", "seriennummer",
+_SCHWAERZEN = {CONF_LOGS_DIR, CONF_HOST, CONF_PORT, CONF_WARN_ZIEL, CONF_WR_HOST, "host", "ip_address", "port", "serial", "serial_number", "seriennummer",
                "title", "unique_id"}
 
 _IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
@@ -141,6 +141,14 @@ def _helfer(hass: HomeAssistant) -> dict[str, str]:
     return dict(sorted(out.items()))
 
 
+def _wechselrichter(o: Any, sma: Any) -> dict[str, Any]:
+    """Wechselrichter (Z-069): Art, ob eine Adresse gesetzt ist (nie die Adresse), bei SMA Probe und letzte Werte."""
+    w: dict[str, Any] = {"typ": o.get(CONF_WR_TYP) or WR_TYP_FRONIUS, "adresse_gesetzt": bool(o.get(CONF_WR_HOST))}
+    if sma is not None and sma.aktiv:
+        w.update(sma.diagnose())
+    return w
+
+
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     """Versionen, Prüfung, Einstellungen (ohne Ordner), Zustand von BMS-Log und Tagesarchiv, Automationen und Helfer."""
     rt = getattr(entry, "runtime_data", None)
@@ -149,7 +157,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     stehen = {k: ir.async_get(hass).async_get_issue(DOMAIN, k) for k in pruefung.HINWEISE}
     weg: list[str] = [str(o.get(CONF_LOGS_DIR) or ""), hass.config.path("")]
     # die Adresse des Akkus (eigene Einstellung, auch eine ungültig gespeicherte) aus Meldungen entfernen
-    namen = (adresse.sauber(o.get(CONF_HOST)),)
+    namen = (adresse.sauber(o.get(CONF_HOST)), adresse.sauber(o.get(CONF_WR_HOST)))  # dazu die des Wechselrichters (Z-069)
     sauber = lambda t: _sauber(t, tuple(weg), namen)  # noqa: E731
     data: dict[str, Any] = {
         "versionen": {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
@@ -236,6 +244,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["knoepfe"] = rt.knoepfe.diagnose()
         if getattr(rt, "woche", None) is not None:
             data["wochenbericht"] = rt.woche.diagnose()
+    data["wechselrichter"] = _wechselrichter(o, getattr(rt, "sma", None) if rt is not None else None)
     # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
     data = _tief(data, lambda t: _ohne_ziel(sauber(t)))
     data = async_redact_data(data, _SCHWAERZEN)

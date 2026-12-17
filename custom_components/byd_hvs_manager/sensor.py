@@ -12,12 +12,12 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfElectricPotential, UnitOfEnergy
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfElectricPotential, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import modul_soc
+from . import modul_soc, sma_lesen
 from .entity import device_info
 
 
@@ -28,6 +28,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                         WarnSensor(entry, "zellwarnung"), WarnSensor(entry, "fruehwarnung")])
     if entry.runtime_data.kennzahlen is not None:
         entry.runtime_data.kennzahlen.async_setup_sensors(async_add_entities)
+    if entry.runtime_data.sma is not None and entry.runtime_data.sma.aktiv:  # SMA nur lesen (Z-069)
+        async_add_entities([SmaProbeSensor(entry), *(SmaWertSensor(entry, k) for k in sma_lesen.MESSEN)])
 
 
 class BmsTimeSensor(SensorEntity):
@@ -398,3 +400,71 @@ class ModuleLagSensor(SensorEntity):
                 "verlust_grenze_ah_tag": [t["verlust_grenze"] for t in tw],  # „keiner“ = sicher darunter
                 "verlust_min": {"messungen": modul_soc.VERLUST_N, "tage": modul_soc.VERLUST_TAGE},
                 "ausgleich_ma": [t["ausgleich_ma"] for t in tw]}
+
+
+class SmaProbeSensor(SensorEntity):
+    """Ergebnis der SMA-Lese-Probe (Z-069): bestanden / nicht bestanden / keine Verbindung, Einzelheiten als Attribute."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "sma_probe"
+    _attr_icon = "mdi:clipboard-check-outline"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [sma_lesen.BESTANDEN, sma_lesen.NICHT_BESTANDEN, sma_lesen.KEINE_VERBINDUNG]
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_sma_probe"
+        self._attr_device_info = device_info(entry)
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._entry.runtime_data.sma.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> str | None:
+        p = self._entry.runtime_data.sma.probe
+        return p["zustand"] if p else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        rt = self._entry.runtime_data.sma
+        if not rt.probe:
+            return None
+        p = rt.probe
+        return {"zeit": rt.probe_zeit.isoformat() if rt.probe_zeit else None, "modell": p.get("modell"),
+                "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"], "fehler": p["fehler"],
+                "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
+
+
+_SMA_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → Einheit, Geräteklasse, Symbol
+    "soc": (PERCENTAGE, SensorDeviceClass.BATTERY, "mdi:battery"),
+    "laden_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-up"),
+    "entladen_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-down"),
+    "ac_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:solar-power-variant"),
+}
+
+
+class SmaWertSensor(SensorEntity):
+    """Ein laufend gelesener SMA-Wert (Z-069). Nicht gelesen = unbekannt, nie der alte Wert."""
+
+    _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, entry: ConfigEntry, key: str) -> None:
+        self._entry, self._key = entry, key
+        self._attr_translation_key = f"sma_{key}"
+        self._attr_unique_id = f"{entry.entry_id}_sma_{key}"
+        self._attr_native_unit_of_measurement, self._attr_device_class, self._attr_icon = _SMA_WERTE[key]
+        self._attr_device_info = device_info(entry)
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._entry.runtime_data.sma.add_listener(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        rt = self._entry.runtime_data.sma
+        return rt.zuletzt is not None and rt.fehler is None
+
+    @property
+    def native_value(self) -> float | int | None:
+        return self._entry.runtime_data.sma.werte.get(self._key)

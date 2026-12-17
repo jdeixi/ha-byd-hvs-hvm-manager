@@ -65,6 +65,7 @@
           "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
+          "wechselrichter": "Wechselrichter (Fronius, SMA nur lesen – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
@@ -890,6 +891,21 @@
         "menu_options": {
           "init": "Zurück zum Menü"
         }
+      },
+      "wechselrichter": {
+        "title": "Wechselrichter",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (Installateur-Zugang).\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„SMA-Lese-Probe“** (Attribute). Wiederholen mit dem Knopf **„SMA-Lese-Probe starten“**.",
+        "data": {
+          "wr_typ": "Wechselrichter",
+          "wr_host": "Adresse (IP oder Name)",
+          "wr_port": "Port",
+          "wr_geraet": "Modbus-Gerätenummer (Unit-ID)"
+        },
+        "data_description": {
+          "wr_host": "Nur für SMA nötig.",
+          "wr_port": "SMA: meist 502.",
+          "wr_geraet": "SMA: meist 3."
+        }
       }
     },
     "error": {
@@ -922,7 +938,8 @@
       "preisladen_unvollstaendig": "Für „Beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
       "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
       "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
-      "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten."
+      "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
+      "wr_host": "Für SMA eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
     }
   },
   "issues": {
@@ -1178,6 +1195,26 @@
       },
       "fruehwarnung": {
         "name": "Frühwarnung zuletzt"
+      },
+      "sma_probe": {
+        "name": "SMA-Lese-Probe",
+        "state": {
+          "bestanden": "Bestanden",
+          "nicht_bestanden": "Nicht bestanden",
+          "keine_verbindung": "Keine Verbindung"
+        }
+      },
+      "sma_soc": {
+        "name": "SMA Ladestand"
+      },
+      "sma_laden_w": {
+        "name": "SMA Ladeleistung"
+      },
+      "sma_entladen_w": {
+        "name": "SMA Entladeleistung"
+      },
+      "sma_ac_w": {
+        "name": "SMA AC-Leistung"
       }
     },
     "button": {
@@ -1192,6 +1229,9 @@
       },
       "test_push": {
         "name": "Test-Push"
+      },
+      "sma_probe": {
+        "name": "SMA-Lese-Probe starten"
       }
     },
     "text": {
@@ -1247,6 +1287,12 @@
         "4": "Freitag",
         "5": "Samstag",
         "6": "Sonntag"
+      }
+    },
+    "wr_typ": {
+      "options": {
+        "fronius": "Fronius (wie bisher)",
+        "sma": "SMA – nur lesen (Test)"
       }
     }
   },

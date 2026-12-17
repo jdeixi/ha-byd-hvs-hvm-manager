@@ -7,7 +7,8 @@
 # in custom_components/ – wie nach einem Update über den Marketplace (Z-067). Quelle: dieses Repository (ALT2_REPO=… ein anderes).
 # Immer dabei: Nachbau byd_hvs, Nachbau fronius_modbus, Nachbau fronius (erst nach dem Einrichten aktiv), Nachbau eines
 # fremden Wechselrichters (fremd_wr, erst nach dem Einrichten aktiv, Z-064) und Test-Handy aus dev/nachbau/ (in eine Kopie
-# gesetzt, eindeutiger Ordner je Start). OHNE_FM=1: ohne Nachbau fronius_modbus (Z-064).
+# gesetzt, eindeutiger Ordner je Start). OHNE_FM=1: ohne Nachbau fronius_modbus (Z-064). SMA_WR=1: mit Nachbau
+# SMA-Wechselrichter (Z-069).
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
 D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=${HA_CONTAINER:-zwei-null-ha}; P=${HA_PORT:-8200}
@@ -36,14 +37,20 @@ if [ -n "$OHNE_FM" ]; then
 else
   grep -q "^fronius_modbus:" "$D/configuration.yaml" || printf '\nfronius_modbus:\n' >> "$D/configuration.yaml"
 fi
+# SMA_WR=1: Nachbau SMA-Wechselrichter (Modbus TCP 127.0.0.1:5502 im Container, Z-069)
+if [ -n "$SMA_WR" ]; then
+  grep -q "^sma_wr:" "$D/configuration.yaml" || printf '\nsma_wr:\n' >> "$D/configuration.yaml"
+else
+  sed -i '' '/^sma_wr:/d' "$D/configuration.yaml"
+fi
 # Automationen aus dem UI-Editor laden (für die Prüfung der alten Warn-Automationen, Z-038)
 grep -q "^automation:" "$D/configuration.yaml" || printf '\nautomation: !include automations.yaml\n' >> "$D/configuration.yaml"
 [ -f "$D/automations.yaml" ] || echo "[]" > "$D/automations.yaml"
 grep -q "^script:" "$D/configuration.yaml" || printf '\nscript: !include scripts.yaml\n' >> "$D/configuration.yaml"
 [ -f "$D/scripts.yaml" ] || echo "{}" > "$D/scripts.yaml"
 # Nachbauten als Kopie (Docker Desktop lieferte bei verschachtelten Mounts veraltete Dateien, Meldung „Entwicklung“ 09.12.)
-rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus" "$D/custom_components/fronius" "$D/custom_components/fremd_wr"
-cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius" "$R/dev/nachbau/fremd_wr" "$D/custom_components/"
+rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus" "$D/custom_components/fronius" "$D/custom_components/fremd_wr" "$D/custom_components/sma_wr"
+cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius" "$R/dev/nachbau/fremd_wr" "$R/dev/nachbau/sma_wr" "$D/custom_components/"
 [ -n "$OHNE_FM" ] || cp -R "$R/dev/nachbau/fronius_modbus" "$D/custom_components/"
 set -- -v "$R/custom_components/byd_hvs_manager:/config/custom_components/byd_hvs_manager:ro"
 if [ "$M" = mit-alt ]; then

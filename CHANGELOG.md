@@ -2,6 +2,13 @@
 
 ## 2.0.0b12 (in Arbeit)
 
+Neu:
+
+- SMA-Wechselrichter nur lesen (Test): neuer Dialog „Wechselrichter“. Mit SMA und Adresse liest 2.0 über Modbus TCP
+  Ladestand und Leistungen (alle 30 s) und macht eine Lese-Probe (Sensor „SMA-Lese-Probe“, Knopf zum Wiederholen).
+  2.0 schreibt nichts an den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Für Fronius ändert sich nichts.
+  Z-069.
+
 Geändert:
 
 - Anleitung: Notstrom (PV Point oder Full Backup) wird vermutlich auch gebraucht, damit der Wechselrichter die

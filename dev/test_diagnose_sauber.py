@@ -35,5 +35,28 @@ check("Dienst bleibt als Art erkennbar", neu["steuerung"]["letzte"]["fehler"]["d
 check("Zeit, Zahlen und Wahrheitswerte unverändert", neu["steuerung"]["letzte"]["fehler"]["zeit"] == roh["steuerung"][
     "letzte"]["fehler"]["zeit"] and neu["zahl"] == 3 and neu["an"] is True)
 check("Entitäts-IDs bleiben", D._ohne_ziel("input_select.akku_modus / sensor.byd_soc") == "input_select.akku_modus / sensor.byd_soc")
+
+
+class _Sma:  # SMA nur lesen (Z-069): was sma.SmaLesen.diagnose() liefert, mit Testwerten
+    aktiv = True
+
+    @staticmethod
+    def diagnose():
+        return {"port": 502, "geraet": 3, "fehler": None, "werte": {"soc": 57},
+                "probe": {"zustand": "bestanden", "modell": "STP5.0-3SE-40", "werte": {"firmware": "0x03270052"},
+                          "hinweise": [], "nicht_lesbar": [], "fehler": None, "byd_soc": 55.0}}
+
+
+opt = {"wr_typ": "sma", "wr_host": "sma-keller", "host": "akku-keller"}
+w = D._wechselrichter(opt, _Sma())
+check("Wechselrichter: Art und „Adresse gesetzt“ ohne Adresse", w["typ"] == "sma" and w["adresse_gesetzt"] is True
+      and "sma-keller" not in repr(w), repr(w)[:200])
+check("Wechselrichter: Probe dabei", w["probe"]["zustand"] == "bestanden" and w["probe"]["modell"] == "STP5.0-3SE-40")
+check("Wechselrichter: Fronius ohne SMA-Teil", D._wechselrichter({}, None) == {"typ": "fronius", "adresse_gesetzt": False})
+from homeassistant.components.diagnostics import async_redact_data  # noqa: E402
+geschwaerzt = async_redact_data({"einstellungen": opt}, D._SCHWAERZEN)
+check("Adresse des Wechselrichters als Einstellung geschwärzt", "sma-keller" not in repr(geschwaerzt), repr(geschwaerzt))
+t = D._sauber("SMA-Wechselrichter sma-keller:502 antwortet nicht", (), ("akku-keller", "sma-keller"))
+check("Name des Wechselrichters im Text ersetzt", "sma-keller" not in t, t)
 print(f"{gesamt - fehler} bestanden, {fehler} fehlgeschlagen")
 sys.exit(1 if fehler else 0)

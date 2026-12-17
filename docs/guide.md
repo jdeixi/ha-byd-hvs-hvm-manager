@@ -249,6 +249,30 @@ Checked on an HVS only.
 - After at least 5 measurements over 21 days it also knows whether a module loses more charge every day than the others
   ("steady loss 35 mAh/day").
 
+## Other inverters (test)
+
+For Fronius there is nothing to do here. 2.0 can **read** an **SMA** inverter as a test: state of charge and power. It
+writes nothing to the inverter. So far this has only been tried with a simulated device.
+
+1. Turn on Modbus TCP at the inverter (usually needs installer access). Port usually 502, device number usually 3.
+2. **Devices & services → BYD HVS/HVM Manager → Configure → Inverter** → “SMA – read-only (test)”, enter the address,
+   save.
+3. 2.0 reloads and runs a read probe. The result is in the sensor **SMA read probe**: “Passed”, “Not passed” or “No
+   connection”, details in the attributes. To repeat it: button **Start SMA read probe**.
+4. After that 2.0 reads **SMA state of charge**, **SMA charge power**, **SMA discharge power** and **SMA AC power**
+   every 30 seconds.
+
+Good to know:
+
+- 2.0 opens one connection per read and closes it right away. Something else reading over Modbus at the same time is
+  fine.
+- The control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA is still open.
+- Hints in the probe (attribute `hinweise`): `steuerung_nicht_verfuegbar` = the inverter does not accept battery
+  commands from outside. `rueckfall_bleibt` = after a command from outside it keeps the last value instead of falling
+  back. `rueckfall_unbekannt` = could not be read. `soc_weicht_ab` = state of charge from SMA and byd_hvs differ by more
+  than 10 points. `geraetetyp_unbekannt` = not a Sunny Tripower Smart Energy from the list.
+- For troubleshooting, download the diagnostics. The inverter's address is not in there.
+
 ## Moving from 1.x
 
 The move takes over the settings, the state and the entities of the companion integration. The entities keep their IDs.
