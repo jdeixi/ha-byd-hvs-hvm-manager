@@ -80,6 +80,9 @@ Meldungen und Wochenbericht.
   Notstrom darunter. Mit PV Point hielt er sie die ganze Nacht. Gesehen an einer Anlage; dabei wurde auch der SoC-Modus
   umgestellt.
 
+**Kostal Plenticore (Test):** Statt fronius_modbus nimmt die Steuerung drei Entitäten von 2.0, die nichts schreiben.
+Dann geht nur „Nur beobachten“. Einrichten: [Anleitung → Kostal](anleitung.md#akku-steuerung-nur-beobachten-test).
+
 > **Nur eine Steuerung.** Kein zweites Programm darf den Speicher über Modbus steuern, z. B. evcc oder die
 > Ladeleistungsbegrenzung des BYD-Loggers. Auch kein Zeitplan im Wechselrichter. Sonst überschreiben sie sich
 > gegenseitig.
@@ -90,7 +93,8 @@ Meldungen und Wochenbericht.
 
 Die Steuerung merkt sich alles in Helfern: Modus, Ziel, Leistung, Stufen. Die Karte legt sie an.
 
-1. Dashboard „BYD Akku“ → Reiter **Steuerung**. Er erscheint, sobald fronius_modbus eingerichtet ist.
+1. Dashboard „BYD Akku“ → Reiter **Steuerung**. Er erscheint, sobald fronius_modbus eingerichtet ist (oder Kostal,
+   Test).
 2. Oben steht **„Helfer des Pakets fehlen: 62.“** → **Ansehen** → **Anlegen (62)**.
 
 ![Helfer anlegen](bilder/de/54-helfer.png)
@@ -552,7 +556,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 
 | Problem | Lösung |
 |---|---|
-| Reiter „Steuerung“ fehlt | fronius_modbus einrichten und die Seite neu laden. |
+| Reiter „Steuerung“ fehlt | fronius_modbus einrichten (oder Kostal, Test) und die Seite neu laden. |
 | „Helfer des Pakets fehlen“ | Als Admin **Ansehen → Anlegen**. |
 | Der Dialog lässt sich nicht speichern | Ein Feld ist leer. Die Meldung sagt, welches. |
 | Knöpfe der Karte ändern nichts am Wechselrichter | Menü → Akku-Steuerung: Stufe „Aktiv“? |

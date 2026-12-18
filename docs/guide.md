@@ -135,7 +135,7 @@ and highest cell voltage. You do not need to add a resource.
 ![Add dashboard](bilder/en/35-dashboard-picker.png)
 
 The dashboard arranges itself every time you open it. It shows energy flow, statistics, heatmap, solar forecast and
-battery. With Fronius Modbus, the "Control" tab is added.
+battery. With Fronius Modbus, the "Control" tab is added, with Kostal (test) too.
 
 ![BYD battery dashboard](bilder/en/24-new-view-battery.png)
 
@@ -254,8 +254,9 @@ Checked on an HVS only.
 
 For Fronius there is nothing to do here. 2.0 can **read** an **SMA**, **Kostal Plenticore** or **Sungrow** inverter as
 a test: state of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated
-devices. The control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA, Kostal or
-Sungrow is still open.
+devices. 2.0 can only control a Fronius. With Kostal the battery control can **observe only**, as a test
+([see below](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal or Sungrow is
+still open.
 
 ### SMA
 
@@ -307,6 +308,23 @@ Good to know:
   the state of charge with decimals does not match the whole-number one, so the byte order is probably wrong. Meter
   and AC power then stay empty. Please report it. `soc_weicht_ab` = state of charge from Kostal and byd_hvs
   differ by more than 10 points.
+
+#### Battery control: observe only (test)
+
+With Kostal the [battery control](control.md) can already run along **without writing anything**. The logbook shows
+what 2.0 would send to the inverter.
+
+1. For this 2.0 creates three entities that write nothing: **Kostal storage control mode**, **Kostal grid charge
+   power** and **Kostal grid discharge power** (the name says "test, writes nothing").
+2. **Configure → Battery control:** the three fields are already filled in. Stage **Observe only**, save. With Kostal
+   the dialog does not accept "Active".
+3. "BYD battery" dashboard → **Control** tab → create the helpers, as in
+   [Create the helpers](control.md#1-create-the-helpers).
+4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, every
+   10 s". Nothing changes on the inverter.
+
+Leave all control functions on "Observe only". If external battery control on the Kostal is not set to "Modbus", the
+logbook adds that the inverter would ignore the command.
 
 ### Sungrow SH-RT and SH-RS
 
