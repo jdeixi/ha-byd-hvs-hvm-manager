@@ -44,7 +44,7 @@ REGISTER: dict[str, tuple[int, str, int]] = {
     "reihenfolge": (5, "u16", 1),
     "steuerung": (1080, "u8", 1),
     "soc_genau": (210, "f32", 2),
-    "netz_w": (252, "f32", 2),
+    "netz_w": (252, "f32", 2),  # plus = Netzbezug, minus = Einspeisung (an einem G1 mit der App verglichen, 18.12.2026)
     "ac_w": (172, "f32", 2),
     "haus_aus_akku_w": (106, "f32", 2),
     "strom_a": (200, "f32", 2),
