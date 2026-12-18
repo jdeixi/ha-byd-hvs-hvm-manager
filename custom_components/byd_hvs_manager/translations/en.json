@@ -65,7 +65,7 @@
           "ausgleich": "Balancing hold (balance the cells overnight)",
           "knoepfe": "Buttons in notifications (stop or skip on your phone)",
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
-          "wechselrichter": "Inverter (Fronius, SMA read-only – test)",
+          "wechselrichter": "Inverter (Fronius; other makes read-only – test)",
           "aufraeumen": "Clean-up after the move from 1.x (overview only)"
         }
       },

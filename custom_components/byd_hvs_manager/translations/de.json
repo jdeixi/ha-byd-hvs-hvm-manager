@@ -65,7 +65,7 @@
           "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
-          "wechselrichter": "Wechselrichter (Fronius, SMA nur lesen – Test)",
+          "wechselrichter": "Wechselrichter (Fronius; andere Hersteller nur lesen – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },

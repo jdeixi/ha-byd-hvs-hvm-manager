@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.0.0b14 (in Arbeit)
+
+Geändert:
+
+- Der Menüpunkt „Wechselrichter“ heißt jetzt „Wechselrichter (Fronius; andere Hersteller nur lesen – Test)“. Vorher
+  nannte er nur SMA, obwohl es auch Kostal und Sungrow gibt.
+
 ## 2.0.0b13 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten. Hast du bei byd_hvs das Abfrageintervall auf 30 bis 60 s gestellt und 2.0
