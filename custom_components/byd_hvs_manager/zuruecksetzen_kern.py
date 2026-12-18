@@ -1,0 +1,257 @@
+"""„Alles zurücksetzen“ – die Regeln ohne Home Assistant (Z-046, Vorbild 1.x B-084, Akku-Steuerung 0.38.0 ff.).
+
+Die Karte von 1.x macht das im Browser, solange die Seite offen ist. In 2.0 läuft der Ablauf in der Integration
+(``zuruecksetzen.py``); hier steht nur, *was* als laufend, offen oder umzustellen gilt – dieselben Regeln wie in der Karte
+(``_running``, ``_rsStages``, ``_rsLeft``, ``_rsInv``, ``_rsLock``, ``_rsBackup``):
+
+- **Stufen:** nur Stufen-Helfer auf „Aktiv“, die „Aus“ kennen, und nur diese Funktionen (``STUFEN``). Lade-Bremse,
+  Lade-Grenze und Entlade-Bremse bleiben, wie sie sind (Zellschutz).
+- **Läuft:** Akku-Modus „Laden aus Netz“/„Entladen“, Laden & Halten an, Vollladen und Kalibrierhilfe greifen ein,
+  Zeitplan/Winter-Schonung/Ausgleich mit ihrem Merker (nur solange Laden & Halten an ist), Spitzen kappen/Einspeisen
+  mit ihrem Merker, Eigenverbrauch „manual“ ohne eine der beiden als Grund. Neu in 2.0: Netzladen nach Strompreis
+  (Merker „an“).
+- **Sperre:** Merker der Entladesperre (Laden & Halten) oder der Ladesperre an.
+- **Wechselrichter weicht ab:** Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder die
+  Lade-Grenze das erklären.
+- **Offen** (Endkontrolle): Modus nicht „Automatik“, was noch läuft, Sperre, „Reserve vorher“ noch gesetzt (Laden &
+  Halten stellt die Notstromreserve noch zurück), Wechselrichter weicht ab.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import json
+import re
+from typing import Any, Callable
+
+AKTIV, AUS = "Aktiv", "Aus"
+AUTOMATIK = "Automatik"
+MODI_LAUFEN = ("Laden aus Netz", "Entladen")
+NETZ_AUS = ("off_grid", "off_grid_operating")
+BACKUP_SUCHE = re.compile(r"^binary_sensor\..*(backup_modus|backup_mode)$")  # wie die Karte ohne eigene Liste
+
+# Funktionen, deren Stufe „Aktiv“ → „Aus“ geht (Schlüssel wie in der Karte → Option der Stufen-Rolle)
+STUFEN = {"zp": "zp_stufe", "full": "vl_stufe", "res": "rn_stufe", "gr": "ns_stufe", "cal": "kh_stufe",
+          "peaks": "nz_stufe_k", "feed_in": "nz_stufe_f", "winter": "ws_stufe", "balance": "ag_stufe"}
+# Diese bleiben (Zellschutz) – nur für den Text im Logbuch
+BLEIBEN = {"brk": "lb_stufe", "charge_cap": "lg_stufe", "dis": "eb_stufe"}
+
+MAX_S = 300  # Endkontrolle höchstens 5 min (wie AKS_RS_MAX)
+KARENZ_S = 60  # nach dem Umstellen: so lange ohne Lauf, bevor nachgeholfen wird
+NACH_HILFE_S = 60  # so lange nach dem Nachhelfen, dann „nicht alles“
+TAKT_S = 3
+
+NAMEN = {
+    "de": {"charge": "Akku-Modus „{modus}“", "hold": "Laden & Halten", "zp": "Zeitplan", "full": "Vollladen",
+           "res": "Reserve nachführen", "gr": "Sanftes Netzladen", "cal": "Kalibrierhilfe", "peaks": "Spitzen kappen",
+           "feed_in": "Einspeisen", "winter": "Winter-Schonung", "balance": "Ausgleichs-Halten",
+           "eig": "Eigenverbrauch manuell", "preis": "Netzladen nach Strompreis", "brk": "Lade-Bremse",
+           "charge_cap": "Lade-Grenze", "dis": "Entlade-Bremse", "lock": "Sperre von Laden & Halten",
+           "vorher": "Notstromreserve von Laden & Halten", "inv": "Wechselrichter"},
+    "en": {"charge": "Battery mode “{modus}”", "hold": "Charge & hold", "zp": "Schedule", "full": "Full charge",
+           "res": "Follow reserve", "gr": "Gentle grid charging", "cal": "Calibration aid", "peaks": "Peak shaving",
+           "feed_in": "Feed-in", "winter": "Winter care", "balance": "Balancing hold",
+           "eig": "Self-consumption manual", "preis": "Grid charging by price", "brk": "Charge brake",
+           "charge_cap": "Charge limit", "dis": "Discharge brake", "lock": "Lock of charge & hold",
+           "vorher": "Backup reserve of charge & hold", "inv": "Inverter"},
+}
+TEXTE = {
+    "de": {"titel": "Alles zurücksetzen", "start": "Zurücksetzen gestartet · lief: {lief} · Stufen vorher: {stufen}",
+           "fertig": "Zurückgesetzt", "nachgeholfen": "Zurückgesetzt · nachgeholfen: {liste}",
+           "fehlgeschlagen": "Nicht alles zurückgesetzt: {liste}. Bitte Wechselrichter und Automationen ansehen.",
+           "notstrom": "Abgebrochen: Notstrom", "nichts": "nichts", "h_merker": "Merker {name} aus",
+           "h_modus": "Steuermodus auf „auto“", "h_skript": "Skript {name}", "h_eig": "Eigenverbrauch auf Automatik",
+           "stufe": "{name} {stufe}"},
+    "en": {"titel": "Reset everything", "start": "Reset started · running: {lief} · stages before: {stufen}",
+           "fertig": "Reset done", "nachgeholfen": "Reset done · helped: {liste}",
+           "fehlgeschlagen": "Not everything reset: {liste}. Please check the inverter and automations.",
+           "notstrom": "Cancelled: backup power", "nichts": "nothing", "h_merker": "marker {name} off",
+           "h_modus": "storage control mode to “auto”", "h_skript": "script {name}",
+           "h_eig": "self-consumption to automatic", "stufe": "{name} {stufe}"},
+}
+
+
+@dataclass
+class Rollen:
+    """Entitäten der Rollen (None = nicht eingerichtet). Kommen aus den Optionen bzw. den Vorgaben von 1.x."""
+
+    modus: str | None = None
+    halten: str | None = None
+    handbetrieb: str | None = None
+    vorher: str | None = None  # „Reserve vorher“ von Laden & Halten (≥ 5 = stellt noch zurück)
+    st_merker: str | None = None  # Sperre beim Halten
+    ls_merker: str | None = None  # Ladesperre
+    steuermodus: str | None = None
+    bremse: str | None = None  # Lade-Bremse greift ein
+    eb_eingriff: str | None = None  # Entlade-Bremse greift ein
+    vl_eingriff: str | None = None
+    kalib: str | None = None
+    zp_merker: str | None = None
+    ws_merker: str | None = None
+    ag_merker: str | None = None
+    nz_merker: str | None = None
+    lg_stufe: str | None = None
+    lg_merker: str | None = None
+    optimierung: str | None = None  # Eigenverbrauchs-Optimierung (auto/manual)
+    preis_merker: str | None = None
+    stufen: dict[str, str | None] = field(default_factory=dict)  # Schlüssel aus STUFEN → Helfer
+    bleiben: dict[str, str | None] = field(default_factory=dict)  # Schlüssel aus BLEIBEN → Helfer
+    backup: list[str] = field(default_factory=list)
+    netzstatus: list[str] = field(default_factory=list)
+
+
+Zustand = Callable[[str], "str | None"]  # Zustand einer Entität, None = gibt es nicht
+Attribut = Callable[[str, str], Any]
+
+
+def _an(z: Zustand, eid: str | None) -> bool:
+    return bool(eid) and z(eid) == "on"
+
+
+def merker(z: Zustand, eid: str | None) -> dict[str, Any]:
+    """Text-Merker als Objekt (kein JSON oder keine Entität: leer)."""
+    t = z(eid) if eid else None
+    if not t or not t.startswith("{"):
+        return {}
+    try:
+        m = json.loads(t)
+    except ValueError:
+        return {}
+    return m if isinstance(m, dict) else {}
+
+
+def _zahl(x: Any) -> float:
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def notstrom(z: Zustand, r: Rollen, alle: list[str]) -> tuple[bool, str]:
+    """(Notstrom?, woher). Ohne eigene Listen sucht es wie die Karte nach ``binary_sensor.*backup_mode``; ohne Treffer
+    „keine“ – dann sieht 2.0 Notstrom nicht (steht so im Ergebnis)."""
+    if r.backup or r.netzstatus:
+        an = any(z(e) == "on" for e in r.backup) or any(z(e) in NETZ_AUS for e in r.netzstatus)
+        return an, "listen"
+    treffer = sorted(e for e in alle if BACKUP_SUCHE.match(e))
+    if not treffer:
+        return False, "keine"
+    return z(treffer[0]) == "on", treffer[0]
+
+
+def zu_stellen(z: Zustand, a: Attribut, r: Rollen) -> list[tuple[str, str]]:
+    """Stufen-Helfer auf „Aktiv“, die „Aus“ kennen: [(Schlüssel, Helfer)]."""
+    aus = []
+    for k in STUFEN:
+        eid = r.stufen.get(k)
+        if eid and z(eid) == AKTIV and AUS in (a(eid, "options") or []):
+            aus.append((k, eid))
+    return aus
+
+
+def _netzziel(z: Zustand, r: Rollen) -> float:
+    m = merker(z, r.nz_merker)
+    return _zahl(m.get("w")) if m.get("s") in ("ok", "weg") else 0.0
+
+
+def laeuft(z: Zustand, r: Rollen) -> list[str]:
+    """Was gerade läuft (Schlüssel wie in der Karte, dazu „preis“ für Netzladen nach Strompreis)."""
+    halten = _an(z, r.halten)
+    nz = _netzziel(z, r)
+    lauf = {
+        "charge": bool(r.modus) and z(r.modus) in MODI_LAUFEN,
+        "hold": halten,
+        "zp": halten and merker(z, r.zp_merker).get("s") == "an",
+        "full": _an(z, r.vl_eingriff),
+        "cal": _an(z, r.kalib),
+        "winter": halten and bool(r.stufen.get("winter")) and merker(z, r.ws_merker).get("s") == "an",
+        "balance": halten and bool(r.stufen.get("balance"))
+        and merker(z, r.ag_merker).get("s") in ("laden", "senken", "fenster"),
+        "feed_in": bool(r.stufen.get("feed_in")) and nz > 0,
+        "peaks": bool(r.stufen.get("peaks")) and nz < 0,
+        "preis": merker(z, r.preis_merker).get("s") == "an",
+    }
+    lauf["eig"] = (bool(r.optimierung) and z(r.optimierung) == "manual"
+                   and not lauf["feed_in"] and not lauf["peaks"])
+    return [k for k, v in lauf.items() if v]
+
+
+def sperre(z: Zustand, r: Rollen) -> bool:
+    return _an(z, r.st_merker) or _an(z, r.ls_merker)
+
+
+def lade_grenze_begrenzt(z: Zustand, r: Rollen) -> bool:
+    return bool(r.lg_stufe) and z(r.lg_stufe) == AKTIV and merker(z, r.lg_merker).get("s") == "an"
+
+
+def bremse_greift(z: Zustand, r: Rollen) -> bool:
+    return _an(z, r.bremse) or _an(z, r.eb_eingriff)
+
+
+def wr_weicht_ab(z: Zustand, r: Rollen) -> bool:
+    """Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder Lade-Grenze es erklären (wie _rsInv
+    ohne Steuerregister)."""
+    v = z(r.steuermodus) if r.steuermodus else None
+    return (bool(v) and v not in ("auto", "unavailable", "unknown") and not _an(z, r.bremse) and not _an(z, r.kalib)
+            and not lade_grenze_begrenzt(z, r))
+
+
+def offen(z: Zustand, r: Rollen) -> tuple[list[str], list[str]]:
+    """(F, I): F = Funktionen und Helfer, die noch aufräumen; I = Wechselrichter weicht ab."""
+    f: list[str] = []
+    modus = z(r.modus) if r.modus else None
+    if modus and modus not in (AUTOMATIK, "unavailable", "unknown"):
+        f.append("charge")
+    lauf = laeuft(z, r)
+    f += [k for k in lauf if k != "charge"]
+    if "hold" not in lauf and sperre(z, r):
+        f.append("lock")
+    if "hold" not in lauf and r.vorher and _zahl(z(r.vorher)) >= 5:
+        f.append("vorher")
+    return f, (["inv"] if wr_weicht_ab(z, r) else [])
+
+
+def name(k: str, sprache: str, modus: str | None = None) -> str:
+    n = NAMEN["de" if sprache == "de" else "en"]
+    return n[k].format(modus=modus or "") if k in n else k
+
+
+def liste(keys: list[str], sprache: str, modus: str | None = None) -> str:
+    return ", ".join(name(k, sprache, modus) for k in keys) or TEXTE["de" if sprache == "de" else "en"]["nichts"]
+
+
+@dataclass
+class Stand:
+    """Fortschritt eines Ablaufs (Attribute des Knopfs, Antwort des WebSocket-Befehls)."""
+
+    phase: str = "bereit"  # bereit, laeuft, fertig, nachgeholfen, fehlgeschlagen, notstrom
+    start: str | None = None
+    ende: str | None = None
+    lief: list[str] = field(default_factory=list)
+    gestellt: list[str] = field(default_factory=list)  # umgestellte Stufen (Schlüssel)
+    offen: list[str] = field(default_factory=list)
+    nachgeholfen: list[str] = field(default_factory=list)
+    notstrom_quelle: str | None = None
+
+    def als_dict(self) -> dict[str, Any]:
+        return {"phase": self.phase, "start": self.start, "ende": self.ende, "lief": list(self.lief),
+                "gestellt": list(self.gestellt), "offen": list(self.offen), "nachgeholfen": list(self.nachgeholfen),
+                "notstrom_quelle": self.notstrom_quelle}
+
+
+def entscheiden(t: float, t0: float, ruhe_seit: float | None, karenz: float, hilfe_t: float | None,
+                f: list[str], i: list[str], beschaeftigt: bool) -> str:
+    """Ein Schritt der Endkontrolle (wie _rsStep): „fertig“, „warten“, „nachhelfen“ oder „fehlgeschlagen“.
+
+    ``ruhe_seit``: seit wann nichts mehr läuft (F leer, niemand beschäftigt), sonst None. ``hilfe_t``: wann nachgeholfen
+    wurde (None = noch nicht)."""
+    alles = f + i
+    if not alles and not beschaeftigt:
+        return "fertig"
+    if hilfe_t is None:
+        if alles and (t - t0 >= MAX_S or (ruhe_seit is not None and t - ruhe_seit >= karenz)):
+            return "nachhelfen"
+        return "warten"
+    if alles and t - hilfe_t >= NACH_HILFE_S:
+        return "fehlgeschlagen"
+    return "warten"

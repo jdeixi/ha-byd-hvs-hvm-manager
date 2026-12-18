@@ -1,11 +1,12 @@
-"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“."""
+"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“ und
+„Alles zurücksetzen“ (Z-046)."""
 
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -14,6 +15,8 @@ from .entity import device_info
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([BmsReadButton(entry), ArchivWriteButton(entry), LogsTodayButton(entry), TestPushButton(entry)])
+    if entry.runtime_data.zuruecksetzen is not None:
+        async_add_entities([ZuruecksetzenButton(entry)])
     wr = entry.runtime_data.wr
     if wr is not None and wr.aktiv:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
         async_add_entities([WrProbeButton(entry, wr.typ)])
@@ -120,3 +123,35 @@ class WrProbeButton(ButtonEntity):
 
     async def async_press(self) -> None:
         await self._entry.runtime_data.wr.async_probe()
+
+
+class ZuruecksetzenButton(ButtonEntity):
+    """„Alles zurücksetzen“ (Z-046): beendet, was läuft, Stufen „Aktiv“ → „Aus“, Wechselrichter zurück auf Automatik.
+    Bremsen und Lade-Grenze bleiben. Nur Admins (wie der Knopf der Karte von 1.x); ohne Benutzer (Automation) erlaubt.
+    Der Stand steht in den Attributen."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "zuruecksetzen"
+    _attr_icon = "mdi:backup-restore"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_zuruecksetzen"
+        self._attr_device_info = device_info(entry)
+
+    async def async_added_to_hass(self) -> None:
+        z = self._entry.runtime_data.zuruecksetzen
+        z.knopf(self.entity_id)
+        self.async_on_remove(z.add_listener(self.async_write_ha_state))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self._entry.runtime_data.zuruecksetzen.stand.als_dict()
+
+    async def async_press(self) -> None:
+        user_id = self._context.user_id if self._context else None
+        if user_id is not None:
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_admin:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="zuruecksetzen_nur_admin")
+        self._entry.runtime_data.zuruecksetzen.starten(user_id)

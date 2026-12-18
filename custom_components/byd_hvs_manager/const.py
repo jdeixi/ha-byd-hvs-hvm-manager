@@ -19,6 +19,9 @@ BMSLOG_FILE = "bmslog/ereignisse.json"  # Ereignisliste für das Fenster „BMS-
 CONF_POLL = "abfrage_s"
 POLL_MIN = 10
 POLL_MAX = 600
+# Vorgabe für neue Einrichtungen (Z-060, Nutzer 18.12.: „Nur in 2.0 einstellen, Vorgabe 30 s“). byd_hvs selbst bleibt ab Werk
+# (600 s); 2.0 stößt es an. Bestehende Einträge und der Umzug behalten ihren Wert.
+POLL_DEFAULT = 30
 BYD_DOMAIN = "byd_hvs"
 
 # BMS-Ereignislog lesen: Abstand in Stunden (0 = aus – dann liest die Automation des Paketteils bmslog wie bisher)

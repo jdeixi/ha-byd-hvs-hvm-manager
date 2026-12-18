@@ -13,6 +13,10 @@ Nur positiv: Ein Lader von 1.x vor v1.49.0 oder einzeln eingetragene Karten meld
 (keine Datei in ``.storage``): nach einem Neustart erst wieder, wenn ein Browser eine Seite öffnet. Die Eingabe kommt aus
 einem Browser, auch von Nicht-Admins – angenommen wird darum nur eine Versionsnummer, keine Adresse.
 
+``byd_hvs_manager/zuruecksetzen`` (nur Admins, Z-046) – „Alles zurücksetzen“ starten (``starten: true``) oder nur den
+Stand lesen. Antwort: der Stand (``zuruecksetzen_kern.Stand``); Fehler „laeuft“, „notstrom“ oder „nicht_geladen“. Der
+Stand steht auch in den Attributen des Knopfs „Alles zurücksetzen“ (für eine Karte: dort ändert er sich mit).
+
 ``byd_hvs_manager/funktionen`` (nur Admins, als Abo) – welche Funktion 2.0 ausführt, für die
 Akku-Steuerungs-Karte (1.x B-101 Teil 2; Form in ``funktionen_kern.py``). Der ganze Stand kommt sofort und danach bei
 jeder Änderung (1 s Ruhe, nur wenn anders): Optionen, Eintrag geladen/entladen (Signal), an/aus oder Register einer
@@ -31,6 +35,7 @@ from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
@@ -54,6 +59,7 @@ def async_anmelden(hass: HomeAssistant) -> None:
         return
     websocket_api.async_register_command(hass, ws_karten_1x)
     websocket_api.async_register_command(hass, ws_funktionen)
+    websocket_api.async_register_command(hass, ws_zuruecksetzen)
     hass.data[_ANGEMELDET] = True
 
 
@@ -164,3 +170,25 @@ def ws_funktionen(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     connection.subscriptions[msg["id"]] = ende
     connection.send_result(msg["id"])
     senden()
+
+
+# ---- byd_hvs_manager/zuruecksetzen (Z-046) ------------------------------------------------------------------------
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/zuruecksetzen", vol.Optional("starten", default=False): bool})
+@callback
+def ws_zuruecksetzen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    entry = next((e for e in hass.config_entries.async_entries(DOMAIN)
+                  if e.state is ConfigEntryState.LOADED and getattr(e, "runtime_data", None) is not None), None)
+    z = getattr(entry.runtime_data, "zuruecksetzen", None) if entry is not None else None
+    if z is None:
+        connection.send_error(msg["id"], "nicht_geladen", "BYD HVS/HVM Manager is not loaded")
+        return
+    if msg["starten"]:
+        try:
+            z.starten(connection.user.id if connection.user else None)
+        except ServiceValidationError as err:
+            connection.send_error(msg["id"], str(err.translation_key or "fehler").removeprefix("zuruecksetzen_"), str(err))
+            return
+    connection.send_result(msg["id"], z.stand.als_dict())

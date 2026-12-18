@@ -32,7 +32,7 @@
  * akku.soc_decimals. Alles andere (akku.control, card.tabs, …) bleibt YAML: im selben Fenster „Code-Editor anzeigen“
  * (2024.11) bzw. ⋮ → „In YAML bearbeiten“ (2025.8, 2026.12).
  */
-const BYD_DASHBOARD_VERSION = "0.4.1";
+const BYD_DASHBOARD_VERSION = "0.4.2";
 const BYD_DASHBOARD_TYPE = "byd-akku";
 const BYD_DASHBOARD_CARD = "reiter-neo-card";
 
@@ -252,6 +252,13 @@ if (!customElements.get("ll-strategy-dashboard-" + BYD_DASHBOARD_TYPE)) {
   // Auswahl „Dashboard hinzufügen“ (neuere HA-Versionen; ältere überlesen den Eintrag)
   window.customStrategies = window.customStrategies || [];
   window.customStrategies.push({ type: BYD_DASHBOARD_TYPE, strategyType: "dashboard", name: bydDashText(null, "name"), description: bydDashText(null, "description"),
-    documentationURL: "https://github.com/jdeixi/ha-byd-hvs-hvm-logger#readme" });
+    // B-149: unter 2.0 (BYD HVS/HVM Manager) dessen Repository. Erst beim Lesen entschieden (Fenster „Dashboard hinzufügen“) –
+    // beim Laden der Datei gibt es noch kein hass
+    get documentationURL() {
+      let c = null;
+      try { const ha = document.querySelector("home-assistant"); c = ha && ha.hass && ha.hass.config && ha.hass.config.components; } catch (e) { /* ohne */ }
+      return Array.isArray(c) && ["byd_hvs_manager", "fronius_battery_manager"].some((d) => c.includes(d))
+        ? "https://github.com/jdeixi/ha-byd-hvs-hvm-manager#readme" : "https://github.com/jdeixi/ha-byd-hvs-hvm-logger#readme";
+    } });
   console.info(`%c BYD-AKKU-DASHBOARD %c ${BYD_DASHBOARD_VERSION} `, "background:#1b5e20;color:#fff;border-radius:3px 0 0 3px", "background:#333;color:#fff;border-radius:0 3px 3px 0");
 }

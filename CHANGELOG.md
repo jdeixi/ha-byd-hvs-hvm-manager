@@ -1,6 +1,16 @@
 # Änderungen
 
-## 2.0.0b13 (in Arbeit)
+## 2.0.0b14 (in Arbeit)
+
+Geändert:
+
+- Der Menüpunkt „Wechselrichter“ heißt jetzt „Wechselrichter (Fronius; andere Hersteller nur lesen – Test)“. Vorher
+  nannte er nur SMA, obwohl es auch Kostal und Sungrow gibt.
+
+## 2.0.0b13 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten. Hast du bei byd_hvs das Abfrageintervall auf 30 bis 60 s gestellt und 2.0
+fragt ebenfalls ab (Dialog „Allgemein“, Abfrage nicht 0), stell byd_hvs zurück auf 600 s. Sonst ist nichts zu tun.
 
 Neu:
 
@@ -12,9 +22,17 @@ Neu:
   (Port 502, Gerät 1, am besten über den LAN-Anschluss). Die Lese-Probe nennt das Modell (z. B. SH10RT-V112) und
   meldet unter anderem, wenn der Mindest-Ladestand im Wechselrichter über dem Ladestand liegt. 2.0 schreibt nichts an
   den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Z-072.
+- „Alles zurücksetzen“ als Knopf am Gerät (nur Admins): beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch
+  Netzladen nach Strompreis), beendet Laden & Halten, Modus „Automatik“, Eigenverbrauch zurück auf Automatik.
+  Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben. Wie der Knopf der Karte von 1.x, aber in Home Assistant: Er
+  wartet, bis jede Funktion aufgeräumt hat (bis 5 min), hilft einmal nach und schreibt das Ergebnis ins Logbuch. In den
+  Wechselrichter schreibt er nur über Funktionen auf „Aktiv“. Während Notstrom gesperrt. Für Karten gibt es den Befehl
+  `byd_hvs_manager/zuruecksetzen`. Z-046.
 
 Geändert:
 
+- Doku Akku-Steuerung: Notstrom ist nötig, damit der Wechselrichter die Notstromreserve hält – jetzt an einer Anlage
+  gesehen (ohne Notstrom entlud der Akku darunter, mit PV Point hielt er sie die ganze Nacht). Vorher „vermutlich“. Z-068.
 - SMA nur lesen: Wechselst du im Dialog „Wechselrichter“ die Art (etwa zurück auf Fronius), entfernt 2.0 die
   Lese-Sensoren und den Knopf der anderen Art, statt sie als „nicht verfügbar“ stehen zu lassen. Steht bei Port oder
   Gerätenummer der Wert des anderen Herstellers, nimmt 2.0 beim Speichern den passenden (SMA 502/3, Kostal 1502/71).
@@ -22,15 +40,24 @@ Geändert:
   sie alle 30 Sekunden von selbst, statt nur die Werte zu lesen. Vorher half nur der Knopf.
 - „BMS-Log lesen alle (h)“ im Dialog ist jetzt eine Auswahl mit Texten („aus“, „alle 3 h“ …). Vorher erschien „aus“
   (0) als leeres Feld. Gespeichert wird wie bisher die Zahl. Z-060.
+- Abfrageintervall: Nur noch 2.0 stellt ein, wie oft die Werte des Akkus kommen. Vorgabe bei neuer Einrichtung: 30 s.
+  byd_hvs selbst bleibt ab Werk (600 s); die Anleitung sagt nicht mehr, es dort auf 30 bis 60 s zu stellen. Wer das
+  getan hat und 2.0 ebenfalls abfragen lässt, stellt byd_hvs zurück auf 600 s, sonst wird der Akku doppelt gefragt.
+  Bestehende Einstellungen ändern sich nicht. Z-060.
 - Karten aus 1.x v1.64.0 (Akku-Steuerung 0.50.0): Im Prüfstand lässt sich eine erledigte Warnung je Automatik
   **quittieren**. Sie wird grau und zählt nicht mehr fürs Urteil; eine neue Warnung ist wieder rot. Gemerkt wird das in
   Home Assistant bei deinem Benutzer, 2.0 selbst speichert dafür nichts. Z-073.
 - Karten aus 1.x v1.65.0 (Akku-Zellen 0.52.0): Ist das Karten-Paket von 1.x unter 2.0 noch installiert, zeigt das
   Fenster „Paket“ einen grauen Hinweis mit dem Weg zum Entfernen statt jeder Karte orange „mehrfach geladen“. Die
   Anleitung rät beim Umzug jetzt, das Karten-Paket von 1.x zu deinstallieren. Z-074.
+- Karten aus 1.x v1.66.0 (Akku-Zellen 0.53.0, Akku-Bilanz 0.6.2, Akku-Steuerung 0.50.1, Dashboard 0.4.2): Unter 2.0
+  führen die Links der Karten in diese Anleitung statt in die von 1.x. Im Fenster „Paket“ steht die alte
+  Begleit-Integration (byd_hvs_logger) als „von 2.0 ersetzt – deaktiviert lassen, nicht löschen“. Z-075.
 
 Behoben:
 
+- Der Dialog „Akku-Steuerung“ ließ sich in der Oberfläche nicht speichern („Entity  is neither a valid entity ID …“),
+  wenn kein Skript eingetragen war. Gefunden beim Kostal-Test.
 - Entlade-Bremse im Probelauf („Nur beobachten“): Sie schrieb ins Logbuch „Achtung: Der Akku entlädt trotz angehobener
   Notstromreserve“, obwohl sie die Reserve im Probelauf gar nicht anhebt. Diese Zeile kommt jetzt nur bei „Aktiv“.
   Z-060.

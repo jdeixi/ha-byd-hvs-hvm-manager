@@ -46,7 +46,7 @@
  *   default_tab: euro           # euro | life | fit
  *   language: auto              # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  */
-const AB_VERSION = "0.6.1";
+const AB_VERSION = "0.6.2";
 const AB_LOGGER = "byd_hvs_logger";
 // ab B-072: Die Begleit-Integration heißt in 2.0 byd_hvs_manager (B-145; Vorabversionen bis b10: fronius_battery_manager) – gleiche Pfade unter /api/<Domain>/, gleiche
 // translation_keys. Erkannt wird die geladene. Sind beide geladen (Umstieg ohne Neustart: 1.x-Eintrag deaktiviert, 2.0
@@ -549,7 +549,11 @@ class AkkuBilanzCard extends HTMLElement {
     const r = this._bydR("state_of_charge");
     if (!["dis", "unav", "miss"].includes(r.how)) return "";
     const w = r.how === "dis" ? "byd.miss_dis" : r.user ? "byd.miss_user" : "byd.miss_id";
-    const url = this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt"
+    // B-149: unter 2.0 (BYD HVS/HVM Manager) in dessen Anleitung; dort heißt die Fehlersuche im Guide anders
+    const zw = ["byd_hvs_manager", "fronius_battery_manager"].some((d) => (h.config && Array.isArray(h.config.components) ? h.config.components : []).includes(d));
+    const url = zw ? (this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt"
+      : "https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/guide.md#if-something-does-not-work")
+      : this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt"
       : "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#troubleshooting";
     return `<div class="bydmiss">${this._e("byd.miss")} ${this._e(w, { id: r.user ? r.id : r.def, opt: "soc:" })} <a href="${url}" target="_blank" rel="noopener">${this._e("byd.link")}</a></div>`;
   }
