@@ -25,6 +25,9 @@ Geändert:
 - Karten aus 1.x v1.64.0 (Akku-Steuerung 0.50.0): Im Prüfstand lässt sich eine erledigte Warnung je Automatik
   **quittieren**. Sie wird grau und zählt nicht mehr fürs Urteil; eine neue Warnung ist wieder rot. Gemerkt wird das in
   Home Assistant bei deinem Benutzer, 2.0 selbst speichert dafür nichts. Z-073.
+- Karten aus 1.x v1.65.0 (Akku-Zellen 0.52.0): Ist das Karten-Paket von 1.x unter 2.0 noch installiert, zeigt das
+  Fenster „Paket“ einen grauen Hinweis mit dem Weg zum Entfernen statt jeder Karte orange „mehrfach geladen“. Die
+  Anleitung rät beim Umzug jetzt, das Karten-Paket von 1.x zu deinstallieren. Z-074.
 
 Behoben:
 

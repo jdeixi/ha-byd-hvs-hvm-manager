@@ -396,8 +396,9 @@ them. It changes and deletes nothing.
 | switch off / still needed | It is still running. |
 
 Do not delete the **helpers**: 2.0 reads them. The 1.x **card package** ("HA BYD HVS/HVM Logger – Karten"), however,
-should be **uninstalled**: 2.0 brings all cards itself. If it stays installed, the browser loads every card twice, and
-the "Package" window reports every card in orange as "loaded more than once".
+should be **uninstalled**: 2.0 brings all cards itself. If it stays installed, the browser loads every card twice. The
+"Package" window then shows a grey hint with the way to remove it; older cards report every card in orange as "loaded
+more than once" instead.
 
 - In the Marketplace open the card package → **Uninstall**. The Marketplace removes the resource itself.
 - If you added the cards by hand (e.g. `/local/…`): under **Settings → Dashboards → ⋮ → Resources** delete the line with

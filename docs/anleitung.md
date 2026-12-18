@@ -404,8 +404,9 @@ kannst. Es ändert und löscht nichts.
 | ausschalten / noch nötig | Sie läuft noch. |
 
 Die **Helfer** nicht löschen: 2.0 liest sie. Das **Karten-Paket** von 1.x („HA BYD HVS/HVM Logger – Karten“) dagegen
-**deinstallieren**: 2.0 bringt alle Karten selbst mit. Bleibt es installiert, lädt der Browser jede Karte zweimal, und
-das Fenster „Paket“ meldet jede Karte orange als „mehrfach geladen“.
+**deinstallieren**: 2.0 bringt alle Karten selbst mit. Bleibt es installiert, lädt der Browser jede Karte zweimal. Das
+Fenster „Paket“ zeigt dann einen grauen Hinweis mit dem Weg zum Entfernen; ältere Karten melden stattdessen jede Karte
+orange als „mehrfach geladen“.
 
 - Im Marketplace das Karten-Paket öffnen → **Deinstallieren**. Die Ressource nimmt der Marketplace dabei selbst heraus.
 - Hattest du die Karten von Hand eingetragen (etwa `/local/…`): unter **Einstellungen → Dashboards → ⋮ → Ressourcen**
