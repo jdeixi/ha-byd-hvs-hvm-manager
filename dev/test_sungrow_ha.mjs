@@ -143,6 +143,18 @@ weg = await bis(async () => (await st("soc")) === "63.0" ? true : null, 150000);
 check("stumm ohne Knopf: Werte kommen von selbst wieder", !!weg, await st("soc"));
 check("… die Probe blieb „bestanden“", (await zustand(probeId)).state === "bestanden", (await zustand(probeId)).state);
 
+// ---- antwortet erst und schweigt dann (Ladestand ja, Leistungen nicht): ebenfalls 120 s Pause ----
+await dienst("sungrow_wr", "setzen", { still: [5213, 5600, 13033] });
+weg = await bis(async () => (await st("akku_w")) === "unknown" ? true : null, 60000);
+check("teils stumm: Ladestand da, Leistungen leer", !!weg && (await st("soc")) === "63.0", `${await st("soc")} ${await st("akku_w")}`);
+const t0v = (await nachbau()).verbindungen;
+await sleep(70000);
+const t1v = (await nachbau()).verbindungen;
+check("teils stumm: in der Pause kein neuer Versuch", t0v === t1v, `${t0v} → ${t1v}`);
+await dienst("sungrow_wr", "setzen", { still: [] });
+weg = await bis(async () => (await st("akku_w")) === "1500" ? true : null, 150000);
+check("teils stumm: Leistungen kommen von selbst wieder", !!weg, await st("akku_w"));
+
 // ---- stumm bei der Probe (Knopf), kommt von selbst zurück (Pause 120 s) ----
 await dienst("sungrow_wr", "setzen", { stumm: true });
 await dienst("button", "press", { entity_id: knopfId });

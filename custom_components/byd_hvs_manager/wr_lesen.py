@@ -34,8 +34,9 @@ SOC_VORGABE = "sensor.byd_state_of_charge"
 
 
 class _Art:
-    """Was je Hersteller anders ist. ``wiederholen_s``: hat das Gerät zuletzt gar nicht geantwortet (Probe oder laufendes
-    Lesen), frühestens nach so vielen Sekunden wieder fragen (0 = bei jedem Takt). Der Knopf fragt immer."""
+    """Was je Hersteller anders ist. ``wiederholen_s``: blieb im letzten Durchgang (Probe oder laufendes Lesen) ein
+    Register ohne Antwort oder kam keine Verbindung zustande, frühestens nach so vielen Sekunden wieder fragen
+    (0 = bei jedem Takt). Der Knopf fragt immer."""
 
     name = ""
     modul: Any = None
@@ -174,7 +175,7 @@ class WrLesen:
         self._unsubs: list[Callable[[], None]] = []
         self._hoerer: list[Callable[[], None]] = []
         self._fehler_gemeldet: str | None = None
-        self._stumm_seit: datetime | None = None  # letzter Durchgang ganz ohne Antwort
+        self._stumm_seit: datetime | None = None  # letzter Durchgang mit Zeitüberschreitung oder ohne Verbindung
         self._gestoppt = False
 
     @property
@@ -236,7 +237,7 @@ class WrLesen:
         self.probe_zeit = dt_util.now()
         _LOGGER.info("%s-Lese-Probe: %s, Hinweise %s, nicht lesbar %s", NAME[self.typ], self.probe["zustand"],
                      self.probe["hinweise"], self.probe["nicht_lesbar"])
-        self._uebernehmen(werte, fehler)
+        self._uebernehmen(werte, fehler, fehlt)
         return self.probe
 
     async def _takt(self, _now: datetime) -> None:
@@ -249,13 +250,15 @@ class WrLesen:
             await self.async_probe()  # Gerät war nicht erreichbar (etwa beim Start): Probe wiederholen, nicht nur Werte
             return
         async with self._sperre:
-            werte, _fehlt, fehler = await self._lesen(self.modul.MESSEN, False)
+            werte, fehlt, fehler = await self._lesen(self.modul.MESSEN, False)
         if not self._gestoppt:
-            self._uebernehmen(werte, fehler)
+            self._uebernehmen(werte, fehler, fehlt)
 
-    def _uebernehmen(self, werte: dict[str, Any], fehler: str | None) -> None:
+    def _uebernehmen(self, werte: dict[str, Any], fehler: str | None, fehlt: list[str]) -> None:
         assert self.modul is not None and self.art is not None
-        self._stumm_seit = dt_util.now() if fehler and not werte else None
+        # auch wenn das Gerät erst antwortet und dann schweigt (der Durchgang endet dann ohne Fehler-Code)
+        stumm = fehler is not None or any(f.endswith(": keine Antwort") for f in fehlt)
+        self._stumm_seit = dt_util.now() if stumm else None
         werte = self.art.sensoren(werte)
         for k in self.modul.MESSEN:  # nicht gelesen = unbekannt, nie der alte Wert
             self.werte[k] = werte.get(k)

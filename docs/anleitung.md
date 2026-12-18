@@ -322,7 +322,7 @@ Gut zu wissen:
 Gut zu wissen:
 
 - Der Sungrow nimmt nur wenige Modbus-Verbindungen zugleich an. Läuft schon eine Sungrow-Integration oder evcc, kann es
-  eng werden. Achte beim Testen darauf, ob dort Werte fehlen. Antwortet er gar nicht, fragt 2.0 erst nach 2 Minuten
+  eng werden. Achte beim Testen darauf, ob dort Werte fehlen. Bleibt eine Antwort aus, fragt 2.0 erst nach 2 Minuten
   wieder, weil der Sungrow nach Überlast eine Pause braucht.
 - „Bestanden“ hängt an Gerätekennung und Ladestand. Eine Seriennummer liest 2.0 nicht. Leistungen über 100 kW zeigt 2.0
   nicht an, die Sensoren bleiben dann leer.

@@ -316,7 +316,7 @@ Good to know:
 Good to know:
 
 - The Sungrow only accepts a few Modbus connections at once. If a Sungrow integration or evcc is already running, it may
-  get tight. While testing, watch whether values go missing there. If it does not answer at all, 2.0 only asks again
+  get tight. While testing, watch whether values go missing there. If an answer does not come, 2.0 only asks again
   after 2 minutes, because the Sungrow needs a pause after overload.
 - “Passed” depends on device code and state of charge. 2.0 does not read a serial number. Power above 100 kW is not
   shown; the sensors then stay empty.
