@@ -433,7 +433,9 @@ or Studio Code Server.
    updates come through the Marketplace again. Without a connected GitHub account it does not look for them by
    itself, though: it only shows a new update once you open the “BYD HVS/HVM Manager” page in the Marketplace (once
    per Home Assistant restart).
-8. Reload the page in the browser.
+8. **Fully reload** the page in the browser: Ctrl+F5 (Mac: Cmd+Shift+R), in the app **Settings → Companion app →
+   Troubleshooting → Reset frontend cache**. Until then the browser still runs the old cards: their “Package” window
+   shows no 2.0 line and they do not know the 2.0 control.
 
 Afterwards:
 
