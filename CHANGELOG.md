@@ -4,11 +4,14 @@
 
 Neu:
 
-- Kostal Plenticore: Akku-Steuerung „Nur beobachten“ (Test). Mit Kostal legt 2.0 drei Steuer-Entitäten an, die
-  nichts schreiben: **Kostal Speicher-Steuermodus**, **Kostal Netz-Ladeleistung** und **Kostal Netz-Entladeleistung**.
-  Der Dialog „Akku-Steuerung“ trägt sie vor und lässt nur „Nur beobachten“ zu. Das Logbuch zeigt, welche Register 2.0
-  schreiben würde, etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“. 2.0 schreibt weiter nichts an den
-  Wechselrichter. Nur an einem nachgebauten Gerät getestet.
+- Kostal Plenticore und SMA: Akku-Steuerung „Nur beobachten“ (Test). Mit Kostal oder SMA legt 2.0 drei
+  Steuer-Entitäten an, die nichts schreiben: **Speicher-Steuermodus**, **Netz-Ladeleistung** und
+  **Netz-Entladeleistung**, jeweils mit dem Namen des Herstellers davor (z. B. „SMA Speicher-Steuermodus“). Der Dialog
+  „Akku-Steuerung“ trägt sie vor und lässt nur „Nur beobachten“ zu. Das Logbuch zeigt, welche Register 2.0 schreiben
+  würde, etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“ oder „SMA: würde 40151 = 802, 40149 = −500 W
+  schreiben, alle 30 s neu“. Laden und Entladen aus dem Netz gehen bei SMA nur, wenn die Lese-Probe 41193 = 2507
+  (Rückfallwert) meldet; sonst nennt das Logbuch den Grund. 2.0 schreibt weiter nichts an den Wechselrichter. Nur an
+  nachgebauten Geräten getestet.
 
 Geändert:
 
