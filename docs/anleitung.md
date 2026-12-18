@@ -419,17 +419,28 @@ wird: Erkannt wird es erst ab 1.x v1.49.0.
 
 ## Umstieg vom alten Namen
 
-Bis 2.0.0b10 hieß die Integration **„Fronius Battery Manager“**. Das Update auf den neuen Namen legt sie in einen
-neuen Ordner. Die alte Fassung läuft weiter, bis du umsteigst. Dabei geht nichts verloren.
+Bis 2.0.0b10 hieß die Integration **„Fronius Battery Manager“**. Der Marketplace lässt den neuen Namen nicht als Update
+durch. Er meldet, die Domain habe sich geändert, und verlangt Deinstallieren. **Nicht deinstallieren** und den alten
+Eintrag unter „Geräte & Dienste“ **nicht löschen**: Dann wären Einstellungen, Gerät und die meisten Entitäts-IDs weg. Das
+Update bis zum Umstieg mit **„Überspringen“** wegdrücken. Die alte Fassung läuft unverändert weiter.
 
-1. Im Marketplace das Update installieren. Home Assistant **neu starten**.
-   Meldet der Marketplace „No manifest.json file found“: Home Assistant neu starten, das Update noch einmal
-   installieren und wieder neu starten. Die alte Fassung läuft bis dahin unverändert.
-2. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint
-   **„Umstieg von „Fronius Battery Manager““**. Bestätigen.
-3. Die Seite im Browser neu laden.
-4. **Einstellungen → Reparaturen** → „Alte Fassung „Fronius Battery Manager“ entfernen“ → bestätigen. Das löscht den
+So geht der Umstieg ohne Verlust. Du brauchst einmal Zugriff auf den Ordner `/config`, z. B. über Samba share oder
+Studio Code Server.
+
+1. Ein Backup machen.
+2. Die neueste Vorabversion von der [Release-Seite](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/releases) laden
+   (**Source code (zip)**). Daraus nur den Ordner `custom_components/byd_hvs_manager` nach
+   `/config/custom_components/` kopieren, neben den alten Ordner `fronius_battery_manager`. Den alten nicht anfassen.
+3. Home Assistant **neu starten**.
+4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint
+   **„Umstieg von „Fronius Battery Manager““**. Bestätigen. Kommt stattdessen der normale Einrichtungs-Dialog:
+   abbrechen.
+5. **Einstellungen → Reparaturen** → „Alte Fassung „Fronius Battery Manager“ entfernen“ → bestätigen. Das löscht den
    alten, ausgeschalteten Eintrag und den alten Ordner.
+6. Home Assistant **neu starten**. Der Marketplace führt 2.0 jetzt als „nicht installiert“.
+7. **Einstellungen → Marketplace** → „BYD HVS/HVM Manager“ öffnen → **Installieren** → Home Assistant **neu starten**.
+   Ab jetzt kommen Updates wieder über den Marketplace.
+8. Die Seite im Browser neu laden.
 
 Danach gilt:
 

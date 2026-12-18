@@ -411,17 +411,27 @@ detected from 1.x v1.49.0 on.
 
 ## Switching from the old name
 
-Up to 2.0.0b10 the integration was called **“Fronius Battery Manager”**. The update to the new name puts it in a new
-folder. The old version keeps running until you switch over. Nothing gets lost.
+Up to 2.0.0b10 the integration was called **“Fronius Battery Manager”**. The Marketplace does not let the new name
+through as an update. It reports that the domain has changed and asks you to uninstall. **Do not uninstall** and **do
+not delete** the old entry under “Devices & services”: settings, device and most entity IDs would be lost. Until you
+switch over, dismiss the update with **“Skip”**. The old version keeps running unchanged.
 
-1. Install the update in the Marketplace. **Restart** Home Assistant.
-   If the Marketplace reports “No manifest.json file found”: restart Home Assistant, install the update again and
-   restart once more. The old version keeps running unchanged until then.
-2. **Settings → Devices & services → Add integration** → “BYD HVS/HVM Manager”. **“Switch over from “Fronius Battery
-   Manager””** appears. Confirm.
-3. Reload the page in the browser.
-4. **Settings → Repairs** → “Remove the old version “Fronius Battery Manager”” → confirm. This deletes the old,
+This is how to switch over without losing anything. You need access to the `/config` folder once, e.g. via Samba share
+or Studio Code Server.
+
+1. Make a backup.
+2. Download the newest pre-release from the [release page](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/releases)
+   (**Source code (zip)**). From it, copy only the folder `custom_components/byd_hvs_manager` to
+   `/config/custom_components/`, next to the old folder `fronius_battery_manager`. Leave the old one alone.
+3. **Restart** Home Assistant.
+4. **Settings → Devices & services → Add integration** → “BYD HVS/HVM Manager”. **“Switch over from “Fronius Battery
+   Manager””** appears. Confirm. If the normal setup dialog appears instead: cancel.
+5. **Settings → Repairs** → “Remove the old version “Fronius Battery Manager”” → confirm. This deletes the old,
    switched-off entry and the old folder.
+6. **Restart** Home Assistant. The Marketplace now lists 2.0 as “not installed”.
+7. **Settings → Marketplace** → open “BYD HVS/HVM Manager” → **Install** → **restart** Home Assistant. From now on,
+   updates come through the Marketplace again.
+8. Reload the page in the browser.
 
 Afterwards:
 
