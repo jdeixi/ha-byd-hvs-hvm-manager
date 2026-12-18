@@ -12,6 +12,8 @@ Wechselrichter schreiben würde (``wr_lesen.WrLesen.uebersetzen``). **Hier gibt 
   den Schatten fallen lassen (treiber.py, ``Verbund._zustand``). Deshalb gibt es keinen Hörer auf den Lese-Takt und ein
   festes Höchstmaß.
 - Nach einem Neustart stehen sie wieder auf „auto“ und 0 W, wie ein Wechselrichter, der nichts mehr bekommt.
+- Feste Entitäts-IDs (``select.kostal_speicher_steuermodus``, ``number.kostal_netz_ladeleistung`` …): Sie enden wie bei
+  fronius_modbus, so finden die Karten (Reiter „Steuerung“, Einrichtung) sie über den Namen.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from .entity import device_info
 from .wr_befehle import MODI
 
 LEISTUNG_MAX_W = 10000  # fest (siehe oben); die Steuerung kappt die Leistung an „max“
+OBJEKT = {"steuermodus": "speicher_steuermodus", "netz_laden": "netz_ladeleistung", "netz_entladen": "netz_entladeleistung"}
 
 
 def _melden(hass: HomeAssistant, entry: ConfigEntry, entity_id: str | None, daten: dict) -> None:
@@ -61,6 +64,7 @@ class TrockenerSteuermodus(SelectEntity):
         self._entry = entry
         self._attr_translation_key = f"{typ}_steuermodus"
         self._attr_unique_id = f"{entry.entry_id}_{typ}_steuermodus"
+        self.entity_id = f"select.{typ}_{OBJEKT['steuermodus']}"  # Vorschlag; steht sie schon im Register, gilt die dort
         self._attr_device_info = device_info(entry)
         self._attr_current_option = "auto"
 
@@ -86,6 +90,7 @@ class TrockeneLeistung(NumberEntity):
         self._entry = entry
         self._attr_translation_key = f"{typ}_{rolle}"
         self._attr_unique_id = f"{entry.entry_id}_{typ}_{rolle}"
+        self.entity_id = f"number.{typ}_{OBJEKT[rolle]}"
         self._attr_icon = "mdi:transmission-tower-import" if rolle == "netz_laden" else "mdi:transmission-tower-export"
         self._attr_device_info = device_info(entry)
         self._attr_native_value = 0.0

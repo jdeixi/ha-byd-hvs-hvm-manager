@@ -81,7 +81,8 @@ check("Probe bestanden, Hinweis Steuerung nicht über Modbus", probe && J(probe.
   probe ? J(probe.attributes.hinweise) : "keine Probe");
 const SM = await bis(() => id("kostal_steuermodus"), 20000);
 const NL = await id("kostal_netz_laden"), NE = await id("kostal_netz_entladen");
-check("trockene Entitäten angelegt", !!(SM && NL && NE), J([SM, NL, NE]));
+check("trockene Entitäten angelegt, IDs enden wie bei fronius_modbus (Karten finden sie)", J([SM, NL, NE]) ===
+  J(["select.kostal_speicher_steuermodus", "number.kostal_netz_ladeleistung", "number.kostal_netz_entladeleistung"]), J([SM, NL, NE]));
 const sm0 = await zustand(SM);
 check("Steuermodus: acht Werte wie fronius_modbus, steht auf „auto“", sm0 && sm0.state === "auto" && J(sm0.attributes.options) ===
   J(["auto", "pv_charge_limit", "discharge_limit", "charge_and_discharge_limit", "charge_from_grid", "discharge_to_grid", "block_discharging", "block_charging"]),
