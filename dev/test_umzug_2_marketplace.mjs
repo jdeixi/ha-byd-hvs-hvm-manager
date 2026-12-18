@@ -9,6 +9,9 @@
 // WEG=A: wie die Meldung sagt – alten Eintrag löschen, deinstallieren, Neustart, neue Fassung, Neustart, neu einrichten.
 // WEG=B: neue Fassung von Hand dazu, Umstieg, Reparatur, dann im Marketplace deinstallieren.
 // WEG=C: wie B, aber statt Deinstallieren nur Neustart (der Marketplace vergisst eine Installation ohne Ordner).
+// NEU_QUELLE=<Ordner>: neue Fassung von dort (z. B. aus `git archive v2.0.0b12`), sonst KOMPONENTE.
+// MP_COMMIT=1: b10 über einen Commit installiert (wer `main` folgt: installed_commit, keine Version).
+// STATISTIK=1: Langzeit-Statistik prüfen (wartet auf die 5-Minuten-Statistik vor und nach dem Umstieg, ~10 min länger).
 // Nur Testdaten (Adresse aus TEST-NET-1).
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +22,8 @@ import { haTest } from "./ha_test.mjs";
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager", ALT = "fronius_battery_manager", WEG = process.env.WEG || "B";
 const REPO = "jdeixi/ha-byd-hvs-hvm-manager", RID = "1489876124";
-const dir = process.argv[2], KOMP = process.env.KOMPONENTE;
+const dir = process.argv[2], KOMP = process.env.NEU_QUELLE || process.env.KOMPONENTE;
+const MP_COMMIT = process.env.MP_COMMIT === "1", STATISTIK = process.env.STATISTIK === "1";
 if (!dir || !KOMP) { console.error("Ordner oder KOMPONENTE fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
 const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
@@ -69,14 +73,18 @@ execFileSync("docker", ["stop", CONTAINER]);
 const jetztS = Math.floor(Date.now() / 1000);
 schreiben("marketplace.common", { archived_repositories: [], renamed_repositories: {}, ignored_repositories: [], custom_repositories: [RID] });
 schreiben("marketplace.repositories", { [RID]: {
-  full_name: REPO, category: "integration", domain: ALT, installed: true, version_installed: "v2.0.0b10", installed_commit: "b603306",
-  config_flow: true, manifest_name: "Fronius Battery Manager", default_branch: "main", releases: true, show_beta: true, last_version: "v2.0.0b10",
+  full_name: REPO, category: "integration", domain: ALT, installed: true, installed_commit: "b603306",
+  ...(MP_COMMIT ? { last_commit: "b603306" } : { version_installed: "v2.0.0b10", releases: true, show_beta: true, last_version: "v2.0.0b10" }),
+  config_flow: true, manifest_name: "Fronius Battery Manager", default_branch: "main",
   last_fetched: jetztS, repository_manifest: { name: "Fronius Battery Manager", homeassistant: "2024.11.0" } } });
 execFileSync("docker", ["start", CONTAINER]);
 await verbinden();
 let rp = await repo();
-check("Marketplace: Repository als installiert, Domain fronius_battery_manager, eigenes Repository", !!rp && rp.installed && rp.domain === ALT && rp.custom &&
-  rp.local_path.endsWith(`custom_components/${ALT}`), rp ? J([rp.installed, rp.domain, rp.custom, rp.installed_version, rp.local_path.split("/").slice(-2).join("/")]) : "fehlt");
+check(`Marketplace: Repository als installiert${MP_COMMIT ? " (über Commit b603306)" : ""}, Domain fronius_battery_manager, eigenes Repository`,
+  !!rp && rp.installed && rp.domain === ALT && rp.custom && rp.local_path.endsWith(`custom_components/${ALT}`) && (!MP_COMMIT || /b603306/.test(String(rp.installed_version))),
+  rp ? J([rp.installed, rp.domain, rp.custom, rp.installed_version, rp.local_path.split("/").slice(-2).join("/")]) : "fehlt");
+befund.push(`Neue Fassung aus ${process.env.NEU_QUELLE ? process.env.NEU_QUELLE.split("/").slice(-3).join("/") : "dem Arbeitsstand"}, Fronius ${process.env.OHNE_FM ? "nicht da" : "Nachbau da"}`);
+const tStat = new Date(Date.now() - 3600e3).toISOString();
 
 // 2) alte Fassung einrichten, mit Daten
 if (!(await eintraege("byd_hvs")).length) await flow("byd_hvs");
@@ -106,6 +114,20 @@ const kennzahl = idsAlt.find((i) => i === "sensor.akku_tiefste_zellspannung") ||
 const archivVorher = J(abbild(ARCHIV));
 const t0 = new Date(Date.now() - 600e3).toISOString();
 befund.push(`alte Fassung: ${idsAlt.length} Entitäten, Gerät mit Raum, Kennzahl ${kennzahl}`);
+// Langzeit-Statistik: HA rechnet alle 5 Minuten; erst eine Zeile der alten Fassung abwarten
+const statIds = async () => (await ha.callWS({ type: "recorder/list_statistic_ids" })).map((x) => x.statistic_id);
+const statZeilen = async (id) => ((await ha.callWS({ type: "recorder/statistics_during_period", start_time: tStat, statistic_ids: [id], period: "5minute", types: ["mean"] }))[id] || []);
+let statId = null, alteStat = [], tUmstieg = Date.now();
+if (STATISTIK) {
+  for (let i = 0; i < 80 && !statId; i++) {
+    const da = await statIds();
+    const kand = [kennzahl, ...idsAlt].filter((x) => da.includes(x));
+    for (const k of kand) { if ((await statZeilen(k)).length) { statId = k; break; } }
+    if (!statId) await sleep(6000);
+  }
+  alteStat = (await statIds()).filter((x) => idsAlt.includes(x));
+  check("Statistik: alte Fassung hat 5-Minuten-Statistik", !!statId, `${statId} · ${alteStat.length} Statistik-IDs der alten Fassung`);
+}
 
 // 3) Deinstallieren mit Eintrag: verweigert, auch ausgeschaltet
 let u = await mp("marketplace/repository/uninstall", { repository: RID });
@@ -161,10 +183,12 @@ if (WEG === "A") {
   await stand("A nach Neu-Einrichten");
 } else {
   // 4B/C) neue Fassung von Hand dazu → Neustart → hinzufügen → Umstieg → Reparatur
+  tUmstieg = Date.now();
   neuHinlegen();
   await neustart();
   f = await flow(NEU);
   check("B: Dialog „Umstieg“ erscheint", f.type === "form" && f.step_id === "umzug2", `${f.type} ${f.step_id || f.reason || ""}`);
+  befund.push(`Dialog: Schritt ${f.step_id}, Platzhalter ${J(f.description_placeholders || {})}`);
   r = await step(f.flow_id, {});
   check("B: Umstieg erledigt, alte aus, neue läuft", r.type === "create_entry" && await warteAuf(NEU, "loaded") && (await eintraege(ALT))[0].disabled_by === "user", r.type);
   await sleep(5000);
@@ -190,7 +214,19 @@ if (WEG === "A") {
   }
   check(`${WEG}: neuer Ordner nach dem Neustart unverändert`, J(abbild(ORDNER_NEU)) === neuVorher);
   check(`${WEG}: neue Fassung läuft nach dem Neustart`, await warteAuf(NEU, "loaded"), await zustandE(NEU));
+  const tNach = Date.now();
   const s = await stand(`${WEG} nach dem Neustart`);
+  if (STATISTIK && statId) {
+    let zeilen = [];
+    for (let i = 0; i < 80; i++) { zeilen = await statZeilen(statId); if (zeilen.some((z) => z.end > tNach)) break; await sleep(6000); }
+    const vor = zeilen.filter((z) => z.end <= tUmstieg).length, nach = zeilen.filter((z) => z.end > tNach).length;
+    check(`Statistik: ${statId} läuft unter derselben ID weiter (Zeilen vor dem Umstieg und nach dem Neustart)`, vor > 0 && nach > 0, `${vor} vorher, ${nach} nachher`);
+    const jetzt = await statIds();
+    check("Statistik: alle Statistik-IDs der alten Fassung noch da", alteStat.every((x) => jetzt.includes(x)), alteStat.filter((x) => !jetzt.includes(x)).join(", "));
+    const pruef = await ha.callWS({ type: "recorder/validate_statistics" });
+    const probleme = alteStat.filter((x) => (pruef[x] || []).length).map((x) => `${x}: ${J(pruef[x])}`);
+    check("Statistik: keine Statistik-Probleme (Einheit, Zustandsklasse)", !probleme.length, probleme.slice(0, 2).join(" | "));
+  }
   check(`${WEG}: alle Entitäts-IDs, Gerät, Raum und Einstellungen übernommen`, s.gleich.length === idsAlt.length && s.dev && s.dev.id === geraetAlt.id && s.dev.area_id === raum && s.optGleich,
     `${s.gleich.length}/${idsAlt.length} ${s.dev && s.dev.id === geraetAlt.id} ${s.optGleich}`);
   rp = await repo();
