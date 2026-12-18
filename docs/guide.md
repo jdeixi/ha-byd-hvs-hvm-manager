@@ -82,7 +82,8 @@ The display has been checked on an HVS with one tower. HVM and several towers ha
    ([↗ Start setup](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs))
 3. In byd_hvs, open **Configure** (cogwheel):
    - Switch on **Aggregate modules**. Without it there is no cell data and the cards stay empty.
-   - Set the polling interval to 30 to 60 s. The default is 600 s.
+   - Leave the **polling interval** of byd_hvs at its default (600 s). How often the values come is set in 2.0
+     (default 30 s). If you set it to 30 to 60 s earlier: back to 600 s, otherwise the battery is polled twice.
 4. **Enable the balancing sensor:** in byd_hvs open **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**. With
    several towers, one per tower. Without it the cards cannot show which cells are being balanced.
 
@@ -110,7 +111,7 @@ restart.
 
 | Field | Recommendation |
 |---|---|
-| Polling interval (s) | 30. With 0 the interval of byd_hvs applies. |
+| Polling interval (s) | 30 (default). With 0 only the interval of byd_hvs applies. |
 | Read BMS log every (h) | every 3 h |
 | Battery address | the suggestion. It is the address from byd_hvs. |
 | Battery port | 8080 |
@@ -367,6 +368,9 @@ After that:
 - The 1.x **helpers** stay. 2.0 keeps working with them.
 - **Archive and BMS log** stay where they are.
 - Do not switch 1.x on again. If you do, 2.0 stops, so that the two never poll the battery at the same time.
+- **Polling:** 2.0 takes over the interval from 1.x. If it is 0, best let 2.0 fetch the values every 30 s
+  (**Configure → General** or “⏱ Polling” in the card) and set the interval in byd_hvs back to 600 s. If it already
+  has a number and byd_hvs is at 30 to 60 s: set byd_hvs back to 600 s.
 
 ### Switch functions over
 
@@ -546,9 +550,10 @@ should](control.md#if-the-control-does-not-do-what-it-should).
 
 Best in this order:
 
-1. **Shut the control down.** In battery control set the mode to **Automatic**, end charge & hold, set all stages to
-   "Off". Wait until the storage control mode of the inverter is `auto` and the backup reserve has its usual value. Then
-   set every function in the menu to **Off**. Deleting alone resets nothing: the inverter stays as it was last set.
+1. **Shut the control down.** Press **Reset everything** on the device (or by hand: mode to **Automatic**, end charge &
+   hold, all stages to "Off"). Wait until the storage control mode of the inverter is `auto` and the backup reserve has
+   its usual value. Then set every function in the menu to **Off**. Deleting alone resets nothing: the inverter stays as
+   it was last set.
 2. Remove the **cards** from your dashboards and delete the "BYD battery" dashboard (Settings → Dashboards).
 3. **Delete the integration:** Devices & services → BYD HVS/HVM Manager → ⋮ → **Delete**. Entities, device and hints
    disappear with it.

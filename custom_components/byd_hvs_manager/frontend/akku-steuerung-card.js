@@ -173,7 +173,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.50.0";
+const AKS_VERSION = "0.50.1";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -3048,10 +3048,12 @@ class AkkuSteuerungCard extends HTMLElement {
     // alle anderen erfahren, dass ein Admin das in dieser Karte kann – statt Dateinamen des Pakets
     const miss = this._missingHelpers(), me = r.querySelector(".miss"), weg = ro ? "miss.add_ro" : this._helpOk() ? "miss.add" : "";
     me.hidden = !miss.length;
-    if (miss.length && me.dataset.k !== miss.join(",") + this._lng + weg) {
-      me.dataset.k = miss.join(",") + this._lng + weg;
+    if (miss.length && me.dataset.k !== miss.join(",") + this._lng + weg + this._fbm20()) {
+      me.dataset.k = miss.join(",") + this._lng + weg + this._fbm20();
       const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-      const url = this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/fronius-gen24/README.md#einbau"
+      // B-149: unter 2.0 (BYD HVS/HVM Manager) in dessen Anleitung, Abschnitt Akku-Steuerung
+      const url = this._fbm20() ? `https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/${this._lng === "de" ? "anleitung.md#akku-steuerung" : "guide.md#battery-control"}`
+        : this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/fronius-gen24/README.md#einbau"
         : "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/fronius-gen24/README.en.md#installation";
       me.innerHTML = `${esc(this._t("miss.helpers", { ids: miss.join(", ") }))}${weg ? " " + esc(this._t(weg, { btn: this._t("bp.show") })) : ""} <a href="${url}" target="_blank" rel="noopener">${esc(this._t("miss.link"))}</a>`;
     }
@@ -3059,11 +3061,12 @@ class AkkuSteuerungCard extends HTMLElement {
     const bm = this._bydMissTxt(), be = r.querySelector(".bydmiss");
     if (be) {
       be.hidden = !bm;
-      if (bm && be.dataset.k !== bm) {
-        be.dataset.k = bm;
+      if (bm && be.dataset.k !== bm + this._fbm20()) {
+        be.dataset.k = bm + this._fbm20();
         const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
-        const url = this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt"
-          : "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#troubleshooting";
+        const url = this._fbm20() ? `https://github.com/jdeixi/ha-byd-hvs-hvm-manager/blob/main/docs/${this._lng === "de" ? "anleitung.md#wenn-etwas-nicht-klappt" : "guide.md#if-something-does-not-work"}`
+          : this._lng === "de" ? "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/anleitung.md#wenn-etwas-nicht-klappt"
+          : "https://github.com/jdeixi/ha-byd-hvs-hvm-logger/blob/main/docs/guide.md#troubleshooting"; // B-149
         be.innerHTML = `${esc(bm)} <a href="${url}" target="_blank" rel="noopener">${esc(this._t("byd.link"))}</a>`;
       }
     }

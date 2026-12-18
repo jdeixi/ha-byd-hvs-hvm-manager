@@ -379,6 +379,21 @@ class Treiber:
         for w in list(self._wach):
             w.set()
 
+    @property
+    def beschaeftigt(self) -> bool:
+        """Mitten in einem Lauf oder Läufe in der Schlange (für „Alles zurücksetzen“, Z-046: räumt noch auf)."""
+        return self._im_lauf or bool(self._schlange)
+
+    async def nachhelfen(self, s: Aufruf) -> bool | None:
+        """Ein Aufruf von außen („Alles zurücksetzen“, Z-046) durch dieselbe Stelle, die schreibt – nur wenn „Aktiv“ wirkt
+        und der Kern steht. Sonst None: nichts geschrieben, auch nichts im Schatten."""
+        if self.kern is None or self.wirksam() != STUFE_AKTIV:
+            return None
+        try:
+            return await self._aufruf(s, Context(parent_id=self.verbund.kennung))
+        except _Abbruch:
+            return False
+
     @callback
     def ausloesen(self, a: Ausloeser) -> None:
         if self.kern is None:

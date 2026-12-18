@@ -94,6 +94,7 @@ from .zeitplan import ZeitplanTreiber
 from .preisladen import PreisladenTreiber
 from .vollladen import VollladenTreiber
 from .warnungen import Warnungen
+from .zuruecksetzen import Zuruecksetzen
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR, Platform.TEXT]
@@ -188,6 +189,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
                                  woche=woche, lade_grenze=lade_grenze, modul_soc=ms, preisladen=preisladen,
                                  wr=WrLesen(hass, entry))
+    entry.runtime_data.zuruecksetzen = Zuruecksetzen(hass, entry)  # „Alles zurücksetzen“ (Z-046), Knopf am Gerät
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     entry.async_on_unload(poller.add_listener(ms.takt_geaendert))  # erst nach dem ersten apply: nur echte Änderungen
@@ -231,6 +233,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Abfrage und Zeitplan beenden."""
     karten.aus(hass, entry.runtime_data.karten_url)
+    if entry.runtime_data.zuruecksetzen is not None:
+        entry.runtime_data.zuruecksetzen.stop()
     entry.runtime_data.poller.stop()
     entry.runtime_data.bms.shutdown()
     entry.runtime_data.health.stop()
@@ -816,6 +820,7 @@ class Runtime:
     modul_soc: ModulSoc | None = None  # Rückstand je Modul (aus 1.x 1.3.0, experimentell)
     preisladen: PreisladenTreiber | None = None  # Netzladen nach Strompreis (2.0, Z-047, neu)
     wr: WrLesen | None = None  # SMA- bzw. Kostal-Wechselrichter nur lesen (Z-069, Z-071)
+    zuruecksetzen: Zuruecksetzen | None = None  # „Alles zurücksetzen“ (Z-046)
 
 
 class Poller:

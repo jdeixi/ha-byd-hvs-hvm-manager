@@ -11,7 +11,7 @@
           "akku_port": "Port des Akkus"
         },
         "data_description": {
-          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs. Später auch in der Karte änderbar („⏱ Abfrage“).",
+          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Vorgabe und Empfehlung: 30. Möglich sind 10 bis 600 Sekunden. Das Intervall bei byd_hvs selbst ab Werk lassen (600 s). Bei 0 gilt nur das Intervall von byd_hvs. Später auch in der Karte änderbar („⏱ Abfrage“).",
           "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: alle 3 h.",
           "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Meist steht sie schon als Vorschlag da. Ohne Adresse liest die Integration das BMS-Log nicht. Du kannst sie später unter „Konfigurieren“ → „Allgemein“ nachtragen.",
           "akku_port": "Standard 8080."
@@ -65,7 +65,7 @@
           "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
-          "wechselrichter": "Wechselrichter (Fronius, SMA nur lesen – Test)",
+          "wechselrichter": "Wechselrichter (Fronius; andere Hersteller nur lesen – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
@@ -84,7 +84,7 @@
           "tageslogs_ordner": "Tageslogs – Ordner (Format des BYD-Loggers)"
         },
         "data_description": {
-          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs.",
+          "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Das Intervall bei byd_hvs selbst ab Werk lassen (600 s), sonst wird der Akku doppelt gefragt. Bei 0 gilt nur das Intervall von byd_hvs.",
           "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: alle 3 h.",
           "bmslog_quelle": "Neu hier? Dann „Integration“. Sie braucht dafür die Adresse im nächsten Feld. „Skript aus 1.x“ ist nur für den Umzug: Dann ruft sie shell_command.byd_bmslog_lesen auf. Eine vorhandene Datenbank /config/byd_bmslog.db wird weiter benutzt.",
           "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Damit liest die Integration das BMS-Log. Ist das Feld leer, steht die Adresse aus byd_hvs als Vorschlag da. Gespeichert wird sie erst mit „OK“. Bekommt der Akku eine andere Adresse, hier und in byd_hvs ändern.",
@@ -1324,6 +1324,9 @@
       },
       "sungrow_probe": {
         "name": "Sungrow-Lese-Probe starten"
+      },
+      "zuruecksetzen": {
+        "name": "Alles zurücksetzen"
       }
     },
     "text": {
@@ -1409,6 +1412,15 @@
     },
     "alt2_aktiv": {
       "message": "Die alte Fassung „Fronius Battery Manager“ ist wieder eingeschaltet. Beide würden den Akku steuern, darum bleibt BYD HVS/HVM Manager stehen. Die alte ausschalten (Geräte & Dienste), dann BYD HVS/HVM Manager neu laden."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "„Alles zurücksetzen“ läuft schon. Bitte warten, bis es fertig ist (Attribute des Knopfs oder Logbuch)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Während Notstrom gesperrt. Es wurde nichts geändert."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Alles zurücksetzen dürfen nur Administratoren."
     }
   }
 }

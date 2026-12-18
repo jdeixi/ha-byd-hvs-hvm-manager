@@ -9,6 +9,7 @@ Braucht Home Assistant – im HA-Image:
 3. ``uebersetzer.py`` kennt keinen Weg zum Wechselrichter (kein Modbus, kein Dienst-Aufruf, kein ``wr_lesen``-Schreiben).
 """
 import ast
+import asyncio
 import importlib
 import inspect
 import pkgutil
@@ -18,6 +19,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, ".")
 from custom_components.byd_hvs_manager import treiber as T  # noqa: E402
+from custom_components.byd_hvs_manager.ablauf import Aufruf  # noqa: E402
 from custom_components.byd_hvs_manager.const import STUFE_AKTIV, STUFE_BEOBACHTEN  # noqa: E402
 from custom_components.byd_hvs_manager.steuerung_kern import SteuerRollen  # noqa: E402
 
@@ -76,6 +78,26 @@ check("Übersetzer ohne trockene Entitäten (nur lesen) → aktiv unverändert",
 for s in (STUFE_BEOBACHTEN, "aus"):
     t = treiber(rollen(SM, NL, NE), stufe=s)
     check(f"Stufe {s} bleibt {s}", t.wirksam() == s, t.wirksam())
+
+# 1b. nachhelfen („Alles zurücksetzen“, Z-046) schreibt mit trockenen Entitäten nichts
+aufrufe = []
+
+
+async def _aufruf(s, ctx):
+    aufrufe.append(s.entity_id)
+    return True
+
+
+def helfen(t):
+    t._aufruf, t.verbund = _aufruf, SimpleNamespace(kennung="probe")
+    return asyncio.run(t.nachhelfen(Aufruf("select.select_option", SM, {"option": "auto"}, weiter=True)))
+
+
+check("nachhelfen mit Kostal-Entitäten, Stufe aktiv → nichts (None), kein Aufruf",
+      helfen(treiber(rollen(SM, NL, NE))) is None and not aufrufe, aufrufe)
+check("nachhelfen mit fronius_modbus-Entitäten, Stufe aktiv → ruft auf",
+      helfen(treiber(rollen("select.fm_steuermodus", "number.fm_laden", "number.fm_entladen"))) is True and aufrufe,
+      aufrufe)
 
 # 2. Unterklassen
 pkg = importlib.import_module("custom_components.byd_hvs_manager")

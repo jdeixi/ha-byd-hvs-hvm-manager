@@ -54,6 +54,8 @@ const bmsFeld = (f.data_schema || []).find((x) => x.name === "bmslog_h") || {};
 const bmsWahl = ((bmsFeld.selector || {}).select || {});
 check("„BMS-Log lesen“ ist eine Auswahl mit Texten (0 = „aus“ statt leerem Feld)", J(bmsWahl.options) === J(["0", "2", "3", "6", "12", "24"]) &&
   bmsWahl.translation_key === "bmslog_h" && bmsFeld.default === "3", J(bmsFeld));
+const abfFeld = (f.data_schema || []).find((x) => x.name === "abfrage_s") || {};
+check("Abfrageintervall: Vorgabe 30 s bei neuer Einrichtung (Z-060)", abfFeld.default === 30, J(abfFeld.default));
 let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: "0", akku_port: 8080 });
 check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BYD HVS/HVM Manager", `${r.type} ${r.title || ""}`);
 {
@@ -79,9 +81,11 @@ check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BY
       if (gespeichert === Number(h)) break;
       await sleep(1000);
     }
-    return { feld, typ: r2.type, gespeichert };
+    const abf = ((o.data_schema || []).find((x) => x.name === "abfrage_s") || {}).default;
+    return { feld, typ: r2.type, gespeichert, abf };
   };
   let a6 = await allgemein("6");
+  check("Allgemein: gespeichertes Abfrageintervall bleibt (0, nicht die Vorgabe 30)", a6.abf === 0, J(a6.abf));
   check("Allgemein: Auswahl mit Texten, „alle 6 h“ als Zahl 6 gespeichert", a6.typ === "create_entry" && a6.gespeichert === 6 &&
     ((a6.feld.selector || {}).select || {}).translation_key === "bmslog_h" && a6.feld.default === "0", J({ typ: a6.typ, gespeichert: a6.gespeichert, vorher: a6.feld.default }));
   a6 = await allgemein("0");

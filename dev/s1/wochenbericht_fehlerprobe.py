@@ -50,7 +50,10 @@ M = [
  ('MERKER_MAX = 255', 'MERKER_MAX = 256'),
  ('STUFEN_1X = ("input_select.akku_lade_bremse", "input_select.akku_kalibrierhilfe",',
   'STUFEN_1X = ("input_select.akku_kalibrierhilfe", "input_select.akku_lade_bremse",'),
- ('"input_select.akku_winter_schonung", "input_select.akku_ausgleich")', '"input_select.akku_winter_schonung")'),
+ # seit 1.53.0 hängt die Lade-Grenze hinten an (STUFEN_1X_ALT = die ersten 11)
+ ('"input_select.akku_ausgleich", "input_select.akku_lade_grenze")', '"input_select.akku_ausgleich")'),
+ ('"input_select.akku_winter_schonung", "input_select.akku_ausgleich", "input_select.akku_lade_grenze")',
+  '"input_select.akku_winter_schonung", "input_select.akku_lade_grenze")'),
  # Art des Eintrags
  ('if a.id != "log" or ent not in self.r.stufen:', 'if a.id != "log" and ent not in self.r.stufen:'),
  ('if d.get("beobachtet"):', 'if False:'),

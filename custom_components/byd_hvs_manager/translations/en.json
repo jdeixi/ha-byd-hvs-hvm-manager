@@ -11,7 +11,7 @@
           "akku_port": "Battery port"
         },
         "data_description": {
-          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. With 0 the interval of byd_hvs applies. You can change it later in the card (“⏱ Polling”).",
+          "abfrage_s": "How often the values are fetched from the battery. Default and recommendation: 30. Possible are 10 to 600 seconds. Leave the interval in byd_hvs itself at its default (600 s). With 0 only the interval of byd_hvs applies. You can change it later in the card (“⏱ Polling”).",
           "bmslog_h": "The battery keeps its own event log: charging, balancing, calibration, errors. Recommended: every 3 h.",
           "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. Usually it is already suggested here. Without an address the integration does not read the BMS log. You can add it later under “Configure” → “General”.",
           "akku_port": "Default 8080."
@@ -65,7 +65,7 @@
           "ausgleich": "Balancing hold (balance the cells overnight)",
           "knoepfe": "Buttons in notifications (stop or skip on your phone)",
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
-          "wechselrichter": "Inverter (Fronius, SMA read-only – test)",
+          "wechselrichter": "Inverter (Fronius; other makes read-only – test)",
           "aufraeumen": "Clean-up after the move from 1.x (overview only)"
         }
       },
@@ -84,7 +84,7 @@
           "tageslogs_ordner": "Daily logs – folder (BYD-Logger format)"
         },
         "data_description": {
-          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. With 0 the interval of byd_hvs applies.",
+          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. Leave the interval in byd_hvs itself at its default (600 s), otherwise the battery is polled twice. With 0 only the interval of byd_hvs applies.",
           "bmslog_h": "The battery keeps its own event log: charging, balancing, calibration, errors. Recommended: every 3 h.",
           "bmslog_quelle": "New here? Then “Integration”. It needs the address in the next field. “Script from 1.x” is only for moving over: it then calls shell_command.byd_bmslog_lesen. An existing database /config/byd_bmslog.db stays in use.",
           "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. The integration uses it to read the BMS log. If the field is empty, the address from byd_hvs is suggested. It is only saved when you submit the dialog. If the battery gets a new address, change it here and in byd_hvs.",
@@ -1324,6 +1324,9 @@
       },
       "sungrow_probe": {
         "name": "Start Sungrow read probe"
+      },
+      "zuruecksetzen": {
+        "name": "Reset everything"
       }
     },
     "text": {
@@ -1409,6 +1412,15 @@
     },
     "alt2_aktiv": {
       "message": "The old version “Fronius Battery Manager” is switched on again. Both would control the battery, so BYD HVS/HVM Manager stays stopped. Switch the old one off (Devices & services), then reload BYD HVS/HVM Manager."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "“Reset everything” is already running. Wait until it is done (see the attributes of the button or the logbook)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Not possible during backup power. Nothing was changed."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Only administrators can reset everything."
     }
   }
 }
