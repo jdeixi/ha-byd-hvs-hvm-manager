@@ -57,7 +57,9 @@ def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | Non
             energy: dict | None = None, logs: str | None = None) -> vol.Schema:
     fields = {
         vol.Required(CONF_POLL, default=poll): vol.All(vol.Coerce(int), vol.Range(min=0, max=POLL_MAX)),
-        vol.Required(CONF_BMS, default=bms): vol.All(vol.Coerce(int), vol.In(BMS_CHOICES)),
+        # Auswahl mit Texten („aus“, „alle 3 h“): als Zahlenliste zeigte das Formular 0 = aus als leeres Feld (Z-060)
+        vol.Required(CONF_BMS, default=str(bms)): SelectSelector(SelectSelectorConfig(
+            options=[str(x) for x in BMS_CHOICES], translation_key=CONF_BMS, mode=SelectSelectorMode.DROPDOWN)),
     }
     if source is not None:  # nur in den Optionen: wer liest das BMS-Log
         fields[vol.Required(CONF_BMS_SOURCE, default=source)] = SelectSelector(SelectSelectorConfig(
@@ -689,6 +691,15 @@ def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _bms_zahl(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Die Auswahl liefert Text („3“); gespeichert wird wie bisher die Zahl."""
+    try:
+        h = int(user_input.get(CONF_BMS, BMS_DEFAULT))
+    except (TypeError, ValueError):
+        h = BMS_DEFAULT
+    return {**user_input, CONF_BMS: h if h in BMS_CHOICES else BMS_DEFAULT}
+
+
 def _check(user_input: dict[str, Any]) -> dict[str, str]:
     errors = {CONF_POLL: "too_low"} if 0 < user_input[CONF_POLL] < POLL_MIN else {}
     host = adresse.sauber(user_input.get(CONF_HOST))
@@ -734,6 +745,7 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_umzug()
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = _bms_zahl(user_input)
             errors = _check(user_input)
             if not errors:
                 return self.async_create_entry(title=NAME, data={}, options=_mit_adresse(
@@ -1429,6 +1441,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         o = self._entry.options
         rt = getattr(self._entry, "runtime_data", None)
         if user_input is not None:
+            user_input = _bms_zahl(user_input)
             errors = _check(user_input)
             ein, eout = user_input.get(CONF_ENERGY_IN), user_input.get(CONF_ENERGY_OUT)
             if not errors and bool(ein) != bool(eout):

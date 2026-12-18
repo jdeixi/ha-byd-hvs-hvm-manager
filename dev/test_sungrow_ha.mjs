@@ -37,7 +37,7 @@ await dienst("byd_hvs", "nachbau_setzen", { werte: { soc: 55 } });
 let e = (await eintraege(NEU))[0];
 if (!e) {
   const f = await ha.api("/api/config/config_entries/flow", { handler: NEU });
-  const r = await ha.api(`/api/config/config_entries/flow/${f.flow_id}`, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
+  const r = await ha.api(`/api/config/config_entries/flow/${f.flow_id}`, { abfrage_s: 0, bmslog_h: "0", akku_port: 8080 });
   check("2.0 eingerichtet", r.type === "create_entry", r.type);
 }
 e = await bis(async () => { const x = (await eintraege(NEU))[0]; return x && x.state === "loaded" ? x : null; }, 30000);

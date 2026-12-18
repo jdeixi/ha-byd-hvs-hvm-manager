@@ -111,7 +111,7 @@ restart.
 | Field | Recommendation |
 |---|---|
 | Polling interval (s) | 30. With 0 the interval of byd_hvs applies. |
-| Read BMS log every (h) | 3 |
+| Read BMS log every (h) | every 3 h |
 | Battery address | the suggestion. It is the address from byd_hvs. |
 | Battery port | 8080 |
 

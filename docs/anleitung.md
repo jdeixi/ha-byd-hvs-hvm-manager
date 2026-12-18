@@ -112,7 +112,7 @@ neu starten.
 | Feld | Empfehlung |
 |---|---|
 | Abfrageintervall (s) | 30. Mit 0 gilt das Intervall von byd_hvs. |
-| BMS-Log lesen alle (h) | 3 |
+| BMS-Log lesen alle (h) | alle 3 h |
 | Adresse des Akkus | der Vorschlag. Es ist die Adresse aus byd_hvs. |
 | Port des Akkus | 8080 |
 

@@ -36,7 +36,7 @@ check("byd_hvs liefert Ladestand und Module", (await alle()).some((s) => s.entit
 // ---- Einrichten ohne Umzug ----
 let f = await ha.api("/api/config/config_entries/flow", { handler: NEU });
 check("Dialog ohne Umzug-Frage", f.type === "form" && f.step_id === "user", `${f.type} ${f.step_id || f.reason || ""}`);
-const r = await ha.api(`/api/config/config_entries/flow/${f.flow_id}`, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
+const r = await ha.api(`/api/config/config_entries/flow/${f.flow_id}`, { abfrage_s: 0, bmslog_h: "0", akku_port: 8080 });
 check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BYD HVS/HVM Manager", `${r.type} ${r.title || ""}`);
 let e = null;
 for (let i = 0; i < 30; i++) { e = (await eintraege(NEU))[0]; if (e && e.state === "loaded") break; await sleep(1000); }

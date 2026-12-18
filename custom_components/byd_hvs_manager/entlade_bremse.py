@@ -25,7 +25,7 @@ from . import entlade_bremse_kern as EB
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_ENTLADE_BREMSE_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
-                    ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, STEUER_ROLLEN, STUFE_AUS)
+                    ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS)
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
@@ -104,7 +104,9 @@ class EntladeBremseTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Entlade-Bremse: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
-        self._kern_setzen(EB.EntladeBremse(r, entlade_bremse_einstellungen(o, self.hass.config.language)))
+        kern = EB.EntladeBremse(r, entlade_bremse_einstellungen(o, self.hass.config.language))
+        kern.haelt_echt = lambda: self.wirksam() == STUFE_AKTIV
+        self._kern_setzen(kern)
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:

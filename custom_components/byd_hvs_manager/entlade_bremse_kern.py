@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 import json
 import math
-from typing import Any
+from typing import Any, Callable
 
 from .ablauf import (
     AufStart,
@@ -200,6 +200,8 @@ class EntladeBremse:
         self.r = rollen
         self.e = einstellungen or EntladeBremseEinstellungen()
         self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        # nur 2.0: im Probelauf ist die Reserve nur gedacht – dann keine Zeile „entlädt trotz angehobener Reserve“
+        self.haelt_echt: Callable[[], bool] = lambda: True
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -340,6 +342,8 @@ class EntladeBremse:
             return
         # ---------- Eingriff, aber der Akku entlädt weiter ----------
         if s.eingriff and a.id == "leck" and s.leistung > 200:
+            if not self.haelt_echt():
+                return
             yield self._log(t["leck"].format(kw=_kw(s.leistung), r=ganz(s.reserve) if _nummer(s.reserve) else "–",
                                              soc=runden(s.soc) if soc_num else "–"))
             return

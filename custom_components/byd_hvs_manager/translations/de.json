@@ -12,7 +12,7 @@
         },
         "data_description": {
           "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs. Später auch in der Karte änderbar („⏱ Abfrage“).",
-          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: 3. Möglich sind 2 bis 24 Stunden, 0 = aus.",
+          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: alle 3 h.",
           "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Meist steht sie schon als Vorschlag da. Ohne Adresse liest die Integration das BMS-Log nicht. Du kannst sie später unter „Konfigurieren“ → „Allgemein“ nachtragen.",
           "akku_port": "Standard 8080."
         }
@@ -85,7 +85,7 @@
         },
         "data_description": {
           "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Bei 0 gilt das Intervall von byd_hvs.",
-          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: 3. Möglich sind 2 bis 24 Stunden, 0 = aus.",
+          "bmslog_h": "Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Empfohlen: alle 3 h.",
           "bmslog_quelle": "Neu hier? Dann „Integration“. Sie braucht dafür die Adresse im nächsten Feld. „Skript aus 1.x“ ist nur für den Umzug: Dann ruft sie shell_command.byd_bmslog_lesen auf. Eine vorhandene Datenbank /config/byd_bmslog.db wird weiter benutzt.",
           "akku_adresse": "IP-Adresse oder Name des Akkus im Netzwerk, dieselbe wie in byd_hvs. Damit liest die Integration das BMS-Log. Ist das Feld leer, steht die Adresse aus byd_hvs als Vorschlag da. Gespeichert wird sie erst mit „OK“. Bekommt der Akku eine andere Adresse, hier und in byd_hvs ändern.",
           "akku_port": "Standard 8080.",
@@ -1347,6 +1347,16 @@
         "sma": "SMA – nur lesen (Test)",
         "kostal": "Kostal Plenticore – nur lesen (Test)",
         "sungrow": "Sungrow SH-RT/SH-RS – nur lesen (Test)"
+      }
+    },
+    "bmslog_h": {
+      "options": {
+        "0": "aus",
+        "2": "alle 2 h",
+        "3": "alle 3 h",
+        "6": "alle 6 h",
+        "12": "alle 12 h",
+        "24": "alle 24 h"
       }
     }
   },

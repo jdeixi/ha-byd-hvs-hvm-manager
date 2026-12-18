@@ -20,6 +20,14 @@ Geändert:
   Gerätenummer der Wert des anderen Herstellers, nimmt 2.0 beim Speichern den passenden (SMA 502/3, Kostal 1502/71).
 - SMA nur lesen: Kam bei der Lese-Probe keine Verbindung zustande (etwa beim Start von Home Assistant), wiederholt 2.0
   sie alle 30 Sekunden von selbst, statt nur die Werte zu lesen. Vorher half nur der Knopf.
+- „BMS-Log lesen alle (h)“ im Dialog ist jetzt eine Auswahl mit Texten („aus“, „alle 3 h“ …). Vorher erschien „aus“
+  (0) als leeres Feld. Gespeichert wird wie bisher die Zahl. Z-060.
+
+Behoben:
+
+- Entlade-Bremse im Probelauf („Nur beobachten“): Sie schrieb ins Logbuch „Achtung: Der Akku entlädt trotz angehobener
+  Notstromreserve“, obwohl sie die Reserve im Probelauf gar nicht anhebt. Diese Zeile kommt jetzt nur bei „Aktiv“.
+  Z-060.
 
 ## 2.0.0b12 (Vorabversion, nicht an einer Anlage getestet)
 

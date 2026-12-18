@@ -1,6 +1,7 @@
 // Prüfung im Wegwerf-HA 2.0: Einrichten, Laden, Ansichten, Entitäten – und dass 2.0 nicht neben der 1.x-Begleit-Integration startet.
 // Vorher: sh dev/wegwerf_ha.sh <Ordner> start mit-alt   ·   Aufruf: node dev/test_einrichten.mjs <Ordner>
 import fs from "node:fs";
+import path from "node:path";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -9,6 +10,7 @@ const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 
 let ok = 0, fail = 0;
+const J = (x) => JSON.stringify(x);
 const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info ? `  (${info})` : ""}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,8 +50,43 @@ f = await flow(NEU);
 check("2.0 fragt zuerst „Von 1.x übernehmen“", f.type === "form" && f.step_id === "umzug", `${f.type} ${f.step_id || f.reason || ""}`);
 f = await step(f.flow_id, { uebernehmen: false });  // Umzug prüft dev/test_umzug.mjs; hier neu einrichten
 check("2.0 zeigt den Dialog", f.type === "form" && f.step_id === "user", `${f.type} ${f.step_id || f.reason || ""}`);
-let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: 0, akku_port: 8080 });
+const bmsFeld = (f.data_schema || []).find((x) => x.name === "bmslog_h") || {};
+const bmsWahl = ((bmsFeld.selector || {}).select || {});
+check("„BMS-Log lesen“ ist eine Auswahl mit Texten (0 = „aus“ statt leerem Feld)", J(bmsWahl.options) === J(["0", "2", "3", "6", "12", "24"]) &&
+  bmsWahl.translation_key === "bmslog_h" && bmsFeld.default === "3", J(bmsFeld));
+let r = await step(f.flow_id, { abfrage_s: 0, bmslog_h: "0", akku_port: 8080 });
 check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BYD HVS/HVM Manager", `${r.type} ${r.title || ""}`);
+{
+  const e = (await eintraege(NEU))[0];
+  // HA schreibt .storage verzögert: bis zu 15 s auf den Eintrag warten
+  let ce;
+  for (let i = 0; i < 15 && !ce; i++) {
+    try { ce = JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.config_entries"), "utf8")).data.entries.find((x) => x.entry_id === e.entry_id); } catch { /* wird gerade geschrieben */ }
+    if (!ce) await sleep(1000);
+  }
+  check("„aus“ wird wie bisher als Zahl 0 gespeichert", ce && ce.options.bmslog_h === 0, J(ce && ce.options.bmslog_h));
+  // „Konfigurieren → Allgemein“: dieselbe Auswahl; gespeichert wird die Zahl, danach wieder „aus“
+  const allgemein = async (h) => {
+    let o = await ha.api("/api/config/config_entries/options/flow", { handler: e.entry_id });
+    o = await ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, { next_step_id: "allgemein" });
+    const feld = (o.data_schema || []).find((x) => x.name === "bmslog_h") || {};
+    const daten = Object.fromEntries((o.data_schema || []).map((x) => [x.name, x.default ?? (x.description || {}).suggested_value])
+      .filter(([, v]) => v !== undefined && v !== null && v !== ""));
+    const r2 = await ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, { ...daten, bmslog_h: h });
+    let gespeichert;
+    for (let i = 0; i < 15; i++) {
+      try { gespeichert = JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.config_entries"), "utf8")).data.entries.find((x) => x.entry_id === e.entry_id).options.bmslog_h; } catch { /* wird geschrieben */ }
+      if (gespeichert === Number(h)) break;
+      await sleep(1000);
+    }
+    return { feld, typ: r2.type, gespeichert };
+  };
+  let a6 = await allgemein("6");
+  check("Allgemein: Auswahl mit Texten, „alle 6 h“ als Zahl 6 gespeichert", a6.typ === "create_entry" && a6.gespeichert === 6 &&
+    ((a6.feld.selector || {}).select || {}).translation_key === "bmslog_h" && a6.feld.default === "0", J({ typ: a6.typ, gespeichert: a6.gespeichert, vorher: a6.feld.default }));
+  a6 = await allgemein("0");
+  check("Allgemein: zurück auf „aus“ (0)", a6.typ === "create_entry" && a6.gespeichert === 0 && a6.feld.default === "6", J({ typ: a6.typ, gespeichert: a6.gespeichert, vorher: a6.feld.default }));
+}
 check("2.0 läuft", await warteAuf(NEU, "loaded"), await zustand(NEU));
 const neu = (await eintraege(NEU))[0];
 
