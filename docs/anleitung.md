@@ -136,7 +136,7 @@ schwächsten Zelle, tiefste und höchste Zellspannung. Eine Ressource trägst du
 ![Dashboard hinzufügen](bilder/de/35-dashboard-auswahl.png)
 
 Das Dashboard richtet sich bei jedem Öffnen selbst ein. Es zeigt Energiefluss, Statistik, Heatmap, Sonnen-Vorschau und
-Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu.
+Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu, mit Kostal (Test) auch.
 
 ![Dashboard BYD Akku](bilder/de/24-neue-ansicht-akku.png)
 
@@ -258,8 +258,9 @@ der Marke „exp.“.
 
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
 2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das
-bisher nur an nachgebauten Geräten. Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA,
-Kostal oder Sungrow steuert, ist noch offen.
+bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal kann die Akku-Steuerung testweise
+**nur beobachten** ([siehe unten](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow
+wirklich steuert, ist noch offen.
 
 ### SMA
 
@@ -307,6 +308,23 @@ Gut zu wissen:
   `byte_reihenfolge` = der Ladestand mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt
   vermutlich nicht. Zähler- und AC-Leistung bleiben dann leer. Bitte melden.
   `soc_weicht_ab` = Ladestand von Kostal und byd_hvs liegen mehr als 10 Punkte auseinander.
+
+#### Akku-Steuerung nur beobachten (Test)
+
+Mit Kostal kann die [Akku-Steuerung](steuerung.md) schon mitlaufen, **ohne etwas zu schreiben**. Im Logbuch siehst du,
+was 2.0 an den Wechselrichter schicken würde.
+
+1. 2.0 legt dafür drei Entitäten an, die nichts schreiben: **Kostal Speicher-Steuermodus**, **Kostal
+   Netz-Ladeleistung** und **Kostal Netz-Entladeleistung** (im Namen steht „Test, schreibt nichts“).
+2. **Konfigurieren → Akku-Steuerung:** Die drei Felder sind damit schon ausgefüllt. Stufe **Nur beobachten**,
+   speichern. „Aktiv“ nimmt der Dialog mit Kostal nicht an.
+3. Dashboard „BYD Akku“ → Reiter **Steuerung** → die Helfer anlegen, wie unter
+   [Helfer anlegen](steuerung.md#1-helfer-anlegen).
+4. Startest du z. B. **Laden aus Netz**, steht im Logbuch etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“.
+   Am Wechselrichter ändert sich nichts.
+
+Lass alle Funktionen der Steuerung auf „Nur beobachten“. Steht die externe Batteriesteuerung am Kostal nicht auf
+„Modbus“, sagt das Logbuch dazu, dass der Wechselrichter den Befehl ignorieren würde.
 
 ### Sungrow SH-RT und SH-RS
 

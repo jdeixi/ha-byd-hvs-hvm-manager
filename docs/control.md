@@ -79,6 +79,9 @@ their stage only in the menu.
   also needs it to **hold the backup reserve**: on one system without backup power set up, the battery discharged below
   it. With PV Point it held the reserve all night. Seen on one system; the SoC mode was changed at the same time.
 
+**Kostal Plenticore (test):** instead of fronius_modbus the control uses three entities of 2.0 that write nothing. Then
+only "Observe only" works. Setup: [guide → Kostal](guide.md#battery-control-observe-only-test).
+
 > **Only one controller.** No second program may control the storage via Modbus, e.g. evcc or the charging power limit
 > of the BYD-Logger. No schedule in the inverter either. Otherwise they overwrite each other.
 
@@ -88,7 +91,7 @@ their stage only in the menu.
 
 The control keeps everything in helpers: mode, target, power, stages. The card creates them.
 
-1. "BYD battery" dashboard → **Control** tab. It appears as soon as fronius_modbus is set up.
+1. "BYD battery" dashboard → **Control** tab. It appears as soon as fronius_modbus is set up (or Kostal, test).
 2. At the top it says **"Helpers of the package missing: 62."** → **Show** → **Create (62)**.
 
 ![Create helpers](bilder/en/54-helpers.png)
@@ -542,7 +545,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 
 | Problem | Solution |
 |---|---|
-| The "Control" tab is missing | Set up fronius_modbus and reload the page. |
+| The "Control" tab is missing | Set up fronius_modbus (or Kostal, test) and reload the page. |
 | "Helpers of the package missing" | As an admin **Show → Create**. |
 | The dialog cannot be saved | A field is empty. The message says which one. |
 | Buttons in the card change nothing on the inverter | Menu → Battery control: is it "Active"? |
