@@ -284,8 +284,9 @@ Gut zu wissen:
 
 **Teststufe 3 – nur beobachten:** 2.0 legt dazu **SMA Speicher-Steuermodus**, **SMA Netz-Ladeleistung** und **SMA
 Netz-Entladeleistung** an. Sie schreiben nichts. Unter **Konfigurieren → Akku-Steuerung** eintragen (der Dialog schlägt
-sie vor), Stufe „Nur beobachten“. Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. „SMA: würde 40151 = 802,
-40149 = −500 W schreiben, alle 30 s neu“. Laden aus dem Netz und Entladen ins Netz rechnet 2.0 nur bei 41193 = 2507
+sie vor), Stufe „Nur beobachten“. Dann im Dashboard „BYD Akku“ → Reiter **Steuerung** die Helfer anlegen ([Helfer
+anlegen](steuerung.md#1-helfer-anlegen)). Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. „SMA: würde 40151 =
+802, 40149 = −500 W schreiben, alle 30 s neu“. Laden aus dem Netz und Entladen ins Netz rechnet 2.0 nur bei 41193 = 2507
 (Rückfallwert) durch, sonst steht der Grund dabei.
 
 ### Kostal Plenticore

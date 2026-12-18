@@ -280,9 +280,10 @@ Good to know:
 
 **Test stage 3 – observe only:** 2.0 also creates **SMA storage control mode**, **SMA grid charge power** and **SMA grid
 discharge power**. They write nothing. Enter them under **Configure → Battery control** (the dialog suggests them),
-stage “Observe only”. The logbook then shows what 2.0 would write, e.g. “SMA: would write 40151 = 802, 40149 = −500 W,
-every 30 s”. Charging from and discharging to the grid only work out with 41193 = 2507 (fallback value); otherwise the
-reason is shown.
+stage “Observe only”. Then create the helpers on the **Control** tab of the "BYD battery" dashboard ([Create the
+helpers](control.md#1-create-the-helpers)). The logbook then shows what 2.0 would write, e.g. “SMA: would write 40151 =
+802, 40149 = −500 W, every 30 s”. Charging from and discharging to the grid only work out with 41193 = 2507 (fallback
+value); otherwise the reason is shown.
 
 ### Kostal Plenticore
 
