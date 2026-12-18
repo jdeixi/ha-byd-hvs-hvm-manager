@@ -166,7 +166,7 @@
               "st_soc": "Ladestand"
             },
             "data_description": {
-              "st_steuermodus": "Auswahl-Entität von fronius_modbus.",
+              "st_steuermodus": "Auswahl-Entität von fronius_modbus. Kostal (Test): „Kostal Speicher-Steuermodus“ von 2.0 – nur „Nur beobachten“, schreibt nichts.",
               "st_soc": "Für das Ziel. Geht auch mit dem Ladezustand-Sensor von fronius_modbus."
             }
           },
@@ -900,7 +900,7 @@
       },
       "wechselrichter": {
         "title": "Wechselrichter",
-        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Nur Kostal, Teststufe 3: 2.0 legt dazu Steuer-Entitäten an, die nichts schreiben; in der „Akku-Steuerung“ mit „Nur beobachten“ eingetragen, zeigt das Logbuch, welche Register 2.0 schreiben würde. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
         "data": {
           "wr_typ": "Wechselrichter",
           "wr_host": "Adresse (IP oder Name)",
@@ -945,7 +945,9 @@
       "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
       "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
       "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
-      "wr_host": "Für SMA, Kostal oder Sungrow eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
+      "wr_host": "Für SMA, Kostal oder Sungrow eine gültige Adresse eintragen (IP-Adresse oder Name im Netz).",
+      "steuer_fremd": "Von den Entitäten von 2.0 passen hier nur die Kostal-Steuer-Entitäten, jede in ihrer Rolle.",
+      "steuer_trocken_aktiv": "Mit den Kostal-Steuer-Entitäten geht vorerst nur „Nur beobachten“ (Teststufe 3: 2.0 schreibt nichts an den Wechselrichter)."
     }
   },
   "issues": {
@@ -1117,6 +1119,12 @@
     "number": {
       "abfrageintervall": {
         "name": "Abfrageintervall"
+      },
+      "kostal_netz_laden": {
+        "name": "Kostal Netz-Ladeleistung (Test, schreibt nichts)"
+      },
+      "kostal_netz_entladen": {
+        "name": "Kostal Netz-Entladeleistung (Test, schreibt nichts)"
       }
     },
     "select": {
@@ -1153,6 +1161,19 @@
           "aus": "Aus",
           "beobachten": "Nur beobachten",
           "aktiv": "Aktiv"
+        }
+      },
+      "kostal_steuermodus": {
+        "name": "Kostal Speicher-Steuermodus (Test, schreibt nichts)",
+        "state": {
+          "auto": "Automatik",
+          "pv_charge_limit": "PV-Ladegrenze",
+          "discharge_limit": "Entladegrenze",
+          "charge_and_discharge_limit": "Lade- und Entladegrenze",
+          "charge_from_grid": "Laden aus Netz",
+          "discharge_to_grid": "Entladen ins Netz",
+          "block_discharging": "Entladen sperren",
+          "block_charging": "Laden sperren"
         }
       }
     },

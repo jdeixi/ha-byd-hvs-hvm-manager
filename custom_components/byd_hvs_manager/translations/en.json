@@ -166,7 +166,7 @@
               "st_soc": "State of charge"
             },
             "data_description": {
-              "st_steuermodus": "Select entity of fronius_modbus.",
+              "st_steuermodus": "Select entity of fronius_modbus. Kostal (test): “Kostal storage control mode” of 2.0 – only “Observe only”, writes nothing.",
               "st_soc": "For the target. The state of charge sensor of fronius_modbus works too."
             }
           },
@@ -900,7 +900,7 @@
       },
       "wechselrichter": {
         "title": "Inverter",
-        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
+        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change. Kostal only, test stage 3: 2.0 also creates control entities that write nothing; set in “Battery control” with “Observe only”, the logbook shows which registers 2.0 would write. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
         "data": {
           "wr_typ": "Inverter",
           "wr_host": "Address (IP or name)",
@@ -945,7 +945,9 @@
       "reserve_einheit": "Follow-down reserve: the backup reserve must be a number in %.",
       "reserve_wr_gefahr": "Follow-down reserve: the backup reserve belongs to {wr}. “Active” is not possible there (see “Other inverters” above). “Observe” works.",
       "reserve_anderer_wr": "Follow-down reserve: the backup reserve does not come from fronius_modbus. For “Active”, read the warning “Other inverters” and switch on “Other inverter: warning read”.",
-      "wr_host": "For SMA, Kostal or Sungrow, enter a valid address (IP address or network name)."
+      "wr_host": "For SMA, Kostal or Sungrow, enter a valid address (IP address or network name).",
+      "steuer_fremd": "Of 2.0's own entities, only the Kostal control entities fit here, each in its role.",
+      "steuer_trocken_aktiv": "With the Kostal control entities only “Observe only” works for now (test stage 3: 2.0 writes nothing to the inverter)."
     }
   },
   "issues": {
@@ -1117,6 +1119,12 @@
     "number": {
       "abfrageintervall": {
         "name": "Polling interval"
+      },
+      "kostal_netz_laden": {
+        "name": "Kostal grid charge power (test, writes nothing)"
+      },
+      "kostal_netz_entladen": {
+        "name": "Kostal grid discharge power (test, writes nothing)"
       }
     },
     "select": {
@@ -1153,6 +1161,19 @@
           "aus": "Off",
           "beobachten": "Observe only",
           "aktiv": "Active"
+        }
+      },
+      "kostal_steuermodus": {
+        "name": "Kostal storage control mode (test, writes nothing)",
+        "state": {
+          "auto": "Automatic",
+          "pv_charge_limit": "PV charge limit",
+          "discharge_limit": "Discharge limit",
+          "charge_and_discharge_limit": "Charge and discharge limit",
+          "charge_from_grid": "Charge from grid",
+          "discharge_to_grid": "Discharge to grid",
+          "block_discharging": "Block discharging",
+          "block_charging": "Block charging"
         }
       }
     },

@@ -286,13 +286,27 @@ class Treiber:
 
     def wirksam(self) -> str:
         """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031) – und nur, wenn sich das
-        prüfen lässt."""
+        prüfen lässt. Zeigt die Akku-Steuerung auf trockene Steuer-Entitäten eines Übersetzers (Kostal, Stufe 3), bleibt
+        jeder Treiber bei „Nur beobachten“ – sie schreiben nichts an den Wechselrichter."""
         s = self.stufe
         if s == STUFE_AKTIV:
+            if self._trocken():
+                return STUFE_BEOBACHTEN
             alte = self.alte()
             if alte is None or alte:
                 return STUFE_BEOBACHTEN
         return s
+
+    def _wr(self) -> Any:
+        return getattr(getattr(self.entry, "runtime_data", None), "wr", None)
+
+    def _trocken(self) -> bool:
+        """Zeigt die Akku-Steuerung (st_steuermodus, st_netz_laden, st_netz_entladen) auf eine trockene Steuer-Entität?"""
+        wr = self._wr()
+        if wr is None or not wr.steuer_entitaeten():
+            return False
+        o = self.entry.options
+        return any(wr.trocken(str(o.get(opt) or "")) for opt in ("st_steuermodus", "st_netz_laden", "st_netz_entladen"))
 
     def sieht_schatten(self) -> bool:
         return self.kern is not None and self.wirksam() != STUFE_AKTIV
@@ -470,8 +484,12 @@ class Treiber:
             wert = ("an" if de else "on") if s.dienst.endswith("_on") else ("aus" if de else "off")
         if s.dienst.startswith("script."):
             return f"Nur beobachten – würde {name} ausführen" if de else f"Observe only – would run {name}"
-        return (f"Nur beobachten – würde {name} auf „{wert}“ stellen" if de
+        text = (f"Nur beobachten – würde {name} auf „{wert}“ stellen" if de
                 else f"Observe only – would set {name} to “{wert}”")
+        # Übersetzer (Kostal, Stufe 3): was er an den Wechselrichter schreiben würde – aus der Sicht dieses Treibers
+        if (wr := self._wr()) is not None and (u := wr.uebersetzen(s.entity_id, s.daten, self.welt.zustand)):
+            text += f" – {u}"
+        return text
 
     def _name(self, entity_id: str) -> str:
         st = self.hass.states.get(entity_id)

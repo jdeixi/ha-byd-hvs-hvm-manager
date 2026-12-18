@@ -1,4 +1,5 @@
-"""Zahl-Entität „Abfrageintervall“ – die Karte stellt sie ein (Knopf „⏱ Abfrage“)."""
+"""Zahl-Entität „Abfrageintervall“ – die Karte stellt sie ein (Knopf „⏱ Abfrage“). Mit Kostal dazu die trockenen
+Netz-Lade-/Entladeleistungen des Übersetzers (Stufe 3, schreiben nie; siehe uebersetzer.py)."""
 
 from __future__ import annotations
 
@@ -10,10 +11,15 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_POLL, POLL_MAX, POLL_MIN
 from .entity import device_info
+from .uebersetzer import TrockeneLeistung
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([PollNumber(entry)])
+    wr = entry.runtime_data.wr
+    if wr is not None and wr.aktiv and wr.art is not None:
+        async_add_entities([TrockeneLeistung(entry, wr.typ, r) for r in ("netz_laden", "netz_entladen")
+                            if r in wr.art.steuer_rollen])
 
 
 class PollNumber(NumberEntity):

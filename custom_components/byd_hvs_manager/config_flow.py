@@ -15,13 +15,14 @@ import voluptuous as vol
 from homeassistant.config_entries import (ConfigEntry, ConfigEntryDisabler, ConfigEntryState, ConfigFlow, ConfigFlowResult,
                                           OptionsFlow)
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, EntitySelectorConfig, NumberSelector,
                                             NumberSelectorConfig, NumberSelectorMode, SelectOptionDict, SelectSelector,
                                             SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
 from homeassistant.util import dt as dt_util
 
-from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern
+from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern, wr_lesen
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT, WR_PORT_DEFAULT,
@@ -122,25 +123,59 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
     })
 
 
-# Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter
-_ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
-          "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
+# Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter. Steuermodus und Netz-Leistungen:
+# fronius_modbus oder die trockenen Entitäten eines Übersetzers von 2.0 (Kostal, Stufe 3 – schreiben nie; uebersetzer.py)
+_ST_WR = {"st_steuermodus": ("select", ("fronius_modbus", DOMAIN)), "st_netz_laden": ("number", ("fronius_modbus", DOMAIN)),
+          "st_netz_entladen": ("number", ("fronius_modbus", DOMAIN)), "st_soc": ("sensor", None)}
+_ST_ROLLE = {opt: r for r, opt in wr_lesen.ROLLE_OPTION.items()}  # st_steuermodus → steuermodus …
+
+
+def _trockene(hass, entry: ConfigEntry) -> dict[str, str]:
+    """Option (st_steuermodus …) → trockene Steuer-Entität des gewählten Übersetzers (leer ohne)."""
+    wr = getattr(getattr(entry, "runtime_data", None), "wr", None)
+    ents = wr.steuer_entitaeten() if wr is not None else {}
+    return {wr_lesen.ROLLE_OPTION[r]: eid for r, eid in ents.items()}
+
+
+def _steuer_eigene(hass, entry: ConfigEntry, neu: dict[str, Any]) -> tuple[str | None, bool]:
+    """Prüft die Steuer-Entitäten aus 2.0: (Fehler oder None, zeigt auf eine trockene). Erlaubt sind von 2.0 nur die
+    trockenen Entitäten des gewählten Übersetzers in ihrer Rolle (nicht etwa „BMS-Log lesen“ oder die Abfrage)."""
+    reg = er.async_get(hass)
+    trocken = False
+    for opt in _ST_ROLLE:
+        eid = str(neu.get(opt) or "")
+        e = reg.async_get(eid) if eid else None
+        if e is None or e.platform != DOMAIN:
+            continue
+        if not str(e.unique_id).endswith(f"_{_ST_ROLLE[opt]}") or not wr_lesen.ist_uebersetzer(e.unique_id) \
+                or e.config_entry_id != entry.entry_id:
+            return "steuer_fremd", trocken
+        trocken = True
+    return None, trocken
 _ST_HELFER = {"st_modus": "input_select", "st_leistung": "input_number", "st_ziel": "input_number", "st_dauer": "input_number",
               "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean",
               "st_handbetrieb": "input_datetime"}
 
 
-def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
-    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Akku-Steuerung“, sonst Vorgabe des Blueprints."""
+def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any], trockene: dict[str, str] | None = None) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Akku-Steuerung“, sonst Vorgabe des Blueprints.
+    ``trockene``: vorgeschlagen, wenn nichts eingetragen ist (Übersetzer, Stufe 3)."""
+    trockene = trockene or {}
 
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
 
-    def entitaet(opt: str, domain: str, integration: str | None = None) -> tuple:
-        cfg = EntitySelectorConfig(domain=domain, integration=integration) if integration else EntitySelectorConfig(domain=domain)
-        return vol.Optional(opt, description={"suggested_value": wert(opt, STEUER_ROLLEN[opt][1])}), EntitySelector(cfg)
+    def entitaet(opt: str, domain: str, integration: str | tuple[str, ...] | None = None, vorgabe: Any = None) -> tuple:
+        if isinstance(integration, tuple):
+            cfg = EntitySelectorConfig(filter=[{"integration": i, "domain": domain} for i in integration])
+        elif integration:
+            cfg = EntitySelectorConfig(domain=domain, integration=integration)
+        else:
+            cfg = EntitySelectorConfig(domain=domain)
+        return (vol.Optional(opt, description={"suggested_value": wert(opt, vorgabe or STEUER_ROLLEN[opt][1])}),
+                EntitySelector(cfg))
 
-    wr = dict(entitaet(opt, dom, integ) for opt, (dom, integ) in _ST_WR.items())
+    wr = dict(entitaet(opt, dom, integ, trockene.get(opt)) for opt, (dom, integ) in _ST_WR.items())
     helfer = dict(entitaet(opt, dom) for opt, dom in _ST_HELFER.items())
     erweitert = {vol.Required(opt, default=str(wert(opt, vorgabe))): TextSelector() for opt, (_f, vorgabe) in STEUER_OPTIONEN.items()}
     erweitert[vol.Optional(CONF_STEUER_ERLAUBT, description={"suggested_value": wert(CONF_STEUER_ERLAUBT, "")})] = TextSelector()
@@ -853,6 +888,15 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 data = {**o, CONF_WR_TYP: typ, CONF_WR_HOST: host, CONF_WR_PORT: port, CONF_WR_GERAET: geraet}
                 if not host:
                     data.pop(CONF_WR_HOST, None)
+                # Trockene Steuer-Entitäten einer anderen Art fallen beim Neustart weg: dann auch aus der Akku-Steuerung
+                neu_typ = typ if typ in WR_LESEN_TYPEN and host else None
+                bleiben = wr_lesen.unique_ids(self._entry.entry_id, neu_typ) if neu_typ else set()
+                reg = er.async_get(self.hass)
+                for opt in _ST_ROLLE:
+                    e = reg.async_get(str(data.get(opt) or ""))
+                    if e is not None and e.platform == DOMAIN and wr_lesen.ist_uebersetzer(e.unique_id) \
+                            and e.unique_id not in bleiben:
+                        data.pop(opt, None)
                 return self.async_create_entry(data=data)
         cur = user_input if user_input is not None else o
         schema = vol.Schema({
@@ -1402,9 +1446,14 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
             neu = _flach(user_input)
             for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
                 neu[opt] = str(neu.get(opt) or "").strip()
+            fremd, trocken = _steuer_eigene(self.hass, self._entry, neu)
             if neu.get(CONF_STEUER_STUFE) != STUFE_AUS and any(  # wie steuerung.rollen(): leer = Vorgabe
                     pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in STEUER_ROLLEN.items()):
                 errors["base"] = "steuer_unvollstaendig"
+            elif fremd:
+                errors["base"] = fremd
+            elif trocken and neu.get(CONF_STEUER_STUFE) == STUFE_AKTIV:
+                errors["base"] = "steuer_trocken_aktiv"  # Stufe 3: der Übersetzer schreibt nie
             else:
                 data = {**o, **neu}
                 for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
@@ -1414,7 +1463,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         alte = altbestand.alte_steuerung(self.hass) or []
         return self.async_show_form(
             step_id="steuerung", data_schema=_steuer_schema(self.hass, {**o, **_flach(user_input)} if user_input else dict(o),
-                                                            vorgaben),
+                                                            vorgaben, _trockene(self.hass, self._entry)),
             errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–"})
 
     async def async_step_warnungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

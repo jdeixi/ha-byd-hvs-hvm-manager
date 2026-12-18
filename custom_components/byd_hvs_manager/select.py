@@ -1,5 +1,6 @@
 """Auswahl „BMS-Log lesen alle“ – aus, 2, 3, 6, 12 oder 24 Stunden. Ab 2.0 dazu die Stufen der Zell- und Frühwarnung und
-die Stufe von „Netzladen nach Strompreis“ (Z-047; die Karte kennt die neue Funktion nicht)."""
+die Stufe von „Netzladen nach Strompreis“ (Z-047; die Karte kennt die neue Funktion nicht). Mit Kostal dazu der trockene
+„Speicher-Steuermodus“ des Übersetzers (Stufe 3, schreibt nie; siehe uebersetzer.py)."""
 
 from __future__ import annotations
 
@@ -12,12 +13,16 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import BMS_CHOICES, CONF_BMS, CONF_PREISLADEN_STUFE, DOMAIN, STUFE_AUS, STUFEN
 from .entity import device_info
+from .uebersetzer import TrockenerSteuermodus
 from .warnungen import FRUEH, STUFE_OPTION, ZELL
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     async_add_entities([BmsIntervalSelect(entry), WarnStufeSelect(entry, ZELL), WarnStufeSelect(entry, FRUEH),
                         PreisladenStufeSelect(entry)])
+    wr = entry.runtime_data.wr
+    if wr is not None and wr.aktiv and wr.art is not None and "steuermodus" in wr.art.steuer_rollen:
+        async_add_entities([TrockenerSteuermodus(entry, wr.typ)])
 
 
 class BmsIntervalSelect(SelectEntity):

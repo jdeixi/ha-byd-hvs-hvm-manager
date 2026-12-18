@@ -8,6 +8,12 @@ sie sind.
 
 Nur eine Verbindung zugleich (Sperre), je Durchgang auf und wieder zu. Die Adresse steht nirgends in Ergebnis, Logbuch
 oder Diagnose. Wechselt die Art, entfernt 2.0 die Lese-Entitäten der anderen Art (sie hat 2.0 selbst angelegt).
+
+**Übersetzer, Stufe 3 („Nur beobachten“, bisher nur Kostal):** Hat eine Art ``steuer_rollen``, legt 2.0 dafür trockene
+Steuer-Entitäten an (Auswahl „Speicher-Steuermodus“, Zahlen Netz-Lade-/Entladeleistung, siehe select.py/number.py). Sie
+halten nur ihren Zustand. ``uebersetzen`` macht daraus über ``befehle`` den Logbuch-Text, was der Übersetzer schreiben
+würde. **Es gibt keinen Schreib-Pfad.** Solange eine Steuer-Entität trocken ist, bleibt jeder Treiber, der sie beobachtet,
+bei „Nur beobachten“ (treiber.py).
 """
 
 from __future__ import annotations
@@ -25,7 +31,8 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import kostal_lesen, sma_lesen, sungrow_lesen
+from . import kostal_befehle, kostal_lesen, sma_lesen, sungrow_lesen, wr_befehle
+from .ablauf import sprache
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, DOMAIN, WR_LESEN_TYPEN, WR_TAKT_S,
                     WR_VORGABEN)
 
@@ -41,6 +48,8 @@ class _Art:
     name = ""
     modul: Any = None
     wiederholen_s = 0
+    steuer_rollen: tuple[str, ...] = ()  # Übersetzer (Stufe 3): Rollen der trockenen Steuer-Entitäten, leer = keiner
+    einheiten: dict[int, str] = {}
 
     async def lesen(self, ziel: tuple[str, str, int, int], namen: tuple[str, ...],
                     probe: bool) -> tuple[dict[str, Any], list[str], str | None]:
@@ -57,6 +66,11 @@ class _Art:
     def attribute(self, probe: dict[str, Any]) -> dict[str, Any]:
         """Zusätzliche Attribute des Probe-Sensors."""
         return {}
+
+    def befehle(self, modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
+                jetzt: dict[str, Any] | None) -> wr_befehle.Vorgabe | None:
+        """Was ein Übersetzer schreiben würde (nur Text, Stufe 3). None = diese Art hat keinen Übersetzer."""
+        return None
 
 
 class _Sma(_Art):
@@ -107,6 +121,12 @@ class _Kostal(_Art):
     def attribute(self, probe):
         return {"firmware": probe.get("firmware"), "reihenfolge": probe.get("reihenfolge")}
 
+    steuer_rollen = ("steuermodus", "netz_laden", "netz_entladen")
+    einheiten = kostal_befehle.EINHEITEN
+
+    def befehle(self, modus, watt, probe, jetzt):
+        return kostal_befehle.befehle(modus, watt, probe, jetzt)
+
 
 class _Sungrow(_Art):
     name, modul = "Sungrow", sungrow_lesen
@@ -129,6 +149,13 @@ class _Sungrow(_Art):
 ARTEN: dict[str, type[_Art]] = {"sma": _Sma, "kostal": _Kostal, "sungrow": _Sungrow}
 NAME = {t: a.name for t, a in ARTEN.items()}
 MODUL = {t: a.modul for t, a in ARTEN.items()}
+ROLLE_DOMAIN = {"steuermodus": "select", "netz_laden": "number", "netz_entladen": "number"}
+ROLLE_OPTION = {"steuermodus": "st_steuermodus", "netz_laden": "st_netz_laden", "netz_entladen": "st_netz_entladen"}
+
+
+def ist_uebersetzer(unique_id: str | None) -> bool:
+    """Ist das die Kennung einer trockenen Steuer-Entität (irgendeiner Art, irgendeines Eintrags)?"""
+    return bool(unique_id) and any(str(unique_id).endswith(f"_{t}_{r}") for t, a in ARTEN.items() for r in a.steuer_rollen)
 
 
 def einstellungen(options: dict[str, Any]) -> tuple[str, str, int, int] | None:
@@ -143,7 +170,8 @@ def einstellungen(options: dict[str, Any]) -> tuple[str, str, int, int] | None:
 def unique_ids(entry_id: str, typ: str) -> set[str]:
     """Alle Lese-Entitäten einer Art (Sensoren Probe und Werte, Knopf)."""
     return ({f"{entry_id}_{typ}_probe", f"{entry_id}_{typ}_probe_knopf"}
-            | {f"{entry_id}_{typ}_{k}" for k in MODUL[typ].MESSEN})
+            | {f"{entry_id}_{typ}_{k}" for k in MODUL[typ].MESSEN}
+            | {f"{entry_id}_{typ}_{r}" for r in ARTEN[typ].steuer_rollen})
 
 
 @callback
@@ -268,6 +296,42 @@ class WrLesen:
             _LOGGER.warning("%s-Wechselrichter: %s", NAME[self.typ], fehler)  # einmal je neuem Fehler, ohne Adresse
         self._fehler_gemeldet = fehler
         self._melden()
+
+    # ---- Übersetzer, Stufe 3: nur Text, kein Schreiben ----------------------------------------------------------------
+
+    def steuer_entitaeten(self) -> dict[str, str]:
+        """Rolle → Entitäts-ID der trockenen Steuer-Entitäten dieser Art (leer ohne Übersetzer)."""
+        if self.art is None or not self.art.steuer_rollen:
+            return {}
+        reg = er.async_get(self.hass)
+        aus = {}
+        for r in self.art.steuer_rollen:
+            eid = reg.async_get_entity_id(ROLLE_DOMAIN[r], DOMAIN, f"{self.entry.entry_id}_{self.typ}_{r}")
+            if eid:
+                aus[r] = eid
+        return aus
+
+    def trocken(self, entity_id: str | None) -> bool:
+        """Ist ``entity_id`` eine trockene Steuer-Entität (Stufe 3: schreibt nie)?"""
+        return bool(entity_id) and entity_id in self.steuer_entitaeten().values()
+
+    def uebersetzen(self, entity_id: str | None, daten: dict[str, Any],
+                    zustand: Callable[[str], Any]) -> str | None:
+        """Logbuch-Text, was der Übersetzer schreiben würde, wenn ``entity_id`` (eine trockene Steuer-Entität) den Wert
+        aus ``daten`` (option/value) bekäme; die anderen Rollen aus ``zustand`` (Sicht des Treibers, mit Schatten).
+        None, wenn ``entity_id`` keine trockene Steuer-Entität ist."""
+        ents = self.steuer_entitaeten()
+        if not entity_id or entity_id not in ents.values() or self.art is None:
+            return None
+        werte: dict[str, Any] = {}
+        for r, eid in ents.items():
+            werte[r] = daten.get("option", daten.get("value")) if eid == entity_id else zustand(eid)
+        watt = {k: werte.get(k) for k in ("netz_laden", "netz_entladen")}
+        v = self.art.befehle(str(werte.get("steuermodus")), watt, self.probe, dict(self.werte))
+        if v is None:
+            return None
+        de = sprache(self.hass.config.language) == "de"
+        return wr_befehle.beschreiben(v, NAME[self.typ], self.art.einheiten, de)
 
     def diagnose(self) -> dict[str, Any]:
         """Für die Diagnose: Port, Gerät, Probe und letzte Werte – ohne Adresse."""
