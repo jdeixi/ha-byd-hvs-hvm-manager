@@ -9,6 +9,8 @@
 # fremden Wechselrichters (fremd_wr, erst nach dem Einrichten aktiv, Z-064) und Test-Handy aus dev/nachbau/ (in eine Kopie
 # gesetzt, eindeutiger Ordner je Start). OHNE_FM=1: ohne Nachbau fronius_modbus (Z-064). SMA_WR=1 / KOSTAL_WR=1 / SUNGROW_WR=1: mit Nachbau
 # SMA-Wechselrichter (Z-069), Kostal Plenticore (Z-071) bzw. Sungrow SH-RT (Z-072).
+# NEU_SPAETER=1: die neue Fassung nicht einbinden (der Test legt sie später selbst als Kopie hin, wie von Hand).
+# OHNE_GITHUB=1: GitHub und den Marketplace-Katalog im Container auf 127.0.0.1 lenken – es wird nichts heruntergeladen.
 # Nur Testdaten. Andere Container werden nie angefasst.
 set -e
 D="$1"; S="$2"; M="$3"; R="$(cd "$(dirname "$0")/.." && pwd)"; N=${HA_CONTAINER:-zwei-null-ha}; P=${HA_PORT:-8200}
@@ -64,7 +66,17 @@ grep -q "^script:" "$D/configuration.yaml" || printf '\nscript: !include scripts
 rm -rf "$D/custom_components/byd_hvs" "$D/custom_components/nachbau_handy" "$D/custom_components/fronius_modbus" "$D/custom_components/fronius" "$D/custom_components/fremd_wr" "$D/custom_components/sma_wr" "$D/custom_components/kostal_wr" "$D/custom_components/sungrow_wr"
 cp -R "$R/dev/nachbau/byd_hvs" "$R/dev/nachbau/nachbau_handy" "$R/dev/nachbau/fronius" "$R/dev/nachbau/fremd_wr" "$R/dev/nachbau/sma_wr" "$R/dev/nachbau/kostal_wr" "$R/dev/nachbau/sungrow_wr" "$D/custom_components/"
 [ -n "$OHNE_FM" ] || cp -R "$R/dev/nachbau/fronius_modbus" "$D/custom_components/"
-set -- -v "$R/custom_components/byd_hvs_manager:/config/custom_components/byd_hvs_manager:ro"
+if [ -n "$NEU_SPAETER" ]; then
+  set --
+else
+  set -- -v "$R/custom_components/byd_hvs_manager:/config/custom_components/byd_hvs_manager:ro"
+fi
+if [ -n "$OHNE_GITHUB" ]; then
+  for H in api.github.com github.com raw.githubusercontent.com codeload.github.com objects.githubusercontent.com \
+           data-v2.hacs.xyz ghapi.hacs.vip ghrp.hacs.vip ghrp2.hacs.vip gh-proxy.org; do
+    set -- "$@" --add-host "$H:127.0.0.1"
+  done
+fi
 if [ "$M" = mit-alt ]; then
   # eigener Ordnername je Start: Docker Desktop scheitert an einem gerade gelöschten und neu angelegten Ordner
   rm -rf "$D"/alt*; A="$D/alt-$(date +%s)"; mkdir -p "$A"
