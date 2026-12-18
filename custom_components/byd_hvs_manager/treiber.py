@@ -32,7 +32,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import datetime
 import logging
 from typing import Any
@@ -286,8 +286,8 @@ class Treiber:
 
     def wirksam(self) -> str:
         """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031) – und nur, wenn sich das
-        prüfen lässt. Zeigt die Akku-Steuerung auf trockene Steuer-Entitäten eines Übersetzers (Kostal, Stufe 3), bleibt
-        jeder Treiber bei „Nur beobachten“ – sie schreiben nichts an den Wechselrichter."""
+        prüfen lässt. Arbeitet der Treiber mit trockenen Steuer-Entitäten eines Übersetzers (Kostal, Stufe 3), bleibt er
+        bei „Nur beobachten“ – sie schreiben nichts an den Wechselrichter."""
         s = self.stufe
         if s == STUFE_AKTIV:
             if self._trocken():
@@ -301,12 +301,17 @@ class Treiber:
         return getattr(getattr(self.entry, "runtime_data", None), "wr", None)
 
     def _trocken(self) -> bool:
-        """Zeigt die Akku-Steuerung (st_steuermodus, st_netz_laden, st_netz_entladen) auf eine trockene Steuer-Entität?"""
+        """Arbeitet dieser Treiber mit einer trockenen Steuer-Entität (Rolle oder beobachtet)? Nur dann bleibt er bei
+        „Nur beobachten“ – Treiber ohne sie (Wochenbericht, Knöpfe …) laufen wie eingestellt."""
         wr = self._wr()
-        if wr is None or not wr.steuer_entitaeten():
+        if wr is None or self.kern is None:
             return False
-        o = self.entry.options
-        return any(wr.trocken(str(o.get(opt) or "")) for opt in ("st_steuermodus", "st_netz_laden", "st_netz_entladen"))
+        trockene = set(wr.steuer_entitaeten().values())
+        if not trockene:
+            return False
+        r = getattr(self.kern, "r", None)
+        rollen = ({getattr(r, f.name, None) for f in fields(r)} if r is not None and is_dataclass(r) else set())
+        return bool(trockene & (set(self.beobachtet) | rollen))
 
     def sieht_schatten(self) -> bool:
         return self.kern is not None and self.wirksam() != STUFE_AKTIV

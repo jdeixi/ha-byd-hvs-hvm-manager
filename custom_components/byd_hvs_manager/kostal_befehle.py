@@ -46,7 +46,7 @@ def befehle(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None = Non
     if modus not in MODI:
         return Vorgabe([], None, "unbekannter_modus")
     if modus == "auto":
-        return Vorgabe([], None, hinweis)
+        return Vorgabe([], None, None)  # nichts schreiben: dann gibt es auch nichts zu ignorieren
     plan: list[tuple[int, str, float]] = []
     if modus == "charge_from_grid":
         plan = [(SOLLWERT, F32, -float(_watt(watt, "netz_laden") or 0) + 0.0)]  # + 0.0: nie −0

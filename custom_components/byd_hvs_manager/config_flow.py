@@ -123,10 +123,10 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
     })
 
 
-# Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter. Steuermodus und Netz-Leistungen:
-# fronius_modbus oder die trockenen Entitäten eines Übersetzers von 2.0 (Kostal, Stufe 3 – schreiben nie; uebersetzer.py)
-_ST_WR = {"st_steuermodus": ("select", ("fronius_modbus", DOMAIN)), "st_netz_laden": ("number", ("fronius_modbus", DOMAIN)),
-          "st_netz_entladen": ("number", ("fronius_modbus", DOMAIN)), "st_soc": ("sensor", None)}
+# Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter. Gibt es die trockenen Entitäten
+# eines Übersetzers von 2.0 (Kostal, Stufe 3 – schreiben nie; uebersetzer.py), bietet die Auswahl nur sie an.
+_ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
+          "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
 _ST_ROLLE = {opt: r for r, opt in wr_lesen.ROLLE_OPTION.items()}  # st_steuermodus → steuermodus …
 
 
@@ -165,9 +165,9 @@ def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any], trockene: 
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
 
-    def entitaet(opt: str, domain: str, integration: str | tuple[str, ...] | None = None, vorgabe: Any = None) -> tuple:
-        if isinstance(integration, tuple):
-            cfg = EntitySelectorConfig(filter=[{"integration": i, "domain": domain} for i in integration])
+    def entitaet(opt: str, domain: str, integration: str | None = None, vorgabe: Any = None) -> tuple:
+        if vorgabe:  # trockene Entität des Übersetzers: nur sie (nicht „BMS-Log lesen“ oder die Abfrage von 2.0)
+            cfg = EntitySelectorConfig(domain=domain, include_entities=[vorgabe])
         elif integration:
             cfg = EntitySelectorConfig(domain=domain, integration=integration)
         else:
@@ -179,7 +179,10 @@ def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any], trockene: 
     helfer = dict(entitaet(opt, dom) for opt, dom in _ST_HELFER.items())
     erweitert = {vol.Required(opt, default=str(wert(opt, vorgabe))): TextSelector() for opt, (_f, vorgabe) in STEUER_OPTIONEN.items()}
     erweitert[vol.Optional(CONF_STEUER_ERLAUBT, description={"suggested_value": wert(CONF_STEUER_ERLAUBT, "")})] = TextSelector()
-    erweitert[vol.Optional(CONF_STEUER_SKRIPT, description={"suggested_value": wert(CONF_STEUER_SKRIPT, "")})] = \
+    # Leeres Skript ohne Vorschlag: sonst schickt die Oberfläche "" zurück und der EntitySelector lehnt ab (400, „Entity
+    # is neither a valid entity ID …“) – „Akku-Steuerung“ ließ sich dann in der Oberfläche nicht speichern
+    skript = wert(CONF_STEUER_SKRIPT, "")
+    erweitert[vol.Optional(CONF_STEUER_SKRIPT, description={"suggested_value": skript} if skript else None)] = \
         EntitySelector(EntitySelectorConfig(domain="script"))
     ziel = str(wert(CONF_STEUER_ZIEL, WARN_SEITENLEISTE))
     return vol.Schema({

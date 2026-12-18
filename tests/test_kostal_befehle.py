@@ -78,7 +78,7 @@ class KostalBefehle(unittest.TestCase):
 
     def test_hinweis_steuerung_intern(self):
         self.assertEqual(self.b("charge_from_grid", probe=PROBE_INTERN).hinweis, "steuerung_nicht_modbus")
-        self.assertEqual(self.b("auto", probe=PROBE_INTERN).hinweis, "steuerung_nicht_modbus")
+        self.assertIsNone(self.b("auto", probe=PROBE_INTERN).hinweis)  # nichts geschrieben → nichts zu ignorieren
         self.assertIsNone(self.b("charge_from_grid", probe=None).hinweis)
         self.assertIsNone(self.b("charge_from_grid", probe={"werte": {}}).hinweis)  # 1080 nicht lesbar: kein Hinweis
 

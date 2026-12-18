@@ -4,7 +4,11 @@
 //   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_kostal_beobachten_ha.mjs <Ordner>
 // Prüft: trockene Entitäten nur bei Kostal (nicht SMA), Dialog schlägt sie vor, lehnt fremde Entitäten von 2.0 und „Aktiv“
 // ab; Logbuch „würde 1034 = −500 W schreiben“ samt Hinweis bei 1080 ≠ 2; von Hand gestellt dieselbe Zeile; Wechsel auf
-// Fronius räumt die Verweise weg – und dass über den ganzen Test keine einzige Schreib-Anfrage am Nachbau ankam. Nur Testdaten.
+// Fronius räumt die Verweise weg – und dass über den ganzen Test keine einzige Schreib-Anfrage am Nachbau ankam. Dazu:
+// Helfer genau wie die Karte (Liste AKS_HELPERS aus akku-steuerung-card.js), „Sanftes Netzladen“ auf „Aktiv“ bleibt
+// wirksam „beobachten“ (arbeitet mit dem trockenen Steuermodus), „Knöpfe“ auf „Aktiv“ bleibt „Aktiv“; keine Reparatur von
+// 2.0; Neustart: trockene Entitäten wieder auf auto/0, Steuerung beobachtet weiter, nichts geschrieben. Nur Testdaten.
+import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
@@ -17,9 +21,13 @@ const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (x) => JSON.stringify(x);
 
-for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
-const ha = await haTest(dir);
-for (let i = 0; i < 120; i++) { if ((await ha.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+async function verbinden() {
+  for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
+  const h = await haTest(dir);
+  for (let i = 0; i < 120; i++) { if ((await h.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
+  return h;
+}
+let ha = await verbinden();
 const eintraege = (domain) => ha.callWS({ type: "config_entries/get", domain });
 const dienst = (d, s, data = {}, antwort = false) => ha.callWS({ type: "call_service", domain: d, service: s, service_data: data, ...(antwort ? { return_response: true } : {}) });
 const nachbau = async () => (await dienst("kostal_wr", "zustand", {}, true)).response;
@@ -91,17 +99,17 @@ const nl0 = await zustand(NL);
 check("Netz-Ladeleistung: 0 W, max 10000", nl0 && Number(nl0.state) === 0 && nl0.attributes.max === 10000 && nl0.attributes.unit_of_measurement === "W",
   nl0 ? `${nl0.state} ${J(nl0.attributes)}` : "fehlt");
 
-// ---- Helfer wie die Karte „Steuerung“ (Ansehen → Anlegen) ----
-const HELFER = [
-  ["input_select", { name: "akku_modus", options: ["Automatik", "Laden aus Netz", "Entladen"] }],
-  ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100, mode: "slider", unit_of_measurement: "W" }],
-  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" }],
-  ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5, mode: "slider", unit_of_measurement: "h" }],
-  ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
-];
-for (const [dom, cfg] of HELFER) {
-  if (!(await zustand(`${dom}.${cfg.name}`))) await ha.callWS({ type: `${dom}/create`, ...cfg });
+// ---- Helfer wie die Karte „Steuerung“ (Ansehen → Anlegen): dieselbe Liste wie die Karte ----
+const karte = fs.readFileSync("custom_components/byd_hvs_manager/frontend/akku-steuerung-card.js", "utf8");
+const HELFER = JSON.parse(karte.match(/const AKS_HELPERS = (\[.*?\]);\n/)[1]);
+const vorhanden = new Set((await ha.callWS({ type: "get_states" })).map((x) => x.entity_id));
+for (const [eid, , cfg] of HELFER) {
+  const [dom, name] = eid.split(".");
+  if (!vorhanden.has(eid)) await ha.callWS({ type: `${dom}/create`, ...cfg, name });
 }
+check(`Helfer der Karte angelegt (${HELFER.length})`, (await bis(async () => {
+  const da = new Set((await ha.callWS({ type: "get_states" })).map((x) => x.entity_id)); return HELFER.every(([eid]) => da.has(eid));
+}, 15000)) !== null);
 const MODUS = "input_select.akku_modus";
 check("Helfer da", (await bis(async () => (await zustand(MODUS)) && (await zustand("input_datetime.akku_steuerung_ende")), 10000)) !== null);
 await dienst("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
@@ -116,25 +124,47 @@ const abschnitt = (leer.data_schema.find((k) => k.name === "wechselrichter") || 
 const vorschlag = (n) => ((abschnitt.find((k) => k.name === n) || {}).description || {}).suggested_value;
 check("Dialog schlägt die trockenen Entitäten vor", vorschlag("st_steuermodus") === SM && vorschlag("st_netz_laden") === NL &&
   vorschlag("st_netz_entladen") === NE, J(abschnitt.map((k) => [k.name, (k.description || {}).suggested_value])));
-const filter = ((abschnitt.find((k) => k.name === "st_steuermodus") || {}).selector || {}).entity?.filter;
-check("Auswahl: fronius_modbus oder 2.0", J((filter || []).map((f) => f.integration)) === J(["fronius_modbus", NEU]), J(filter));
+const auswahl = ((abschnitt.find((k) => k.name === "st_steuermodus") || {}).selector || {}).entity || {};
+check("Auswahl bietet nur den trockenen Steuermodus an", J(auswahl.include_entities) === J([SM]), J(auswahl));
+const skript = ((leer.data_schema.find((k) => k.name === "erweitert") || {}).schema || []).find((k) => k.name === "steuerung_skript") || {};
+check("Skript-Feld ohne leeren Vorschlag (sonst lehnt HA das Speichern in der Oberfläche ab)",
+  !(skript.description && skript.description.suggested_value === ""), J(skript.description));
 const WR = { st_steuermodus: SM, st_netz_laden: NL, st_netz_entladen: NE };
 const eingabe = (stufe, wr = WR) => ({ steuerung_stufe: stufe, steuerung_ziel: "seitenleiste", wechselrichter: wr, helfer: {},
   erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
 const bmsSelect = await id("bmslog_h");
 r = await dialog("steuerung", eingabe("beobachten", { ...WR, st_steuermodus: bmsSelect }));
-check("fremde Entität von 2.0 („BMS-Log lesen“) abgelehnt", r.type === "form" && r.errors?.base === "steuer_fremd", `${bmsSelect} ${r.type} ${J(r.errors)}`);
+// abgelehnt schon von der Auswahl (nur die trockene Entität, 400) oder sonst von der eigenen Prüfung „steuer_fremd“
+const abgelehnt = (x) => x.type !== "create_entry" && (x.errors?.base === "steuer_fremd" || J(x.errors || {}).includes("value must be one of"));
+check("fremde Entität von 2.0 („BMS-Log lesen“) abgelehnt", abgelehnt(r), `${bmsSelect} ${r.type} ${J(r.errors)}`);
 r = await dialog("steuerung", eingabe("beobachten", { ...WR, st_netz_laden: NE }));
-check("trockene Entität in falscher Rolle abgelehnt", r.type === "form" && r.errors?.base === "steuer_fremd", `${r.type} ${J(r.errors)}`);
+check("trockene Entität in falscher Rolle abgelehnt", abgelehnt(r), `${r.type} ${J(r.errors)}`);
 r = await dialog("steuerung", eingabe("aktiv"));
 check("„Aktiv“ mit trockenen Entitäten abgelehnt", r.type === "form" && r.errors?.base === "steuer_trocken_aktiv", `${r.type} ${J(r.errors)}`);
 r = await dialog("steuerung", eingabe("beobachten"));
 check("„Nur beobachten“ gespeichert", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
 e = await geladen();
 await sleep(2000);
-const diag = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${e.entry_id}`)).json()).data.steuerung;
+const diagAlle = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${e.entry_id}`)).json()).data;
+const diag = async () => (await diagAlle()).steuerung;
 let d = await diag();
 check("Steuerung läuft, wirksam „beobachten“", d && d.laeuft && d.wirksam === "beobachten", J(d));
+
+// ---- andere Funktionen auf „Aktiv“: nur wer mit den trockenen Entitäten arbeitet, bleibt beim Beobachten ----
+const SANFT = { ns_stufe1_spannung: 3.4, ns_stufe1_leistung: 1200, ns_stufe2_spannung: 3.41, ns_stufe2_leistung: 600, ns_hinweis: 45 };
+r = await dialog("netzladen_sanft", { sanft_stufe: "aktiv", einstellungen: SANFT, entitaeten: {} });
+check("Sanftes Netzladen „Aktiv“ gespeichert", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
+e = await geladen();
+r = await dialog("knoepfe", { knoepfe_stufe: "aktiv", kn_personen: [], kn_link: "" });
+check("Knöpfe „Aktiv“ gespeichert", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
+e = await geladen();
+await sleep(3000);
+let alle = await diagAlle();
+check("Sanftes Netzladen: läuft, Stufe aktiv, wirksam „beobachten“ (trockener Steuermodus)",
+  alle.sanft && alle.sanft.laeuft && alle.sanft.stufe === "aktiv" && alle.sanft.wirksam === "beobachten", J(alle.sanft));
+check("Knöpfe: läuft, wirksam „aktiv“ (ohne trockene Entitäten)",
+  alle.knoepfe && alle.knoepfe.laeuft && alle.knoepfe.wirksam === "aktiv", J(alle.knoepfe));
+check("Steuerung weiter wirksam „beobachten“", alle.steuerung && alle.steuerung.wirksam === "beobachten", J(alle.steuerung));
 
 // ---- Laden aus Netz 500 W bis 60 % ----
 const t1 = await haJetzt();
@@ -185,6 +215,31 @@ await dienst("number", "set_value", { entity_id: NE, value: 0 });
 await sleep(1000);
 n = await nachbau();
 check("auch von Hand: keine Schreib-Anfrage", n.schreiben === 0, J(n));
+
+// ---- keine Reparatur von 2.0 (z. B. „hängt“ wegen eines Steuermodus, der auf „auto“ bleibt) ----
+const reparaturen = (await ha.callWS({ type: "repairs/list_issues" })).issues.filter((i) => i.domain === NEU);
+check("keine Reparatur von 2.0", reparaturen.length === 0, J(reparaturen.map((i) => i.issue_id)));
+
+// ---- Neustart mit „Nur beobachten“ und Akku-Modus „Laden aus Netz“ ----
+await dienst("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
+await sleep(3000);
+execFileSync("docker", ["restart", "-t", "30", CONTAINER]);
+ha.close();
+ha = await verbinden();
+e = await geladen();
+await bis(async () => (await zustand(SM))?.state === "auto", 30000);
+await sleep(8000);
+check("nach Neustart: trockene Entitäten auf auto / 0", (await wert(SM)) === "auto" && Number(await wert(NL)) === 0 && Number(await wert(NE)) === 0,
+  `${await wert(SM)} ${await wert(NL)} ${await wert(NE)}`);
+d = await diag();
+check("nach Neustart: Steuerung läuft, wirksam „beobachten“", d && d.laeuft && d.wirksam === "beobachten", J(d));
+n = await nachbau();
+check("nach Neustart: keine Schreib-Anfrage (Nachbau neu gestartet)", n.schreiben === 0, J(n));
+await dienst("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+await dialog("netzladen_sanft", { sanft_stufe: "aus", einstellungen: SANFT, entitaeten: {} });
+e = await geladen();
+await dialog("knoepfe", { knoepfe_stufe: "aus", kn_personen: [], kn_link: "" });
+e = await geladen();
 
 // ---- zurück auf Fronius: trockene Entitäten weg, Verweise in der Akku-Steuerung auch ----
 r = await wrWahl("fronius");
