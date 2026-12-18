@@ -2,6 +2,14 @@
 
 ## 2.0.0b14 (in Arbeit)
 
+Neu:
+
+- Kostal Plenticore: Akku-Steuerung „Nur beobachten“ (Test). Mit Kostal legt 2.0 drei Steuer-Entitäten an, die
+  nichts schreiben: **Kostal Speicher-Steuermodus**, **Kostal Netz-Ladeleistung** und **Kostal Netz-Entladeleistung**.
+  Der Dialog „Akku-Steuerung“ trägt sie vor und lässt nur „Nur beobachten“ zu. Das Logbuch zeigt, welche Register 2.0
+  schreiben würde, etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“. 2.0 schreibt weiter nichts an den
+  Wechselrichter. Nur an einem nachgebauten Gerät getestet.
+
 Geändert:
 
 - Der Menüpunkt „Wechselrichter“ heißt jetzt „Wechselrichter (Fronius; andere Hersteller nur lesen – Test)“. Vorher
