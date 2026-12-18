@@ -430,7 +430,9 @@ or Studio Code Server.
    switched-off entry and the old folder.
 6. **Restart** Home Assistant. The Marketplace now lists 2.0 as “not installed”.
 7. **Settings → Marketplace** → open “BYD HVS/HVM Manager” → **Install** → **restart** Home Assistant. From now on,
-   updates come through the Marketplace again.
+   updates come through the Marketplace again. Without a connected GitHub account it does not look for them by
+   itself, though: it only shows a new update once you open the “BYD HVS/HVM Manager” page in the Marketplace (once
+   per Home Assistant restart).
 8. Reload the page in the browser.
 
 Afterwards:
