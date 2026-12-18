@@ -3,8 +3,8 @@ pytest:
 
     python3 -m unittest discover -s tests -v
 
-Prüft: Dekodieren (U16, S16, U8, Float32 in beiden Wortfolgen, NaN, Text), die Probe bewertet richtig (G1, falsche
-Wortfolge, externe Steuerung nicht über Modbus), nur Funktion 03, nie eine Schreib-Anfrage, nie ein Register mit der
+Prüft: Dekodieren (U16, S16, U8, Float32 in beiden Wortfolgen, NaN, Text), die Probe bewertet richtig (G1, alte
+Firmware, falsche Wortfolge, externe Steuerung nicht über Modbus), nur Funktion 03, nie eine Schreib-Anfrage, nie ein Register mit der
 Seriennummer, eine Verbindung je Durchgang und danach zu, Fehler ohne Adresse. ``FBM_KOMPONENTE`` zeigt auf eine
 andere Kopie (Fehlerprobe).
 """
@@ -162,7 +162,35 @@ class KostalLesen(unittest.TestCase):
         self.assertNotIn("netz_w", K.veroeffentlichen(w, K.wortfolge_geprueft(w)))
 
     def test_g1(self):
-        _nb, (w, f, e, erg, d) = self.probe(lambda nb: setattr(nb, "g1", True))
+        """Wie ein echter G1 mit UI 01.30.12092 / MC 01.80 (18.12.2026, nur gelesen): alles lesbar, auch 5, 1080 und
+        1034–1044; 1080 = 0 (interne Batteriesteuerung)."""
+        nb, (w, f, e, erg, d) = self.probe(lambda nb: setattr(nb, "g1", True))
+        self.assertIsNone(e)
+        self.assertEqual(erg["zustand"], K.BESTANDEN)
+        self.assertEqual(f, [])
+        self.assertEqual(erg["hinweise"], ["steuerung_nicht_modbus"])
+        self.assertEqual((erg["reihenfolge"], d.abcd), ("CDAB", False))
+        self.assertTrue(K.wortfolge_geprueft(w))
+        self.assertEqual((erg["modell"], erg["firmware"]), ("PLENTICORE plus", "MC 01.80 · IOC 01.80"))
+        self.assertEqual((w["sollwert_w"], w["min_soc"], w["steuerung"]), (0.0, 40.0, 0))
+        self.assertAlmostEqual(w["lade_max_w"], 13.0 * w["spannung_v"], delta=0.1)  # 13 A × Akkuspannung
+        self.assertEqual(w["entlade_max_w"], w["lade_max_w"])
+        self.assertEqual(nb.serien, 0)
+        # vom Test gesetzte Werte bleiben auch im G1-Modus
+        _nb, (w, _f, _e, erg, _d) = self.probe(lambda nb: (setattr(nb, "g1", True), nb.werte.update({1080: ("u16", 2)})))
+        self.assertEqual((w["steuerung"], erg["hinweise"]), (2, []))
+
+    def test_g1_ohne_g3_register(self):
+        nb = N.Nachbau()
+        nb.g1 = True
+        self.assertIsNone(nb._eintrag(58))
+        self.assertIsNone(nb._eintrag(1024))
+        self.assertIsNone(nb._eintrag(1280))
+        self.assertIsNotNone(nb._eintrag(1080))
+
+    def test_alte_firmware(self):
+        """Firmware unter UI 01.30.12092 (Annahme): ohne Register 5 und ohne alles ab 1024."""
+        _nb, (w, f, e, erg, d) = self.probe(lambda nb: setattr(nb, "alte_fw", True))
         self.assertIsNone(e)
         self.assertEqual(erg["zustand"], K.BESTANDEN)
         self.assertIn("reihenfolge: Ausnahme 2", f)

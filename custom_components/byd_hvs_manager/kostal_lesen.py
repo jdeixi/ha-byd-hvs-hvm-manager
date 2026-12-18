@@ -13,8 +13,9 @@ mehreren offenen Projekten (nymea ``kostal-registers.json``, openWB ``kostal_ple
 582 (S16, W; minus = laden, plus = entladen – openWB dreht das Vorzeichen für „+ = laden“).
 
 **Byte-Reihenfolge:** 32-Bit-Werte (Float32) stehen ab Werk als CDAB (niedriges Wort zuerst), umschaltbar auf ABCD;
-Register 5 sagt, was gilt (0 = CDAB, 1 = ABCD). Ob ein G1 Register 5 hat, ist nicht belegt. Darum hängt „bestanden“ nur
-an 514 und 582 (je ein Register, ohne Reihenfolge); 210 (Ladestand mit Nachkommastellen) dient als Gegenprobe: weicht er
+Register 5 sagt, was gilt (0 = CDAB, 1 = ABCD). An einem G1 mit UI 01.30.12092 / MC 01.80 gelesen (18.12.2026): alle
+Register der Probe lesbar, auch 5 (= 0), 1080 und 1034–1044. Ob ältere Firmware Register 5 hat, ist offen. Darum hängt
+„bestanden“ weiter nur an 514 und 582 (je ein Register, ohne Reihenfolge); 210 (Ladestand mit Nachkommastellen) dient als Gegenprobe: weicht er
 von 514 ab, stimmt die Reihenfolge vermutlich nicht. Float32-Werte (Zähler, AC) kommen erst in die Sensoren, wenn eine
 Probe die Reihenfolge so bestätigt hat – sonst bleiben sie leer. NaN oder unendlich gilt als „nicht lesbar“, nie als 0.
 

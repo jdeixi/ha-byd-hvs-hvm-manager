@@ -2,7 +2,7 @@
 // Container), dazu der Nachbau SMA für den Wechsel zwischen den Herstellern.
 //   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_kostal_ha.mjs <Ordner>
 // Prüft: Dialog „Wechselrichter“ (Kostal in der Liste, Fehler ohne Adresse, Port/Gerät 1502/71 statt der SMA-Werte),
-// Lese-Probe bestanden, laufende Werte, Knopf, Wortfolge ABCD, externe Steuerung nicht über Modbus, G1, stummes Gerät,
+// Lese-Probe bestanden, laufende Werte, Knopf, Wortfolge ABCD, externe Steuerung nicht über Modbus, alte Firmware, G1, stummes Gerät,
 // Diagnose ohne Adresse, Wechsel Kostal → SMA → Fronius ohne verwaiste Entitäten – und dass nie eine Schreib-Anfrage
 // und nie eine Anfrage auf ein Register mit der Seriennummer ankam. Nur Testdaten.
 import { execFileSync } from "node:child_process";
@@ -137,13 +137,23 @@ check("Wortfolge passt nicht: Zähler und AC leer statt falscher Zahl", (await l
 await sleep(35000);
 check("… auch nach dem laufenden Lesen, Ladestand bleibt", (await leerZaehler()) === J(["unknown", "unknown"]) &&
   (await zustand(wId.soc)).state === "63", `${await leerZaehler()} ${(await zustand(wId.soc)).state}`);
-await dienst("kostal_wr", "setzen", { abcd: false, g1: true });
+await dienst("kostal_wr", "setzen", { abcd: false, alte_fw: true });
 await dienst("button", "press", { entity_id: knopfId });
 p = await bis(async () => { const s = await zustand(probeId); return s && s.attributes.reihenfolge == null && s.state === "bestanden" ? s : null; }, 60000);
-check("G1: bestanden, Hinweis Steuerung unbekannt", p && J(p.attributes.hinweise) === J(["steuerung_unbekannt"]), p ? J(p.attributes.hinweise) : "unverändert");
-check("G1: Register 5 und 1080 nicht lesbar", p && p.attributes.nicht_lesbar.includes("reihenfolge: Ausnahme 2") &&
+check("alte Firmware: bestanden, Hinweis Steuerung unbekannt", p && J(p.attributes.hinweise) === J(["steuerung_unbekannt"]), p ? J(p.attributes.hinweise) : "unverändert");
+check("alte Firmware: Register 5 und 1080 nicht lesbar", p && p.attributes.nicht_lesbar.includes("reihenfolge: Ausnahme 2") &&
   p.attributes.nicht_lesbar.includes("steuerung: Ausnahme 2"), p && J(p.attributes.nicht_lesbar));
-check("G1 (ab Werk CDAB, 210 passt): Zähler wieder −420,5 W", (await zustand(wId.netz_w)).state === "-420.5", (await zustand(wId.netz_w)).state);
+check("alte Firmware (ab Werk CDAB, 210 passt): Zähler wieder −420,5 W", (await zustand(wId.netz_w)).state === "-420.5", (await zustand(wId.netz_w)).state);
+// G1 wie an einem echten G1 mit UI 01.30.12092 gelesen: alles lesbar, 1080 = 0 (Werte 5 und 1080 hat der Test oben gesetzt)
+await dienst("kostal_wr", "setzen", { alte_fw: false, g1: true });
+await dienst("button", "press", { entity_id: knopfId });
+p = await bis(async () => { const s = await zustand(probeId); return s && s.attributes.reihenfolge === "CDAB" && s.attributes.modell === "PLENTICORE plus" ? s : null; }, 60000);
+check("G1: bestanden, alles lesbar, nur Hinweis Steuerung nicht über Modbus", p && p.state === "bestanden" &&
+  J(p.attributes.nicht_lesbar) === "[]" && J(p.attributes.hinweise) === J(["steuerung_nicht_modbus"]), p ? J([p.state, p.attributes.nicht_lesbar, p.attributes.hinweise]) : "unverändert");
+check("G1: Firmware MC/IOC, Sollwert 1034 = 0, Grenzen 13 A × Spannung", p && p.attributes.firmware === "MC 01.80 · IOC 01.80" &&
+  p.attributes.wert_sollwert_w === 0 && Math.abs(p.attributes.wert_lade_max_w - 13 * p.attributes.wert_spannung_v) < 0.1,
+  p ? J([p.attributes.firmware, p.attributes.wert_sollwert_w, p.attributes.wert_lade_max_w, p.attributes.wert_spannung_v]) : "unverändert");
+check("G1: Zähler gelesen (Wortfolge bestätigt)", (await zustand(wId.netz_w)).state === "-420.5", (await zustand(wId.netz_w)).state);
 await dienst("kostal_wr", "setzen", { g1: false, stumm: true });
 await dienst("button", "press", { entity_id: knopfId });
 p = await bis(async () => { const s = await zustand(probeId); return s && s.state === "keine_verbindung" ? s : null; }, 60000);

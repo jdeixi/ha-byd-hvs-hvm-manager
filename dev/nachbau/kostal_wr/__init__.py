@@ -1,7 +1,7 @@
 """Nachbau Kostal Plenticore für das Wegwerf-HA (Z-071): Modbus-TCP-Server auf 127.0.0.1:6502 im Container.
 
 ``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
-- ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``geraet``,
+- ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``alte_fw``, ``geraet``,
   ``stumm``, ``still`` [Register ohne Antwort]
 - ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
   Verbindungen
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 
-from .server import Nachbau, vorgaben
+from .server import Nachbau
 
 DOMAIN = "kostal_wr"
 PORT = 6502
@@ -29,7 +29,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.werte[int(k)] = (str(v[0]), v[1])
         for k in call.data.get("weg") or []:
             nb.werte.pop(int(k), None)
-        for name in ("abcd", "g1", "stumm"):
+        for name in ("abcd", "g1", "alte_fw", "stumm"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
         if "geraet" in call.data:
@@ -41,8 +41,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         return nb.zustand()
 
     async def zuruecksetzen(call: ServiceCall) -> None:
-        nb.werte = vorgaben()
-        nb.abcd, nb.g1, nb.geraet, nb.stumm, nb.still = False, False, 71, False, set()
+        nb.zuruecksetzen_werte()
+        nb.abcd, nb.g1, nb.alte_fw, nb.geraet, nb.stumm, nb.still = False, False, False, 71, False, set()
         nb.anfragen, nb.schreiben, nb.serien, nb.gelesen = {}, [], 0, []
         nb.verbindungen, nb.hoechstens_offen = 0, nb.offen
 
