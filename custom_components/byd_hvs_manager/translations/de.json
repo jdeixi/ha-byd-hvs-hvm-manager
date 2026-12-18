@@ -1284,6 +1284,9 @@
       },
       "sungrow_probe": {
         "name": "Sungrow-Lese-Probe starten"
+      },
+      "zuruecksetzen": {
+        "name": "Alles zurücksetzen"
       }
     },
     "text": {
@@ -1369,6 +1372,15 @@
     },
     "alt2_aktiv": {
       "message": "Die alte Fassung „Fronius Battery Manager“ ist wieder eingeschaltet. Beide würden den Akku steuern, darum bleibt BYD HVS/HVM Manager stehen. Die alte ausschalten (Geräte & Dienste), dann BYD HVS/HVM Manager neu laden."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "„Alles zurücksetzen“ läuft schon. Bitte warten, bis es fertig ist (Attribute des Knopfs oder Logbuch)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Während Notstrom gesperrt. Es wurde nichts geändert."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Alles zurücksetzen dürfen nur Administratoren."
     }
   }
 }

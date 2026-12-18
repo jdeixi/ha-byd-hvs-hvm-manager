@@ -1284,6 +1284,9 @@
       },
       "sungrow_probe": {
         "name": "Start Sungrow read probe"
+      },
+      "zuruecksetzen": {
+        "name": "Reset everything"
       }
     },
     "text": {
@@ -1369,6 +1372,15 @@
     },
     "alt2_aktiv": {
       "message": "The old version “Fronius Battery Manager” is switched on again. Both would control the battery, so BYD HVS/HVM Manager stays stopped. Switch the old one off (Devices & services), then reload BYD HVS/HVM Manager."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "“Reset everything” is already running. Wait until it is done (see the attributes of the button or the logbook)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Not possible during backup power. Nothing was changed."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Only administrators can reset everything."
     }
   }
 }

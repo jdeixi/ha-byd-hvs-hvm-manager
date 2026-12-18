@@ -544,9 +544,10 @@ should](control.md#if-the-control-does-not-do-what-it-should).
 
 Best in this order:
 
-1. **Shut the control down.** In battery control set the mode to **Automatic**, end charge & hold, set all stages to
-   "Off". Wait until the storage control mode of the inverter is `auto` and the backup reserve has its usual value. Then
-   set every function in the menu to **Off**. Deleting alone resets nothing: the inverter stays as it was last set.
+1. **Shut the control down.** Press **Reset everything** on the device (or by hand: mode to **Automatic**, end charge &
+   hold, all stages to "Off"). Wait until the storage control mode of the inverter is `auto` and the backup reserve has
+   its usual value. Then set every function in the menu to **Off**. Deleting alone resets nothing: the inverter stays as
+   it was last set.
 2. Remove the **cards** from your dashboards and delete the "BYD battery" dashboard (Settings → Dashboards).
 3. **Delete the integration:** Devices & services → BYD HVS/HVM Manager → ⋮ → **Delete**. Entities, device and hints
    disappear with it.

@@ -12,6 +12,12 @@ Neu:
   (Port 502, Gerät 1, am besten über den LAN-Anschluss). Die Lese-Probe nennt das Modell (z. B. SH10RT-V112) und
   meldet unter anderem, wenn der Mindest-Ladestand im Wechselrichter über dem Ladestand liegt. 2.0 schreibt nichts an
   den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Z-072.
+- „Alles zurücksetzen“ als Knopf am Gerät (nur Admins): beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“,
+  beendet Laden & Halten, Modus „Automatik“, Eigenverbrauch zurück auf Automatik. Lade-Bremse, Lade-Grenze und
+  Entlade-Bremse bleiben. Wie der Knopf der Karte von 1.x, aber in Home Assistant: Er wartet, bis jede Funktion
+  aufgeräumt hat (bis 5 min), hilft einmal nach und schreibt das Ergebnis ins Logbuch. In den Wechselrichter schreibt er
+  nur über Funktionen auf „Aktiv“. Während Notstrom gesperrt. Für Karten gibt es den Befehl `byd_hvs_manager/zuruecksetzen`.
+  Z-046.
 
 Geändert:
 
