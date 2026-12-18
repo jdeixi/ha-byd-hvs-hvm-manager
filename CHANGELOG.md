@@ -44,6 +44,8 @@ Geändert:
 
 Behoben:
 
+- Der Dialog „Akku-Steuerung“ ließ sich in der Oberfläche nicht speichern („Entity  is neither a valid entity ID …“),
+  wenn kein Skript eingetragen war. Gefunden beim Kostal-Test.
 - Entlade-Bremse im Probelauf („Nur beobachten“): Sie schrieb ins Logbuch „Achtung: Der Akku entlädt trotz angehobener
   Notstromreserve“, obwohl sie die Reserve im Probelauf gar nicht anhebt. Diese Zeile kommt jetzt nur bei „Aktiv“.
   Z-060.

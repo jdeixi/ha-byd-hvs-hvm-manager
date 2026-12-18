@@ -144,7 +144,10 @@ def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Sch
     helfer = dict(entitaet(opt, dom) for opt, dom in _ST_HELFER.items())
     erweitert = {vol.Required(opt, default=str(wert(opt, vorgabe))): TextSelector() for opt, (_f, vorgabe) in STEUER_OPTIONEN.items()}
     erweitert[vol.Optional(CONF_STEUER_ERLAUBT, description={"suggested_value": wert(CONF_STEUER_ERLAUBT, "")})] = TextSelector()
-    erweitert[vol.Optional(CONF_STEUER_SKRIPT, description={"suggested_value": wert(CONF_STEUER_SKRIPT, "")})] = \
+    # Leeres Skript ohne Vorschlag: sonst schickt die Oberfläche "" zurück und der EntitySelector lehnt ab (400, „Entity
+    # is neither a valid entity ID …“) – „Akku-Steuerung“ ließ sich dann in der Oberfläche nicht speichern
+    skript = wert(CONF_STEUER_SKRIPT, "")
+    erweitert[vol.Optional(CONF_STEUER_SKRIPT, description={"suggested_value": skript} if skript else None)] = \
         EntitySelector(EntitySelectorConfig(domain="script"))
     ziel = str(wert(CONF_STEUER_ZIEL, WARN_SEITENLEISTE))
     return vol.Schema({
