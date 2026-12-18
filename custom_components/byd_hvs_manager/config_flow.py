@@ -36,7 +36,7 @@ from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_
                     ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_EINSTELLUNGEN, HALTEN_LISTEN,
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
-                    NAME, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN, CONF_NS_JE_TURM,
+                    NAME, POLL_DEFAULT, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN, CONF_NS_JE_TURM,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AKTIV, STUFE_AUS,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
@@ -752,7 +752,7 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                     {CONF_POLL: user_input[CONF_POLL], CONF_BMS: user_input[CONF_BMS]}, user_input))
         cur = user_input or {}
         return self.async_show_form(step_id="user", errors=errors,
-                                    data_schema=_schema(int(cur.get(CONF_POLL, 0)), int(cur.get(CONF_BMS, BMS_DEFAULT)),
+                                    data_schema=_schema(int(cur.get(CONF_POLL, POLL_DEFAULT)), int(cur.get(CONF_BMS, BMS_DEFAULT)),
                                                         _akku(self.hass, {}, user_input)),
                                     description_placeholders={**pruefung.zeichen(pruefung.pruefen(self.hass)),
                                                               **pruefung.links(self.hass)})

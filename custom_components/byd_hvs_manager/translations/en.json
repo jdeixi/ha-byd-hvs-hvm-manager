@@ -11,7 +11,7 @@
           "akku_port": "Battery port"
         },
         "data_description": {
-          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. With 0 the interval of byd_hvs applies. You can change it later in the card (“⏱ Polling”).",
+          "abfrage_s": "How often the values are fetched from the battery. Default and recommendation: 30. Possible are 10 to 600 seconds. Leave the interval in byd_hvs itself at its default (600 s). With 0 only the interval of byd_hvs applies. You can change it later in the card (“⏱ Polling”).",
           "bmslog_h": "The battery keeps its own event log: charging, balancing, calibration, errors. Recommended: every 3 h.",
           "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. Usually it is already suggested here. Without an address the integration does not read the BMS log. You can add it later under “Configure” → “General”.",
           "akku_port": "Default 8080."
@@ -84,7 +84,7 @@
           "tageslogs_ordner": "Daily logs – folder (BYD-Logger format)"
         },
         "data_description": {
-          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. With 0 the interval of byd_hvs applies.",
+          "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. Leave the interval in byd_hvs itself at its default (600 s), otherwise the battery is polled twice. With 0 only the interval of byd_hvs applies.",
           "bmslog_h": "The battery keeps its own event log: charging, balancing, calibration, errors. Recommended: every 3 h.",
           "bmslog_quelle": "New here? Then “Integration”. It needs the address in the next field. “Script from 1.x” is only for moving over: it then calls shell_command.byd_bmslog_lesen. An existing database /config/byd_bmslog.db stays in use.",
           "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. The integration uses it to read the BMS log. If the field is empty, the address from byd_hvs is suggested. It is only saved when you submit the dialog. If the battery gets a new address, change it here and in byd_hvs.",

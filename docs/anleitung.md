@@ -82,7 +82,8 @@ Geprüft ist die Anzeige an einer HVS mit einem Turm. HVM und mehrere Türme sin
    ([↗ Einrichtung starten](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs))
 3. Bei byd_hvs auf **Konfigurieren** (Zahnrad):
    - **Module zusammenfassen** einschalten. Ohne das gibt es keine Zelldaten, und die Karten bleiben leer.
-   - **Abfrageintervall** auf 30 bis 60 s stellen. Ab Werk sind es 600 s.
+   - Das **Abfrageintervall** von byd_hvs ab Werk lassen (600 s). Wie oft die Werte kommen, stellst du in 2.0 ein
+     (Vorgabe 30 s). Hast du es früher auf 30 bis 60 s gestellt: zurück auf 600 s, sonst wird der Akku doppelt gefragt.
 4. **Balancing-Sensor einschalten:** bei byd_hvs auf **Entitäten** → „Tower 1 Balancing Status“ → ⚙ → **Aktiviert**.
    Bei mehreren Türmen je Turm einer. Ohne ihn zeigen die Karten nicht, welche Zellen gerade ausgeglichen werden.
 
@@ -111,7 +112,7 @@ neu starten.
 
 | Feld | Empfehlung |
 |---|---|
-| Abfrageintervall (s) | 30. Mit 0 gilt das Intervall von byd_hvs. |
+| Abfrageintervall (s) | 30 (Vorgabe). Mit 0 gilt nur das Intervall von byd_hvs. |
 | BMS-Log lesen alle (h) | alle 3 h |
 | Adresse des Akkus | der Vorschlag. Es ist die Adresse aus byd_hvs. |
 | Port des Akkus | 8080 |
@@ -368,6 +369,9 @@ Danach gilt:
 - **Helfer** von 1.x bleiben. 2.0 arbeitet mit ihnen weiter.
 - **Archiv und BMS-Log** bleiben, wo sie sind.
 - 1.x nicht wieder einschalten. Sonst hält 2.0 an, damit nie beide den Akku abfragen.
+- **Abfrage:** 2.0 übernimmt das Intervall aus 1.x. Steht es auf 0, hol die Werte am besten in 2.0 alle 30 s
+  (**Konfigurieren → Allgemein** oder in der Karte „⏱ Abfrage“) und stell das Intervall bei byd_hvs zurück auf 600 s.
+  Steht es schon auf einer Zahl und byd_hvs auf 30 bis 60 s: byd_hvs zurück auf 600 s.
 
 ### Funktionen umstellen
 

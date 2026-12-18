@@ -22,6 +22,10 @@ Geändert:
   sie alle 30 Sekunden von selbst, statt nur die Werte zu lesen. Vorher half nur der Knopf.
 - „BMS-Log lesen alle (h)“ im Dialog ist jetzt eine Auswahl mit Texten („aus“, „alle 3 h“ …). Vorher erschien „aus“
   (0) als leeres Feld. Gespeichert wird wie bisher die Zahl. Z-060.
+- Abfrageintervall: Nur noch 2.0 stellt ein, wie oft die Werte des Akkus kommen. Vorgabe bei neuer Einrichtung: 30 s.
+  byd_hvs selbst bleibt ab Werk (600 s); die Anleitung sagt nicht mehr, es dort auf 30 bis 60 s zu stellen. Wer das
+  getan hat und 2.0 ebenfalls abfragen lässt, stellt byd_hvs zurück auf 600 s, sonst wird der Akku doppelt gefragt.
+  Bestehende Einstellungen ändern sich nicht. Z-060.
 - Karten aus 1.x v1.64.0 (Akku-Steuerung 0.50.0): Im Prüfstand lässt sich eine erledigte Warnung je Automatik
   **quittieren**. Sie wird grau und zählt nicht mehr fürs Urteil; eine neue Warnung ist wieder rot. Gemerkt wird das in
   Home Assistant bei deinem Benutzer, 2.0 selbst speichert dafür nichts. Z-073.
