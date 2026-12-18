@@ -22,6 +22,9 @@ Geändert:
   sie alle 30 Sekunden von selbst, statt nur die Werte zu lesen. Vorher half nur der Knopf.
 - „BMS-Log lesen alle (h)“ im Dialog ist jetzt eine Auswahl mit Texten („aus“, „alle 3 h“ …). Vorher erschien „aus“
   (0) als leeres Feld. Gespeichert wird wie bisher die Zahl. Z-060.
+- Karten aus 1.x v1.64.0 (Akku-Steuerung 0.50.0): Im Prüfstand lässt sich eine erledigte Warnung je Automatik
+  **quittieren**. Sie wird grau und zählt nicht mehr fürs Urteil; eine neue Warnung ist wieder rot. Gemerkt wird das in
+  Home Assistant bei deinem Benutzer, 2.0 selbst speichert dafür nichts. Z-073.
 
 Behoben:
 
