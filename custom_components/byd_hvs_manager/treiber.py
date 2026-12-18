@@ -286,7 +286,7 @@ class Treiber:
 
     def wirksam(self) -> str:
         """Stufe, die gerade gilt: „Aktiv“ nur ohne eingeschaltete alte Automation (Z-031) – und nur, wenn sich das
-        prüfen lässt. Arbeitet der Treiber mit trockenen Steuer-Entitäten eines Übersetzers (Kostal, Stufe 3), bleibt er
+        prüfen lässt. Arbeitet der Treiber mit trockenen Steuer-Entitäten eines Übersetzers (Kostal/SMA, Stufe 3), bleibt er
         bei „Nur beobachten“ – sie schreiben nichts an den Wechselrichter."""
         s = self.stufe
         if s == STUFE_AKTIV:
@@ -491,7 +491,7 @@ class Treiber:
             return f"Nur beobachten – würde {name} ausführen" if de else f"Observe only – would run {name}"
         text = (f"Nur beobachten – würde {name} auf „{wert}“ stellen" if de
                 else f"Observe only – would set {name} to “{wert}”")
-        # Übersetzer (Kostal, Stufe 3): was er an den Wechselrichter schreiben würde – aus der Sicht dieses Treibers
+        # Übersetzer (Kostal/SMA, Stufe 3): was er an den Wechselrichter schreiben würde – aus der Sicht dieses Treibers
         if (wr := self._wr()) is not None and (u := wr.uebersetzen(s.entity_id, s.daten, self.welt.zustand)):
             text += f" – {u}"
         return text

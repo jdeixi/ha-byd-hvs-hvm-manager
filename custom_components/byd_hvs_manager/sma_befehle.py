@@ -1,7 +1,7 @@
 """SMA: Steuermodus + Watt → Register, die 2.0 schreiben **würde** (Stufe 3 des Testplans, „Nur beobachten“).
 
 Ohne Home Assistant und **ohne Schreibcode**: Hier entsteht nur die Liste (Register, Typ, Wert). In Stufe 3 wird daraus
-ein Logbuch-Text, gesendet wird nichts. Hängt sich über ``_Sma.befehle`` an das gemeinsame Gerüst (``wr_befehle``).
+ein Logbuch-Text, gesendet wird nichts. Hängt sich über ``wr_lesen._Sma.befehle`` an das gemeinsame Gerüst (``wr_befehle``).
 
 **Zwei Wege beim SMA** (Quellen: ``vorschau/wechselrichter-modbus/notizen/sma-kaco.md``):
 
@@ -24,6 +24,7 @@ from __future__ import annotations
 from typing import Any
 
 from .sma_lesen import BESTANDEN, NEIN, RUECKFALL_WERT
+from .wr_befehle import MODI, Vorgabe
 
 SOLLWERT_AN_AUS, SOLLWERT_W = 40151, 40149
 AN, AUS = 802, 803
@@ -35,10 +36,7 @@ NACHSCHREIBEN_S = 30
 ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART[0], LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,
                      NETZ_ZIEL})
 TYP = {SOLLWERT_W: "s32", NETZ_ZIEL: "s32"}  # alle anderen u32
-MODI = ("auto", "pv_charge_limit", "discharge_limit", "charge_and_discharge_limit", "charge_from_grid",
-        "discharge_to_grid", "block_discharging", "block_charging")
-
-Liste = list[tuple[int, str, float]]
+EINHEITEN = {r: "W" for r in (SOLLWERT_W, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)}  # 40151, 40236: Codes
 
 
 def _w(register: int, wert: float) -> tuple[int, str, float]:
@@ -60,30 +58,31 @@ def sollwert_erlaubt(probe: dict[str, Any] | None) -> bool:
     return bool(probe) and (probe.get("werte") or {}).get("rueckfall_art") == RUECKFALL_WERT
 
 
-def uebersetzen(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
-                jetzt: dict[str, Any] | None = None) -> tuple[Liste, int | None, str | None]:
-    """→ (Register-Liste, nachschreiben_s, Hinweis). Leere Liste + Hinweis = geht nicht (wie aufhören, mit Grund).
-    Liste mit ``nachschreiben_s`` None = einmal schreiben. ``jetzt`` (laufende Werte) braucht der SMA hier noch nicht."""
+def befehle(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
+            jetzt: dict[str, Any] | None = None) -> Vorgabe:
+    """Modus (die acht Werte von fronius_modbus) + Watt (netz_laden, netz_entladen, pv_grenze, entladegrenze) → Vorgabe.
+    Leere Liste + Hinweis = geht nicht, nichts geschrieben. Liste ohne ``nachschreiben_s`` = einmal schreiben.
+    ``jetzt`` (laufende Werte) braucht der SMA hier noch nicht."""
     if not probe or probe.get("zustand") != BESTANDEN:
-        return [], None, "probe_nicht_bestanden"
+        return Vorgabe([], None, "probe_nicht_bestanden")
     if (probe.get("werte") or {}).get("steuerung_verfuegbar") == NEIN:
-        return [], None, "steuerung_nicht_verfuegbar"
+        return Vorgabe([], None, "steuerung_nicht_verfuegbar")
     if modus not in MODI:
-        return [], None, "modus_unbekannt"
+        return Vorgabe([], None, "unbekannter_modus")
     sollwert = sollwert_erlaubt(probe)
     aus = [_w(SOLLWERT_AN_AUS, AUS)] if sollwert else []  # ein früherer Sollwert würde das Fenster verdecken
 
     if modus == "auto":  # Sollwert aus (falls 2.0 ihn benutzt haben kann), das Fenster läuft von selbst aus
-        return aus, None, None
+        return Vorgabe(aus, None, None)
 
     if modus in ("charge_from_grid", "discharge_to_grid"):
         laden = modus == "charge_from_grid"
         if not sollwert:
-            return [], None, "netzladen_braucht_rueckfallwert" if laden else "entladen_braucht_rueckfallwert"
+            return Vorgabe([], None, "sollwert_braucht_rueckfallwert")
         w = _watt(watt, "netz_laden" if laden else "netz_entladen")
         if w is None:
-            return [], None, "leistung_fehlt"
-        return [_w(SOLLWERT_AN_AUS, AN), _w(SOLLWERT_W, -w if laden else w)], NACHSCHREIBEN_S, None
+            return Vorgabe([], None, "leistung_fehlt")
+        return Vorgabe([_w(SOLLWERT_AN_AUS, AN), _w(SOLLWERT_W, -w if laden else w)], NACHSCHREIBEN_S, None)
 
     laden_max: int | None = FREI_W
     entladen_max: int | None = FREI_W
@@ -96,7 +95,7 @@ def uebersetzen(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
     if modus in ("discharge_limit", "charge_and_discharge_limit"):
         entladen_max = _watt(watt, "entladegrenze")
     if laden_max is None or entladen_max is None:
-        return [], None, "leistung_fehlt"
+        return Vorgabe([], None, "grenze_fehlt")
     fenster = [_w(*BETRIEBSART), _w(LADEN_MIN, 0), _w(LADEN_MAX, laden_max), _w(ENTLADEN_MIN, 0),
                _w(ENTLADEN_MAX, entladen_max), _w(NETZ_ZIEL, 0)]
-    return aus + fenster, NACHSCHREIBEN_S, None
+    return Vorgabe(aus + fenster, NACHSCHREIBEN_S, None)

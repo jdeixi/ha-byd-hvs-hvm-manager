@@ -1,4 +1,4 @@
-"""Zahl-Entität „Abfrageintervall“ – die Karte stellt sie ein (Knopf „⏱ Abfrage“). Mit Kostal dazu die trockenen
+"""Zahl-Entität „Abfrageintervall“ – die Karte stellt sie ein (Knopf „⏱ Abfrage“). Mit Kostal/SMA dazu die trockenen
 Netz-Lade-/Entladeleistungen des Übersetzers (Stufe 3, schreiben nie; siehe uebersetzer.py)."""
 
 from __future__ import annotations

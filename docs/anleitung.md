@@ -280,6 +280,12 @@ Gut zu wissen:
   zurückzufallen. `rueckfall_unbekannt` = ließ sich nicht lesen. `soc_weicht_ab` = Ladestand von SMA und byd_hvs liegen
   mehr als 10 Punkte auseinander. `geraetetyp_unbekannt` = kein Sunny Tripower Smart Energy aus der Liste.
 
+**Teststufe 3 – nur beobachten:** 2.0 legt dazu **SMA Speicher-Steuermodus**, **SMA Netz-Ladeleistung** und **SMA
+Netz-Entladeleistung** an. Sie schreiben nichts. Unter **Konfigurieren → Akku-Steuerung** eintragen (der Dialog schlägt
+sie vor), Stufe „Nur beobachten“. Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. „SMA: würde 40151 = 802,
+40149 = −500 W schreiben, alle 30 s neu“. Laden aus dem Netz und Entladen ins Netz rechnet 2.0 nur bei 41193 = 2507
+(Rückfallwert) durch, sonst steht der Grund dabei.
+
 ### Kostal Plenticore
 
 1. Im Web-Portal des Wechselrichters „Modbus / SunSpec (TCP)“ einschalten. Port 1502, Gerätenummer (Unit-ID) meist 71.

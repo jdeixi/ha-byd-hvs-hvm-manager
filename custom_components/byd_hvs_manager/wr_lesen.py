@@ -9,7 +9,7 @@ sie sind.
 Nur eine Verbindung zugleich (Sperre), je Durchgang auf und wieder zu. Die Adresse steht nirgends in Ergebnis, Logbuch
 oder Diagnose. Wechselt die Art, entfernt 2.0 die Lese-Entitäten der anderen Art (sie hat 2.0 selbst angelegt).
 
-**Übersetzer, Stufe 3 („Nur beobachten“, bisher nur Kostal):** Hat eine Art ``steuer_rollen``, legt 2.0 dafür trockene
+**Übersetzer, Stufe 3 („Nur beobachten“, Kostal und SMA):** Hat eine Art ``steuer_rollen``, legt 2.0 dafür trockene
 Steuer-Entitäten an (Auswahl „Speicher-Steuermodus“, Zahlen Netz-Lade-/Entladeleistung, siehe select.py/number.py). Sie
 halten nur ihren Zustand. ``uebersetzen`` macht daraus über ``befehle`` den Logbuch-Text, was der Übersetzer schreiben
 würde. **Es gibt keinen Schreib-Pfad.** Solange eine Steuer-Entität trocken ist, bleibt jeder Treiber, der sie beobachtet,
@@ -31,7 +31,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import kostal_befehle, kostal_lesen, sma_lesen, sungrow_lesen, wr_befehle
+from . import kostal_befehle, kostal_lesen, sma_befehle, sma_lesen, sungrow_lesen, wr_befehle
 from .ablauf import sprache
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, DOMAIN, WR_LESEN_TYPEN, WR_TAKT_S,
                     WR_VORGABEN)
@@ -93,6 +93,12 @@ class _Sma(_Art):
 
     def attribute(self, probe):
         return {"funktion_04": probe.get("funktion_04", [])}
+
+    steuer_rollen = ("steuermodus", "netz_laden", "netz_entladen")
+    einheiten = sma_befehle.EINHEITEN
+
+    def befehle(self, modus, watt, probe, jetzt):
+        return sma_befehle.befehle(modus, watt, probe, jetzt)
 
 
 class _Kostal(_Art):

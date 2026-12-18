@@ -1,4 +1,4 @@
-"""Trockene Steuer-Entitäten eines Übersetzers (bisher Kostal) – Stufe 3 des Testplans: „Nur beobachten“.
+"""Trockene Steuer-Entitäten eines Übersetzers (Kostal, SMA) – Stufe 3 des Testplans: „Nur beobachten“.
 
 Die Akku-Steuerung von 2.0 kennt nur die Entitäten von fronius_modbus: Auswahl „Speicher-Steuermodus“ und Zahlen
 „Netz-Ladeleistung“ / „Netz-Entladeleistung“. Für einen anderen Wechselrichter legt 2.0 gleich gebaute Entitäten an. In

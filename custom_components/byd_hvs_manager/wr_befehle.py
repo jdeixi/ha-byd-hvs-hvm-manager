@@ -1,13 +1,14 @@
 """Übersetzer für andere Wechselrichter: gemeinsame Form der Befehle – Stufe 3 des Testplans („Nur beobachten“).
 
 Ohne Home Assistant, damit die Unit-Tests es ohne HA prüfen. Je Hersteller gibt es eine reine Funktion
-``befehle(modus, watt, probe, jetzt) -> Vorgabe`` (Kostal: ``kostal_befehle``), aufgerufen über ``wr_lesen._Art.befehle``.
+``befehle(modus, watt, probe, jetzt) -> Vorgabe`` (Kostal: ``kostal_befehle``, SMA: ``sma_befehle``), aufgerufen über ``wr_lesen._Art.befehle``.
 
 **Hier wird nichts geschrieben.** ``Vorgabe`` sagt nur, was ein Übersetzer schreiben *würde*. In Stufe 3 wird daraus
 Logbuch-Text („Kostal: würde 1034 = −500 W schreiben“). Einen Schreib-Pfad gibt es nicht.
 
 Die Modi sind die acht Werte der Auswahl „Speicher-Steuermodus“ von fronius_modbus, damit die Steuerung von 2.0 keinen
-Unterschied merkt. Eine leere Liste heißt „aufhören“ (auto): Der Wechselrichter übernimmt wieder selbst.
+Unterschied merkt. Eine leere Liste ohne Hinweis heißt „aufhören“ (auto): Der Wechselrichter übernimmt wieder selbst.
+Eine leere Liste mit Hinweis heißt „geht nicht“: nichts geschrieben, der Hinweis sagt warum.
 """
 
 from __future__ import annotations
@@ -24,13 +25,21 @@ HINWEISE = {
                                "the inverter would ignore it, its battery control is not set to “external via Modbus”"),
     "grenze_fehlt": ("dafür fehlt die Grenze in Watt, nichts geschrieben", "the limit in watts is missing, nothing written"),
     "unbekannter_modus": ("unbekannter Modus, nichts geschrieben", "unknown mode, nothing written"),
+    # SMA (sma_befehle)
+    "probe_nicht_bestanden": ("die Lese-Probe ist nicht bestanden", "the read probe has not passed"),
+    "steuerung_nicht_verfuegbar": ("der Wechselrichter meldet die Steuerung als nicht verfügbar (31061)",
+                                   "the inverter reports control as not available (31061)"),
+    "sollwert_braucht_rueckfallwert": ("das geht nur mit Sollwert, und den nutzt 2.0 nur bei 41193 = 2507 (Rückfallwert)",
+                                       "this needs the setpoint, which 2.0 only uses with 41193 = 2507 (fallback value)"),
+    "leistung_fehlt": ("dafür fehlt die Leistung in Watt", "the power in watts is missing"),
 }
 
 
 @dataclass(frozen=True)
 class Vorgabe:
     """Was ein Übersetzer schreiben würde: (Register, Typ, Wert); ``nachschreiben_s``: so oft neu schreiben, solange der
-    Befehl gilt (None = gar nichts schreiben). ``hinweis``: ein Code aus ``HINWEISE`` oder None."""
+    Befehl gilt (None = nicht neu schreiben: die Liste einmal, eine leere gar nicht). ``hinweis``: ein Code aus
+    ``HINWEISE`` oder None."""
 
     schreiben: list[tuple[int, str, float]] = field(default_factory=list)
     nachschreiben_s: int | None = None
@@ -51,7 +60,7 @@ def beschreiben(v: Vorgabe, name: str, einheiten: dict[int, str], de: bool = Tru
         if v.nachschreiben_s:
             alle = f", alle {v.nachschreiben_s} s neu" if de else f", every {v.nachschreiben_s} s"
         text = f"{name}: würde {regs} schreiben{alle}" if de else f"{name}: would write {regs}{alle}"
-    elif v.hinweis in ("grenze_fehlt", "unbekannter_modus"):
+    elif v.hinweis:  # geht nicht (grenze_fehlt, unbekannter_modus, SMA-Gründe): nichts geschrieben
         text = f"{name}: würde nichts schreiben" if de else f"{name}: would write nothing"
     else:
         text = (f"{name}: würde nichts mehr schreiben, der Wechselrichter regelt nach seiner Wartezeit selbst" if de

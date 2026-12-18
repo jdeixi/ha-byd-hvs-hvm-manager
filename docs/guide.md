@@ -276,6 +276,12 @@ Good to know:
   back. `rueckfall_unbekannt` = could not be read. `soc_weicht_ab` = state of charge from SMA and byd_hvs differ by more
   than 10 points. `geraetetyp_unbekannt` = not a Sunny Tripower Smart Energy from the list.
 
+**Test stage 3 – observe only:** 2.0 also creates **SMA storage control mode**, **SMA grid charge power** and **SMA grid
+discharge power**. They write nothing. Enter them under **Configure → Battery control** (the dialog suggests them),
+stage “Observe only”. The logbook then shows what 2.0 would write, e.g. “SMA: would write 40151 = 802, 40149 = −500 W,
+every 30 s”. Charging from and discharging to the grid only work out with 41193 = 2507 (fallback value); otherwise the
+reason is shown.
+
 ### Kostal Plenticore
 
 1. Turn on “Modbus / SunSpec (TCP)” in the inverter's web portal. Port 1502, device number (unit ID) usually 71.

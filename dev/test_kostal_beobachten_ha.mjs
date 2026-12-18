@@ -2,7 +2,7 @@
 // ohne fronius_modbus, Kostal im Dialog „Wechselrichter“, Helfer anlegen, in der Akku-Steuerung die trockenen
 // Kostal-Steuer-Entitäten eintragen, Stufe „Nur beobachten“, Akku-Modus „Laden aus Netz“, Logbuch lesen.
 //   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_kostal_beobachten_ha.mjs <Ordner>
-// Prüft: trockene Entitäten nur bei Kostal (nicht SMA), Dialog schlägt sie vor, lehnt fremde Entitäten von 2.0 und „Aktiv“
+// Prüft: trockene Entitäten je Art (SMA hat eigene, beim Wechsel auf Kostal weg), Dialog schlägt sie vor, lehnt fremde Entitäten von 2.0 und „Aktiv“
 // ab; Logbuch „würde 1034 = −500 W schreiben“ samt Hinweis bei 1080 ≠ 2; von Hand gestellt dieselbe Zeile; Wechsel auf
 // Fronius räumt die Verweise weg – und dass über den ganzen Test keine einzige Schreib-Anfrage am Nachbau ankam. Dazu:
 // Helfer genau wie die Karte (Liste AKS_HELPERS aus akku-steuerung-card.js), „Sanftes Netzladen“ auf „Aktiv“ bleibt
@@ -74,11 +74,12 @@ const wrWahl = async (typ) => {
   return r;
 };
 
-// ---- SMA: keine Steuer-Entitäten (nur Kostal hat einen Übersetzer) ----
+// ---- SMA: eigene trockene Steuer-Entitäten (test_sma_beobachten_ha.mjs), keine von Kostal ----
 let r = await wrWahl("sma");
 check("SMA gewählt", r.type === "create_entry", r.type);
 await bis(() => id("sma_probe"), 30000);
-check("SMA: keine trockenen Steuer-Entitäten", !(await reg()).some((x) => /_(sma|kostal)_(steuermodus|netz_laden|netz_entladen)$/.test(x.unique_id)));
+check("SMA: nur die trockenen SMA-Steuer-Entitäten", (await bis(() => id("sma_steuermodus"), 20000)) &&
+  !(await reg()).some((x) => /_kostal_(steuermodus|netz_laden|netz_entladen)$/.test(x.unique_id)));
 
 // ---- Kostal wählen: Probe, trockene Entitäten ----
 r = await wrWahl("kostal");
@@ -88,6 +89,7 @@ const probe = await bis(async () => { const s = await zustand(probeId); return s
 check("Probe bestanden, Hinweis Steuerung nicht über Modbus", probe && J(probe.attributes.hinweise) === J(["steuerung_nicht_modbus"]),
   probe ? J(probe.attributes.hinweise) : "keine Probe");
 const SM = await bis(() => id("kostal_steuermodus"), 20000);
+check("Wechsel auf Kostal: SMA-Steuer-Entitäten weg", !(await reg()).some((x) => /_sma_(steuermodus|netz_laden|netz_entladen)$/.test(x.unique_id)));
 const NL = await id("kostal_netz_laden"), NE = await id("kostal_netz_entladen");
 check("trockene Entitäten angelegt, IDs enden wie bei fronius_modbus (Karten finden sie)", J([SM, NL, NE]) ===
   J(["select.kostal_speicher_steuermodus", "number.kostal_netz_ladeleistung", "number.kostal_netz_entladeleistung"]), J([SM, NL, NE]));

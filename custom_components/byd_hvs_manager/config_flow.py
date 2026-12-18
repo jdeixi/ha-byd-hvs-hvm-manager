@@ -124,7 +124,7 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
 
 
 # Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter. Gibt es die trockenen Entitäten
-# eines Übersetzers von 2.0 (Kostal, Stufe 3 – schreiben nie; uebersetzer.py), bietet die Auswahl nur sie an.
+# eines Übersetzers von 2.0 (Kostal/SMA, Stufe 3 – schreiben nie; uebersetzer.py), bietet die Auswahl nur sie an.
 _ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
           "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
 _ST_ROLLE = {opt: r for r, opt in wr_lesen.ROLLE_OPTION.items()}  # st_steuermodus → steuermodus …
