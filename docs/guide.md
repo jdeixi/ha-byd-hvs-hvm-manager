@@ -296,10 +296,10 @@ Good to know:
   charge with decimals matches the whole-number one). Until then they stay empty instead of showing wrong numbers.
 - Hints in the probe (attribute `hinweise`): `steuerung_nicht_modbus` = external battery control is not set to
   “Modbus”. Controlling it later would need this setting, usually with installer access. `steuerung_unbekannt` = could
-  not be read (older firmware or a first-generation Plenticore). `byte_reihenfolge` = the state of charge with decimals
-  does not match the whole-number one, so the byte order is probably wrong. Meter and AC power then stay empty.
-  Please report it. `soc_weicht_ab` = state
-  of charge from Kostal and byd_hvs differ by more than 10 points.
+  not be read (older firmware; a first-generation Plenticore with UI 01.30.12092 does read it). `byte_reihenfolge` =
+  the state of charge with decimals does not match the whole-number one, so the byte order is probably wrong. Meter
+  and AC power then stay empty. Please report it. `soc_weicht_ab` = state of charge from Kostal and byd_hvs
+  differ by more than 10 points.
 
 ### Sungrow SH-RT and SH-RS
 

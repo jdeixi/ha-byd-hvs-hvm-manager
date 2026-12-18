@@ -302,9 +302,9 @@ Gut zu wissen:
   hat (der Ladestand mit Kommastelle passt zum ganzen). Sonst bleiben sie leer, statt falsche Zahlen zu zeigen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_modbus` = die externe Batteriesteuerung steht nicht auf
   „Modbus“. Zum Steuern bräuchte es später diese Einstellung, meist mit dem Installateur-Zugang. `steuerung_unbekannt`
-  = ließ sich nicht lesen (ältere Firmware oder Plenticore der ersten Generation). `byte_reihenfolge` = der Ladestand
-  mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt vermutlich nicht. Zähler- und
-  AC-Leistung bleiben dann leer. Bitte melden.
+  = ließ sich nicht lesen (ältere Firmware; ein Plenticore der ersten Generation mit UI 01.30.12092 liest es).
+  `byte_reihenfolge` = der Ladestand mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt
+  vermutlich nicht. Zähler- und AC-Leistung bleiben dann leer. Bitte melden.
   `soc_weicht_ab` = Ladestand von Kostal und byd_hvs liegen mehr als 10 Punkte auseinander.
 
 ### Sungrow SH-RT und SH-RS
