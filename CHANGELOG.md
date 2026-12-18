@@ -1,6 +1,9 @@
 # Änderungen
 
-## 2.0.0b13 (in Arbeit)
+## 2.0.0b13 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten. Hast du bei byd_hvs das Abfrageintervall auf 30 bis 60 s gestellt und 2.0
+fragt ebenfalls ab (Dialog „Allgemein“, Abfrage nicht 0), stell byd_hvs zurück auf 600 s. Sonst ist nichts zu tun.
 
 Neu:
 
