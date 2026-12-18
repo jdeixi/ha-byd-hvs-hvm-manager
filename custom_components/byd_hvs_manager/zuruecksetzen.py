@@ -235,7 +235,9 @@ class Zuruecksetzen:
             if ZK.notstrom(self._z, r, self.hass.states.async_entity_ids("binary_sensor"))[0]:
                 self._ende("notstrom", [])
                 return
-            if preis_aktiv and ZK.merker(self._z, r.preis_merker).get("s") != "an":
+            # erst wenn es nicht mehr lädt und sein Treiber nicht mehr aufräumt: Die Option neu startet nur diesen Treiber
+            if preis_aktiv and ZK.merker(self._z, r.preis_merker).get("s") != "an" \
+                    and not getattr(self._treiber_von("preisladen"), "beschaeftigt", False):
                 self.hass.config_entries.async_update_entry(
                     self.entry, options={**self.entry.options, CONF_PREISLADEN_STUFE: STUFE_AUS})
                 self.stand.gestellt.append("preis")

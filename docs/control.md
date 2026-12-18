@@ -308,8 +308,8 @@ from the grid.
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
 - Every 14 days the battery may run completely empty once. Otherwise the state of charge of the BMS is no longer right
   at the bottom.
-- It works with the backup reserve. Without backup power set up, the inverter does not hold it
-  ([Requirements](#requirements)).
+- It works with the backup reserve. Without backup power set up, the inverter does not hold it (seen on
+  one system, [Requirements](#requirements)).
 
 ## Calibration aid
 
@@ -363,7 +363,7 @@ the inverter, not that of byd_hvs. As long as the reserve holds, the battery nev
 calibrate at the bottom.
 
 **Backup power set up?** The function works with the backup reserve. Without backup power set up, the inverter does not
-hold it ([Requirements](#requirements)).
+hold it (seen on one system, [Requirements](#requirements)).
 
 **Other inverters:** Any number in % works as the backup reserve, not only the one of fronius_modbus. The function was
 developed and observed only on a Fronius GEN24, never tested on other inverters.
@@ -471,12 +471,12 @@ power and battery limits if Home Assistant stops. The inverter then drops limits
 - **Check after the first real intervention:** is the storage control mode back to `auto` and the backup reserve at its
   old value?
 - **Stop everything:** button **Reset everything** on the device "BYD HVS/HVM Manager" (Settings → Devices & services,
-  admins only). It stops what is running, sets every stage "Active" to "Off", ends charge & hold and sets the mode to
-  **Automatic**. Charge brake, charge limit and discharge brake stay as they are; so does "Observe only". Every
-  function cleans up by itself, which takes up to 5 minutes. Only then does the logbook say "Reset done". It keeps
-  running in Home Assistant, even without an open page. The button puts the inverter back only through functions set
-  to "Active"; otherwise the logbook says "Not everything reset: Inverter". It does not work during backup power.
-  By hand: mode to **Automatic**, **end** charge & hold, set the stages in the card to "Off".
+  admins only). It stops what is running, sets every stage "Active" to "Off" (price-based grid charging too), ends
+  charge & hold and sets the mode to **Automatic**. Charge brake, charge limit and discharge brake stay as they are; so
+  does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then does the logbook say
+  "Reset done". It keeps running in Home Assistant, even without an open page. The button puts the inverter back only
+  through functions set to "Active"; otherwise the logbook says "Not everything reset: Inverter". It does not work
+  during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the stages in the card to "Off".
 - What can run side by side? The functions sort that out themselves: charge & hold never starts twice, the charge brake
   has priority, and in the battery modes "Charge from grid" and "Discharge" the others stay quiet.
 - **Hardly or never run on a real system in 1.x either:** winter care, balancing hold, charge limit, cap peaks, feed-in,

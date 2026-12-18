@@ -4,7 +4,8 @@
 // zurück ohne die 15 min von „nachholen“ – „aus“ zählt als Person), Stufen „Aktiv“ → „Aus“, Lade-Bremse, Lade-Grenze und
 // Entlade-Bremse bleiben, „Nur beobachten“ bleibt, zweiter Druck „läuft schon“, Logbuch; Akku-Steuerung nur „Nur beobachten“:
 // Wechselrichter weicht ab → nichts geschrieben, „nicht alles“; Akku-Steuerung „Aktiv“: nachgeholfen über ihren Treiber;
-// WebSocket-Befehl liest den Stand. Dauert etwa 10 Minuten.
+// WebSocket-Befehl liest den Stand; Netzladen nach Strompreis „Aktiv“ → Option „aus“; normaler Benutzer abgelehnt (Knopf und
+// Befehl). Dauert etwa 10 Minuten.
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -163,6 +164,55 @@ check("Geschrieben hat 2.0 (Steuermodus auto)", J(w4).includes("auto"), `${J(w4)
 // ---- 5) WebSocket-Befehl ----
 const ws = await ha.callWS({ type: `${NEU}/zuruecksetzen` });
 check("WebSocket: Stand des letzten Ablaufs", ws && ws.phase === s4.phase && ws.start === s4.start, J(ws));
+
+// ---- 6) Netzladen nach Strompreis „Aktiv“ (lädt nicht): Option geht auf „aus“ ----
+const pl = (await ha.callWS({ type: "config/entity_registry/list" })).find((e) => e.platform === NEU && e.unique_id === `${eintrag.entry_id}_preisladen_stufe`);
+// Quellen wie in test_preisladen_ha; Fenster nachts und Prognose hoch: lädt nicht
+await ha.fetchWithAuth("/api/states/sensor.test_strompreis", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: J({ state: "0.25", attributes: { unit_of_measurement: "€/kWh" } }) });
+await ha.fetchWithAuth("/api/states/sensor.test_pv_heute", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: J({ state: "30", attributes: { unit_of_measurement: "kWh" } }) });
+const r6 = await optionen("preisladen", { preisladen_stufe: "aktiv",
+  quellen: { pl_preis: "sensor.test_strompreis", pl_prognose_heute: "sensor.test_pv_heute" },
+  einstellungen: { pl_von: "03:00:00", pl_bis: "04:00:00", pl_stunden: 0.5, pl_ziel: 80, pl_prognose_max: 10, pl_abstand: 20 } });
+check("Dialog „Netzladen nach Strompreis“ gespeichert", r6.type === "create_entry", J(r6.errors || r6.message || r6.type));
+await sleep(3000);
+check("Netzladen nach Strompreis „Aktiv“", (await zustand(pl.entity_id)).state === "aktiv", (await zustand(pl.entity_id)).state);
+check("Druck (Strompreis)", (await druecken()) === "ok");
+check("Ablauf endet", await fertig(240), J(await stand()));
+const s6 = await stand();
+check("Strompreis: Option „aus“, gestellt „preis“", (await zustand(pl.entity_id)).state === "aus" && (s6.gestellt || []).includes("preis")
+  && ["fertig", "nachgeholfen"].includes(s6.phase), `${(await zustand(pl.entity_id)).state} ${J(s6)}`);
+const pl2 = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
+check("Eintrag danach geladen", pl2 && pl2.state === "loaded", pl2 && pl2.state);
+
+// ---- 7) Nur Admins: Knopf und Befehl lehnen einen normalen Benutzer ab (Testbenutzer im Wegwerf-HA) ----
+const un = `nutzer${Date.now()}`, pw = crypto.randomUUID();
+const nu = await ha.callWS({ type: "config/auth/create", name: "Kein Admin", group_ids: ["system-users"], local_only: false });
+await ha.callWS({ type: "config/auth_provider/homeassistant/create", user_id: nu.user.id, username: un, password: pw });
+const jpost = async (p, b) => (await fetch(URL0 + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(b) })).json();
+let lf = await jpost("/auth/login_flow", { client_id: URL0 + "/", handler: ["homeassistant", null], redirect_uri: URL0 + "/" });
+lf = await jpost(`/auth/login_flow/${lf.flow_id}`, { client_id: URL0 + "/", username: un, password: pw });
+const tok = (await (await fetch(URL0 + "/auth/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: `grant_type=authorization_code&code=${lf.result}&client_id=${encodeURIComponent(URL0 + "/")}` })).json()).access_token;
+if (check("Normaler Benutzer angemeldet", !!tok, J(lf).slice(0, 200))) {
+  const vorher7 = await stand();
+  const r7 = await fetch(URL0 + "/api/services/button/press", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` }, body: J({ entity_id: K }) });
+  const t7 = await r7.text(); await sleep(2000);
+  const nach7 = await stand();
+  check("Knopf als normaler Benutzer: abgelehnt, nichts gestartet", !r7.ok && nach7.start === vorher7.start && nach7.phase === vorher7.phase,
+    `${r7.status} ${t7.slice(0, 200)}`);
+  const w7 = await new Promise((ok) => {
+    const s = new WebSocket(URL0.replace("http", "ws") + "/api/websocket");
+    s.onmessage = (e) => { const m = JSON.parse(e.data);
+      if (m.type === "auth_required") s.send(J({ type: "auth", access_token: tok }));
+      else if (m.type === "auth_ok") s.send(J({ id: 1, type: `${NEU}/zuruecksetzen`, starten: true }));
+      else if (m.id === 1) { s.close(); ok(m); } };
+    s.onerror = () => ok({ success: false, error: { code: "verbindung" } });
+  });
+  check("Befehl als normaler Benutzer: abgelehnt", w7 && w7.success === false && (await stand()).start === vorher7.start, J(w7));
+}
 
 // aufräumen
 await steuerung("aus"); await halten("aus");

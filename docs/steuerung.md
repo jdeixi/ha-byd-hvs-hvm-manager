@@ -311,8 +311,8 @@ Netz.
 
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
 - Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
-- Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht
-  ([Voraussetzungen](#voraussetzungen)).
+- Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht (an einer
+  Anlage gesehen, [Voraussetzungen](#voraussetzungen)).
 
 ## Kalibrierhilfe
 
@@ -368,7 +368,7 @@ Wechselrichters nehmen, nicht den von byd_hvs. Solange die Reserve hält, wird d
 unten nicht.
 
 **Notstrom eingerichtet?** Die Funktion arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der
-Wechselrichter sie nicht ([Voraussetzungen](#voraussetzungen)).
+Wechselrichter sie nicht (an einer Anlage gesehen, [Voraussetzungen](#voraussetzungen)).
 
 **Andere Wechselrichter:** Als Notstromreserve geht jede Zahl in %, nicht nur die von fronius_modbus. Entwickelt und
 beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
@@ -479,13 +479,14 @@ Stunde nach dem Ausfall fallen.
 - **Erst beobachten, dann aktiv.** Jede Funktion ein paar Tage auf „Beobachten“ und das Logbuch ansehen.
 - **Nach dem ersten echten Eingriff nachsehen:** Steht der Speicher-Steuermodus wieder auf `auto` und die
   Notstromreserve auf ihrem alten Wert?
-- **Alles beenden:** Knopf **Alles zurücksetzen** am Gerät „BYD HVS/HVM Manager“ (Einstellungen → Geräte & Dienste,
-  nur für Admins). Er beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“, beendet Laden & Halten und stellt den
-  Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie sind; „Nur beobachten“ auch.
-  Jede Funktion räumt selbst auf, das dauert bis zu 5 Minuten. Erst dann steht im Logbuch „Zurückgesetzt“. Das läuft
-  in Home Assistant weiter, auch ohne offene Seite. Den Wechselrichter stellt der Knopf nur über Funktionen auf „Aktiv“
-  zurück; sonst steht „Nicht alles zurückgesetzt: Wechselrichter“ im Logbuch. Während Notstrom geht er nicht.
-  Von Hand geht es so: Modus auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der Karte auf „Aus“.
+- **Alles beenden:** Knopf **Alles zurücksetzen** am Gerät „BYD HVS/HVM Manager“ (Einstellungen → Geräte & Dienste, nur
+  für Admins). Er beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch Netzladen nach Strompreis), beendet
+  Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie
+  sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5 Minuten. Erst dann steht im Logbuch
+  „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne offene Seite. Den Wechselrichter stellt der Knopf nur
+  über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles zurückgesetzt: Wechselrichter“ im Logbuch. Während
+  Notstrom geht er nicht. Von Hand geht es so: Modus auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der
+  Karte auf „Aus“.
 - Was kann nebeneinander laufen? Das regeln die Funktionen selbst: Laden & Halten startet nie doppelt, die Lade-Bremse
   geht vor, und im Akku-Modus „Laden aus Netz“ oder „Entladen“ halten die anderen still.
 - **Auch in 1.x noch nicht oder kaum an einer Anlage gelaufen:** Winter-Schonung, Ausgleichs-Halten, Lade-Grenze,
