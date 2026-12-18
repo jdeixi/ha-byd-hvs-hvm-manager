@@ -8,6 +8,10 @@ Neu:
   Adresse liest 2.0 über Modbus TCP (Port 1502, Gerät 71) Ladestand und Leistungen und macht eine Lese-Probe (Sensor
   „Kostal-Lese-Probe“, Knopf zum Wiederholen). Die Probe meldet auch, ob die externe Batteriesteuerung über Modbus
   eingestellt ist. 2.0 schreibt nichts an den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Z-071.
+- Sungrow SH-RT/SH-RS nur lesen (Test): Im Dialog „Wechselrichter“ gibt es „Sungrow SH-RT/SH-RS – nur lesen (Test)“
+  (Port 502, Gerät 1, am besten über den LAN-Anschluss). Die Lese-Probe nennt das Modell (z. B. SH10RT-V112) und
+  meldet unter anderem, wenn der Mindest-Ladestand im Wechselrichter über dem Ladestand liegt. 2.0 schreibt nichts an
+  den Wechselrichter. Nur an einem nachgebauten Gerät getestet. Z-072.
 
 Geändert:
 

@@ -900,7 +900,7 @@
       },
       "wechselrichter": {
         "title": "Inverter",
-        "description": "For **Fronius** nothing changes.\n\n**SMA or Kostal (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the sensor **“SMA read probe”** or **“Kostal read probe”** (attributes). Repeat it with the button **“Start SMA read probe”** or **“Start Kostal read probe”**.",
+        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
         "data": {
           "wr_typ": "Inverter",
           "wr_host": "Address (IP or name)",
@@ -908,9 +908,9 @@
           "wr_geraet": "Modbus device number (unit ID)"
         },
         "data_description": {
-          "wr_host": "Only needed for SMA and Kostal.",
-          "wr_port": "SMA: usually 502. Kostal: 1502.",
-          "wr_geraet": "SMA: usually 3. Kostal: usually 71. If the values of the other make are here, 2.0 takes the right ones when saving."
+          "wr_host": "Only needed for SMA, Kostal and Sungrow.",
+          "wr_port": "SMA and Sungrow: usually 502. Kostal: 1502.",
+          "wr_geraet": "SMA: usually 3. Kostal: usually 71. Sungrow: usually 1. If the values of another make are here, 2.0 takes the right ones when saving."
         }
       }
     },
@@ -945,7 +945,7 @@
       "reserve_einheit": "Follow-down reserve: the backup reserve must be a number in %.",
       "reserve_wr_gefahr": "Follow-down reserve: the backup reserve belongs to {wr}. “Active” is not possible there (see “Other inverters” above). “Observe” works.",
       "reserve_anderer_wr": "Follow-down reserve: the backup reserve does not come from fronius_modbus. For “Active”, read the warning “Other inverters” and switch on “Other inverter: warning read”.",
-      "wr_host": "For SMA or Kostal, enter a valid address (IP address or network name)."
+      "wr_host": "For SMA, Kostal or Sungrow, enter a valid address (IP address or network name)."
     }
   },
   "issues": {
@@ -1241,6 +1241,26 @@
       },
       "kostal_ac_w": {
         "name": "Kostal AC power"
+      },
+      "sungrow_probe": {
+        "name": "Sungrow read probe",
+        "state": {
+          "bestanden": "Passed",
+          "nicht_bestanden": "Not passed",
+          "keine_verbindung": "No connection"
+        }
+      },
+      "sungrow_soc": {
+        "name": "Sungrow state of charge"
+      },
+      "sungrow_akku_w": {
+        "name": "Sungrow battery power"
+      },
+      "sungrow_netz_w": {
+        "name": "Sungrow meter power"
+      },
+      "sungrow_ac_w": {
+        "name": "Sungrow AC power"
       }
     },
     "button": {
@@ -1261,6 +1281,9 @@
       },
       "kostal_probe": {
         "name": "Start Kostal read probe"
+      },
+      "sungrow_probe": {
+        "name": "Start Sungrow read probe"
       }
     },
     "text": {
@@ -1322,7 +1345,8 @@
       "options": {
         "fronius": "Fronius (as before)",
         "sma": "SMA – read-only (test)",
-        "kostal": "Kostal Plenticore – read-only (test)"
+        "kostal": "Kostal Plenticore – read-only (test)",
+        "sungrow": "Sungrow SH-RT/SH-RS – read-only (test)"
       }
     }
   },

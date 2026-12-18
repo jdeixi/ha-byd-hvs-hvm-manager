@@ -255,10 +255,10 @@ der Marke „exp.“.
 
 ## Andere Wechselrichter (Test)
 
-Für Fronius gibt es hier nichts zu tun. Einen **SMA**- oder **Kostal-Plenticore**-Wechselrichter kann 2.0 testweise
-**nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das bisher nur an
-nachgebauten Geräten. Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA oder Kostal steuert,
-ist noch offen.
+Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
+2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das
+bisher nur an nachgebauten Geräten. Die Steuer-Funktionen von 2.0 bleiben für Fronius. Ob und wie 2.0 einen SMA,
+Kostal oder Sungrow steuert, ist noch offen.
 
 ### SMA
 
@@ -306,6 +306,36 @@ Gut zu wissen:
   mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt vermutlich nicht. Zähler- und
   AC-Leistung bleiben dann leer. Bitte melden.
   `soc_weicht_ab` = Ladestand von Kostal und byd_hvs liegen mehr als 10 Punkte auseinander.
+
+### Sungrow SH-RT und SH-RS
+
+1. Am besten den LAN-Anschluss des Wechselrichters nehmen, nicht den WLAN-Stick (WiNet-S). Am Stick ist Modbus TCP ab
+   Werk aus, und nach einem Firmware-Update blieb dort bei Nutzern der Ladestand hängen. Port 502, Gerätenummer meist 1.
+2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „Sungrow SH-RT/SH-RS – nur lesen
+   (Test)“, Adresse eintragen, speichern. Steht bei der Gerätenummer noch 3 oder 71, nimmt 2.0 selbst 1.
+3. 2.0 lädt neu und macht eine Lese-Probe. Sie dauert rund 20 Sekunden, weil 2.0 zwischen zwei Abfragen 1 Sekunde
+   wartet. Das Ergebnis steht im Sensor **Sungrow-Lese-Probe**, mit Modell (z. B. SH10RT-V112) und Firmware.
+   Wiederholen: Knopf **Sungrow-Lese-Probe starten**.
+4. Danach liest 2.0 alle 30 Sekunden **Sungrow Ladestand**, **Sungrow Akkuleistung** (minus = laden, plus =
+   entladen), **Sungrow Leistung am Zähler** (plus = Bezug, minus = Einspeisung) und **Sungrow AC-Leistung**.
+
+Gut zu wissen:
+
+- Der Sungrow nimmt nur wenige Modbus-Verbindungen zugleich an. Läuft schon eine Sungrow-Integration oder evcc, kann es
+  eng werden. Achte beim Testen darauf, ob dort Werte fehlen. Antwortet er gar nicht, fragt 2.0 erst nach 2 Minuten
+  wieder, weil der Sungrow nach Überlast eine Pause braucht.
+- „Bestanden“ hängt an Gerätekennung und Ladestand. Eine Seriennummer liest 2.0 nicht. Leistungen über 100 kW zeigt 2.0
+  nicht an, die Sensoren bleiben dann leer.
+- Hinweise in der Probe (Attribut `hinweise`): `akku_w_alte_firmware` = die Firmware kennt das Register für die
+  Akkuleistung noch nicht, „Sungrow Akkuleistung“ bleibt leer. `byte_reihenfolge` = die Leistungen ergeben keinen
+  Sinn. Bitte melden. `leistung_unplausibel` = eine einzelne Leistung liegt über 100 kW, ihr Sensor bleibt leer.
+  `ems_nicht_eigenverbrauch` = der Wechselrichter steht nicht auf Eigenverbrauch, vielleicht steuert ihn schon ein
+  anderes Programm. `min_soc_ueber_ladestand` = der Mindest-Ladestand im Wechselrichter liegt über dem Ladestand, dann
+  lädt der Sungrow mit voller Leistung aus dem Netz nach. `geraetetyp_unbekannt` = kein SH-RT/SH-RS aus der Liste.
+  `soc_weicht_ab` = Ladestand von Sungrow und byd_hvs liegen mehr als 10 Punkte auseinander. So fiel bei Nutzern der
+  hängende Ladestand über den WLAN-Stick auf.
+- Akku: Sungrows eigene Kompatibilitätsliste (Version 4.3 vom 01.06.2026) nennt für alle SH-RT-Versionen (auch V112 und
+  -20) BYD HVS 5.1–12.8 und HVM 11.0–22.1. HVM 8.3 steht dort nicht. BYDs eigene Liste nennt nur „SH…RT“ ohne V112.
 
 ### Fehlersuche
 

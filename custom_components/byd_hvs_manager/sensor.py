@@ -435,11 +435,7 @@ class WrProbeSensor(SensorEntity):
         p = rt.probe
         a = {"zeit": rt.probe_zeit.isoformat() if rt.probe_zeit else None, "modell": p.get("modell"),
              "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"]}
-        if rt.typ == "sma":
-            a["funktion_04"] = p.get("funktion_04", [])
-        else:
-            a["firmware"] = p.get("firmware")
-            a["reihenfolge"] = p.get("reihenfolge")
+        a.update(rt.art.attribute(p))  # je Hersteller (SMA: funktion_04; Kostal: firmware, reihenfolge; Sungrow: firmware)
         return {**a, "fehler": p["fehler"], "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
 
 
@@ -448,8 +444,8 @@ _WR_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → E
     "laden_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-up"),
     "entladen_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-down"),
     "ac_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:solar-power-variant"),
-    "akku_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-sync"),  # Kostal: minus = laden, plus = entladen
-    "netz_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:transmission-tower"),  # Kostal: Leistung am Zähler
+    "akku_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-sync"),  # minus = laden, plus = entladen
+    "netz_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:transmission-tower"),  # Kostal, Sungrow: am Zähler
 }
 
 

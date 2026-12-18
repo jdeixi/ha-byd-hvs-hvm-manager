@@ -1,8 +1,9 @@
-"""Andere Wechselrichter nur lesen: SMA (Z-069) und Kostal Plenticore (Z-071), Stufe 2 des Testplans.
+"""Andere Wechselrichter nur lesen: SMA (Z-069), Kostal Plenticore (Z-071) und Sungrow (Z-072), Stufe 2 des Testplans.
 
-Ist im Dialog „Wechselrichter“ SMA oder Kostal mit Adresse eingetragen, liest 2.0 nach dem Start von Home Assistant
+Ist im Dialog „Wechselrichter“ SMA, Kostal oder Sungrow mit Adresse eingetragen, liest 2.0 nach dem Start von Home Assistant
 einmal die Lese-Probe (alle Register des Herstellers) und danach alle ``WR_TAKT_S`` Sekunden Ladestand und Leistungen.
-**Es schreibt nie** – ``sma_lesen`` und ``kostal_lesen`` kennen nur Lesen. Die übrigen Funktionen von 2.0 bleiben, wie
+**Es schreibt nie** – ``sma_lesen``, ``kostal_lesen`` und ``sungrow_lesen`` kennen nur Lesen. Was je Hersteller anders
+ist, steht in einer eigenen Klasse (``ARTEN``), damit eine neue Art nie still im Zweig einer anderen landet. Die übrigen Funktionen von 2.0 bleiben, wie
 sie sind.
 
 Nur eine Verbindung zugleich (Sperre), je Durchgang auf und wieder zu. Die Adresse steht nirgends in Ergebnis, Logbuch
@@ -24,14 +25,109 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import kostal_lesen, sma_lesen
+from . import kostal_lesen, sma_lesen, sungrow_lesen
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, DOMAIN, WR_LESEN_TYPEN, WR_TAKT_S,
                     WR_VORGABEN)
 
 _LOGGER = logging.getLogger(__name__)
 SOC_VORGABE = "sensor.byd_state_of_charge"
-NAME = {"sma": "SMA", "kostal": "Kostal"}
-MODUL = {"sma": sma_lesen, "kostal": kostal_lesen}
+
+
+class _Art:
+    """Was je Hersteller anders ist. ``wiederholen_s``: hat das Gerät zuletzt gar nicht geantwortet (Probe oder laufendes
+    Lesen), frühestens nach so vielen Sekunden wieder fragen (0 = bei jedem Takt). Der Knopf fragt immer."""
+
+    name = ""
+    modul: Any = None
+    wiederholen_s = 0
+
+    async def lesen(self, ziel: tuple[str, str, int, int], namen: tuple[str, ...],
+                    probe: bool) -> tuple[dict[str, Any], list[str], str | None]:
+        raise NotImplementedError
+
+    def bewerten(self, werte: dict[str, Any], fehlt: list[str], fehler: str | None,
+                 byd_soc: float | None) -> dict[str, Any]:
+        raise NotImplementedError
+
+    def sensoren(self, werte: dict[str, Any]) -> dict[str, Any]:
+        """Welche Werte in die Sensoren dürfen (Rest bleibt leer)."""
+        return werte
+
+    def attribute(self, probe: dict[str, Any]) -> dict[str, Any]:
+        """Zusätzliche Attribute des Probe-Sensors."""
+        return {}
+
+
+class _Sma(_Art):
+    name, modul = "SMA", sma_lesen
+
+    def __init__(self) -> None:
+        self.funktionen: dict[str, int] = {}  # Register, die das Gerät nur mit 04 liefert (aus der Probe)
+
+    async def lesen(self, ziel, namen, probe):
+        _t, host, port, geraet = ziel
+        if probe:
+            werte, fehlt, fehler, self.funktionen = await sma_lesen.durchgang(host, port, geraet, namen,
+                                                                             funktion_04=True)
+        else:
+            werte, fehlt, fehler, _ = await sma_lesen.durchgang(host, port, geraet, namen, funktionen=self.funktionen)
+        return werte, fehlt, fehler
+
+    def bewerten(self, werte, fehlt, fehler, byd_soc):
+        return sma_lesen.bewerten(werte, fehlt, fehler, byd_soc, self.funktionen)
+
+    def attribute(self, probe):
+        return {"funktion_04": probe.get("funktion_04", [])}
+
+
+class _Kostal(_Art):
+    name, modul = "Kostal", kostal_lesen
+
+    def __init__(self) -> None:
+        self.dekoder = kostal_lesen.Dekoder()  # merkt sich die Byte-Reihenfolge aus der Probe
+
+    async def lesen(self, ziel, namen, probe):
+        _t, host, port, geraet = ziel
+        if probe:
+            self.dekoder = kostal_lesen.Dekoder()
+        elif not self.dekoder.geprueft:  # Wortfolge nicht bestätigt: keine Float32-Register lesen
+            namen = tuple(n for n in namen if n not in kostal_lesen.F32)
+        werte, fehlt, fehler = await kostal_lesen.lesen(host, port, geraet, namen, self.dekoder)
+        if probe:
+            self.dekoder.geprueft = kostal_lesen.wortfolge_geprueft(werte)
+        return werte, fehlt, fehler
+
+    def bewerten(self, werte, fehlt, fehler, byd_soc):
+        return kostal_lesen.bewerten(werte, fehlt, fehler, byd_soc)
+
+    def sensoren(self, werte):  # Float32 nur mit bestätigter Wortfolge, sonst leer
+        return kostal_lesen.veroeffentlichen(werte, self.dekoder.geprueft)
+
+    def attribute(self, probe):
+        return {"firmware": probe.get("firmware"), "reihenfolge": probe.get("reihenfolge")}
+
+
+class _Sungrow(_Art):
+    name, modul = "Sungrow", sungrow_lesen
+    wiederholen_s = 120  # nach Überlast braucht der Sungrow etwa 90 s Ruhe
+
+    async def lesen(self, ziel, namen, probe):
+        _t, host, port, geraet = ziel
+        return await sungrow_lesen.lesen(host, port, geraet, namen)
+
+    def bewerten(self, werte, fehlt, fehler, byd_soc):
+        return sungrow_lesen.bewerten(werte, fehlt, fehler, byd_soc)
+
+    def sensoren(self, werte):  # unplausible 32-Bit-Leistungen leer statt einer falschen Zahl
+        return sungrow_lesen.veroeffentlichen(werte)
+
+    def attribute(self, probe):
+        return {"firmware": probe.get("firmware")}
+
+
+ARTEN: dict[str, type[_Art]] = {"sma": _Sma, "kostal": _Kostal, "sungrow": _Sungrow}
+NAME = {t: a.name for t, a in ARTEN.items()}
+MODUL = {t: a.modul for t, a in ARTEN.items()}
 
 
 def einstellungen(options: dict[str, Any]) -> tuple[str, str, int, int] | None:
@@ -67,7 +163,8 @@ class WrLesen:
         self.hass, self.entry = hass, entry
         self.ziel = einstellungen(dict(entry.options))
         self.typ: str | None = self.ziel[0] if self.ziel else None
-        self.modul = MODUL[self.typ] if self.typ else None
+        self.art: _Art | None = ARTEN[self.typ]() if self.typ else None
+        self.modul = self.art.modul if self.art else None
         self.probe: dict[str, Any] | None = None
         self.probe_zeit: datetime | None = None
         self.werte: dict[str, Any] = {}
@@ -77,9 +174,8 @@ class WrLesen:
         self._unsubs: list[Callable[[], None]] = []
         self._hoerer: list[Callable[[], None]] = []
         self._fehler_gemeldet: str | None = None
+        self._stumm_seit: datetime | None = None  # letzter Durchgang ganz ohne Antwort
         self._gestoppt = False
-        self.funktionen: dict[str, int] = {}  # SMA: Register, die das Gerät nur mit 04 liefert (aus der Probe)
-        self.dekoder = kostal_lesen.Dekoder()  # Kostal: merkt sich die Byte-Reihenfolge aus der Probe
 
     @property
     def aktiv(self) -> bool:
@@ -124,23 +220,8 @@ class WrLesen:
             return None
 
     async def _lesen(self, namen: tuple[str, ...], probe: bool) -> tuple[dict[str, Any], list[str], str | None]:
-        assert self.ziel is not None
-        _typ, host, port, geraet = self.ziel
-        if self.typ == "kostal":
-            if probe:
-                self.dekoder = kostal_lesen.Dekoder()
-            elif not self.dekoder.geprueft:  # Wortfolge nicht bestätigt: keine Float32-Register lesen
-                namen = tuple(n for n in namen if n not in kostal_lesen.F32)
-            werte, fehlt, fehler = await kostal_lesen.lesen(host, port, geraet, namen, self.dekoder)
-            if probe:
-                self.dekoder.geprueft = kostal_lesen.wortfolge_geprueft(werte)
-            return werte, fehlt, fehler
-        if probe:
-            werte, fehlt, fehler, mit_04 = await sma_lesen.durchgang(host, port, geraet, namen, funktion_04=True)
-            self.funktionen = mit_04
-        else:
-            werte, fehlt, fehler, _ = await sma_lesen.durchgang(host, port, geraet, namen, funktionen=self.funktionen)
-        return werte, fehlt, fehler
+        assert self.ziel is not None and self.art is not None
+        return await self.art.lesen(self.ziel, namen, probe)
 
     async def async_probe(self) -> dict[str, Any] | None:
         """Lese-Probe: alle Register einmal (SMA mit Versuch über Funktion 04). Ergebnis ohne Adresse."""
@@ -150,10 +231,8 @@ class WrLesen:
             werte, fehlt, fehler = await self._lesen(self.modul.PROBE, True)
         if self._gestoppt:
             return None
-        if self.typ == "kostal":
-            self.probe = kostal_lesen.bewerten(werte, fehlt, fehler, self._byd_soc())
-        else:
-            self.probe = sma_lesen.bewerten(werte, fehlt, fehler, self._byd_soc(), self.funktionen)
+        assert self.art is not None
+        self.probe = self.art.bewerten(werte, fehlt, fehler, self._byd_soc())
         self.probe_zeit = dt_util.now()
         _LOGGER.info("%s-Lese-Probe: %s, Hinweise %s, nicht lesbar %s", NAME[self.typ], self.probe["zustand"],
                      self.probe["hinweise"], self.probe["nicht_lesbar"])
@@ -161,8 +240,11 @@ class WrLesen:
         return self.probe
 
     async def _takt(self, _now: datetime) -> None:
-        if self.ziel is None or self.modul is None or self._sperre.locked() or self._gestoppt:
+        if self.ziel is None or self.art is None or self.modul is None or self._sperre.locked() or self._gestoppt:
             return
+        if (self.art.wiederholen_s and self._stumm_seit is not None
+                and (dt_util.now() - self._stumm_seit).total_seconds() < self.art.wiederholen_s):
+            return  # zuletzt gar keine Antwort: Pause je Art (Sungrow braucht nach Überlast Ruhe)
         if self.probe is None or self.probe["zustand"] == sma_lesen.KEINE_VERBINDUNG:
             await self.async_probe()  # Gerät war nicht erreichbar (etwa beim Start): Probe wiederholen, nicht nur Werte
             return
@@ -172,9 +254,9 @@ class WrLesen:
             self._uebernehmen(werte, fehler)
 
     def _uebernehmen(self, werte: dict[str, Any], fehler: str | None) -> None:
-        assert self.modul is not None
-        if self.typ == "kostal":  # Float32 nur mit bestätigter Wortfolge, sonst leer
-            werte = kostal_lesen.veroeffentlichen(werte, self.dekoder.geprueft)
+        assert self.modul is not None and self.art is not None
+        self._stumm_seit = dt_util.now() if fehler and not werte else None
+        werte = self.art.sensoren(werte)
         for k in self.modul.MESSEN:  # nicht gelesen = unbekannt, nie der alte Wert
             self.werte[k] = werte.get(k)
         self.fehler = fehler

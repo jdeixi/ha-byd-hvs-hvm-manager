@@ -900,7 +900,7 @@
       },
       "wechselrichter": {
         "title": "Wechselrichter",
-        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA oder Kostal (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„SMA-Lese-Probe“** bzw. **„Kostal-Lese-Probe“** (Attribute). Wiederholen mit dem Knopf **„SMA-Lese-Probe starten“** bzw. **„Kostal-Lese-Probe starten“**.",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
         "data": {
           "wr_typ": "Wechselrichter",
           "wr_host": "Adresse (IP oder Name)",
@@ -908,9 +908,9 @@
           "wr_geraet": "Modbus-Gerätenummer (Unit-ID)"
         },
         "data_description": {
-          "wr_host": "Nur für SMA und Kostal nötig.",
-          "wr_port": "SMA: meist 502. Kostal: 1502.",
-          "wr_geraet": "SMA: meist 3. Kostal: meist 71. Stehen hier die Werte des anderen Herstellers, nimmt 2.0 beim Speichern die passenden."
+          "wr_host": "Nur für SMA, Kostal und Sungrow nötig.",
+          "wr_port": "SMA und Sungrow: meist 502. Kostal: 1502.",
+          "wr_geraet": "SMA: meist 3. Kostal: meist 71. Sungrow: meist 1. Stehen hier die Werte eines anderen Herstellers, nimmt 2.0 beim Speichern die passenden."
         }
       }
     },
@@ -945,7 +945,7 @@
       "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
       "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
       "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
-      "wr_host": "Für SMA oder Kostal eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
+      "wr_host": "Für SMA, Kostal oder Sungrow eine gültige Adresse eintragen (IP-Adresse oder Name im Netz)."
     }
   },
   "issues": {
@@ -1241,6 +1241,26 @@
       },
       "kostal_ac_w": {
         "name": "Kostal AC-Leistung"
+      },
+      "sungrow_probe": {
+        "name": "Sungrow-Lese-Probe",
+        "state": {
+          "bestanden": "Bestanden",
+          "nicht_bestanden": "Nicht bestanden",
+          "keine_verbindung": "Keine Verbindung"
+        }
+      },
+      "sungrow_soc": {
+        "name": "Sungrow Ladestand"
+      },
+      "sungrow_akku_w": {
+        "name": "Sungrow Akkuleistung"
+      },
+      "sungrow_netz_w": {
+        "name": "Sungrow Leistung am Zähler"
+      },
+      "sungrow_ac_w": {
+        "name": "Sungrow AC-Leistung"
       }
     },
     "button": {
@@ -1261,6 +1281,9 @@
       },
       "kostal_probe": {
         "name": "Kostal-Lese-Probe starten"
+      },
+      "sungrow_probe": {
+        "name": "Sungrow-Lese-Probe starten"
       }
     },
     "text": {
@@ -1322,7 +1345,8 @@
       "options": {
         "fronius": "Fronius (wie bisher)",
         "sma": "SMA – nur lesen (Test)",
-        "kostal": "Kostal Plenticore – nur lesen (Test)"
+        "kostal": "Kostal Plenticore – nur lesen (Test)",
+        "sungrow": "Sungrow SH-RT/SH-RS – nur lesen (Test)"
       }
     }
   },

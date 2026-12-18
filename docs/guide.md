@@ -251,9 +251,10 @@ Checked on an HVS only.
 
 ## Other inverters (test)
 
-For Fronius there is nothing to do here. 2.0 can **read** an **SMA** or **Kostal Plenticore** inverter as a test: state
-of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated devices. The
-control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA or Kostal is still open.
+For Fronius there is nothing to do here. 2.0 can **read** an **SMA**, **Kostal Plenticore** or **Sungrow** inverter as
+a test: state of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated
+devices. The control functions of 2.0 stay Fronius functions. Whether and how 2.0 will control an SMA, Kostal or
+Sungrow is still open.
 
 ### SMA
 
@@ -299,6 +300,36 @@ Good to know:
   does not match the whole-number one, so the byte order is probably wrong. Meter and AC power then stay empty.
   Please report it. `soc_weicht_ab` = state
   of charge from Kostal and byd_hvs differ by more than 10 points.
+
+### Sungrow SH-RT and SH-RS
+
+1. Best use the inverter's LAN port, not the Wi-Fi stick (WiNet-S). On the stick Modbus TCP is off from the factory,
+   and after a firmware update some users saw the state of charge get stuck there. Port 502, device number usually 1.
+2. **Devices & services → BYD HVS/HVM Manager → Configure → Inverter** → “Sungrow SH-RT/SH-RS – read-only (test)”,
+   enter the address, save. If the device number still says 3 or 71, 2.0 takes 1 by itself.
+3. 2.0 reloads and runs a read probe. It takes about 20 seconds, because 2.0 waits 1 second between two reads. The
+   result is in the sensor **Sungrow read probe**, with model (e.g. SH10RT-V112) and firmware. To repeat it: button
+   **Start Sungrow read probe**.
+4. After that 2.0 reads **Sungrow state of charge**, **Sungrow battery power** (minus = charging, plus = discharging),
+   **Sungrow meter power** (plus = import, minus = export) and **Sungrow AC power** every 30 seconds.
+
+Good to know:
+
+- The Sungrow only accepts a few Modbus connections at once. If a Sungrow integration or evcc is already running, it may
+  get tight. While testing, watch whether values go missing there. If it does not answer at all, 2.0 only asks again
+  after 2 minutes, because the Sungrow needs a pause after overload.
+- “Passed” depends on device code and state of charge. 2.0 does not read a serial number. Power above 100 kW is not
+  shown; the sensors then stay empty.
+- Hints in the probe (attribute `hinweise`): `akku_w_alte_firmware` = the firmware does not know the battery power
+  register yet, “Sungrow battery power” stays empty. `byte_reihenfolge` = the power values make no sense. Please
+  report it. `leistung_unplausibel` = a single power value is above 100 kW, its sensor stays empty.
+  `ems_nicht_eigenverbrauch` = the inverter is not in self-consumption mode, maybe another program already controls
+  it. `min_soc_ueber_ladestand` = the minimum state of charge in the inverter is above the state of charge; then the
+  Sungrow charges from the grid at full power. `geraetetyp_unbekannt` = not an SH-RT/SH-RS from the list.
+  `soc_weicht_ab` = state of charge from Sungrow and byd_hvs differ by more than 10 points. That is how users noticed
+  the stuck state of charge over the Wi-Fi stick.
+- Battery: Sungrow's own compatibility list (version 4.3 of 01.06.2026) names BYD HVS 5.1–12.8 and HVM 11.0–22.1 for
+  all SH-RT versions (V112 and -20 included). HVM 8.3 is not there. BYD's own list only names “SH…RT” without V112.
 
 ### Troubleshooting
 

@@ -54,7 +54,7 @@ async function wrDialog(eingabe) {
 const vorgaben = (f) => J(f.data_schema.map((k) => [k.name, k.default ?? null]));
 const leer = await wrDialog();
 const arten = ((leer.data_schema.find((k) => k.name === "wr_typ") || {}).selector || {}).select?.options;
-check("Dialog: Kostal in der Liste", J(arten) === J(["fronius", "sma", "kostal"]), J(arten));
+check("Dialog: Kostal in der Liste", J(arten) === J(["fronius", "sma", "kostal", "sungrow"]), J(arten));
 let r = await wrDialog({ wr_typ: "kostal", wr_host: "", wr_port: 502, wr_geraet: 3 });
 check("Kostal ohne Adresse: Fehler", r.type === "form" && (r.errors || {}).wr_host === "wr_host", `${r.type} ${J(r.errors)}`);
 r = await wrDialog({ wr_typ: "kostal", wr_host: "kein name!", wr_port: 502, wr_geraet: 3 });
