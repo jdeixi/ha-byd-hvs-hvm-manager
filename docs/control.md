@@ -76,8 +76,8 @@ their stage only in the menu.
 - **With web access:** enter user and password of the Fronius web interface in fronius_modbus. Only then is there a
   **backup reserve**. Charge & hold needs it, and many other functions with it.
 - **Backup power** (PV Point or Full Backup) if the battery is to supply the house during a power cut. The inverter
-  probably also needs it to **hold the backup reserve**: on one system without backup power set up, the battery
-  discharged below it. This is not proven.
+  also needs it to **hold the backup reserve**: on one system without backup power set up, the battery discharged below
+  it. With PV Point it held the reserve all night. Seen on one system; the SoC mode was changed at the same time.
 
 > **Only one controller.** No second program may control the storage via Modbus, e.g. evcc or the charging power limit
 > of the BYD-Logger. No schedule in the inverter either. Otherwise they overwrite each other.
@@ -308,7 +308,7 @@ from the grid.
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
 - Every 14 days the battery may run completely empty once. Otherwise the state of charge of the BMS is no longer right
   at the bottom.
-- It works with the backup reserve. Without backup power set up, the inverter probably does not hold it
+- It works with the backup reserve. Without backup power set up, the inverter does not hold it
   ([Requirements](#requirements)).
 
 ## Calibration aid
@@ -362,8 +362,8 @@ as soon as the state of charge falls below the reserve. And that falls by itself
 the inverter, not that of byd_hvs. As long as the reserve holds, the battery never runs empty, and the BMS does not
 calibrate at the bottom.
 
-**Backup power set up?** The function works with the backup reserve. Without backup power set up, the inverter probably
-does not hold it ([Requirements](#requirements)).
+**Backup power set up?** The function works with the backup reserve. Without backup power set up, the inverter does not
+hold it ([Requirements](#requirements)).
 
 **Other inverters:** Any number in % works as the backup reserve, not only the one of fronius_modbus. The function was
 developed and observed only on a Fronius GEN24, never tested on other inverters.
@@ -551,7 +551,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |
 | "Backup reserve not found" | fronius_modbus needs web access. |
 | Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. |
-| "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it; why is not proven. First: is backup power (PV Point or Full Backup) set up on the inverter? Without it, one inverter did not hold it. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
+| "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it. First: is backup power (PV Point or Full Backup) set up on the inverter? Without it, one inverter did not hold it; with PV Point it did. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
 | Charge brake or charge limit does not act | Only in the battery mode "Automatic", only when charging from PV, only with both stages on "Active". |
 | Peak loads: no bars | Menu → Peak loads must be on. The first value comes after a full quarter-hour. |
 | The "Self-consumption" part is missing | fronius_modbus needs web access. |

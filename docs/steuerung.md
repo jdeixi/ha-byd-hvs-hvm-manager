@@ -75,9 +75,10 @@ Meldungen und Wochenbericht.
   eingebaute Integration „Fronius“ reicht nicht: Ihr fehlt zum Beispiel die Notstromreserve.
 - **Mit Web-Zugang:** In fronius_modbus Benutzer und Passwort der Fronius-Oberfläche eintragen. Nur dann gibt es die
   **Notstromreserve**. Die braucht Laden & Halten, und mit ihm viele andere Funktionen.
-- **Notstrom** (PV Point oder Full Backup), wenn der Akku bei einem Stromausfall das Haus versorgen soll. Vermutlich
-  braucht ihn der Wechselrichter auch, um die **Notstromreserve zu halten**: An einer Anlage ohne eingerichteten Notstrom
-  entlud der Akku darunter. Belegt ist das nicht.
+- **Notstrom** (PV Point oder Full Backup), wenn der Akku bei einem Stromausfall das Haus versorgen soll. Den braucht
+  der Wechselrichter auch, um die **Notstromreserve zu halten**: An einer Anlage entlud der Akku ohne eingerichteten
+  Notstrom darunter. Mit PV Point hielt er sie die ganze Nacht. Gesehen an einer Anlage; dabei wurde auch der SoC-Modus
+  umgestellt.
 
 > **Nur eine Steuerung.** Kein zweites Programm darf den Speicher über Modbus steuern, z. B. evcc oder die
 > Ladeleistungsbegrenzung des BYD-Loggers. Auch kein Zeitplan im Wechselrichter. Sonst überschreiben sie sich
@@ -310,7 +311,7 @@ Netz.
 
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
 - Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
-- Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie vermutlich nicht
+- Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht
   ([Voraussetzungen](#voraussetzungen)).
 
 ## Kalibrierhilfe
@@ -367,7 +368,7 @@ Wechselrichters nehmen, nicht den von byd_hvs. Solange die Reserve hält, wird d
 unten nicht.
 
 **Notstrom eingerichtet?** Die Funktion arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der
-Wechselrichter sie vermutlich nicht ([Voraussetzungen](#voraussetzungen)).
+Wechselrichter sie nicht ([Voraussetzungen](#voraussetzungen)).
 
 **Andere Wechselrichter:** Als Notstromreserve geht jede Zahl in %, nicht nur die von fronius_modbus. Entwickelt und
 beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
@@ -559,7 +560,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
 | „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
-| „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht; warum, ist nicht belegt. Zuerst: Ist am Wechselrichter Notstrom (PV Point oder Full Backup) eingerichtet? Ohne hielt er sie an einer Anlage nicht. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
+| „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht. Zuerst: Ist am Wechselrichter Notstrom (PV Point oder Full Backup) eingerichtet? Ohne hielt er sie an einer Anlage nicht, mit PV Point schon. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
 | Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |
 | Lastspitzen: keine Balken | Menü → Lastspitzen muss an sein. Der erste Wert kommt nach einer vollen Viertelstunde. |
 | Teil „Eigenverbrauch“ fehlt | fronius_modbus braucht den Web-Zugang. |

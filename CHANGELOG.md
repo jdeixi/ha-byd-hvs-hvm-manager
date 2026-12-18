@@ -21,6 +21,8 @@ Neu:
 
 Geändert:
 
+- Doku Akku-Steuerung: Notstrom ist nötig, damit der Wechselrichter die Notstromreserve hält – jetzt an einer Anlage
+  gesehen (ohne Notstrom entlud der Akku darunter, mit PV Point hielt er sie die ganze Nacht). Vorher „vermutlich“. Z-068.
 - SMA nur lesen: Wechselst du im Dialog „Wechselrichter“ die Art (etwa zurück auf Fronius), entfernt 2.0 die
   Lese-Sensoren und den Knopf der anderen Art, statt sie als „nicht verfügbar“ stehen zu lassen. Steht bei Port oder
   Gerätenummer der Wert des anderen Herstellers, nimmt 2.0 beim Speichern den passenden (SMA 502/3, Kostal 1502/71).
