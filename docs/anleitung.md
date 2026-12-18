@@ -353,7 +353,10 @@ Verlauf, Statistik, Dashboards und deine Automationen laufen weiter.
    deaktivierten 1.x kann 2.0 übernehmen.
 3. **Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
    **OK**.
-4. Die Seite im Browser neu laden.
+4. Das **Karten-Paket** von 1.x („HA BYD HVS/HVM Logger – Karten“) im Marketplace **deinstallieren**. 2.0 bringt alle
+   Karten selbst mit. Mehr unter [Aufräumen](#aufräumen).
+5. Die Seite im Browser **ganz neu laden**: Strg+F5 (Mac: Cmd+Shift+R), in der App **Einstellungen → Companion App →
+   Fehlerbehebung → Frontend-Cache zurücksetzen**.
 
 ![Von 1.x übernehmen](bilder/de/52-umzug.png)
 
@@ -400,9 +403,17 @@ kannst. Es ändert und löscht nichts.
 | selbst vergleichen / selbst prüfen | Die Liste kann es nicht sicher sagen. Der Grund steht dabei. |
 | ausschalten / noch nötig | Sie läuft noch. |
 
-Die **Helfer** nicht löschen: 2.0 liest sie. Das **Karten-Paket** von 1.x darf bleiben, geladen wird die Fassung aus
-2.0. Nennt die Liste es mit Fassung und Uhrzeit, kann es weg. Steht dort nichts, ist nicht sicher, dass keins geladen
-wird: Erkannt wird es erst ab 1.x v1.49.0.
+Die **Helfer** nicht löschen: 2.0 liest sie. Das **Karten-Paket** von 1.x („HA BYD HVS/HVM Logger – Karten“) dagegen
+**deinstallieren**: 2.0 bringt alle Karten selbst mit. Bleibt es installiert, lädt der Browser jede Karte zweimal, und
+das Fenster „Paket“ meldet jede Karte orange als „mehrfach geladen“.
+
+- Im Marketplace das Karten-Paket öffnen → **Deinstallieren**. Die Ressource nimmt der Marketplace dabei selbst heraus.
+- Hattest du die Karten von Hand eingetragen (etwa `/local/…`): unter **Einstellungen → Dashboards → ⋮ → Ressourcen**
+  die Zeile mit `ha-byd-hvs-hvm-logger.js` löschen.
+- Danach die Seite ganz neu laden (siehe oben).
+
+Hat ein Browser das Paket geladen, nennt es die Liste mit Fassung und Uhrzeit (gemerkt bis zum nächsten Neustart von
+Home Assistant). Steht dort nichts, ist nicht sicher, dass keins geladen wird: Erkannt wird es erst ab 1.x v1.49.0.
 
 ### Zurück zu 1.x
 

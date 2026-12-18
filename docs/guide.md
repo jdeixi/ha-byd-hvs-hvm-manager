@@ -346,7 +346,10 @@ History, statistics, dashboards and your automations carry on.
 2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. **Do not delete it:** 2.0 can only take
    over from a disabled 1.x.
 3. **Add integration** → "BYD HVS/HVM Manager". **"Take over from 1.x"** appears. Leave the box ticked → **Submit**.
-4. Reload the page in your browser.
+4. **Uninstall** the 1.x **card package** ("HA BYD HVS/HVM Logger – Karten") in the Marketplace. 2.0 brings all cards
+   itself. More under [Clean up](#clean-up).
+5. **Fully reload** the page in the browser: Ctrl+F5 (Mac: Cmd+Shift+R), in the app **Settings → Companion app →
+   Troubleshooting → Reset frontend cache**.
 
 ![Take over from 1.x](bilder/en/52-move.png)
 
@@ -392,9 +395,17 @@ them. It changes and deletes nothing.
 | compare yourself / check yourself | The list cannot tell for sure. It gives the reason. |
 | switch off / still needed | It is still running. |
 
-Do not delete the **helpers**: 2.0 reads them. The 1.x **card package** may stay; the version from 2.0 is loaded. If the
-list names it with version and time, it can go. If nothing is listed, it is not certain that none is loaded: it is only
-detected from 1.x v1.49.0 on.
+Do not delete the **helpers**: 2.0 reads them. The 1.x **card package** ("HA BYD HVS/HVM Logger – Karten"), however,
+should be **uninstalled**: 2.0 brings all cards itself. If it stays installed, the browser loads every card twice, and
+the "Package" window reports every card in orange as "loaded more than once".
+
+- In the Marketplace open the card package → **Uninstall**. The Marketplace removes the resource itself.
+- If you added the cards by hand (e.g. `/local/…`): under **Settings → Dashboards → ⋮ → Resources** delete the line with
+  `ha-byd-hvs-hvm-logger.js`.
+- Then fully reload the page (see above).
+
+If a browser has loaded the package, the list names it with version and time (kept until the next Home Assistant
+restart). If nothing is listed, it is not certain that none is loaded: it is only detected from 1.x v1.49.0 on.
 
 ### Back to 1.x
 
