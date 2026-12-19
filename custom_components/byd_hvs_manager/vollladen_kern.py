@@ -63,31 +63,32 @@ TEXTE = {
         "beendet": "beendet: höchste Zelle {v} V über {g} V",
         "t_ende": "Akku – Vollladen beendet",
         "ende_voll": "Der Akku ist voll ({soc} %). Der Ladestand des BMS ist jetzt am genauesten.",
-        "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n} Tagen.",
+        "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n}.",
         "ende_rest": " Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
         "t_vorschau": "Akku – Vollladen um {uhr}",
-        "vorschau": "Der Akku war seit {tage} Tagen nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin "
+        "vorschau": "Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin "
                     "genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
         "vorschau_kwh": " – etwa {kwh} kWh",
-        "ausgesetzt": "fällig (seit {tage} Tagen nicht voll), ausgesetzt bis {bis}",
+        "ausgesetzt": "fällig (seit {tage} nicht voll), ausgesetzt bis {bis}",
         "ausgesetzt_fmt": "%d.%m. %H:%M",
         "t_erinnern": "Akku – bitte einmal voll laden",
-        "erinnern": "Der Akku war seit {tage} Tagen nicht voll (eingestellt: alle {alle} Tage). Einmal auf 100 % laden – dann "
+        "erinnern": "Der Akku war seit {tage} nicht voll (eingestellt: {alle}). Einmal auf 100 % laden – dann "
                     "stimmt der Ladestand des BMS wieder am besten. Das geht mit der Akku-Steuerung („Laden aus Netz“, Ziel "
                     "100 %) oder automatisch mit der Stufe „Aktiv“.",
-        "nicht": "fällig (seit {tage} Tagen nicht voll), heute nicht gestartet: {grund}",
+        "nicht": "fällig (seit {tage} nicht voll), heute nicht gestartet: {grund}",
         "g_laeuft": "läuft schon",
         "g_modus": "Akku-Modus „{modus}“",
         "g_halten": "Laden & Halten läuft",
-        "g_versuch": "letzter Versuch vor weniger als {n} Tagen",
+        "g_versuch": "letzter Versuch vor weniger als {n}",
         "t_fehler": "Akku – Vollladen nicht gestartet",
         "fehler": "Ziel, Leistung oder Höchstdauer der Akku-Steuerung ließen sich nicht einstellen – nichts gestartet.",
         "t_start": "Akku – Vollladen",
-        "start": "Der Akku war seit {tage} Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – {kwh}mit {p} W, höchstens "
+        "start": "Der Akku war seit {tage} nicht voll. Lädt jetzt aus dem Netz auf 100 % – {kwh}mit {p} W, höchstens "
                  "{d} h. {ende}",
         "start_kwh": "etwa {kwh} kWh, ",
         "start_sanft": "Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",
         "start_end": "Ab {p} W Endleistung, sobald die höchste Zelle hoch steigt.",
+        "tag": "{n} Tag", "tage": "{n} Tagen", "jeden": "jeden Tag", "alle": "alle {n} Tage",
     },
     "en": {
         "log": "Battery full charge",
@@ -95,32 +96,33 @@ TEXTE = {
         "beendet": "ended: highest cell {v} V above {g} V",
         "t_ende": "Battery – full charge ended",
         "ende_voll": "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.",
-        "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} days at "
-                      "the earliest.",
+        "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the "
+                      "earliest.",
         "ende_rest": " Target, power and maximum duration of the battery control are back to what they were.",
         "t_vorschau": "Battery – full charge at {uhr}",
-        "vorschau": "The battery has not been full for {tage} days. At {uhr} it charges from the grid to 100 %{kwh}. If enough "
+        "vorschau": "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough "
                     "sun is coming until then: “Skip next charge” in the battery control card.",
         "vorschau_kwh": " – about {kwh} kWh",
-        "ausgesetzt": "due (not full for {tage} days), skipped until {bis}",
+        "ausgesetzt": "due (not full for {tage}), skipped until {bis}",
         "ausgesetzt_fmt": "%d %b %H:%M",
         "t_erinnern": "Battery – please charge it fully once",
-        "erinnern": "The battery has not been full for {tage} days (set: every {alle} days). Charge it to 100 % once – then the "
+        "erinnern": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
                     "state of charge of the BMS is at its most accurate again. You can do this with the battery control "
                     "(“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.",
-        "nicht": "due (not full for {tage} days), not started today: {grund}",
+        "nicht": "due (not full for {tage}), not started today: {grund}",
         "g_laeuft": "already running",
         "g_modus": "battery mode “{modus}”",
         "g_halten": "charge & hold is running",
-        "g_versuch": "last attempt less than {n} days ago",
+        "g_versuch": "last attempt less than {n} ago",
         "t_fehler": "Battery – full charge not started",
         "fehler": "Target, power or maximum duration of the battery control could not be changed – nothing started.",
         "t_start": "Battery – full charge",
-        "start": "The battery has not been full for {tage} days. Now charging from the grid to 100 % – {kwh}with {p} W, at most "
+        "start": "The battery has not been full for {tage}. Now charging from the grid to 100 % – {kwh}with {p} W, at most "
                  "{d} h. {ende}",
         "start_kwh": "about {kwh} kWh, ",
         "start_sanft": "Towards the end “gentle grid charging” lowers the power.",
         "start_end": "{p} W final power as soon as the highest cell gets high.",
+        "tag": "{n} day", "tage": "{n} days", "jeden": "every day", "alle": "every {n} days",
     },
 }
 
@@ -304,6 +306,10 @@ class Vollladen:
         c = heute.timestamp()
         return c if c > j.timestamp() else (heute + timedelta(days=1)).timestamp()
 
+    def _tage(self, n: Any) -> str:
+        """„1 Tag“ / „n Tagen“ (wie im Blueprint ab 1.x 1.70.0)."""
+        return (self.t["tag"] if n == 1 else self.t["tage"]).format(n=n)
+
     def _kwh(self, soc: float) -> float:
         return round((100 - soc) / 100 * float(self.e.kapazitaet), 1)
 
@@ -324,11 +330,16 @@ class Vollladen:
         last_ts = 0 if UNBEKANNT.search(w.zustand(r.zuletzt)) else zahl(w.attribut(r.zuletzt, "timestamp"), 0)
         tage = zahl(w.zustand(r.tage), 14)
         jetzt = w.jetzt().timestamp()
-        seit_tagen = runden((jetzt - last_ts) / 86400) if last_ts > 0 else -1
-        faellig = last_ts > 0 and (jetzt - last_ts) >= tage * 86400
+        seit_tagen = max([runden((jetzt - last_ts) / 86400), 1]) if last_ts > 0 else -1
         roh = w.zustand(r.merker)
         memo = json.loads(roh) if roh.startswith("{") else {}  # kein JSON: Fehler, der Lauf endet (wie in HA)
         versuch_ts = zahl(memo.get("t", 0), 0)
+        # 1.x B-155: Die Tage zählen ab „zuletzt voll“ – kam das vom letzten Versuch des Wächters (voll bis 13 h nach
+        # dessen Start), ab dessen Start; 30 min Spielraum. So lädt „alle 1 Tag“ jeden Tag zur Prüfzeit.
+        bezug_ts = versuch_ts if versuch_ts > 0 and versuch_ts - 60 <= last_ts <= versuch_ts + 46800 else last_ts
+        faellig = last_ts > 0 and (jetzt - bezug_ts) >= tage * 86400 - 1800
+        # neuer Versuch frühestens nach retry_days – nur, wenn der letzte Versuch nicht voll wurde
+        gesperrt = versuch_ts > 0 and last_ts < versuch_ts - 60 and jetzt - versuch_ts < s.retry_days * 86400
         skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen else 0
         pruef_ts = self._pruef_ts(w, s.check_time)
 
@@ -366,7 +377,7 @@ class Vollladen:
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": ganz(versuch_ts)})})
             yield Aufruf("input_boolean.turn_off", r.eingriff)
             text = (t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
-                    t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=ganz(s.retry_days)))
+                    t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=self._tage(ganz(s.retry_days))))
             yield self._meldung("ende", t["t_ende"], text + t["ende_rest"])
             return
         # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------
@@ -375,29 +386,29 @@ class Vollladen:
             return
         # ---------- Vorankündigung: startet der Wächter zur nächsten Prüfzeit? ----------
         if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff and modus == AUTOMATIK and not self._an(w, r.halten, "on")
-                and last_ts > 0 and pruef_ts - last_ts >= tage * 86400
-                and not (versuch_ts > 0 and pruef_ts - versuch_ts < s.retry_days * 86400) and skip_ts <= pruef_ts):
+                and last_ts > 0 and pruef_ts - bezug_ts >= tage * 86400 - 1800
+                and not (versuch_ts > 0 and last_ts < versuch_ts - 60 and pruef_ts - versuch_ts < s.retry_days * 86400)
+                and skip_ts <= pruef_ts):
             uhr = zeit_text(w, pruef_ts, "%H:%M")
             kwh = t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
             yield self._meldung("vorschau", t["t_vorschau"].format(uhr=uhr),
-                                t["vorschau"].format(tage=runden((pruef_ts - last_ts) / 86400), uhr=uhr, kwh=kwh),
+                                t["vorschau"].format(tage=self._tage(max([runden((pruef_ts - last_ts) / 86400), 1])), uhr=uhr, kwh=kwh),
                                 (knopf_voll(pruef_ts, self.sprache), *self.knoepfe))
             return
         # ---------- Prüfzeit ----------
         if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
             return
         if skip_ts > w.jetzt().timestamp():  # ausgesetzt: nur ins Logbuch
-            yield Logbuch(t["log"], t["ausgesetzt"].format(tage=seit_tagen, bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
+            yield Logbuch(t["log"], t["ausgesetzt"].format(tage=self._tage(seit_tagen), bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
             return
         if stufe == ERINNERN:
-            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=seit_tagen, alle=ganz(tage)))
+            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=self._tage(seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage))))
             return
         halten = self._an(w, r.halten, "on")
-        if (eingriff or modus != AUTOMATIK or halten
-                or (versuch_ts > 0 and w.jetzt().timestamp() - versuch_ts < s.retry_days * 86400)):
+        if eingriff or modus != AUTOMATIK or halten or gesperrt:
             grund = (t["g_laeuft"] if eingriff else t["g_modus"].format(modus=modus) if modus != AUTOMATIK
-                     else t["g_halten"] if halten else t["g_versuch"].format(n=ganz(s.retry_days)))
-            yield Logbuch(t["log"], t["nicht"].format(tage=seit_tagen, grund=grund), r.stufe)
+                     else t["g_halten"] if halten else t["g_versuch"].format(n=self._tage(ganz(s.retry_days))))
+            yield Logbuch(t["log"], t["nicht"].format(tage=self._tage(seit_tagen), grund=grund), r.stufe)
             return
         # aktiv: starten
         p_soll = max([min([s.charge_power, zahl(w.attribut(r.leistung, "max"), 99999)]), zahl(w.attribut(r.leistung, "min"), 0)])
@@ -417,4 +428,4 @@ class Vollladen:
         yield Aufruf("input_select.select_option", r.modus, {"option": LADEN})
         kwh = t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
         ende = t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power))
-        yield self._meldung("start", t["t_start"], t["start"].format(tage=seit_tagen, kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))
+        yield self._meldung("start", t["t_start"], t["start"].format(tage=self._tage(seit_tagen), kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))

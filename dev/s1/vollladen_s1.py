@@ -389,6 +389,98 @@ def szenarien():
     def c48(s):
         return all(len(x) == 5 for x in s.spur if x[1] == "meldung") and anlaesse(s) == ["start"], f"{s.spur!r}"[:300]
     add("48 Start ohne Link: Meldung ohne Knöpfe (wie vorher)", 3, c48)
+
+    # ---- 1.x B-155 (1.70.0): Tage ab dem Start der eigenen Ladung, Sperre nur nach Fehlversuch, „1 Tag“ ----
+    P = int(B.T0.timestamp()) + 120  # Prüfzeit 15:32 heute
+
+    def versuch(sek_vor_pruefzeit, voll_danach=None, **kw):
+        """Letzter Versuch des Wächters ``sek_vor_pruefzeit`` vor der Prüfzeit; „zuletzt voll“ ``voll_danach`` s danach."""
+        v = P - sek_vor_pruefzeit
+        welt = {"merker": '{"t":%d}' % v, **kw}
+        if voll_danach is not None:
+            welt["zuletzt"] = ts_text(v + voll_danach)
+        return welt
+
+    def seit_1(m):
+        return "seit 1 Tag nicht" in m or ("for 1 day" in m and "for 1 days" not in m)
+
+    def c49(s):
+        m = meldung(s, "start")
+        return anlaesse(s) == ["start"] and seit_1(m), f"{anlaesse(s)} {m!r} {logs(s)}"
+    add("49 alle 1 Tag, eigene Ladung gestern (voll 3 h nach Start): startet", 3, c49, tage=1,
+        **versuch(86400, 3 * 3600))
+
+    def c50(s):
+        return (not anlaesse(s) and any(("fällig (seit 1 Tag nicht voll)" in m and "weniger als 3 Tagen" in m)
+                                        or ("due (not full for 1 day)" in m and "less than 3 days ago" in m) for m in logs(s))), \
+            f"{anlaesse(s)} {logs(s)}"
+    add("50 alle 1 Tag, gestern Fehlversuch: Sperre greift, „seit 1 Tag“", 3, c50, tage=1, **versuch(86400, -2 * 3600))
+
+    def c51(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("51 alle 1 Tag, durch PV voll vor 12,5 h: nicht fällig", 3, c51, tage=1, zuletzt=ts_text(P - 45000))
+
+    def c52(s):
+        m = meldung(s, "start")
+        return anlaesse(s) == ["start"] and seit_1(m), f"{anlaesse(s)} {m!r}"
+    add("52 voll 12:59 h nach dem Start der Ladung: zählt ab Start, startet („seit 1 Tag“ statt 0)", 3, c52, tage=1,
+        **versuch(86400, 46740))
+
+    def c53(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("53 voll 13:01 h nach dem Start der Ladung: zählt ab voll, nicht fällig", 3, c53, tage=1, **versuch(86400, 46860))
+
+    def c54(s):
+        m = meldung(s, "erinnerung")
+        return (anlaesse(s) == ["erinnerung"] and seit_1(m) and ("(eingestellt: jeden Tag)" in m or "(set: every day)" in m)), \
+            f"{m!r}"
+    add("54 Nur erinnern, alle 1 Tag: „seit 1 Tag … jeden Tag“", 3, c54, stufe="Nur erinnern", tage=1, zuletzt=1)
+
+    def c55(s):
+        m = meldung(s, "start")
+        return anlaesse(s) == ["start"] and ("seit 7 Tagen" in m or "for 7 days" in m), f"{anlaesse(s)} {m!r}"
+    add("55 alle 7 Tage, Ladeende 3 h nach der Prüfzeit: startet am 7. Tag", 3, c55, tage=7, **versuch(7 * 86400, 3 * 3600))
+
+    def c56(s):
+        return anlaesse(s) == ["start"], f"{anlaesse(s)} {logs(s)}"
+    add("56 gestern 20 min später geprüft (30 min Spielraum): startet", 3, c56, tage=1, **versuch(86400 - 1200, 3 * 3600))
+
+    def c57(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("57 gestern 40 min später geprüft: noch nicht fällig", 3, c57, tage=1, **versuch(86400 - 2400, 3 * 3600))
+
+    def c58(s):
+        return anlaesse(s) == ["start"], f"{anlaesse(s)} {logs(s)}"
+    add("58 „zuletzt voll“ 30 s vor dem Versuch: zählt als voll, keine Sperre", 3, c58, tage=1, **versuch(86400, -30))
+
+    def c59(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("59 „zuletzt voll“ 40 s vor dem Versuch, Versuch 20 s zu kurz her: nicht fällig", 3, c59, tage=1,
+        **versuch(84600 - 20, -40))
+
+    def c60(s):
+        m = meldung(s, "vorschau")
+        return anlaesse(s) == ["vorschau"] and seit_1(m), f"{anlaesse(s)} {m!r}"
+    add("60 Vorankündigung nach eigener Ladung (voll 11 h vor der Prüfzeit): „seit 1 Tag“", 3, c60, tage=1,
+        merker='{"t":%d}' % (P + 3 * 3600 - 86400), zuletzt=ts_text(P + 3 * 3600 - 11 * 3600 - 120),
+        eingaben={"check_time": "18:32:00", "announce_hours": 3})
+
+    def c61(s):
+        m = meldung(s, "ende")
+        return ("frühestens in 1 Tag." in m or "in 1 day at the earliest" in m), f"{m!r}"
+    add("61 Neuer Versuch nach 1 Tag: „frühestens in 1 Tag“", 8, c61, rate=0.01, eingaben={"retry_days": 1},
+        ereignisse=[(200, ZMAX, "3.72", None)])
+
+    def c62(s):
+        return any("weniger als 1 Tag" in m and "Tagen" not in m.split("weniger als")[1] or "less than 1 day ago" in m
+                   for m in logs(s)), f"{logs(s)}"
+    add("62 Sperre 1 Tag, Fehlversuch vor 23:50 h: „weniger als 1 Tag“", 3, c62, tage=1, eingaben={"retry_days": 1},
+        **versuch(86400 - 600, -2 * 3600))
+
+    def c63(s):
+        m = meldung(s, "start")
+        return anlaesse(s) == ["start"] and ("seit 2 Tagen" in m or "for 2 days" in m), f"{anlaesse(s)} {m!r}"
+    add("63 alle 2 Tage, Sperre 3 Tage, voll beim letzten Versuch: startet", 3, c63, tage=2, **versuch(2 * 86400, 3 * 3600))
     return R
 
 

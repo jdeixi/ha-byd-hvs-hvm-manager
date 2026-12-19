@@ -21,8 +21,19 @@ Neu:
   diesen Grund statt „alte Automation“. Mit Sungrow (nur lesen) kann keine Funktion den Akku steuern. Oben steht
   zusätzlich, welcher Wechselrichter eingestellt ist. Die Karte „Akku-Steuerung“ 0.53.0 zeigt das an, etwa „Mit SMA
   nicht möglich – schaltet nichts“ oder „Mit SMA nur beobachten – schaltet nicht“, und sperrt dann Laden & Halten.
+- Vollladen (aus 1.x 1.70.0, Karte „Akku-Steuerung“ 0.54.0): Die Uhrzeit neben „Nachts / Tagsüber“ ist ein Feld, dort
+  geht jede Uhrzeit. Sie landet wie bisher in den Feineinstellungen (Feld `u`). „Spätestens alle … Tage“ geht ab 1 Tag.
+  Unter 7 Tagen steht ein Hinweis, weil der Akku dann im Winter oft aus dem Netz voll lädt. Steht der Helfer „Akku
+  Vollladen alle“ noch auf 7 bis 60, bietet die Karte Admins **„Ab 1 Tag erlauben“** an. Das senkt nur die Untergrenze
+  dieses Helfers. Bei Helfern aus YAML steht ein Hinweis, wo `min: 1` hingehört. 2.0 selbst legt den Helfer nicht an.
 
 Behoben:
+
+- Vollladen (aus 1.x 1.70.0): Hat der Wächter selbst voll geladen, zählen die Tage jetzt ab dem Start dieser Ladung,
+  mit 30 min Spielraum. Bisher zählten sie ab dem Ende, und die nächste Ladung kam meist einen Tag später als
+  eingestellt (bei 7 Tagen am 8. Tag). Ist der Akku durch PV voll geworden, zählt wie bisher dieser Zeitpunkt. Die
+  Sperre „Neuer Versuch nach … Tagen“ gilt nur noch, wenn der Akku beim letzten Versuch nicht voll wurde. Meldungen und
+  Logbuch sagen „seit 1 Tag“, „jeden Tag“ und „in 1 Tag“.
 
 - Kleinere Akkus (aus 1.x 1.68.0): Beim Lösen setzen Lade-Bremse und Kalibrierhilfe die PV-Ladebegrenzung bzw. die
   Entladebegrenzung auf die Freigabe (Vorgabe 12800 W). Die Zahlen von fronius_modbus lassen aber höchstens die

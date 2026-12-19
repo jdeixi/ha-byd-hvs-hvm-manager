@@ -2,7 +2,8 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_vollladen_ha.mjs <Ordner>
 // Prüft: Stufe aus tut nichts, Dialog „Vollladen“ (Prüfzeit, Werte), Probelauf „Nur beobachten“ (alles nur „würde“, die
 // Helfer bleiben), ganzer Ablauf aktiv (Ziel 100 %, Leistung und Höchstdauer gemerkt und gesetzt, „Laden aus Netz“,
-// höchste Zelle hoch → Endleistung, „voll“ → Automatik, Werte zurück, Push „beendet“), „Nur erinnern“, Vorankündigung,
+// höchste Zelle hoch → Endleistung, „voll“ → Automatik, Werte zurück, Push „beendet“), „alle 1 Tag“ nach eigener Ladung
+// startet und nach einem Fehlversuch nicht (1.x B-155, Z-080), „Nur erinnern“, Vorankündigung,
 // mit Link und Knöpfen (Baustein 5): Vorankündigung trägt „Heute nicht“ und die Seite, der Knopf setzt aus;
 // 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
 // Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
@@ -219,6 +220,45 @@ check("ohne Link: Pushes ohne Knöpfe (keine Zusatzdaten)", p4.every((x) => !x.d
 const log4 = vlZeilen(await logbuch(t4));
 check("Logbuch: „höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt“", J(log4) === J(["höchste Zelle 3.47 V – Ladeleistung auf 500 W gesenkt"]), J(log4));
 await ruhe();
+
+// ---- 4b) 1.x B-155: „alle 1 Tag“ – nach eigener Ladung zählen die Tage ab deren Start ----
+// Untergrenze des Helfers auf 1 wie mit dem Knopf „Ab 1 Tag erlauben“ der Karte 0.54.0 (nur min ändert sich)
+const regTage = await ha.callWS({ type: "config/entity_registry/get", entity_id: TAGE });
+const tageMin = async (min) => ha.callWS({ type: "input_number/update", input_number_id: regTage.unique_id,
+  name: "akku_vollladen_tage", min, max: 60, step: 1, initial: 14 });
+await tageMin(1);
+check("Helfer „alle … Tage“ ab 1", (await bis(async () => (await zustand(TAGE))?.attributes?.min === 1, 10000)) !== null, J((await zustand(TAGE))?.attributes));
+const pruefTs = async (pz) => Number(await vorlage(`{% set c = today_at('${pz.slice(0, 5)}') %}{{ as_timestamp(c if c > now() else c + timedelta(days=1)) | int }}`));
+await svc("input_number", "set_value", { entity_id: TAGE, value: 1 });
+pz = await pruefzeit();
+let v4 = (await pruefTs(pz)) - 86400;  // gestern zur Prüfzeit gestartet, 3 h danach voll
+await svc("input_text", "set_value", { entity_id: MERKER, value: J({ t: v4 }) });
+await svc("input_datetime", "set_datetime", { entity_id: ZULETZT, timestamp: v4 + 10800 });
+check("1 Tag: Dialog aktiv", (await vollladen("aktiv", pz)).type === "create_entry");
+check("1 Tag nach eigener Ladung (voll 21 h her): startet", (await bis(async () => (await wert(MODUS)) === "Laden aus Netz"
+  && (await wert(EINGRIFF)) === "on", 200000)) !== null, J(await helferWerte()));
+const p4b = await pushes();
+check("1 Tag: Push „seit 1 Tag nicht voll“", p4b.length === 1 && p4b[0].message.startsWith("Der Akku war seit 1 Tag nicht voll. Lädt jetzt"), J(p4b));
+await nachbau({ soc: 100 });
+check("1 Tag: voll, Werte zurück", (await bis(async () => J(await helferWerte())
+  === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000)) !== null, J(await helferWerte()));
+await ruhe();
+
+// ---- 4c) 1.x B-155: Fehlversuch gestern → Sperre „neuer Versuch“ greift, Logbuch „seit 1 Tag“ ----
+await svc("input_number", "set_value", { entity_id: TAGE, value: 1 });
+pz = await pruefzeit();
+v4 = (await pruefTs(pz)) - 86400;  // gestern zur Prüfzeit gestartet, nicht voll geworden (voll zuletzt 2 h davor)
+await svc("input_text", "set_value", { entity_id: MERKER, value: J({ t: v4 }) });
+await svc("input_datetime", "set_datetime", { entity_id: ZULETZT, timestamp: v4 - 7200 });
+const t4c = await haJetzt();
+await vollladen("aktiv", pz);
+const SPERRE = "fällig (seit 1 Tag nicht voll), heute nicht gestartet: letzter Versuch vor weniger als 3 Tagen";
+check("Fehlversuch gestern: Logbuch „seit 1 Tag … weniger als 3 Tagen“", (await bis(async () => (await logbuch(t4c)).includes(SPERRE), 200000)) !== null,
+  J(vlZeilen(await logbuch(t4c))));
+check("Fehlversuch gestern: nicht gestartet, kein Push", (await wert(MODUS)) === "Automatik" && (await wert(EINGRIFF)) === "off"
+  && (await pushes()).length === 0, J(await helferWerte()));
+await ruhe();
+await tageMin(7);
 
 // ---- 5) Stufen-Helfer „Nur erinnern“: nur ein Push ----
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Nur erinnern" });

@@ -242,7 +242,10 @@ lose.
 The BMS calculates its state of charge. It is most accurate after a full charge. In summer the sun takes care of that,
 in winter often not for weeks.
 
-- If the battery has not been full for more than **14 days**, it is due. The check is at 01:00 at night.
+- If the battery has not been full for more than **14 days**, it is due. The check is at 01:00 at night. You set the
+  time and the days in the card, the days from 1. If the guard itself charged the battery full, the days count from the
+  start of that charge. With "every 1 day" it therefore charges every night.
+- **New attempt:** if the battery does not get full while charging, it tries again after 3 days at the earliest.
 - **Remind:** only a message. **Active:** charges from the grid to 100 %, at 1.5 kW.
 - An announcement comes 3 hours before. **Skip next charge** postpones it by one day.
 - **At night / During the day:** "During the day" charges only after the calibration aid, from 10:30. This has not been

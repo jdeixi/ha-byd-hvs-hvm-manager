@@ -247,7 +247,10 @@ verloren.
 Das BMS rechnet seinen Ladestand mit. Nach einem Vollladen stimmt er am besten. Im Sommer macht das die Sonne, im Winter
 oft wochenlang nicht.
 
-- War der Akku länger als **14 Tage** nicht voll, ist es fällig. Geprüft wird nachts um 01:00.
+- War der Akku länger als **14 Tage** nicht voll, ist es fällig. Geprüft wird nachts um 01:00. Uhrzeit und Tage stellst
+  du in der Karte ein, die Tage ab 1. Hat der Wächter selbst voll geladen, zählen die Tage ab dem Start dieser Ladung.
+  Bei „alle 1 Tag“ lädt er also jede Nacht.
+- **Neuer Versuch:** Wird der Akku beim Laden nicht voll, versucht er es frühestens nach 3 Tagen wieder.
 - **Erinnern:** nur eine Meldung. **Aktiv:** lädt aus dem Netz auf 100 %, mit 1,5 kW.
 - 3 Stunden vorher kommt eine Ankündigung. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
