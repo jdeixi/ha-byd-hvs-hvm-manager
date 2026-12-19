@@ -329,7 +329,8 @@ was 2.0 an den Wechselrichter schicken würde.
 3. Dashboard „BYD Akku“ → Reiter **Steuerung** → die Helfer anlegen, wie unter
    [Helfer anlegen](steuerung.md#1-helfer-anlegen).
 4. Startest du z. B. **Laden aus Netz**, steht im Logbuch etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“.
-   Am Wechselrichter ändert sich nichts.
+   Am Wechselrichter ändert sich nichts. Die Zeile hängt am Helfer **Akku Modus**, nicht am Gerät „BYD HVS/HVM
+   Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen.
 
 Lass alle Funktionen der Steuerung auf „Nur beobachten“. Steht die externe Batteriesteuerung am Kostal nicht auf
 „Modbus“, sagt das Logbuch dazu, dass der Wechselrichter den Befehl ignorieren würde.

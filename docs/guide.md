@@ -323,7 +323,8 @@ what 2.0 would send to the inverter.
 3. "BYD battery" dashboard → **Control** tab → create the helpers, as in
    [Create the helpers](control.md#1-create-the-helpers).
 4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, every
-   10 s". Nothing changes on the inverter.
+   10 s". Nothing changes on the inverter. The line belongs to the helper **Akku Modus**, not to the device "BYD
+   HVS/HVM Manager": look in the activity without a filter or at the helper.
 
 Leave all control functions on "Observe only". If external battery control on the Kostal is not set to "Modbus", the
 logbook adds that the inverter would ignore the command.
