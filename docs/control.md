@@ -244,7 +244,8 @@ in winter often not for weeks.
 
 - If the battery has not been full for more than **14 days**, it is due. The check is at 01:00 at night. You set the
   time and the days in the card, the days from 1. If the guard itself charged the battery full, the days count from the
-  start of that charge. With "every 1 day" it therefore charges every night.
+  start of that charge. With "every 1 day" it therefore charges every night. Schedule, winter care, balancing hold and
+  grid charging by price count the same way and pause that night.
 - **New attempt:** if the battery does not get full while charging, it tries again after 3 days at the earliest.
 - **Remind:** only a message. **Active:** charges from the grid to 100 %, at 1.5 kW.
 - An announcement comes 3 hours before. **Skip next charge** postpones it by one day.

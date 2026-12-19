@@ -288,7 +288,12 @@ class KernAusfuehrer:
         return a.id
 
     def _fire(self, a):
-        x = self.kern.schnappschuss(self.kw, a)
+        try:
+            x = self.kern.schnappschuss(self.kw, a)
+        except AssertionError:
+            raise
+        except Exception:  # noqa: BLE001 – wie ausloeser_treiber.feuern: Variablen nicht berechenbar → kein Lauf
+            return []
         return [x] if x is not None else []
 
     def auf_zustand(self, e, old, new, user, parent):

@@ -30,6 +30,7 @@ ZIEL, MODUS, KALIB = "input_number.akku_ziel_ladestand", "input_select.akku_modu
 BACKUP, NETZ = "binary_sensor.notstrom", "sensor.netzstatus"
 V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
 V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
+V_MERKER = "input_text.akku_vollladen_merker"
 T0S = int(B.T0.timestamp())
 TAG, STD = 86400, 3600
 
@@ -56,7 +57,8 @@ class Welt(B.Welt):
                  MERKER: k.get("merker", ""), WERTE: k.get("werte", ""), HALTEN: k.get("halten", "off"),
                  VORHER: k.get("vorher", "0.0"), ZIEL: k.get("ziel", "80.0"), MODUS: k.get("modus", "Automatik"),
                  KALIB: k.get("kalib", "off"), BACKUP: k.get("backup", "off"), NETZ: k.get("netz", "on_grid"),
-                 V_STUFE: k.get("v_stufe", "Aus"), V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", "")}
+                 V_STUFE: k.get("v_stufe", "Aus"), V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", ""),
+                 V_MERKER: k.get("v_merker", "")}
         for e, v in werte.items():
             if e not in ohne:
                 self.set(e, v, None, init=True)
@@ -78,7 +80,8 @@ class Welt(B.Welt):
                 "stage_entity": STUFE, "memo_entity": MERKER, "values_entity": WERTE, "hold_entity": HALTEN, "until_entity": BIS,
                 "before_entity": VORHER, "target_entity": ZIEL, "mode_entity": MODUS, "cal_active_entity": KALIB,
                 "reserve_entity": RES, "full_stage_entity": V_STUFE, "full_last_entity": V_ZULETZT, "full_days_entity": V_TAGE,
-                "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN}
+                "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN,
+                "full_memo_entity": V_MERKER}
 
     def physik(self):
         for p in sorted([p for p in self.pending if p[0] <= self.now], key=lambda p: p[0]):
@@ -117,7 +120,8 @@ class Welt(B.Welt):
 def fabrik(e, sprache):
     r = WS.WinterRollen(zelle_min=ZMIN, soc=SOC, stufe=STUFE, merker=MERKER, halten=HALTEN, bis=BIS, vorher=VORHER, ziel=ZIEL,
                         modus=MODUS, kalib=KALIB, reserve=RES, werte=WERTE, backup=(BACKUP,), netzstatus=(NETZ,),
-                        voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE, voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN)
+                        voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE, voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
+                          voll_merker=V_MERKER)
     vorgabe = WS.WinterEinstellungen()
     return WS.WinterSchonung(r, WS.WinterEinstellungen(
         spannung=e.get("cell_voltage", vorgabe.spannung), max_soc=e.get("max_soc", vorgabe.max_soc),
@@ -473,6 +477,37 @@ def szenarien():  # noqa: C901, PLR0915
         f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **{**AN, "merker": an_merker(T0S - 2 * STD, T0S + 200, z=9)}, ereignisse=[(220, MODUS, "Entladen", B.U)])
     add("100 „Entladen“, altes Ziel genau 10: wartet", 16, c_ende(900, "10.0"), **{**AN, "ziel": "15.0", "merker": an_merker(T0S - 2 * STD, T0S + 200, z=10, g=15)},
         ereignisse=[(220, MODUS, "Entladen", B.U), (800, MODUS, "Automatik", None)])
+
+    # 1.x 1.70.1: „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung, 30 min Spielraum
+    PZ = int(datetime(2026, 12, 10, 1, 0, tzinfo=timezone.utc).timestamp())  # Prüfzeit morgen 01:00
+
+    def vm(t):
+        return json.dumps({"t": t}, separators=(",", ":"))
+    add("101 alle 1 Tag, der Wächter lud zuletzt (voll 3 h nach dem Start): setzt aus", 11, c11, merker=zaehlt(7), v_stufe="Aktiv",
+        v_tage="1.0", v_merker=vm(PZ - TAG), v_zuletzt=PZ - TAG + 3 * STD)
+    add("102 dasselbe ohne Merker: startet", 11, c_start, merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0",
+        v_zuletzt=PZ - TAG + 3 * STD)
+    add("103 alle 1 Tag, PV voll vor 12,5 h, letzter Versuch vor 3 Tagen: startet", 11, c_start, merker=zaehlt(7),
+        v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - 3 * TAG), v_zuletzt=PZ - 45000)
+    add("104 alle 7 Tage, Ladeende 3 h nach der Prüfzeit: setzt aus", 11, c11, merker=zaehlt(7), v_stufe="Aktiv", v_tage="7.0",
+        v_merker=vm(PZ - 7 * TAG), v_zuletzt=PZ - 7 * TAG + 3 * STD)
+    add("105 alle 1 Tag, zuletzt voll vor 23 h 40 min (30 min Spielraum): setzt aus", 11, c11, merker=zaehlt(7),
+        v_stufe="Aktiv", v_tage="1.0", v_zuletzt=PZ - TAG + 1200)
+    add("106 alle 1 Tag, letzter Versuch schlug fehl (voll 6 h davor): zählt ab „zuletzt voll“, setzt aus", 11, c11,
+        merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - 20 * STD), v_zuletzt=PZ - 26 * STD)
+
+    def c107(s):
+        return (an(s) == 0 and not s.logbuch and s.st[MERKER] == zaehlt(7)), f"Merker {s.st[MERKER]}, Logbuch {logs(s)}"
+    add("107 Merker des Wächters kein JSON (beginnt mit „{“): kein Lauf", 11, c107, merker=zaehlt(7), v_stufe="Aktiv",
+        v_merker="{kaputt")
+    add("108 alle 1 Tag, voll 30 s vor dem Start des Wächters: zählt ab dem Start (10 s zu kurz), startet", 11, c_start,
+        merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - TAG + 1810), v_zuletzt=PZ - TAG + 1780)
+    add("109 alle 1 Tag, voll 12 h 59 min nach dem Start des Wächters: zählt ab dem Start, setzt aus", 11, c11, merker=zaehlt(7),
+        v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - TAG), v_zuletzt=PZ - TAG + 46740)
+    add("110 alle 1 Tag, zuletzt voll vor 23 h 20 min: startet", 11, c_start, merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0",
+        v_zuletzt=PZ - TAG + 2400)
+    add("111 alle 14 Tage, zuletzt voll genau 13 Tage 23 h 30 min vor der Prüfzeit: setzt aus", 11, c11, merker=zaehlt(7),
+        v_stufe="Aktiv", v_zuletzt=PZ - 14 * TAG + 1800)
     return R
 
 

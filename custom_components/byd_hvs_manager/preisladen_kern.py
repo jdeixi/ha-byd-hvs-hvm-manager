@@ -346,6 +346,7 @@ class PreisRollen:
     voll_tage: str | None = None
     voll_werte: str | None = None
     voll_aussetzen: str | None = None
+    voll_merker: str | None = None
     zp_stufe: str | None = None  # Helfer „Stufe Zeitplan“
     zp_plan: str | None = None  # Text-Helfer „Zeiten“ des Zeitplans
 
@@ -398,7 +399,7 @@ class Preisladen:
         r = self.r
         ids = [r.preis, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.soc, r.reserve, r.prognose_heute,
                r.prognose_morgen, r.kalib, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
-               r.voll_werte, r.voll_aussetzen, r.zp_stufe, r.zp_plan]
+               r.voll_werte, r.voll_aussetzen, r.voll_merker, r.zp_stufe, r.zp_plan]
         return [x for x in ids if x]
 
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
@@ -434,13 +435,20 @@ class Preisladen:
         if not r.voll_stufe or w.zustand(r.voll_stufe) != ZP_AKTIV:
             return False
         last = 0 if UNBEKANNT.search(w.zustand(r.voll_zuletzt)) else zahl(w.attribut(r.voll_zuletzt, "timestamp"), 0)
+        # 1.x 1.70.1: Tage wie der Wächter (B-155) ab dem Start seiner letzten Ladung, wenn er sie selbst voll geladen hat
+        m = w.zustand(r.voll_merker) if r.voll_merker else "unknown"
+        try:
+            v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0
+        except ValueError:  # 2.0 allein: ein kaputter Merker zählt wie keiner
+            v = 0
+        bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last
         tage = zahl(w.zustand(r.voll_tage), 14)
         skip = zahl(w.attribut(r.voll_aussetzen, "timestamp"), 0)
         j = w.jetzt()
         pz = dtime.fromisoformat(self._pruefzeit(w))
         for d in (-1, 0, 1, 2):
             c = datetime.combine(j.date() + timedelta(days=d), pz, j.tzinfo).timestamp()
-            if von <= c < bis and c - last >= tage * 86400 and skip <= c:
+            if von <= c < bis and c - bezug >= tage * 86400 - 1800 and skip <= c:
                 return last > 0
         return False
 

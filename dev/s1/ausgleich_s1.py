@@ -31,6 +31,7 @@ SPERRE, KALIB, RES = "input_boolean.akku_halten_sperre_eingriff", "input_boolean
 BACKUP, NETZ = "binary_sensor.notstrom", "sensor.netzstatus"
 V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
 V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
+V_MERKER = "input_text.akku_vollladen_merker"
 T0S = int(B.T0.timestamp())
 TAG, STD, MIN = 86400, 3600, 60
 MORGEN_12 = int(datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc).timestamp())  # Endzeit des Durchgangs ab 15:31
@@ -40,7 +41,8 @@ VORGABE = {"cell_min_entity": ZMIN, "cell_max_entity": ZMAX, "spread_entity": SP
            "hold_entity": HALTEN, "until_entity": BIS, "before_entity": VORHER, "target_entity": ZIEL,
            "hold_values_entity": HWERTE, "mode_entity": MODUS, "block_marker_entity": SPERRE, "cal_active_entity": KALIB,
            "reserve_entity": RES, "full_stage_entity": V_STUFE, "full_last_entity": V_ZULETZT, "full_days_entity": V_TAGE,
-           "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN, "start_time": "18:00:00"}
+           "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN,
+                "full_memo_entity": V_MERKER, "start_time": "18:00:00"}
 ST = {"start_time": "15:31:30"}  # Start-Szenarien: zwischen zwei Takten, damit der Takt nicht mitläuft
 JETZT = T0S + 90  # Zeitpunkt der Startzeit in diesen Szenarien
 
@@ -68,7 +70,8 @@ class Welt(B.Welt):
                  VORHER: "0.0", ZIEL: k.get("ziel", "50.0"), HWERTE: k.get("hwerte", ""), MODUS: k.get("modus", "Automatik"),
                  SPERRE: k.get("sperre", "off"), KALIB: k.get("kalib", "off"), RES: k.get("reserve", "5.0"),
                  BACKUP: k.get("backup", "off"), NETZ: k.get("netz", "on_grid"), V_STUFE: k.get("v_stufe", "Aus"),
-                 V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", "")}
+                 V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", ""),
+                 V_MERKER: k.get("v_merker", "")}
         for e, v in werte.items():
             if e not in ohne:
                 self.set(e, v, None, init=True)
@@ -146,7 +149,8 @@ def fabrik(e, sprache):
     r = AG.AusgleichRollen(zelle_min=ZMIN, zelle_max=ZMAX, spreizung=SPREAD, soc=SOC, stufe=STUFE, merker=MERKER, halten=HALTEN,
                            bis=BIS, ziel=ZIEL, modus=MODUS, sperre=SPERRE, kalib=KALIB, reserve=RES, halten_werte=HWERTE,
                            backup=(BACKUP,), netzstatus=(NETZ,), voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
-                           voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN)
+                           voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
+                          voll_merker=V_MERKER)
     v = AG.AusgleichEinstellungen()
     zu = {"start_time": "start", "end_time": "ende", "start_soc_max": "start_soc_max", "top": "oben", "window": "fenster",
           "window_cell_min": "fenster_zelle", "window_spread_min": "fenster_spreizung", "end_spread": "ende_spreizung",
@@ -627,6 +631,33 @@ def szenarien():  # noqa: C901, PLR0915
     add("146 „Entladen“ von Hand mitten im Halten: bricht ab, wartet, räumt danach auf", 13, c146,
         merker=lauf_merker("fenster", g=70, f=T0S - STD, c=1), ziel="70.0", soc="75.0", reserve="70.0", halten="on", bis=MORGEN_12,
         ereignisse=[(100, MODUS, "Entladen", B.U), (620, MODUS, "Automatik", None)])
+
+    # 1.x 1.70.1: „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung, 30 min Spielraum
+    def vm(t):
+        return json.dumps({"t": t}, separators=(",", ":"))
+    startet = lambda s: (merker(s).get("s") == "laden", f"Merker {merker(s)}")  # noqa: E731
+    add_s("147 alle 1 Tag, der Wächter lud zuletzt (voll 3 h nach dem Start): setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv",
+          v_tage="1.0", v_merker=vm(MORGEN_01 - TAG), v_zuletzt=MORGEN_01 - TAG + 3 * STD)
+    add_s("148 dasselbe ohne Merker: startet", 2, startet, v_stufe="Aktiv", v_tage="1.0", v_zuletzt=MORGEN_01 - TAG + 3 * STD, lh=False)
+    add_s("149 alle 1 Tag, PV voll vor 12,5 h, letzter Versuch vor 3 Tagen: startet", 2, startet, v_stufe="Aktiv", v_tage="1.0",
+          v_merker=vm(MORGEN_01 - 3 * TAG), v_zuletzt=MORGEN_01 - 45000, lh=False)
+    add_s("150 alle 7 Tage, Ladeende 3 h nach der Prüfzeit: setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv", v_tage="7.0",
+          v_merker=vm(MORGEN_01 - 7 * TAG), v_zuletzt=MORGEN_01 - 7 * TAG + 3 * STD)
+    add_s("151 alle 1 Tag, zuletzt voll vor 23 h 40 min (30 min Spielraum): setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv",
+          v_tage="1.0", v_zuletzt=MORGEN_01 - TAG + 20 * MIN)
+    add_s("152 alle 1 Tag, letzter Versuch schlug fehl (voll 6 h davor): zählt ab „zuletzt voll“, setzt aus", 2, c_aus(*VOLL),
+          v_stufe="Aktiv", v_tage="1.0", v_merker=vm(MORGEN_01 - 20 * STD), v_zuletzt=MORGEN_01 - 26 * STD)
+    add_s("153 Merker des Wächters kein JSON (beginnt mit „{“): kein Lauf", 2,
+          lambda s: (not s.logbuch and s.st[MERKER] == "" and not dienste(s), f"Merker {s.st[MERKER]}, Spur {s.spur[:3]}"),
+          v_stufe="Aktiv", v_merker="{kaputt", lh=False)
+    add_s("154 alle 1 Tag, voll 30 s vor dem Start des Wächters: zählt ab dem Start (10 s zu kurz), startet", 2, startet,
+          v_stufe="Aktiv", v_tage="1.0", v_merker=vm(MORGEN_01 - TAG + 1810), v_zuletzt=MORGEN_01 - TAG + 1780, lh=False)
+    add_s("155 alle 1 Tag, voll 12 h 59 min nach dem Start des Wächters: zählt ab dem Start, setzt aus", 2, c_aus(*VOLL),
+          v_stufe="Aktiv", v_tage="1.0", v_merker=vm(MORGEN_01 - TAG), v_zuletzt=MORGEN_01 - TAG + 46740)
+    add_s("156 alle 1 Tag, zuletzt voll vor 23 h 20 min: startet", 2, startet, v_stufe="Aktiv", v_tage="1.0",
+          v_zuletzt=MORGEN_01 - TAG + 2400, lh=False)
+    add_s("157 alle 14 Tage, zuletzt voll genau 13 Tage 23 h 30 min vor der Prüfzeit: setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv",
+          v_zuletzt=MORGEN_01 - 14 * TAG + 1800)
     return R
 
 

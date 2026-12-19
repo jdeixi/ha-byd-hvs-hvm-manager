@@ -1,6 +1,6 @@
 {
- "blueprint_de": "fronius_akku_zeitplan.yaml",
- "blueprint_en": "fronius_akku_zeitplan_en.yaml",
+ "blueprint_de": "zeitplan.yaml",
+ "blueprint_en": "zeitplan_en.yaml",
  "szenarien": [
   {
    "name": "1 Aktiv: startet, hält bis zum Ende, Ziel zurück",
@@ -88,6 +88,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -175,6 +176,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -220,6 +222,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"beob\",\"w\":\"\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -257,6 +260,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"beob\",\"w\":\"\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -285,6 +289,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -305,6 +310,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -375,6 +381,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":62}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 - 1234567",
@@ -437,6 +444,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":62}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 - 1234567",
@@ -507,6 +515,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -569,6 +578,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -638,6 +648,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":100}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 120 1234567",
@@ -700,6 +711,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":100}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 120 1234567",
@@ -745,6 +757,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -782,6 +795,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -829,6 +843,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"halten\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -866,6 +881,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"halten\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -938,6 +954,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1000,6 +1017,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1078,6 +1096,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1140,6 +1159,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1185,6 +1205,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1222,6 +1243,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1292,6 +1314,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Nur erinnern",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1354,6 +1377,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Nur erinnern",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1425,6 +1449,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1487,6 +1512,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1558,6 +1584,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1620,6 +1647,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1666,6 +1694,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"15:50\"}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1703,6 +1732,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"15:50\"}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -1774,6 +1804,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1836,6 +1867,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -1881,6 +1913,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"leer\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 - 1234567",
@@ -1918,6 +1951,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"leer\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 - 1234567",
@@ -1962,6 +1996,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829600,\"e\":1796831040,\"s\":\"aus\",\"w\":\"kurz\"}",
      "input_text.akku_zeitplan_zeiten": "15:20-15:44 60 1234567",
@@ -1999,6 +2034,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829600,\"e\":1796831040,\"s\":\"aus\",\"w\":\"kurz\"}",
      "input_text.akku_zeitplan_zeiten": "15:20-15:44 60 1234567",
@@ -2026,6 +2062,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 12",
@@ -2046,6 +2083,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 12",
@@ -2115,6 +2153,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796745600,\"e\":1796831400,\"s\":\"an\",\"z\":80.0,\"g\":50}",
      "input_text.akku_zeitplan_zeiten": "16:00-15:50 50 2",
@@ -2177,6 +2216,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796745600,\"e\":1796831400,\"s\":\"an\",\"z\":80.0,\"g\":50}",
      "input_text.akku_zeitplan_zeiten": "16:00-15:50 50 2",
@@ -2204,6 +2244,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567 aus",
@@ -2224,6 +2265,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567 aus",
@@ -2359,6 +2401,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830800,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;15:40-17:00 70 1234567",
@@ -2487,6 +2530,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830800,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;15:40-17:00 70 1234567",
@@ -2605,6 +2649,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -2708,6 +2753,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -2826,6 +2872,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -2929,6 +2976,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3047,6 +3095,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "",
@@ -3150,6 +3199,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "",
@@ -3252,6 +3302,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3339,6 +3390,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3438,6 +3490,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3516,6 +3569,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3610,6 +3664,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3688,6 +3743,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3765,6 +3821,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831400,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:50 60 1234567",
@@ -3834,6 +3891,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831400,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:50 60 1234567",
@@ -3862,6 +3920,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{kaputt",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3882,6 +3941,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{kaputt",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -3952,6 +4012,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4014,6 +4075,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4084,6 +4146,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4146,6 +4209,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4174,6 +4238,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "unavailable",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4194,6 +4259,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "unavailable",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4222,6 +4288,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4242,6 +4309,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4269,6 +4337,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "unavailable",
@@ -4289,6 +4358,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "unavailable",
@@ -4367,6 +4437,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4429,6 +4500,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4457,6 +4529,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4477,6 +4550,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4505,6 +4579,7 @@
      "input_select.akku_modus": "unavailable",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4525,6 +4600,7 @@
      "input_select.akku_modus": "unavailable",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4600,6 +4676,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4662,6 +4739,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4708,6 +4786,7 @@
      "input_select.akku_modus": "Entladen",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"beob\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4745,6 +4824,7 @@
      "input_select.akku_modus": "Entladen",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"beob\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -4814,6 +4894,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;15:32-17:00 70 1234567",
@@ -4876,6 +4957,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;15:32-17:00 70 1234567",
@@ -4961,6 +5043,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796916720,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:32 60 1234567",
@@ -5039,6 +5122,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796916720,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:32 60 1234567",
@@ -5108,6 +5192,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":40}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 9 1234567",
@@ -5170,6 +5255,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":40}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 9 1234567",
@@ -5197,6 +5283,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60;25:00-16:30 60 1234567;15:32-16:30 60% 1234567;15:32-16:30 x 1234567",
@@ -5217,6 +5304,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60;25:00-16:30 60 1234567;15:32-16:30 60% 1234567;15:32-16:30 x 1234567",
@@ -5330,6 +5418,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831400,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:50 60 1234567",
@@ -5417,6 +5506,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831400,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:50 60 1234567",
@@ -5519,6 +5609,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831280,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:48 60 1234567",
@@ -5606,6 +5697,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796831280,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-15:48 60 1234567",
@@ -5654,6 +5746,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -5691,6 +5784,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -5737,6 +5831,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -5774,6 +5869,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -5869,6 +5965,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -5956,6 +6053,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6025,6 +6123,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829000,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:10-16:30 60 1234567",
@@ -6087,6 +6186,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829000,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:10-16:30 60 1234567",
@@ -6136,6 +6236,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"25:00\"}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6173,6 +6274,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"25:00\"}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6244,6 +6346,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{u: 15:50}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6306,6 +6409,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{u: 15:50}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6400,6 +6504,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6478,6 +6583,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6580,6 +6686,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6667,6 +6774,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6738,6 +6846,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"15:50\", \"x\": [1]}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6800,6 +6909,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "{\"u\": \"15:50\", \"x\": [1]}",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -6827,6 +6937,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:20-15:31 60 1234567",
@@ -6847,6 +6958,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "",
      "input_text.akku_zeitplan_zeiten": "15:20-15:31 60 1234567",
@@ -6916,6 +7028,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829600,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:10-16:30 60 1234567;15:20-17:00 70 1234567",
@@ -6978,6 +7091,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796829600,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:10-16:30 60 1234567;15:20-17:00 70 1234567",
@@ -7061,6 +7175,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7123,6 +7238,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7206,6 +7322,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7268,6 +7385,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7312,6 +7430,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796828400,\"e\":1796829600,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "",
@@ -7349,6 +7468,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796828400,\"e\":1796829600,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "",
@@ -7421,6 +7541,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -7483,6 +7604,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -7554,6 +7676,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -7616,6 +7739,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796868000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-02:00 60 1234567",
@@ -7664,6 +7788,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"halten\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7701,6 +7826,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"halten\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7771,6 +7897,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7833,6 +7960,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -7906,6 +8034,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567",
@@ -7968,6 +8097,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567",
@@ -8088,6 +8218,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567",
@@ -8175,6 +8306,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567",
@@ -8295,6 +8427,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 90 1234567",
@@ -8382,6 +8515,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 90 1234567",
@@ -8518,6 +8652,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -8621,6 +8756,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -8770,6 +8906,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832000,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;16:00-17:00 70 1234567",
@@ -8898,6 +9035,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832000,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;16:00-17:00 70 1234567",
@@ -9053,6 +9191,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832060,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;16:01-17:00 70 1234567",
@@ -9181,6 +9320,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832060,\"e\":1796835600,\"s\":\"an\",\"z\":80.0,\"g\":70}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567;16:01-17:00 70 1234567",
@@ -9323,6 +9463,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"beob\",\"w\":\"\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -9426,6 +9567,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Nur beobachten",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"beob\",\"w\":\"\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -9534,6 +9676,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567",
@@ -9621,6 +9764,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 60 1234567",
@@ -9773,6 +9917,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796833500,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:05-16:20 60 1234567;16:25-17:30 60 1234567",
@@ -9892,6 +10037,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796833500,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:05-16:20 60 1234567;16:25-17:30 60 1234567",
@@ -9975,6 +10121,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -10037,6 +10184,7 @@
      "input_select.akku_modus": "Laden aus Netz",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
@@ -10164,6 +10312,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -10258,6 +10407,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796832600,\"e\":1796837400,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -10384,6 +10534,7 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
@@ -10471,9 +10622,1181 @@
      "input_select.akku_modus": "Automatik",
      "input_select.akku_vollladen": "Aus",
      "input_select.akku_zeitplan": "Aus",
+     "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796832000,\"s\":\"fertig\"}",
      "input_text.akku_zeitplan_zeiten": "15:32-16:00 100 1234567;16:10-17:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "77 alle 1 Tag, der Wächter lud gestern (voll 3 h nach dem Start): setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_merker": "{\"t\":1796744700}",
+    "v_zuletzt": 1796755500,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796744700}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796744700}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "78 dasselbe ohne Merker: startet",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_zuletzt": 1796755500,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "startet: lädt bis 60 % und hält bis 16:30 (Ladestand 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "starts: charges to 60 % and holds until 16:30 (state of charge 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "79 alle 1 Tag, PV voll vor 12,5 h, letzter Versuch vor 3 Tagen: startet",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_merker": "{\"t\":1796571900}",
+    "v_zuletzt": 1796786100,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "startet: lädt bis 60 % und hält bis 16:30 (Ladestand 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 03:15:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796571900}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "starts: charges to 60 % and holds until 16:30 (state of charge 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 03:15:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796571900}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "80 alle 7 Tage, Ladeende 3 h nach der Prüfzeit: setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "7.0",
+    "v_merker": "{\"t\":1796226300}",
+    "v_zuletzt": 1796237100,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-02 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "7.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796226300}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-02 18:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "7.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796226300}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "81 alle 1 Tag, zuletzt voll vor 23 h 40 min (30 min Spielraum): setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_zuletzt": 1796745900,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:05:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:05:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "82 alle 1 Tag, letzter Versuch schlug fehl (voll 5 h davor): zählt ab „zuletzt voll“, setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_merker": "{\"t\":1796759100}",
+    "v_zuletzt": 1796741100,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 14:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796759100}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 14:45:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796759100}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "83 Merker des Wächters kein JSON (beginnt mit „{“): der Lauf bricht ab",
+   "minuten": 3,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_merker": "{kaputt",
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "abbruch",
+      "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+     ],
+     [
+      180,
+      "abbruch",
+      "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{kaputt",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "abbruch",
+      "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+     ],
+     [
+      180,
+      "abbruch",
+      "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{kaputt",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "84 alle 1 Tag, voll 30 s vor dem Start des Wächters: zählt ab dem Start (10 s zu kurz), startet",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_merker": "{\"t\":1796746510}",
+    "v_zuletzt": 1796746480,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "startet: lädt bis 60 % und hält bis 16:30 (Ladestand 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:14:40",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796746510}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "starts: charges to 60 % and holds until 16:30 (state of charge 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:14:40",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796746510}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "85 alle 1 Tag, voll 12 h 59 min nach dem Start des Wächters: zählt ab dem Start, setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_merker": "{\"t\":1796744700}",
+    "v_zuletzt": 1796791440,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 04:44:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796744700}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 04:44:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796744700}",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "86 alle 1 Tag, zuletzt voll vor 23 h 20 min: startet",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_tage": "1.0",
+    "v_zuletzt": 1796747100,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "startet: lädt bis 60 % und hält bis 16:30 (Ladestand 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:25:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 60
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796833800
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "starts: charges to 60 % and holds until 16:30 (state of charge 40 %)",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 16:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-12-08 16:25:00",
+     "input_number.akku_halten_reserve_vorher": "7.0",
+     "input_number.akku_vollladen_tage": "1.0",
+     "input_number.akku_ziel_ladestand": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"an\",\"z\":80.0,\"g\":60}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   }
+  },
+  {
+   "name": "87 alle 14 Tage, zuletzt voll genau 13 Tage 23 h 30 min vor der Prüfzeit: setzt aus",
+   "minuten": 5,
+   "welt": {
+    "plan": "15:32-16:30 60 1234567",
+    "v_stufe": "Aktiv",
+    "v_zuletzt": 1795623300,
+    "eingaben": {
+     "full_check_time": "15:45:00"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Zeitplan",
+      "setzt aus: Vollladen ist fällig",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-25 16:15:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "40.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_zeitplan_merker",
+      {
+       "value": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery schedule",
+      "skips: full charge is due",
+      "input_select.akku_zeitplan"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-25 16:15:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_zeitplan_merker": "{\"t\":1796830320,\"e\":1796833800,\"s\":\"aus\",\"w\":\"voll\"}",
+     "input_text.akku_zeitplan_zeiten": "15:32-16:30 60 1234567",
      "number.notstromreserve": "5.0",
      "sensor.ladestand": "40.0"
     }

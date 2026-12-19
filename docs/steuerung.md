@@ -249,7 +249,8 @@ oft wochenlang nicht.
 
 - War der Akku länger als **14 Tage** nicht voll, ist es fällig. Geprüft wird nachts um 01:00. Uhrzeit und Tage stellst
   du in der Karte ein, die Tage ab 1. Hat der Wächter selbst voll geladen, zählen die Tage ab dem Start dieser Ladung.
-  Bei „alle 1 Tag“ lädt er also jede Nacht.
+  Bei „alle 1 Tag“ lädt er also jede Nacht. Zeitplan, Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis
+  rechnen genauso und setzen in dieser Nacht aus.
 - **Neuer Versuch:** Wird der Akku beim Laden nicht voll, versucht er es frühestens nach 3 Tagen wieder.
 - **Erinnern:** nur eine Meldung. **Aktiv:** lädt aus dem Netz auf 100 %, mit 1,5 kW.
 - 3 Stunden vorher kommt eine Ankündigung. **Nächste Ladung aussetzen** verschiebt es um einen Tag.

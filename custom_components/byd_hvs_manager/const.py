@@ -359,7 +359,7 @@ ZEITPLAN_GEMEINSAM = {  # Option → Feld in zeitplan_kern.ZeitplanRollen (Vorga
     "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
     "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
-    "vl_aussetzen": "voll_aussetzen",
+    "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
 }
 ZEITPLAN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_soc", "st_halten", "lh_bis", "lh_vorher", "lh_reserve")
 ZEITPLAN_ROLLEN = {  # Option → (Feld in zeitplan_kern.ZeitplanRollen, Vorgabe, Pflicht)
@@ -450,7 +450,7 @@ CONF_WINTER_STUFE = "winter_stufe"
 WINTER_GEMEINSAM = {  # Option → Feld in winter_schonung_kern.WinterRollen
     "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "lh_bis": "bis", "lh_vorher": "vorher", "eb_kalib": "kalib",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
-    "vl_aussetzen": "voll_aussetzen",
+    "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
 }
 WINTER_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_halten", "lh_bis", "lh_vorher", "eb_kalib")
 WINTER_ROLLEN = {  # Option → (Feld in winter_schonung_kern.WinterRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
@@ -476,7 +476,7 @@ PREISLADEN_GEMEINSAM = {  # Option → Feld in preisladen_kern.PreisRollen (Vorg
     "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
     "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve", "eb_kalib": "kalib",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
-    "vl_aussetzen": "voll_aussetzen", "zp_stufe": "zp_stufe", "zp_plan": "zp_plan",
+    "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker", "zp_stufe": "zp_stufe", "zp_plan": "zp_plan",
 }
 PREISLADEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_soc", "st_halten", "lh_bis", "lh_vorher", "lh_reserve")
 PREISLADEN_ROLLEN = {  # Option → (Feld in preisladen_kern.PreisRollen, Pflicht); keine Vorgaben (eigene Sensoren)
@@ -545,7 +545,7 @@ CONF_AUSGLEICH_STUFE = "ausgleich_stufe"
 AUSGLEICH_GEMEINSAM = {  # Option → Feld in ausgleich_kern.AusgleichRollen
     "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "st_merker": "sperre", "lh_bis": "bis",
     "lh_werte": "halten_werte", "eb_kalib": "kalib", "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt",
-    "vl_tage": "voll_tage", "vl_werte": "voll_werte", "vl_aussetzen": "voll_aussetzen",
+    "vl_tage": "voll_tage", "vl_werte": "voll_werte", "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
 }
 AUSGLEICH_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_halten", "st_merker", "lh_bis", "eb_kalib")
 AUSGLEICH_ROLLEN = {  # Option → (Feld in ausgleich_kern.AusgleichRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben

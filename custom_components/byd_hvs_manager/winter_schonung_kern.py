@@ -99,6 +99,7 @@ class WinterRollen:
     voll_tage: str | None = None  # „spätestens alle … Tage voll“
     voll_werte: str | None = None  # Feineinstellungen des Vollladen-Wächters (Prüfzeit „u“)
     voll_aussetzen: str | None = None  # „Vollladen aussetzen bis“
+    voll_merker: str | None = None  # Merker des Vollladen-Wächters (letzter Versuch „t“)
 
 
 @dataclass(frozen=True)
@@ -172,7 +173,8 @@ class WinterSchonung:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_min, r.soc, r.stufe, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.kalib, r.reserve,
-               r.werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen]
+               r.werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen,
+               r.voll_merker]
         return [e for e in ids if e]
 
     # ---- Schnappschuss beim Auslösen: oberste Variablen und Bedingung --------------------------------------------------
@@ -187,13 +189,17 @@ class WinterSchonung:
         """Will der Vollladen-Wächter in dieser Zeit laden? (Er startet nicht, solange gehalten wird.)"""
         r = self.r
         last = 0 if UNBEKANNT.search(self._st(w, r.voll_zuletzt)) else zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)
+        # 1.x 1.70.1: Tage wie der Wächter (B-155) ab dem Start seiner letzten Ladung, wenn er sie selbst voll geladen hat
+        m = self._st(w, r.voll_merker)
+        v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0  # kein JSON: Fehler, kein Lauf (wie in HA)
+        bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last
         tage = zahl(self._st(w, r.voll_tage), 14)
         skip = zahl(self._attr(w, r.voll_aussetzen, "timestamp"), 0)
         j = w.jetzt()
         x = False
         for d in (0, 1, 2, 3):
             c = (datetime.combine(j.date(), dtime.fromisoformat(pruefzeit), j.tzinfo) + timedelta(days=d)).timestamp()
-            if jetzt <= c < bis_ts and c - last >= tage * 86400 and skip <= c:
+            if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:
                 x = True
         return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV
 

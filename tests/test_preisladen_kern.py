@@ -34,7 +34,7 @@ E = dict(preis="sensor.preis", merker="text.fbm_preisladen_merker", halten="inpu
          prognose_heute="sensor.prognose_heute", prognose_morgen="sensor.prognose_morgen", kalib="input_boolean.kalib",
          backup=("binary_sensor.notstrom",), netzstatus=("sensor.netzstatus",), voll_stufe="input_select.vollladen",
          voll_zuletzt="input_datetime.zuletzt_voll", voll_tage="input_number.voll_tage", voll_werte="input_text.voll_werte",
-         voll_aussetzen="input_datetime.voll_aussetzen", zp_stufe="input_select.akku_zeitplan",
+         voll_aussetzen="input_datetime.voll_aussetzen", voll_merker="input_text.voll_merker", zp_stufe="input_select.akku_zeitplan",
          zp_plan="input_text.akku_zeitplan_zeiten")
 
 
@@ -123,6 +123,7 @@ def standard(w: Welt, preise=None, prog_morgen=4.2, soc=35, modus="Automatik") -
     w.set(E["voll_tage"], 14)
     w.set(E["voll_werte"], "{}")
     w.set(E["voll_aussetzen"], "2026-01-01 00:00:00", {"timestamp": 0})
+    w.set(E["voll_merker"], "")
     w.set(E["zp_stufe"], "Aus")
     w.set(E["zp_plan"], "")
 
@@ -493,6 +494,31 @@ class AblaufTest(unittest.TestCase):
         w.set(E["voll_stufe"], "Nur erinnern")
         takt(kern(), w)
         self.assertEqual(merker(w)["s"], "plan")
+
+    def test_vollladen_ab_start_der_ladung(self):
+        """1.x 1.70.1 / B-155: „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung, 30 min Spielraum."""
+        def lauf(zuletzt, merker):
+            w = Welt(ort(2026, 12, 14, 22, 0, 50))
+            standard(w)
+            w.set(E["voll_tage"], 1)
+            w.set(E["voll_zuletzt"], zuletzt.strftime("%Y-%m-%d %H:%M:%S"), {"timestamp": zuletzt.timestamp()})
+            w.set(E["voll_merker"], merker)
+            takt(kern(), w)
+            return w
+        start = ort(2026, 12, 14, 1)  # der Wächter startete gestern zur Prüfzeit 01:00 und war um 04:00 voll
+        fall = {"vom Wächter geladen": (ort(2026, 12, 14, 4), json.dumps({"t": start.timestamp()}), True),
+                "ohne Merker": (ort(2026, 12, 14, 4), "", False),
+                "Merker kaputt": (ort(2026, 12, 14, 4), "{kaputt", False),
+                "Fehlversuch (voll vor dem Start)": (ort(2026, 12, 13, 23), json.dumps({"t": start.timestamp()}), True),
+                "30 min Spielraum": (ort(2026, 12, 14, 1, 20), "", True),
+                "23 h 20 min": (ort(2026, 12, 14, 1, 40), "", False)}
+        for name, (zuletzt, m, faellig) in fall.items():
+            with self.subTest(name):
+                w = lauf(zuletzt, m)
+                if faellig:
+                    self.assertEqual(w.log, ["setzt aus: Vollladen ist in dieser Nacht fällig"])
+                else:
+                    self.assertEqual(merker(w)["s"], "plan")
 
     def test_zeitplan_weichen(self):
         self.w.set(E["zp_stufe"], "Aktiv")
