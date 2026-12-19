@@ -300,7 +300,7 @@
               "lb_zellen": "Optional; without it 32 cells per module are assumed.",
               "lb_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "lb_grenze": "Written by the brake; 0 = not braking. Empty = the helper the card creates.",
-              "lb_freigabe": "The brake sets the PV charge limit to this value when it releases. Default: 12800 W.",
+              "lb_freigabe": "The brake sets the PV charge limit to this value when it releases. Default: 12800 W. If the number's maximum is lower (smaller batteries), 2.0 uses the maximum.",
               "lb_opt_pv": "Option of the storage control mode that limits PV charging (fronius_modbus: pv_charge_limit).",
               "lb_skript": "Optional, runs after every release."
             }
@@ -767,7 +767,7 @@
               "kh_strom": "Limit = current × towers × battery voltage.",
               "kh_stopp": "Lowest cell from which the run (after at least 2 hours) is complete.",
               "kh_tage": "It helps again at the earliest this many days after the last complete run.",
-              "kh_freigabe": "The discharge limit is set back to this value when releasing.",
+              "kh_freigabe": "The discharge limit is set back to this value when releasing. If the number's maximum is lower (smaller batteries), 2.0 uses the maximum.",
               "kh_opt_grenze": "Value of the storage control mode with which fronius_modbus limits discharging.",
               "kh_skript": "Runs after each release."
             }

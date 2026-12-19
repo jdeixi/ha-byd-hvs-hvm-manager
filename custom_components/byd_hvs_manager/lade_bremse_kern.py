@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+from typing import Any
 
 from .ablauf import (
     AufStart,
@@ -80,6 +81,17 @@ TEXTE = {
         "zurueck": " · back to the charge limit ({kw} kW)",
     },
 }
+
+
+def hoechstens_max(w: Welt, entity: str | None, wert: Any) -> Any:
+    """1.x B-151 (Paket 1.68.0): höchstens der Höchstwert der Zahl, aber nur, wenn der über 0 liegt – bei kleineren
+    Akkus liegt er unter 12800 W, und Home Assistant lehnte den Wert sonst ab (die Begrenzung blieb dann stehen).
+    Wie die Vorlage ``{% set m = state_attr(e, 'max') | float(0) %}{{ [wert | float(12800), m] | min if m > 0 else
+    wert }}``."""
+    m = zahl(w.attribut(entity, "max"), 0.0) if entity else 0.0
+    if m is not None and m > 0:
+        return _nativ(min(zahl(wert, 12800.0), m))
+    return wert
 
 
 @dataclass(frozen=True)
@@ -197,7 +209,8 @@ class LadeBremse:
                     wert = _nativ(min([grenze_lg, zahl(w.attribut(r.pv_grenze, "max"), grenze_lg)]))
                     yield Aufruf("number.set_value", r.pv_grenze, {"value": wert}, weiter=True)
                 else:
-                    yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe}, weiter=True)
+                    yield Aufruf("number.set_value", r.pv_grenze, {"value": hoechstens_max(w, r.pv_grenze, e.freigabe)},
+                                 weiter=True)
                     yield Pause(3)
                     yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})
                     yield Pause(3)

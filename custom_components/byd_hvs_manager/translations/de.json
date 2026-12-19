@@ -300,7 +300,7 @@
               "lb_zellen": "Freiwillig; ohne gelten 32 Zellen je Modul.",
               "lb_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "lb_grenze": "Schreibt die Bremse; 0 = bremst nicht. Leer = der Helfer, den die Karte anlegt.",
-              "lb_freigabe": "Auf diesen Wert stellt die Bremse die PV-Ladebegrenzung, wenn sie löst. Vorgabe: 12800 W.",
+              "lb_freigabe": "Auf diesen Wert stellt die Bremse die PV-Ladebegrenzung, wenn sie löst. Vorgabe: 12800 W. Liegt der Höchstwert der Zahl darunter (kleinere Akkus), nimmt 2.0 den Höchstwert.",
               "lb_opt_pv": "Option des Speicher-Steuermodus, die das PV-Laden begrenzt (fronius_modbus: pv_charge_limit).",
               "lb_skript": "Freiwillig, läuft nach jedem Lösen."
             }
@@ -767,7 +767,7 @@
               "kh_strom": "Grenze = Strom × Türme × Akkuspannung.",
               "kh_stopp": "Tiefste Zelle, ab der der Durchgang (nach mindestens 2 Stunden) vollständig ist.",
               "kh_tage": "Frühestens so viele Tage nach dem letzten vollständigen Durchgang hilft sie wieder.",
-              "kh_freigabe": "Auf diesen Wert stellt sie die Entladebegrenzung beim Lösen zurück.",
+              "kh_freigabe": "Auf diesen Wert stellt sie die Entladebegrenzung beim Lösen zurück. Liegt der Höchstwert der Zahl darunter (kleinere Akkus), nimmt 2.0 den Höchstwert.",
               "kh_opt_grenze": "Wert des Speicher-Steuermodus, mit dem fronius_modbus das Entladen begrenzt.",
               "kh_skript": "Läuft nach jedem Lösen."
             }

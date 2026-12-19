@@ -62,6 +62,8 @@ class Welt(B.Welt):
             self.set(ENDE, ts_text(ts), None, init=True)
             self.attrs[ENDE] = {"timestamp": ts}
         self.attrs[STM] = {"options": ["auto", "pv_charge_limit", CFG, "discharge_to_grid", "block_charging"]}
+        if "netz_max" in k:  # 1.x B-151 (1.68.0): Höchstwert der Zahl „Netz-Ladeleistung“
+            self.attrs[NETZ] = {"min": 0.0, "max": float(k["netz_max"])}
         self.rate, self.sag = float(k.get("rate", 0)), float(k.get("sag", 0))
         self.z = B._flt(self.st[ZMAX], None)
         self.letzt = B._flt(self.st[NETZ], None)
@@ -441,6 +443,17 @@ def szenarien():  # noqa: C901
     add("65b je Turm, Anzahl „2.5“: abgeschnitten auf 2 Türme", 4, stufen(2400.0, 1200.0), werte='{"t": 1}', tuerme="2.5", **G)
     add("66 je Turm, 4 Türme, Stufe 1 2000 W: 8000 W senkt die 5 kW nicht, erst Stufe 2 mit 2400 W", 4, stufen(2400.0),
         werte='{"t": 1, "p": 2000}', tuerme="4", **G)
+
+    # 1.x B-151 (1.68.0): Zurückstellen höchstens auf den Höchstwert der Zahl (kleinere Akkus)
+    def c67(s):
+        return (netz(s) == [1200.0, 1600.0] and s.st[MERKER] == ""), f"Netz {netz(s)}, Merker {s.st[MERKER]!r}"
+    add("67 Aktiv → Aus, Höchstwert der Zahl 1600 W unter den 2000 W der Akku-Steuerung: 1600 W zurück", 4, c67,
+        netz_max=1600, ereignisse=[(20, ZMAX, "3.400", None), (120, STUFE, "Aus", U)])
+
+    def c68(s):
+        return (netz(s) == [1200.0, 2000.0] and s.st[MERKER] == ""), f"Netz {netz(s)}, Merker {s.st[MERKER]!r}"
+    add("68 Aktiv → Aus, Höchstwert der Zahl 5000 W über den 2000 W: 2000 W zurück", 4, c68,
+        netz_max=5000, ereignisse=[(20, ZMAX, "3.400", None), (120, STUFE, "Aus", U)])
     return R
 
 

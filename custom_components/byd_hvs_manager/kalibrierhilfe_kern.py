@@ -28,6 +28,7 @@ import re
 from typing import Any
 
 from .ablauf import AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Meldung, Pause, Welt, ganz, runden, zahl
+from .lade_bremse_kern import hoechstens_max
 from .laden_halten_kern import WERTE_MUSTER
 from .winter_schonung_kern import _begrenzt
 
@@ -263,7 +264,8 @@ class Kalibrierhilfe:
             else:
                 grund = t["g_wr"].format(wr=wr)
             if wr == e.opt_grenze:
-                yield Aufruf("number.set_value", r.entladegrenze, {"value": e.freigabe}, weiter=True)
+                yield Aufruf("number.set_value", r.entladegrenze, {"value": hoechstens_max(w, r.entladegrenze, e.freigabe)},
+                             weiter=True)
                 yield Pause(2)
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})
                 yield Pause(2)

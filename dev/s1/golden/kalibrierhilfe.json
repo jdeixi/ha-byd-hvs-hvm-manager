@@ -10245,6 +10245,250 @@
      "sim.reserve_erreicht": "on"
     }
    }
+  },
+  {
+   "name": "106 Lösen, Höchstwert der Zahl 10000 W unter der Freigabe 12800 W: 10000 W",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "stufe": "Aus",
+    "neustart": [
+     3
+    ],
+    "egr_max": 10000
+   },
+   "de": {
+    "spur": [
+     [
+      3,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 10000.0
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      7,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "10000.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      3,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 10000.0
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      7,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "logbuch",
+      "Battery calibration aid",
+      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "10000.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "107 Lösen, Höchstwert der Zahl 20000 W über der Freigabe: 12800 W",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "stufe": "Aus",
+    "neustart": [
+     3
+    ],
+    "egr_max": 20000
+   },
+   "de": {
+    "spur": [
+     [
+      3,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      7,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      3,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      5,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      7,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "logbuch",
+      "Battery calibration aid",
+      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
   }
  ]
 }

@@ -242,7 +242,10 @@ class NetzladenSanft:
         if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start"):
             if (ist is not None and m_p is not None and p_st is not None and abs(ist - m_p) <= TOL
                     and p_st > ist + TOL):
-                yield Aufruf("number.set_value", r.netz_leistung, {"value": round(p_st, 0)}, weiter=True)
+                # 1.x B-151 (1.68.0): höchstens der Höchstwert der Zahl, nur wenn der über 0 liegt
+                m = zahl(w.attribut(r.netz_leistung, "max"), 0.0) or 0.0
+                yield Aufruf("number.set_value", r.netz_leistung, {"value": round(min(p_st, m) if m > 0 else p_st, 0)},
+                             weiter=True)
                 yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=runden(p_st)), r.stufe)
             if stufe != BEOBACHTEN:  # „Nur beobachten“ behält den Merker (sonst stünde dieselbe Stufe noch einmal im Logbuch)
                 yield Aufruf("input_text.set_value", r.merker, {"value": ""})

@@ -60,8 +60,11 @@ M = [
  ('if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start"):', 'if netz and stufe != AKTIV and m_s > 0:'),
  ('and abs(ist - m_p) <= TOL', ''),
  ('                    and p_st > ist + TOL):', '                    ):'),
- ('yield Aufruf("number.set_value", r.netz_leistung, {"value": round(p_st, 0)}, weiter=True)',
-  'yield Aufruf("number.set_value", r.netz_leistung, {"value": round(p_st, 0)})'),
+ ('{"value": round(min(p_st, m) if m > 0 else p_st, 0)},\n                             weiter=True)',
+  '{"value": round(min(p_st, m) if m > 0 else p_st, 0)})'),
+ # 1.x B-151 (1.68.0): Höchstwert der Zahl
+ ('round(min(p_st, m) if m > 0 else p_st, 0)', 'round(p_st, 0)'),
+ ('round(min(p_st, m) if m > 0 else p_st, 0)', 'round(min(p_st, m) if m >= 0 else p_st, 0)'),
  ('yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=runden(p_st)), r.stufe)', 'yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=p_st), r.stufe)'),
  ('if stufe != BEOBACHTEN:  #', 'if True:  #'),
  ('if not (netz and stufe in (AKTIV, BEOBACHTEN) and neu_s > 0):', 'if not (netz and stufe != "Aus" and neu_s > 0):'),

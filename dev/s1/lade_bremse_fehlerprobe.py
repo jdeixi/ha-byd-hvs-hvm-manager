@@ -32,7 +32,12 @@ M = [
  ('elif stufe == BEOBACHTEN and eingriff:\n                grund', 'elif stufe == BEOBACHTEN:\n                grund'),
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if eingriff and wr == e.opt_pv_grenze:'),
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if automatik and wr == e.opt_pv_grenze:'),
- ('yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe}, weiter=True)', 'yield Aufruf("number.set_value", r.pv_grenze, {"value": e.freigabe})'),
+ ('{"value": hoechstens_max(w, r.pv_grenze, e.freigabe)},\n                                 weiter=True)',
+  '{"value": hoechstens_max(w, r.pv_grenze, e.freigabe)})'),
+ # 1.x B-151 (1.68.0): Höchstwert der Zahl
+ ('{"value": hoechstens_max(w, r.pv_grenze, e.freigabe)}', '{"value": e.freigabe}'),
+ ('    if m is not None and m > 0:\n        return _nativ(min(', '    if m is not None:\n        return _nativ(min('),
+ ('        return _nativ(min(zahl(wert, 12800.0), m))', '        return _nativ(max(zahl(wert, 12800.0), m))'),
  ('yield Pause(3)\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})', 'yield Pause(2)\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})'),
  ('yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})\n                    yield Pause(3)', 'yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                    yield Pause(3)'),
  ('if e.skript:\n                        yield Aufruf(e.skript)', 'if False:\n                        yield Aufruf(e.skript)'),

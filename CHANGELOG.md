@@ -23,6 +23,12 @@ Neu:
 
 Behoben:
 
+- Kleinere Akkus (aus 1.x 1.68.0): Beim Lösen setzen Lade-Bremse und Kalibrierhilfe die PV-Ladebegrenzung bzw. die
+  Entladebegrenzung auf die Freigabe (Vorgabe 12800 W). Die Zahlen von fronius_modbus lassen aber höchstens die
+  Bezugsleistung des Akkus zu. Bei kleineren Akkus lehnte Home Assistant den Wert ab, und die Zahl blieb auf dem
+  gebremsten Wert stehen. Jetzt schreibt 2.0 höchstens den Höchstwert der Zahl, ebenso das Sanfte Netzladen, wenn es die
+  Netz-Ladeleistung zurückstellt. Die Karte „Akku-Steuerung“ 0.52.0 rechnet die Raten mit dem Höchstwert der Zahlen in kW
+  um statt immer mit 12,8 kW; `max_power_w: 12800` in der Kartenkonfiguration gilt wie ohne Zeile.
 - Akku-Steuerung ohne angelegte Helfer: Die Prüfung alle 5 Minuten meldete „Akku-Steuerung beendet: unknown beendet:
   Höchstdauer abgelaufen“ und wollte den fehlenden Modus-Helfer auf Automatik stellen. Ohne Modus-Helfer läuft jetzt
   nichts an, was enden könnte. Gefunden an einem nachgebauten SMA.

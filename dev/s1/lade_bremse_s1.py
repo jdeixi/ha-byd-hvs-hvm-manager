@@ -327,6 +327,17 @@ def szenarien():
         return (len(an) == 1 and not [x for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]), f"Spur {[x[:3] for x in s.spur]}"
     add("41 PV-Ladebegrenzung ohne Lade-Grenze, Merker aus: Bremse setzt den Merker", 3, c41, **dict(HEISS, wr=PVLIM, pvl=12800),
         ereignisse=[(20, ZMAX, "3.46", None)])
+
+    # 1.x B-151 (1.68.0): Lösen höchstens auf den Höchstwert der Zahl (kleinere Akkus)
+    def c42(s):
+        return s.st[STM] == "auto" and grenzen(s)[-1:] == [10000.0], f"Grenzen {grenzen(s)}"
+    add("42 Lösen, Höchstwert der Zahl 10000 W unter der Freigabe 12800 W: 10000 W", 6, c42, **dict(HEISS, pvl_max=10000),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c43(s):
+        return s.st[STM] == "auto" and grenzen(s)[-1:] == [12800.0], f"Grenzen {grenzen(s)}"
+    add("43 Lösen, Höchstwert der Zahl 20000 W über der Freigabe: 12800 W", 6, c43, **dict(HEISS, pvl_max=20000),
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
     return R
 
 

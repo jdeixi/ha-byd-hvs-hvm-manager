@@ -173,7 +173,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.51.0";
+const AKS_VERSION = "0.52.0";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -332,7 +332,7 @@ const AKS_I18N = {
 };
 // I18N-END
 // BLUEPRINTS-START (von tools/blueprint_stand.py erzeugt – Stand je Blueprint = Paket-Version seiner letzten Änderung)
-const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.62.6","akku_reserve_nachfuehren_en":"1.62.6","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.61.5","fronius_akku_ausgleich_en":"1.61.5","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.33.0","fronius_akku_kalibrierhilfe_en":"1.33.0","fronius_akku_lade_bremse":"1.53.0","fronius_akku_lade_bremse_en":"1.53.0","fronius_akku_lade_grenze":"1.63.0","fronius_akku_lade_grenze_en":"1.63.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.61.5","fronius_akku_ladesperre_en":"1.61.5","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.63.0","fronius_akku_netzladen_sanft_en":"1.63.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.61.5","fronius_akku_winter_schonung_en":"1.61.5","fronius_akku_zeitplan":"1.61.2","fronius_akku_zeitplan_en":"1.61.2"};
+const AKS_BLUEPRINTS = {"akku_knoepfe":"1.26.0","akku_knoepfe_en":"1.26.0","akku_reserve_nachfuehren":"1.62.6","akku_reserve_nachfuehren_en":"1.62.6","akku_wochenbericht":"1.53.0","akku_wochenbericht_en":"1.53.0","byd_akku_fruehwarnung":"1.26.0","byd_akku_fruehwarnung_en":"1.26.0","byd_akku_zellwarnung":"1.26.0","byd_akku_zellwarnung_en":"1.26.0","fronius_akku_ausgleich":"1.61.5","fronius_akku_ausgleich_en":"1.61.5","fronius_akku_entlade_bremse":"1.33.0","fronius_akku_entlade_bremse_en":"1.33.0","fronius_akku_kalibrierhilfe":"1.68.0","fronius_akku_kalibrierhilfe_en":"1.68.0","fronius_akku_lade_bremse":"1.68.0","fronius_akku_lade_bremse_en":"1.68.0","fronius_akku_lade_grenze":"1.63.0","fronius_akku_lade_grenze_en":"1.63.0","fronius_akku_laden_halten":"1.47.1","fronius_akku_laden_halten_en":"1.47.1","fronius_akku_ladesperre":"1.61.5","fronius_akku_ladesperre_en":"1.61.5","fronius_akku_lastspitzen":"1.26.0","fronius_akku_lastspitzen_en":"1.26.0","fronius_akku_netzladen_sanft":"1.68.0","fronius_akku_netzladen_sanft_en":"1.68.0","fronius_akku_netzziel":"1.44.7","fronius_akku_netzziel_en":"1.44.7","fronius_akku_steuerung":"1.56.0","fronius_akku_steuerung_en":"1.56.0","fronius_akku_vollladen":"1.38.0","fronius_akku_vollladen_en":"1.38.0","fronius_akku_winter_schonung":"1.61.5","fronius_akku_winter_schonung_en":"1.61.5","fronius_akku_zeitplan":"1.61.2","fronius_akku_zeitplan_en":"1.61.2"};
 // BLUEPRINTS-END
 // HELFER-START (von tools/helfer_tabelle.py erzeugt – die Helfer aus fronius-gen24/akku_steuerung_helfer.yaml und …_en.yaml:
 // [Entitäts-ID, [Name deutsch, Name englisch], Felder zum Anlegen])
@@ -675,6 +675,8 @@ const AKS_ROLES = {
   r7: ["number", "charge_limit", /(pv_ladebegrenzung|pv_charge_limit)$/], // B-104: PV-Ladebegrenzung für die Lade-Grenze
   rb: ["binary_sensor", null, /(backup_modus|backup_mode)$/],
 };
+// B-151: Zahlen von fronius_modbus, deren Höchstwert die Bezugsleistung des Akkus ist (WChaMax) – [translation_key, Name]
+const AKS_MAXW = [["charge_limit", AKS_ROLES.r7[2]], ["discharge_limit", /(entladebegrenzung|discharge_limit)$/], ["grid_charge_power", AKS_ROLES.r2[2]], ["grid_discharge_power", AKS_ROLES.r3[2]]];
 const AKS_SETUP_OPT = ["auto", "charge_from_grid"]; // diese Optionen muss der Steuermodus kennen (Vorgaben der Blueprints)
 const AKS_SETUP_OPT_FN = { charge_cap: ["pv_charge_limit"] }; // …und diese, wenn die Funktion gewählt ist (B-104)
 // Woran eine Automation der Funktion auch ohne den Dateinamen des Blueprints zu erkennen ist (Datei umbenannt, Blueprint
@@ -1117,6 +1119,10 @@ class AkkuSteuerungCard extends HTMLElement {
     const c = { ...config };
     // (0.31.0) in der Sprache des Dashboards – hass gibt es hier oft noch nicht: gespeicherte Sprache, sonst Browser
     if (!c.mode_entity) { const l = aksLangFrei(c); throw new Error(`${aksT(l, "title")}: ${aksT(l, "err.mode_entity")}`); }
+    // B-151 (0.52.0): eigener Wert geht vor; ohne ihn nimmt _maxW() die Bezugsleistung des Akkus von fronius_modbus.
+    // 12800 gilt wie ohne Zeile: So stand die Zeile bis Paket 1.67.0 als „Standard“ im Beispiel der Anleitung – wer sie
+    // übernommen hat, meinte keinen eigenen Wert (bei 12,8 kW findet _maxW() ohnehin 12800)
+    this._maxOwn = Number(c.max_power_w) > 0 && Number(c.max_power_w) !== 12800;
     c.max_power_w = Number(c.max_power_w) || 12800;
     // welche Modi als Knöpfe erscheinen (z. B. ohne „Entladen“, solange der Wechselrichter es nicht annimmt)
     c.modes = Array.isArray(c.modes) && c.modes.length ? c.modes : AKS_MODES.map(([v]) => v);
@@ -1315,6 +1321,27 @@ class AkkuSteuerungCard extends HTMLElement {
     let d = Number.isFinite(n) ? Math.max(0, Math.min(2, Math.round(n))) : 0;
     if (Number(Number(v).toFixed(d)) >= 100) d = 0;
     return Number(v).toLocaleString(this._lang(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  /* B-151 (0.52.0): Bezugsleistung des Akkus in W (WChaMax) – InWRte/OutWRte sind Prozent davon. Vorrang: max_power_w aus der
+     Konfiguration, dann der Höchstwert der Leistungs-Zahlen von fronius_modbus (die Integration setzt ihn auf WChaMax; er steht
+     auch, wenn die Zahl im gerade aktiven Steuermodus „nicht verfügbar“ ist) nach translation_key, dann nach dem Namen (ohne
+     fronius_modbus: jede Zahl mit passendem Namen); nur in W und über 0, sonst 12800 (bis 0.51.0 immer 12800 – bei kleineren
+     Akkus zu hoch) */
+  _maxW() {
+    const c = this._config;
+    if (this._maxOwn) return c.max_power_w;
+    const h = this._hass, st = (h && h.states) || {}, en = (h && h.entities) || {};
+    if (this._mwC && this._mwC.st === st && this._mwC.en === en) return this._mwC.v;
+    const W = (id) => { const a = id && id.startsWith("number.") && st[id] && st[id].attributes, m = a ? Number(a.max) : NaN;
+      return a && a.unit_of_measurement === "W" && m > 0 && m <= 100000 ? m : 0; };
+    const fm = Object.keys(en).filter((id) => en[id].platform === "fronius_modbus" && id.startsWith("number.")), ids = Object.keys(st);
+    let v = 0;
+    for (const [k, re] of AKS_MAXW) {
+      v = W(fm.find((id) => en[id].translation_key === k)) || W((fm.length ? fm : ids).find((id) => re.test(id) && W(id)));
+      if (v) break;
+    }
+    this._mwC = { st, en, v: v || 12800 };
+    return this._mwC.v;
   }
   _kw(w) { return Math.abs(w) < 1000 ? `${Math.round(w)} W` : `${(w / 1000).toLocaleString(this._lang(), { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kW`; }
   // Nennkapazität in kWh: aus der Konfiguration oder aus Typ × Module × Türme der Integration byd_hvs
@@ -2815,7 +2842,7 @@ class AkkuSteuerungCard extends HTMLElement {
     const ls = this._s(k.last), ts = ls && ls.attributes && !/00:00:00$/.test(String(ls.state)) ? Number(ls.attributes.timestamp) : 0;
     const last = ts > 86400 ? this._t("cal.last", { when: `${new Date(ts * 1000).toLocaleDateString(this._lang(), { day: "2-digit", month: "2-digit", year: "numeric" })} ${this._time(ts * 1000)}` }) : this._t("cal.never");
     let t, cls = "";
-    if (on) { const out = this._v(this._config.outwrte_entity); t = this._t("cal.st_active", { p: out != null ? this._kwc(Math.abs(out) / 100 * this._config.max_power_w) : "–", u: V(umin) }); cls = "on"; }
+    if (on) { const out = this._v(this._config.outwrte_entity); t = this._t("cal.st_active", { p: out != null ? this._kwc(Math.abs(out) / 100 * this._maxW()) : "–", u: V(umin) }); cls = "on"; }
     else if (stufe === "Aus") t = this._t("cal.st_off");
     else if (stufe === "Nur beobachten") { t = this._t("cal.st_observe"); cls = "obs"; }
     else t = this._t("cal.st_ready");
@@ -3013,7 +3040,7 @@ class AkkuSteuerungCard extends HTMLElement {
     const ctl = this._s(c.storctl_entity), out = this._v(c.outwrte_entity), inn = this._v(c.inwrte_entity);
     if (!ctl || out == null || inn == null) return { text: "", warn: false };
     const k = String(ctl.state);
-    const w = (pct) => this._kwc(Math.abs(pct) / 100 * c.max_power_w);
+    const w = (pct) => this._kwc(Math.abs(pct) / 100 * this._maxW());
     const mode = (this._s(c.mode_entity) || {}).state;
     const brakeOn = (this._s(c.brake_active_entity) || {}).state === "on";
     const calOn = (this._s(c.cal_active_entity) || {}).state === "on";
@@ -3320,7 +3347,7 @@ class AkkuSteuerungCard extends HTMLElement {
   // Steuermodus (mit den Lade-/Entladegrenzen der Bremsen), Notstromreserve, Netz-Ladeleistung, Zielwert am Zähler – nur, was die Karte kennt
   _owners() {
     const c = this._config, b = c.brake || {}, L = [], R = (k) => this._running(k), res = this._resNow(), free = this._t("own.free");
-    const pct = (id) => { const v = this._v(id); return v == null ? "–" : this._kw((Math.abs(v) / 100) * c.max_power_w); };
+    const pct = (id) => { const v = this._v(id); return v == null ? "–" : this._kw((Math.abs(v) / 100) * this._maxW()); };
     const add = (l, v, k, o, cls) => L.push({ l: this._t("own." + l), v, k, o: o != null ? o : k ? this._fnName(k) : free, cls: cls || (k ? "on" : "free") });
     const mode = (this._s(c.mode_entity) || {}).state, chg = R("charge"), by = R("zp") ? "zp" : R("winter") ? "winter" : R("balance") ? "balance" : R("hold") ? "hold" : R("full") ? "full" : null;
     const inv = this._inverterText(), lock = c.hold && (this._s(c.hold.block_marker) || {}).state === "on", bk = c.hold && this._holdEnt("backup");

@@ -59,6 +59,8 @@ class Welt(B.Welt):
         elif ZULETZT not in ohne:
             self._zeit(ZULETZT, zv, init=True)
         self.attrs[STM] = {"options": ["auto", GRENZE, "charge_from_grid", "discharge_to_grid", "block_charging"]}
+        if "egr_max" in k:  # 1.x B-151 (1.68.0): Höchstwert der Zahl „Entladebegrenzung“
+            self.attrs[EGR] = {"min": 0.0, "max": float(k["egr_max"])}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self.grenze_verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("grenze_verloren", ())]
         seit = {POWER: STD, EINGRIFF: STD, HALTEN: TAG}
@@ -428,6 +430,19 @@ def szenarien():  # noqa: C901, PLR0915
         return (c_geloest("Akku steht nach weniger als 2 h", "battery at rest after less than 2 h")(s)[0]
                 and dienste(s)[0][0] == 660), f"Spur {s.spur}"
     add("105 Akku steht genau 10 min zum Takt: gelöst", 12, c105, **LAEUFT, ereignisse=[(59, LEER, "on", None)])
+
+    # 1.x B-151 (1.68.0): Lösen höchstens auf den Höchstwert der Zahl (kleinere Akkus)
+    def c106(s):
+        d = dienste(s, "number.set_value")
+        return len(d) == 1 and d[0][3] == {"value": 10000.0}, f"Spur {s.spur}"
+    add("106 Lösen, Höchstwert der Zahl 10000 W unter der Freigabe 12800 W: 10000 W", 1, c106, **LAEUFT, stufe="Aus",
+        neustart=[3], egr_max=10000)
+
+    def c107(s):
+        d = dienste(s, "number.set_value")
+        return len(d) == 1 and d[0][3] == {"value": 12800.0}, f"Spur {s.spur}"
+    add("107 Lösen, Höchstwert der Zahl 20000 W über der Freigabe: 12800 W", 1, c107, **LAEUFT, stufe="Aus", neustart=[3],
+        egr_max=20000)
     return R
 
 
