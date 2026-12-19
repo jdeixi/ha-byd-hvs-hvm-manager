@@ -63,6 +63,15 @@ class SmaLesen(unittest.TestCase):
         self.assertEqual(S.dekodieren([0x0327, 0x0052], "roh"), 0x03270052)
         self.assertEqual(S.dekodieren([0xFFFF, 0xFFFF], "s32"), -1)  # S32-NaN ist nur 0x80000000
 
+    def test_firmware_text(self):
+        self.assertEqual(S.firmware_text(0x04082704), "4.08.39.R")  # am Gerät bestätigt (STP5.0-3SE-40)
+        self.assertEqual(S.firmware_text(0x03270052), None)  # Art 0x52: unbekannt
+        self.assertEqual(S.firmware_text(0x04082703), None)  # Art 3: nicht bestätigt
+        self.assertEqual(S.firmware_text(0x0A082704), None)  # 0x0A ist kein BCD
+        self.assertEqual(S.firmware_text(0x12010504), "12.01.05.R")
+        erg = S.bewerten({"soc": 50, "laden_w": 0, "entladen_w": 0, "firmware": 0x04082704}, [], None, None)
+        self.assertEqual((erg["firmware"], erg["werte"]["firmware"]), ("4.08.39.R", "0x04082704"))
+
     def test_probe_bestanden(self):
         nb, (w, f, e, erg) = self.probe(byd_soc=55.0)
         self.assertIsNone(e)
@@ -75,6 +84,7 @@ class SmaLesen(unittest.TestCase):
         self.assertEqual(w["temperatur_c"], 21.5)
         self.assertEqual(erg["modell"], "STP5.0-3SE-40")
         self.assertEqual(erg["werte"]["firmware"], "0x03270052")
+        self.assertNotIn("firmware", erg)  # Art 0x52 ist nicht 4 (R): nur der Rohwert
         self.assertEqual(erg["hinweise"], [])
         self.assertEqual(f, [])
         self.assertEqual(nb.schreiben, [])

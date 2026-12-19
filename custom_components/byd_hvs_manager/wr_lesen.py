@@ -92,7 +92,10 @@ class _Sma(_Art):
         return sma_lesen.bewerten(werte, fehlt, fehler, byd_soc, self.funktionen)
 
     def attribute(self, probe):
-        return {"funktion_04": probe.get("funktion_04", [])}
+        a = {"funktion_04": probe.get("funktion_04", [])}
+        if probe.get("firmware"):
+            a["firmware"] = probe["firmware"]  # entschlüsselt, z. B. 4.08.39.R (roh steht in wert_firmware)
+        return a
 
     steuer_rollen = ("steuermodus", "netz_laden", "netz_entladen")
     einheiten = sma_befehle.EINHEITEN

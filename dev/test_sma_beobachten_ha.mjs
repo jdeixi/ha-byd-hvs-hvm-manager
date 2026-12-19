@@ -4,8 +4,9 @@
 //   OHNE_FM=1 SMA_WR=1 HA_CONTAINER=sma-test-ha HA_PORT=8210 sh dev/wegwerf_ha.sh <Ordner> start
 //   HA_CONTAINER=sma-test-ha HA_TEST_URL=http://127.0.0.1:8210 node dev/test_sma_beobachten_ha.mjs <Ordner>
 // Prüft: trockene SMA-Entitäten (IDs wie bei fronius_modbus), Dialog schlägt sie vor und lehnt „Aktiv“ ab; Logbuch
-// „SMA: würde 40151 = 802, 40149 = −500 W schreiben, alle 30 s neu“ (41193 = 2507), am Ziel „40151 = 803“ einmal; von Hand
-// das Fenster (Entladen sperren); 41193 = 2506 → Netzladen „würde nichts schreiben“ mit Grund; 31061 = 1130 → nichts mit
+// „SMA: würde 40151 = 802, 40149 = −500 W schreiben, alle 30 s neu“ (41193 = 2507), am Ziel „40151 = 803, 41259 = 1438, …“
+// einmal; von Hand das Fenster (Entladen sperren, Automatik 1438); 41193 = 2506 → Netzladen über das Fenster (41259 = 2289,
+// kleinste = größte Leistung), auto einmal Automatik mit offenen Grenzen; 31061 = 1130 → nichts mit
 // Grund; Wechsel auf Fronius räumt Entitäten und Verweise weg – und über den ganzen Test keine einzige Schreib-Anfrage am
 // Nachbau. Den Neustart und andere Funktionen auf „Aktiv“ prüft schon test_kostal_beobachten_ha.mjs (gleiches Gerüst).
 // Nur Testdaten.
@@ -146,8 +147,8 @@ check("trockene Entitäten unberührt (auto, 0)", (await wert(SM)) === "auto" &&
 await dienst("byd_hvs", "nachbau_setzen", { werte: { soc: 61 } });
 await sleep(8000);
 texte = (await logbuch(t1)).filter((m) => m.includes("Nur beobachten"));
-check("am Ziel: würde „auto“ – SMA: würde 40151 = 803 schreiben (einmal)",
-  texte.some((m) => m.includes("„auto“") && m.endsWith("SMA: würde 40151 = 803 schreiben")), J(texte.slice(-4)));
+check("am Ziel: würde „auto“ – SMA: würde 40151 = 803, 41259 = 1438, … schreiben (einmal)",
+  texte.some((m) => m.includes("„auto“") && m.endsWith("SMA: würde 40151 = 803, 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 10000 W, 40801 = 0 W schreiben")), J(texte.slice(-4)));
 let n = await nachbau();
 check("keine Schreib-Anfrage am Nachbau", n.schreiben === 0, J(n));
 await dienst("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
@@ -162,26 +163,27 @@ const vonHand = async (dom, data) => {
   return (await logbuch(t)).filter((m) => m.startsWith("SMA: "));
 };
 texte = await vonHand("select", { entity_id: SM, option: "block_discharging" });
-check("von Hand Entladen sperren: SMA: würde 40151 = 803, 40236 = 2424, … 40799 = 0 W … schreiben, alle 30 s neu",
-  texte.some((m) => m === "SMA: würde 40151 = 803, 40236 = 2424, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, " +
+check("von Hand Entladen sperren: SMA: würde 40151 = 803, 41259 = 1438, … 40799 = 0 W … schreiben, alle 30 s neu",
+  texte.some((m) => m === "SMA: würde 40151 = 803, 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, " +
     "40801 = 0 W schreiben, alle 30 s neu – Stufe 3, nichts geschrieben"), J(texte));
 check("von Hand: Zustand übernommen", (await wert(SM)) === "block_discharging");
 
-// ---- 41193 = 2506 (behält den letzten Wert): kein Sollwert, Netzladen geht nicht – mit Grund ----
+// ---- 41193 = 2506 (behält den letzten Wert): kein Sollwert, Netzladen über das Fenster ----
 await dienst("sma_wr", "setzen", { werte: { 41193: 2506 } });
 await dienst("button", "press", { entity_id: knopf });
 probe = await probeMit(["rueckfall_bleibt"]);
 check("Probe: Hinweis rueckfall_bleibt", !!probe, J((await zustand(probeId))?.attributes?.hinweise));
 await vonHand("number", { entity_id: NL, value: 800 });
 texte = await vonHand("select", { entity_id: SM, option: "charge_from_grid" });
-check("41193 = 2506: SMA: würde nichts schreiben (… nur bei 41193 = 2507 …)",
-  texte.some((m) => m.startsWith("SMA: würde nichts schreiben (das geht nur mit Sollwert") && m.includes("41193 = 2507")), J(texte));
+check("41193 = 2506: Netzladen über das Fenster (41259 = 2289, 40793 = 40795 = 800 W), ohne 40151",
+  texte.some((m) => m === "SMA: würde 41259 = 2289, 40793 = 800 W, 40795 = 800 W, 40797 = 0 W, 40799 = 10000 W, " +
+    "40801 = 0 W schreiben, alle 30 s neu – Stufe 3, nichts geschrieben"), J(texte));
 texte = await vonHand("select", { entity_id: SM, option: "block_charging" });
 check("41193 = 2506: Fenster ohne 40151 (Sollwert nie benutzt)",
-  texte.some((m) => m.startsWith("SMA: würde 40236 = 2424, 40793 = 0 W, 40795 = 0 W, ")), J(texte));
+  texte.some((m) => m.startsWith("SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 0 W, ")), J(texte));
 texte = await vonHand("select", { entity_id: SM, option: "auto" });
-check("41193 = 2506: auto – würde nichts mehr schreiben, regelt selbst",
-  texte.some((m) => m.startsWith("SMA: würde nichts mehr schreiben, der Wechselrichter regelt")), J(texte));
+check("41193 = 2506: auto – einmal Automatik mit offenen Grenzen, ohne 40151",
+  texte.some((m) => m === "SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 10000 W, 40801 = 0 W schreiben – Stufe 3, nichts geschrieben"), J(texte));
 
 // ---- 31061 = 1130 (Steuerung nicht verfügbar): nichts, mit Grund ----
 await dienst("sma_wr", "setzen", { werte: { 41193: 2507, 31061: 1130 } });

@@ -3,17 +3,24 @@
 Ohne Home Assistant und **ohne Schreibcode**: Hier entsteht nur die Liste (Register, Typ, Wert). In Stufe 3 wird daraus
 ein Logbuch-Text, gesendet wird nichts. Hängt sich über ``wr_lesen._Sma.befehle`` an das gemeinsame Gerüst (``wr_befehle``).
 
-**Zwei Wege beim SMA** (Quellen: ``vorschau/wechselrichter-modbus/notizen/sma-kaco.md``):
+**Zwei Wege beim SMA** (Quellen: ``vorschau/wechselrichter-modbus/notizen/sma-kaco.md`` und die Automationen eines Testers,
+Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 
-- **Sollwert:** 40151 = 802 (an) / 803 (aus), 40149 = Watt (minus laden, plus entladen). Nur, wenn die Probe
-  41193 = 2507 („Rückfallwert“) gelesen hat. Sonst behielte der Wechselrichter nach einem Ausfall von Home Assistant
-  den letzten Wert – womöglich stundenlang Netzladen. Netzladen und Entladen ins Netz gibt es darum nur mit Sollwert.
-- **Fenster:** Betriebsart + kleinste/größte Lade- und Entladeleistung (40793–40799) + Netz-Ziel (40801), immer als
-  ganzer Satz. Läuft von selbst aus (Sunny Tripower etwa 5 min, Sunny Boy Storage unter 1 min), darum alle 30 s nach.
-  Solange der Sollwert an ist, ignoriert der SMA das Fenster: Wer den Sollwert benutzen darf, schaltet ihn davor aus.
+- **Fenster** (der Normalfall): Betriebsart 41259 + kleinste/größte Lade- und Entladeleistung (40793–40799) + Netz-Ziel
+  (40801), immer als ganzer Satz. Grenzen und Sperren in der Betriebsart Automatik (1438): größte Leistung = Grenze, 0 =
+  gesperrt. Zwangsweise laden/entladen, auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste = größte Leistung.
+  Läuft von selbst aus (beim Tester 5 min nach dem letzten Schreiben zurück in die Automatik, Sunny Boy Storage laut
+  Berichten unter 1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
+- **Sollwert:** 40151 = 802 (an) / 803 (aus), 40149 = Watt (minus laden, plus entladen). Nur fürs Netzladen und Entladen
+  ins Netz und nur, wenn die Probe 41193 = 2507 („Rückfallwert“) gelesen hat; sonst behielte der Wechselrichter nach
+  einem Ausfall von Home Assistant den letzten Wert. Solange der Sollwert an ist, ignoriert der SMA das Fenster: Wer den
+  Sollwert benutzen darf, schaltet ihn vor dem Fenster aus.
 
-**Unbestätigt** (aus der Modbus-Konfiguration des Testers berichtigen): Register und Wert der Betriebsart
-(``BETRIEBSART``) und der Wert für „frei“ (``FREI_W``).
+**Am Gerät bestätigt** (Automationen des Testers): Register 41259 und die Werte 1438/2289/2290, Begrenzen über 40795/40799
+in der Automatik, Laden sperren mit 40795 = 0. **Unbestätigt:** Entladen sperren mit 40799 = 0 (nur „ähnlich“), der Wert
+für „frei“ (``FREI_W``; der Tester schreibt 5000 bei 5 kW), was beim Zwangsladen in den Registern der Gegenrichtung stehen
+soll (hier 0 und ``FREI_W``, wie beim Tester), und ob 2289/2290 mit 41193 = 2506 auch nach 5 min auslaufen – das muss vor
+Stufe 4 geklärt sein.
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
@@ -28,15 +35,16 @@ from .wr_befehle import MODI, Vorgabe
 
 SOLLWERT_AN_AUS, SOLLWERT_W = 40151, 40149
 AN, AUS = 802, 803
+BETRIEBSART = 41259  # CmpBMS.OpMod (Automation des Testers; seine Tabelle nannte 40236)
+AUTOMATIK, LADEN, ENTLADEN = 1438, 2289, 2290  # 303 = aus, 2424 = Voreinstellung: nutzt 2.0 nicht
 LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL = 40793, 40795, 40797, 40799, 40801
-BETRIEBSART = (40236, 2424)  # unbestätigt: 40236 oder 41259; 2424 = Standard (evcc), Gerätetest nutzte 2289/2290
 FREI_W = 10000  # unbestätigt: Grenze „frei“; liegt sie über der Gerätegrenze, lehnt der SMA womöglich ab
 MAX_W = 10000  # mehr schreibt 2.0 nie
 NACHSCHREIBEN_S = 30
-ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART[0], LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,
+ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,
                      NETZ_ZIEL})
 TYP = {SOLLWERT_W: "s32", NETZ_ZIEL: "s32"}  # alle anderen u32
-EINHEITEN = {r: "W" for r in (SOLLWERT_W, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)}  # 40151, 40236: Codes
+EINHEITEN = {r: "W" for r in (SOLLWERT_W, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)}  # 40151, 41259: Codes
 
 
 def _w(register: int, wert: float) -> tuple[int, str, float]:
@@ -52,6 +60,12 @@ def _watt(watt: dict[str, Any], name: str) -> int | None:
     if w != w or w < 0:  # NaN oder negativ
         return None
     return int(round(min(w, MAX_W)))
+
+
+def _fenster(art: int, laden_min: int, laden_max: int, entladen_min: int, entladen_max: int) -> list:
+    """Der ganze Satz, Betriebsart zuerst (so schreibt ihn auch der Tester)."""
+    return [_w(BETRIEBSART, art), _w(LADEN_MIN, laden_min), _w(LADEN_MAX, laden_max), _w(ENTLADEN_MIN, entladen_min),
+            _w(ENTLADEN_MAX, entladen_max), _w(NETZ_ZIEL, 0)]
 
 
 def sollwert_erlaubt(probe: dict[str, Any] | None) -> bool:
@@ -72,17 +86,18 @@ def befehle(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
     sollwert = sollwert_erlaubt(probe)
     aus = [_w(SOLLWERT_AN_AUS, AUS)] if sollwert else []  # ein früherer Sollwert würde das Fenster verdecken
 
-    if modus == "auto":  # Sollwert aus (falls 2.0 ihn benutzt haben kann), das Fenster läuft von selbst aus
-        return Vorgabe(aus, None, None)
+    if modus == "auto":  # einmal Automatik mit offenen Grenzen, danach regelt der Wechselrichter selbst
+        return Vorgabe(aus + _fenster(AUTOMATIK, 0, FREI_W, 0, FREI_W), None, None)
 
     if modus in ("charge_from_grid", "discharge_to_grid"):
         laden = modus == "charge_from_grid"
-        if not sollwert:
-            return Vorgabe([], None, "sollwert_braucht_rueckfallwert")
         w = _watt(watt, "netz_laden" if laden else "netz_entladen")
         if w is None:
             return Vorgabe([], None, "leistung_fehlt")
-        return Vorgabe([_w(SOLLWERT_AN_AUS, AN), _w(SOLLWERT_W, -w if laden else w)], NACHSCHREIBEN_S, None)
+        if sollwert:
+            return Vorgabe([_w(SOLLWERT_AN_AUS, AN), _w(SOLLWERT_W, -w if laden else w)], NACHSCHREIBEN_S, None)
+        fenster = _fenster(LADEN, w, w, 0, FREI_W) if laden else _fenster(ENTLADEN, 0, FREI_W, w, w)
+        return Vorgabe(fenster, NACHSCHREIBEN_S, None)
 
     laden_max: int | None = FREI_W
     entladen_max: int | None = FREI_W
@@ -96,6 +111,4 @@ def befehle(modus: str, watt: dict[str, Any], probe: dict[str, Any] | None,
         entladen_max = _watt(watt, "entladegrenze")
     if laden_max is None or entladen_max is None:
         return Vorgabe([], None, "grenze_fehlt")
-    fenster = [_w(*BETRIEBSART), _w(LADEN_MIN, 0), _w(LADEN_MAX, laden_max), _w(ENTLADEN_MIN, 0),
-               _w(ENTLADEN_MAX, entladen_max), _w(NETZ_ZIEL, 0)]
-    return Vorgabe(aus + fenster, NACHSCHREIBEN_S, None)
+    return Vorgabe(aus + _fenster(AUTOMATIK, 0, laden_max, 0, entladen_max), NACHSCHREIBEN_S, None)

@@ -8,10 +8,11 @@ Neu:
   Steuer-Entitäten an, die nichts schreiben: **Speicher-Steuermodus**, **Netz-Ladeleistung** und
   **Netz-Entladeleistung**, jeweils mit dem Namen des Herstellers davor (z. B. „SMA Speicher-Steuermodus“). Der Dialog
   „Akku-Steuerung“ trägt sie vor und lässt nur „Nur beobachten“ zu. Das Logbuch zeigt, welche Register 2.0 schreiben
-  würde, etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“ oder „SMA: würde 40151 = 802, 40149 = −500 W
-  schreiben, alle 30 s neu“. Laden und Entladen aus dem Netz gehen bei SMA nur, wenn die Lese-Probe 41193 = 2507
-  (Rückfallwert) meldet; sonst nennt das Logbuch den Grund. 2.0 schreibt weiter nichts an den Wechselrichter. Nur an
-  nachgebauten Geräten getestet.
+  würde, etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“ oder „SMA: würde 41259 = 2289, 40793 = 500 W,
+  40795 = 500 W, … schreiben, alle 30 s neu“. Beim SMA rechnet 2.0 mit der Betriebsart (41259) und den Lade- und
+  Entladegrenzen (40793–40801), so wie ein Tester seinen Sunny Tripower Smart Energy steuert; den Sollwert
+  (40151/40149) nur, wenn die Lese-Probe 41193 = 2507 (Rückfallwert) meldet. Die Lese-Probe zeigt die SMA-Firmware jetzt
+  lesbar (z. B. 4.08.39.R). 2.0 schreibt weiter nichts an den Wechselrichter. Nur an nachgebauten Geräten getestet.
 - Karte „Akku-Steuerung“ 0.51.0 (aus 1.x 1.67.0): **Alles zurücksetzen** geht auch unter 2.0. Die Karte zeigt vorher,
   was beendet und zurückgestellt wird, startet dann den Ablauf von 2.0 (nur Admins) und zeigt, wie weit er ist. Den
   Rest macht 2.0 selbst, auch wenn die Seite zu ist.
