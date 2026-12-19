@@ -4,7 +4,8 @@
 // Fälle: voll100, voll90 (Ziel danach wieder 80), naechstes (Zeitfenster beginnt beim Vollladen: setzt einmal aus),
 // anschluss (Zeitfenster direkt danach, ohne Vollladen: startet), gewaehlt (von Hand „Laden aus Netz“ nach dem Fenster),
 // stufe_aus (Zeitplan beim Vollladen ausgeschaltet), neustart (HA startet beim Vollladen neu), echt (der Zeitplan startet
-// das Fenster selbst, 17 min). Außer bei „echt“ stellt der Test das laufende Zeitfenster über den Merker her, so wie der
+// das Fenster selbst, 17 min), vorschau (Z-081 / 1.x 1.70.1: der Wächter lud vor 7 Tagen, voll 3 h nach dem Start → das
+// Zeitfenster über der Prüfzeit setzt aus; ohne Merker des Wächters startet es, je etwa 2 min). Außer bei „echt“ stellt der Test das laufende Zeitfenster über den Merker her, so wie der
 // Zeitplan ihn schreibt. Alle Fälle etwa 80 Minuten; „neustart“ startet den Container neu (HA_CONTAINER).
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
@@ -194,6 +195,24 @@ const F = {
     const s = await lage();
     check(`${w}: lädt weiter, Ziel 100`, s.modus === "Laden aus Netz" && +s.ziel === 100, await zeig());
     await fertig(w);
+  },
+  async vorschau() {  // Z-081 (1.x 1.70.1): „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung
+    for (const [mit, w] of [[true, "Vorschau, der Wächter lud vor 7 Tagen (voll 3 h nach dem Start)"], [false, "Vorschau ohne Merker des Wächters"]]) {
+      await ruhe();
+      const von = Math.ceil((Date.now() + 40e3) / MIN) * MIN, ende = von + 20 * MIN, pz = von + 15 * MIN;
+      await zahl("input_number.akku_vollladen_tage", 7); await zeit(VL, pz - 7 * TAG + 3 * 3600e3);
+      await text(E.vm, mit ? J({ t: Math.round(pz / 1000) - 7 * 86400 }) : "");
+      await text(VW, J({ u: await hm(pz) })); await waehle(E.voll, "Aktiv");
+      await text(E.plan, `${await hm(von)}-${await hm(ende)} 60 1234567`); await waehle(E.stufe, "Aktiv");
+      await bisUhr(von);
+      if (mit) {
+        const t = await bis((s) => /"w":"voll"/.test(s.merker), 120);
+        check(`${w}: setzt aus (Merker „voll“), startet nicht`, t >= 0 && (await lage()).halten === "off", await zeig());
+      } else {
+        const t = await bis((s) => s.halten === "on" && /"an"/.test(s.merker), 120);
+        check(`${w}: startet Laden & Halten`, t >= 0, await zeig());
+      }
+    }
   },
   async echt() {
     const w = "Echter Start", t0 = Date.now();
