@@ -485,7 +485,8 @@ Stunde nach dem Ausfall fallen.
 - **Nach dem ersten echten Eingriff nachsehen:** Steht der Speicher-Steuermodus wieder auf `auto` und die
   Notstromreserve auf ihrem alten Wert?
 - **Alles beenden:** Knopf **Alles zurücksetzen** am Gerät „BYD HVS/HVM Manager“ (Einstellungen → Geräte & Dienste, nur
-  für Admins). Er beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch Netzladen nach Strompreis), beendet
+  für Admins) oder in der Karte „Akku-Steuerung“ **Alles zurücksetzen …**. Die Karte zeigt vorher, was beendet und
+  zurückgestellt wird, und danach, wie weit es ist. Beides beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch Netzladen nach Strompreis), beendet
   Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie
   sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5 Minuten. Erst dann steht im Logbuch
   „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne offene Seite. Den Wechselrichter stellt der Knopf nur

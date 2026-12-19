@@ -475,7 +475,8 @@ power and battery limits if Home Assistant stops. The inverter then drops limits
 - **Check after the first real intervention:** is the storage control mode back to `auto` and the backup reserve at its
   old value?
 - **Stop everything:** button **Reset everything** on the device "BYD HVS/HVM Manager" (Settings → Devices & services,
-  admins only). It stops what is running, sets every stage "Active" to "Off" (price-based grid charging too), ends
+  admins only) or **Reset everything …** in the "Battery control" card. The card first shows what will be stopped and
+  reset, then how far it has got. Both stop what is running, sets every stage "Active" to "Off" (price-based grid charging too), ends
   charge & hold and sets the mode to **Automatic**. Charge brake, charge limit and discharge brake stay as they are; so
   does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then does the logbook say
   "Reset done". It keeps running in Home Assistant, even without an open page. The button puts the inverter back only

@@ -579,10 +579,10 @@ soll](steuerung.md#wenn-die-steuerung-nicht-tut-was-sie-soll).
 
 Am besten in dieser Reihenfolge:
 
-1. **Steuerung stilllegen.** Knopf **Alles zurücksetzen** am Gerät drücken (oder von Hand: Modus auf **Automatik**,
-   Laden & Halten beenden, alle Stufen auf „Aus“). Warten, bis der Speicher-Steuermodus des Wechselrichters auf `auto`
-   steht und die Notstromreserve ihren gewohnten Wert hat. Dann im Menü jede Funktion auf **Aus**. Löschen allein stellt
-   nichts zurück: Der Wechselrichter bleibt, wie er zuletzt gestellt wurde.
+1. **Steuerung stilllegen.** Knopf **Alles zurücksetzen** am Gerät oder in der Karte „Akku-Steuerung“ drücken (oder von
+   Hand: Modus auf **Automatik**, Laden & Halten beenden, alle Stufen auf „Aus“). Warten, bis der Speicher-Steuermodus
+   des Wechselrichters auf `auto` steht und die Notstromreserve ihren gewohnten Wert hat. Dann im Menü jede Funktion auf
+   **Aus**. Löschen allein stellt nichts zurück: Der Wechselrichter bleibt, wie er zuletzt gestellt wurde.
 2. **Karten** von den Dashboards nehmen, das Dashboard „BYD Akku“ löschen (Einstellungen → Dashboards).
 3. **Integration löschen:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Löschen**. Entitäten, Gerät und Hinweise
    verschwinden damit.
