@@ -117,6 +117,14 @@ class Vorbedingungen(unittest.TestCase):
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "lade_max_w": 400.0}))
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "entlade_max_w": 0.0}))
 
+    def test_ladestand_ueber_dem_minimum(self):
+        """Wie bei einem Tester (28 % bei 40 % im Portal): unter dem Mindest-Ladestand lädt der Kostal selbst nach – nicht starten."""
+        def mit(soc):  # 210 (Kommastelle) passend zu 514, sonst meldet die Wortfolge
+            return {**VORHER, "soc": soc, "soc_genau": soc + 0.4, "min_soc": 40.0}
+        self.assertEqual(vb(frisch=mit(44)), ["unter_minimum"])
+        self.assertEqual(vb(frisch=mit(45)), [])
+        self.assertEqual(vb(frisch=mit(28)), ["ladestand"])
+
     def test_grenzen_zu_gross_oder_keine_zahl(self):
         """Was ``kostal_schreiben`` nicht schreiben würde, kann auch nicht der Rückweg „von vorher“ sein: nicht starten
         (sonst bliebe nach „Laden sperren“ 1038 = 0 stehen, weil der Rückweg dieselbe Grenze ablehnt)."""
@@ -146,7 +154,7 @@ class Vorbedingungen(unittest.TestCase):
 
     def test_texte(self):
         for g in ("nicht_kostal", "nicht_erlaubt", "laeuft_schon", "probe_alt", "keine_verbindung", "nicht_lesbar",
-                  "nicht_modbus", "wortfolge", "ladestand", "grenzen_klein", "grenzen_gross", "aktiv", "knopf",
+                  "nicht_modbus", "wortfolge", "ladestand", "unter_minimum", "grenzen_klein", "grenzen_gross", "aktiv", "knopf",
                   "zuruecksetzen", "zurueck_abweichend",
                   "neuladen", "ladestand_abbruch", "lesefehler", "schreiben_abgelehnt", "zurueckgelesen", "fehler",
                   *KG.SCHRITTE, "vorlauf"):

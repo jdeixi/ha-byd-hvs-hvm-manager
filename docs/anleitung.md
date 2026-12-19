@@ -368,8 +368,8 @@ Vor dem Test:
 Der Test:
 
 1. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“.
-2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand, mit
-   bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus steht. Sonst sagt eine Meldung, was fehlt.
+2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und mindestens
+   5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus steht. Sonst sagt eine Meldung, was fehlt.
 3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit. Der Sensor zeigt den Schritt, die Attribute das
    Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
 4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die

@@ -55,6 +55,7 @@ SOC_START = (30, 80)  # Ladestand beim Start
 SOC_ABBRUCH = (25, 85)  # während des Tests
 PROBE_MAX_ALTER_S = 600
 ENTLADEN_ABSTAND = 10  # Punkte über 1042
+START_ABSTAND = 5  # beim Start mindestens so viele Punkte über 1042: darunter lädt der Kostal selbst nach (Kostal G1: 28 % < 40 %)
 GRENZE_MIN_W = LEISTUNG_W  # 1038/1040 von vorher mindestens so hoch, sonst sind 500 W keine Grenze
 TOL_W = 50.0  # Toleranz beim Zurücklesen und beim Urteil „gesperrt“
 
@@ -99,6 +100,8 @@ TEXTE: dict[str, tuple[str, str]] = {
     "wortfolge": ("die Wortfolge ist nicht bestätigt (210 passt nicht zu 514)",
                   "the word order is not confirmed (210 does not match 514)"),
     "ladestand": ("der Ladestand liegt nicht zwischen 30 und 80 %", "the state of charge is not between 30 and 80 %"),
+    "unter_minimum": ("der Ladestand liegt nicht mindestens 5 Punkte über dem Mindest-Ladestand (1042)",
+                      "the state of charge is not at least 5 points above the minimum state of charge (1042)"),
     "grenzen_klein": ("1038 oder 1040 liegt schon unter 500 W", "1038 or 1040 is already below 500 W"),
     "grenzen_gross": ("1038 oder 1040 liegt über 20 kW oder ist keine Zahl – bitte melden",
                       "1038 or 1040 is above 20 kW or not a number – please report"),
@@ -197,9 +200,11 @@ def vorbedingungen(*, kostal: bool, erlaubt: bool, laeuft: bool, probe: dict[str
         gruende.append("nicht_modbus")
     if frisch.get("soc") is not None and frisch.get("soc_genau") is not None and not wortfolge_geprueft(frisch):
         gruende.append("wortfolge")
-    soc = frisch.get("soc")
+    soc, min_soc = frisch.get("soc"), frisch.get("min_soc")
     if soc is not None and not SOC_START[0] <= soc <= SOC_START[1]:
         gruende.append("ladestand")
+    elif soc is not None and min_soc is not None and soc < min_soc + START_ABSTAND:
+        gruende.append("unter_minimum")  # Laden sperren würde gegen das Nachladen des Kostal arbeiten
     for k in ("lade_max_w", "entlade_max_w"):
         v = frisch.get(k)
         if v is None:

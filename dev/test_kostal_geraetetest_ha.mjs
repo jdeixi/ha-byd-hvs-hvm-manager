@@ -113,7 +113,11 @@ check("1080 = 0: Start abgelehnt, Grund genannt", x && /extern über Modbus|exte
 await dienst("kostal_wr", "setzen", { werte: { 1080: ["u16", 2], 514: ["u16", 85], 210: ["f32", 85.2] } });
 x = await starten();
 check("Ladestand 85 %: Start abgelehnt", x && /30 und 80|30 and 80/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
-await dienst("kostal_wr", "setzen", { werte: { 514: ["u16", 57], 210: ["f32", 57.4] } });
+await dienst("kostal_wr", "setzen", { werte: { 514: ["u16", 57], 210: ["f32", 57.4], 1042: ["f32", 55.0] } });
+x = await starten();
+check("Ladestand 57 % bei Mindest-Ladestand 55 %: Start abgelehnt", x && /Mindest-Ladestand|minimum state of charge/.test(grund(x)),
+  x ? grund(x) : "nicht abgelehnt");
+await dienst("kostal_wr", "setzen", { werte: { 1042: ["f32", 5.0] } });
 x = await starten();
 check("Schreiben im Nachbau aus: Start geht", x === null, x ? x.message : "");
 s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 90000);

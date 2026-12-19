@@ -362,8 +362,8 @@ Before the test:
 The test:
 
 1. Button **Start Kostal read probe**, wait for "passed".
-2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, a
-   confirmed byte order and battery control set to Modbus. Otherwise a message says what is missing.
+2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at least
+   5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus. Otherwise a message says what is missing.
 3. With the defaults the test takes about 12 minutes plus the timeout. The sensor shows the step, its attributes the
    log with the measured power, the logbook every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
