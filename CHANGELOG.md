@@ -19,7 +19,8 @@ Neu:
   Funktion auf „wirksam: aus“, wenn ihr eine Entität fehlt, die nur ein Fronius liefert (etwa die Notstromreserve für
   Laden & Halten). Steht eine Funktion mit den Steuer-Entitäten, die nichts schreiben, auf „Aktiv“, nennt der Stand
   diesen Grund statt „alte Automation“. Mit Sungrow (nur lesen) kann keine Funktion den Akku steuern. Oben steht
-  zusätzlich, welcher Wechselrichter eingestellt ist. Die Karte von 1.x zeigt das ab einer späteren Fassung an.
+  zusätzlich, welcher Wechselrichter eingestellt ist. Die Karte „Akku-Steuerung“ 0.53.0 zeigt das an, etwa „Mit SMA
+  nicht möglich – schaltet nichts“ oder „Mit SMA nur beobachten – schaltet nicht“, und sperrt dann Laden & Halten.
 
 Behoben:
 
