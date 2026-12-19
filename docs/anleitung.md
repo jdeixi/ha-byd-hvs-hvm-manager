@@ -136,7 +136,7 @@ schwächsten Zelle, tiefste und höchste Zellspannung. Eine Ressource trägst du
 ![Dashboard hinzufügen](bilder/de/35-dashboard-auswahl.png)
 
 Das Dashboard richtet sich bei jedem Öffnen selbst ein. Es zeigt Energiefluss, Statistik, Heatmap, Sonnen-Vorschau und
-Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu, mit Kostal (Test) auch.
+Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu, mit Kostal oder SMA (Test) auch.
 
 ![Dashboard BYD Akku](bilder/de/24-neue-ansicht-akku.png)
 
@@ -258,9 +258,9 @@ der Marke „exp.“.
 
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
 2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das
-bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal kann die Akku-Steuerung testweise
-**nur beobachten** ([siehe unten](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow
-wirklich steuert, ist noch offen.
+bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung
+testweise **nur beobachten** (siehe [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0
+einen SMA, Kostal oder Sungrow wirklich steuert, ist noch offen.
 
 ### SMA
 

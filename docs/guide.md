@@ -135,7 +135,7 @@ and highest cell voltage. You do not need to add a resource.
 ![Add dashboard](bilder/en/35-dashboard-picker.png)
 
 The dashboard arranges itself every time you open it. It shows energy flow, statistics, heatmap, solar forecast and
-battery. With Fronius Modbus, the "Control" tab is added, with Kostal (test) too.
+battery. With Fronius Modbus, the "Control" tab is added, with Kostal or SMA (test) too.
 
 ![BYD battery dashboard](bilder/en/24-new-view-battery.png)
 
@@ -254,9 +254,9 @@ Checked on an HVS only.
 
 For Fronius there is nothing to do here. 2.0 can **read** an **SMA**, **Kostal Plenticore** or **Sungrow** inverter as
 a test: state of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated
-devices. 2.0 can only control a Fronius. With Kostal the battery control can **observe only**, as a test
-([see below](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal or Sungrow is
-still open.
+devices. 2.0 can only control a Fronius. With Kostal or SMA the battery control can **observe only**, as a test (see
+[SMA](#sma) and [Kostal](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal
+or Sungrow is still open.
 
 ### SMA
 
