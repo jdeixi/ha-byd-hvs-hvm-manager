@@ -9,7 +9,8 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "an": bool,              # Stufe im Menü von 2.0 ≠ „aus“
         "stufe": "aus" | "beobachten" | "aktiv",   # Menü von 2.0 (Optionen), getrennt vom Stufen-Helfer der Karte
         "wirksam": "aus" | "beobachten" | "aktiv", # was gerade gilt; den Stufen-Helfer rechnet die Karte selbst ein
-        "grund": None | "alte_automation" | "nicht_pruefbar" | "nicht_bereit",   # nur wenn wirksam ≠ stufe
+        "grund": None | "alte_automation" | "nicht_pruefbar" | "nicht_bereit"   # nur wenn wirksam ≠ stufe
+                 | "wechselrichter",      # ab 2.0.0b14 (1.x B-153): der Wechselrichter kann das nicht, s. u.
         "alte": [entity_id, …],  # eingeschaltete alte Automationen derselben Funktion (aus dem Blueprint)
         "helfer": [entity_id, …],# Stufen-Helfer, die 2.0 für die Funktion liest (Netzziel: zwei)
         "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
@@ -17,7 +18,22 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # (Stufe aus, nicht bereit) oder 2.0 den Handbetrieb nicht kennt (b6 und früher).
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
-     "ids_konflikt": ["<1.x-Vorgabe>", …]}
+     "ids_konflikt": ["<1.x-Vorgabe>", …],
+     "wr": "fronius" | "sma" | "kostal" | "sungrow"}   # ab 2.0.0b14 (1.x B-153): nur für Texte, nie für Entscheidungen
+
+``grund: "wechselrichter"`` (ab 2.0.0b14, abgestimmt mit „Entwicklung“ am 19.12., 1.x B-153) – zwei Fälle, nur mit einem
+anderen Wechselrichter als Fronius (Dialog „Wechselrichter“):
+
+- **Es fehlt eine Entität, die nur ein Fronius liefert** (``WR_ROLLEN``, z. B. die Notstromreserve für Laden & Halten), und
+  der Kern ist nicht gebaut: dann ``wirksam: "aus"`` – auch bei Stufe „aus“ (die Karte soll die Funktion dann nicht
+  anbieten). Ist eine solche Entität eingetragen und da (jede Zahl in % geht als Notstromreserve), gilt die Funktion wie
+  sonst. **Ohne Übersetzer** (Sungrow) fehlt dazu der Speicher-Steuermodus: Dann kann keine Funktion den Akku steuern,
+  auch nicht über die Akku-Steuerung – alle bekommen ``wirksam: "aus"``, solange keine Entität eingetragen und da ist.
+- **Die Funktion arbeitet mit den trockenen Steuer-Entitäten** von 2.0 (Kostal/SMA, Teststufe 3) und steht auf „Aktiv“:
+  ``wirksam: "beobachten"`` (statt bisher ``grund: "alte_automation"``).
+
+Welche Funktion bei welchem Wechselrichter nicht geht, entscheidet 2.0; die Karte wertet nur ``grund`` aus. ``v`` bleibt 1
+(nur Felder dazu).
 
 ``ids``: Rollen mit fester Vorgabe (``const.*_ROLLEN``), die 2.0 auf eine andere Entität stellt – Schlüssel die Vorgabe
 (= die feste ID der Karte von 1.x), Wert die Entität, die 2.0 liest. Nur Abweichungen; fehlt ein Schlüssel, gilt die
@@ -33,12 +49,13 @@ und ``fronius_akku_steuerung``. Unbekannte Schlüssel ignoriert die Karte, fehle
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 FORMAT = 1
 AUS, BEOBACHTEN, AKTIV = "aus", "beobachten", "aktiv"
 ALTE_AUTOMATION, NICHT_PRUEFBAR, NICHT_BEREIT = "alte_automation", "nicht_pruefbar", "nicht_bereit"
+WECHSELRICHTER = "wechselrichter"  # ab 2.0.0b14 (1.x B-153)
 
 # Basisname des 1.x-Blueprints → (Attribut in runtime_data, Felder der Stufen-Helfer in kern.r)
 FUNKTIONEN: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -57,24 +74,72 @@ FUNKTIONEN: dict[str, tuple[str, tuple[str, ...]]] = {
     "fronius_akku_ausgleich": ("ausgleich", ("stufe",)),
     "fronius_akku_lade_grenze": ("lade_grenze", ("stufe",)),  # ab Karte 0.40.0 (1.x fa55ba9, B-102)
 }
+# Entitäten, die nur ein Fronius (fronius_modbus mit Web-Zugang) liefert und die 2.0 mit SMA, Kostal oder Sungrow nicht
+# ersetzt (die trockenen Steuer-Entitäten der Teststufe 3 sind nur Steuermodus und Netz-Lade-/Entladeleistung). Je Funktion
+# eine Liste von Rollen; jede Rolle ist eine Kette von Optionen – die erste gesetzte gilt (leer = die nächste, wie in den
+# Treibern). Fehlt eine Rolle (nichts gesetzt oder die Entität gibt es nicht), kann der Wechselrichter die Funktion nicht.
+WR_ROLLEN: dict[str, tuple[tuple[str, ...], ...]] = {
+    "fronius_akku_laden_halten": (("lh_reserve",),),
+    "fronius_akku_zeitplan": (("lh_reserve",),),  # setzt die Reserve wie Laden & Halten
+    "akku_reserve_nachfuehren": (("rn_reserve", "lh_reserve"),),
+    "fronius_akku_entlade_bremse": (("eb_reserve", "lh_reserve"),),
+    "fronius_akku_winter_schonung": (("ws_reserve", "lh_reserve"),),
+    "fronius_akku_ausgleich": (("ag_reserve", "lh_reserve"),),
+    "fronius_akku_lade_bremse": (("lb_pv_grenze",),),
+    "fronius_akku_kalibrierhilfe": (("kh_entladegrenze",),),
+    "fronius_akku_netzziel": (("nz_optimierung",), ("nz_einspeisung",)),
+}
+WR_FRONIUS = "fronius"
+
+
+# Ohne Übersetzer (Sungrow: nur lesen) gibt es keinen Speicher-Steuermodus. Alle Funktionen steuern den Akku – direkt oder
+# über die Akku-Steuerung (Akku-Modus) –, also fehlt ihnen dann diese Rolle.
+WR_OHNE_UEBERSETZER: tuple[tuple[str, ...], ...] = (("st_steuermodus",),)
+
+
+def wr_fehlt(schluessel: str, options: dict[str, Any], gibt_es: Callable[[str], bool],
+             rollen: tuple[tuple[str, ...], ...] | None = None) -> bool:
+    """Fehlt der Funktion eine Entität, die nur ein Fronius liefert? ``gibt_es(entity_id)``: Zustand vorhanden;
+    ``rollen``: statt ``WR_ROLLEN[schluessel]`` diese Ketten prüfen."""
+    for kette in WR_ROLLEN.get(schluessel, ()) if rollen is None else rollen:
+        ziel = next((str(options.get(o)).strip() for o in kette if str(options.get(o) or "").strip()), "")
+        if not ziel or not gibt_es(ziel):
+            return True
+    return False
+
+
+def wr_kann_nicht(schluessel: str, options: dict[str, Any], gibt_es: Callable[[str], bool], bereit: bool,
+                  uebersetzer: bool) -> bool:
+    """Kann der Wechselrichter (nicht Fronius, Home Assistant läuft) die Funktion nicht? ``bereit``: Kern gebaut – dann
+    sind ihre eigenen Rollen da, nur der Weg über die Akku-Steuerung kann noch fehlen; ``uebersetzer``: 2.0 hat für
+    diesen Hersteller trockene Steuer-Entitäten (Kostal, SMA)."""
+    if not bereit and wr_fehlt(schluessel, options, gibt_es):
+        return True
+    return not uebersetzer and wr_fehlt(schluessel, options, gibt_es, WR_OHNE_UEBERSETZER)
+
+
 # Zusätzliche Felder je Eintrag: Feld in kern.r → Schlüssel im Eintrag (nur, wenn gesetzt)
 ZUSATZ: dict[str, tuple[str, ...]] = {"fronius_akku_steuerung": ("handbetrieb",)}
 
 
 def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helfer: list[str | None],
-            zusatz: dict[str, str | None] | None = None) -> dict[str, Any]:
+            zusatz: dict[str, str | None] | None = None, wr_kann_nicht: bool = False, trocken: bool = False) -> dict[str, Any]:
     """Ein Eintrag. ``bereit``: Kern gebaut (sonst fehlt eine Pflicht-Entität); ``wirksam``: Treiber.wirksam();
-    ``alte``: Treiber.alte() (None = nicht prüfbar); ``zusatz``: Felder aus ZUSATZ (leer oder None = weglassen)."""
+    ``alte``: Treiber.alte() (None = nicht prüfbar); ``zusatz``: Felder aus ZUSATZ (leer oder None = weglassen);
+    ``wr_kann_nicht``: Ergebnis von ``wr_kann_nicht()`` (nur ohne Fronius);
+    ``trocken``: Treiber arbeitet mit trockenen Steuer-Entitäten (Treiber.trocken())."""
     stufe = stufe if stufe in (AUS, BEOBACHTEN, AKTIV) else AUS
     grund = None
-    if stufe == AUS:
+    if wr_kann_nicht:
+        wirksam, grund = AUS, WECHSELRICHTER
+    elif stufe == AUS:
         wirksam = AUS
     elif not bereit:
         wirksam, grund = AUS, NICHT_BEREIT
     else:
         wirksam = wirksam if wirksam in (AUS, BEOBACHTEN, AKTIV) else BEOBACHTEN
         if wirksam != stufe:
-            grund = NICHT_PRUEFBAR if alte is None else ALTE_AUTOMATION
+            grund = WECHSELRICHTER if trocken else NICHT_PRUEFBAR if alte is None else ALTE_AUTOMATION
     e = {"an": stufe != AUS, "stufe": stufe, "wirksam": wirksam, "grund": grund,
          "alte": sorted(str(a) for a in (alte or [])), "helfer": [str(h) for h in helfer if h]}
     if stufe != AUS and bereit:
@@ -99,8 +164,11 @@ def ids(options: dict[str, Any], tabellen: Iterable[dict[str, tuple]]) -> tuple[
 
 
 def stand(geladen: bool, funktionen: dict[str, dict[str, Any]] | None = None,
-          kennungen: tuple[dict[str, str], list[str]] | None = None) -> dict[str, Any]:
-    """Die ganze Antwort. ``kennungen``: Ergebnis von ``ids()``."""
+          kennungen: tuple[dict[str, str], list[str]] | None = None, wr: str | None = None) -> dict[str, Any]:
+    """Die ganze Antwort. ``kennungen``: Ergebnis von ``ids()``; ``wr``: Wechselrichter aus dem Dialog (nur geladen)."""
     i, k = kennungen if geladen and kennungen else ({}, [])
-    return {"v": FORMAT, "geladen": bool(geladen), "funktionen": dict(funktionen or {}) if geladen else {},
-            "ids": dict(i), "ids_konflikt": list(k)}
+    s = {"v": FORMAT, "geladen": bool(geladen), "funktionen": dict(funktionen or {}) if geladen else {},
+         "ids": dict(i), "ids_konflikt": list(k)}
+    if geladen and wr:
+        s["wr"] = str(wr)
+    return s

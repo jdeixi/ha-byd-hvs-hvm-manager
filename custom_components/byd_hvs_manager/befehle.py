@@ -42,8 +42,8 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import funktionen_kern as FK
-from .const import DOMAIN, ROLLEN_TABELLEN
+from . import funktionen_kern as FK, wr_lesen
+from .const import CONF_WR_TYP, DOMAIN, ROLLEN_TABELLEN, WR_LESEN_TYPEN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -109,6 +109,11 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
     if entry is None:
         return FK.stand(False)
     f: dict[str, dict[str, Any]] = {}
+    options = dict(entry.options)
+    wr = str(options.get(CONF_WR_TYP) or FK.WR_FRONIUS)
+    fremd = wr in WR_LESEN_TYPEN  # SMA, Kostal oder Sungrow (1.x B-153: grund „wechselrichter“)
+    art = wr_lesen.ARTEN.get(wr)
+    uebersetzer = bool(art and art.steuer_rollen)  # Kostal, SMA: trockene Steuer-Entitäten; Sungrow: keine
     for schluessel, (attr, felder) in FK.FUNKTIONEN.items():
         t = getattr(entry.runtime_data, attr, None)
         if t is None:
@@ -117,10 +122,14 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
         r = getattr(kern, "r", None) if kern is not None else None
         # Vor dem fertigen Start baut kein Treiber seinen Kern – das ist noch kein „nicht bereit“
         bereit = kern is not None or hass.state is not CoreState.running
+        kann_nicht = (fremd and hass.state is CoreState.running
+                      and FK.wr_kann_nicht(schluessel, options, lambda e: hass.states.get(e) is not None, kern is not None,
+                                           uebersetzer))
         f[schluessel] = FK.eintrag(t.stufe, bereit, t.wirksam(), t.alte(),
                                    [getattr(r, x, None) for x in felder] if r is not None else [],
-                                   {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None)
-    return FK.stand(True, f, FK.ids(dict(entry.options), ROLLEN_TABELLEN))
+                                   {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None,
+                                   wr_kann_nicht=kann_nicht, trocken=fremd and bool(getattr(t, "trocken", lambda: False)()))
+    return FK.stand(True, f, FK.ids(options, ROLLEN_TABELLEN), wr)
 
 
 @websocket_api.require_admin

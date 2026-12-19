@@ -168,6 +168,41 @@ check("Knöpfe: läuft, wirksam „aktiv“ (ohne trockene Entitäten)",
   alle.knoepfe && alle.knoepfe.laeuft && alle.knoepfe.wirksam === "aktiv", J(alle.knoepfe));
 check("Steuerung weiter wirksam „beobachten“", alle.steuerung && alle.steuerung.wirksam === "beobachten", J(alle.steuerung));
 
+// ---- Stand der Funktionen für die Karte (1.x B-153): grund „wechselrichter“, oben „wr“ ----
+// Abo byd_hvs_manager/funktionen über eine eigene Verbindung (ha_test.mjs kennt nur Antworten); erstes Ereignis genügt
+const funktionenStand = async () => {
+  const rt = JSON.parse(fs.readFileSync(`${dir}/testzugang.json`)).refresh_token;
+  const tok = (await (await fetch(URL0 + "/auth/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=refresh_token&refresh_token=${rt}&client_id=${encodeURIComponent(URL0 + "/")}` })).json()).access_token;
+  const ws = new WebSocket(URL0.replace("http", "ws") + "/api/websocket");
+  return await new Promise((ok_, no) => {
+    const t = setTimeout(() => { ws.close(); no(new Error("kein Stand")); }, 10000);
+    ws.onmessage = (m) => {
+      const x = JSON.parse(m.data);
+      if (x.type === "auth_required") ws.send(J({ type: "auth", access_token: tok }));
+      else if (x.type === "auth_ok") ws.send(J({ id: 1, type: `${NEU}/funktionen` }));
+      else if (x.type === "event" && x.id === 1) { clearTimeout(t); ws.close(); ok_(x.event); }
+    };
+    ws.onerror = no;
+  });
+};
+const fs0 = await funktionenStand();
+const F = (k) => (fs0.funktionen || {})[k] || {};
+check("Funktionen: oben „wr“ = kostal", fs0.wr === "kostal", J(fs0.wr));
+check("Funktionen: Laden & Halten ohne Notstromreserve → grund „wechselrichter“, wirksam aus (auch bei Stufe aus)",
+  F("fronius_akku_laden_halten").grund === "wechselrichter" && F("fronius_akku_laden_halten").wirksam === "aus" &&
+  F("fronius_akku_laden_halten").an === false, J(F("fronius_akku_laden_halten")));
+check("Funktionen: Zeitplan, Reserve nachführen, Entlade-Bremse, Lade-Bremse, Kalibrierhilfe, Netzziel → „wechselrichter“",
+  ["fronius_akku_zeitplan", "akku_reserve_nachfuehren", "fronius_akku_entlade_bremse", "fronius_akku_lade_bremse", "fronius_akku_kalibrierhilfe",
+    "fronius_akku_netzziel", "fronius_akku_winter_schonung", "fronius_akku_ausgleich"].every((k) => F(k).grund === "wechselrichter"),
+  J(Object.fromEntries(Object.entries(fs0.funktionen || {}).map(([k, v]) => [k, v.grund]))));
+check("Funktionen: Sanftes Netzladen „Aktiv“ mit trockenem Steuermodus → wirksam beobachten, grund „wechselrichter“",
+  F("fronius_akku_netzladen_sanft").stufe === "aktiv" && F("fronius_akku_netzladen_sanft").wirksam === "beobachten" &&
+  F("fronius_akku_netzladen_sanft").grund === "wechselrichter", J(F("fronius_akku_netzladen_sanft")));
+check("Funktionen: Steuerung „Nur beobachten“ ohne Grund, Vollladen (aus) ohne Grund",
+  F("fronius_akku_steuerung").wirksam === "beobachten" && F("fronius_akku_steuerung").grund === null &&
+  F("fronius_akku_vollladen").grund === null, J([F("fronius_akku_steuerung"), F("fronius_akku_vollladen")]));
+
 // ---- Laden aus Netz 500 W bis 60 % ----
 const t1 = await haJetzt();
 await dienst("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });

@@ -5,6 +5,7 @@
 // Werte, alte Firmware ohne 5213, falsche Wortfolge (leer statt Unsinn), EMS-Modus und Mindest-Ladestand, stummes Gerät
 // (laufend und bei der Probe) hält 120 s Pause und kommt von selbst zurück, Diagnose ohne Adresse, Wechsel auf Fronius ohne verwaiste Entitäten – und dass nie eine
 // Schreib-Anfrage, nie eine Seriennummer und nie eine falsche Funktion ankam. Nur Testdaten.
+import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
@@ -174,6 +175,29 @@ const w = (dg.data || dg).wechselrichter || {};
 check("Diagnose: Sungrow, Adresse gesetzt, Port geschwärzt, Gerät 1, Probe dabei", w.typ === "sungrow" && w.adresse_gesetzt === true &&
   w.port === "**REDACTED**" && w.geraet === 1 && !!w.probe, J(w).slice(0, 300));
 check("Diagnose: Adresse steht nirgends", !J(dg).includes(ADR), J(dg).match(/.{40}127\.0\.0\.1.{20}/)?.[0] || "");
+
+// ---- Stand der Funktionen für die Karte (1.x B-153): ohne Übersetzer kann keine Funktion den Akku steuern ----
+const funktionenStand = async () => {
+  const rt = JSON.parse(fs.readFileSync(`${dir}/testzugang.json`)).refresh_token;
+  const tok = (await (await fetch(URL0 + "/auth/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=refresh_token&refresh_token=${rt}&client_id=${encodeURIComponent(URL0 + "/")}` })).json()).access_token;
+  const ws = new WebSocket(URL0.replace("http", "ws") + "/api/websocket");
+  return await new Promise((ok_, no) => {
+    const t = setTimeout(() => { ws.close(); no(new Error("kein Stand")); }, 10000);
+    ws.onmessage = (m) => {
+      const x = JSON.parse(m.data);
+      if (x.type === "auth_required") ws.send(J({ type: "auth", access_token: tok }));
+      else if (x.type === "auth_ok") ws.send(J({ id: 1, type: `${NEU}/funktionen` }));
+      else if (x.type === "event" && x.id === 1) { clearTimeout(t); ws.close(); ok_(x.event); }
+    };
+    ws.onerror = no;
+  });
+};
+const fs0 = await funktionenStand();
+const fl = Object.entries(fs0.funktionen || {});
+check("Funktionen: oben „wr“ = sungrow, alle 14 mit grund „wechselrichter“, wirksam aus",
+  fs0.wr === "sungrow" && fl.length === 14 && fl.every(([, f]) => f.grund === "wechselrichter" && f.wirksam === "aus"),
+  J({ wr: fs0.wr, n: fl.length, anders: fl.filter(([, f]) => f.grund !== "wechselrichter").map(([k, f]) => `${k}:${f.grund}`) }));
 
 // ---- zurück auf Fronius ----
 r = await wrDialog({ wr_typ: "fronius", wr_host: ADR, wr_port: 502, wr_geraet: 1 });

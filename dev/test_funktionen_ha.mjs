@@ -134,6 +134,8 @@ check("ab Werk alles aus (an false, wirksam aus, kein Grund)",
 check("Steuerung aus: kein Feld „handbetrieb“", e0 && !("handbetrieb" in e0.funktionen.fronius_akku_steuerung), e0 ? J(e0.funktionen.fronius_akku_steuerung) : "");
 check("ids leer; Konflikt höchste Zelle (Vollladen eigene, Lade-Bremse/sanft Vorgabe)",
   e0 && J(e0.ids) === "{}" && J(e0.ids_konflikt) === J(["sensor.akku_hochste_zellspannung"]), e0 ? J({ ids: e0.ids, k: e0.ids_konflikt }) : "");
+check("oben „wr“ = fronius, kein grund „wechselrichter“ (1.x B-153)", e0 && e0.wr === "fronius" &&
+  Object.values(e0.funktionen).every((f) => f.grund !== "wechselrichter"), e0 ? J(e0.wr) : "");
 const n0 = abo.liste.length;
 await sleep(3000);
 check("ohne Änderung kein weiteres Ereignis", abo.liste.length === n0, `${abo.liste.length - n0} mehr`);

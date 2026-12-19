@@ -105,6 +105,84 @@ class Eintrag(unittest.TestCase):
         self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",)})
 
 
+class Wechselrichter(unittest.TestCase):
+    """1.x B-153 (abgestimmt mit „Entwicklung“ 19.12.): grund „wechselrichter“ mit SMA, Kostal oder Sungrow."""
+
+    def test_fehlende_entitaet_auch_bei_stufe_aus(self):
+        for stufe in ("aus", "beobachten", "aktiv"):
+            for bereit in (True, False):
+                e = FK.eintrag(stufe, bereit, "aus", [], [], wr_kann_nicht=True)
+                self.assertEqual((e["stufe"], e["wirksam"], e["grund"]), (stufe, "aus", "wechselrichter"))
+                self.assertEqual(e["an"], stufe != "aus")
+
+    def test_wr_kann_nicht_mit_uebersetzer(self):
+        """Kostal/SMA: nur ohne gebauten Kern und nur die eigenen Fronius-Rollen (z. B. eine Zahl in % als Reserve geht)."""
+        da = {"number.reserve", "select.kostal_speicher_steuermodus"}.__contains__
+        self.assertTrue(FK.wr_kann_nicht("fronius_akku_laden_halten", {}, da, False, True))
+        self.assertFalse(FK.wr_kann_nicht("fronius_akku_laden_halten", {}, da, True, True))  # Kern gebaut
+        self.assertFalse(FK.wr_kann_nicht("fronius_akku_laden_halten", {"lh_reserve": "number.reserve"}, da, False, True))
+        # ohne eigene Fronius-Rollen nie (fehlt der Steuermodus, ist das „nicht bereit“: die trockene Entität eintragen)
+        for k in ("fronius_akku_steuerung", "fronius_akku_vollladen", "fronius_akku_netzladen_sanft"):
+            self.assertFalse(FK.wr_kann_nicht(k, {}, da, False, True), k)
+
+    def test_wr_kann_nicht_ohne_uebersetzer(self):
+        """Sungrow: ohne Speicher-Steuermodus kann keine Funktion etwas – auch mit gebautem Kern (Weg über die Steuerung)."""
+        nichts = set().__contains__
+        for k in FK.FUNKTIONEN:
+            self.assertTrue(FK.wr_kann_nicht(k, {}, nichts, True, False), k)
+            self.assertTrue(FK.wr_kann_nicht(k, {}, nichts, False, False), k)
+        # eine eingetragene, vorhandene Entität: dann nur noch die eigenen Fronius-Rollen
+        da = {"select.irgendwas", "number.reserve"}.__contains__
+        o = {"st_steuermodus": "select.irgendwas"}
+        self.assertFalse(FK.wr_kann_nicht("fronius_akku_vollladen", o, da, True, False))
+        self.assertTrue(FK.wr_kann_nicht("fronius_akku_laden_halten", o, da, False, False))
+        self.assertFalse(FK.wr_kann_nicht("fronius_akku_laden_halten", {**o, "lh_reserve": "number.reserve"}, da, False, False))
+
+    def test_trocken_statt_alte_automation(self):
+        e = FK.eintrag("aktiv", True, "beobachten", [], [], trocken=True)
+        self.assertEqual((e["wirksam"], e["grund"]), ("beobachten", "wechselrichter"))
+        e = FK.eintrag("aktiv", True, "beobachten", None, [], trocken=True)
+        self.assertEqual(e["grund"], "wechselrichter")
+        # Stufe „beobachten“: kein Grund (wirksam = Stufe), auch wenn trocken
+        self.assertIsNone(FK.eintrag("beobachten", True, "beobachten", [], [], trocken=True)["grund"])
+
+    def test_wr_fehlt(self):
+        da = {"number.reserve", "number.pv_grenze"}.__contains__
+        self.assertTrue(FK.wr_fehlt("fronius_akku_laden_halten", {}, da))
+        self.assertTrue(FK.wr_fehlt("fronius_akku_laden_halten", {"lh_reserve": "number.weg"}, da))
+        self.assertFalse(FK.wr_fehlt("fronius_akku_laden_halten", {"lh_reserve": "number.reserve"}, da))
+        # Kette: leer = die von Laden & Halten
+        self.assertFalse(FK.wr_fehlt("akku_reserve_nachfuehren", {"rn_reserve": "", "lh_reserve": "number.reserve"}, da))
+        self.assertTrue(FK.wr_fehlt("akku_reserve_nachfuehren", {"rn_reserve": "number.weg", "lh_reserve": "number.reserve"}, da))
+        self.assertFalse(FK.wr_fehlt("fronius_akku_lade_bremse", {"lb_pv_grenze": "number.pv_grenze"}, da))
+        # Netzziel braucht beide
+        self.assertTrue(FK.wr_fehlt("fronius_akku_netzziel", {"nz_optimierung": "number.reserve"}, da))
+        # Funktionen ohne solche Entitäten fehlt nie etwas
+        self.assertTrue(FK.wr_fehlt("fronius_akku_zeitplan", {}, da))
+        for k in ("fronius_akku_steuerung", "fronius_akku_vollladen", "fronius_akku_netzladen_sanft",
+                  "fronius_akku_lastspitzen", "fronius_akku_lade_grenze"):
+            self.assertFalse(FK.wr_fehlt(k, {}, da), k)
+
+    def test_wr_rollen_passen_zu_den_tabellen(self):
+        """Jede Option in WR_ROLLEN ist eine Pflicht-Rolle ohne feste Vorgabe (oder die Ersatz-Option lh_reserve)."""
+        tabellen = {}
+        for t in C.ROLLEN_TABELLEN:
+            tabellen.update(t)
+        self.assertTrue(set(FK.WR_ROLLEN) <= set(FK.FUNKTIONEN))
+        for k, rollen in FK.WR_ROLLEN.items():
+            for kette in rollen:
+                for opt in kette:
+                    self.assertIn(opt, tabellen, (k, opt))
+                    eintrag = tabellen[opt]
+                    self.assertIsNone(eintrag[1], (k, opt))
+                    self.assertTrue(eintrag[2], (k, opt))
+
+    def test_wr_in_der_huelle(self):
+        self.assertEqual(FK.stand(True, {}, None, "sma")["wr"], "sma")
+        self.assertNotIn("wr", FK.stand(False, {}, None, "sma"))
+        self.assertNotIn("wr", FK.stand(True, {}))
+
+
 class Stand(unittest.TestCase):
     def test_huelle(self):
         self.assertEqual(FK.stand(True, {"x": {"an": True}}),

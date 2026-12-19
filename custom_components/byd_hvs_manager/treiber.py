@@ -300,6 +300,10 @@ class Treiber:
     def _wr(self) -> Any:
         return getattr(getattr(self.entry, "runtime_data", None), "wr", None)
 
+    def trocken(self) -> bool:
+        """Für den Stand der Funktionen (1.x B-153): arbeitet der Treiber mit trockenen Steuer-Entitäten?"""
+        return self._trocken()
+
     def _trocken(self) -> bool:
         """Arbeitet dieser Treiber mit einer trockenen Steuer-Entität (Rolle oder beobachtet)? Nur dann bleibt er bei
         „Nur beobachten“ – Treiber ohne sie (Wochenbericht, Knöpfe …) laufen wie eingestellt."""
