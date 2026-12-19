@@ -20,6 +20,13 @@ Neu:
   Laden & Halten). Steht eine Funktion mit den Steuer-Entitäten, die nichts schreiben, auf „Aktiv“, nennt der Stand
   diesen Grund statt „alte Automation“. Mit Sungrow (nur lesen) kann keine Funktion den Akku steuern. Oben steht
   zusätzlich, welcher Wechselrichter eingestellt ist. Die Karte von 1.x zeigt das ab einer späteren Fassung an.
+- Kostal Plenticore: **Kostal-Gerätetest** (Stufe 4, Test). Hier schreibt 2.0 zum ersten Mal an einen Kostal, nur auf
+  Knopfdruck und nur nach zwei Häkchen im neuen Dialog „Kostal-Gerätetest“. Geschrieben werden nur 1034 (Sollwert, höchstens
+  500 W), 1038 und 1040 (Lade- und Entladegrenze), nie der Mindest-Ladestand. Sechs Schritte zu je 2 Minuten: Laden
+  sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die
+  Akkuleistung und schreibt ein Protokoll. Der Knopf „Kostal-Gerätetest abbrechen“ hört sofort auf zu schreiben; danach
+  stellt 2.0 einmal 1034 = 0 und die Grenzen von vorher ein. Die Akku-Steuerung schreibt weiter nichts. Nur an einem
+  nachgebauten Kostal getestet.
 
 Behoben:
 

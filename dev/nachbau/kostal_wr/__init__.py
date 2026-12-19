@@ -2,11 +2,12 @@
 
 ``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
 - ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``alte_fw``, ``geraet``,
-  ``stumm``, ``still`` [Register ohne Antwort]
+  ``stumm``, ``still`` [Register ohne Antwort]; Stufe 4: ``schreiben_erlaubt``, ``wartezeit_s``, ``folgt_nicht``,
+  ``ausnahme_schreiben``, ``zeigt_grenze``
 - ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
   Verbindungen
 - ``kostal_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
-Nur Testwerte. Schreib-Anfragen werden nie ausgeführt, nur gezählt.
+Nur Testwerte. Schreib-Anfragen werden ab Werk nie ausgeführt, nur gezählt (Stufe 4: ``schreiben_erlaubt``).
 """
 
 from __future__ import annotations
@@ -29,9 +30,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.werte[int(k)] = (str(v[0]), v[1])
         for k in call.data.get("weg") or []:
             nb.werte.pop(int(k), None)
-        for name in ("abcd", "g1", "alte_fw", "stumm"):
+        for name in ("abcd", "g1", "alte_fw", "stumm", "schreiben_erlaubt", "folgt_nicht", "zeigt_grenze"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
+        if "wartezeit_s" in call.data:
+            nb.wartezeit_s = float(call.data["wartezeit_s"])
+        if "ausnahme_schreiben" in call.data:
+            nb.ausnahme_schreiben = int(call.data["ausnahme_schreiben"] or 0)
         if "geraet" in call.data:
             nb.geraet = int(call.data["geraet"])
         if "still" in call.data:
@@ -45,6 +50,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         nb.abcd, nb.g1, nb.alte_fw, nb.geraet, nb.stumm, nb.still = False, False, False, 71, False, set()
         nb.anfragen, nb.schreiben, nb.serien, nb.gelesen = {}, [], 0, []
         nb.verbindungen, nb.hoechstens_offen = 0, nb.offen
+        nb.zuruecksetzen_schreiben()
 
     hass.services.async_register(DOMAIN, "setzen", setzen)
     hass.services.async_register(DOMAIN, "zustand", zustand, supports_response=SupportsResponse.ONLY)

@@ -66,6 +66,7 @@
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
           "wechselrichter": "Wechselrichter (Fronius; andere Hersteller nur lesen – Test)",
+          "kostal_geraetetest": "Kostal-Gerätetest (Stufe 4: schreibt kurz – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
@@ -900,7 +901,7 @@
       },
       "wechselrichter": {
         "title": "Wechselrichter",
-        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht. Kostal und SMA, Teststufe 3: 2.0 legt dazu Steuer-Entitäten an, die nichts schreiben; in der „Akku-Steuerung“ mit „Nur beobachten“ eingetragen, zeigt das Logbuch, welche Register 2.0 schreiben würde. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht (einzige Ausnahme: der Kostal-Gerätetest, Stufe 4, eigener Dialog). Kostal und SMA, Teststufe 3: 2.0 legt dazu Steuer-Entitäten an, die nichts schreiben; in der „Akku-Steuerung“ mit „Nur beobachten“ eingetragen, zeigt das Logbuch, welche Register 2.0 schreiben würde. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
         "data": {
           "wr_typ": "Wechselrichter",
           "wr_host": "Adresse (IP oder Name)",
@@ -911,6 +912,22 @@
           "wr_host": "Nur für SMA, Kostal und Sungrow nötig.",
           "wr_port": "SMA und Sungrow: meist 502. Kostal: 1502.",
           "wr_geraet": "SMA: meist 3. Kostal: meist 71. Sungrow: meist 1. Stehen hier die Werte eines anderen Herstellers, nimmt 2.0 beim Speichern die passenden."
+        }
+      },
+      "kostal_geraetetest": {
+        "title": "Kostal-Gerätetest (Stufe 4)",
+        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den Kostal: je Schritt höchstens **500 W**, nur die Register 1034 (Sollwert Akku-Leistung), 1038 und 1040 (Lade- und Entladegrenze) – nie den Mindest-Ladestand (1042) oder Einstellungen. Schritte: Laden sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die Akku-Leistung (582) und schreibt ein Protokoll. Die Akku-Steuerung bleibt bei „Nur beobachten“.\n\n**Vor dem Test:** Am Kostal muss die Batteriesteuerung auf „extern über Modbus (TCP)“ stehen (Installateur-Zugang im Web-Portal). Trag die dort eingestellte **Wartezeit** der externen Steuerung ein: Danach übernimmt der Kostal wieder selbst. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die Kostal-Integration).\n\n**Start:** zuerst **„Kostal-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„Kostal-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und bestätigter Wortfolge. **„Kostal-Gerätetest abbrechen“** hört sofort auf zu schreiben. Das Ergebnis steht im Sensor **„Kostal-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Erlauben“ wieder herausnehmen.",
+        "data": {
+          "kt_erlaubt": "Gerätetest erlauben",
+          "kt_bestaetigt": "Ich bin beim Test dabei, und nichts anderes steuert den Akku",
+          "kt_wartezeit": "Wartezeit der externen Steuerung (Web-Portal)",
+          "kt_netzladen": "Netzladen ist bei mir erlaubt",
+          "kt_schritt": "Dauer je Schritt"
+        },
+        "data_description": {
+          "kt_wartezeit": "Wie im Kostal-Web-Portal eingestellt (Sekunden). Nach dem letzten Schreiben wartet 2.0 so lange plus 60 s und prüft dann, ob der Kostal wieder selbst regelt.",
+          "kt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
+          "kt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
         }
       }
     },
@@ -947,7 +964,10 @@
       "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
       "wr_host": "Für SMA, Kostal oder Sungrow eine gültige Adresse eintragen (IP-Adresse oder Name im Netz).",
       "steuer_fremd": "Von den Entitäten von 2.0 passen hier nur die Steuer-Entitäten von Kostal oder SMA, jede in ihrer Rolle.",
-      "steuer_trocken_aktiv": "Mit den Steuer-Entitäten von Kostal oder SMA geht vorerst nur „Nur beobachten“ (Teststufe 3: 2.0 schreibt nichts an den Wechselrichter)."
+      "steuer_trocken_aktiv": "Mit den Steuer-Entitäten von Kostal oder SMA geht vorerst nur „Nur beobachten“ (Teststufe 3: 2.0 schreibt nichts an den Wechselrichter).",
+      "kt_nicht_kostal": "Der Gerätetest geht nur mit einem Kostal mit Adresse (Dialog „Wechselrichter“).",
+      "kt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes den Akku steuert.",
+      "kt_wartezeit": "Bitte die Wartezeit der externen Steuerung aus dem Web-Portal eintragen."
     }
   },
   "issues": {
@@ -1301,6 +1321,15 @@
       },
       "sungrow_ac_w": {
         "name": "Sungrow AC-Leistung"
+      },
+      "kostal_geraetetest": {
+        "name": "Kostal-Gerätetest",
+        "state": {
+          "bereit": "Bereit",
+          "laeuft": "Läuft",
+          "fertig": "Fertig",
+          "abgebrochen": "Abgebrochen"
+        }
       }
     },
     "button": {
@@ -1327,6 +1356,12 @@
       },
       "zuruecksetzen": {
         "name": "Alles zurücksetzen"
+      },
+      "kostal_geraetetest_start": {
+        "name": "Kostal-Gerätetest starten"
+      },
+      "kostal_geraetetest_stopp": {
+        "name": "Kostal-Gerätetest abbrechen"
       }
     },
     "text": {
@@ -1421,6 +1456,12 @@
     },
     "zuruecksetzen_nur_admin": {
       "message": "Alles zurücksetzen dürfen nur Administratoren."
+    },
+    "geraetetest_nur_admin": {
+      "message": "Den Kostal-Gerätetest können nur Administratoren starten."
+    },
+    "geraetetest_nicht_moeglich": {
+      "message": "Der Kostal-Gerätetest startet nicht: {gruende}"
     }
   }
 }

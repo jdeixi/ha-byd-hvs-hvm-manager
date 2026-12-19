@@ -1,5 +1,5 @@
-"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“ und
-„Alles zurücksetzen“ (Z-046)."""
+"""Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“,
+„Alles zurücksetzen“ (Z-046) und – nur mit Kostal und dem Häkchen im Dialog – „Kostal-Gerätetest starten/abbrechen“ (Z-079)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from . import kostal_geraetetest as KG
+from .ablauf import sprache
 from .const import DOMAIN
 from .entity import device_info
 
@@ -20,6 +22,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     wr = entry.runtime_data.wr
     if wr is not None and wr.aktiv:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
         async_add_entities([WrProbeButton(entry, wr.typ)])
+    if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Stufe 4 (Z-079)
+        async_add_entities([GeraetetestStartButton(entry), GeraetetestStoppButton(entry)])
 
 
 class BmsReadButton(ButtonEntity):
@@ -123,6 +127,49 @@ class WrProbeButton(ButtonEntity):
 
     async def async_press(self) -> None:
         await self._entry.runtime_data.wr.async_probe()
+
+
+class GeraetetestStartButton(ButtonEntity):
+    """Kostal-Gerätetest (Stufe 4, Z-079) starten: prüft die Vorbedingungen, dann schreibt 2.0 kurz an den Wechselrichter.
+    Nur Admins; ohne Benutzer (Automation) nicht – der Tester soll dabei sein."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "kostal_geraetetest_start"
+    _attr_icon = "mdi:play-circle-outline"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_kostal_geraetetest_start"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        user_id = self._context.user_id if self._context else None
+        user = await self.hass.auth.async_get_user(user_id) if user_id is not None else None
+        if user is None or not user.is_admin:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nur_admin")
+        gt = self._entry.runtime_data.wr.geraetetest
+        gruende = await gt.async_starten()
+        if gruende:
+            de = sprache(self.hass.config.language) == "de"
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nicht_moeglich",
+                                         translation_placeholders={"gruende": "; ".join(KG.text(g, de) for g in gruende)})
+
+
+class GeraetetestStoppButton(ButtonEntity):
+    """Kostal-Gerätetest sofort abbrechen: 2.0 hört auf zu schreiben (danach einmal 1034 = 0 und die Grenzen von vorher).
+    Jeder darf das, auch eine Automation."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "kostal_geraetetest_stopp"
+    _attr_icon = "mdi:stop-circle-outline"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_kostal_geraetetest_stopp"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        await self._entry.runtime_data.wr.geraetetest.async_abbrechen("knopf")
 
 
 class ZuruecksetzenButton(ButtonEntity):

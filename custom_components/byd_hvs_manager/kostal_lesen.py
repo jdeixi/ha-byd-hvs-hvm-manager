@@ -1,7 +1,8 @@
 """Kostal Plenticore über Modbus TCP lesen – Stufe 2 des Testplans für andere Wechselrichter (Z-071), **nur lesen**.
 
 Ohne Home Assistant (wie ``sma_lesen``), damit die Unit-Tests es ohne HA prüfen. Verbindung und Durchgang kommen aus
-``sma_lesen`` (``Leser``, ``durchgang``): nur Funktion 03, eine Verbindung je Durchgang, keine Schreibfunktion.
+``sma_lesen`` (``Leser``, ``durchgang``): nur Funktion 03, eine Verbindung je Durchgang, keine Schreibfunktion. (Schreiben
+kann nur der Kostal-Gerätetest, Stufe 4, über ``kostal_schreiben``.)
 
 **Schreibt nie.** Gelesen werden nur die Register aus ``REGISTER``, alle mit Funktion 03. Die Register mit der
 Seriennummer (14, 527, 559, 1070) stehen bewusst nicht in der Liste; ``tests/test_kostal_lesen.py`` prüft das.

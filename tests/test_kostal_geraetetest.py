@@ -1,0 +1,202 @@
+"""Kostal Stufe 4: geführter Gerätetest (kostal_geraetetest, Z-079) – Plan, Vorbedingungen, Zurücklesen, Urteil. Ohne
+Home Assistant, ohne pytest:
+
+    python3 -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import importlib
+import os
+from pathlib import Path
+import sys
+import types
+import unittest
+
+_WURZEL = Path(__file__).resolve().parents[1]
+_ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or _WURZEL / "custom_components" / "byd_hvs_manager")
+if "fbm" not in sys.modules:
+    _pkg = types.ModuleType("fbm")
+    _pkg.__path__ = [str(_ORDNER)]
+    sys.modules["fbm"] = _pkg
+KG = importlib.import_module("fbm.kostal_geraetetest")
+
+VORHER = {"soc": 57, "akku_w": -800, "steuerung": 2, "soc_genau": 57.4, "min_soc": 5.0, "lade_max_w": 5000.0,
+          "entlade_max_w": 5000.0, "sollwert_w": 0.0}
+PROBE = {"zustand": "bestanden"}
+
+
+def vb(**kw):
+    a = {"kostal": True, "erlaubt": True, "laeuft": False, "probe": PROBE, "probe_alter_s": 60.0, "frisch": dict(VORHER),
+         "fehler": None, "aktiv": []}
+    a.update(kw)
+    return KG.vorbedingungen(**a)
+
+
+class Plan(unittest.TestCase):
+    def test_reihenfolge_und_register(self):
+        p = KG.plan(VORHER, True)
+        self.assertEqual([s.name for s in p], list(KG.SCHRITTE))
+        self.assertEqual(p[0].schreiben, {1038: 0.0, 1040: 5000.0})
+        self.assertEqual(p[1].schreiben, {1038: 5000.0, 1040: 0.0})
+        self.assertEqual(p[2].schreiben, {1038: 500.0, 1040: 500.0})
+        self.assertEqual(p[3].schreiben, {1034: -500.0, 1038: 5000.0, 1040: 5000.0})
+        self.assertEqual(p[4].schreiben, {1034: 500.0, 1038: 5000.0, 1040: 5000.0})
+        self.assertEqual(p[5].schreiben, {})
+        self.assertTrue(all(s.ergebnis is None for s in p))
+
+    def test_grenzen_vor_dem_sollwert(self):
+        """Ein geschriebener Sollwert lebt weiter, solange Akku-Register geschrieben werden: erst die Grenzen."""
+        p = KG.plan(VORHER, True)
+        erster_sollwert = next(i for i, s in enumerate(p) if 1034 in s.schreiben)
+        self.assertTrue(all(1034 not in s.schreiben for s in p[:erster_sollwert]))
+        self.assertGreaterEqual(erster_sollwert, 3)
+
+    def test_nie_1042_nie_mehr_als_500(self):
+        for netz in (True, False):
+            for s in KG.plan(VORHER, netz):
+                self.assertTrue(set(s.schreiben) <= {1034, 1038, 1040}, s)
+                self.assertLessEqual(abs(s.schreiben.get(1034, 0.0)), 500.0)
+
+    def test_netzladen_nur_wenn_erlaubt(self):
+        p = KG.plan(VORHER, False)
+        self.assertEqual((p[3].ergebnis, p[3].grund), ("uebersprungen", "netzladen_nicht_erlaubt"))
+
+    def test_entladen_nur_deutlich_ueber_1042(self):
+        """Kostal G1 eines Testers: Ladestand 31 %, 1042 = 40 % → Entladen nicht prüfbar."""
+        p = KG.plan({**VORHER, "soc": 31, "min_soc": 40.0}, True)
+        self.assertEqual((p[4].ergebnis, p[4].grund), ("nicht_pruefbar", "ladestand_nahe_minimum"))
+        p = KG.plan({**VORHER, "soc": 49, "min_soc": 40.0}, True)
+        self.assertEqual(p[4].ergebnis, "nicht_pruefbar")
+        p = KG.plan({**VORHER, "soc": 50, "min_soc": 40.0}, True)
+        self.assertIsNone(p[4].ergebnis)
+        p = KG.plan({**VORHER, "min_soc": None}, True)
+        self.assertEqual(p[4].ergebnis, "nicht_pruefbar")
+
+    def test_rueckweg(self):
+        self.assertEqual(KG.rueckweg({**VORHER, "lade_max_w": 6848.57, "entlade_max_w": 6000.0}),
+                         {1034: 0.0, 1038: 6848.57, 1040: 6000.0})
+
+
+class Vorbedingungen(unittest.TestCase):
+    def test_alles_da(self):
+        self.assertEqual(vb(), [])
+
+    def test_zuerst_kostal_erlaubt_laeuft(self):
+        self.assertEqual(vb(kostal=False), ["nicht_kostal"])
+        self.assertEqual(vb(erlaubt=False), ["nicht_erlaubt"])
+        self.assertEqual(vb(laeuft=True), ["laeuft_schon"])
+
+    def test_probe(self):
+        self.assertIn("probe_alt", vb(probe=None))
+        self.assertIn("probe_alt", vb(probe={"zustand": "nicht_bestanden"}))
+        self.assertIn("probe_alt", vb(probe_alter_s=601))
+        self.assertIn("probe_alt", vb(probe_alter_s=None))
+        self.assertNotIn("probe_alt", vb(probe_alter_s=599))
+
+    def test_aktiv(self):
+        self.assertIn("aktiv", vb(aktiv=["fronius_akku_vollladen"]))
+
+    def test_keine_verbindung(self):
+        self.assertEqual(vb(frisch=None, fehler="keine_verbindung"), ["keine_verbindung"])
+        self.assertIn("keine_verbindung", vb(fehler="zeit"))
+
+    def test_1080(self):
+        self.assertIn("nicht_modbus", vb(frisch={**VORHER, "steuerung": 0}))
+        self.assertIn("nicht_lesbar", vb(frisch={**VORHER, "steuerung": None}))
+
+    def test_wortfolge(self):
+        self.assertIn("wortfolge", vb(frisch={**VORHER, "soc_genau": 3.1e-41}))
+
+    def test_ladestand(self):
+        for soc, ok in ((29, False), (30, True), (80, True), (81, False)):
+            self.assertEqual("ladestand" not in vb(frisch={**VORHER, "soc": soc, "soc_genau": soc + 0.2}), ok, soc)
+
+    def test_grenzen(self):
+        self.assertIn("grenzen_klein", vb(frisch={**VORHER, "lade_max_w": 400.0}))
+        self.assertIn("grenzen_klein", vb(frisch={**VORHER, "entlade_max_w": 0.0}))
+        self.assertEqual(vb(frisch={**VORHER, "lade_max_w": 6848.57, "entlade_max_w": 6848.57}), [])
+
+    def test_sollwert_darf_fehlen(self):
+        """1034 ist ab Werk oft NaN (nicht lesbar) – das hindert den Test nicht."""
+        self.assertEqual(vb(frisch={**VORHER, "sollwert_w": None}), [])
+
+    def test_texte(self):
+        for g in ("nicht_kostal", "nicht_erlaubt", "laeuft_schon", "probe_alt", "keine_verbindung", "nicht_lesbar",
+                  "nicht_modbus", "wortfolge", "ladestand", "grenzen_klein", "aktiv", "knopf", "zuruecksetzen",
+                  "neuladen", "ladestand_abbruch", "lesefehler", "schreiben_abgelehnt", "zurueckgelesen", "fehler",
+                  *KG.SCHRITTE, "vorlauf"):
+            de, en = KG.TEXTE[g]
+            self.assertTrue(de and en and de != en, g)
+
+
+class Zuruecklesen(unittest.TestCase):
+    def test_sollwert(self):
+        self.assertTrue(KG.zurueck_ok(1034, -500.0, -500.0))
+        self.assertTrue(KG.zurueck_ok(1034, -500.0, -480.0))
+        self.assertFalse(KG.zurueck_ok(1034, -500.0, 500.0))  # anderes Vorzeichen
+        self.assertFalse(KG.zurueck_ok(1034, -500.0, -600.0))  # mehr als geschrieben
+        self.assertFalse(KG.zurueck_ok(1034, 500.0, None))
+        self.assertTrue(KG.zurueck_ok(1034, 0.0, 0.0))
+        self.assertFalse(KG.zurueck_ok(1034, 0.0, 500.0))
+
+    def test_grenzen(self):
+        self.assertTrue(KG.zurueck_ok(1038, 500.0, 500.0))
+        self.assertTrue(KG.zurueck_ok(1038, 6848.57, 6848.57))
+        self.assertTrue(KG.zurueck_ok(1040, 7000.0, 6848.57))  # G1: gültige Grenze ≈ 13 A × Spannung, darf kleiner sein
+        self.assertFalse(KG.zurueck_ok(1038, 0.0, 6848.57))  # zeigt nicht den Befehl → lieber abbrechen
+        self.assertTrue(KG.zurueck_ok(1038, 0.0, 0.0))
+        self.assertFalse(KG.zurueck_ok(1040, 500.0, None))
+
+    def test_falsche_wortfolge_waere_winzig_oder_riesig(self):
+        self.assertFalse(KG.zurueck_ok(1038, 500.0, 1.0e30))
+
+
+class Urteil(unittest.TestCase):
+    def test_netzladen_entladen(self):
+        self.assertEqual(KG.urteil("netzladen", 0.0, [-490, -500, -510])[:2], ("folgt", None))
+        self.assertEqual(KG.urteil("netzladen", 0.0, [0, 10, -5])[0], "folgt_nicht")
+        self.assertEqual(KG.urteil("netzladen", -3000.0, [-2900, -3000])[0], "folgt_nicht")  # lädt weiter aus PV
+        self.assertEqual(KG.urteil("entladen", 0.0, [480, 500, 520])[0], "folgt")
+        self.assertEqual(KG.urteil("entladen", 0.0, [-500, -500])[0], "folgt_nicht")
+
+    def test_laden_sperren(self):
+        self.assertEqual(KG.urteil("laden_sperren", -800.0, [0, -10, 5])[0], "folgt")
+        self.assertEqual(KG.urteil("laden_sperren", -800.0, [-790, -800])[0], "folgt_nicht")
+        self.assertEqual(KG.urteil("laden_sperren", 20.0, [0, 0])[:2], ("nicht_pruefbar", "lud_nicht"))
+
+    def test_entladen_sperren(self):
+        self.assertEqual(KG.urteil("entladen_sperren", 900.0, [0, 20])[0], "folgt")
+        self.assertEqual(KG.urteil("entladen_sperren", 900.0, [880, 900])[0], "folgt_nicht")
+        self.assertEqual(KG.urteil("entladen_sperren", -800.0, [-800])[:2], ("nicht_pruefbar", "entlud_nicht"))
+
+    def test_grenzen(self):
+        self.assertEqual(KG.urteil("grenzen", -800.0, [-500, -490])[0], "folgt")
+        self.assertEqual(KG.urteil("grenzen", -800.0, [-800, -790])[0], "folgt_nicht")
+        self.assertEqual(KG.urteil("grenzen", 1200.0, [500, 480])[0], "folgt")
+        self.assertEqual(KG.urteil("grenzen", -300.0, [-300])[:2], ("nicht_pruefbar", "unter_grenze"))
+
+    def test_ohne_messung(self):
+        self.assertEqual(KG.urteil("netzladen", 0.0, [])[:2], ("nicht_pruefbar", "keine_messung"))
+
+    def test_zurueck(self):
+        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [-790, -800])[:2], ("folgt", None))
+        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [500, 490])[:2], ("folgt_nicht", "haelt_noch"))
+        self.assertEqual(KG.urteil_zurueck(0.0, -500.0, [0, 5])[0], "folgt")  # Dezember: Akku stand vorher
+        self.assertEqual(KG.urteil_zurueck(450.0, 500.0, [480])[:2], ("nicht_pruefbar", "gleich"))
+        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [-2500])[:2], ("nicht_pruefbar", "unklar"))
+        self.assertEqual(KG.urteil_zurueck(-800.0, None, [-780])[0], "folgt")  # nur Grenzen liefen
+        self.assertEqual(KG.urteil_zurueck(None, 500.0, [0])[:2], ("nicht_pruefbar", "keine_messung"))
+
+    def test_zweite_haelfte(self):
+        self.assertEqual(KG.zweite_haelfte([(0, -10), (30, -200), (60, -480), (90, -500), (100, None)], 120), [-480, -500])
+
+    def test_abbruch_ladestand(self):
+        self.assertIsNone(KG.abbrechen_wegen(57))
+        self.assertIsNone(KG.abbrechen_wegen(None))
+        self.assertEqual(KG.abbrechen_wegen(24), "ladestand_abbruch")
+        self.assertEqual(KG.abbrechen_wegen(86), "ladestand_abbruch")
+
+
+if __name__ == "__main__":
+    unittest.main()

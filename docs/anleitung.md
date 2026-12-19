@@ -257,7 +257,8 @@ der Marke „exp.“.
 ## Andere Wechselrichter (Test)
 
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
-2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter. Ausprobiert ist das
+2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter (einzige Ausnahme: der
+[Kostal-Gerätetest](#kostal-gerätetest-stufe-4-test), nur auf Knopfdruck). Ausprobiert ist das
 bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung
 testweise **nur beobachten** (siehe [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0
 einen SMA, Kostal oder Sungrow wirklich steuert, ist noch offen.
@@ -332,6 +333,50 @@ was 2.0 an den Wechselrichter schicken würde.
 
 Lass alle Funktionen der Steuerung auf „Nur beobachten“. Steht die externe Batteriesteuerung am Kostal nicht auf
 „Modbus“, sagt das Logbuch dazu, dass der Wechselrichter den Befehl ignorieren würde.
+
+#### Kostal-Gerätetest (Stufe 4, Test)
+
+Hier schreibt 2.0 zum ersten Mal an den Kostal, **nur auf Knopfdruck und nur, wenn du dabei bist**. Der Test prüft,
+ob der Kostal den Befehlen folgt. Die Akku-Steuerung bleibt dabei auf „Nur beobachten“.
+
+Was 2.0 schreibt: nur die Register 1034 (Sollwert Akku-Leistung, höchstens 500 W), 1038 und 1040 (Lade- und
+Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritte, je 2 Minuten:
+
+| Schritt | 2.0 schreibt | folgt, wenn |
+|---|---|---|
+| Laden sperren | Ladegrenze 0 W | der Akku nicht mehr lädt |
+| Entladen sperren | Entladegrenze 0 W | der Akku nicht mehr entlädt |
+| Grenzen 500 W | beide Grenzen 500 W | die Akkuleistung höchstens rund 650 W ist |
+| Netzladen 500 W | Sollwert −500 W | der Akku mit 250–800 W lädt |
+| Entladen 500 W | Sollwert +500 W | der Akku mit 250–800 W entlädt |
+| Zurück auf automatisch | nichts mehr | der Kostal nach seiner Wartezeit wieder selbst regelt |
+
+Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht prüfbar“ (beim Entladen genauso). Ohne das
+Häkchen „Netzladen ist bei mir erlaubt“ lässt 2.0 den Schritt „Netzladen“ aus.
+
+Vor dem Test:
+
+1. Am Kostal die Batteriesteuerung auf **„extern über Modbus (TCP)“** stellen. Das geht meist nur mit dem
+   Installateur-Zugang im Web-Portal. Dort steht auch die **Wartezeit** der externen Steuerung: So lange nach dem letzten
+   Befehl regelt der Kostal wieder selbst.
+2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
+   Kostal-Integration).
+3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Wartezeit
+   aus dem Web-Portal eintragen, speichern. 2.0 legt dann zwei Knöpfe und den Sensor **Kostal-Gerätetest** an.
+
+Der Test:
+
+1. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“.
+2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand, mit
+   bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus steht. Sonst sagt eine Meldung, was fehlt.
+3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit. Der Sensor zeigt den Schritt, die Attribute das
+   Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
+4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die
+   Grenzen von vorher und dann nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Kostal
+   einen Befehl ablehnt, beim Zurücklesen etwas anderes steht oder HA neu lädt.
+5. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen. Dann verschwinden Knöpfe und Sensor.
+
+Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 auch hier nicht.
 
 ### Sungrow SH-RT und SH-RS
 
