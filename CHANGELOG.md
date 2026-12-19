@@ -12,6 +12,9 @@ Neu:
   schreiben, alle 30 s neu“. Laden und Entladen aus dem Netz gehen bei SMA nur, wenn die Lese-Probe 41193 = 2507
   (Rückfallwert) meldet; sonst nennt das Logbuch den Grund. 2.0 schreibt weiter nichts an den Wechselrichter. Nur an
   nachgebauten Geräten getestet.
+- Karte „Akku-Steuerung“ 0.51.0 (aus 1.x 1.67.0): **Alles zurücksetzen** geht auch unter 2.0. Die Karte zeigt vorher,
+  was beendet und zurückgestellt wird, startet dann den Ablauf von 2.0 (nur Admins) und zeigt, wie weit er ist. Den
+  Rest macht 2.0 selbst, auch wenn die Seite zu ist.
 
 Geändert:
 
