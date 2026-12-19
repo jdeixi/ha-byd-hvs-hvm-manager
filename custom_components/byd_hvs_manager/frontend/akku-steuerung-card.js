@@ -173,7 +173,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.54.2";
+const AKS_VERSION = "0.55.0";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -787,7 +787,7 @@ const aksFbmGc = () => { if (![...AKS_FBM.cards].some((k) => k.isConnected)) { A
 const aksSetupAll = () => { for (const k of AKS_SETUP.cards) if (k.isConnected) k._setupHint(); else AKS_SETUP.cards.delete(k); };
 const aksSetupBase = (path) => String(path).replace(/^.*\//, "").replace(/\.yaml$/, "");
 const aksApiErr = (e) => (e && ((e.body && e.body.message) || e.message || e.error || e.code)) || String(e);
-// Uhrzeit ohne Auswahl des Systems (0.54.2): <input type="time"> öffnet in der Home-Assistant-App am Mac ein Drehrad
+// Uhrzeit ohne Auswahl des Systems (0.54.2): das Uhrzeitfeld des Browsers (input, Typ time) öffnet in der Home-Assistant-App am Mac ein Drehrad
 // (UIPickerView), das es dort nicht gibt – die App stürzt ab. Darum zwei Textfelder (Stunde, Minute) mit Zifferntastatur.
 // Geschrieben wird erst, wenn der Fokus beide Felder verlässt oder Enter gedrückt wird – nie ein Zwischenstand.
 const aksTpHtml = (cls) => {
@@ -812,6 +812,64 @@ function aksTpBind(box, commit) {
     el.addEventListener("focusout", (e) => { if (e.relatedTarget === h || e.relatedTarget === m) return; const v = aksTpGet(box); if (v) aksTpSet(box, v); commit(v); });
   }
 }
+// <aks-zeit> (0.55.0, B-158): dieselbe Eingabe als Ersatz für das Uhrzeitfeld des Browsers (input, Typ time) an allen übrigen Stellen. Nach außen wie das
+// alte Feld: .value („HH:MM“, "" solange unvollständig), .type = "time", checkValidity(), data-* am Element; der Fokus liegt
+// auf dem Element (delegatesFocus). „input“ bei jeder Ziffer; „change“ einmal beim Verlassen beider Felder oder mit Enter –
+// nur, wenn getippt wurde (dann auch mit "", danach zeigt es wieder den gesetzten Wert). Nach einer Eingabe springt es nicht
+// auf den alten Wert zurück, bis HA den neuen zeigt (höchstens 5 s; nur mit Attribut „echo“ – Werte aus HA).
+// data-ah / data-am: Namen für Stunde und Minute (Bildschirmleser), dazu der Text des umgebenden <label>.
+if (!customElements.get("aks-zeit")) customElements.define("aks-zeit", class extends HTMLElement {
+  static get observedAttributes() { return ["value"]; }
+  constructor() {
+    super();
+    const s = this.attachShadow({ mode: "open", delegatesFocus: true });
+    s.innerHTML = `<style>
+:host { display: inline-flex; vertical-align: middle; }
+.tp { display: inline-flex; align-items: center; box-sizing: border-box; min-height: var(--aks-zeit-h, 0); padding: var(--aks-zeit-pad, 2px 6px);
+  border-radius: var(--aks-zeit-r, 8px); border: 1px solid var(--aks-zeit-bd, var(--divider-color, rgba(127,127,127,.3))); background: var(--aks-zeit-bg, var(--card-background-color)); }
+.tp:focus-within { border-color: var(--primary-color); }
+input { width: 2.2em; box-sizing: border-box; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; font-size: var(--aks-zeit-fs, 13px);
+  text-align: center; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+input:focus { outline: none; background: rgba(var(--rgb-primary-color, 3,169,244), .14); }
+.tps { font-size: var(--aks-zeit-fs, 13px); color: var(--secondary-text-color); }
+</style>${aksTpHtml("")}`;
+    const h = s.querySelector(".tph"), m = s.querySelector(".tpm");
+    this._box = s.querySelector(".tp"); this._v = ""; this._dirty = false; this._edit = false; this._want = null; this._out = null;
+    const dig = (el) => { const v = el.value.replace(/\D/g, "").slice(0, 2); if (v !== el.value) el.value = v; this._dirty = true; return v; };
+    h.addEventListener("input", () => { const v = dig(h); if (v.length === 2 || (v.length === 1 && +v > 2)) { m.focus(); try { m.select(); } catch (e) { /* egal */ } } });
+    m.addEventListener("input", () => dig(m));
+    for (const el of [h, m]) {
+      el.addEventListener("focus", () => { this._edit = true; setTimeout(() => { try { el.select(); } catch (e) { /* egal */ } }, 0); });
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+      el.addEventListener("focusout", (e) => { if (e.relatedTarget === h || e.relatedTarget === m) return; this._leave(); });
+    }
+  }
+  _leave() {
+    this._edit = false;
+    const v = aksTpGet(this._box), dirty = this._dirty;
+    this._dirty = false;
+    if (v) aksTpSet(this._box, v);
+    if (dirty && v && v !== this._v && this.hasAttribute("echo")) this._want = { v, at: Date.now() };
+    if (dirty) { this._out = v || ""; try { this.dispatchEvent(new Event("change", { bubbles: true })); } finally { this._out = null; } }
+    if (!v || !dirty) aksTpSet(this._box, this._v);
+  }
+  get type() { return "time"; }
+  get value() { return this._out != null ? this._out : aksTpGet(this._box) || ""; }
+  set value(x) {
+    const v = /^([01]?\d|2[0-3]):[0-5]\d/.test(String(x || "")) ? String(x).slice(0, 5).padStart(5, "0") : "";
+    this._v = v;
+    if (this._want && (v === this._want.v || Date.now() - this._want.at >= 5000)) this._want = null; // bestätigt oder zu alt
+    if (!this._edit && !this._want) aksTpSet(this._box, v);
+  }
+  checkValidity() { return !!this.value; }
+  connectedCallback() {
+    const l = this.closest("label"), t = l ? l.textContent.trim() : "", q = (c) => this.shadowRoot.querySelector(c);
+    if (t) this._box.setAttribute("aria-label", t);
+    q(".tph").setAttribute("aria-label", [t, this.dataset.ah || "h"].filter(Boolean).join(" – "));
+    q(".tpm").setAttribute("aria-label", [t, this.dataset.am || "min"].filter(Boolean).join(" – "));
+  }
+  attributeChangedCallback(n, o, x) { if (n === "value") this.value = x; }
+});
 const aksSetupGet = (c, pfad) => pfad.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), c);
 // Eingaben, die aus der Karte kommen: [Eingabe, Entität dieser Karte (sonst die Vorgabe), Vorgabe des Blueprints]
 const aksSetupCfg = (fn, c) => fn.cfg.map(([name, pfad, def]) => [name, aksSetupGet(c, pfad) || def, def]);
@@ -1642,7 +1700,7 @@ class AkkuSteuerungCard extends HTMLElement {
         <div class="zbox"></div>
         <button class="zadd">+ ${this._t("zp.add")}</button>
         <div class="zed" hidden>
-          <div class="zf"><label>${this._t("zp.from")}<input type="time" class="za"></label><label>${this._t("zp.to")}<input type="time" class="zb"></label></div>
+          <div class="zf"><label>${this._t("zp.from")}<aks-zeit class="za"${this._tpA()}></aks-zeit></label><label>${this._t("zp.to")}<aks-zeit class="zb"${this._tpA()}></aks-zeit></label></div>
           <div class="zd" role="group" aria-label="${this._t("zp.days")}">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<button data-d="${d}">${this._wd(d)}</button>`).join("")}</div>
           <div class="zm" role="group"><button data-m="1">${this._t("zp.charge")}</button><button data-m="">${this._t("zp.hold")}</button></div>
           <label class="sl ztg"><span class="sn">${this._t("sl.target")}</span><input type="range" min="10" max="100" step="5"><span class="sv"></span></label>
@@ -1974,7 +2032,7 @@ class AkkuSteuerungCard extends HTMLElement {
       r.querySelector(".fskb").addEventListener("click", () => this._skipFull());
       r.querySelectorAll(".fwhen button").forEach((b) => b.addEventListener("click", () => this._fullWhen(b.dataset.w)));
       // B-155 (0.54.0): Uhrzeit selbst einstellen – schreibt wie „Nachts / Tagsüber“ nur das Feld u der Feinwerte
-      // Zwei Zahlenfelder statt <input type="time"> (0.54.2, Absturz der Mac-App); geschrieben wird beim Verlassen beider Felder.
+      // Zwei Zahlenfelder statt das Uhrzeitfeld des Browsers (input, Typ time) (0.54.2, Absturz der Mac-App); geschrieben wird beim Verlassen beider Felder.
       // Bis HA die neue Uhrzeit zeigt, nicht auf die alte zurückspringen (_fwWant); leer oder ungültig: wieder die gültige zeigen.
       aksTpBind(r.querySelector(".fwi"), (v) => { if (v && v !== this._fullTime()) { this._fwWant = { v, at: Date.now() }; this._fullSetU(v); } setTimeout(() => this._update(), 0); }); // nur hinein- und hinausklicken schreibt nichts
       if (c.layout && this._s(c.full.days)) {
@@ -2086,6 +2144,7 @@ class AkkuSteuerungCard extends HTMLElement {
     return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   }
   // Auswahl „Nachts / Tagsüber“: schreibt nur das Feld u in den Helfer, alles andere bleibt
+  _tpA() { const e = (x) => String(x).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); return ` data-ah="${e(this._t("tp.h"))}" data-am="${e(this._t("tp.m"))}"`; } // Namen für <aks-zeit>
   _fullWhen(w) { this._fwWant = null; this._fullSetU(w === "d" ? this._fullDayTime() : AKS_FULL_NIGHT); }
   // Prüfzeit „HH:MM“ in das Feld u des Helfers „Akku Vollladen Werte“ (Feinwerte; der Blueprint und 2.0 lesen sie dort)
   _fullSetU(u) {
@@ -2270,7 +2329,7 @@ class AkkuSteuerungCard extends HTMLElement {
         ${k === "winter" || k === "balance" ? "" : k === "charge_cap" ? `${sl("p", t("max"), 500, 10000, 100)}${sw("t")}<div class="zhint xtw" hidden></div>${sw("a")}${sl("s", t("from"), 20, 95, 5)}<div class="zhint">${t("hint")}</div>` : k === "peaks" ? `<div class="pbox"></div>${sw("la")}${sl("l", t("max"), 1000, 10000, 100)}${sw("ka")}
         <div class="xk">${[0, 1, 2].map((i) => `<label class="sl"><span class="sn">${this._t("peaks.below")} <input type="number" data-p="k.${i}.0" min="6" max="90"> %</span><input type="range" data-p="k.${i}.1" min="100" max="5000" step="100"><span class="sv"></span></label>`).join("")}${months}</div>`
       : `<div class="zbar"></div><div class="zax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-        <div class="zf"><label>${this._t("zp.from")}<input type="time" data-p="a"></label><label>${this._t("zp.to")}<input type="time" data-p="e"></label></div>
+        <div class="zf"><label>${this._t("zp.from")}<aks-zeit data-p="a" echo${this._tpA()}></aks-zeit></label><label>${this._t("zp.to")}<aks-zeit data-p="e" echo${this._tpA()}></aks-zeit></label></div>
         ${sl("p", this._t("sl.power"), 200, 10000, 100)}${sl("s", t("until"), 10, 90, 5)}${months}<div class="zhint">${t("hint")}</div>`}
       </div>`;
   }
@@ -2515,8 +2574,12 @@ class AkkuSteuerungCard extends HTMLElement {
       const L = this._zpSlots(), p = L[L.length - 1];
       open({ i: -1, a: p ? p.b : 1380, b: p ? (p.b + 120) % 1440 : 300, days: "1234567", chg: true, tgt: 60, on: true });
     });
-    q(".za").addEventListener("input", (ev) => { this._zEdit.a = min(ev.target.value); show(); });
-    q(".zb").addEventListener("input", (ev) => { this._zEdit.b = min(ev.target.value); show(); });
+    // <aks-zeit>: unvollständig = "" – dann bleibt die letzte gültige Zeit; beim Verlassen zeigt das Feld sie wieder
+    for (const [c, p] of [[".za", "a"], [".zb", "b"]]) {
+      const el = q(c), take = () => { const v = min(el.value); if (isFinite(v) && this._zEdit) { this._zEdit[p] = v; show(); } };
+      el.addEventListener("input", take);
+      el.addEventListener("change", () => { take(); if (this._zEdit && !el.value) el.value = hh(this._zEdit[p]); });
+    }
     q(".zd").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-d]"), e = this._zEdit;
       if (!b) return;
@@ -3825,7 +3888,7 @@ class AkkuSteuerungCard extends HTMLElement {
       const t = (f, x = "") => this._t(`fine.${k}.${f[0]}${x}`), o = (f) => f[7] || {};
       let h = "", tm = "";
       for (const f of AKS_FINE[k]) { // Uhrzeiten nebeneinander wie „von – bis“
-        if (f[2] === "t") { tm += `<label>${t(f)}<input type="time" data-fk="${f[0]}"></label>`; continue; }
+        if (f[2] === "t") { tm += `<label>${t(f)}<aks-zeit data-fk="${f[0]}" echo${this._tpA()}></aks-zeit></label>`; continue; }
         if (tm) { h += `<div class="zf">${tm}</div>`; tm = ""; }
         h += f[2] === "b" ? `<div class="zrow"><button class="zt" data-fk="${f[0]}"><b>${t(f)}</b>${o(f).sub ? `<span>${t(f, "_sub")}</span>` : ""}</button><button class="zsw" role="switch" data-fk="${f[0]}" aria-label="${t(f)}"></button></div>`
           : `<label class="sl"><span class="sn">${t(f)}</span><input type="range" data-fk="${f[0]}" min="${f[3]}" max="${f[4]}" step="${f[5]}"><span class="sv"></span></label>`;
@@ -5388,6 +5451,7 @@ ha-card:not(.lpage, .lnow) .fine .sl { grid-template: "n v" auto "r r" auto / mi
 .zed { display: grid; gap: 10px; }
 .zf { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--secondary-text-color); }
 .zf label { display: flex; align-items: center; gap: 8px; }
+.zf aks-zeit { --aks-zeit-fs: 14px; --aks-zeit-pad: 3px 8px; }
 .zf input { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--divider-color, rgba(127,127,127,.3)); background: var(--card-background-color); color: var(--primary-text-color); color-scheme: light dark; }
 .zd, .zm { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .zd button, .zm button { font: inherit; font-size: 12.5px; padding: 7px 2px; border: 1px solid transparent; border-radius: 8px; background: rgba(127,127,127,.1); color: var(--secondary-text-color); cursor: pointer; }
@@ -5566,6 +5630,8 @@ ha-card.lpage { scroll-margin-top: calc(var(--header-height, 56px) + 84px); }
 .pg input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .pg input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--primary-text-color) 18%, transparent); } .pg input[type=range]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--aks-bat); }
 .pg input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.pg aks-zeit { --aks-zeit-fs: 16px; --aks-zeit-h: 44px; --aks-zeit-r: 13px; --aks-zeit-bd: var(--pl); --aks-zeit-bg: var(--pb); --aks-zeit-pad: 2px 10px; }
+.pg .tp { min-height: 44px; border-radius: 13px; border-color: var(--pl); background: var(--pb); padding: 2px 10px; } .pg .tp input, .pg .tp .tps { font-size: 16px; }
 .pg :is(input[type=time], input[type=datetime-local], .xk input[type=number]) { min-height: 44px; font-size: 16px; border: 1px solid var(--pl); border-radius: 13px; background: var(--pb); } .pg .xk input[type=number] { width: 52px; }
 .pg .hrow { gap: 10px; margin-top: 18px; font-size: 15px; } .pg .hn { min-width: 0; color: var(--primary-text-color); } .pg .hq { gap: 6px; } .pg .hq button { min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--pb); font-size: 14px; }
 .pg .zf { gap: 10px 20px; margin-top: 16px; font-size: 15px; } .pg .x .sl, .pg .esl { margin-top: 18px; }

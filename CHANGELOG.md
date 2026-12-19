@@ -28,6 +28,11 @@ Neu:
   Unter 7 Tagen steht ein Hinweis, weil der Akku dann im Winter oft aus dem Netz voll lädt. Steht der Helfer „Akku
   Vollladen alle“ noch auf 7 bis 60, bietet die Karte Admins **„Ab 1 Tag erlauben“** an. Das senkt nur die Untergrenze
   dieses Helfers. Bei Helfern aus YAML steht ein Hinweis, wo `min: 1` hingehört. 2.0 selbst legt den Helfer nicht an.
+- Karte „Akku-Steuerung“ 0.55.0 (aus 1.x 1.71.0): Auch die übrigen Uhrzeiten sind jetzt zwei Zahlenfelder (Stunde :
+  Minute) statt des Uhrzeitfelds des Browsers, das die Home-Assistant-App am Mac abstürzen lassen kann: Beginn und Ende
+  beim Bearbeiten des Zeitplans, das Zeitfenster bei „Einspeisen“ und die Uhrzeiten in den Feineinstellungen. Am Handy
+  kommt die Zifferntastatur. „Halten bis“ und das Ende in den Akku-Zellen (Datum und Uhrzeit) sind noch Felder des
+  Browsers; ob sie am Mac ebenso abstürzen, ist nicht geprüft.
 - Kostal Plenticore: **Kostal-Gerätetest** (Stufe 4, Test). Hier schreibt 2.0 zum ersten Mal an einen Kostal, nur auf
   Knopfdruck und nur nach zwei Häkchen im neuen Dialog „Kostal-Gerätetest“. Geschrieben werden nur 1034 (Sollwert, höchstens
   500 W), 1038 und 1040 (Lade- und Entladegrenze), nie der Mindest-Ladestand. Sechs Schritte zu je 2 Minuten: Laden
