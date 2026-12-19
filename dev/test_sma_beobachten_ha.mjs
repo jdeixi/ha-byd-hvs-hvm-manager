@@ -169,10 +169,13 @@ check("von Hand Entladen sperren: SMA: würde 40151 = 803, 41259 = 1438, … 407
 check("von Hand: Zustand übernommen", (await wert(SM)) === "block_discharging");
 
 // ---- 41193 = 2506 (behält den letzten Wert): kein Sollwert, Netzladen über das Fenster ----
-await dienst("sma_wr", "setzen", { werte: { 41193: 2506 } });
+await dienst("sma_wr", "setzen", { werte: { 41193: 2506, 30059: 0x04082704 } });  // Firmware wie beim Tester
 await dienst("button", "press", { entity_id: knopf });
 probe = await probeMit(["rueckfall_bleibt"]);
 check("Probe: Hinweis rueckfall_bleibt", !!probe, J((await zustand(probeId))?.attributes?.hinweise));
+const fw = (await zustand(probeId))?.attributes || {};
+check("Probe: Firmware lesbar 4.08.39.R, roh 0x04082704", fw.firmware === "4.08.39.R" && fw.wert_firmware === "0x04082704",
+  `${fw.firmware} ${fw.wert_firmware}`);
 await vonHand("number", { entity_id: NL, value: 800 });
 texte = await vonHand("select", { entity_id: SM, option: "charge_from_grid" });
 check("41193 = 2506: Netzladen über das Fenster (41259 = 2289, 40793 = 40795 = 800 W), ohne 40151",

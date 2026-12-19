@@ -3,8 +3,8 @@
 Ohne Home Assistant und **ohne Schreibcode**: Hier entsteht nur die Liste (Register, Typ, Wert). In Stufe 3 wird daraus
 ein Logbuch-Text, gesendet wird nichts. Hängt sich über ``wr_lesen._Sma.befehle`` an das gemeinsame Gerüst (``wr_befehle``).
 
-**Zwei Wege beim SMA** (Quellen: ``vorschau/wechselrichter-modbus/notizen/sma-kaco.md`` und die Automationen eines Testers,
-Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
+**Zwei Wege beim SMA** (Quellen: ``vorschau/wechselrichter-modbus/notizen/sma-kaco.md`` und die Automationen eines
+Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 
 - **Fenster** (der Normalfall): Betriebsart 41259 + kleinste/größte Lade- und Entladeleistung (40793–40799) + Netz-Ziel
   (40801), immer als ganzer Satz. Grenzen und Sperren in der Betriebsart Automatik (1438): größte Leistung = Grenze, 0 =
@@ -16,11 +16,11 @@ Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
   einem Ausfall von Home Assistant den letzten Wert. Solange der Sollwert an ist, ignoriert der SMA das Fenster: Wer den
   Sollwert benutzen darf, schaltet ihn vor dem Fenster aus.
 
-**Am Gerät bestätigt** (Automationen des Testers): Register 41259 und die Werte 1438/2289/2290, Begrenzen über 40795/40799
-in der Automatik, Laden sperren mit 40795 = 0. **Unbestätigt:** Entladen sperren mit 40799 = 0 (nur „ähnlich“), der Wert
-für „frei“ (``FREI_W``; der Tester schreibt 5000 bei 5 kW), was beim Zwangsladen in den Registern der Gegenrichtung stehen
-soll (hier 0 und ``FREI_W``, wie beim Tester), und ob 2289/2290 mit 41193 = 2506 auch nach 5 min auslaufen – das muss vor
-Stufe 4 geklärt sein.
+**Aus den laufenden Automationen des Testers** (seine Tabelle nannte für die Betriebsart 40236, nachgefragt): Register
+41259 und die Werte 1438/2289/2290, Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0.
+**Unbestätigt:** Entladen sperren mit 40799 = 0 (nur „ähnlich“), der Wert für „frei“ (``FREI_W``; der Tester schreibt
+5000 bei 5 kW), was beim Zwangsladen in den Registern der Gegenrichtung stehen soll (hier 0 und ``FREI_W``, wie beim
+Tester), und ob 2289/2290 mit 41193 = 2506 auch nach 5 min auslaufen – das muss vor Stufe 4 geklärt sein.
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
@@ -44,7 +44,8 @@ NACHSCHREIBEN_S = 30
 ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,
                      NETZ_ZIEL})
 TYP = {SOLLWERT_W: "s32", NETZ_ZIEL: "s32"}  # alle anderen u32
-EINHEITEN = {r: "W" for r in (SOLLWERT_W, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)}  # 40151, 41259: Codes
+# 40151 und 41259 sind Codes, alle anderen Watt
+EINHEITEN = {r: "W" for r in (SOLLWERT_W, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)}
 
 
 def _w(register: int, wert: float) -> tuple[int, str, float]:
@@ -63,7 +64,8 @@ def _watt(watt: dict[str, Any], name: str) -> int | None:
 
 
 def _fenster(art: int, laden_min: int, laden_max: int, entladen_min: int, entladen_max: int) -> list:
-    """Der ganze Satz, Betriebsart zuerst (so schreibt ihn auch der Tester)."""
+    """Der ganze Satz, Betriebsart zuerst. Der Tester schreibt danach 40801, 40793, 40795, 40797, 40799 einzeln, je 1 s
+    Pause – für Stufe 4 klären, ob die Reihenfolge zählt."""
     return [_w(BETRIEBSART, art), _w(LADEN_MIN, laden_min), _w(LADEN_MAX, laden_max), _w(ENTLADEN_MIN, entladen_min),
             _w(ENTLADEN_MAX, entladen_max), _w(NETZ_ZIEL, 0)]
 
