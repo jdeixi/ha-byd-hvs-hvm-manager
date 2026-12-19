@@ -25,6 +25,8 @@ from homeassistant.util import dt as dt_util
 from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern, wr_lesen
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
+from . import kostal_geraetetest as _KG
+from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_WARTEZEIT)
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT, WR_PORT_DEFAULT,
                     WR_LESEN_TYPEN, WR_TYP_FRONIUS, WR_TYP_KOSTAL, WR_TYP_SMA, WR_TYP_SUNGROW, WR_VORGABEN, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
                     PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
@@ -860,12 +862,56 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return altbestand.vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["allgemein", "warnungen", "steuerung", "laden_halten",
-                                                                      "bremsen", "vollladen", "netzladen_sanft",
-                                                                      "zeitplan", "preisladen", "netzziel", "lastspitzen",
-                                                                      "reserve",
-                                                                      "winter", "kalibrierhilfe", "ausgleich", "knoepfe",
-                                                                      "wochenbericht", "wechselrichter", "aufraeumen"])
+        menue = ["allgemein", "warnungen", "steuerung", "laden_halten", "bremsen", "vollladen", "netzladen_sanft",
+                 "zeitplan", "preisladen", "netzziel", "lastspitzen", "reserve", "winter", "kalibrierhilfe", "ausgleich",
+                 "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
+        if self._kostal():  # Kostal-Gerätetest (Stufe 4, Z-079) nur mit Kostal und Adresse
+            menue.insert(menue.index("wechselrichter") + 1, "kostal_geraetetest")
+        return self.async_show_menu(step_id="init", menu_options=menue)
+
+    def _kostal(self) -> bool:
+        e = wr_lesen.einstellungen(dict(self._entry.options))
+        return e is not None and e[0] == WR_TYP_KOSTAL
+
+    async def async_step_kostal_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): erlauben, bestätigen, Wartezeit, Netzladen, Dauer je Schritt.
+        Erst mit beiden Häkchen und der Wartezeit legt 2.0 die Knöpfe „starten“/„abbrechen“ und den Sensor an. Geschrieben
+        wird nur, wenn jemand „starten“ drückt."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            erlaubt = bool(user_input.get(CONF_KT_ERLAUBT))
+            warte = user_input.get(CONF_KT_WARTEZEIT)
+            if not self._kostal():
+                errors["base"] = "kt_nicht_kostal"
+            elif erlaubt and not user_input.get(CONF_KT_BESTAETIGT):
+                errors[CONF_KT_BESTAETIGT] = "kt_bestaetigen"
+            elif erlaubt and warte in (None, ""):
+                errors[CONF_KT_WARTEZEIT] = "kt_wartezeit"
+            else:
+                data = {**o, CONF_KT_ERLAUBT: erlaubt, CONF_KT_BESTAETIGT: bool(user_input.get(CONF_KT_BESTAETIGT)),
+                        CONF_KT_NETZLADEN: bool(user_input.get(CONF_KT_NETZLADEN)),
+                        CONF_KT_SCHRITT: int(user_input.get(CONF_KT_SCHRITT) or _KG.SCHRITT_S)}
+                if warte in (None, ""):
+                    data.pop(CONF_KT_WARTEZEIT, None)
+                else:
+                    data[CONF_KT_WARTEZEIT] = int(warte)
+                return self.async_create_entry(data=data)
+        cur = user_input if user_input is not None else o
+        warte_vorschlag = cur.get(CONF_KT_WARTEZEIT)
+        schema = vol.Schema({
+            vol.Required(CONF_KT_ERLAUBT, default=bool(cur.get(CONF_KT_ERLAUBT))): BooleanSelector(),
+            vol.Required(CONF_KT_BESTAETIGT, default=bool(cur.get(CONF_KT_BESTAETIGT))): BooleanSelector(),
+            vol.Optional(CONF_KT_WARTEZEIT, description={"suggested_value": warte_vorschlag}
+                         if warte_vorschlag not in (None, "") else {}): NumberSelector(NumberSelectorConfig(
+                             min=_KG.WARTEZEIT_MIN_S, max=_KG.WARTEZEIT_MAX_S, step=1, unit_of_measurement="s",
+                             mode=NumberSelectorMode.BOX)),
+            vol.Required(CONF_KT_NETZLADEN, default=bool(cur.get(CONF_KT_NETZLADEN))): BooleanSelector(),
+            vol.Required(CONF_KT_SCHRITT, default=int(cur.get(CONF_KT_SCHRITT) or _KG.SCHRITT_S)): NumberSelector(
+                NumberSelectorConfig(min=_KG.SCHRITT_MIN_S, max=_KG.SCHRITT_MAX_S, step=10, unit_of_measurement="s",
+                                     mode=NumberSelectorMode.BOX)),
+        })
+        return self.async_show_form(step_id="kostal_geraetetest", data_schema=schema, errors=errors)
 
     async def async_step_wechselrichter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wechselrichter (Z-069, Z-071, Z-072): Fronius wie bisher, oder SMA, Kostal bzw. Sungrow nur lesen (Probe und Werte, nie
@@ -893,6 +939,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     data.pop(CONF_WR_HOST, None)
                 # Trockene Steuer-Entitäten einer anderen Art fallen beim Neustart weg: dann auch aus der Akku-Steuerung
                 neu_typ = typ if typ in WR_LESEN_TYPEN and host else None
+                if neu_typ != WR_TYP_KOSTAL:  # Gerätetest (Z-079) gilt nur für diesen Kostal: neu erlauben, wenn er wiederkommt
+                    data.pop(CONF_KT_ERLAUBT, None)
+                    data.pop(CONF_KT_BESTAETIGT, None)
                 bleiben = wr_lesen.unique_ids(self._entry.entry_id, neu_typ) if neu_typ else set()
                 reg = er.async_get(self.hass)
                 for opt in _ST_ROLLE:

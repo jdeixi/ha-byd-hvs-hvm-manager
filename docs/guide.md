@@ -253,7 +253,8 @@ Checked on an HVS only.
 ## Other inverters (test)
 
 For Fronius there is nothing to do here. 2.0 can **read** an **SMA**, **Kostal Plenticore** or **Sungrow** inverter as
-a test: state of charge and power. It writes nothing to the inverter. So far this has only been tried with simulated
+a test: state of charge and power. It writes nothing to the inverter (only exception: the
+[Kostal device test](#kostal-device-test-stage-4-test), only at the push of a button). So far this has only been tried with simulated
 devices. 2.0 can only control a Fronius. With Kostal or SMA the battery control can **observe only**, as a test (see
 [SMA](#sma) and [Kostal](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal
 or Sungrow is still open.
@@ -322,10 +323,56 @@ what 2.0 would send to the inverter.
 3. "BYD battery" dashboard → **Control** tab → create the helpers, as in
    [Create the helpers](control.md#1-create-the-helpers).
 4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, every
-   10 s". Nothing changes on the inverter.
+   10 s". Nothing changes on the inverter. The line belongs to the helper **Akku Modus**, not to the device "BYD
+   HVS/HVM Manager": look in the activity without a filter or at the helper.
 
 Leave all control functions on "Observe only". If external battery control on the Kostal is not set to "Modbus", the
 logbook adds that the inverter would ignore the command.
+
+#### Kostal device test (stage 4, test)
+
+Here 2.0 writes to the Kostal for the first time, **only at the push of a button and only while you are there**. The
+test checks whether the Kostal follows the commands. Battery control stays on "Observe only".
+
+What 2.0 writes: only registers 1034 (battery power setpoint, at most 500 W), 1038 and 1040 (charge and discharge
+limit). Never the minimum state of charge (1042), never settings. The steps, 2 minutes each:
+
+| Step | 2.0 writes | follows if |
+|---|---|---|
+| Block charging | charge limit 0 W | the battery stops charging |
+| Block discharging | discharge limit 0 W | the battery stops discharging |
+| Limits 500 W | both limits 500 W | battery power is at most about 650 W |
+| Grid charging 500 W | setpoint −500 W | the battery charges with 250–800 W |
+| Discharging 500 W | setpoint +500 W | the battery discharges with 250–800 W |
+| Back to automatic | nothing any more | the Kostal regulates by itself again after its timeout |
+
+If the battery does not charge at all before "Block charging", the result is "not testable" (the same for
+discharging). Without the tick "Grid charging is allowed for me" 2.0 skips the step "Grid charging".
+
+Before the test:
+
+1. On the Kostal, set battery control to **"external via Modbus (TCP)"**. This usually needs the installer access in
+   the web portal. The **timeout** of the external control is there too: that long after the last command, the Kostal
+   regulates by itself again. 2.0 needs at least 30 seconds, because it writes again every 10 seconds.
+2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
+   integration).
+3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the
+   timeout from the web portal, save. 2.0 then creates two buttons and the sensor **Kostal device test**.
+
+The test:
+
+1. Button **Start Kostal read probe**, wait for "passed".
+2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at least
+   5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus. Otherwise a message says what is missing.
+3. With the defaults the test takes about 12 minutes plus the timeout. The sensor shows the step, its attributes the
+   log with the measured power, the logbook every step.
+4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
+   once, then nothing. The same happens if the state of charge goes below 25 % or above 85 %, the Kostal refuses a
+   command, there is no answer twice in a row, reading back the setpoint (1034) shows something else, or HA reloads.
+   If 1038/1040 read back something else, the log notes it (`zurueck_abweichend`) and the test goes on.
+5. After the test, untick "Allow the device test" again. The buttons and the sensor then disappear.
+
+Please report the log (attribute `protokoll` of the sensor). 2.0 does not read a serial number here either.
 
 ### Sungrow SH-RT and SH-RS
 

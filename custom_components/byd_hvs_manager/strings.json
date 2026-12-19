@@ -66,6 +66,7 @@
           "knoepfe": "Buttons in notifications (stop or skip on your phone)",
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
           "wechselrichter": "Inverter (Fronius; other makes read-only – test)",
+          "kostal_geraetetest": "Kostal device test (stage 4: writes briefly – test)",
           "aufraeumen": "Clean-up after the move from 1.x (overview only)"
         }
       },
@@ -900,7 +901,7 @@
       },
       "wechselrichter": {
         "title": "Inverter",
-        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change. Kostal and SMA, test stage 3: 2.0 also creates control entities that write nothing; set in “Battery control” with “Observe only”, the logbook shows which registers 2.0 would write. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
+        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change (only exception: the Kostal device test, stage 4, own dialog). Kostal and SMA, test stage 3: 2.0 also creates control entities that write nothing; set in “Battery control” with “Observe only”, the logbook shows which registers 2.0 would write. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
         "data": {
           "wr_typ": "Inverter",
           "wr_host": "Address (IP or name)",
@@ -911,6 +912,22 @@
           "wr_host": "Only needed for SMA, Kostal and Sungrow.",
           "wr_port": "SMA and Sungrow: usually 502. Kostal: 1502.",
           "wr_geraet": "SMA: usually 3. Kostal: usually 71. Sungrow: usually 1. If the values of another make are here, 2.0 takes the right ones when saving."
+        }
+      },
+      "kostal_geraetetest": {
+        "title": "Kostal device test (stage 4)",
+        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the Kostal for the first time: per step at most **500 W**, only registers 1034 (battery power setpoint), 1038 and 1040 (charge and discharge limit) – never the minimum state of charge (1042) or settings. Steps: block charging, block discharging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic. 2.0 measures the battery power (582) and writes a log. Battery control stays on “Observe only”.\n\n**Before the test:** At the Kostal, battery control must be set to “external via Modbus (TCP)” (installer access in the web portal). Enter the **timeout** of the external control set there: after it, the Kostal takes over again. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal integration).\n\n**Start:** first press **“Start Kostal read probe”**, then within 10 minutes **“Start Kostal device test”** (admins only). It only starts with state of charge 30–80 % and a confirmed word order. **“Abort Kostal device test”** stops writing immediately. The result is in the sensor **“Kostal device test”** (attributes) and in the logbook. Untick “Allow” after the test.",
+        "data": {
+          "kt_erlaubt": "Allow the device test",
+          "kt_bestaetigt": "I am there during the test, and nothing else controls the battery",
+          "kt_wartezeit": "Timeout of the external control (web portal)",
+          "kt_netzladen": "Grid charging is allowed for me",
+          "kt_schritt": "Duration per step"
+        },
+        "data_description": {
+          "kt_wartezeit": "As set in the Kostal web portal (seconds, at least 30: 2.0 writes again every 10 s). After the last write, 2.0 waits this long plus 60 s and then checks that the Kostal regulates by itself again.",
+          "kt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
+          "kt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
         }
       }
     },
@@ -947,7 +964,10 @@
       "reserve_anderer_wr": "Follow-down reserve: the backup reserve does not come from fronius_modbus. For “Active”, read the warning “Other inverters” and switch on “Other inverter: warning read”.",
       "wr_host": "For SMA, Kostal or Sungrow, enter a valid address (IP address or network name).",
       "steuer_fremd": "Of 2.0's own entities, only the Kostal or SMA control entities fit here, each in its role.",
-      "steuer_trocken_aktiv": "With the Kostal or SMA control entities only “Observe only” works for now (test stage 3: 2.0 writes nothing to the inverter)."
+      "steuer_trocken_aktiv": "With the Kostal or SMA control entities only “Observe only” works for now (test stage 3: 2.0 writes nothing to the inverter).",
+      "kt_nicht_kostal": "The device test only works with a Kostal with an address (dialog “Inverter”).",
+      "kt_bestaetigen": "Please confirm that you are there and that nothing else controls the battery.",
+      "kt_wartezeit": "Please enter the timeout of the external control from the web portal."
     }
   },
   "issues": {
@@ -1301,6 +1321,15 @@
       },
       "sungrow_ac_w": {
         "name": "Sungrow AC power"
+      },
+      "kostal_geraetetest": {
+        "name": "Kostal device test",
+        "state": {
+          "bereit": "Ready",
+          "laeuft": "Running",
+          "fertig": "Finished",
+          "abgebrochen": "Aborted"
+        }
       }
     },
     "button": {
@@ -1327,6 +1356,12 @@
       },
       "zuruecksetzen": {
         "name": "Reset everything"
+      },
+      "kostal_geraetetest_start": {
+        "name": "Start Kostal device test"
+      },
+      "kostal_geraetetest_stopp": {
+        "name": "Abort Kostal device test"
       }
     },
     "text": {
@@ -1421,6 +1456,12 @@
     },
     "zuruecksetzen_nur_admin": {
       "message": "Only administrators can reset everything."
+    },
+    "geraetetest_nur_admin": {
+      "message": "Only administrators can start the Kostal device test."
+    },
+    "geraetetest_nicht_moeglich": {
+      "message": "The Kostal device test does not start: {gruende}"
     }
   }
 }

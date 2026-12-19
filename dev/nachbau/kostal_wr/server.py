@@ -3,8 +3,18 @@
 Antwortet wie ein Plenticore laut den Quellen in ``kostal_lesen.py``: Gerät 71, nur Funktion 03, Adresse =
 Registernummer. Float32 als zwei Worte, ab Werk niedriges Wort zuerst (CDAB, Register 5 = 0), umschaltbar auf ABCD
 (``abcd``). Ein Block muss ganz in einem Register-Eintrag liegen (Anfang und Länge passen), sonst Ausnahme 2 – wie das
-Gerät bei Lücken. Unbekannte Register: Ausnahme 2. Schreib-Anfragen (05, 06, 15, 16) werden **nie** ausgeführt, nur
-gezählt und mit Ausnahme 1 beantwortet. Lese-Anfragen auf die Register mit der Seriennummer (14, 527, 559, 1070)
+Gerät bei Lücken. Unbekannte Register: Ausnahme 2. Schreib-Anfragen (05, 06, 15, 16) werden ab Werk **nie** ausgeführt,
+nur gezählt und mit Ausnahme 1 beantwortet – so bleiben alle Tests „keine Schreib-Anfrage“ gültig.
+
+**Schreiben (Stufe 4, nur mit ``schreiben_erlaubt``):** Funktion 16 mit 2 Registern an 1034/1038/1040, sonst Ausnahme 2
+(1042 und alles andere). Der Wert gilt in der Wortfolge des Nachbaus. Steht 1080 auf 2 („extern über Modbus“), regelt
+der Nachbau danach nach dem Befehl: Jedes Akku-Schreiben startet die Wartezeit (``wartezeit_s``) neu, ein geschriebener
+Sollwert (1034) gilt, solange irgendein Akku-Register geschrieben wird; nach Ablauf wieder „intern“ (582 = eingestellter
+Wert). 582 folgt dem Sollwert bzw. wird an 1038/1040 gekappt. Steht 1080 nicht auf 2, nimmt er die Werte an und
+ignoriert sie (wie der Kostal laut Doku). ``folgt_nicht``: nimmt an, regelt aber nicht danach; ``ausnahme_schreiben``:
+beantwortet jedes Schreiben mit dieser Ausnahme; ``zeigt_sollwert``: 1034 zeigt immer den Wert ab Werk (NaN);
+``stumm_nach`` n: nach n angenommenen Schreib-Anfragen antwortet er nicht mehr (wie ``stumm``); ``zeigt_grenze``: 1038/1040 zeigen immer den Wert ab Werk (wie
+vielleicht der G1, der dort die gültige Grenze zeigt). 1034 zeigt danach weiter den letzten Wert (wie am G1 vermutet). Lese-Anfragen auf die Register mit der Seriennummer (14, 527, 559, 1070)
 werden gezählt (``serien``) – der Test prüft, dass keine kommt.
 
 Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (Register ohne jede Antwort), ``stumm``
@@ -20,10 +30,13 @@ Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (R
 from __future__ import annotations
 
 import asyncio
+import math
 import struct
+import time
 from typing import Any
 
 SERIEN = (14, 527, 559, 1070)
+SCHREIBBAR = (1034, 1038, 1040)
 G1_STROM_A = 13.0  # G1: 1038/1040 zeigten 13 A × Akkuspannung
 
 
@@ -76,7 +89,18 @@ class Nachbau:
         self.still: set[int] = set()
         self.stumm = False
         self.anfragen: dict[int, int] = {}  # Funktion → Anzahl
-        self.schreiben: list[tuple[int, int]] = []
+        self.schreiben: list[tuple[int, int]] = []  # jede Schreib-Anfrage (Funktion, Register), auch abgelehnte
+        self.schreiben_erlaubt = False
+        self.wartezeit_s = 60.0
+        self.folgt_nicht = False
+        self.ausnahme_schreiben = 0
+        self.zeigt_grenze = False
+        self.zeigt_sollwert = False  # 1034 zeigt immer den Wert ab Werk (NaN) statt des Befehls
+        self.stumm_nach = 0  # nach so vielen angenommenen Schreib-Anfragen keine Antwort mehr (Verbindung hängt)
+        self.befehl: dict[int, float] = {}  # zuletzt geschrieben (fürs Zurücklesen)
+        self.wirkt: dict[int, float] = {}  # gilt gerade (extern), leer nach Ablauf der Wartezeit
+        self.extern_bis: float | None = None
+        self.geschrieben_werte: list[tuple[int, float]] = []
         self.serien = 0  # Lese-Anfragen auf Seriennummer-Register
         self.gelesen: list[int] = []  # Startregister jeder Lese-Anfrage, in Reihenfolge
         self.verbindungen = 0
@@ -88,7 +112,58 @@ class Nachbau:
         return {"anfragen": {str(k): v for k, v in sorted(self.anfragen.items())}, "schreiben": len(self.schreiben),
                 "serien": self.serien, "verbindungen": self.verbindungen, "offen": self.offen,
                 "hoechstens_offen": self.hoechstens_offen, "abcd": self.abcd, "g1": self.g1, "alte_fw": self.alte_fw,
-                "geraet": self.geraet}
+                "geraet": self.geraet, "schreiben_erlaubt": self.schreiben_erlaubt, "extern": self.extern(),
+                "befehl": {str(k): v for k, v in sorted(self.befehl.items())},
+                "wirkt": {str(k): v for k, v in sorted(self.wirkt.items())},
+                "geschrieben_werte": [[r, v] for r, v in self.geschrieben_werte], "wartezeit_s": self.wartezeit_s}
+
+    def extern(self) -> bool:
+        """Regelt der Nachbau gerade nach dem Befehl? Nach Ablauf der Wartezeit zurück auf intern."""
+        if self.extern_bis is not None and time.monotonic() >= self.extern_bis:
+            self.extern_bis, self.wirkt = None, {}
+        return self.extern_bis is not None
+
+    def zuruecksetzen_schreiben(self) -> None:
+        self.schreiben_erlaubt, self.wartezeit_s, self.folgt_nicht = False, 60.0, False
+        self.ausnahme_schreiben, self.zeigt_grenze, self.zeigt_sollwert, self.stumm_nach = 0, False, False, 0
+        self.befehl, self.wirkt, self.extern_bis, self.geschrieben_werte = {}, {}, None, []
+
+    def _akku_w(self, intern: float) -> float:
+        """582 aus dem Befehl (extern) oder dem eingestellten Wert (intern), gekappt an 1038/1040."""
+        if not self.extern() or self.folgt_nicht:
+            return intern
+        p = self.wirkt.get(1034, intern)  # minus = laden, wie 582
+        if p < 0:
+            p = max(p, -self.wirkt.get(1038, math.inf))
+        elif p > 0:
+            p = min(p, self.wirkt.get(1040, math.inf))
+        return p + 0.0
+
+    def _steuerung(self) -> int:
+        e = self._eintrag(1080)
+        return int(e[1]) if e is not None else 0
+
+    def _schreiben(self, daten: bytes) -> bytes:
+        """Funktion 16 (nur mit ``schreiben_erlaubt``)."""
+        if len(daten) != 9:
+            return bytes([0x90, 3])
+        register, anzahl, nbytes = struct.unpack(">HHB", daten[:5])
+        if register not in SCHREIBBAR or anzahl != 2 or nbytes != 4:
+            return bytes([0x90, 2])
+        if self.ausnahme_schreiben:
+            return bytes([0x90, int(self.ausnahme_schreiben)])
+        w1, w2 = struct.unpack(">HH", daten[5:9])
+        hoch, tief = (w1, w2) if self.abcd else (w2, w1)
+        wert = struct.unpack(">f", struct.pack(">HH", hoch, tief))[0]
+        self.befehl[register] = wert
+        self.geschrieben_werte.append((register, wert))
+        if self.stumm_nach and len(self.geschrieben_werte) >= self.stumm_nach:
+            self.stumm = True  # diese Antwort geht noch raus, danach keine mehr
+        if self._steuerung() == 2:  # nur „extern über Modbus“ wirkt; sonst still ignorieren
+            self.extern()
+            self.wirkt[register] = wert
+            self.extern_bis = time.monotonic() + float(self.wartezeit_s)
+        return struct.pack(">BHH", 16, register, 2)
 
     async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
         self._server = await asyncio.start_server(self._verbindung, host, port)
@@ -121,6 +196,8 @@ class Nachbau:
         if funktion in (5, 6, 15, 16):
             adr = struct.unpack(">H", daten[:2])[0] if len(daten) >= 2 else -1
             self.schreiben.append((funktion, adr))
+            if funktion == 16 and self.schreiben_erlaubt:
+                return self._schreiben(daten)
             return bytes([funktion | 0x80, 1])
         if funktion != 3 or len(daten) != 4:
             return bytes([funktion | 0x80, 1])
@@ -133,6 +210,12 @@ class Nachbau:
         e = self._eintrag(register)
         if e is None:
             return bytes([funktion | 0x80, 2])
+        if register == 582:
+            e = (e[0], int(round(self._akku_w(float(e[1])))))
+        elif register == 1034 and register in self.befehl and not self.zeigt_sollwert:
+            e = ("f32", self.befehl[register])
+        elif register in (1038, 1040) and register in self.wirkt and not self.zeigt_grenze:
+            e = ("f32", self.wirkt[register])
         w = worte(e[0], e[1], self.abcd)
         if anzahl != len(w):
             return bytes([funktion | 0x80, 2])

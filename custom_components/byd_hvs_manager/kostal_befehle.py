@@ -1,7 +1,8 @@
 """Kostal Plenticore: Speicher-Steuermodus + Watt → Register – Stufe 3 des Testplans („Nur beobachten“), **schreibt nie**.
 
 Reine Funktion ohne Home Assistant (wie ``kostal_lesen``). Sie sagt nur, was ein Übersetzer schreiben *würde*; in Stufe 3
-wird daraus Logbuch-Text. Einen Schreib-Pfad gibt es nicht.
+wird daraus Logbuch-Text. Die Akku-Steuerung hat keinen Schreib-Pfad. Schreiben kann nur der Kostal-Gerätetest (Stufe 4,
+``geraetetest`` mit ``kostal_schreiben``), auf Knopfdruck und mit eigenem Plan.
 
 **Register** (Kostal-Schnittstellenbeschreibung Rev. 2.10, über die Recherche vom 16.12.2026; an einem G1 mit UI 01.30.12092
 nur gelesen): 1034 Sollwert Akku-Gleichstromleistung in W (minus = laden, plus = entladen), 1038 höchste Ladeleistung,

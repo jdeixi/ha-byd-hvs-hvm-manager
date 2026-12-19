@@ -2,7 +2,9 @@
 
 Ist im Dialog „Wechselrichter“ SMA, Kostal oder Sungrow mit Adresse eingetragen, liest 2.0 nach dem Start von Home Assistant
 einmal die Lese-Probe (alle Register des Herstellers) und danach alle ``WR_TAKT_S`` Sekunden Ladestand und Leistungen.
-**Es schreibt nie** – ``sma_lesen``, ``kostal_lesen`` und ``sungrow_lesen`` kennen nur Lesen. Was je Hersteller anders
+**Das Lesen schreibt nie** – ``sma_lesen``, ``kostal_lesen`` und ``sungrow_lesen`` kennen nur Lesen. Geschrieben wird nur
+im Kostal-Gerätetest (Stufe 4, ``geraetetest`` über ``kostal_schreiben``): nur mit dem Häkchen im Dialog und nur per
+Knopf. Solange er läuft, pausieren der Lese-Takt und die Lese-Probe (der Test liest selbst und füllt die Sensoren). Was je Hersteller anders
 ist, steht in einer eigenen Klasse (``ARTEN``), damit eine neue Art nie still im Zweig einer anderen landet. Die übrigen Funktionen von 2.0 bleiben, wie
 sie sind.
 
@@ -12,7 +14,7 @@ oder Diagnose. Wechselt die Art, entfernt 2.0 die Lese-Entitäten der anderen Ar
 **Übersetzer, Stufe 3 („Nur beobachten“, Kostal und SMA):** Hat eine Art ``steuer_rollen``, legt 2.0 dafür trockene
 Steuer-Entitäten an (Auswahl „Speicher-Steuermodus“, Zahlen Netz-Lade-/Entladeleistung, siehe select.py/number.py). Sie
 halten nur ihren Zustand. ``uebersetzen`` macht daraus über ``befehle`` den Logbuch-Text, was der Übersetzer schreiben
-würde. **Es gibt keinen Schreib-Pfad.** Solange eine Steuer-Entität trocken ist, bleibt jeder Treiber, der sie beobachtet,
+würde. **Die Akku-Steuerung hat keinen Schreib-Pfad** (auch nicht mit Gerätetest). Solange eine Steuer-Entität trocken ist, bleibt jeder Treiber, der sie beobachtet,
 bei „Nur beobachten“ (treiber.py).
 """
 
@@ -31,10 +33,10 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import kostal_befehle, kostal_lesen, sma_befehle, sma_lesen, sungrow_lesen, wr_befehle
+from . import geraetetest, kostal_befehle, kostal_lesen, sma_befehle, sma_lesen, sungrow_lesen, wr_befehle
 from .ablauf import sprache
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, DOMAIN, WR_LESEN_TYPEN, WR_TAKT_S,
-                    WR_VORGABEN)
+                    WR_TYP_KOSTAL, WR_VORGABEN)
 
 _LOGGER = logging.getLogger(__name__)
 SOC_VORGABE = "sensor.byd_state_of_charge"
@@ -174,10 +176,11 @@ def einstellungen(options: dict[str, Any]) -> tuple[str, str, int, int] | None:
 
 
 def unique_ids(entry_id: str, typ: str) -> set[str]:
-    """Alle Lese-Entitäten einer Art (Sensoren Probe und Werte, Knopf)."""
+    """Alle Lese-Entitäten einer Art (Sensoren Probe und Werte, Knopf; Kostal: auch die des Gerätetests)."""
     return ({f"{entry_id}_{typ}_probe", f"{entry_id}_{typ}_probe_knopf"}
             | {f"{entry_id}_{typ}_{k}" for k in MODUL[typ].MESSEN}
-            | {f"{entry_id}_{typ}_{r}" for r in ARTEN[typ].steuer_rollen})
+            | {f"{entry_id}_{typ}_{r}" for r in ARTEN[typ].steuer_rollen}
+            | ({f"{entry_id}_{u}" for u in geraetetest.UIDS} if typ == WR_TYP_KOSTAL else set()))
 
 
 @callback
@@ -211,6 +214,11 @@ class WrLesen:
         self._fehler_gemeldet: str | None = None
         self._stumm_seit: datetime | None = None  # letzter Durchgang mit Zeitüberschreitung oder ohne Verbindung
         self._gestoppt = False
+        # Kostal-Gerätetest (Stufe 4): nur mit Kostal; Knöpfe und Sensor nur mit dem Häkchen im Dialog
+        self.geraetetest = geraetetest.Geraetetest(hass, entry, self) if self.typ == WR_TYP_KOSTAL else None
+
+    def _test_laeuft(self) -> bool:
+        return self.geraetetest is not None and self.geraetetest.laeuft
 
     @property
     def aktiv(self) -> bool:
@@ -230,6 +238,12 @@ class WrLesen:
     @callback
     def async_start(self) -> None:
         async_andere_entfernen(self.hass, self.entry, self.typ)
+        if self.geraetetest is not None and not self.geraetetest.erlaubt:  # Häkchen heraus: Knöpfe und Sensor weg
+            reg = er.async_get(self.hass)
+            for u in geraetetest.UIDS:
+                for dom in ("sensor", "button"):
+                    if (eid := reg.async_get_entity_id(dom, DOMAIN, f"{self.entry.entry_id}_{u}")) is not None:
+                        reg.async_remove(eid)
         if not self.aktiv:
             return
 
@@ -242,6 +256,8 @@ class WrLesen:
 
     @callback
     def async_stop(self) -> None:
+        if self.geraetetest is not None:
+            self.geraetetest.async_stop()  # hört auf zu schreiben; der Rückweg läuft noch über eine eigene Verbindung
         self._gestoppt = True
         for u in self._unsubs:
             u()
@@ -262,6 +278,8 @@ class WrLesen:
         """Lese-Probe: alle Register einmal (SMA mit Versuch über Funktion 04). Ergebnis ohne Adresse."""
         if self.ziel is None or self.modul is None:
             return None
+        if self._test_laeuft():  # die Probe setzte die Wortfolge zurück, während der Test schreibt
+            return self.probe
         async with self._sperre:
             werte, fehlt, fehler = await self._lesen(self.modul.PROBE, True)
         if self._gestoppt:
@@ -276,6 +294,8 @@ class WrLesen:
 
     async def _takt(self, _now: datetime) -> None:
         if self.ziel is None or self.art is None or self.modul is None or self._sperre.locked() or self._gestoppt:
+            return
+        if self._test_laeuft():  # der Gerätetest liest selbst
             return
         if (self.art.wiederholen_s and self._stumm_seit is not None
                 and (dt_util.now() - self._stumm_seit).total_seconds() < self.art.wiederholen_s):
@@ -344,4 +364,5 @@ class WrLesen:
         return {"port": self.ziel[2] if self.ziel else None, "geraet": self.ziel[3] if self.ziel else None,
                 "probe": self.probe, "probe_zeit": self.probe_zeit.isoformat() if self.probe_zeit else None,
                 "zuletzt": self.zuletzt.isoformat() if self.zuletzt else None, "fehler": self.fehler,
-                "werte": dict(self.werte)}
+                "werte": dict(self.werte),
+                **({"geraetetest": self.geraetetest.diagnose()} if self.geraetetest is not None else {})}

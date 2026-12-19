@@ -31,6 +31,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     wr = entry.runtime_data.wr
     if wr is not None and wr.aktiv and wr.modul is not None:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
         async_add_entities([WrProbeSensor(entry, wr.typ), *(WrWertSensor(entry, wr.typ, k) for k in wr.modul.MESSEN)])
+    if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Kostal-Gerätetest (Stufe 4, Z-079)
+        async_add_entities([GeraetetestSensor(entry)])
 
 
 class BmsTimeSensor(SensorEntity):
@@ -437,6 +439,37 @@ class WrProbeSensor(SensorEntity):
              "hinweise": p["hinweise"], "nicht_lesbar": p["nicht_lesbar"]}
         a.update(rt.art.attribute(p))  # je Hersteller (SMA: funktion_04; Kostal: firmware, reihenfolge; Sungrow: firmware)
         return {**a, "fehler": p["fehler"], "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
+
+
+class GeraetetestSensor(SensorEntity):
+    """Kostal-Gerätetest (Stufe 4, Z-079): bereit / läuft / fertig / abgebrochen; Schritt, Gründe und Protokoll als
+    Attribute (ohne Adresse, ohne Seriennummer). Das Logbuch hängt an diesem Sensor."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "kostal_geraetetest"
+    _attr_icon = "mdi:clipboard-pulse-outline"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["bereit", "laeuft", "fertig", "abgebrochen"]
+    _attr_should_poll = False
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_kostal_geraetetest"
+        self._attr_device_info = device_info(entry)
+
+    async def async_added_to_hass(self) -> None:
+        gt = self._entry.runtime_data.wr.geraetetest
+        gt.sensor(self.entity_id)
+        self.async_on_remove(gt.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> str:
+        return self._entry.runtime_data.wr.geraetetest.zustand
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._entry.runtime_data.wr.geraetetest.attribute()
 
 
 _WR_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → Einheit, Geräteklasse, Symbol
