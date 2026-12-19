@@ -72,12 +72,15 @@ check("Kostal: Menüpunkt „Kostal-Gerätetest“ gleich nach „Wechselrichter
 check("ohne Häkchen: keine Knöpfe, kein Sensor", !(await id("kostal_geraetetest_start")) && !(await id("kostal_geraetetest")));
 
 // ---- Dialog ----
-const KT = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 20, kt_netzladen: true, kt_schritt: 30 };
+const KT = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 30, kt_netzladen: true, kt_schritt: 30 };
 r = await dialog("kostal_geraetetest", { ...KT, kt_bestaetigt: false });
 check("Dialog: ohne Bestätigung abgelehnt", r.type === "form" && r.errors?.kt_bestaetigt === "kt_bestaetigen", J(r.errors));
 const { kt_wartezeit: _w, ...ohneWarte } = KT;
 r = await dialog("kostal_geraetetest", ohneWarte);
 check("Dialog: ohne Wartezeit abgelehnt", r.type === "form" && r.errors?.kt_wartezeit === "kt_wartezeit", J(r.errors));
+r = await dialog("kostal_geraetetest", { ...KT, kt_wartezeit: 10 });
+check("Dialog: Wartezeit unter 30 s abgelehnt (2.0 schreibt alle 10 s neu)", r.type === "form" || r.errors || r.message,
+  `${r.type} ${J(r.errors || r.message || {})}`);
 r = await dialog("kostal_geraetetest", KT);
 check("Dialog: gespeichert", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
 await sleep(4000);
@@ -86,7 +89,7 @@ const START = await bis(() => id("kostal_geraetetest_start"), 20000), STOPP = aw
 const SENSOR = await id("kostal_geraetetest");
 check("mit Häkchen: Knöpfe und Sensor da", !!START && !!STOPP && !!SENSOR, J([START, STOPP, SENSOR]));
 let s = await bis(() => zustand(SENSOR), 10000);
-check("Sensor „bereit“, Wartezeit 20 s, Schritt 30 s", s && s.state === "bereit" && s.attributes.wartezeit_s === 20 && s.attributes.schritt_s === 30,
+check("Sensor „bereit“, Wartezeit 30 s, Schritt 30 s", s && s.state === "bereit" && s.attributes.wartezeit_s === 30 && s.attributes.schritt_s === 30,
   s ? `${s.state} ${s.attributes.wartezeit_s} ${s.attributes.schritt_s}` : "fehlt");
 check("bis hier: keine einzige Schreib-Anfrage", (await nachbau()).schreiben === 0, J(await nachbau()));
 
@@ -122,7 +125,7 @@ check("… Nachbau hat nichts übernommen", J(n.befehl) === "{}" && n.geschriebe
 await dienst("kostal_wr", "zuruecksetzen");
 
 // ---- ganzer Lauf ----
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 20 });
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
 check("Probe neu", !!(await neueProbe()));
 const t1 = await haJetzt();
 x = await starten();
@@ -155,7 +158,7 @@ check("trockener Steuermodus unberührt („auto“)", st && st.state === "auto"
 
 // ---- Abbruch per Knopf ----
 await dienst("kostal_wr", "zuruecksetzen");
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 20 });
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
 await neueProbe();
 x = await starten();
 check("Abbruch-Lauf gestartet", x === null, x ? x.message : "");
@@ -172,14 +175,53 @@ const z2 = n.geschrieben_werte.length;
 await sleep(25000);
 check("… danach nichts mehr geschrieben", (await nachbau()).geschrieben_werte.length === z2);
 
-// ---- Abbruch: Zurücklesen passt nicht (1038 zeigt den Wert ab Werk) ----
+// ---- 1038/1040 zeigen den Wert ab Werk (vielleicht wie am G1): notiert, kein Abbruch; 582 entscheidet ----
 await dienst("kostal_wr", "zuruecksetzen");
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 20, zeigt_grenze: true });
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, zeigt_grenze: true });
 await neueProbe();
 await starten();
-s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 90000);
+s = await bis(async () => { const z = await zustand(SENSOR);
+  return z && (z.state !== "laeuft" || (z.attributes.protokoll || []).some((p) => p.schritt === "laden_sperren")) ? z : null; }, 120000);
+const pg = s ? (s.attributes.protokoll || []).find((p) => p.schritt === "laden_sperren") || {} : {};
+check("1038 zeigt 5000 statt 0: Schritt notiert es, läuft weiter, Urteil aus 582", s && s.state === "laeuft" &&
+  pg.ergebnis === "folgt" && J(pg.zurueck_abweichend) === J({ 1038: 5000 }), s ? `${s.state} ${J(pg)}` : "");
+await dienst("button", "press", { entity_id: STOPP });
+await bis(async () => (await zustand(SENSOR)).state === "abgebrochen", 30000);
+
+// ---- Abbruch: Sollwert 1034 zeigt nicht den Befehl (streng) ----
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, zeigt_sollwert: true });
+await neueProbe();
+await starten();
+s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 240000);
 const pz = s ? s.attributes.protokoll.slice(-1)[0] : {};
-check("Zurücklesen 1038 = 5000 statt 0: abgebrochen, Rückweg geschrieben", s && pz.grund === "zurueckgelesen" && !!pz.rueckweg, J(pz));
+check("1034 zeigt NaN statt −500: abgebrochen in „Netzladen“, Rückweg geschrieben", s && pz.grund === "zurueckgelesen" &&
+  pz.schritt === "netzladen" && J(pz.rueckweg) === J({ 1034: 0, 1038: 5000, 1040: 5000 }), J(pz));
+
+// ---- Abbruch: Ladestand fällt unter 25 % ----
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
+await neueProbe();
+await starten();
+await bis(async () => (await nachbau()).geschrieben_werte.length >= 2, 90000);
+await dienst("kostal_wr", "setzen", { werte: { 514: ["u16", 20], 210: ["f32", 20.3] } });
+s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 60000);
+const ps = s ? s.attributes.protokoll.slice(-1)[0] : {};
+check("Ladestand 20 %: abgebrochen, Rückweg geschrieben", s && ps.grund === "ladestand_abbruch" &&
+  J(ps.rueckweg) === J({ 1034: 0, 1038: 5000, 1040: 5000 }), J(ps));
+
+// ---- Abbruch: Verbindung hängt (antwortet nach 2 Schreib-Anfragen nicht mehr) ----
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, stumm_nach: 2 });
+await neueProbe();
+const t9 = Date.now();
+await starten();
+s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 180000);
+const ph = s ? s.attributes.protokoll.slice(-1)[0] : {};
+check("Verbindung hängt: abgebrochen „lesefehler“, Rückweg versucht", s && ph.grund === "lesefehler" && !!ph.rueckweg_fehler,
+  `${Math.round((Date.now() - t9) / 1000)} s ${J(ph)}`);
+x = await starten();
+check("… danach nicht „läuft schon“", !x || !/läuft schon|already running/.test(grund(x)), x ? grund(x) : "");
 
 // ---- Abbruch: Gerät lehnt ab (Ausnahme 4) ----
 await dienst("kostal_wr", "zuruecksetzen");
@@ -193,7 +235,7 @@ check("Ausnahme 4: abgebrochen „schreiben_abgelehnt“, nichts übernommen", s
 
 // ---- Abbruch beim Neuladen (Dialog geändert) ----
 await dienst("kostal_wr", "zuruecksetzen");
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 20 });
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
 await neueProbe();
 await starten();
 await bis(async () => (await nachbau()).geschrieben_werte.length >= 2, 90000);
@@ -212,7 +254,7 @@ check("… neuer Sensor „bereit“, Schritt 40 s", s && s.state === "bereit" &
 
 // ---- „Alles zurücksetzen“ bricht den Test ab ----
 await dienst("kostal_wr", "zuruecksetzen");
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 20 });
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
 await neueProbe();
 x = await starten();
 check("Zurücksetzen-Lauf gestartet", x === null, x ? grund(x) : "");
@@ -225,6 +267,30 @@ check("„Alles zurücksetzen“: Test abgebrochen, Rückweg geschrieben", s && 
 await bis(async () => { const z = await ha.callWS({ type: `${NEU}/zuruecksetzen` }); return z && z.phase !== "laeuft" ? z : null; }, 180000);
 await sleep(3000);
 e = await geladen();
+
+// ---- Nur Admins: Knopf „starten“ als normaler Benutzer abgelehnt ----
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
+await neueProbe();
+const un = `nutzer${Date.now()}`, pw = crypto.randomUUID();
+const nu = await ha.callWS({ type: "config/auth/create", name: "Kein Admin", group_ids: ["system-users"], local_only: false });
+await ha.callWS({ type: "config/auth_provider/homeassistant/create", user_id: nu.user.id, username: un, password: pw });
+const jpost = async (p, b) => (await fetch(URL0 + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(b) })).json();
+let lf = await jpost("/auth/login_flow", { client_id: URL0 + "/", handler: ["homeassistant", null], redirect_uri: URL0 + "/" });
+lf = await jpost(`/auth/login_flow/${lf.flow_id}`, { client_id: URL0 + "/", username: un, password: pw });
+const tok = (await (await fetch(URL0 + "/auth/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: `grant_type=authorization_code&code=${lf.result}&client_id=${encodeURIComponent(URL0 + "/")}` })).json()).access_token;
+if (check("Normaler Benutzer angemeldet", !!tok, J(lf).slice(0, 200))) {
+  const z0 = (await nachbau()).geschrieben_werte.length;
+  const r7 = await fetch(URL0 + "/api/services/button/press", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` }, body: J({ entity_id: START }) });
+  const t7 = await r7.text(); await sleep(3000);
+  check("Knopf als normaler Benutzer: abgelehnt, nichts geschrieben", !r7.ok && (await zustand(SENSOR)).state !== "laeuft" &&
+    (await nachbau()).geschrieben_werte.length === z0, `${r7.status} ${t7.slice(0, 200)}`);
+  const r8 = await fetch(URL0 + "/api/services/button/press", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` }, body: J({ entity_id: STOPP }) });
+  check("Knopf „abbrechen“ darf jeder", r8.ok, `${r8.status}`);
+}
 
 // ---- Häkchen heraus ----
 r = await dialog("kostal_geraetetest", { ...KT, kt_erlaubt: false });

@@ -83,6 +83,7 @@ class Geraetetest:
         self.anfragen = 0  # Schreib-Anfragen dieses Tests
         self._task: asyncio.Task | None = None
         self._abbruch: str | None = None
+        self._abweichend: dict[int, float | None] = {}  # 1038/1040 zurückgelesen ≠ geschrieben (im laufenden Schritt)
         self._hoerer: list[Callable[[], None]] = []
         self._log_eid: str | None = None
 
@@ -213,10 +214,14 @@ class Geraetetest:
                         await s.schreiben(reg, wert, abcd)
                     except Ausnahme as a:
                         raise _Abbruch("schreiben_abgelehnt", f"{reg}: Ausnahme {a.code}") from a
+                    except ValueError as v:  # kostal_schreiben.pruefen: nie mehr als erlaubt (der Plan prüft es vorher)
+                        raise _Abbruch("fehler", f"{reg}: {v}") from v
                 for reg, wert in schreiben.items():
                     zurueck[reg] = gelesen(await s.lesen(reg, 2), abcd)
                     if not KG.zurueck_ok(reg, wert, zurueck[reg]):
-                        raise _Abbruch("zurueckgelesen", f"{reg} = {zurueck[reg]} statt {wert:.0f}")
+                        if KG.zurueck_streng(reg):
+                            raise _Abbruch("zurueckgelesen", f"{reg} = {zurueck[reg]} statt {wert:.0f}")
+                        self._abweichend[reg] = zurueck[reg]  # 1038/1040: notieren, 582 entscheidet
                 for name in ("soc", "akku_w"):
                     werte[name] = kostal_lesen.dekodieren(await s.lesen(kostal_lesen.REGISTER[name][0], 1),
                                                           kostal_lesen.REGISTER[name][1])
@@ -280,6 +285,8 @@ class Geraetetest:
             t += f" ({KG.text(grund, de)})"
         if e.get("mittel_w") is not None:
             t += f", Akku {e['mittel_w']:.0f} W" if de else f", battery {e['mittel_w']:.0f} W"
+        for r, v in (e.get("zurueck_abweichend") or {}).items():
+            t += f"; {r} {KG.text('zurueck_abweichend', de)} {v if v is None else f'{v:.0f}'}"
         self._log(t)
         self._melden()
 
@@ -310,12 +317,14 @@ class Geraetetest:
                 self._log((f"{nr}/{len(KG.SCHRITTE)} „{KG.text(s.name, de)}“: " + ", ".join(
                     f"{r} = {w:.0f} W" for r, w in s.schreiben.items())))
                 messungen: list[tuple[float, float | None]] = []
+                self._abweichend = {}
                 await self._takt(lambda s=s: self._runde(s.schreiben), self.schritt_s, s.name, messungen)
                 if SOLLWERT in s.schreiben:
                     letzter_sollwert = s.schreiben[SOLLWERT]
                 erg, grund, mitte = KG.urteil(s.name, vorher_w, KG.zweite_haelfte(messungen, self.schritt_s))
+                mehr = {"zurueck_abweichend": {str(r): v for r, v in self._abweichend.items()}} if self._abweichend else {}
                 self._eintrag(s.name, erg, grund, geschrieben={str(r): w for r, w in s.schreiben.items()},
-                              vorher_w=vorher_w, mittel_w=mitte, messungen=len(messungen))
+                              vorher_w=vorher_w, mittel_w=mitte, messungen=len(messungen), **mehr)
             # Zurück auf automatisch: nichts mehr schreiben, Wartezeit + Nachlauf abwarten, dann messen
             nr = len(KG.SCHRITTE)
             warten = float(self.wartezeit_s or 0) + KG.NACHLAUF_S
@@ -363,9 +372,13 @@ class Geraetetest:
                 eintrag["rueckweg_fehler"] = type(e).__name__
         self.protokoll.append(eintrag)
         t = (f"abgebrochen: {KG.text(grund, de)}" if de else f"aborted: {KG.text(grund, de)}") + (f" ({info})" if info else "")
-        if eintrag.get("rueckweg"):
+        if eintrag.get("rueckweg") and not eintrag.get("rueckweg_abgelehnt"):
             t += (", einmal 1034 = 0, 1038/1040 wie vorher geschrieben, danach nichts mehr" if de else
                   ", wrote 1034 = 0 and 1038/1040 as before once, nothing after that")
+        elif eintrag.get("rueckweg"):
+            ok, nein = ", ".join(eintrag["rueckweg"]), ", ".join(eintrag["rueckweg_abgelehnt"])
+            t += (f", Rückweg einmal geschrieben: {ok}; abgelehnt: {nein} – danach nichts mehr" if de else
+                  f", way back written once: {ok}; refused: {nein} – nothing after that")
         elif rueck:
             t += (", Rückweg nicht geschrieben – der Kostal übernimmt nach seiner Wartezeit" if de else
                   ", could not write the way back – the Kostal takes over after its timeout")
@@ -382,6 +395,6 @@ class Geraetetest:
                     self.anfragen += 1
                     try:
                         await s.schreiben(reg, wert, abcd)
-                    except Ausnahme:
+                    except (Ausnahme, ValueError):  # die anderen trotzdem
                         abgelehnt.append(reg)
         return abgelehnt

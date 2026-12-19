@@ -20,6 +20,7 @@ if "fbm" not in sys.modules:
     _pkg.__path__ = [str(_ORDNER)]
     sys.modules["fbm"] = _pkg
 KG = importlib.import_module("fbm.kostal_geraetetest")
+KS = importlib.import_module("fbm.kostal_schreiben")
 
 VORHER = {"soc": 57, "akku_w": -800, "steuerung": 2, "soc_genau": 57.4, "min_soc": 5.0, "lade_max_w": 5000.0,
           "entlade_max_w": 5000.0, "sollwert_w": 0.0}
@@ -115,6 +116,28 @@ class Vorbedingungen(unittest.TestCase):
     def test_grenzen(self):
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "lade_max_w": 400.0}))
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "entlade_max_w": 0.0}))
+
+    def test_grenzen_zu_gross_oder_keine_zahl(self):
+        """Was ``kostal_schreiben`` nicht schreiben würde, kann auch nicht der Rückweg „von vorher“ sein: nicht starten
+        (sonst bliebe nach „Laden sperren“ 1038 = 0 stehen, weil der Rückweg dieselbe Grenze ablehnt)."""
+        for v in (25000.0, float("nan"), float("inf"), -float("inf")):
+            self.assertEqual(vb(frisch={**VORHER, "lade_max_w": v})[-1:], ["grenzen_gross"], v)
+            self.assertEqual(vb(frisch={**VORHER, "entlade_max_w": v})[-1:], ["grenzen_gross"], v)
+        self.assertEqual(vb(frisch={**VORHER, "lade_max_w": 20000.0}), [])
+
+    def test_was_startet_kann_auch_zurueck(self):
+        """Jede Grenze, die die Vorbedingungen durchlassen, nimmt ``kostal_schreiben.pruefen`` an (Plan und Rückweg)."""
+        for v in (500.0, 6848.57, 20000.0):
+            vorher = {**VORHER, "lade_max_w": v, "entlade_max_w": v}
+            self.assertEqual(vb(frisch=vorher), [])
+            for x in KG.plan(vorher, True):
+                for r, w in x.schreiben.items():
+                    KS.pruefen(r, w)
+            for r, w in KG.rueckweg(vorher).items():
+                KS.pruefen(r, w)
+
+    def test_wartezeit_laenger_als_der_takt(self):
+        self.assertGreaterEqual(KG.WARTEZEIT_MIN_S, 3 * KG.NACHSCHREIBEN_S)
         self.assertEqual(vb(frisch={**VORHER, "lade_max_w": 6848.57, "entlade_max_w": 6848.57}), [])
 
     def test_sollwert_darf_fehlen(self):
@@ -123,7 +146,8 @@ class Vorbedingungen(unittest.TestCase):
 
     def test_texte(self):
         for g in ("nicht_kostal", "nicht_erlaubt", "laeuft_schon", "probe_alt", "keine_verbindung", "nicht_lesbar",
-                  "nicht_modbus", "wortfolge", "ladestand", "grenzen_klein", "aktiv", "knopf", "zuruecksetzen",
+                  "nicht_modbus", "wortfolge", "ladestand", "grenzen_klein", "grenzen_gross", "aktiv", "knopf",
+                  "zuruecksetzen", "zurueck_abweichend",
                   "neuladen", "ladestand_abbruch", "lesefehler", "schreiben_abgelehnt", "zurueckgelesen", "fehler",
                   *KG.SCHRITTE, "vorlauf"):
             de, en = KG.TEXTE[g]
@@ -144,9 +168,14 @@ class Zuruecklesen(unittest.TestCase):
         self.assertTrue(KG.zurueck_ok(1038, 500.0, 500.0))
         self.assertTrue(KG.zurueck_ok(1038, 6848.57, 6848.57))
         self.assertTrue(KG.zurueck_ok(1040, 7000.0, 6848.57))  # G1: gültige Grenze ≈ 13 A × Spannung, darf kleiner sein
-        self.assertFalse(KG.zurueck_ok(1038, 0.0, 6848.57))  # zeigt nicht den Befehl → lieber abbrechen
+        self.assertFalse(KG.zurueck_ok(1038, 0.0, 6848.57))  # zeigt nicht den Befehl → notieren (nicht streng)
         self.assertTrue(KG.zurueck_ok(1038, 0.0, 0.0))
         self.assertFalse(KG.zurueck_ok(1040, 500.0, None))
+
+    def test_nur_der_sollwert_bricht_ab(self):
+        self.assertTrue(KG.zurueck_streng(1034))
+        self.assertFalse(KG.zurueck_streng(1038))
+        self.assertFalse(KG.zurueck_streng(1040))
 
     def test_falsche_wortfolge_waere_winzig_oder_riesig(self):
         self.assertFalse(KG.zurueck_ok(1038, 500.0, 1.0e30))

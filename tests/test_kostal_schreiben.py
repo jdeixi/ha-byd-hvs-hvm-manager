@@ -10,6 +10,7 @@ schreibt weiter nie).
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import importlib
 import importlib.util
@@ -136,17 +137,25 @@ class GegenNachbau(unittest.TestCase):
 class NurDerGeraetetest(unittest.TestCase):
     def test_wer_schreibt(self):
         """``kostal_schreiben`` bindet nur der Gerätetest ein (der Plan nimmt nur die Register-Nummern daraus)."""
-        nutzer = set()
+        nutzer, schreiber = set(), set()
         for p in _ORDNER.glob("*.py"):
             if p.name == "kostal_schreiben.py":
                 continue
-            t = p.read_text(encoding="utf-8")
-            if re.search(r"^\s*(from \.kostal_schreiben import|from \. import [^\n]*\bkostal_schreiben\b|import [^\n]*"
-                         r"\bkostal_schreiben\b)", t, re.M):  # nur echte Imports, keine Kommentare
-                nutzer.add(p.name)
-            if re.search(r"\bSchreiber\s*\(|import[^\n]*\bSchreiber\b", t):  # anlegen oder einbinden
-                self.assertEqual(p.name, "geraetetest.py", p.name)
+            baum = ast.parse(p.read_text(encoding="utf-8"))
+            for k in ast.walk(baum):  # echte Imports (auch mehrzeilig in Klammern und innerhalb von Funktionen)
+                if isinstance(k, ast.ImportFrom):
+                    namen = {a.name for a in k.names}
+                    if (k.module or "").split(".")[-1] == "kostal_schreiben" or (
+                            k.module is None and "kostal_schreiben" in namen):
+                        nutzer.add(p.name)
+                    if (k.module or "").split(".")[-1] == "kostal_schreiben" and "Schreiber" in namen:
+                        schreiber.add(p.name)
+                elif isinstance(k, ast.Import) and any(a.name.split(".")[-1] == "kostal_schreiben" for a in k.names):
+                    nutzer.add(p.name)
+                elif isinstance(k, ast.Attribute) and k.attr == "Schreiber":  # kostal_schreiben.Schreiber(…)
+                    schreiber.add(p.name)
         self.assertEqual(nutzer, {"geraetetest.py", "kostal_geraetetest.py"})
+        self.assertEqual(schreiber, {"geraetetest.py"})
 
     def test_sonst_keine_schreibfunktion(self):
         """Kein anderes Modul baut eine Modbus-Schreib-Anfrage (Funktion 5, 6, 15 oder 16)."""

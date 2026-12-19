@@ -12,7 +12,8 @@ der Nachbau danach nach dem Befehl: Jedes Akku-Schreiben startet die Wartezeit (
 Sollwert (1034) gilt, solange irgendein Akku-Register geschrieben wird; nach Ablauf wieder „intern“ (582 = eingestellter
 Wert). 582 folgt dem Sollwert bzw. wird an 1038/1040 gekappt. Steht 1080 nicht auf 2, nimmt er die Werte an und
 ignoriert sie (wie der Kostal laut Doku). ``folgt_nicht``: nimmt an, regelt aber nicht danach; ``ausnahme_schreiben``:
-beantwortet jedes Schreiben mit dieser Ausnahme; ``zeigt_grenze``: 1038/1040 zeigen immer den Wert ab Werk (wie
+beantwortet jedes Schreiben mit dieser Ausnahme; ``zeigt_sollwert``: 1034 zeigt immer den Wert ab Werk (NaN);
+``stumm_nach`` n: nach n angenommenen Schreib-Anfragen antwortet er nicht mehr (wie ``stumm``); ``zeigt_grenze``: 1038/1040 zeigen immer den Wert ab Werk (wie
 vielleicht der G1, der dort die gültige Grenze zeigt). 1034 zeigt danach weiter den letzten Wert (wie am G1 vermutet). Lese-Anfragen auf die Register mit der Seriennummer (14, 527, 559, 1070)
 werden gezählt (``serien``) – der Test prüft, dass keine kommt.
 
@@ -94,6 +95,8 @@ class Nachbau:
         self.folgt_nicht = False
         self.ausnahme_schreiben = 0
         self.zeigt_grenze = False
+        self.zeigt_sollwert = False  # 1034 zeigt immer den Wert ab Werk (NaN) statt des Befehls
+        self.stumm_nach = 0  # nach so vielen angenommenen Schreib-Anfragen keine Antwort mehr (Verbindung hängt)
         self.befehl: dict[int, float] = {}  # zuletzt geschrieben (fürs Zurücklesen)
         self.wirkt: dict[int, float] = {}  # gilt gerade (extern), leer nach Ablauf der Wartezeit
         self.extern_bis: float | None = None
@@ -122,7 +125,7 @@ class Nachbau:
 
     def zuruecksetzen_schreiben(self) -> None:
         self.schreiben_erlaubt, self.wartezeit_s, self.folgt_nicht = False, 60.0, False
-        self.ausnahme_schreiben, self.zeigt_grenze = 0, False
+        self.ausnahme_schreiben, self.zeigt_grenze, self.zeigt_sollwert, self.stumm_nach = 0, False, False, 0
         self.befehl, self.wirkt, self.extern_bis, self.geschrieben_werte = {}, {}, None, []
 
     def _akku_w(self, intern: float) -> float:
@@ -154,6 +157,8 @@ class Nachbau:
         wert = struct.unpack(">f", struct.pack(">HH", hoch, tief))[0]
         self.befehl[register] = wert
         self.geschrieben_werte.append((register, wert))
+        if self.stumm_nach and len(self.geschrieben_werte) >= self.stumm_nach:
+            self.stumm = True  # diese Antwort geht noch raus, danach keine mehr
         if self._steuerung() == 2:  # nur „extern über Modbus“ wirkt; sonst still ignorieren
             self.extern()
             self.wirkt[register] = wert
@@ -207,7 +212,7 @@ class Nachbau:
             return bytes([funktion | 0x80, 2])
         if register == 582:
             e = (e[0], int(round(self._akku_w(float(e[1])))))
-        elif register == 1034 and register in self.befehl:
+        elif register == 1034 and register in self.befehl and not self.zeigt_sollwert:
             e = ("f32", self.befehl[register])
         elif register in (1038, 1040) and register in self.wirkt and not self.zeigt_grenze:
             e = ("f32", self.wirkt[register])

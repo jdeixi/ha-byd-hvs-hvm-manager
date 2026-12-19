@@ -352,7 +352,7 @@ Before the test:
 
 1. On the Kostal, set battery control to **"external via Modbus (TCP)"**. This usually needs the installer access in
    the web portal. The **timeout** of the external control is there too: that long after the last command, the Kostal
-   regulates by itself again.
+   regulates by itself again. 2.0 needs at least 30 seconds, because it writes again every 10 seconds.
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the
@@ -367,7 +367,8 @@ The test:
    log with the measured power, the logbook every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
    once, then nothing. The same happens if the state of charge goes below 25 % or above 85 %, the Kostal refuses a
-   command, reading back shows something else, or HA reloads.
+   command, there is no answer twice in a row, reading back the setpoint (1034) shows something else, or HA reloads.
+   If 1038/1040 read back something else, the log notes it (`zurueck_abweichend`) and the test goes on.
 5. After the test, untick "Allow the device test" again. The buttons and the sensor then disappear.
 
 Please report the log (attribute `protokoll` of the sensor). 2.0 does not read a serial number here either.

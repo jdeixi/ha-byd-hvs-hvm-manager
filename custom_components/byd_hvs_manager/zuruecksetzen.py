@@ -101,13 +101,13 @@ class Zuruecksetzen:
         """Prüft und startet; Fehler als ServiceValidationError (übersetzt). Antwort: der Stand."""
         if self.laeuft:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="zuruecksetzen_laeuft")
+        gt = getattr(getattr(self.entry.runtime_data, "wr", None), "geraetetest", None)
+        if gt is not None and gt.laeuft:  # Kostal-Gerätetest (Z-079): immer zuerst aufhören zu schreiben, auch bei Notstrom
+            self.hass.async_create_task(gt.async_abbrechen("zuruecksetzen"))
         r = rollen(self.hass, self.entry)
         an, quelle = ZK.notstrom(self._z, r, self.hass.states.async_entity_ids("binary_sensor"))
         if an:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="zuruecksetzen_notstrom")
-        gt = getattr(getattr(self.entry.runtime_data, "wr", None), "geraetetest", None)
-        if gt is not None and gt.laeuft:  # Kostal-Gerätetest (Z-079): zuerst aufhören zu schreiben
-            self.hass.async_create_task(gt.async_abbrechen("zuruecksetzen"))
         self.stand = ZK.Stand(phase="laeuft", start=dt_util.now().isoformat(timespec="seconds"), notstrom_quelle=quelle)
         self._melden()
         self._task = self.entry.async_create_background_task(self.hass, self._ablauf(r, user_id),

@@ -358,7 +358,7 @@ Vor dem Test:
 
 1. Am Kostal die Batteriesteuerung auf **„extern über Modbus (TCP)“** stellen. Das geht meist nur mit dem
    Installateur-Zugang im Web-Portal. Dort steht auch die **Wartezeit** der externen Steuerung: So lange nach dem letzten
-   Befehl regelt der Kostal wieder selbst.
+   Befehl regelt der Kostal wieder selbst. 2.0 braucht mindestens 30 Sekunden, weil es alle 10 Sekunden neu schreibt.
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
 3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Wartezeit
@@ -373,7 +373,9 @@ Der Test:
    Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
 4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die
    Grenzen von vorher und dann nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Kostal
-   einen Befehl ablehnt, beim Zurücklesen etwas anderes steht oder HA neu lädt.
+   einen Befehl ablehnt, zweimal hintereinander keine Antwort kommt, beim Zurücklesen des Sollwerts (1034) etwas
+   anderes steht oder HA neu lädt. Zeigen 1038/1040 beim Zurücklesen etwas anderes, steht das im Protokoll
+   (`zurueck_abweichend`), und der Test läuft weiter.
 5. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen. Dann verschwinden Knöpfe und Sensor.
 
 Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 auch hier nicht.

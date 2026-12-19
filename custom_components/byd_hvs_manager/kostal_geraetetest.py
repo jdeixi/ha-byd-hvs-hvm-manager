@@ -32,6 +32,7 @@ vorher), dann nichts mehr. Bis die Wartezeit abläuft, gilt dieser letzte Befehl
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from statistics import median
 from typing import Any
@@ -48,7 +49,8 @@ NACHSCHREIBEN_S = 10  # so oft neu schreiben und messen
 VORLAUF_S = 30  # vor dem ersten Schreiben messen (wie regelt der Kostal selbst?)
 NACHLAUF_S = 60  # nach der Wartezeit noch so lange warten
 MESSEN_S = 30  # am Ende so lange messen
-WARTEZEIT_MIN_S, WARTEZEIT_MAX_S = 10, 900
+WARTEZEIT_MIN_S, WARTEZEIT_MAX_S = 30, 900  # mindestens 3 × NACHSCHREIBEN_S: sonst übernimmt der Kostal zwischen zwei Runden
+assert WARTEZEIT_MIN_S >= 3 * NACHSCHREIBEN_S
 SOC_START = (30, 80)  # Ladestand beim Start
 SOC_ABBRUCH = (25, 85)  # während des Tests
 PROBE_MAX_ALTER_S = 600
@@ -98,6 +100,8 @@ TEXTE: dict[str, tuple[str, str]] = {
                   "the word order is not confirmed (210 does not match 514)"),
     "ladestand": ("der Ladestand liegt nicht zwischen 30 und 80 %", "the state of charge is not between 30 and 80 %"),
     "grenzen_klein": ("1038 oder 1040 liegt schon unter 500 W", "1038 or 1040 is already below 500 W"),
+    "grenzen_gross": ("1038 oder 1040 liegt über 20 kW oder ist keine Zahl – bitte melden",
+                      "1038 or 1040 is above 20 kW or not a number – please report"),
     "aktiv": ("eine Funktion der Akku-Steuerung steht auf „Aktiv“", "a battery-control function is set to “Active”"),
     # Gründe: übersprungen / nicht prüfbar
     "netzladen_nicht_erlaubt": ("Netzladen ist im Dialog nicht erlaubt", "grid charging is not allowed in the dialog"),
@@ -119,6 +123,7 @@ TEXTE: dict[str, tuple[str, str]] = {
     "lesefehler": ("zweimal hintereinander kein Messwert", "no reading twice in a row"),
     "schreiben_abgelehnt": ("der Wechselrichter hat das Schreiben abgelehnt", "the inverter refused the write"),
     "zurueckgelesen": ("der zurückgelesene Wert passt nicht zum geschriebenen", "the value read back does not match the one written"),
+    "zurueck_abweichend": ("zeigt beim Zurücklesen", "reads back"),
     "fehler": ("unerwarteter Fehler", "unexpected error"),
 }
 
@@ -197,7 +202,12 @@ def vorbedingungen(*, kostal: bool, erlaubt: bool, laeuft: bool, probe: dict[str
         gruende.append("ladestand")
     for k in ("lade_max_w", "entlade_max_w"):
         v = frisch.get(k)
-        if v is not None and not GRENZE_MIN_W <= v <= GRENZE_MAX_W:
+        if v is None:
+            continue
+        if not (isinstance(v, (int, float)) and math.isfinite(v)) or v > GRENZE_MAX_W:
+            gruende.append("grenzen_gross")  # das ließe sich als „von vorher“ nicht zurückschreiben
+            break
+        if v < GRENZE_MIN_W:
             gruende.append("grenzen_klein")
             break
     return gruende
@@ -208,6 +218,12 @@ def abbrechen_wegen(soc: float | None) -> str | None:
     if soc is not None and not SOC_ABBRUCH[0] <= soc <= SOC_ABBRUCH[1]:
         return "ladestand_abbruch"
     return None
+
+
+def zurueck_streng(register: int) -> bool:
+    """Bricht ein falsch zurückgelesener Wert ab? Nur beim Sollwert (1034). 1038/1040 zeigen am G1 vielleicht immer die
+    berechnete Grenze (≈ 13 A × Spannung); dann notiert der Schritt das, und die Akku-Leistung (582) entscheidet."""
+    return register == SOLLWERT
 
 
 def zurueck_ok(register: int, geschrieben: float, gelesen: float | None) -> bool:

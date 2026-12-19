@@ -925,7 +925,7 @@
           "kt_schritt": "Duration per step"
         },
         "data_description": {
-          "kt_wartezeit": "As set in the Kostal web portal (seconds). After the last write, 2.0 waits this long plus 60 s and then checks that the Kostal regulates by itself again.",
+          "kt_wartezeit": "As set in the Kostal web portal (seconds, at least 30: 2.0 writes again every 10 s). After the last write, 2.0 waits this long plus 60 s and then checks that the Kostal regulates by itself again.",
           "kt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
           "kt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
         }

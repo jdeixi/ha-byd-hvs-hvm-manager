@@ -925,7 +925,7 @@
           "kt_schritt": "Dauer je Schritt"
         },
         "data_description": {
-          "kt_wartezeit": "Wie im Kostal-Web-Portal eingestellt (Sekunden). Nach dem letzten Schreiben wartet 2.0 so lange plus 60 s und prüft dann, ob der Kostal wieder selbst regelt.",
+          "kt_wartezeit": "Wie im Kostal-Web-Portal eingestellt (Sekunden, mindestens 30: 2.0 schreibt alle 10 s neu). Nach dem letzten Schreiben wartet 2.0 so lange plus 60 s und prüft dann, ob der Kostal wieder selbst regelt.",
           "kt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
           "kt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
         }

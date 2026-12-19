@@ -3,7 +3,7 @@
 ``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
 - ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``alte_fw``, ``geraet``,
   ``stumm``, ``still`` [Register ohne Antwort]; Stufe 4: ``schreiben_erlaubt``, ``wartezeit_s``, ``folgt_nicht``,
-  ``ausnahme_schreiben``, ``zeigt_grenze``
+  ``ausnahme_schreiben``, ``zeigt_grenze``, ``zeigt_sollwert``, ``stumm_nach``
 - ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
   Verbindungen
 - ``kostal_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
@@ -30,11 +30,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.werte[int(k)] = (str(v[0]), v[1])
         for k in call.data.get("weg") or []:
             nb.werte.pop(int(k), None)
-        for name in ("abcd", "g1", "alte_fw", "stumm", "schreiben_erlaubt", "folgt_nicht", "zeigt_grenze"):
+        for name in ("abcd", "g1", "alte_fw", "stumm", "schreiben_erlaubt", "folgt_nicht", "zeigt_grenze",
+                     "zeigt_sollwert"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
         if "wartezeit_s" in call.data:
             nb.wartezeit_s = float(call.data["wartezeit_s"])
+        if "stumm_nach" in call.data:
+            nb.stumm_nach = int(call.data["stumm_nach"] or 0)
         if "ausnahme_schreiben" in call.data:
             nb.ausnahme_schreiben = int(call.data["ausnahme_schreiben"] or 0)
         if "geraet" in call.data:
