@@ -16,6 +16,12 @@ Neu:
   was beendet und zurückgestellt wird, startet dann den Ablauf von 2.0 (nur Admins) und zeigt, wie weit er ist. Den
   Rest macht 2.0 selbst, auch wenn die Seite zu ist.
 
+Behoben:
+
+- Akku-Steuerung ohne angelegte Helfer: Die Prüfung alle 5 Minuten meldete „Akku-Steuerung beendet: unknown beendet:
+  Höchstdauer abgelaufen“ und wollte den fehlenden Modus-Helfer auf Automatik stellen. Ohne Modus-Helfer läuft jetzt
+  nichts an, was enden könnte. Gefunden an einem nachgebauten SMA.
+
 Geändert:
 
 - Der Menüpunkt „Wechselrichter“ heißt jetzt „Wechselrichter (Fronius; andere Hersteller nur lesen – Test)“. Vorher
