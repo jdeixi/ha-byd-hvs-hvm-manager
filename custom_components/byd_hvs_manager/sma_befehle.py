@@ -8,19 +8,24 @@ Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 
 - **Fenster** (der Normalfall): Betriebsart 41259 + kleinste/größte Lade- und Entladeleistung (40793–40799) + Netz-Ziel
   (40801), immer als ganzer Satz. Grenzen und Sperren in der Betriebsart Automatik (1438): größte Leistung = Grenze, 0 =
-  gesperrt. Zwangsweise laden/entladen, auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste = größte Leistung.
-  Läuft von selbst aus (beim Tester 5 min nach dem letzten Schreiben zurück in die Automatik, Sunny Boy Storage laut
-  Berichten unter 1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
+  gesperrt. Zwangsweise laden/entladen, laut Tester auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste =
+  größte Leistung. Läuft von selbst aus: Begrenzen wie Zwangsladen/-entladen fällt beim Tester ohne Nachschreiben in
+  die Automatik zurück (einmal gemessen: 5 min nach dem letzten Schreiben; Sunny Boy Storage laut Berichten unter
+  1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
 - **Sollwert:** 40151 = 802 (an) / 803 (aus), 40149 = Watt (minus laden, plus entladen). Nur fürs Netzladen und Entladen
   ins Netz und nur, wenn die Probe 41193 = 2507 („Rückfallwert“) gelesen hat; sonst behielte der Wechselrichter nach
   einem Ausfall von Home Assistant den letzten Wert. Solange der Sollwert an ist, ignoriert der SMA das Fenster: Wer den
   Sollwert benutzen darf, schaltet ihn vor dem Fenster aus.
 
-**Aus den laufenden Automationen des Testers** (seine Tabelle nannte für die Betriebsart 40236, nachgefragt): Register
-41259 und die Werte 1438/2289/2290, Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0.
-**Unbestätigt:** Entladen sperren mit 40799 = 0 (nur „ähnlich“), der Wert für „frei“ (``FREI_W``; der Tester schreibt
-5000 bei 5 kW), was beim Zwangsladen in den Registern der Gegenrichtung stehen soll (hier 0 und ``FREI_W``, wie beim
-Tester), und ob 2289/2290 mit 41193 = 2506 auch nach 5 min auslaufen – das muss vor Stufe 4 geklärt sein.
+**Bestätigt vom Tester** (seine Automationen laufen seit rund einem Jahr): Register 41259 für die Betriebsart (eine
+Register-Sammlung der Community nennt es CmpBMS.OpMod, 40236 als zweite Adresse dafür) und die Werte 1438/2289/2290,
+Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0, Auslaufen ohne Nachschreiben (auch mit
+41193 = 2506). 10000 W in kleinster = größter Leistung nimmt sein 5-kW-Gerät beim Zwangsladen/-entladen an und fährt
+5 kW.
+**Unbestätigt:** Entladen sperren mit 40799 = 0 (beim Tester nur „ähnlich“, in der Community üblich), ``FREI_W`` als
+offene Grenze in der Automatik, was beim Zwangsladen in den Registern der Gegenrichtung stehen soll (hier 0 und
+``FREI_W``), und ob 2289 auch aus dem Netz lädt (beim Tester ja, mit älterer Firmware anderswo nicht) – das muss vor
+Stufe 4 geklärt sein.
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
@@ -35,10 +40,10 @@ from .wr_befehle import MODI, Vorgabe
 
 SOLLWERT_AN_AUS, SOLLWERT_W = 40151, 40149
 AN, AUS = 802, 803
-BETRIEBSART = 41259  # CmpBMS.OpMod (Automation des Testers; seine Tabelle nannte 40236)
+BETRIEBSART = 41259  # CmpBMS.OpMod (vom Tester bestätigt; 40236 ist eine zweite Adresse dafür)
 AUTOMATIK, LADEN, ENTLADEN = 1438, 2289, 2290  # 303 = aus, 2424 = Voreinstellung: nutzt 2.0 nicht
 LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL = 40793, 40795, 40797, 40799, 40801
-FREI_W = 10000  # unbestätigt: Grenze „frei“; liegt sie über der Gerätegrenze, lehnt der SMA womöglich ab
+FREI_W = 10000  # Grenze „frei“: beim Zwangsladen über der Gerätegrenze angenommen, als offene Grenze ungetestet
 MAX_W = 10000  # mehr schreibt 2.0 nie
 NACHSCHREIBEN_S = 30
 ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,
