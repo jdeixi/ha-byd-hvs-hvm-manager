@@ -187,6 +187,18 @@ def _grenze(v: Any, lo: Any, hi: Any, sonst: Any) -> Any:
     return min([max([float(v), lo]), hi]) if _zahlwert(v) else sonst
 
 
+def neuer_versuch(werte: Any, sonst: Any = 3) -> Any:
+    """„Neuer Versuch“ in Tagen, gelesen wie hier im Wächter: Feinwert n der Karte (1–14), sonst ``sonst``.
+
+    1.x 1.71.1 (B-156): Zeitplan, Winter-Schonung, Ausgleichs-Halten (und 2.0: Netzladen nach Strompreis) rechnen damit."""
+    return _grenze(werte.get("n") if isinstance(werte, dict) else None, 1, 14, sonst)
+
+
+def gesperrt_zur(c: float, versuch_ts: float, last_ts: float, tage: Any) -> bool:
+    """Sperre „Neuer Versuch“ zur Prüfzeit ``c``: der letzte Versuch wurde nicht voll und ist noch keine ``tage`` her."""
+    return versuch_ts > 0 and last_ts < versuch_ts - 60 and c - versuch_ts < zahl(tage, 3) * 86400
+
+
 def _vorlage(v: Any) -> Any:
     """Ein Wert, der durch ``"{{ … }}"`` geht: Zahlen, Wahrheitswerte und None bleiben, Text wird gelesen wie in HA."""
     import ast  # noqa: PLC0415

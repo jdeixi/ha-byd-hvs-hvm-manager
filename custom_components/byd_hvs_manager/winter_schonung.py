@@ -34,7 +34,7 @@ from .const import (CONF_VOLLLADEN_PRUEFZEIT, CONF_WINTER_STUFE, ENTLADE_BREMSE_
                     WINTER_LISTEN, WINTER_PFLICHT_GEMEINSAM, WINTER_ROLLEN)
 from .entlade_bremse import _liste
 from .steuerung import stufe
-from .vollladen import pruefzeit
+from .vollladen import neuer_versuch_tage, pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,7 +85,8 @@ def winter_einstellungen(options: dict[str, Any], sprache_code: str | None) -> W
         except (TypeError, ValueError):
             x = float(vorgabe)
         e[feld] = int(x) if x == int(x) else x
-    return WS.WinterEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code))
+    return WS.WinterEinstellungen(**e, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
+                                  sprache=sprache(sprache_code))
 
 
 class WinterTreiber(AusloeserTreiber):

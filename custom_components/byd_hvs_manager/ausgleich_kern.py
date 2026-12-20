@@ -30,6 +30,7 @@ from typing import Any
 
 from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
+from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Ausgleichs-Halten“ (auch englisch)
@@ -168,6 +169,7 @@ class AusgleichEinstellungen:
     soc_abbruch: Any = 85  # Abbruch: Ladestand über (%)
     oben_stunden: Any = 6  # Abbruch: oberes Ziel nach … Stunden nicht erreicht
     pruefzeit: str = "01:00:00"  # Prüfzeit des Vollladen-Wächters
+    neuer_versuch: Any = 3  # „Neuer Versuch“ des Wächters (Tage), wenn der Feinwert n fehlt (1.x: immer 3)
     sprache: str = "de"
 
 
@@ -222,7 +224,7 @@ class Ausgleich:
     def _attr(self, w: Welt, e: str | None, name: str) -> Any:
         return w.attribut(e, name) if e else None
 
-    def _voll(self, w: Welt, pruefzeit: str, jetzt: int, bis_ts: int) -> bool:
+    def _voll(self, w: Welt, pruefzeit: str, jetzt: int, bis_ts: int, n: Any = 3) -> bool:
         """Will der Vollladen-Wächter in dieser Zeit laden? (wie in der Winter-Schonung, drei Tage)"""
         r = self.r
         last = 0 if UNBEKANNT.search(self._st(w, r.voll_zuletzt)) else zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)
@@ -236,7 +238,8 @@ class Ausgleich:
         x = False
         for d in (0, 1, 2):
             c = (datetime.combine(j.date(), dtime.fromisoformat(pruefzeit), j.tzinfo) + timedelta(days=d)).timestamp()
-            if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:
+            # 1.x 1.71.1 (B-156): nicht in der Sperre „Neuer Versuch“ des Wächters – gerechnet zur Prüfzeit
+            if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):
                 x = True
         return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV
 
@@ -285,7 +288,7 @@ class Ausgleich:
         bis_ts = int((ende_heute + timedelta(days=k)).timestamp())
         notstrom = (len([x for x in r.backup if st(x) == "on"]) > 0
                     or len([x for x in r.netzstatus if st(x) in NETZ_AUS]) > 0)
-        voll = self._voll(w, pruefzeit, jetzt, bis_ts)
+        voll = self._voll(w, pruefzeit, jetzt, bis_ts, neuer_versuch(vw, e.neuer_versuch))
         automatik = st(r.modus) == AUTOMATIK
         grund = ("halten" if halten == "on" else "modus" if not automatik else "notstrom" if notstrom
                  else "art" if sperre_art else "netz" if netz_aus

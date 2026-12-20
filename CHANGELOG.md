@@ -4,6 +4,12 @@
 
 Behoben:
 
+- Nach einem Fehlversuch beim Vollladen: Wird der Akku dabei nicht voll, lädt der Wächter erst nach „Neuer Versuch“
+  wieder (Standard 3 Tage). Zeitplan, Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis wussten das
+  nicht. Sie hielten das Vollladen weiter für fällig und setzten in den Nächten dazwischen umsonst aus. Jetzt rechnen sie
+  die Sperre zur Prüfzeit mit, wie der Wächter (aus 1.x 1.71.1). Die Tage kommen aus den Feineinstellungen der Karte,
+  sonst aus dem Dialog des Vollladens. Die Karte „Akku-Steuerung“ 0.55.0 zeigt in dieser Zeit noch „lädt um …“; das
+  ändert erst ihre nächste Fassung aus 1.x.
 - Anzahl Türme: Lade-Grenze und Sanftes Netzladen („je Turm“), Kalibrierhilfe und das BMS-Log finden den Sensor
   „Towers“ von byd_hvs jetzt wie die Karten, auch wenn seine ID die Seriennummer enthält. Bisher galt dann still ein
   Turm, bis der Sensor im Dialog stand. Wer mehrere Türme hat und „je Turm“ eingeschaltet hat, bekommt dadurch die

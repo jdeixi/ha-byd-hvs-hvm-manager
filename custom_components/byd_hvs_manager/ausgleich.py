@@ -36,7 +36,7 @@ from .const import (AUSGLEICH_EINSTELLUNGEN, AUSGLEICH_GEMEINSAM, AUSGLEICH_LIST
 from .entlade_bremse import _liste
 from .kalibrierhilfe import _zeit
 from .steuerung import stufe
-from .vollladen import pruefzeit
+from .vollladen import neuer_versuch_tage, pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,7 +91,8 @@ def ausgleich_einstellungen(options: dict[str, Any], sprache_code: str | None) -
         e[feld] = int(x) if x == int(x) and isinstance(vorgabe, int) else x
     for opt, (feld, vorgabe) in AUSGLEICH_ZEITEN.items():
         e[feld] = _zeit(options.get(opt), vorgabe)
-    return AG.AusgleichEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code))
+    return AG.AusgleichEinstellungen(**e, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
+                                     sprache=sprache(sprache_code))
 
 
 class AusgleichTreiber(AusloeserTreiber):

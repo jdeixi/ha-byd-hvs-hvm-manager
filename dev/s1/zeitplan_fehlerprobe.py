@@ -89,8 +89,8 @@ M = [
  ('tage = zahl(w.zustand(r.voll_tage), 14)', 'tage = zahl(w.zustand(r.voll_tage), 7)'),
  ('skip = zahl(w.attribut(r.voll_aussetzen, "timestamp"), 0)', 'skip = 0'),
  ('for d in (0, 1):\n            c = ', 'for d in (0,):\n            c = '),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and skip <= c:'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and skip <= c and not gesperrt_zur(c, v, last, n):'),
  ('return x and last > 0 and w.zustand(r.voll_stufe) == AKTIV', 'return x and w.zustand(r.voll_stufe) == AKTIV'),
  # 1.x 1.70.1: ab dem Start der letzten Ladung des Wächters, 30 min Spielraum
  ('m = w.zustand(r.voll_merker) if r.voll_merker else "unknown"\n', 'm = "unknown"\n'),
@@ -127,6 +127,12 @@ M = [
  ('"kurz": "weniger als 15 Minuten übrig"},', '"kurz": "weniger als 15 min übrig"},'),
  ('"nicht_beendet": "Warning: charge & hold did not end in time – is the automation running?",',
   '"nicht_beendet": "Warning: charge & hold did not end – is the automation running?",'),
+ # 1.x 1.71.1 (B-156): Sperre „Neuer Versuch“ zur Prüfzeit
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c:'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(jetzt, v, last, n):'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(c, v, last, 3):'),
+ ('neuer_versuch(werte, self.e.neuer_versuch)', '3'),
+ ('neuer_versuch(werte, self.e.neuer_versuch)', 'neuer_versuch({}, 3)'),
 ]
 
 # Gleichwertig: Ohne lesbaren Schalter verlangt jeder Zweig ohnehin „on“ oder „off“; „Aus“ erreicht Zweig 2 nie (die
@@ -138,5 +144,18 @@ GLEICHWERTIG = {
     ('yield Aufruf("input_number.set_value", r.ziel, {"value": ziel})', 'yield Aufruf("input_number.set_value", r.ziel, {"value": float(ziel)})'),
 }
 
+# Die gemeinsamen Helfer im Wächter-Kern (B-156), geprüft mit den Szenarien des Zeitplans
+M_HELFER = [
+ ('and c - versuch_ts < zahl(tage, 3) * 86400', 'and c - versuch_ts <= zahl(tage, 3) * 86400'),
+ ('and c - versuch_ts < zahl(tage, 3) * 86400', 'and c - versuch_ts < 3 * 86400'),
+ ('return versuch_ts > 0 and last_ts < versuch_ts - 60 and', 'return versuch_ts > 0 and last_ts > versuch_ts - 60 and'),
+ ('return versuch_ts > 0 and last_ts < versuch_ts - 60 and', 'return versuch_ts > 0 and last_ts < versuch_ts + 46800 and'),
+ ('else None, 1, 14, sonst)', 'else None, 0, 14, sonst)'),
+ ('else None, 1, 14, sonst)', 'else None, 1, 20, sonst)'),
+ ('return _grenze(werte.get("n") if isinstance(werte, dict) else None, 1, 14, sonst)', 'return sonst'),
+]
+
 if __name__ == "__main__":
-    sys.exit(0 if probe("zeitplan_kern.py", "zeitplan_s1.py", M, GLEICHWERTIG) else 1)
+    ok = probe("zeitplan_kern.py", "zeitplan_s1.py", M, GLEICHWERTIG)
+    ok = probe("vollladen_kern.py", "zeitplan_s1.py", M_HELFER) and ok
+    sys.exit(0 if ok else 1)

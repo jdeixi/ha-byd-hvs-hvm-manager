@@ -108,10 +108,10 @@ M = [
  ('skip = zahl(self._attr(w, r.voll_aussetzen, "timestamp"), 0)', 'skip = 0'),
  ('for d in (0, 1, 2, 3):', 'for d in (0, 1, 2):'),
  ('for d in (0, 1, 2, 3):', 'for d in (1, 2, 3):'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and c - bezug > tage * 86400 + 3600 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800:'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and c - bezug > tage * 86400 + 3600 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and not gesperrt_zur(c, v, last, n):'),
  ('return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV', 'return x and self._st(w, r.voll_stufe) == AKTIV'),
  # 1.x 1.70.1: ab dem Start der letzten Ladung des Wächters, 30 min Spielraum
  ('m = self._st(w, r.voll_merker)\n', 'm = "unknown"\n'),
@@ -202,6 +202,12 @@ M = [
  ('yield Aufruf("input_number.set_value", r.ziel, {"value": s.ziel})', 'yield Aufruf("input_number.set_value", r.ziel, {"value": float(s.ziel)})'),
  ('yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s.bis_ts})', 'yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s.bis_ts + 1})'),
  ('            yield Aufruf("input_boolean.turn_on", r.halten, {})\n', ''),
+ # 1.x 1.71.1 (B-156): Sperre „Neuer Versuch“ zur Prüfzeit
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c:'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(jetzt, v, last, n):'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(c, v, last, 3):'),
+ ('neuer_versuch(vw, e.neuer_versuch)', '3'),
+ ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch({}, 3)'),
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

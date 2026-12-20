@@ -73,11 +73,11 @@ M = [
  ('or len([x for x in r.netzstatus if st(x) in NETZ_AUS]) > 0)', 'or False)'),
  ('last = 0 if UNBEKANNT.search(self._st(w, r.voll_zuletzt)) else zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)',
   'last = zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt < c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and c - bezug > tage * 86400 - 1800 and skip <= c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip < c:'),
- ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800:'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt < c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c <= bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and c - bezug > tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip < c and not gesperrt_zur(c, v, last, n):'),
+ ('if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):', 'if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and not gesperrt_zur(c, v, last, n):'),
  ('return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV', 'return x and self._st(w, r.voll_stufe) == AKTIV'),
  # 1.x 1.70.1: ab dem Start der letzten Ladung des Wächters, 30 min Spielraum
  ('m = self._st(w, r.voll_merker)\n', 'm = "unknown"\n'),
@@ -231,6 +231,12 @@ M = [
   '"n_merken": "Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang. Ziel auf {z} % "'),
  ('"wuerde_starten": "would start (observed only): {vorhaben} · {lage}",', '"wuerde_starten": "would start: {vorhaben} · {lage}",'),
  ('"log": "Battery balancing hold",', '"log": "Akku Ausgleichs-Halten",'),
+ # 1.x 1.71.1 (B-156): Sperre „Neuer Versuch“ zur Prüfzeit
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c:'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(jetzt, v, last, n):'),
+ ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(c, v, last, 3):'),
+ ('neuer_versuch(vw, e.neuer_versuch)', '3'),
+ ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch({}, 3)'),
 ]
 
 GLEICHWERTIG = {

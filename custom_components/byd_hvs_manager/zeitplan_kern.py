@@ -30,9 +30,11 @@ from dataclasses import dataclass, replace
 from datetime import datetime, time as dtime, timedelta
 import json
 import re
+from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, runden, zahl, zeit_text
 from .laden_halten_kern import WERTE_MUSTER
+from .vollladen_kern import gesperrt_zur, neuer_versuch
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Stufe Zeitplan“ (auch englisch)
 AUTOMATIK = "Automatik"
@@ -110,6 +112,7 @@ class ZeitplanRollen:
 @dataclass(frozen=True)
 class ZeitplanEinstellungen:
     pruefzeit: str = "01:00:00"  # Prüfzeit des Vollladen-Wächters
+    neuer_versuch: Any = 3  # „Neuer Versuch“ des Wächters (Tage), wenn der Feinwert n fehlt (1.x: immer 3)
     sprache: str = "de"
 
 
@@ -118,6 +121,7 @@ class Schnappschuss:
     """Die obersten Variablen des Blueprints beim Auslösen."""
 
     pruefzeit: str
+    neuer_versuch: Any = 3  # full_retry_days (B-156)
 
 
 def _heute_um(j: datetime, hhmm: str) -> datetime:
@@ -165,7 +169,7 @@ class Zeitplan:
             return None
         if not (w.zustand(r.stufe) != AUS or (isinstance(m, dict) and m.get("s", "") == "an")):
             return None
-        return replace(a, daten=Schnappschuss(pruefzeit=pruefzeit))
+        return replace(a, daten=Schnappschuss(pruefzeit=pruefzeit, neuer_versuch=neuer_versuch(werte, self.e.neuer_versuch)))
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
@@ -185,7 +189,7 @@ class Zeitplan:
                     out.append([int(a.timestamp()), int(b.timestamp()), ganz(p[1], 0)])
         return out
 
-    def _voll(self, w: Welt, pruefzeit: str, jetzt: int, bis_ts: int) -> bool:
+    def _voll(self, w: Welt, pruefzeit: str, jetzt: int, bis_ts: int, n: Any = 3) -> bool:
         """Will der Vollladen-Wächter in diesem Zeitfenster laden? (Er startet nicht, solange gehalten wird.)"""
         r = self.r
         last = 0 if UNBEKANNT.search(w.zustand(r.voll_zuletzt)) else zahl(w.attribut(r.voll_zuletzt, "timestamp"), 0)
@@ -199,7 +203,8 @@ class Zeitplan:
         x = False
         for d in (0, 1):
             c = (datetime.combine(j.date(), dtime.fromisoformat(pruefzeit), j.tzinfo) + timedelta(days=d)).timestamp()
-            if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c:
+            # 1.x 1.71.1 (B-156): nicht in der Sperre „Neuer Versuch“ des Wächters – gerechnet zur Prüfzeit
+            if jetzt <= c < bis_ts and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):
                 x = True
         return x and last > 0 and w.zustand(r.voll_stufe) == AKTIV
 
@@ -273,7 +278,7 @@ class Zeitplan:
         soc = zahl(w.zustand(r.soc), 0)
         nur_halten = wahl[2] < 10
         ziel = ganz(soc, 0) if nur_halten else min([wahl[2], 100])
-        voll = self._voll(w, s.pruefzeit, jetzt, bis_ts)
+        voll = self._voll(w, s.pruefzeit, jetzt, bis_ts, s.neuer_versuch)
         modus = w.zustand(r.modus)
         grund = ("halten" if halten == "on" else "modus" if modus != AUTOMATIK else "voll" if voll
                  else "leer" if nur_halten and soc < 10 else "kurz" if bis_ts - jetzt < 900 else "")

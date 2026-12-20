@@ -39,6 +39,7 @@ from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
+from .vollladen_kern import gesperrt_zur, neuer_versuch
 
 AUTOMATIK = "Automatik"
 ZP_AKTIV = "Aktiv"  # Helfer „Stufe Zeitplan“ von 1.x (auch im englischen Blueprint dieser Wert)
@@ -362,6 +363,7 @@ class PreisEinstellungen:
     preis_max: float | None = None  # höchster Preis (Einheit der Liste), leer = egal
     attribut: str | None = None  # Attribut mit der Preisliste; leer = bekannte Formate
     pruefzeit: str = "01:00:00"  # Prüfzeit des Vollladen-Wächters
+    neuer_versuch: Any = 3  # „Neuer Versuch“ des Wächters (Tage), wenn der Feinwert n fehlt
     beobachten: bool = False  # Stufe „Nur beobachten“ (nur für die Texte; geschrieben wird dann ohnehin nichts)
     sprache: str = "de"
 
@@ -423,10 +425,13 @@ class Preisladen:
                 return int(a.timestamp()), int(b.timestamp())
         return None
 
-    def _pruefzeit(self, w: Welt) -> str:
+    def _voll_werte(self, w: Welt) -> dict:
         t = w.zustand(self.r.voll_werte) if self.r.voll_werte else "unknown"
         werte = json.loads(t) if WERTE_MUSTER.match(t) else {}
-        v = werte.get("u") if isinstance(werte, dict) else None
+        return werte if isinstance(werte, dict) else {}
+
+    def _pruefzeit(self, w: Welt) -> str:
+        v = self._voll_werte(w).get("u")
         return v + ":00" if isinstance(v, str) and UHR.match(v) else self.e.pruefzeit
 
     def _voll(self, w: Welt, von: int, bis: int) -> bool:
@@ -446,9 +451,10 @@ class Preisladen:
         skip = zahl(w.attribut(r.voll_aussetzen, "timestamp"), 0)
         j = w.jetzt()
         pz = dtime.fromisoformat(self._pruefzeit(w))
+        n = neuer_versuch(self._voll_werte(w), self.e.neuer_versuch)  # B-156: Sperre „Neuer Versuch“ wie der Wächter
         for d in (-1, 0, 1, 2):
             c = datetime.combine(j.date() + timedelta(days=d), pz, j.tzinfo).timestamp()
-            if von <= c < bis and c - bezug >= tage * 86400 - 1800 and skip <= c:
+            if von <= c < bis and c - bezug >= tage * 86400 - 1800 and skip <= c and not gesperrt_zur(c, v, last, n):
                 return last > 0
         return False
 

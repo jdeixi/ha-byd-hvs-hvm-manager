@@ -24,7 +24,7 @@ from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_VOLLLADEN_PRUEFZEIT, CONF_ZEITPLAN_STUFE, HALTEN_ROLLEN, STEUER_ROLLEN, STUFE_AUS, VOLLLADEN_ROLLEN,
                     ZEITPLAN_GEMEINSAM, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN)
 from .steuerung import stufe
-from .vollladen import pruefzeit
+from .vollladen import neuer_versuch_tage, pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
 _VORGABEN = {**{k: v[1] for k, v in STEUER_ROLLEN.items()}, **{k: v[1] for k, v in HALTEN_ROLLEN.items()},
@@ -72,7 +72,7 @@ class ZeitplanTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Zeitplan: Entitäten im Dialog unvollständig – er bleibt aus")
             return False
-        self._kern_setzen(ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=pruefzeit(o),
+        self._kern_setzen(ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=pruefzeit(o), neuer_versuch=neuer_versuch_tage(o),
                                                                    sprache=sprache(self.hass.config.language))))
         return True
 

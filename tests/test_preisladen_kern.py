@@ -496,25 +496,40 @@ class AblaufTest(unittest.TestCase):
         self.assertEqual(merker(w)["s"], "plan")
 
     def test_vollladen_ab_start_der_ladung(self):
-        """1.x 1.70.1 / B-155: „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung, 30 min Spielraum."""
-        def lauf(zuletzt, merker):
+        """1.x 1.70.1 / B-155: „fällig“ wie der Wächter – ab dem Start seiner letzten Ladung, 30 min Spielraum.
+
+        1.x 1.71.1 / B-156: nach einem Fehlversuch nicht in der Sperre „Neuer Versuch“ (Feinwert n, sonst die Einstellung des
+        Wächters), gerechnet zur Prüfzeit."""
+        def lauf(zuletzt, merker, werte="{}", **e):
             w = Welt(ort(2026, 12, 14, 22, 0, 50))
             standard(w)
             w.set(E["voll_tage"], 1)
             w.set(E["voll_zuletzt"], zuletzt.strftime("%Y-%m-%d %H:%M:%S"), {"timestamp": zuletzt.timestamp()})
             w.set(E["voll_merker"], merker)
-            takt(kern(), w)
+            w.set(E["voll_werte"], werte)
+            takt(kern(**e), w)
             return w
+
+        def t(*a):
+            return json.dumps({"t": ort(*a).timestamp()})
         start = ort(2026, 12, 14, 1)  # der Wächter startete gestern zur Prüfzeit 01:00 und war um 04:00 voll
-        fall = {"vom Wächter geladen": (ort(2026, 12, 14, 4), json.dumps({"t": start.timestamp()}), True),
-                "ohne Merker": (ort(2026, 12, 14, 4), "", False),
-                "Merker kaputt": (ort(2026, 12, 14, 4), "{kaputt", False),
-                "Fehlversuch (voll vor dem Start)": (ort(2026, 12, 13, 23), json.dumps({"t": start.timestamp()}), True),
-                "30 min Spielraum": (ort(2026, 12, 14, 1, 20), "", True),
-                "23 h 20 min": (ort(2026, 12, 14, 1, 40), "", False)}
-        for name, (zuletzt, m, faellig) in fall.items():
+        fall = {"vom Wächter geladen": (ort(2026, 12, 14, 4), json.dumps({"t": start.timestamp()}), {}, True),
+                "ohne Merker": (ort(2026, 12, 14, 4), "", {}, False),
+                "Merker kaputt": (ort(2026, 12, 14, 4), "{kaputt", {}, False),
+                "30 min Spielraum": (ort(2026, 12, 14, 1, 20), "", {}, True),
+                "23 h 20 min": (ort(2026, 12, 14, 1, 40), "", {}, False),
+                # B-156: Prüfzeit heute Nacht 15.12. 01:00
+                "Fehlversuch gestern: Sperre 3 Tage": (ort(2026, 12, 13, 23), t(2026, 12, 14, 1), {}, False),
+                "Fehlversuch vor genau 3 Tagen": (ort(2026, 12, 11, 23), t(2026, 12, 12, 1), {}, True),
+                "Sperre endet 1 s nach der Prüfzeit": (ort(2026, 12, 11, 23), t(2026, 12, 12, 1, 0, 1), {}, False),
+                "Feinwert n = 1": (ort(2026, 12, 13, 23), t(2026, 12, 14, 1), {"werte": '{"n":1}'}, True),
+                "Feinwert n Unsinn → Einstellung": (ort(2026, 12, 11, 23), t(2026, 12, 12, 1), {"werte": '{"n":"x"}'}, True),
+                "Einstellung des Wächters 5 Tage": (ort(2026, 12, 10, 23), t(2026, 12, 11, 1), {"neuer_versuch": 5}, False),
+                "Feinwert n = 3 vor der Einstellung 5": (ort(2026, 12, 10, 23), t(2026, 12, 11, 1),
+                                                         {"werte": '{"n":3}', "neuer_versuch": 5}, True)}
+        for name, (zuletzt, m, x, faellig) in fall.items():
             with self.subTest(name):
-                w = lauf(zuletzt, m)
+                w = lauf(zuletzt, m, **x)
                 if faellig:
                     self.assertEqual(w.log, ["setzt aus: Vollladen ist in dieser Nacht fällig"])
                 else:

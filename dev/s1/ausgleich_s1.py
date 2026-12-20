@@ -645,8 +645,8 @@ def szenarien():  # noqa: C901, PLR0915
           v_merker=vm(MORGEN_01 - 7 * TAG), v_zuletzt=MORGEN_01 - 7 * TAG + 3 * STD)
     add_s("151 alle 1 Tag, zuletzt voll vor 23 h 40 min (30 min Spielraum): setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv",
           v_tage="1.0", v_zuletzt=MORGEN_01 - TAG + 20 * MIN)
-    add_s("152 alle 1 Tag, letzter Versuch schlug fehl (voll 6 h davor): zählt ab „zuletzt voll“, setzt aus", 2, c_aus(*VOLL),
-          v_stufe="Aktiv", v_tage="1.0", v_merker=vm(MORGEN_01 - 20 * STD), v_zuletzt=MORGEN_01 - 26 * STD)
+    add_s("152 alle 1 Tag, letzter Versuch vor 20 h schlug fehl: Sperre „Neuer Versuch“ (3 Tage), startet", 2, startet,
+          v_stufe="Aktiv", v_tage="1.0", v_merker=vm(MORGEN_01 - 20 * STD), v_zuletzt=MORGEN_01 - 26 * STD, lh=False)
     add_s("153 Merker des Wächters kein JSON (beginnt mit „{“): kein Lauf", 2,
           lambda s: (not s.logbuch and s.st[MERKER] == "" and not dienste(s), f"Merker {s.st[MERKER]}, Spur {s.spur[:3]}"),
           v_stufe="Aktiv", v_merker="{kaputt", lh=False)
@@ -658,6 +658,22 @@ def szenarien():  # noqa: C901, PLR0915
           v_zuletzt=MORGEN_01 - TAG + 2400, lh=False)
     add_s("157 alle 14 Tage, zuletzt voll genau 13 Tage 23 h 30 min vor der Prüfzeit: setzt aus", 2, c_aus(*VOLL), v_stufe="Aktiv",
           v_zuletzt=MORGEN_01 - 14 * TAG + 1800)
+
+    # 1.x 1.71.1 (B-156): Sperre „Neuer Versuch“ nach einem Fehlversuch – wie der Wächter, gerechnet zur Prüfzeit
+    def fehl(vor, n=None, tage="1.0", **kw):  # Fehlversuch „vor“ s vor der Prüfzeit morgen 01:00, voll 26 h davor (nie 00:00:00)
+        x = dict(v_stufe="Aktiv", v_tage=tage, v_merker=vm(MORGEN_01 - vor), v_zuletzt=MORGEN_01 - vor - TAG - 2 * STD)
+        if n is not None:
+            x["v_werte"] = json.dumps({"n": n}, separators=(",", ":"))
+        return {**x, **kw}
+    add_s("158 alle 1 Tag, Fehlversuch genau 3 Tage vor der Prüfzeit: setzt aus", 2, c_aus(*VOLL), **fehl(3 * TAG))
+    add_s("159 Sperre endet 1 s nach der Prüfzeit: startet", 2, startet, **fehl(3 * TAG - 1, lh=False))
+    add_s("160 Sperre endet 1 h vor der Prüfzeit, aber erst nach dem Start: setzt aus", 2, c_aus(*VOLL), **fehl(3 * TAG + STD))
+    add_s("161 „Neuer Versuch“ 5 Tage aus den Feineinstellungen, Fehlversuch vor 4 Tagen: startet", 2, startet,
+          **fehl(4 * TAG, 5, lh=False))
+    add_s("162 „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 2, c_aus(*VOLL), **fehl(25 * STD, 1))
+    add_s("163 „Neuer Versuch“ Unsinn („x“) gilt als 3 Tage, Fehlversuch vor 2 Tagen: startet", 2, startet,
+          **fehl(2 * TAG, "x", lh=False))
+    add_s("164 „Neuer Versuch“ 20 gilt als 14, Fehlversuch vor 15 Tagen: setzt aus", 2, c_aus(*VOLL), **fehl(15 * TAG, 20, "14.0"))
     return R
 
 

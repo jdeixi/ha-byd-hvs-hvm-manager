@@ -61,6 +61,12 @@ def pruefzeit(options: dict[str, Any]) -> str:
     return zeit
 
 
+def neuer_versuch_tage(options: dict[str, Any]) -> Any:
+    """„Neuer Versuch“ (Tage) des Wächters aus den Optionen, wie er ihn ohne Feinwert n der Karte nimmt (B-156: Zeitplan,
+    Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis rechnen damit seine Sperre mit)."""
+    return vollladen_einstellungen(options, None).neuer_versuch
+
+
 def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -> VL.VollladenEinstellungen:
     e: dict[str, Any] = {}
     for opt, (feld, vorgabe) in VOLLLADEN_EINSTELLUNGEN.items():

@@ -5,7 +5,9 @@
 // anschluss (Zeitfenster direkt danach, ohne Vollladen: startet), gewaehlt (von Hand „Laden aus Netz“ nach dem Fenster),
 // stufe_aus (Zeitplan beim Vollladen ausgeschaltet), neustart (HA startet beim Vollladen neu), echt (der Zeitplan startet
 // das Fenster selbst, 17 min), vorschau (Z-081 / 1.x 1.70.1: der Wächter lud vor 7 Tagen, voll 3 h nach dem Start → das
-// Zeitfenster über der Prüfzeit setzt aus; ohne Merker des Wächters startet es, je etwa 2 min). Außer bei „echt“ stellt der Test das laufende Zeitfenster über den Merker her, so wie der
+// Zeitfenster über der Prüfzeit setzt aus; ohne Merker des Wächters startet es, je etwa 2 min), sperre (B-156 / 1.x 1.71.1:
+// nach einem Fehlversuch gestern startet das Zeitfenster; mit n = 1 und nach genau 3 Tagen setzt es aus, und zur echten
+// Prüfzeit startet der Wächter, etwa 25 min). Außer bei „echt“ stellt der Test das laufende Zeitfenster über den Merker her, so wie der
 // Zeitplan ihn schreibt. Alle Fälle etwa 80 Minuten; „neustart“ startet den Container neu (HA_CONTAINER).
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
@@ -211,6 +213,35 @@ const F = {
       } else {
         const t = await bis((s) => s.halten === "on" && /"an"/.test(s.merker), 120);
         check(`${w}: startet Laden & Halten`, t >= 0, await zeig());
+      }
+    }
+  },
+  async sperre() {  // B-156 (1.x 1.71.1): Sperre „Neuer Versuch“ nach einem Fehlversuch – Zeitplan und Wächter rechnen gleich
+    const H = 3600, faelle = [
+      ["Fehlversuch gestern (Sperre 3 Tage)", 1 * 86400, {}, "startet"],
+      ["Feinwert n = 1, Fehlversuch vor 25 h", 25 * H, { n: 1 }, "setzt aus"],
+      ["Fehlversuch vor genau 3 Tagen (Sperre vorbei)", 3 * 86400, {}, "voll"],
+    ];
+    for (const [w, vor, fein, soll] of faelle) {
+      await ruhe();
+      const von = Math.ceil((Date.now() + 40e3) / MIN) * MIN, ende = von + 20 * MIN, pz = von + 15 * MIN;
+      const t = Math.round(pz / 1000) - vor;  // Start des Fehlversuchs; voll war der Akku zuletzt einen Tag davor
+      await zahl("input_number.akku_vollladen_tage", 1); await zeit(VL, (t - 86400) * 1000);
+      await text(E.vm, J({ t })); await text(VW, J({ u: await hm(pz), ...fein })); await waehle(E.voll, "Aktiv");
+      await text(E.plan, `${await hm(von)}-${await hm(ende)} 60 1234567`); await waehle(E.stufe, "Aktiv");
+      await bisUhr(von);
+      if (soll === "startet") {
+        const x = await bis((s) => s.halten === "on" && /"an"/.test(s.merker), 120);
+        check(`${w}: der Zeitplan startet Laden & Halten`, x >= 0, await zeig());
+        continue;
+      }
+      const x = await bis((s) => /"w":"voll"/.test(s.merker), 120);
+      check(`${w}: der Zeitplan setzt aus (Merker „voll“)`, x >= 0 && (await lage()).halten === "off", await zeig());
+      if (soll === "voll") {  // zur echten Prüfzeit startet der Wächter wirklich – wie vorhergesagt
+        await bisUhr(pz);
+        const y = await bis((s) => s.eingriff === "on" && s.modus === "Laden aus Netz" && +s.ziel === 100, 90);
+        check(`${w}: zur Prüfzeit startet das Vollladen mit Ziel 100`, y >= 0, `${y} s · ${await zeig()}`);
+        await fertig(w);
       }
     }
   },

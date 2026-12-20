@@ -247,6 +247,7 @@ in winter often not for weeks.
   start of that charge. With "every 1 day" it therefore charges every night. Schedule, winter care, balancing hold and
   grid charging by price count the same way and pause that night.
 - **New attempt:** if the battery does not get full while charging, it tries again after 3 days at the earliest.
+  Schedule, winter care, balancing hold and grid charging by price take this into account and do not pause until then.
 - **Remind:** only a message. **Active:** charges from the grid to 100 %, at 1.5 kW.
 - An announcement comes 3 hours before. **Skip next charge** postpones it by one day.
 - **At night / During the day:** "During the day" charges only after the calibration aid, from 10:30. This has not been

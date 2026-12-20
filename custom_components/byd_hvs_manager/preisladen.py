@@ -24,7 +24,7 @@ from .const import (CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, 
                     STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, VOLLLADEN_ROLLEN, ZEITPLAN_ROLLEN)
 from .entlade_bremse import _liste
 from .steuerung import stufe
-from .vollladen import pruefzeit
+from .vollladen import neuer_versuch_tage, pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -81,8 +81,8 @@ def preis_einstellungen(options: dict[str, Any], sprache_code: str | None, beoba
     except (TypeError, ValueError):
         e["preis_max"] = None
     e["attribut"] = str(options.get(CONF_PL_ATTRIBUT) or "").strip() or None
-    return PL.PreisEinstellungen(**e, pruefzeit=pruefzeit(options), beobachten=beobachten,
-                                 sprache=sprache(sprache_code))
+    return PL.PreisEinstellungen(**e, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
+                                 beobachten=beobachten, sprache=sprache(sprache_code))
 
 
 class PreisladenTreiber(AusloeserTreiber):

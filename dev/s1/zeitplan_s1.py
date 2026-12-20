@@ -548,7 +548,7 @@ def szenarien():  # noqa: C901
         v_merker=vm(PZ - 7 * TAG), v_zuletzt=PZ - 7 * TAG + 3 * 3600, eingaben=PZE)
     add("81 alle 1 Tag, zuletzt voll vor 23 h 40 min (30 min Spielraum): setzt aus", 5, c_aus_voll, plan=F1, v_stufe="Aktiv",
         v_tage="1.0", v_zuletzt=PZ - TAG + 1200, eingaben=PZE)
-    add("82 alle 1 Tag, letzter Versuch schlug fehl (voll 5 h davor): zählt ab „zuletzt voll“, setzt aus", 5, c_aus_voll, plan=F1,
+    add("82 alle 1 Tag, letzter Versuch vor 20 h schlug fehl: Sperre „Neuer Versuch“ (3 Tage), startet", 5, c_startet, plan=F1,
         v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - 20 * 3600), v_zuletzt=PZ - 25 * 3600, eingaben=PZE)
 
     def c83(s):
@@ -563,6 +563,27 @@ def szenarien():  # noqa: C901
         v_zuletzt=PZ - TAG + 2400, eingaben=PZE)
     add("87 alle 14 Tage, zuletzt voll genau 13 Tage 23 h 30 min vor der Prüfzeit: setzt aus", 5, c_aus_voll, plan=F1,
         v_stufe="Aktiv", v_zuletzt=PZ - 14 * TAG + 1800, eingaben=PZE)
+
+    # 1.x 1.71.1 (B-156): Sperre „Neuer Versuch“ nach einem Fehlversuch – wie der Wächter, gerechnet zur Prüfzeit
+    def fehl(vor, n=None, tage="1.0", **kw):  # Fehlversuch „vor“ s vor der Prüfzeit, voll einen Tag davor
+        x = dict(plan=F1, v_stufe="Aktiv", v_tage=tage, v_merker=vm(PZ - vor), v_zuletzt=PZ - vor - TAG, eingaben=PZE)
+        if n is not None:
+            x["v_werte"] = json.dumps({"n": n}, separators=(",", ":"))
+        return {**x, **kw}
+    add("88 alle 1 Tag, Fehlversuch vor 2 Tagen: Sperre bis morgen, startet", 5, c_startet, **fehl(2 * TAG))
+    add("89 Fehlversuch genau 3 Tage vor der Prüfzeit: Sperre vorbei, setzt aus", 5, c_aus_voll, **fehl(3 * TAG))
+    add("90 Sperre endet 1 s nach der Prüfzeit: startet", 5, c_startet, **fehl(3 * TAG - 1))
+    add("91 Sperre endet 10 min vor der Prüfzeit, aber erst nach dem Start: setzt aus", 5, c_aus_voll, **fehl(3 * TAG + 600))
+    add("92 „Neuer Versuch“ 5 Tage und Prüfzeit aus den Feineinstellungen, Fehlversuch vor 4 Tagen: startet", 5, c_startet,
+        **fehl(4 * TAG, eingaben={}, v_werte='{"u":"15:45","n":5}'))
+    add("93 „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 5, c_aus_voll, **fehl(25 * 3600, 1))
+    add("94 „Neuer Versuch“ als Text „5“, Fehlversuch vor 4 Tagen: startet", 5, c_startet, **fehl(4 * TAG, "5"))
+    add("95 „Neuer Versuch“ Unsinn („x“) gilt als 3 Tage, Fehlversuch vor 2 Tagen: startet", 5, c_startet, **fehl(2 * TAG, "x"))
+    add("96 „Neuer Versuch“ 20 gilt als 14, Fehlversuch vor 15 Tagen: setzt aus", 5, c_aus_voll, **fehl(15 * TAG, 20, "14.0"))
+    add("97 „Neuer Versuch“ 0 gilt als 1, Fehlversuch vor 20 h: startet", 5, c_startet, **fehl(20 * 3600, 0))
+    add("98 alle 2 Tage, „Neuer Versuch“ 1 Tag, Fehlversuch vor 26 h, voll vor 50 h: zählt ab „zuletzt voll“, setzt aus", 5,
+        c_aus_voll, **fehl(26 * 3600, 1, "2.0", v_zuletzt=PZ - 50 * 3600))
+    add("99 Fehlversuch vor 2 Tagen, Vollladen nur „Erinnern“: startet", 5, c_startet, **fehl(2 * TAG, v_stufe="Erinnern"))
     return R
 
 
