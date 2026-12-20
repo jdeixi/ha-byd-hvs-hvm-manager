@@ -49,7 +49,8 @@ const geraete = () => ha.callWS({ type: "config/device_registry/list" });
 const zustaende = async () => Object.fromEntries((await ha.callWS({ type: "get_states" })).map((s) => [s.entity_id, s.state]));
 const speicher = (name) => { const q = path.join(dir, ".storage", name); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q, "utf8")) : null; };
 const schreiben = (name, data) => fs.writeFileSync(path.join(dir, ".storage", name), J({ version: 1, minor_version: 1, key: name, data }));
-const abbild = (d) => { const out = {}; const lauf = (x) => { if (!fs.existsSync(x)) return; for (const n of fs.readdirSync(x)) { if (n === "__pycache__") continue; const q = path.join(x, n); if (fs.statSync(q).isDirectory()) lauf(q); else out[path.relative(d, q)] = crypto.createHash("sha1").update(fs.readFileSync(q)).digest("hex"); } }; lauf(d); return out; };
+// Ohne die gepackten Karten (Z-090): die legt 2.0 beim Start selbst an, je nach Zeitpunkt vor oder nach dem Abbild
+const abbild = (d) => { const out = {}; const lauf = (x) => { if (!fs.existsSync(x)) return; for (const n of fs.readdirSync(x)) { if (n === "__pycache__" || n.endsWith(".js.gz") || n.startsWith(".packen-")) continue; const q = path.join(x, n); if (fs.statSync(q).isDirectory()) lauf(q); else out[path.relative(d, q)] = crypto.createHash("sha1").update(fs.readFileSync(q)).digest("hex"); } }; lauf(d); return out; };
 const optionen = (id) => { const e = ((speicher("core.config_entries") || {}).data || { entries: [] }).entries.find((x) => x.entry_id === id); return e ? e.options : null; };
 const ORDNER_ALT = path.join(dir, "custom_components", ALT), ORDNER_NEU = path.join(dir, "custom_components", NEU);
 const ARCHIV = path.join(dir, "byd_hvs_logger", "archiv");
