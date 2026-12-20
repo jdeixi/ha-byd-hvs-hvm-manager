@@ -40,9 +40,10 @@ async function verbinden() {
 // Roh über node:http (fetch entpackt von selbst): Kopfzeilen und Bytes so, wie sie über die Leitung gehen
 const roh = (p, kopf = {}) => new Promise((res, rej) => {
   const u = new URL(URL0 + p);
-  http.get({ host: u.hostname, port: u.port, path: u.pathname + u.search, headers: kopf }, (r) => {
+  const q = http.get({ host: u.hostname, port: u.port, path: u.pathname + u.search, headers: kopf, timeout: 20000 }, (r) => {
     const teile = []; r.on("data", (d) => teile.push(d)); r.on("end", () => res({ status: r.statusCode, h: r.headers, body: Buffer.concat(teile) }));
-  }).on("error", rej);
+  });
+  q.on("timeout", () => q.destroy(new Error(`Zeitüberschreitung ${p}`))); q.on("error", rej);
 });
 const jsListe = () => fs.readdirSync(FRONT).filter((n) => n.endsWith(".js") && fs.statSync(path.join(FRONT, n)).size >= 1024).sort();
 const gzListe = () => fs.readdirSync(FRONT).filter((n) => n.endsWith(".gz")).sort();
@@ -121,15 +122,18 @@ const browser = async (wo) => {
 };
 await browser("Chrome");
 
-// 4) Update über den Ordner mit alten Resten, dann Neustart
+// 4) Update über den Ordner mit alten Resten, dann Neustart. Geschrieben wird im Container: Schreibt der Mac in den
+// eingebundenen Ordner, sieht HA dort eine Zeit lang die alte Dateigröße (Docker Desktop) und die Antwort bleibt hängen.
 const A = "akku-bilanz-card.js", B = "pv-statistik-card.js", C = "reiter-card.js";
-fs.writeFileSync(path.join(FRONT, A + ".gz"), zlib.gzipSync(Buffer.from("// alte Fassung\nthrow new Error('ALTE FASSUNG');\n".repeat(50))));
-fs.writeFileSync(path.join(FRONT, B + ".gz"), Buffer.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3, 1, 2, 3]));
-fs.writeFileSync(path.join(FRONT, "weg-card.js.gz"), zlib.gzipSync(Buffer.from("alt")));
-fs.writeFileSync(path.join(FRONT, ".packen-test.tmp"), "halb");
-fs.rmSync(path.join(FRONT, C + ".gz"));
+execFileSync("docker", ["exec", CONTAINER, "python3", "-c", [
+  "import gzip, pathlib", `f = pathlib.Path("/config/custom_components/${NEU}/frontend")`,
+  `(f / "${A}.gz").write_bytes(gzip.compress(b"// alte Fassung\\nthrow new Error('ALTE FASSUNG');\\n" * 50))`,
+  `(f / "${B}.gz").write_bytes(bytes([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3, 1, 2, 3]))`,
+  `(f / "weg-card.js.gz").write_bytes(gzip.compress(b"alt"))`, `(f / ".packen-test.tmp").write_text("halb")`,
+  `(f / "${C}.gz").unlink()`].join("\n")]);
 const vorNeustart = await roh(`${BASIS}/${A}?v=1`, { "Accept-Encoding": "gzip" });
-check("vor dem Neustart: aiohttp nimmt die alte .gz ungeprüft (darum das Aufräumen)", /ALTE FASSUNG/.test(zlib.gunzipSync(vorNeustart.body).toString()));
+const ent = (r) => { try { return (r.h["content-encoding"] === "gzip" ? zlib.gunzipSync(r.body) : r.body).toString(); } catch (e) { return "kaputt: " + e.message; } };
+check("vor dem Neustart: aiohttp nimmt die alte .gz ungeprüft (darum das Aufräumen)", /ALTE FASSUNG/.test(ent(vorNeustart)), J([vorNeustart.status, vorNeustart.h["content-encoding"] || "-", ent(vorNeustart).slice(0, 40)]));
 ha.close(); execFileSync("docker", ["restart", CONTAINER]); await verbinden();
 const e2 = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
 check("nach dem Neustart: 2.0 läuft", e2 && e2.state === "loaded", e2 && e2.state);
