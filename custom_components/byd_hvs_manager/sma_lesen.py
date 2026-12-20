@@ -200,6 +200,16 @@ async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], f
     return werte, fehlt, None, mit_04
 
 
+def firmware_text(roh: int) -> str | None:
+    """30059 → „4.08.39.R“: Haupt- und Unterversion BCD, Build binär, Art 4 = R (Release). Am Gerät bestätigt nur mit
+    0x04082704 = 4.08.39.R; andere Arten als 4 oder Bytes, die kein BCD sind → None (dann bleibt nur der Rohwert)."""
+    haupt, unter, build, art = int(roh).to_bytes(4, "big")
+    if art != 4 or any(b >> 4 > 9 or b & 15 > 9 for b in (haupt, unter)):
+        return None
+    bcd = lambda b: (b >> 4) * 10 + (b & 15)  # noqa: E731
+    return f"{bcd(haupt)}.{bcd(unter):02d}.{build:02d}.R"
+
+
 def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_soc: float | None,
              mit_04: dict[str, int] | None = None) -> dict[str, Any]:
     """Ergebnis der Lese-Probe, sprachneutral (Codes statt Sätze)."""
@@ -228,5 +238,7 @@ def bewerten(werte: dict[str, Any], fehlt: list[str], fehler: str | None, byd_so
     if (t := werte.get("geraetetyp")) in GERAETETYPEN:
         erg["modell"] = GERAETETYPEN[t]
     if "firmware" in werte:
-        erg["werte"]["firmware"] = f"0x{int(werte['firmware']):08X}"  # roh: Aufbau ungeprüft
+        erg["werte"]["firmware"] = f"0x{int(werte['firmware']):08X}"  # roh, bleibt immer dabei
+        if (fw := firmware_text(werte["firmware"])) is not None:
+            erg["firmware"] = fw
     return erg

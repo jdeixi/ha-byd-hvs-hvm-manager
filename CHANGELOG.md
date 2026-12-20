@@ -15,6 +15,15 @@ Behoben:
   Turm, bis der Sensor im Dialog stand. Wer mehrere Türme hat und „je Turm“ eingeschaltet hat, bekommt dadurch die
   Leistung mal der Anzahl Türme, wie in der Karte angezeigt. Ein im Dialog eingetragener Sensor geht weiter vor.
 
+Geändert:
+
+- SMA „Nur beobachten“ (Test): 2.0 rechnet jetzt mit der Betriebsart (41259) und den Lade- und Entladegrenzen
+  (40793–40801), so wie ein Tester seinen Sunny Tripower Smart Energy steuert. Das Logbuch zeigt z. B. beim Laden aus
+  dem Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert
+  (40151/40149) nimmt 2.0 nur, wenn die Lese-Probe 41193 = 2507 (Rückfallwert) meldet. Die Lese-Probe zeigt die
+  SMA-Firmware jetzt lesbar (z. B. 4.08.39.R). 2.0 schreibt weiter nichts an den Wechselrichter. Nur an nachgebauten
+  Geräten getestet.
+
 ## 2.0.0b14 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
