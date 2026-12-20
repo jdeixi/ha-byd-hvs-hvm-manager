@@ -401,7 +401,13 @@ await bremsen("aus");
 
 // ---- 13) Türme-Sensor mit Seriennummer in der ID: leere Rolle → 2.0 findet „Towers“ von byd_hvs wie die Karte ----
 const BT = "sensor.byd_towers", BT_SN = "sensor.byd_battery_testserial_towers";
-check("Türme: Nachbau byd_hvs hat sensor.byd_towers", !!(await zustand(BT)), "");
+let bydNeu = null;  // Nachbau byd_hvs nur für diesen Abschnitt einrichten (wie test_warnungen_ha)
+if (!(await ha.callWS({ type: "config_entries/get", domain: "byd_hvs" })).length) {
+  const fb = await ha.api("/api/config/config_entries/flow", { handler: "byd_hvs" });
+  check("Türme: Nachbau byd_hvs eingerichtet", fb.type === "create_entry", fb.type);
+  bydNeu = fb.result?.entry_id || null;
+}
+check("Türme: Nachbau byd_hvs hat sensor.byd_towers", (await bis(async () => !!(await zustand(BT)), 20000)) !== null, "");
 await sensor(TUERME, 3);  // der Sensor aus 12) zählt nicht mehr: stünde er noch in der Rolle, käme 6000
 await svc("byd_hvs", "nachbau_setzen", { werte: { towers: 2 } });
 await ha.callWS({ type: "config/entity_registry/update", entity_id: BT, new_entity_id: BT_SN });
@@ -424,6 +430,7 @@ await ha.callWS({ type: "config/entity_registry/update", entity_id: BT_SN, new_e
 await svc("byd_hvs", "nachbau_setzen", { werte: { towers: 1 } });
 check("Türme: zurück auf sensor.byd_towers = 1", (await bis(async () => (await wert(BT)) === "1", 20000)) !== null,
   J({ bt: await wert(BT), sn: await wert(BT_SN) }));
+if (bydNeu) await ha.fetchWithAuth(`/api/config/config_entries/entry/${bydNeu}`, { method: "DELETE" });
 
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_lade_grenze", { method: "DELETE" });
