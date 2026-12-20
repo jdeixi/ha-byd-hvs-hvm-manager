@@ -20,6 +20,7 @@ from typing import Any
 
 from . import altbestand
 from . import kalibrierhilfe_kern as KH
+from . import tuerme
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_KALIB_SKRIPT, CONF_KALIB_STUFE, ENTLADE_BREMSE_ROLLEN, KALIB_EINSTELLUNGEN, KALIB_GEMEINSAM,
@@ -106,7 +107,7 @@ class KalibrierhilfeTreiber(AusloeserTreiber):
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:
-        o = self.entry.options
+        o = tuerme.mit_tuerme(self.hass, self.entry.options)  # Türme-Sensor wie die Karte finden
         r = kalib_rollen(o)
         if self.stufe == STUFE_AUS or r is None:
             if self.stufe != STUFE_AUS:

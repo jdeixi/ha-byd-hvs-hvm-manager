@@ -265,7 +265,8 @@ senkt sie die Leistung. Ab 3,40 V auf 1.200 W, ab 3,41 V auf 600 W.
 
 Bei mehreren Türmen kannst du **Leistung je Turm** einschalten (Dialog oder Karte). Dann gelten die Leistungen je Turm,
 mal der Anzahl Türme. Am Ladeende schaltet oft ein Turm vor dem anderen ab; der andere bekommt dann allein die ganze
-Leistung. Die Anzahl Türme liest 2.0 aus `sensor.byd_towers`. Heißt der Sensor bei dir anders, trag ihn im Dialog ein.
+Leistung. Die Anzahl Türme liest 2.0 aus dem Sensor „Towers“ von byd_hvs, auch wenn seine ID die Seriennummer enthält.
+Findet 2.0 ihn nicht, trag ihn im Dialog ein.
 
 Das Laden dauert etwas länger. Ob es den Zellen wirklich hilft, ist nicht belegt.
 

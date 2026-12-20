@@ -21,6 +21,7 @@ from typing import Any
 
 from . import altbestand
 from . import lade_grenze_kern as LG
+from . import tuerme
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_LADE_GRENZE_SKRIPT, CONF_LADE_GRENZE_STUFE, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_ROLLEN,
@@ -88,7 +89,7 @@ class LadeGrenzeTreiber(AusloeserTreiber):
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:
-        o = self.entry.options
+        o = tuerme.mit_tuerme(self.hass, self.entry.options)  # Türme-Sensor wie die Karte finden
         r = lade_grenze_rollen(o)
         if self.stufe == STUFE_AUS or r is None:
             if self.stufe != STUFE_AUS:

@@ -399,6 +399,32 @@ check("Karte t = 0: PV-Ladegrenze wieder 2000", (await bis(async () => Number(aw
   J({ pvl: await wert(PVL), m: await merker() }));
 await bremsen("aus");
 
+// ---- 13) Türme-Sensor mit Seriennummer in der ID: leere Rolle → 2.0 findet „Towers“ von byd_hvs wie die Karte ----
+const BT = "sensor.byd_towers", BT_SN = "sensor.byd_battery_testserial_towers";
+check("Türme: Nachbau byd_hvs hat sensor.byd_towers", !!(await zustand(BT)), "");
+await sensor(TUERME, 3);  // der Sensor aus 12) zählt nicht mehr: stünde er noch in der Rolle, käme 6000
+await svc("byd_hvs", "nachbau_setzen", { werte: { towers: 2 } });
+await ha.callWS({ type: "config/entity_registry/update", entity_id: BT, new_entity_id: BT_SN });
+check("Türme: umbenannt wie mit Seriennummer", (await bis(async () => (await wert(BT_SN)) === "2" && !(await zustand(BT)),
+  20000)) !== null, J({ sn: await wert(BT_SN), alt: await wert(BT) }));
+check("Türme: Dialog ohne eigenen Sensor", (await bremsen("aktiv", "aus", LB_EIGEN, { lg_tuerme: "" })).type === "create_entry");
+f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "bremsen" });
+check("Türme: Dialog schlägt den gefundenen Sensor vor", J(f.data_schema || []).includes(BT_SN), "");
+await svc("input_text", "set_value", { entity_id: WERTE, value: '{"p": 2000, "t": 1}' });
+await fenster([22, 40], [52, 59], [0, 10]);
+await laden(5200);
+check("Türme mit Seriennummer, 2 Türme: PV-Ladegrenze 2 × 2000 = 4000", (await bis(async () => (await wert(SM)) === "pv_charge_limit"
+  && Number(await wert(PVL)) === 4000, 45000)) !== null, J({ sm: await wert(SM), pvl: await wert(PVL), m: await merker() }));
+await svc("input_text", "set_value", { entity_id: WERTE, value: '{"p": 2000, "t": 0}' });
+check("Türme: t = 0 → PV-Ladegrenze wieder 2000", (await bis(async () => Number(await wert(PVL)) === 2000, 45000)) !== null,
+  J({ pvl: await wert(PVL), m: await merker() }));
+await bremsen("aus");
+await ha.callWS({ type: "config/entity_registry/update", entity_id: BT_SN, new_entity_id: BT });
+await svc("byd_hvs", "nachbau_setzen", { werte: { towers: 1 } });
+check("Türme: zurück auf sensor.byd_towers = 1", (await bis(async () => (await wert(BT)) === "1", 20000)) !== null,
+  J({ bt: await wert(BT), sn: await wert(BT_SN) }));
+
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_lade_grenze", { method: "DELETE" });
 fs.rmSync(path.join(BP, "fronius_akku_lade_grenze.yaml"), { force: true });

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.0.0b15 (in Arbeit)
+
+Behoben:
+
+- Anzahl Türme: Lade-Grenze und Sanftes Netzladen („je Turm“), Kalibrierhilfe und das BMS-Log finden den Sensor
+  „Towers“ von byd_hvs jetzt wie die Karten, auch wenn seine ID die Seriennummer enthält. Bisher galt dann still ein
+  Turm, bis der Sensor im Dialog stand. Wer mehrere Türme hat und „je Turm“ eingeschaltet hat, bekommt dadurch die
+  Leistung mal der Anzahl Türme, wie in der Karte angezeigt. Ein im Dialog eingetragener Sensor geht weiter vor.
+
 ## 2.0.0b14 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der

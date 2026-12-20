@@ -66,7 +66,7 @@ from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
                modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, umzug, wr_lesen)
-from . import geraetetest
+from . import geraetetest, tuerme
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -437,7 +437,7 @@ class BmsScheduler(_Listeners):
         return adresse.aus_optionen(self.entry.options)
 
     def _units(self) -> list[int]:
-        st = self.hass.states.get("sensor.byd_towers")
+        st = self.hass.states.get(tuerme.vorgabe(self.hass))  # auch mit Seriennummer in der ID (wie die Karte)
         try:
             n = int(float(st.state)) if st else 1
         except ValueError:

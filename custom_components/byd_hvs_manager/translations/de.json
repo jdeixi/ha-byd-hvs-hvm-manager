@@ -357,7 +357,7 @@
               "lg_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt. Die Lade-Bremse liest ihn auch.",
               "lg_werte": "Leistung, Ladestand, „immer“ und „je Turm“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
               "lg_merker": "Interner Speicher: merkt sich, ob die Lade-Grenze gerade begrenzt. Die Lade-Bremse liest ihn auch. Leer = der Helfer, den die Karte anlegt.",
-              "lg_tuerme": "Nur für „Grenze je Turm“ (Karte). Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = sensor.byd_towers (byd_hvs). Heißt der Sensor bei dir anders (z. B. mit Seriennummer), hier eintragen.",
+              "lg_tuerme": "Nur für „Grenze je Turm“ (Karte). Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = der Sensor „Towers“ von byd_hvs, auch mit Seriennummer in der ID. Findet 2.0 ihn nicht, hier eintragen.",
               "lg_backup": "Leer = die aus „Laden & Halten“.",
               "lg_netzstatus": "Leer = die aus „Laden & Halten“.",
               "lg_skript": "Freiwillig, läuft nach jedem Lösen."
@@ -455,7 +455,7 @@
               "ns_zellen": "Freiwillig; ohne gültigen Wert gelten 32 Zellen je Modul.",
               "ns_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "ns_merker": "Interner Speicher: merkt sich die erreichte Stufe. Leer = der Helfer, den die Karte anlegt.",
-              "ns_tuerme": "Nur für „Leistung je Turm“. Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = sensor.byd_towers (byd_hvs). Heißt der Sensor bei dir anders (z. B. mit Seriennummer), hier eintragen."
+              "ns_tuerme": "Nur für „Leistung je Turm“. Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = der Sensor „Towers“ von byd_hvs, auch mit Seriennummer in der ID. Findet 2.0 ihn nicht, hier eintragen."
             }
           }
         }
@@ -743,7 +743,7 @@
               "kh_leistung": "Positiv = Entladen. Leer = sensor.byd_power.",
               "kh_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
               "kh_spannung": "Daraus und aus den Türmen rechnet sie die Grenze in Watt. Leer = sensor.byd_battery_voltage.",
-              "kh_tuerme": "Leer = sensor.byd_towers.",
+              "kh_tuerme": "Leer = der Sensor „Towers“ von byd_hvs, auch mit Seriennummer in der ID.",
               "kh_entladegrenze": "Zahl-Entität von fronius_modbus, die das Entladen begrenzt (W). Beim Lösen kommt sie auf „Freigabe beim Lösen“ zurück.",
               "kh_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "kh_zuletzt": "Interner Speicher: merkt sich den letzten vollständigen Durchgang. Leer = der Helfer, den die Karte anlegt.",

@@ -357,7 +357,7 @@
               "lg_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates. The charge brake reads it too.",
               "lg_werte": "Power, state of charge, “always” and “per tower” from the card. Without it: 5 kW from 80 %. Empty = the helper the card creates.",
               "lg_merker": "Internal memory: remembers whether the charge limit is limiting right now. The charge brake reads it too. Empty = the helper the card creates.",
-              "lg_tuerme": "Only for “Limit per tower” (card). Without a valid value (1 to 4) one tower applies. Empty = sensor.byd_towers (byd_hvs). If your sensor has another name (e.g. with a serial number), enter it here.",
+              "lg_tuerme": "Only for “Limit per tower” (card). Without a valid value (1 to 4) one tower applies. Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID. If 2.0 does not find it, enter it here.",
               "lg_backup": "Empty = the ones from “Charge & hold”.",
               "lg_netzstatus": "Empty = the ones from “Charge & hold”.",
               "lg_skript": "Optional, runs after every release."
@@ -455,7 +455,7 @@
               "ns_zellen": "Optional; without a valid value 32 cells per module apply.",
               "ns_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "ns_merker": "Internal memory: remembers the step reached. Empty = the helper the card creates.",
-              "ns_tuerme": "Only for “Powers per tower”. Without a valid value (1 to 4) one tower applies. Empty = sensor.byd_towers (byd_hvs). If your sensor has another name (e.g. with a serial number), enter it here."
+              "ns_tuerme": "Only for “Powers per tower”. Without a valid value (1 to 4) one tower applies. Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID. If 2.0 does not find it, enter it here."
             }
           }
         }
@@ -743,7 +743,7 @@
               "kh_leistung": "Positive = discharging. Empty = sensor.byd_power.",
               "kh_zelle_min": "Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
               "kh_spannung": "With the towers it gives the limit in watts. Empty = sensor.byd_battery_voltage.",
-              "kh_tuerme": "Empty = sensor.byd_towers.",
+              "kh_tuerme": "Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID.",
               "kh_entladegrenze": "Number entity of fronius_modbus that limits discharging (W). On release it goes back to “Release value”.",
               "kh_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "kh_zuletzt": "Internal memory: remembers the last complete run. Empty = the helper the card creates.",

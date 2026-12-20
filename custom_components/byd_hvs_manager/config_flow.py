@@ -22,7 +22,7 @@ from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, Ent
                                             SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
 from homeassistant.util import dt as dt_util
 
-from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, umzug, warnungen_kern, wr_lesen
+from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, tuerme, umzug, warnungen_kern, wr_lesen
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from . import kostal_geraetetest as _KG
@@ -1026,6 +1026,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben, vorgaben_lg = bremsen_vorgaben(self._vorgaben("lade_bremse"), self._vorgaben("lade_grenze"))
+        vorgaben_lg = {"lg_tuerme": tuerme.vorgabe(self.hass), **vorgaben_lg}  # Türme-Sensor wie die Karte finden
         vorgaben_eb = self._vorgaben("entlade_bremse")
         if user_input is not None:
             neu = _flach(user_input)
@@ -1115,7 +1116,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         Automation „Sanftes Netzladen“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = self._vorgaben("sanft")
+        vorgaben = {"ns_tuerme": tuerme.vorgabe(self.hass), **self._vorgaben("sanft")}  # Türme-Sensor wie die Karte
         if user_input is not None:
             neu = _flach(user_input)
             for opt in SANFT_ROLLEN:
@@ -1353,7 +1354,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .kalibrierhilfe import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = self._vorgaben("kalib")
+        vorgaben = {"kh_tuerme": tuerme.vorgabe(self.hass), **self._vorgaben("kalib")}  # Türme-Sensor wie die Karte
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*KALIB_ROLLEN, CONF_KALIB_SKRIPT):

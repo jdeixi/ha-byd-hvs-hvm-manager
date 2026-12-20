@@ -19,6 +19,7 @@ from typing import Any
 
 from . import altbestand
 from . import netzladen_sanft_kern as NS
+from . import tuerme
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_NS_JE_TURM, CONF_SANFT_STUFE, SANFT_EINSTELLUNGEN, SANFT_GEMEINSAM, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN,
@@ -81,7 +82,7 @@ class SanftTreiber(AusloeserTreiber):
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:
-        o = self.entry.options
+        o = tuerme.mit_tuerme(self.hass, self.entry.options)  # Türme-Sensor wie die Karte finden
         r = sanft_rollen(o)
         if self.stufe == STUFE_AUS or r is None:
             if self.stufe != STUFE_AUS:

@@ -260,8 +260,8 @@ rises at the end, it lowers the power. From 3.40 V to 1,200 W, from 3.41 V to 60
 
 With several towers you can switch on **Powers per tower** (dialog or card). Then the powers apply per tower, times the
 number of towers. At the end of charging one tower often switches off before the other; the other one then gets the
-whole power alone. 2.0 reads the number of towers from `sensor.byd_towers`. If your sensor has another name, enter it
-in the dialog.
+whole power alone. 2.0 reads the number of towers from the “Towers” sensor of byd_hvs, also when its ID contains the
+serial number. If 2.0 does not find it, enter it in the dialog.
 
 Charging takes a little longer. Whether it really helps the cells has not been proven.
 
