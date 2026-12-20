@@ -129,6 +129,7 @@ TEXTE: dict[str, tuple[str, str]] = {
     "schreiben_abgelehnt": ("der Wechselrichter hat das Schreiben abgelehnt", "the inverter refused the write"),
     "zurueckgelesen": ("der zurückgelesene Wert passt nicht zum geschriebenen", "the value read back does not match the one written"),
     "zurueck_abweichend": ("zeigt beim Zurücklesen", "reads back"),
+    "zurueck_gelesen": ("zurückgelesen", "read back"),
     "fehler": ("unerwarteter Fehler", "unexpected error"),
 }
 
@@ -244,6 +245,29 @@ def zurueck_ok(register: int, geschrieben: float, gelesen: float | None) -> bool
     if register == SOLLWERT:
         return not (abs(gelesen) > tol and (gelesen > 0) != (geschrieben > 0))
     return gelesen >= -tol
+
+
+def gelesen_bereich(werte: dict[int, list[float | None]]) -> dict[str, list[float] | None]:
+    """Zurückgelesene Werte eines Schritts je Register → [kleinster, größter] (None, wenn nie lesbar). Fürs Protokoll:
+    So belegt ein Lauf, ob 1038/1040 genau den geschriebenen Wert zeigen (nicht nur „nicht höher“, Z-091)."""
+    aus: dict[str, list[float] | None] = {}
+    for reg, liste in sorted(werte.items()):
+        g = [float(x) for x in liste if x is not None]
+        aus[str(reg)] = [round(min(g), 1), round(max(g), 1)] if g else None
+    return aus
+
+
+def gelesen_text(bereich: dict[str, list[float] | None]) -> str:
+    """„1038 = 500, 1040 = 498–500, 1034 = –“ (gerundet auf W)."""
+    teile = []
+    for reg, b in bereich.items():
+        if b is None:
+            teile.append(f"{reg} = –")
+        elif round(b[0]) == round(b[1]):
+            teile.append(f"{reg} = {b[0]:.0f}")
+        else:
+            teile.append(f"{reg} = {b[0]:.0f}–{b[1]:.0f}")
+    return ", ".join(teile)
 
 
 def _mitte(messungen: list[float]) -> float | None:

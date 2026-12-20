@@ -84,6 +84,7 @@ class Geraetetest:
         self._task: asyncio.Task | None = None
         self._abbruch: str | None = None
         self._abweichend: dict[int, float | None] = {}  # 1038/1040 zurückgelesen ≠ geschrieben (im laufenden Schritt)
+        self._gelesen: dict[int, list[float | None]] = {}  # alles Zurückgelesene im laufenden Schritt (Z-091)
         self._hoerer: list[Callable[[], None]] = []
         self._log_eid: str | None = None
 
@@ -218,6 +219,7 @@ class Geraetetest:
                         raise _Abbruch("fehler", f"{reg}: {v}") from v
                 for reg, wert in schreiben.items():
                     zurueck[reg] = gelesen(await s.lesen(reg, 2), abcd)
+                    self._gelesen.setdefault(reg, []).append(zurueck[reg])
                     if not KG.zurueck_ok(reg, wert, zurueck[reg]):
                         if KG.zurueck_streng(reg):
                             raise _Abbruch("zurueckgelesen", f"{reg} = {zurueck[reg]} statt {wert:.0f}")
@@ -287,6 +289,8 @@ class Geraetetest:
             t += f", Akku {e['mittel_w']:.0f} W" if de else f", battery {e['mittel_w']:.0f} W"
         for r, v in (e.get("zurueck_abweichend") or {}).items():
             t += f"; {r} {KG.text('zurueck_abweichend', de)} {v if v is None else f'{v:.0f}'}"
+        if e.get("zurueck_gelesen"):
+            t += f"; {KG.text('zurueck_gelesen', de)} {KG.gelesen_text(e['zurueck_gelesen'])}"
         self._log(t)
         self._melden()
 
@@ -318,11 +322,14 @@ class Geraetetest:
                     f"{r} = {w:.0f} W" for r, w in s.schreiben.items())))
                 messungen: list[tuple[float, float | None]] = []
                 self._abweichend = {}
+                self._gelesen = {}
                 await self._takt(lambda s=s: self._runde(s.schreiben), self.schritt_s, s.name, messungen)
                 if SOLLWERT in s.schreiben:
                     letzter_sollwert = s.schreiben[SOLLWERT]
                 erg, grund, mitte = KG.urteil(s.name, vorher_w, KG.zweite_haelfte(messungen, self.schritt_s))
                 mehr = {"zurueck_abweichend": {str(r): v for r, v in self._abweichend.items()}} if self._abweichend else {}
+                if self._gelesen:
+                    mehr["zurueck_gelesen"] = KG.gelesen_bereich(self._gelesen)
                 self._eintrag(s.name, erg, grund, geschrieben={str(r): w for r, w in s.schreiben.items()},
                               vorher_w=vorher_w, mittel_w=mitte, messungen=len(messungen), **mehr)
             # Zurück auf automatisch: nichts mehr schreiben, Wartezeit + Nachlauf abwarten, dann messen

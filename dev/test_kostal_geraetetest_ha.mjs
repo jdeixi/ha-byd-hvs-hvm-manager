@@ -145,6 +145,11 @@ check("Grenzen 500 W: folgt", erg.grenzen === "folgt", J(P.find((p) => p.schritt
 check("Netzladen 500 W: folgt", erg.netzladen === "folgt", J(P.find((p) => p.schritt === "netzladen")));
 check("Entladen 500 W: folgt", erg.entladen === "folgt", J(P.find((p) => p.schritt === "entladen")));
 check("Zurück auf automatisch: folgt", erg.zurueck === "folgt", J(P.find((p) => p.schritt === "zurueck")));
+// Z-091: Jeder Schritt notiert, was die Register beim Zurücklesen zeigten (der Nachbau zeigt genau das Geschriebene)
+const gl = (name) => (P.find((p) => p.schritt === name) || {}).zurueck_gelesen;
+check("Protokoll: zurückgelesen je Schritt (Grenzen 1038/1040 = 500, Netzladen 1034 = −500)",
+  J(gl("grenzen")) === J({ 1038: [500, 500], 1040: [500, 500] }) && J((gl("netzladen") || {})[1034]) === J([-500, -500])
+  && Object.keys(gl("netzladen") || {}).length === 3 && J((gl("laden_sperren") || {})[1038]) === J([0, 0]), J({ grenzen: gl("grenzen"), netzladen: gl("netzladen"), laden_sperren: gl("laden_sperren") }));
 n = await nachbau();
 const regs = new Set(n.geschrieben_werte.map(([reg]) => reg));
 check("nur 1034/1038/1040 geschrieben, 1034 höchstens 500 W", [...regs].every((g) => [1034, 1038, 1040].includes(g)) &&

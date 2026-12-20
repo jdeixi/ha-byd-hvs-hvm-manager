@@ -189,6 +189,24 @@ class Zuruecklesen(unittest.TestCase):
         self.assertFalse(KG.zurueck_ok(1038, 500.0, 1.0e30))
 
 
+class GelesenImProtokoll(unittest.TestCase):
+    """Z-091: Jeder Schritt notiert, was 1034/1038/1040 beim Zurücklesen zeigten (kleinster–größter Wert)."""
+
+    def test_bereich(self):
+        b = KG.gelesen_bereich({1040: [500.0, 500.04, None], 1038: [None, None], 1034: [-499.6, -500.2]})
+        self.assertEqual(list(b), ["1034", "1038", "1040"])
+        self.assertEqual(b, {"1034": [-500.2, -499.6], "1038": None, "1040": [500.0, 500.0]})
+
+    def test_text(self):
+        self.assertEqual(KG.gelesen_text({"1038": [500.0, 500.0], "1040": [498.2, 500.0], "1034": None}),
+                         "1038 = 500, 1040 = 498–500, 1034 = –")
+        self.assertEqual(KG.gelesen_text({}), "")
+
+    def test_text_deutsch_englisch(self):
+        self.assertEqual(KG.text("zurueck_gelesen", True), "zurückgelesen")
+        self.assertEqual(KG.text("zurueck_gelesen", False), "read back")
+
+
 class Urteil(unittest.TestCase):
     def test_netzladen_entladen(self):
         self.assertEqual(KG.urteil("netzladen", 0.0, [-490, -500, -510])[:2], ("folgt", None))
