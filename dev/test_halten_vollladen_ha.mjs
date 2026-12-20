@@ -64,7 +64,7 @@ for (const [dom, cfg] of [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 
   ["input_text", { name: "akku_winter_schonung_werte", max: 120 }], ["input_boolean", { name: "akku_kalibrierhilfe_eingriff" }],
   ["input_select", { name: "akku_ausgleich", options: STUFEN }], ["input_text", { name: "akku_ausgleich_merker", max: 255 }],
   ["input_select", { name: "akku_vollladen", options: ["Aus", "Nur erinnern", "Aktiv"] }],
-  ["input_number", { name: "akku_vollladen_tage", min: 3, max: 60, step: 1, mode: "box" }],
+  ["input_number", { name: "akku_vollladen_tage", min: 1, max: 60, step: 1, mode: "box" }],  // wie 1.x ab 1.70.0 (B-155: ab 1 Tag)
   ["input_datetime", { name: "akku_zuletzt_voll", has_date: true, has_time: true }],
   ["input_boolean", { name: "akku_vollladen_eingriff" }], ["input_text", { name: "akku_vollladen_merker", max: 200 }],
   ["input_datetime", { name: "akku_vollladen_aussetzen", has_date: true, has_time: true }],
