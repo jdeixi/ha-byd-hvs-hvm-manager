@@ -19,12 +19,13 @@ Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 
 **Bestätigt vom Tester** (seine Automationen laufen seit rund einem Jahr): Register 41259 für die Betriebsart (eine
 Register-Sammlung der Community nennt es CmpBMS.OpMod, 40236 als zweite Adresse dafür) und die Werte 1438/2289/2290,
-Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0, Auslaufen ohne Nachschreiben (auch mit
-41193 = 2506). Zwangsladen mit 2289 lädt aus dem Netz (sein 5-kW-Gerät, Firmware 4.08: 5 kW bei 10000 W in allen
-vier Grenzen); welche Richtung, entscheidet laut Tester die Betriebsart (im Test standen auch die Grenzen der
-Gegenrichtung auf 10000; 2.0 setzt dort 0 und ``FREI_W``). Mit älterer Firmware lud 2289 anderswo nicht aus dem Netz.
-**Unbestätigt:** Entladen ganz sperren mit 40799 = 0 (Begrenzen über 40799 bestätigt, Sperren in der Community üblich)
-und ``FREI_W`` als offene Grenze in der Automatik (der Tester schreibt dort 5000 bei 5 kW) – vor Stufe 4 klären.
+Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0, Entladen sperren mit 40799 = 0, Auslaufen
+ohne Nachschreiben (auch mit 41193 = 2506). Zwangsladen mit 2289 lädt aus dem Netz (sein 5-kW-Gerät, Firmware 4.08:
+5 kW bei 10000 W in allen vier Grenzen); welche Richtung, entscheidet laut Tester die Betriebsart (im Test standen auch
+die Grenzen der Gegenrichtung auf 10000; 2.0 setzt dort 0 und ``FREI_W``). Mit älterer Firmware lud 2289 anderswo nicht
+aus dem Netz.
+**Unbestätigt:** nur ``FREI_W`` als offene Grenze in der Automatik (der Tester schreibt dort 5000 bei 5 kW) – vor
+Stufe 4 klären.
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
