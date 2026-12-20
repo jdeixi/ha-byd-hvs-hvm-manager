@@ -16,8 +16,9 @@ Behoben:
   Leistung mal der Anzahl Türme, wie in der Karte angezeigt. Ein im Dialog eingetragener Sensor geht weiter vor.
 - Kostal-Gerätetest (Test): „Netzladen“ und „Entladen“ heißen jetzt „nicht prüfbar“, wenn der Akku vor dem Test schon
   mit 200–800 W lud bzw. entlud, nachts etwa mit der Hauslast. Bisher konnte dann „folgt“ herauskommen, obwohl der
-  Kostal nichts tat. Die Anleitung sagt jetzt, wo die Wartezeit (Timeout) der externen Steuerung steht, und warnt vor der
-  Wartezeit unter „Anfahrbedingungen“ (die gilt nach einem Netzfehler).
+  Kostal nichts tat. Anleitung und Dialog nennen jetzt das Feld der Wartezeit: „Timeout ext. Batteriesteuerung [s]“
+  direkt unter „Batteriesteuerung“. Die Anleitung warnt vor der Wartezeit unter „Anfahrbedingungen“ (die gilt nach
+  einem Netzfehler).
 
 Geändert:
 

@@ -354,13 +354,13 @@ Without the tick "Grid charging is allowed for me" 2.0 skips the step "Grid char
 
 Before the test:
 
-1. On the Kostal, set battery control to **"external via Modbus (TCP)"**. This usually needs the installer access in
-   the web portal. The **timeout** of the external control is there too: that long after the last command, the Kostal
-   regulates by itself again. It is in the battery settings next to "externally via Modbus (TCP)", often only once
-   "external" is selected, named "Timeout of ext. battery control" or "external battery control timeout". We do not
-   know yet whether the G1 has this field. Do **not** use the waiting time under grid and system protection → start-up
-   conditions: that one applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every
-   10 seconds.
+1. On the Kostal, set battery control to **"external via protocol (Modbus TCP)"**. This usually needs the installer
+   access in the web portal. The **timeout** of the external control is there too: that long after the last command,
+   the Kostal regulates by itself again. It is in the battery settings right below "Battery control", named roughly
+   **"Timeout of ext. battery control [s]"** (German portal: „Timeout ext. Batteriesteuerung [s]“). The field only
+   appears once external control via protocol (Modbus TCP) is selected (seen on a Plenticore G1 with UI 01.30, set to
+   180 s there). Do **not** use the waiting time under grid and system protection → start-up conditions: that one
+   applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every 10 seconds.
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the
@@ -371,7 +371,7 @@ The test:
 1. Button **Start Kostal read probe**, wait for "passed".
 2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at least
    5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus. Otherwise a message says what is missing.
-3. With the defaults the test takes about 12 minutes plus the timeout. The sensor shows the step, its attributes the
+3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows the step, its attributes the
    log with the measured power, the logbook every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
    once, then nothing. The same happens if the state of charge goes below 25 % or above 85 %, the Kostal refuses a

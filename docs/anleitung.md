@@ -360,13 +360,14 @@ bei einer gleichmäßigen Last um 1 kW, z. B. einem Heizlüfter. Ohne das Häkch
 
 Vor dem Test:
 
-1. Am Kostal die Batteriesteuerung auf **„extern über Modbus (TCP)“** stellen. Das geht meist nur mit dem
+1. Am Kostal die Batteriesteuerung auf **„Extern über Protokoll (Modbus TCP)“** stellen. Das geht meist nur mit dem
    Installateur-Zugang im Web-Portal. Dort steht auch die **Wartezeit** (Timeout) der externen Steuerung: So lange nach
-   dem letzten Befehl regelt der Kostal wieder selbst. Sie steht in den Batterie-Einstellungen bei „extern über Modbus
-   (TCP)“, oft erst, wenn „extern“ gewählt ist. In der englischen Oberfläche heißt sie „Timeout of ext. battery control“
-   oder „external battery control timeout“. Ob der G1 dieses Feld hat, wissen wir noch nicht. **Nicht** die Wartezeit
-   unter „Netz- und Anlagenschutz → Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens
-   30 Sekunden, weil es alle 10 Sekunden neu schreibt.
+   dem letzten Befehl regelt der Kostal wieder selbst. Sie steht in den Batterie-Einstellungen direkt unter
+   „Batteriesteuerung“ und heißt **„Timeout ext. Batteriesteuerung [s]“**. Das Feld erscheint erst, wenn „Extern über
+   Protokoll (Modbus TCP)“ gewählt ist (so am Plenticore G1 mit Oberfläche 01.30, dort z. B. 180 s). In der englischen
+   Oberfläche heißt es etwa „Timeout of ext. battery control“. **Nicht** die Wartezeit unter „Netz- und Anlagenschutz →
+   Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens 30 Sekunden, weil es alle
+   10 Sekunden neu schreibt.
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
 3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Wartezeit
@@ -377,7 +378,7 @@ Der Test:
 1. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“.
 2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und mindestens
    5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus steht. Sonst sagt eine Meldung, was fehlt.
-3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit. Der Sensor zeigt den Schritt, die Attribute das
+3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit (mit 180 s etwa 15 Minuten). Der Sensor zeigt den Schritt, die Attribute das
    Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
 4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die
    Grenzen von vorher und dann nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Kostal
