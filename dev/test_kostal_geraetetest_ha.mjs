@@ -129,7 +129,8 @@ check("… Nachbau hat nichts übernommen", J(n.befehl) === "{}" && n.geschriebe
 await dienst("kostal_wr", "zuruecksetzen");
 
 // ---- ganzer Lauf ----
-await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30 });
+// Akku lädt vorher mit 1500 W (ab Werk 800 W): bei 200–800 W wäre „Netzladen −500“ nicht prüfbar (wie_vorher)
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, werte: { 582: ["s16", -1500] } });
 check("Probe neu", !!(await neueProbe()));
 const t1 = await haJetzt();
 x = await starten();
@@ -138,7 +139,7 @@ s = await bis(async () => { const z = await zustand(SENSOR); return z && z.state
 const P = s ? s.attributes.protokoll : [];
 const erg = Object.fromEntries(P.map((p) => [p.schritt, p.ergebnis]));
 check("ganzer Lauf: fertig", s && s.state === "fertig", s ? `${s.state} ${J(P.slice(-1))}` : "läuft noch");
-check("Laden sperren: folgt (lud vorher mit 800 W)", erg.laden_sperren === "folgt", J(P.find((p) => p.schritt === "laden_sperren")));
+check("Laden sperren: folgt (lud vorher mit 1500 W)", erg.laden_sperren === "folgt", J(P.find((p) => p.schritt === "laden_sperren")));
 check("Entladen sperren: nicht prüfbar (entlud vorher nicht)", erg.entladen_sperren === "nicht_pruefbar", J(P.find((p) => p.schritt === "entladen_sperren")));
 check("Grenzen 500 W: folgt", erg.grenzen === "folgt", J(P.find((p) => p.schritt === "grenzen")));
 check("Netzladen 500 W: folgt", erg.netzladen === "folgt", J(P.find((p) => p.schritt === "netzladen")));

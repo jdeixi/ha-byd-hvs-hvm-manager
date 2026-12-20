@@ -14,6 +14,10 @@ Behoben:
   „Towers“ von byd_hvs jetzt wie die Karten, auch wenn seine ID die Seriennummer enthält. Bisher galt dann still ein
   Turm, bis der Sensor im Dialog stand. Wer mehrere Türme hat und „je Turm“ eingeschaltet hat, bekommt dadurch die
   Leistung mal der Anzahl Türme, wie in der Karte angezeigt. Ein im Dialog eingetragener Sensor geht weiter vor.
+- Kostal-Gerätetest (Test): „Netzladen“ und „Entladen“ heißen jetzt „nicht prüfbar“, wenn der Akku vor dem Test schon
+  mit 200–800 W lud bzw. entlud, nachts etwa mit der Hauslast. Bisher konnte dann „folgt“ herauskommen, obwohl der
+  Kostal nichts tat. Die Anleitung sagt jetzt, wo die Wartezeit (Timeout) der externen Steuerung steht, und warnt vor der
+  Wartezeit unter „Anfahrbedingungen“ (die gilt nach einem Netzfehler).
 
 Geändert:
 

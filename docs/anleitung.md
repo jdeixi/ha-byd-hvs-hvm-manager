@@ -352,14 +352,21 @@ Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritt
 | Entladen 500 W | Sollwert +500 W | der Akku mit 250–800 W entlädt |
 | Zurück auf automatisch | nichts mehr | der Kostal nach seiner Wartezeit wieder selbst regelt |
 
-Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht prüfbar“ (beim Entladen genauso). Ohne das
-Häkchen „Netzladen ist bei mir erlaubt“ lässt 2.0 den Schritt „Netzladen“ aus.
+Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht prüfbar“ (beim Entladen genauso). Lag die
+Akkuleistung vor dem Test schon nahe an 500 W (200–800 W laden bzw. entladen), sind „Netzladen“ bzw. „Entladen“ nicht
+prüfbar: Befolgen sähe dann aus wie Nichtstun. Nachts entlädt der Akku mit der Hauslast. Am klarsten wird das Ergebnis
+bei einer gleichmäßigen Last um 1 kW, z. B. einem Heizlüfter. Ohne das Häkchen „Netzladen ist bei mir erlaubt“ lässt
+2.0 den Schritt „Netzladen“ aus.
 
 Vor dem Test:
 
 1. Am Kostal die Batteriesteuerung auf **„extern über Modbus (TCP)“** stellen. Das geht meist nur mit dem
-   Installateur-Zugang im Web-Portal. Dort steht auch die **Wartezeit** der externen Steuerung: So lange nach dem letzten
-   Befehl regelt der Kostal wieder selbst. 2.0 braucht mindestens 30 Sekunden, weil es alle 10 Sekunden neu schreibt.
+   Installateur-Zugang im Web-Portal. Dort steht auch die **Wartezeit** (Timeout) der externen Steuerung: So lange nach
+   dem letzten Befehl regelt der Kostal wieder selbst. Sie steht in den Batterie-Einstellungen bei „extern über Modbus
+   (TCP)“, oft erst, wenn „extern“ gewählt ist. In der englischen Oberfläche heißt sie „Timeout of ext. battery control“
+   oder „external battery control timeout“. Ob der G1 dieses Feld hat, wissen wir noch nicht. **Nicht** die Wartezeit
+   unter „Netz- und Anlagenschutz → Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens
+   30 Sekunden, weil es alle 10 Sekunden neu schreibt.
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
 3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Wartezeit

@@ -57,6 +57,7 @@ PROBE_MAX_ALTER_S = 600
 ENTLADEN_ABSTAND = 10  # Punkte über 1042
 START_ABSTAND = 5  # beim Start mindestens so viele Punkte über 1042: darunter lädt der Kostal selbst nach (Kostal G1: 28 % < 40 %)
 GRENZE_MIN_W = LEISTUNG_W  # 1038/1040 von vorher mindestens so hoch, sonst sind 500 W keine Grenze
+NAH_W = 300.0  # so nah am Befehl (W) ist die Leistung von vorher nicht von „folgt“ zu unterscheiden
 TOL_W = 50.0  # Toleranz beim Zurücklesen und beim Urteil „gesperrt“
 
 FOLGT, FOLGT_NICHT, NICHT_PRUEFBAR, UEBERSPRUNGEN, ABGEBROCHEN = (
@@ -117,6 +118,7 @@ TEXTE: dict[str, tuple[str, str]] = {
     "unklar": ("die Leistung passt weder zu vorher noch zum letzten Befehl",
                "the power matches neither the earlier value nor the last command"),
     "gleich": ("der letzte Befehl lag zu nah an der Leistung von vorher", "the last command was too close to the earlier power"),
+    "wie_vorher": ("die Akku-Leistung lag vorher schon nahe am Befehl", "battery power was already close to the command before"),
     "haelt_noch": ("der Wechselrichter hält noch den letzten Befehl", "the inverter still holds the last command"),
     # Gründe: Abbruch
     "knopf": ("Knopf „abbrechen“", "“abort” button"),
@@ -255,11 +257,14 @@ def urteil(name: str, vorher_w: float | None, messungen: list[float]) -> tuple[s
     if m is None:
         return NICHT_PRUEFBAR, "keine_messung", None
     p = LEISTUNG_W
-    if name == NETZLADEN:
-        return (FOLGT if -1.6 * p <= m <= -0.5 * p else FOLGT_NICHT), None, m
-    if name == ENTLADEN:
-        return (FOLGT if 0.5 * p <= m <= 1.6 * p else FOLGT_NICHT), None, m
     v = vorher_w
+    if name in (NETZLADEN, ENTLADEN):
+        # Lag der Akku vorher schon nahe am Befehl (nachts entlädt er mit der Hauslast), sähe Befolgen aus wie Nichtstun
+        if v is not None and abs(v - (-p if name == NETZLADEN else p)) <= NAH_W:
+            return NICHT_PRUEFBAR, "wie_vorher", m
+        if name == NETZLADEN:
+            return (FOLGT if -1.6 * p <= m <= -0.5 * p else FOLGT_NICHT), None, m
+        return (FOLGT if 0.5 * p <= m <= 1.6 * p else FOLGT_NICHT), None, m
     if name == LADEN_SPERREN:
         if v is None or v > -2 * TOL_W:
             return NICHT_PRUEFBAR, "lud_nicht", m
@@ -281,7 +286,7 @@ def urteil_zurueck(vorher_w: float | None, letzter_sollwert: float | None,
     m = _mitte(messungen)
     if m is None or vorher_w is None:
         return NICHT_PRUEFBAR, "keine_messung", m
-    nah = 300.0
+    nah = NAH_W
     if letzter_sollwert is not None:
         if abs(vorher_w - letzter_sollwert) <= nah:
             return NICHT_PRUEFBAR, "gleich", m

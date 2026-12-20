@@ -197,6 +197,21 @@ class Urteil(unittest.TestCase):
         self.assertEqual(KG.urteil("entladen", 0.0, [480, 500, 520])[0], "folgt")
         self.assertEqual(KG.urteil("entladen", 0.0, [-500, -500])[0], "folgt_nicht")
 
+    def test_wie_vorher(self):
+        # nachts entlädt der Akku mit der Hauslast: bei 200–800 W sähe „Entladen +500“ befolgt aus, auch wenn nichts geschah
+        self.assertEqual(KG.urteil("entladen", 400.0, [400, 410])[:2], ("nicht_pruefbar", "wie_vorher"))
+        self.assertEqual(KG.urteil("entladen", 800.0, [500])[:2], ("nicht_pruefbar", "wie_vorher"))
+        self.assertEqual(KG.urteil("entladen", 200.0, [500])[:2], ("nicht_pruefbar", "wie_vorher"))
+        self.assertEqual(KG.urteil("entladen", 801.0, [500])[:2], ("folgt", None))
+        self.assertEqual(KG.urteil("entladen", 1000.0, [500, 490])[:2], ("folgt", None))  # gleichmäßige Last 1 kW
+        self.assertEqual(KG.urteil("entladen", 1000.0, [1000, 990])[0], "folgt_nicht")
+        self.assertEqual(KG.urteil("entladen", None, [500])[:2], ("folgt", None))
+        # tagsüber lädt der Akku aus PV mit 200–800 W: „Netzladen −500“ genauso
+        self.assertEqual(KG.urteil("netzladen", -800.0, [-800])[:2], ("nicht_pruefbar", "wie_vorher"))
+        self.assertEqual(KG.urteil("netzladen", -1500.0, [-500])[:2], ("folgt", None))
+        self.assertEqual(KG.urteil("netzladen", 400.0, [-500])[:2], ("folgt", None))  # nachts: weit weg
+        self.assertIn("wie_vorher", KG.TEXTE)
+
     def test_laden_sperren(self):
         self.assertEqual(KG.urteil("laden_sperren", -800.0, [0, -10, 5])[0], "folgt")
         self.assertEqual(KG.urteil("laden_sperren", -800.0, [-790, -800])[0], "folgt_nicht")

@@ -347,13 +347,20 @@ limit). Never the minimum state of charge (1042), never settings. The steps, 2 m
 | Back to automatic | nothing any more | the Kostal regulates by itself again after its timeout |
 
 If the battery does not charge at all before "Block charging", the result is "not testable" (the same for
-discharging). Without the tick "Grid charging is allowed for me" 2.0 skips the step "Grid charging".
+discharging). If battery power before the test was already close to 500 W (charging or discharging with 200–800 W),
+"Grid charging" or "Discharging" is not testable: following the command would look like doing nothing. At night the
+battery discharges with the house load. The result is clearest with a steady load of about 1 kW, e.g. a fan heater.
+Without the tick "Grid charging is allowed for me" 2.0 skips the step "Grid charging".
 
 Before the test:
 
 1. On the Kostal, set battery control to **"external via Modbus (TCP)"**. This usually needs the installer access in
    the web portal. The **timeout** of the external control is there too: that long after the last command, the Kostal
-   regulates by itself again. 2.0 needs at least 30 seconds, because it writes again every 10 seconds.
+   regulates by itself again. It is in the battery settings next to "externally via Modbus (TCP)", often only once
+   "external" is selected, named "Timeout of ext. battery control" or "external battery control timeout". We do not
+   know yet whether the G1 has this field. Do **not** use the waiting time under grid and system protection → start-up
+   conditions: that one applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every
+   10 seconds.
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the
