@@ -8,10 +8,10 @@ Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 
 - **Fenster** (der Normalfall): Betriebsart 41259 + kleinste/größte Lade- und Entladeleistung (40793–40799) + Netz-Ziel
   (40801), immer als ganzer Satz. Grenzen und Sperren in der Betriebsart Automatik (1438): größte Leistung = Grenze, 0 =
-  gesperrt. Zwangsweise laden/entladen, laut Tester auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste =
-  größte Leistung. Läuft von selbst aus: Begrenzen wie Zwangsladen/-entladen fällt beim Tester ohne Nachschreiben in
-  die Automatik zurück (einmal gemessen: 5 min nach dem letzten Schreiben; Sunny Boy Storage laut Berichten unter
-  1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
+  gesperrt. Zwangsweise laden/entladen, auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste = größte Leistung;
+  die Richtung legt die Betriebsart fest. Läuft von selbst aus: Begrenzen wie Zwangsladen/-entladen fällt beim Tester
+  ohne Nachschreiben in die Automatik zurück (einmal gemessen: 5 min nach dem letzten Schreiben; Sunny Boy Storage laut
+  Berichten unter 1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
 - **Sollwert:** 40151 = 802 (an) / 803 (aus), 40149 = Watt (minus laden, plus entladen). Nur fürs Netzladen und Entladen
   ins Netz und nur, wenn die Probe 41193 = 2507 („Rückfallwert“) gelesen hat; sonst behielte der Wechselrichter nach
   einem Ausfall von Home Assistant den letzten Wert. Solange der Sollwert an ist, ignoriert der SMA das Fenster: Wer den
@@ -20,12 +20,11 @@ Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
 **Bestätigt vom Tester** (seine Automationen laufen seit rund einem Jahr): Register 41259 für die Betriebsart (eine
 Register-Sammlung der Community nennt es CmpBMS.OpMod, 40236 als zweite Adresse dafür) und die Werte 1438/2289/2290,
 Begrenzen über 40795/40799 in der Automatik, Laden sperren mit 40795 = 0, Auslaufen ohne Nachschreiben (auch mit
-41193 = 2506). 10000 W in kleinster = größter Leistung nimmt sein 5-kW-Gerät beim Zwangsladen/-entladen an und fährt
-5 kW.
-**Unbestätigt:** Entladen sperren mit 40799 = 0 (beim Tester nur „ähnlich“, in der Community üblich), ``FREI_W`` als
-offene Grenze in der Automatik, was beim Zwangsladen in den Registern der Gegenrichtung stehen soll (hier 0 und
-``FREI_W``), und ob 2289 auch aus dem Netz lädt (beim Tester ja, mit älterer Firmware anderswo nicht) – das muss vor
-Stufe 4 geklärt sein.
+41193 = 2506). Zwangsladen mit 2289 lädt aus dem Netz (sein 5-kW-Gerät, Firmware 4.08: 5 kW bei 10000 W in allen
+vier Grenzen); welche Richtung, entscheidet laut Tester die Betriebsart (im Test standen auch die Grenzen der
+Gegenrichtung auf 10000; 2.0 setzt dort 0 und ``FREI_W``). Mit älterer Firmware lud 2289 anderswo nicht aus dem Netz.
+**Unbestätigt:** Entladen ganz sperren mit 40799 = 0 (Begrenzen über 40799 bestätigt, Sperren in der Community üblich)
+und ``FREI_W`` als offene Grenze in der Automatik (der Tester schreibt dort 5000 bei 5 kW) – vor Stufe 4 klären.
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
