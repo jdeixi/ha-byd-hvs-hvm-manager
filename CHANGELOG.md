@@ -1,6 +1,9 @@
 # Änderungen
 
-## 2.0.0b14 (in Arbeit)
+## 2.0.0b14 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen), damit die Karte „Akku-Steuerung“ 0.55.0 kommt. Sonst ist nichts zu tun.
 
 Neu:
 
@@ -52,7 +55,6 @@ Behoben:
   das Vollladen in ihrer Zeit fällig ist. Das rechnen sie jetzt genauso wie der Wächter, ab dem Start seiner letzten
   Ladung. Sonst hätte z. B. der Zeitplan bei „alle 1 Tag“ Laden & Halten gestartet, und der Wächter wäre in dieser
   Nacht nicht gestartet.
-
 - Kleinere Akkus (aus 1.x 1.68.0): Beim Lösen setzen Lade-Bremse und Kalibrierhilfe die PV-Ladebegrenzung bzw. die
   Entladebegrenzung auf die Freigabe (Vorgabe 12800 W). Die Zahlen von fronius_modbus lassen aber höchstens die
   Bezugsleistung des Akkus zu. Bei kleineren Akkus lehnte Home Assistant den Wert ab, und die Zahl blieb auf dem
