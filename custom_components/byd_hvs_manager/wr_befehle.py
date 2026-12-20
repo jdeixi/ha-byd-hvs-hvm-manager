@@ -29,8 +29,6 @@ HINWEISE = {
     "probe_nicht_bestanden": ("die Lese-Probe ist nicht bestanden", "the read probe has not passed"),
     "steuerung_nicht_verfuegbar": ("der Wechselrichter meldet die Steuerung als nicht verfügbar (31061)",
                                    "the inverter reports control as not available (31061)"),
-    "sollwert_braucht_rueckfallwert": ("das geht nur mit Sollwert, und den nutzt 2.0 nur bei 41193 = 2507 (Rückfallwert)",
-                                       "this needs the setpoint, which 2.0 only uses with 41193 = 2507 (fallback value)"),
     "leistung_fehlt": ("dafür fehlt die Leistung in Watt", "the power in watts is missing"),
 }
 
