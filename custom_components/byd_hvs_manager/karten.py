@@ -12,6 +12,10 @@ der Integration gleich bleibt. Die Karten selbst lädt der Lader mit ihrer eigen
 
 Den statischen Pfad kann man nicht abmelden; den Lader schon. Wird der Eintrag entladen, kommt der Lader beim nächsten
 Neuladen der Seite nicht mehr mit.
+
+Gepackt (Z-090, ``karten_packen.py``): Vor dem Anmelden des Pfads fliegt jede ``.gz`` raus, die nicht zu ihrer ``.js``
+passt; danach legt ein Hintergrund-Job die fehlenden an. Schlägt das Aufräumen fehl, wird der Pfad nicht angemeldet
+(lieber keine Karten als eine alte Fassung).
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 
+from . import karten_packen
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,11 +60,27 @@ async def async_an(hass: HomeAssistant) -> str | None:
         _LOGGER.warning("Karten fehlen im Ordner der Integration (%s) – sie werden nicht geladen", ORDNER)
         return None
     if not hass.data.get(_PFAD):
+        # Z-090: erst alte/kaputte .gz weg (aiohttp nähme sie ungeprüft), dann anmelden, dann im Hintergrund packen
+        try:
+            weg = await hass.async_add_executor_job(karten_packen.aufraeumen, ORDNER)
+        except OSError as err:
+            _LOGGER.error("Karten: alte gepackte Dateien in %s lassen sich nicht löschen (%s) – Karten werden nicht geladen",
+                          ORDNER, err)
+            return None
+        if weg:
+            _LOGGER.debug("Karten: %d gepackte Dateien passten nicht mehr und sind gelöscht: %s", len(weg), ", ".join(weg))
         await hass.http.async_register_static_paths([StaticPathConfig(URL_BASIS, str(ORDNER), False)])
         hass.data[_PFAD] = True
+        hass.async_create_background_task(_packen(hass), f"{DOMAIN}_karten_packen")
     url = f"{URL_BASIS}/{LADER}?v={await hass.async_add_executor_job(_stempel)}"
     add_extra_js_url(hass, url)
     return url
+
+
+async def _packen(hass: HomeAssistant) -> None:
+    neu = await hass.async_add_executor_job(karten_packen.packen, ORDNER)
+    if neu:
+        _LOGGER.debug("Karten: %d Dateien gepackt: %s", len(neu), ", ".join(neu))
 
 
 def aus(hass: HomeAssistant, url: str | None) -> None:

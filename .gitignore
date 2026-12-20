@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+# Z-090: gepackte Karten entstehen erst in Home Assistant (karten_packen.py)
+custom_components/byd_hvs_manager/frontend/*.js.gz
+custom_components/byd_hvs_manager/frontend/.packen-*.tmp
