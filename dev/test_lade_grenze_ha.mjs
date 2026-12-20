@@ -413,7 +413,7 @@ await svc("byd_hvs", "nachbau_setzen", { werte: { towers: 2 } });
 await ha.callWS({ type: "config/entity_registry/update", entity_id: BT, new_entity_id: BT_SN });
 check("Türme: umbenannt wie mit Seriennummer", (await bis(async () => (await wert(BT_SN)) === "2" && !(await zustand(BT)),
   20000)) !== null, J({ sn: await wert(BT_SN), alt: await wert(BT) }));
-check("Türme: Dialog ohne eigenen Sensor", (await bremsen("aktiv", "aus", LB_EIGEN, { lg_tuerme: "" })).type === "create_entry");
+check("Türme: Dialog ohne eigenen Sensor (Feld leer)", (await bremsen("aktiv", "aus", LB_EIGEN)).type === "create_entry");
 f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "bremsen" });
 check("Türme: Dialog schlägt den gefundenen Sensor vor", J(f.data_schema || []).includes(BT_SN), "");
