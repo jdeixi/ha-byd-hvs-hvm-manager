@@ -208,6 +208,7 @@ M = [
  ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(c, v, last, 3):'),
  ('neuer_versuch(vw, e.neuer_versuch)', '3'),
  ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch({}, 3)'),
+ ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch(vw, 3)'),  # 1.x 70ed7af: ohne n gilt die Eingabe bzw. die Einstellung des Wächters
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

@@ -133,6 +133,7 @@ M = [
  ('skip <= c and not gesperrt_zur(c, v, last, n):', 'skip <= c and not gesperrt_zur(c, v, last, 3):'),
  ('neuer_versuch(werte, self.e.neuer_versuch)', '3'),
  ('neuer_versuch(werte, self.e.neuer_versuch)', 'neuer_versuch({}, 3)'),
+ ('neuer_versuch(werte, self.e.neuer_versuch)', 'neuer_versuch(werte, 3)'),  # 1.x 70ed7af: ohne n gilt die Eingabe bzw. die Einstellung des Wächters
 ]
 
 # Gleichwertig: Ohne lesbaren Schalter verlangt jeder Zweig ohnehin „on“ oder „off“; „Aus“ erreicht Zweig 2 nie (die

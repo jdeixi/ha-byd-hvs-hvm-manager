@@ -117,7 +117,8 @@ def fabrik(e, sprache):
                           ziel=ZIEL, modus=MODUS, voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
                           voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
                           voll_merker=V_MERKER)
-    return ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=e.get("full_check_time", "01:00:00"), sprache=sprache))
+    return ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=e.get("full_check_time", "01:00:00"),
+                                                     neuer_versuch=e.get("full_retry_days", 3), sprache=sprache))
 
 
 def logs(s, *teile):
@@ -584,6 +585,13 @@ def szenarien():  # noqa: C901
     add("98 alle 2 Tage, „Neuer Versuch“ 1 Tag, Fehlversuch vor 26 h, voll vor 50 h: zählt ab „zuletzt voll“, setzt aus", 5,
         c_aus_voll, **fehl(26 * 3600, 1, "2.0", v_zuletzt=PZ - 50 * 3600))
     add("99 Fehlversuch vor 2 Tagen, Vollladen nur „Erinnern“: startet", 5, c_startet, **fehl(2 * TAG, v_stufe="Erinnern"))
+    # 1.x 70ed7af: ohne Feinwert n gilt die Eingabe „Neuer Versuch“ (in 2.0 die Einstellung des Wächters)
+    add("100 Eingabe „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 5, c_aus_voll,
+        **fehl(25 * 3600, eingaben={**PZE, "full_retry_days": 1}))
+    add("101 Eingabe „Neuer Versuch“ 5 Tage, Fehlversuch vor 4 Tagen: startet", 5, c_startet,
+        **fehl(4 * TAG, eingaben={**PZE, "full_retry_days": 5}))
+    add("102 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 5, c_startet,
+        **fehl(2 * TAG, 3, eingaben={**PZE, "full_retry_days": 1}))
     return R
 
 

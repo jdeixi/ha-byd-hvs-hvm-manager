@@ -126,7 +126,8 @@ def fabrik(e, sprache):
     return WS.WinterSchonung(r, WS.WinterEinstellungen(
         spannung=e.get("cell_voltage", vorgabe.spannung), max_soc=e.get("max_soc", vorgabe.max_soc),
         stunden=e.get("low_hours", vorgabe.stunden), ziel=e.get("target", vorgabe.ziel), halten=e.get("hold_hours", vorgabe.halten),
-        pruefzeit=e.get("full_check_time", vorgabe.pruefzeit), sprache=sprache))
+        pruefzeit=e.get("full_check_time", vorgabe.pruefzeit), neuer_versuch=e.get("full_retry_days", vorgabe.neuer_versuch),
+        sprache=sprache))
 
 
 def logs(s, *teile):
@@ -526,6 +527,12 @@ def szenarien():  # noqa: C901, PLR0915
     add("119 „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 11, c11, **fehl(25 * STD, 1))
     add("120 „Neuer Versuch“ Unsinn („x“) gilt als 3 Tage, Fehlversuch vor 2 Tagen: startet", 11, c_start, **fehl(2 * TAG, "x"))
     add("121 „Neuer Versuch“ 20 gilt als 14, Fehlversuch vor 15 Tagen: setzt aus", 11, c11, **fehl(15 * TAG, 20, "14.0"))
+    # 1.x 70ed7af: ohne Feinwert n gilt die Eingabe „Neuer Versuch“ (in 2.0 die Einstellung des Wächters)
+    add("122 Eingabe „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 11, c11, **fehl(25 * STD, eingaben={"full_retry_days": 1}))
+    add("123 Eingabe „Neuer Versuch“ 5 Tage, Fehlversuch vor 4 Tagen: startet", 11, c_start,
+        **fehl(4 * TAG, eingaben={"full_retry_days": 5}))
+    add("124 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 11, c_start,
+        **fehl(2 * TAG, 3, eingaben={"full_retry_days": 1}))
     return R
 
 

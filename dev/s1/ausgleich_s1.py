@@ -156,7 +156,7 @@ def fabrik(e, sprache):
           "window_cell_min": "fenster_zelle", "window_spread_min": "fenster_spreizung", "end_spread": "ende_spreizung",
           "end_minutes": "ende_minuten", "check_minutes": "pruef_minuten", "hold_cell_min": "halte_zelle",
           "cell_max_abort": "zelle_abbruch", "soc_abort": "soc_abbruch", "top_hours": "oben_stunden",
-          "full_check_time": "pruefzeit"}
+          "full_check_time": "pruefzeit", "full_retry_days": "neuer_versuch"}
     return AG.Ausgleich(r, AG.AusgleichEinstellungen(sprache=sprache, **{n: e.get(k, getattr(v, n)) for k, n in zu.items()}))
 
 
@@ -674,6 +674,13 @@ def szenarien():  # noqa: C901, PLR0915
     add_s("163 „Neuer Versuch“ Unsinn („x“) gilt als 3 Tage, Fehlversuch vor 2 Tagen: startet", 2, startet,
           **fehl(2 * TAG, "x", lh=False))
     add_s("164 „Neuer Versuch“ 20 gilt als 14, Fehlversuch vor 15 Tagen: setzt aus", 2, c_aus(*VOLL), **fehl(15 * TAG, 20, "14.0"))
+    # 1.x 70ed7af: ohne Feinwert n gilt die Eingabe „Neuer Versuch“ (in 2.0 die Einstellung des Wächters)
+    add_s("165 Eingabe „Neuer Versuch“ 1 Tag, Fehlversuch vor 25 h: setzt aus", 2, c_aus(*VOLL),
+          **fehl(25 * STD, eingaben={"full_retry_days": 1}))
+    add_s("166 Eingabe „Neuer Versuch“ 5 Tage, Fehlversuch vor 4 Tagen: startet", 2, startet,
+          **fehl(4 * TAG, eingaben={"full_retry_days": 5}, lh=False))
+    add_s("167 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 2, startet,
+          **fehl(2 * TAG, 3, eingaben={"full_retry_days": 1}, lh=False))
     return R
 
 
