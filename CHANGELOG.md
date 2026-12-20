@@ -24,7 +24,7 @@ Geändert:
 
 - Karten laden schneller: 2.0 legt beim Start im eigenen Ordner gepackte Kopien der Karten an (`.js.gz`). Der Browser
   holt so etwa 1 MB statt 3,4 MB, die Karten selbst bleiben gleich. Passt eine gepackte Kopie nicht mehr zu ihrer Karte,
-  etwa nach einem Update, löscht 2.0 sie vor dem Ausliefern und packt neu. Ist der Ordner schreibgeschützt, geht alles
+  etwa nach einem Update, löscht 2.0 sie beim nächsten Start und packt neu. Ist der Ordner schreibgeschützt, geht alles
   ungepackt raus wie bisher.
 - Karten aus 1.x v1.71.1: Akku-Steuerung 0.55.1 (Sperre „Neuer Versuch“ im Fahrplan, „Halten bis“ als Zahlenfelder) und
   Akku-Zellen 0.53.1 („bis“ als Zahlenfelder). Die Datumsauswahl des Browsers konnte die Home-Assistant-App am Mac zum

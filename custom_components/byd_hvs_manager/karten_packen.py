@@ -8,7 +8,8 @@ Die ``.gz`` stehen nicht im Repository. 2.0 legt sie beim Start im eigenen Ordne
 
 - ``aufraeumen(ordner)`` läuft vor dem Anmelden des Pfads. Jede ``.gz``, die nicht genau ihre ``.js`` enthält, deren
   ``.js`` fehlt oder die kaputt ist, wird gelöscht, dazu liegengebliebene Zwischendateien. Nach einem Update (Marketplace
-  oder von Hand kopiert) kann so nie eine alte Fassung gepackt ausgeliefert werden.
+  oder von Hand kopiert) geht so ab dem Neustart, den das Update ohnehin braucht, keine alte Fassung mehr gepackt raus.
+  Bis dahin liefert aiohttp die alte ``.gz`` – passend zum noch laufenden alten Python-Teil.
 - ``packen(ordner)`` legt danach die fehlenden an, im Hintergrund. Bis dahin geht die ``.js`` ungepackt raus. Jede
   ``.gz`` entsteht erst als Zwischendatei und wird dann umbenannt, ist also nie halb geschrieben.
 
