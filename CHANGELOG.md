@@ -8,8 +8,8 @@ Behoben:
   wieder (Standard 3 Tage). Zeitplan, Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis wussten das
   nicht. Sie hielten das Vollladen weiter für fällig und setzten in den Nächten dazwischen umsonst aus. Jetzt rechnen sie
   die Sperre zur Prüfzeit mit, wie der Wächter (aus 1.x 1.71.1). Die Tage kommen aus den Feineinstellungen der Karte,
-  sonst aus dem Dialog des Vollladens. Die Karte „Akku-Steuerung“ 0.55.0 zeigt in dieser Zeit noch „lädt um …“; das
-  ändert erst ihre nächste Fassung aus 1.x.
+  sonst aus dem Dialog des Vollladens. Die Karte „Akku-Steuerung“ 0.55.1 rechnet die Sperre im Fahrplan mit (ohne
+  Feinwert mit 3 Tagen, auch wenn im Dialog etwas anderes steht).
 - Anzahl Türme: Lade-Grenze und Sanftes Netzladen („je Turm“), Kalibrierhilfe und das BMS-Log finden den Sensor
   „Towers“ von byd_hvs jetzt wie die Karten, auch wenn seine ID die Seriennummer enthält. Bisher galt dann still ein
   Turm, bis der Sensor im Dialog stand. Wer mehrere Türme hat und „je Turm“ eingeschaltet hat, bekommt dadurch die
@@ -21,6 +21,10 @@ Behoben:
 
 Geändert:
 
+- Karten aus 1.x v1.71.1: Akku-Steuerung 0.55.1 (Sperre „Neuer Versuch“ im Fahrplan, „Halten bis“ als Zahlenfelder) und
+  Akku-Zellen 0.53.1 („bis“ als Zahlenfelder). Die Datumsauswahl des Browsers konnte die Home-Assistant-App am Mac zum
+  Absturz bringen. Das Werkzeug zum Holen der Karten weist jetzt auch Datumsfelder des Browsers ab, nicht nur
+  Uhrzeitfelder.
 - SMA „Nur beobachten“ (Test): 2.0 rechnet jetzt mit der Betriebsart (41259) und den Lade- und Entladegrenzen
   (40793–40801), so wie ein Tester seinen Sunny Tripower Smart Energy steuert. Das Logbuch zeigt z. B. beim Laden aus
   dem Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert

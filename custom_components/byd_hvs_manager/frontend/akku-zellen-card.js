@@ -96,7 +96,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.53.0";
+const AZ_VERSION = "0.53.1";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // „⏱ Abfrage“, die zum Lernen von „Rückstand je Modul“ empfohlen wird (s, B-134): Home Assistant wartet nach jedem Auslesen
 // 10 s bis zum nächsten – kürzer als 20 s bringt darum nur bei kleinen Akkus mehr Werte, aber überall mehr Last
@@ -279,6 +279,144 @@ function azT(lang, key, vars) {
 }
 
 const azEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// <az-datum> (0.53.1, B-158 Teil 2): Datum mit Uhrzeit ohne Auswahl des Systems. Das Feld des Browsers (input, Typ datetime-local)
+// öffnet in der Home-Assistant-App am Mac eine Datumsauswahl (UIDatePicker), die es dort nicht gibt – die App stürzt ab. Darum
+// Zahlenfelder: Tag, Monat, Jahr (Reihenfolge und Trennzeichen wie in HA eingestellt), mit mode="datetime-local" dazu Stunde : Minute.
+// Nach außen wie das alte Feld: .value „JJJJ-MM-TT“ bzw. „JJJJ-MM-TTTHH:MM“ ("" solange unvollständig oder ungültig – den 31.02.
+// gibt es nicht), data-* am Element, Fokus auf dem Element (delegatesFocus). „input“ bei jedem neuen gültigen Wert, „change“ einmal
+// beim Verlassen oder mit Enter; unvollständig verlassen zeigt wieder den alten Wert (dazu „input“ mit ihm, falls vorher ein anderer
+// gemeldet war). Eigener Name, damit die Karte ohne die Akku-Steuerung auskommt.
+if (!customElements.get("az-datum")) customElements.define("az-datum", class extends HTMLElement {
+  static get observedAttributes() { return ["value", "mode", "order", "sep", "lang"]; }
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open", delegatesFocus: true });
+    this._v = ""; this._dirty = false; this._edit = false; this._want = null; this._out = null; this._rep = null; this._key = ""; this._f = {}; this._L = [];
+    this._build();
+  }
+  get type() { return this.getAttribute("mode") === "datetime-local" ? "datetime-local" : "date"; }
+  _build() {
+    const o = this.getAttribute("order"), ord = /^(dmy|mdy|ymd)$/.test(o || "") ? o : "dmy", dt = this.type === "datetime-local";
+    const s0 = this.getAttribute("sep"), sep = /^[./-]$/.test(s0 || "") ? s0 : ord === "mdy" ? "/" : ord === "ymd" ? "-" : ".", lang = this.getAttribute("lang") || undefined;
+    const key = [ord, sep, dt, lang].join("|");
+    if (key === this._key) return;
+    if (this._edit) { this._later = true; return; } // nicht während der Eingabe umbauen
+    this._key = key;
+    const N = { d: "day", m: "month", y: "year", h: "hour", i: "minute" }, E = { day: "day", month: "month", year: "year", hour: "hour", minute: "minute" };
+    let nm = (k) => E[k];
+    try { const D = new Intl.DisplayNames(lang, { type: "dateTimeField" }); nm = (k) => { try { return D.of(k) || E[k]; } catch (e) { return E[k]; } }; } catch (e) { /* älterer Browser */ }
+    const W = { d: 2, m: 2, y: 4, h: 2, i: 2 }, q = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const inp = (k) => `<input class="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${W[k]}" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="${q(nm(N[k]))}">`;
+    this.shadowRoot.innerHTML = `<style>:host { display: inline-flex; vertical-align: middle; max-width: 100%; }
+.tp { display: inline-flex; align-items: center; box-sizing: border-box; padding: 3px 8px; border-radius: 8px;
+  border: 1px solid var(--divider-color, rgba(127,127,127,.45)); background: var(--card-background-color, #fff); }
+.tp:focus-within { border-color: var(--primary-color); }
+input { width: 2.1em; box-sizing: border-box; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 15px;
+  text-align: center; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+input.y { width: 3.3em; }
+input:focus { outline: none; background: rgba(var(--rgb-primary-color, 3,169,244), .14); }
+.s { font-size: 15px; color: var(--secondary-text-color); }
+.g { display: inline-block; width: .6em; }</style><span class="tp" role="group">${ord.split("").map(inp).join(`<span class="s">${sep}</span>`)}${dt ? `<span class="g"></span>${inp("h")}<span class="s">:</span>${inp("i")}` : ""}</span>`;
+    const L = (this._L = [...this.shadowRoot.querySelectorAll("input")]);
+    this._f = Object.fromEntries(L.map((e) => [e.className, e]));
+    const voll = { d: (v) => v.length === 2 || (v.length === 1 && +v > 3), m: (v) => v.length === 2 || (v.length === 1 && +v > 1), y: (v) => v.length === 4,
+      h: (v) => v.length === 2 || (v.length === 1 && +v > 2), i: () => false };
+    L.forEach((el, n) => {
+      const k = el.className, weiter = () => { const x = L[n + 1]; if (x) { x.focus(); try { x.select(); } catch (e) { /* egal */ } } };
+      el.addEventListener("input", (e) => {
+        e.stopPropagation(); // nach außen nur das Element selbst (wie das alte Feld)
+        const raw = el.value, v = raw.replace(/\D/g, "").slice(0, W[k]);
+        if (v !== raw) el.value = v;
+        this._dirty = true;
+        if ((/\D/.test(raw) && v.length) || voll[k](v)) weiter(); // Punkt, Strich oder Doppelpunkt: zum nächsten Feld
+        this._melde(this._get(true));
+      });
+      el.addEventListener("focus", () => { this._edit = true; setTimeout(() => { try { el.select(); } catch (e) { /* egal */ } }, 0); });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+        else if (e.key === "Backspace" && el.value === "" && n > 0) { e.preventDefault(); L[n - 1].focus(); }
+      });
+      el.addEventListener("focusout", (e) => { if (L.includes(e.relatedTarget)) return; this._leave(); });
+    });
+    this._name();
+    this._show(this._want ? this._want.v : this._v);
+  }
+  _name() { const l = this.closest && this.closest("label"), t = this.dataset.name || (l ? l.textContent.trim() : ""), b = this.shadowRoot.querySelector(".tp"); if (b && t) b.setAttribute("aria-label", t); }
+  connectedCallback() { this._name(); }
+  // gültiger Wert aus den Feldern („JJJJ-MM-TT“ bzw. „JJJJ-MM-TTTHH:MM“) oder "" – 31.02. gibt es nicht; ein zweistelliges Jahr
+  // gilt erst beim Verlassen (lauf: während des Tippens)
+  _get(lauf) {
+    const g = (k) => (this._f[k] ? this._f[k].value : ""), d = g("d"), m = g("m"), y = g("y");
+    if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(m) || !(lauf ? /^\d{4}$/ : /^(\d{2}|\d{4})$/).test(y)) return "";
+    const Y = y.length === 2 ? 2000 + +y : +y, M = +m, D = +d, p = (n) => String(n).padStart(2, "0");
+    if (Y < 1970 || M < 1 || M > 12 || D < 1 || D > new Date(Y, M, 0).getDate()) return "";
+    const s = `${Y}-${p(M)}-${p(D)}`;
+    if (this.type !== "datetime-local") return s;
+    const h = g("h"), i = g("i");
+    return /^\d{1,2}$/.test(h) && /^\d{1,2}$/.test(i) && +h <= 23 && +i <= 59 ? `${s}T${p(+h)}:${p(+i)}` : "";
+  }
+  _leer() { return this._L.every((e) => e.value === ""); }
+  _show(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(String(v || "")), f = this._f, set = (k, x) => { if (f[k]) f[k].value = x || ""; };
+    set("y", m && m[1]); set("m", m && m[2]); set("d", m && m[3]); set("h", m && m[4]); set("i", m && m[5]);
+  }
+  _norm(x) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(x || ""));
+    if (!m) return "";
+    const s = `${m[1]}-${m[2]}-${m[3]}`;
+    return this.type !== "datetime-local" ? s : m[4] ? `${s}T${m[4]}:${m[5]}` : "";
+  }
+  _feuer(typ, v) { this._out = v; try { this.dispatchEvent(new Event(typ, { bubbles: true })); } finally { this._out = null; } }
+  // „input“ wie beim alten Feld: nur mit einem vollständigen, gültigen Wert, der sich geändert hat. Mit Attribut „live“ auch
+  // „change“ schon beim Tippen (Werte, die erst ein Knopf speichert – beim Verlassen ändert sich dann nichts mehr unter dem Klick)
+  _melde(v) {
+    if (!v || v === (this._rep == null ? this._v : this._rep)) return;
+    this._rep = v; this._feuer("input", v);
+    if (this.hasAttribute("live") && !this.hasAttribute("echo")) { this._v = v; this._rep = null; this._feuer("change", v); }
+  }
+  _leave() {
+    this._edit = false;
+    const v = this._get(), dirty = this._dirty, leer = this._leer(), rep = this._rep;
+    this._dirty = false; this._rep = null;
+    if (dirty && v !== this._v && (v || (leer && this.hasAttribute("clear")))) {
+      if (this.hasAttribute("echo")) { const w = (this._want = { v, at: Date.now() }); setTimeout(() => { if (this._want === w && !this._edit) { this._want = null; this._show(this._v); } }, 5100); } // kommt nichts von HA: alten Wert zeigen
+      else this._v = v;
+      this._show(v);
+      if (rep != null && rep !== v) this._feuer("input", v);
+      this._feuer("change", v);
+    } else {
+      this._show(this._want ? this._want.v : this._v);
+      if (rep != null && rep !== (this._want ? this._want.v : this._v)) this._feuer("input", this._want ? this._want.v : this._v); // unvollständig verlassen: wieder der alte Wert
+    }
+    if (this._later) { this._later = false; this._build(); }
+  }
+  get value() { return this._out != null ? this._out : this._get(); }
+  set value(x) {
+    const v = this._norm(x);
+    this._v = v;
+    if (this._want && (v === this._want.v || Date.now() - this._want.at >= 5000)) this._want = null; // bestätigt oder zu alt
+    if (!this._edit && !this._want) this._show(v);
+  }
+  checkValidity() { return !!this.value; }
+  attributeChangedCallback(n, o, x) { if (n === "value") this.value = x; else if (o !== x) this._build(); }
+});
+// Reihenfolge und Trennzeichen wie in HA eingestellt (Profil → Datumsformat), sonst wie die Sprache sie schreibt
+const azDatumCache = new Map();
+const azDatumArt = (hass, lang) => {
+  const f = (hass && hass.locale && hass.locale.date_format) || "language", key = f + "|" + (lang || "");
+  if (azDatumCache.has(key)) return azDatumCache.get(key);
+  let o = /^(DMY|MDY|YMD)$/.test(f) ? f.toLowerCase() : "", s = "";
+  try {
+    const P = new Intl.DateTimeFormat(f === "system" ? undefined : lang, { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date(2026, 11, 20));
+    const io = P.filter((p) => p.type === "day" || p.type === "month" || p.type === "year").map((p) => p.type[0]).join(""), lit = (P.find((p) => p.type === "literal") || {}).value || "";
+    if (!o) o = io;
+    if (o === io) s = (lit.match(/[./-]/) || [""])[0];
+  } catch (e) { /* älterer Browser */ }
+  const r = { order: /^(dmy|mdy|ymd)$/.test(o) ? o : "dmy", sep: s, lang: lang || "" };
+  azDatumCache.set(key, r);
+  return r;
+};
+
 // B-100 (0.42.0): Erklärung im Zustandsbericht – Text (Zeilen mit \n getrennt) und fette Kopfzeile als Attribute; das Skript
 // im Bericht (AZ_XH_JS) zeigt sie im Kästchen. Ohne Text kein Attribut.
 const azRx = (txt, head) => (txt ? ` data-tip="${azEsc(txt)}"${head ? ` data-th="${azEsc(head)}"` : ""}` : "");
@@ -3133,7 +3271,7 @@ Object.assign(AkkuZellenCard.prototype, {
         const f = ev.target.dataset && ev.target.dataset.rf, R = this._rfSel();
         if (f === "ziel") { const v = parseFloat(String(ev.target.value).replace(",", ".")); if (!isFinite(v)) return; R.ziel = Math.max(10, Math.min(90, Math.round(v))); }
         else if (f === "u") R.u = String(ev.target.value).trim();
-        else if (f === "until") { this._rfUntil = ev.target.value; this._renderRetro(true); return; }
+        else if (f === "until") { const v = ev.target.value; if (v) { this._rfUntil = v; this._renderRetro(true); } return; } // nur vollständige Werte (<az-datum>)
         else return;
         this._rfSave(); this._renderRetro();
       });
@@ -3230,13 +3368,13 @@ Object.assign(AkkuZellenCard.prototype, {
     const kwh = X.move != null && X.move >= 0.05 ? this._n(X.move, 1) : "0";
     const info = this._t(X.dir === "down" ? "rf.ctl_info_down" : X.dir === "up" ? "rf.ctl_info_up" : "rf.ctl_info_ok", { ziel: X.ziel, kwh });
     if (!admin) return `<div class="rctl">${head}<div class="rcs">${azEsc(info)}</div>${stale}<div class="bnote">${this._e("rf.ctl_admin")}</div>${multi}</div>`;
-    const uv = this._rfUntil || this._rfUntilDefault(), uMs = Date.parse(uv);
+    const uv = this._rfUntil || this._rfUntilDefault(), uMs = Date.parse(uv), da = azDatumArt(this._hass, this._lang());
     const bad = !(isFinite(uMs) && uMs > Date.now() + 300e3);
     const conf = this._rfPending ? `<div class="rconf"><p>${this._e("rf.ctl_confirm", { ziel: X.ziel, until: isFinite(uMs) ? dt(uMs) : "–" })}</p>
         ${bad ? `<div class="rwarn">${this._e("rf.ctl_until_bad")}</div>` : ""}
         <div class="rcb"><button class="bmore rgo" data-rfyes ${bad || this._rfBusy ? "disabled" : ""}>${this._e(this._rfBusy ? "rf.ctl_busy_btn" : "rf.ctl_yes")}</button><button class="bmore" data-rfno>${this._e("rf.ctl_no")}</button></div></div>` : "";
     return `<div class="rctl">${head}<div class="rcs">${azEsc(info)}</div>${stale}
-      <div class="rin rin2"><label>${this._e("rf.ctl_until")}<span class="rnum"><input data-rf="until" type="datetime-local" value="${azEsc(uv)}"></span></label>
+      <div class="rin rin2"><label>${this._e("rf.ctl_until")}<span class="rnum"><az-datum data-rf="until" mode="datetime-local" order="${da.order}" sep="${da.sep}" lang="${azEsc(da.lang)}" value="${azEsc(uv)}"></az-datum></span></label>
       ${this._rfPending ? "" : `<button class="bmore" data-rfgo>${this._e("rf.ctl_start")}</button>`}</div>${conf}${err}${multi}</div>`;
   },
   // Ziel, Ende und Ladesperre setzen, abwarten bis HA sie zeigt – erst dann Laden & Halten einschalten
@@ -5026,7 +5164,7 @@ dialog.rfd { width: min(760px, 96vw); }
 .rcp { font-size: 13px; margin-top: 6px; color: var(--secondary-text-color); }
 .rcp.ok { color: var(--az-ok); } .rcp.warn { color: var(--az-warn); font-weight: 500; }
 .rin2 { margin: 10px 0 0; align-items: flex-end; }
-.rin2 input[type=datetime-local] { width: auto; }
+.rin2 az-datum { width: auto; }
 .rcb { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .rcb .bmore, .rin2 .bmore { margin: 0; }
 .rconf { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--az-warn) 12%, transparent); font-size: 13px; line-height: 1.45; }
