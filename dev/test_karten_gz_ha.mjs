@@ -104,7 +104,8 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorag
 const definiert = `(${J(KARTEN)}).filter((k) => customElements.get(k)).length`;
 if (!(await ha.callWS({ type: "lovelace/dashboards/list" })).some((d) => d.url_path === "test-gz"))
   await ha.callWS({ type: "lovelace/dashboards/create", url_path: "test-gz", title: "Test gz", mode: "storage", require_admin: false, show_in_sidebar: false });
-await ha.callWS({ type: "lovelace/config/save", url_path: "test-gz", config: { views: [{ title: "Test", cards: [{ type: "custom:akku-zellen-card" }, { type: "custom:akku-steuerung-card" }] }] } });
+await ha.callWS({ type: "lovelace/config/save", url_path: "test-gz", config: { views: [{ title: "Test", cards: [{ type: "custom:akku-zellen-card" }, { type: "markdown", content: "Test" }] }] } });
+// (ohne Akku-Steuerung: die braucht mode_entity; HA 2024.11 schreibt den Einrichtungsfehler der Karte in die Konsole)
 const laden = async () => { konsole = []; await send("Page.navigate", { url: `${URL0}/test-gz/0` }); await bis(`document.readyState === "complete" && location.pathname.startsWith("/test-gz")`); await bis(`${definiert} === ${KARTEN.length}`); await sleep(4000); };
 const geholt = `performance.getEntriesByType("resource").filter((e) => e.name.includes("${BASIS}/") && /\\.js(\\?|$)/.test(e.name))
   .map((e) => ({ n: e.name.split("${BASIS}/")[1].split("?")[0], ueber: e.encodedBodySize, ganz: e.decodedBodySize }))`;
