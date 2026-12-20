@@ -16,6 +16,10 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
                                  # der Helfer „Handbetrieb bis“, den 2.0 liest. Fehlt, solange die Steuerung nicht läuft
                                  # (Stufe aus, nicht bereit) oder 2.0 den Handbetrieb nicht kennt (b6 und früher).
+        "neuer_versuch": int     # nur „fronius_akku_vollladen“, ab 2.0.0b15 (Z-089 / 1.x B-159, abgestimmt 20.12.):
+                                 # „Neuer Versuch“ aus dem Dialog Vollladen, ganze Tage 1–14 – immer, unabhängig von der
+                                 # Stufe (Einstellung, kein Zustand). Die Karte nimmt wie der Wächter: Feinwert n, sonst
+                                 # dieses Feld, sonst 3.
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],
@@ -120,6 +124,27 @@ def wr_kann_nicht(schluessel: str, options: dict[str, Any], gibt_es: Callable[[s
 
 # Zusätzliche Felder je Eintrag: Feld in kern.r → Schlüssel im Eintrag (nur, wenn gesetzt)
 ZUSATZ: dict[str, tuple[str, ...]] = {"fronius_akku_steuerung": ("handbetrieb",)}
+
+
+# Einstellungen je Eintrag (immer, unabhängig von der Stufe): Option → (Schlüssel im Eintrag, Vorgabe, kleinster, größter Wert)
+EINSTELLUNGEN: dict[str, dict[str, tuple[str, int, int, int]]] = {
+    "fronius_akku_vollladen": {"vl_neuer_versuch": ("neuer_versuch", 3, 1, 14)},  # Z-089 / 1.x B-159
+}
+
+
+def einstellungen(schluessel: str, options: dict[str, Any]) -> dict[str, int]:
+    """Felder aus ``EINSTELLUNGEN`` für einen Eintrag: ganze Zahlen im Bereich; fehlt die Option oder ist sie keine Zahl,
+    die Vorgabe (wie der Wächter, vollladen.vollladen_einstellungen)."""
+    erg: dict[str, int] = {}
+    for opt, (feld, vorgabe, lo, hi) in EINSTELLUNGEN.get(schluessel, {}).items():
+        try:
+            x = float(options.get(opt, vorgabe))
+        except (TypeError, ValueError):
+            x = float(vorgabe)
+        if x != x or x in (float("inf"), float("-inf")):  # NaN, unendlich
+            x = float(vorgabe)
+        erg[feld] = int(min(max(round(x), lo), hi))
+    return erg
 
 
 def eintrag(stufe: str, bereit: bool, wirksam: str, alte: list[str] | None, helfer: list[str | None],

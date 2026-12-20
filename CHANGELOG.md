@@ -25,6 +25,8 @@ Geändert:
   Akku-Zellen 0.53.1 („bis“ als Zahlenfelder). Die Datumsauswahl des Browsers konnte die Home-Assistant-App am Mac zum
   Absturz bringen. Das Werkzeug zum Holen der Karten weist jetzt auch Datumsfelder des Browsers ab, nicht nur
   Uhrzeitfelder.
+- Für die Karte „Akku-Steuerung“: 2.0 meldet ihr jetzt auch den Wert „Neuer Versuch“ aus dem Dialog des Vollladens.
+  Eine kommende Fassung der Karte rechnet damit, wenn in den Feineinstellungen nichts steht (bisher immer 3 Tage).
 - SMA „Nur beobachten“ (Test): 2.0 rechnet jetzt mit der Betriebsart (41259) und den Lade- und Entladegrenzen
   (40793–40801), so wie ein Tester seinen Sunny Tripower Smart Energy steuert. Das Logbuch zeigt z. B. beim Laden aus
   dem Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert

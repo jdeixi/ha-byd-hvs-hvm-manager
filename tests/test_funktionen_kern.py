@@ -105,6 +105,36 @@ class Eintrag(unittest.TestCase):
         self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",)})
 
 
+class Einstellungen(unittest.TestCase):
+    def test_neuer_versuch(self):
+        """Z-089 / 1.x B-159: „neuer_versuch“ (ganze Tage 1–14) aus dem Dialog, sonst 3; nur beim Vollladen."""
+        e = lambda o: FK.einstellungen("fronius_akku_vollladen", o)  # noqa: E731
+        self.assertEqual(e({}), {"neuer_versuch": 3})
+        self.assertEqual(e({"vl_neuer_versuch": 5}), {"neuer_versuch": 5})
+        self.assertEqual(e({"vl_neuer_versuch": 7.0}), {"neuer_versuch": 7})
+        self.assertEqual(e({"vl_neuer_versuch": "4"}), {"neuer_versuch": 4})
+        self.assertEqual(e({"vl_neuer_versuch": 0}), {"neuer_versuch": 1})
+        self.assertEqual(e({"vl_neuer_versuch": 30}), {"neuer_versuch": 14})
+        for kaputt in (None, "", "x", float("nan"), float("inf")):
+            self.assertEqual(e({"vl_neuer_versuch": kaputt}), {"neuer_versuch": 3}, kaputt)
+        self.assertIsInstance(e({"vl_neuer_versuch": 2.0})["neuer_versuch"], int)
+        self.assertEqual(FK.einstellungen("fronius_akku_zeitplan", {"vl_neuer_versuch": 5}), {})
+        self.assertEqual(FK.einstellungen("fronius_akku_steuerung", {}), {})
+
+    def test_passt_zu_const_und_dialog(self):
+        """Option, Vorgabe und Grenzen wie in const.VOLLLADEN_EINSTELLUNGEN und im Dialog (config_flow: 1–14 d)."""
+        for schluessel, felder in FK.EINSTELLUNGEN.items():
+            self.assertIn(schluessel, FK.FUNKTIONEN)
+            for opt, (feld, vorgabe, lo, hi) in felder.items():
+                self.assertEqual(C.VOLLLADEN_EINSTELLUNGEN[opt], (feld, vorgabe))
+                flow = (_ORDNER / "config_flow.py").read_text(encoding="utf-8")
+                self.assertIn(f'"{opt}": ({lo}, {hi}, 1, "d")', flow)
+
+    def test_befehle_haengt_sie_an(self):
+        quelle = (_ORDNER / "befehle.py").read_text(encoding="utf-8")
+        self.assertIn("f[schluessel].update(FK.einstellungen(schluessel, options))", quelle)
+
+
 class Wechselrichter(unittest.TestCase):
     """1.x B-153 (abgestimmt mit „Entwicklung“ 19.12.): grund „wechselrichter“ mit SMA, Kostal oder Sungrow."""
 
