@@ -173,7 +173,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.55.1";
+const AKS_VERSION = "0.55.2";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -781,6 +781,12 @@ function aksFbmInv(F, b) {
   if (!f || typeof f !== "object" || f.grund !== "wechselrichter") return null;
   const w = typeof F.wr === "string" ? F.wr : "";
   return { obs: f.wirksam === "beobachten", wr: AKS_WR_NAME[w] || w || null };
+}
+// B-159 (0.55.2): 2.0 nennt beim Vollladen-Wächter „Neuer Versuch“ aus seinem Dialog (Feld neuer_versuch, ganze Tage 1–14,
+// immer da, auch bei „Aus“). Antwort die Tage oder null (kein Abo, ältere 2.0 ohne Feld, Unsinn)
+function aksFbmRetry(F) {
+  const f = F && F.geladen && F.funktionen && F.funktionen.fronius_akku_vollladen, x = f && typeof f === "object" ? f.neuer_versuch : null;
+  return Number.isInteger(x) && x >= 1 && x <= 14 ? x : null;
 }
 // keine Karte mehr auf der Seite: Abo nach 60 s beenden
 const aksFbmGc = () => { if (![...AKS_FBM.cards].some((k) => k.isConnected)) { AKS_FBM.cards.clear(); aksFbmStop(); AKS_FBM.conn = null; } };
@@ -3823,11 +3829,13 @@ class AkkuSteuerungCard extends HTMLElement {
   _fullMemoTs() { const f = this._config.full; return f && f.memo ? Number(this._json(f.memo).t) * 1000 || 0 : 0; }
   _fullRef(ts) { const m = this._fullMemoTs(); return m > 0 && ts >= m - 60e3 && ts <= m + 13 * 3600e3 ? m : ts; }
   // B-156 (wie der Wächter): Wurde der Akku beim letzten Versuch nicht voll, startet er frühestens „Neuer Versuch“ Tage nach dessen
-  // Start (Feinwert n, sonst 3) – gerechnet zur Prüfzeit: Prüfzeit − Start ≥ n Tage. Ergebnis: ab dann wieder frei, sonst 0.
+  // Start (Feinwert n, unter 2.0 sonst „Neuer Versuch“ aus dem 2.0-Dialog (B-159), sonst 3) – gerechnet zur Prüfzeit:
+  // Prüfzeit − Start ≥ n Tage. Ergebnis: ab dann wieder frei, sonst 0. Das Abo von 2.0 gibt es nur für Admins; sonst 3.
   _fullLockEnd(lts) {
     const f = this._config.full, m = this._fullMemoTs();
     if (!(m > 0 && lts < m - 60e3)) return 0;
-    const v = (f.values ? this._json(f.values) : {}).n, n = v !== null && v !== "" && typeof v !== "boolean" && isFinite(v) ? Math.min(14, Math.max(1, +v)) : 3;
+    const v = (f.values ? this._json(f.values) : {}).n, fin = v !== null && v !== "" && typeof v !== "boolean" && isFinite(v);
+    const n = fin ? Math.min(14, Math.max(1, +v)) : (this._fbm20() && this._fineOk() && aksFbmRetry(aksFbmRes())) || 3;
     return m + n * 86400e3;
   }
   // erste Prüfzeit ab base (gleich base zählt)
