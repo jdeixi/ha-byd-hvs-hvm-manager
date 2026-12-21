@@ -460,7 +460,8 @@ Danach gilt:
 Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
 
 1. Im Menü die Stufe **Nur beobachten** wählen. Ein paar Tage im Logbuch vergleichen, was 2.0 getan hätte und was die
-   alte Automation getan hat.
+   alte Automation getan hat. Öffnest du die Funktion in der Karte, steht dort grau „Alte Automation steuert, 2.0
+   beobachtet“. So soll es sein.
 2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen.
 3. Stufe **Aktiv**.
 

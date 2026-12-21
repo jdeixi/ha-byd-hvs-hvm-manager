@@ -12,6 +12,8 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "grund": None | "alte_automation" | "nicht_pruefbar" | "nicht_bereit"   # nur wenn wirksam ≠ stufe
                  | "wechselrichter",      # ab 2.0.0b14 (1.x B-153): der Wechselrichter kann das nicht, s. u.
         "alte": [entity_id, …],  # eingeschaltete alte Automationen derselben Funktion (aus dem Blueprint)
+                                 # – bei jeder Stufe gefüllt, auch „beobachten“ (dann ist grund None). Die Karte ab 0.55.4
+                                 # (1.x B-162) braucht das: nicht leer = „alte Automation steuert“ statt „schaltet nicht“.
         "helfer": [entity_id, …],# Stufen-Helfer, die 2.0 für die Funktion liest (Netzziel: zwei)
         "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
                                  # der Helfer „Handbetrieb bis“, den 2.0 liest. Fehlt, solange die Steuerung nicht läuft
@@ -20,6 +22,8 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # „Neuer Versuch“ aus dem Dialog Vollladen, ganze Tage 1–14 – immer, unabhängig von der
                                  # Stufe (Einstellung, kein Zustand). Die Karte nimmt wie der Wächter: Feinwert n, sonst
                                  # dieses Feld, sonst 3.
+                                 # Ab Karte 0.55.4 (1.x B-162) nur, wenn „alte“ leer ist: Sonst steuert noch die alte
+                                 # Automation, und es zählen deren Tage (Feinwert n, sonst 3).
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],

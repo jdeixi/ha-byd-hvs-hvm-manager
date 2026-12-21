@@ -169,7 +169,9 @@ hold longer. The forecast needs a solar forecast in the energy dashboard.
 ![Timeline](bilder/en/34-timeline.png)
 
 **"Off in 2.0 – switches nothing"** next to a function means: the stage in the menu is "Off". "2.0 set to observe – does
-not switch" means: the menu is set to "Observe only".
+not switch" means: the menu is set to "Observe only" and no old automation is on either. After the move from 1.x you see
+"Old automation in control, 2.0 observes" in grey when you open the function. This is not an error: your old automation
+keeps switching ([change over](guide.md#switch-functions-over)).
 
 ## Charging from the grid
 

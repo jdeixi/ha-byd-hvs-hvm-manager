@@ -173,7 +173,9 @@ weiter rechts länger halten. Die Prognose braucht eine Solarprognose im Energie
 ![Fahrplan](bilder/de/34-fahrplan.png)
 
 **„In 2.0 aus – schaltet nichts“** an einer Funktion heißt: Die Stufe im Menü steht auf „Aus“. „2.0 auf Beobachten –
-schaltet nicht“ heißt: Im Menü steht „Nur beobachten“.
+schaltet nicht“ heißt: Im Menü steht „Nur beobachten“, und es ist auch keine alte Automation an. Nach dem Umzug von 1.x
+steht dort grau „Alte Automation steuert, 2.0 beobachtet“, wenn du die Funktion öffnest. Das ist kein Fehler: Deine alte
+Automation schaltet weiter ([umstellen](anleitung.md#funktionen-umstellen)).
 
 ## Laden aus dem Netz
 

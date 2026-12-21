@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2.0.0b16 (in Arbeit)
+
+Behoben:
+
+- Umzug von 1.x (Akku-Steuerung 0.55.4 aus 1.x v1.71.4): Solange 2.0 nur beobachtet und die alte Automation noch an ist,
+  schrieb die Karte „2.0 auf Beobachten – schaltet nicht“, obwohl die alte Automation weiter schaltete. Jetzt steht dort
+  grau „Alte Automation steuert, 2.0 beobachtet“, wenn du die Funktion öffnest. Der Fahrplan zeigt fälliges Vollladen
+  und den Zeitplan auch in dieser Zeit. Nach einem Fehlversuch zählen dabei die Tage der alten Automation, nicht „Neuer
+  Versuch“ aus dem Dialog von 2.0. Zwei alte Automationen derselben Funktion meldet die Karte jetzt auch in dieser Zeit.
+- Lastspitzen: Fehlt nur das „Netzziel“, nennt die Karte jetzt „Spitzen kappen“ statt „Einspeisen“.
+
 ## 2.0.0b15 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der

@@ -452,7 +452,8 @@ After that:
 One function at a time, preferably battery control first:
 
 1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
-   what the old automation did.
+   what the old automation did. If you open the function in the card, it says in grey "Old automation in control, 2.0
+   observes". That is how it should be.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet.
 3. Stage **Active**.
 
