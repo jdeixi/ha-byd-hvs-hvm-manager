@@ -2,6 +2,7 @@
 // Sensoren von selbst, Hinweis, Formular, Deutsch/Englisch. Fronius kommt aus dem Nachbau dev/nachbau/fronius.
 //   sh dev/wegwerf_ha.sh <Ordner> start   (frischer Ordner; 2.0 richtet der Test selbst ein)
 //   sh dev/chrome.sh start ; node dev/test_energiefluss_ha.mjs <Ordner> [<Ordner für Bilder>] ; sh dev/chrome.sh stop
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { haTest } from "./ha_test.mjs";
@@ -172,24 +173,50 @@ check("kein unübersetzter Text (Anzeige, Vorlesetexte, Hinweise)", roh.length >
   await neo3(); check("Neo3 ohne Verlauf: keine Herkunft, kein Fehler", (await ev(`(() => { const k = __karte(); return [k._config.design, k._orig, k._batO ? k._batO.t.style.display : ""]; })()`)).join("|") === "neo3||none" && !fehler().length, fehler().slice(0, 3).join(" | "));
   const vorher = await ha.callWS({ type: "energy/get_prefs" });
   // 15 Tage Stundenwerte: nachts 6 kWh aus dem Netz in den Akku, mittags 4 kWh von der Sonne, abends 10 kWh ans Haus
-  const std = new Date(); std.setMinutes(0, 0, 0); const n = 15 * 24, soc = "sensor.speicher_state_of_charge", Z = ["test_neo_sonne", "test_neo_bezug", "test_neo_einspeisung", "test_neo_rein", "test_neo_raus"].map((x) => "sensor." + x), sum = [0, 0, 0, 0, 0], L = Z.map(() => []), S = [];
-  for (let i = n; i > 0; i--) {
+  const std = new Date(); std.setMinutes(0, 0, 0); const n = 15 * 24, soc = "sensor.speicher_state_of_charge", Z = ["test_neo_sonne", "test_neo_bezug", "test_neo_einspeisung", "test_neo_rein", "test_neo_raus"].map((x) => "sensor." + x), sum = [0, 0, 0, 0, 0], L = Z.map(() => []), S = [], jetzt = Date.now(), fuenf = Object.fromEntries([soc, ...Z].map((x) => [x, []]));
+  const stand5 = (h) => Math.max(1, 10 * (h < 1 ? 0 : h < 4 ? (h - 1) * 2 : h < 10 ? 6 : h < 14 ? h - 4 : h < 18 ? 10 : 10 - ((h - 18) * 10) / 6));
+  for (let i = n; i >= 0; i--) {
     const t = new Date(std - i * 36e5), h = t.getHours(), z = [h >= 10 && h < 14 ? 1.5 : 0, h >= 1 && h < 4 ? 2.5 : h < 10 || (h >= 14 && h < 18) ? 0.5 : 0, 0, h >= 1 && h < 4 ? 2 : h >= 10 && h < 14 ? 1 : 0, h >= 18 ? 10 / 6 : 0];
+    // die letzten 24 Stunden auch in 5-Minuten-Schritten, bis kurz vor jetzt (die laufende Stunde nur so)
+    if (i <= 24) for (let m = 0; m < 12 && +t + (m + 1) * 3e5 < jetzt; m++) { const st = (+t + m * 3e5) / 1000; z.forEach((v, k) => fuenf[Z[k]].push([st, null, sum[k] + (v * (m + 1)) / 12])); fuenf[soc].push([st, stand5(h + m / 12), null]); }
+    if (!i) { z.forEach((v, k) => { sum[k] = fuenf[Z[k]].length ? fuenf[Z[k]][fuenf[Z[k]].length - 1][2] : sum[k]; }); break; }
     z.forEach((v, k) => { sum[k] += v; L[k].push({ start: t.toISOString(), state: sum[k], sum: sum[k] }); }); const x = h < 1 ? 0 : h < 4 ? (h - 1) * 2 : h < 10 ? 6 : h < 14 ? h - 4 : h < 18 ? 10 : 10 - ((h - 18) * 10) / 6; S.push({ start: t.toISOString(), mean: Math.max(1, x * 10), min: 0, max: 100 });
   }
   for (const [k, id] of Z.entries()) await zustand(id, sum[k].toFixed(3), { ...K, friendly_name: id });
   const imp = (id, unit, stats, summe) => ha.callWS({ type: "recorder/import_statistics", metadata: { has_mean: !summe, has_sum: summe, mean_type: summe ? 0 : 1, unit_class: summe ? "energy" : null, name: null, source: "recorder", statistic_id: id, unit_of_measurement: unit }, stats }).catch(() => ha.callWS({ type: "recorder/import_statistics", metadata: { has_mean: !summe, has_sum: summe, name: null, source: "recorder", statistic_id: id, unit_of_measurement: unit }, stats }));
   for (const [k, id] of Z.entries()) await imp(id, "kWh", L[k], true);
   await imp(soc, "%", S, false);
+  // 5-Minuten-Werte lassen sich nicht einspielen: direkt in die Datenbank des Wegwerf-HA
+  await sleep(4000); execFileSync("docker", ["exec", "-i", process.env.HA_CONTAINER || "zwei-null-ha", "python3", "-c", `import json, sqlite3, sys, time
+c = sqlite3.connect("/config/home-assistant_v2.db", timeout=30)
+for sid, zeilen in json.load(sys.stdin).items():
+    m = c.execute("select id from statistics_meta where statistic_id = ?", (sid,)).fetchone()[0]
+    c.executemany("insert or replace into statistics_short_term (created_ts, metadata_id, start_ts, mean, state, sum) values (?, ?, ?, ?, ?, ?)", [(time.time(), m, s, w, x, x) for s, w, x in zeilen])
+c.commit()`], { input: J(fuenf) });
   const grid = neuHA ? { type: "grid", stat_energy_from: Z[1], stat_energy_to: Z[2], stat_cost: null, entity_energy_price: null, number_energy_price: null, stat_compensation: null, entity_energy_price_export: null, number_energy_price_export: null, cost_adjustment_day: 0 } : { type: "grid", flow_from: [{ stat_energy_from: Z[1], stat_cost: null, entity_energy_price: null, number_energy_price: null }], flow_to: [{ stat_energy_to: Z[2], stat_compensation: null, entity_energy_price: null, number_energy_price: null }], cost_adjustment_day: 0 };
   await ha.callWS({ type: "energy/save_prefs", energy_sources: [{ type: "solar", stat_energy_from: Z[0], config_entry_solar_forecast: null }, grid, { type: "battery", stat_energy_from: Z[4], stat_energy_to: Z[3] }] }); await sleep(4000);
   await neo3();
   const o = await bis(`(() => { const k = __karte(); return k && k._hist ? { q: k._hist.q, u: k._hist.u, k100: k._hist.k100, prof: !!k._hist.prof } : null; })()`, 20000);
   // Rechnung: Jeden Tag kommen 6 kWh aus dem Netz und 4 kWh von der Sonne dazu, der Rest vom Vortag ist fast leer
   check("Neo3 mit Verlauf: rund 60 % aus dem Netz, Kapazität rund 10 kWh aus dem Verlauf", !!o && Math.abs(o.q - 0.6) < 0.05 && o.u < 0.01 && Math.abs(o.k100 - 10) < 1 && o.prof, o);
+  // Herkunft jetzt: seit Mitternacht 2 kWh je Stunde aus dem Netz (1–4 Uhr), 1 kWh je Stunde von der Sonne (10–14 Uhr), davor fast leer
+  const jh = new Date().getHours() + new Date().getMinutes() / 60, netzK = 2 * Math.min(3, Math.max(0, jh - 1)), sonneK = Math.min(4, Math.max(0, jh - 10)), q0 = (netzK + 0.06) / (netzK + sonneK + 0.1);
+  const h1 = await bis(`(() => { const k = __karte(); return k && k._orig ? { q: k._orig.q, stufen: k._orig.pts.length, t: k._batO.t.textContent, zu: k._batO.t.style.display } : null; })()`, 20000);
+  check("Neo3 mit 5-Minuten-Werten: Herkunft des Akkustroms stimmt und steht am Akku", !!h1 && Math.abs(h1.q - q0) < 0.05 && h1.stufen > Math.max(1, jh * 10) && h1.zu !== "none" && h1.t.includes(`${Math.round((1 - h1.q) * 100)} % von der Sonne`), { erwartet: +q0.toFixed(3), ...h1 });
   check("Neo3: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await bild("11-neo3");
   await groesse(390, 844); await neo3({ language: "en" }); check("Neo3 am Handy: nichts ragt seitlich hinaus", (await ev(ueber)).seite <= 0, await ev(ueber)); await bild("12-neo3-handy"); await groesse(1280, 950);
   await neo3({ language: "qps" }); const r3 = [...new Set(await ev(`__texte(__karte())`))].map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, "")).filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3: kein unübersetzter Text", !r3.length, r3.slice(0, 8).join(" | "));
+  // Nacht (Sonne gesetzt vor 2 Stunden, Aufgang in 10 Stunden), der Akku versorgt das Haus mit 800 W
+  const sonne = () => zustand("sun.sun", "below_horizon", { friendly_name: "Sun", next_rising: new Date(Date.now() + 10 * 36e5).toISOString(), next_setting: new Date(Date.now() + 22 * 36e5).toISOString() });
+  await setzen({ pv: 0, netz: 0, akku: 800, haus: 800, soc: 50 }); await sonne(); await neo3(); await sonne(); await sleep(2500);
+  const n1 = await bis(`(() => { const k = __karte(), nt = k && k._nightNow(); if (!nt || !k._hist) return null; const s = k._nightSim(nt); return s ? { kind: s.kind, leer: s.empty ? (s.empty - Date.now()) / 36e5 : null, ende: s.end ?? null, k100: k._hist.k100, res: k._t.reserve ?? 5, text: __texte(k).filter((x) => /reicht|Netz/.test(x)) } : null; })()`, 20000);
+  // Gegenrechnung in Minuten: bis zur vollen Stunde 800 W, danach der übliche Verbrauch (ab 18 Uhr 1,67 kW, sonst 0,5 kW)
+  let inh = 50, min = 0; if (n1) for (const b = Date.now(), voll = 60 - new Date().getMinutes(); min < 600 && inh > n1.res; min++) inh -= ((min < voll ? 0.8 : new Date(b + min * 6e4).getHours() >= 18 ? 10 / 6 : 0.5) / 60 / n1.k100) * 100;
+  check("Neo3 nachts: Ausblick wie gegengerechnet und als Text am Akku", !!n1 && n1.kind === "use" && (min < 600 ? n1.leer != null && Math.abs(n1.leer - min / 60) < 0.15 : n1.ende != null && Math.abs(n1.ende - inh) < 1.5) && n1.text.some((x) => /^reicht bis/.test(x)), { minuten: min, rest: +inh.toFixed(1), ...n1 }); await bild("13-neo3-nacht");
+  await neo3({ language: "qps" }); await sonne(); await sleep(2500);
+  const r4 = (await ev(`(() => { const k = __karte(); return __texte(k).concat([...k.shadowRoot.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))); })()`)).map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, ""));
+  const r5 = [...new Set(r4)].filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3 nachts mit Herkunft: kein unübersetzter Text", r4.length > 20 && !r5.length, r5.slice(0, 8).join(" | ") || `${r4.length} Texte`);
+  check("Neo3 nachts: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await setzen({ pv: 4200, netz: -1000, akku: -1500, haus: 1700, soc: 55.5 });
   await ha.callWS({ type: "energy/save_prefs", energy_sources: vorher.energy_sources, device_consumption: vorher.device_consumption }); await sleep(3000);
 }
 // ---- 8) Formular ----

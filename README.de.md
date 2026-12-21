@@ -20,7 +20,8 @@ Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigen
 direkt. Ohne Fronius läuft das in Tests mit nachgebauten Geräten, an einer echten Anlage noch nicht. Ausnahme in der
 Steuerung: „Reserve nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei Sungrow, SMA und GoodWe
 ([mehr](docs/steuerung.md#reserve-nachführen)). Einen SMA, Kostal Plenticore oder Sungrow SH-RT kann 2.0
-testweise nur lesen ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
+testweise lesen, aber nicht steuern. Nur der Gerätetest für SMA und Kostal schreibt kurz etwas, und nur, wenn du ihn
+startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 
 ![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
 

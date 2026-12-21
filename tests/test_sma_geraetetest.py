@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import json
 import os
 from pathlib import Path
 import re
@@ -295,6 +296,19 @@ class Texte(unittest.TestCase):
         codes.discard(None)
         self.assertGreater(len(codes), 30)
         self.assertEqual({c for c in codes if c not in SG.TEXTE}, set())
+
+    def test_dialog_nennt_jeden_geraetetest(self):
+        """„Es schreibt nichts“ im Dialog „Wechselrichter“ nennt als Ausnahme jeden Hersteller mit Gerätetest."""
+        quelle = (_ORDNER / "wr_lesen.py").read_text(encoding="utf-8")
+        arten = re.findall(r"WR_TYP_(\w+): _Geraetetest\(", quelle)
+        self.assertGreaterEqual(len(arten), 2)
+        for datei, start in (("strings.json", "only exception"), ("translations/en.json", "only exception"),
+                             ("translations/de.json", "einzige Ausnahme")):
+            texte = json.loads((_ORDNER / datei).read_text(encoding="utf-8"))
+            satz = re.search(rf"\({start}:([^)]*)\)", texte["options"]["step"]["wechselrichter"]["description"])
+            self.assertIsNotNone(satz, datei)
+            for art in arten:
+                self.assertIn(art, satz.group(1).upper(), datei)
 
 
 if __name__ == "__main__":

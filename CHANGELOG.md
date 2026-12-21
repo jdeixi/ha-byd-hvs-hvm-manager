@@ -1,6 +1,10 @@
 # Änderungen
 
-## 2.0.0b16 (in Arbeit)
+## 2.0.0b16 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen), damit die Karten „Akku-Steuerung“ 0.55.4 und „PV-Energiefluss“ 0.2.0 kommen. Sonst
+ist nichts zu tun.
 
 Neu:
 
