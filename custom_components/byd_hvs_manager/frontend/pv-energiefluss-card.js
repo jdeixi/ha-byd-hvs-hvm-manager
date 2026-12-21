@@ -37,7 +37,7 @@
  * „Heute“: wohin der Sonnenstrom ging und woher der Hausstrom kam. Wischen über den Himmel spult den Tag zurück.
  * Keine Abhängigkeiten, keine Zugriffe nach außen.
  */
-const EFN_VERSION = "0.2.0";
+const EFN_VERSION = "0.2.1";
 
 const EFN_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", ev: "#C2418F" };
 // Rohzustand → Text (EFN_T „st.…“)
@@ -2528,9 +2528,13 @@ class PvEnergieflussCard extends HTMLElement {
     if (!s || !s.attributes) return null;
     const nr = Date.parse(s.attributes.next_rising), ns = Date.parse(s.attributes.next_setting);
     if (!isFinite(nr) || !isFinite(ns)) return null;
-    if (new Date(nr).toDateString() === new Date(Date.now()).toDateString()) return { rise: nr, set: ns };
-    if (s.state === "above_horizon") return { rise: nr - 864e5, set: ns };
-    return { rise: nr - 864e5, set: ns - 864e5 };
+    // sun.sun nennt immer das nächste Ereignis. Gleich nach dem Untergang ist das der von morgen, minus 24 h also bis zu zwei
+    // Minuten daneben – die Karte sprang dann kurz wieder auf Tag (aus PV_neo3 0.2.0). Darum gilt für heute die zuletzt
+    // genannte echte Zeit, und nur ohne sie die von morgen minus 24 h.
+    const day = this._midnight(), C = this._dtC && this._dtC.day === day ? this._dtC : (this._dtC = { day, rise: null, set: null });
+    if (this._midnight(nr) === day) C.rise = nr; else if (C.rise == null) C.rise = nr - 864e5;
+    if (this._midnight(ns) === day) C.set = ns; else if (C.set == null) C.set = ns - 864e5;
+    return { rise: C.rise, set: C.set };
   }
 
   /* Tageskurve unter dem Sonnenbogen: Zeitachse = Bogen (links Aufgang, rechts Untergang, Sonne = jetzt).

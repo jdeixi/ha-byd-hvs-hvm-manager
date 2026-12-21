@@ -210,5 +210,29 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("ohne Akku fehlen Herkunft und Nachthimmel", form({ design: "neo3", battery: false }).felder()[1].schema.map((x) => x.name), ["peak_icons", "clear_labels"]);
   gleich("jedes neue Feld hat Name und Erklärung", ["design", ...N3].filter((k) => ["de", "en"].some((l) => !EFN_T[l]["ed." + k] || !EFN_T[l][`ed.${k}_h`])), []);
 }
+// ---- Sonnenauf- und -untergang: kein kurzer Rücksprung auf Tag gleich nach dem Untergang (aus PV_neo3 0.2.0) ----
+{
+  const K = X.PvEnergieflussCard.prototype, jetzt = Date.now;
+  const um = (h, m, tag = 21) => new Date(2026, 11, tag, h, m).getTime(), iso = (t) => new Date(t).toISOString();
+  const k = Object.create(K);
+  k._config = {};
+  const sonne = (zustand, auf, unter) => { k._hass = { states: { "sun.sun": { state: zustand, attributes: { next_rising: iso(auf), next_setting: iso(unter) } } } }; };
+  try {
+    Date.now = () => um(15, 0);
+    sonne("above_horizon", um(7, 45, 22), um(16, 20));
+    gleich("am Tag: Untergang von heute", k._dayTimes().set, um(16, 20));
+    Date.now = () => um(16, 21);
+    sonne("below_horizon", um(7, 45, 22), um(16, 22, 22));
+    gleich("gleich nach dem Untergang: weiter der echte von heute, nicht morgen − 24 h", k._dayTimes().set, um(16, 20));
+    const f = Object.create(K);
+    f._config = {}; f._hass = k._hass;
+    gleich("erst nach dem Untergang geöffnet: morgen − 24 h wie bisher", f._dayTimes().set, um(16, 22));
+    Date.now = () => um(3, 0, 22);
+    sonne("below_horizon", um(7, 45, 22), um(16, 22, 22));
+    gleich("nach Mitternacht: der neue Tag", J(k._dayTimes()), J({ rise: um(7, 45, 22), set: um(16, 22, 22) }));
+  } finally {
+    Date.now = jetzt;
+  }
+}
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

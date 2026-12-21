@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.0.0b17 (in Arbeit)
+
+Behoben:
+
+- Karte „PV-Energiefluss“ 0.2.1: Gleich nach Sonnenuntergang sprang die Karte bis zu zwei Minuten lang wieder auf Tag
+  (Himmel, Sonnenbogen, bei Neo3 der Nachthimmel). Sie merkt sich jetzt die echten Zeiten des Tages. Betrifft Neo2 und Neo3.
+
 ## 2.0.0b16 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
