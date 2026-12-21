@@ -154,8 +154,9 @@ fronius_modbus. Not the grid connection: it also says "disconnected" at night wh
 - **On the left** all functions with state and switch. Tap the name to open the settings.
 - **What is set on the inverter:** control mode, backup reserve, grid charging power and target at the meter, and who
   holds them right now. Yellow means: changed from outside.
-- **Fine settings** (admins only): more values per function, e.g. voltages and times. A value here takes precedence over
-  the value in the menu.
+- **Fine settings** (admins only): in 2.0 you set more values per function, e.g. voltages and times, in the menu. The card
+  only shows the way there. If values from 1.x are still in the helper of the function, they take precedence. The card then
+  names the helper and the values. Delete them in the helper if the menu should apply.
 - **Check-up:** what each function did in the last few days. Green = stepped in, orange = would have stepped in, red =
   warning. "decide" means: observed long enough, now choose "Active" or "Off".
 
@@ -206,7 +207,7 @@ need it** ([how to](#testing)).
 Good to know:
 
 - **Target above 95 %:** it charges to the target and holds at 95 %. A GEN24 did not accept more as a reserve. The limit
-  is in the fine settings.
+  is in the menu "Charge & hold" under "Advanced".
 - **3 days at most.** You can change this in the dialog.
 - **Full charge at the end:** if the full charge starts right then, it finishes first. Only then is the old target back.
 - **Manual "Discharge"** afterwards discharges down to the target of the hold. Only then does the old target return.
@@ -214,7 +215,7 @@ Good to know:
 ### Hold via discharge block
 
 Another way to hold, off by default. Instead of raising the reserve it blocks discharging via Modbus. This also works
-above 95 %. Switch it on in the fine settings of charge & hold.
+above 95 %. Switch it on in the menu "Charge & hold" under "Advanced".
 
 **Caution:** it has not been tested whether the inverter releases the battery during a power cut in spite of the block.
 In the worst case the battery is full and the house is dark. So use the backup reserve for announced power cuts.
@@ -537,7 +538,7 @@ With the discharge block do the same test again, including point 3: once with an
 | **Schedule** | Create a time that starts shortly, lasts 30 minutes and is 5 % above the state of charge. It must start and end by itself. |
 | **Full charge** | Set the helper "Battery last full" back by 15 days (time not 00:00) and the check time to 5 minutes from now. "Charge from grid" must start with target 100 %. Cancel with "Automatic": target, power and duration as before. |
 | **Charge limit** | Sunny morning: the battery charges with no more than the limit. In the evening the control mode is back to `auto`. |
-| **Discharge brake** | Set the threshold in the fine settings just above the lowest cell while the battery discharges below 25 %. The reserve must rise and the battery stop. With "Off" the old reserve returns. |
+| **Discharge brake** | In the menu "Brakes", set the threshold "Brake below" just above the lowest cell while the battery discharges below 25 %. The reserve must rise and the battery stop. With "Off" the old reserve returns. |
 | **Gentle grid charging** | Watch a grid charge from about 75 %. At 3.40 V the power must drop to 1,200 W. |
 | **Follow-down reserve** | At night with the battery idle, set the backup reserve 3 points above the state of charge by hand. If the inverter recharges within 15 minutes, the function fits. Set it back right away. If it does not recharge, the function does not fit your system. Not on Sungrow, SMA or GoodWe. |
 | **Feed-in** | Create a window that starts shortly, with low power. The feed-in must show at the meter, and "Automatic" at the end. |

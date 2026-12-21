@@ -8,7 +8,7 @@ Behoben:
   wieder (Standard 3 Tage). Zeitplan, Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis wussten das
   nicht. Sie hielten das Vollladen weiter für fällig und setzten in den Nächten dazwischen umsonst aus. Jetzt rechnen sie
   die Sperre zur Prüfzeit mit, wie der Wächter (aus 1.x 1.71.1). Die Tage kommen aus den Feineinstellungen der Karte,
-  sonst aus dem Dialog des Vollladens. Die Karte „Akku-Steuerung“ 0.55.2 rechnet die Sperre im Fahrplan genauso mit,
+  sonst aus dem Dialog des Vollladens. Die Karte „Akku-Steuerung“ rechnet die Sperre im Fahrplan genauso mit,
   mit denselben Tagen (für Administratoren; sonst ohne Feinwert mit 3 Tagen).
 - Anzahl Türme: Lade-Grenze und Sanftes Netzladen („je Turm“), Kalibrierhilfe und das BMS-Log finden den Sensor
   „Towers“ von byd_hvs jetzt wie die Karten, auch wenn seine ID die Seriennummer enthält. Bisher galt dann still ein
@@ -27,12 +27,15 @@ Geändert:
   holt so etwa 1 MB statt 3,4 MB, die Karten selbst bleiben gleich. Passt eine gepackte Kopie nicht mehr zu ihrer Karte,
   etwa nach einem Update, löscht 2.0 sie beim nächsten Start und packt neu. Ist der Ordner schreibgeschützt, geht alles
   ungepackt raus wie bisher.
-- Karten aus 1.x v1.71.2: Akku-Steuerung 0.55.2 (Sperre „Neuer Versuch“ im Fahrplan, „Halten bis“ als Zahlenfelder) und
+- Karten aus 1.x v1.71.3: Akku-Steuerung 0.55.3 (Sperre „Neuer Versuch“ im Fahrplan, „Halten bis“ als Zahlenfelder) und
   Akku-Zellen 0.53.1 („bis“ als Zahlenfelder). Die Datumsauswahl des Browsers konnte die Home-Assistant-App am Mac zum
   Absturz bringen. Das Werkzeug zum Holen der Karten weist jetzt auch Datumsfelder des Browsers ab, nicht nur
   Uhrzeitfelder.
 - Für die Karte „Akku-Steuerung“: 2.0 meldet ihr jetzt auch den Wert „Neuer Versuch“ aus dem Dialog des Vollladens.
-  Die Karte 0.55.2 rechnet damit, wenn in den Feineinstellungen nichts steht (bisher immer 3 Tage).
+  Die Karte rechnet damit, wenn in den Feineinstellungen nichts steht (bisher immer 3 Tage).
+- Feineinstellungen in der Karte: Statt „Keine Automation aus dem Blueprint gefunden“ steht dort unter 2.0 jetzt, wo du die
+  Werte einstellst (Konfigurieren). Stehen aus 1.x noch Werte im Helfer, nennt die Karte Helfer und Werte, denn sie gehen
+  in 2.0 vor. Die Anleitung sagt das jetzt auch.
 - SMA „Nur beobachten“ (Test): 2.0 rechnet jetzt mit der Betriebsart (41259) und den Lade- und Entladegrenzen
   (40793–40801), so wie ein Tester seinen Sunny Tripower Smart Energy steuert. Das Logbuch zeigt z. B. beim Laden aus
   dem Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert

@@ -158,8 +158,9 @@ fronius_modbus. Nicht „Netzverbindung“: Die meldet auch nachts „getrennt�
 - **Links** alle Funktionen mit Zustand und Schalter. Ein Tipp auf den Namen öffnet die Einstellungen.
 - **Stellschrauben:** Steuermodus, Notstromreserve, Netz-Ladeleistung und Ziel am Zähler, und wer sie gerade hält. Gelb
   heißt: von außen umgestellt.
-- **Feineinstellungen** (nur Admins): weitere Werte je Funktion, z. B. Spannungen und Uhrzeiten. Ein Wert hier geht vor
-  dem Wert im Menü.
+- **Feineinstellungen** (nur Admins): weitere Werte je Funktion, z. B. Spannungen und Uhrzeiten, stellst du in 2.0 im
+  Menü ein. Die Karte nennt nur den Weg dorthin. Stehen aus 1.x noch Werte im Helfer der Funktion, gehen sie vor. Dann
+  nennt die Karte Helfer und Werte. Lösche sie im Helfer, wenn das Menü gelten soll.
 - **Prüfstand:** was jede Funktion in den letzten Tagen getan hat. Grün = eingegriffen, orange = hätte eingegriffen,
   rot = Warnung. „Entscheiden“ heißt: lange genug beobachtet, jetzt „Aktiv“ oder „Aus“ wählen.
 
@@ -210,7 +211,7 @@ Reserve da. Wörtlich steht das für die Reserve nicht in der Fronius-Anleitung.
 Gut zu wissen:
 
 - **Ziel über 95 %:** Geladen wird bis zum Ziel, gehalten bei 95 %. Mehr hat ein GEN24 als Reserve nicht angenommen. Die
-  Grenze steht in den Feineinstellungen.
+  Grenze steht im Menü „Laden & Halten“ unter „Erweitert“.
 - **Höchstens 3 Tage.** Im Dialog einstellbar.
 - **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
   wieder da.
@@ -219,7 +220,7 @@ Gut zu wissen:
 ### Halten über Entladesperre
 
 Eine andere Art zu halten, ab Werk aus. Statt die Reserve anzuheben, sperrt sie das Entladen über Modbus. Das geht auch
-über 95 %. Einschalten: Feineinstellungen von Laden & Halten.
+über 95 %. Einschalten: im Menü „Laden & Halten“ unter „Erweitert“.
 
 **Achtung:** Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht getestet. Schlimmstenfalls
 ist der Akku voll und das Haus dunkel. Für angekündigte Abschaltungen deshalb die Notstromreserve nehmen.
@@ -549,7 +550,7 @@ Mit Entladesperre denselben Test noch einmal machen, auch Punkt 3: einmal mit, e
 | **Zeitplan** | Eine Zeit anlegen, die gleich beginnt, 30 Minuten dauert und 5 % über dem Ladestand liegt. Es muss von selbst starten und enden. |
 | **Vollladen** | Den Helfer „Akku zuletzt voll“ 15 Tage zurückstellen (Uhrzeit nicht 00:00) und die Prüfzeit auf in 5 Minuten. „Laden aus Netz“ muss mit Ziel 100 % starten. Mit „Automatik“ abbrechen: Ziel, Leistung und Dauer wie vorher. |
 | **Lade-Grenze** | Sonniger Vormittag: Der Akku lädt höchstens mit der Grenze. Abends steht der Steuermodus wieder auf `auto`. |
-| **Entlade-Bremse** | Die Schwelle in den Feineinstellungen kurz über die tiefste Zelle stellen, während der Akku unter 25 % entlädt. Die Reserve muss steigen, der Akku stehen bleiben. Mit „Aus“ kommt die alte Reserve zurück. |
+| **Entlade-Bremse** | Im Menü „Bremsen“ die Schwelle „Bremsen unter“ kurz über die tiefste Zelle stellen, während der Akku unter 25 % entlädt. Die Reserve muss steigen, der Akku stehen bleiben. Mit „Aus“ kommt die alte Reserve zurück. |
 | **Sanftes Netzladen** | Eine Netzladung ab etwa 75 % begleiten. Bei 3,40 V muss die Leistung auf 1.200 W fallen. |
 | **Reserve nachführen** | Nachts bei ruhendem Akku die Notstromreserve von Hand 3 Punkte über den Ladestand stellen. Lädt der Wechselrichter binnen 15 Minuten nach, passt die Funktion. Danach gleich zurückstellen. Lädt er nicht nach, passt sie bei dir nicht. Nicht bei Sungrow, SMA und GoodWe. |
 | **Einspeisen** | Ein Fenster anlegen, das gleich beginnt, mit kleiner Leistung. Am Zähler muss die Einspeisung stehen, am Ende „Automatisch“. |
