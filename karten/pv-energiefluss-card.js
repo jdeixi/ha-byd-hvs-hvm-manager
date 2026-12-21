@@ -24,6 +24,12 @@
  *   consumers: [{ name, entity, icon, auto_flow, off_text, threshold, … }]; false = keine Geräte
  *   ev: { name, entity, status_entity, mode_entity, icon } · weather: weather.x | false · co2: sensor.x | false
  *   title, names, colors, max_power, sky, day_curve, energy_today, layout (wide/compact), fill, nav, language
+ *   design: neo2 (Vorgabe) | neo3. Neo3 hat vier Neuerungen, jede auch einzeln an- und abschaltbar (true/false):
+ *     battery_origin   Sonne oder Netz im Akku: untere Schicht, Perlen, Streifen am Haus und in „Heute“
+ *     night_sky        nachts Mondbogen, Ladestand seit Sonnenuntergang und Ausblick bis zum Aufgang
+ *     peak_icons       Geräte an den Verbrauchsspitzen der Tageskurve
+ *     clear_labels     Schrift mit Hintergrund, ganze Gerätenamen, geplante Strings in einer Zeile
+ *   Fehlen Zähler, Ladestand-Verlauf oder Vorgeschichte, bleibt der betroffene Teil weg (dann wie Neo2).
  *
  * Bildsprache: runde Knoten mit einer großen Zahl, Mengen sind Formen. Sonne = Ring mit einem Abschnitt je String,
  * Haus = Ring mit der Herkunft des Stroms, Akku = Flüssigkeit bis zum Ladestand (Strich = Reserve), Netz = Ring der
@@ -31,7 +37,7 @@
  * „Heute“: wohin der Sonnenstrom ging und woher der Hausstrom kam. Wischen über den Himmel spult den Tag zurück.
  * Keine Abhängigkeiten, keine Zugriffe nach außen.
  */
-const EFN_VERSION = "0.1.0";
+const EFN_VERSION = "0.2.0";
 
 const EFN_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", ev: "#C2418F" };
 // Rohzustand → Text (EFN_T „st.…“)
@@ -41,6 +47,7 @@ const EFN_STATUS = {
   // Bambu Lab (Druckstatus): Drucker und Laser
   finish: "finished", failed: "error", idle: "ready", prepare: "prepare", slicing: "slicing", init: "init", offline: "offline",
 };
+const EFN_NEO3 = ["battery_origin", "night_sky", "peak_icons", "clear_labels"]; // Neuerungen von Neo3, einzeln schaltbar
 const EFN_BUSY = ["run", "running", "pause", "delayedstart", "actionrequired", "prepare"];
 const EFN_EV_STATUS = { "no car": "nocar", idle: "ready", charging: "charging", waitcar: "waitcar", complete: "finished", ready: "ready", connected: "connected", error: "error", unknown: "none", unavailable: "unreachable" };
 const EFN_PROG = { machine_care: "Maschinenpflege", night_wash: "Nacht", pre_rinse: "Vorspülen", kurz: "Kurz", quick: "Quick", glas: "Glas", intensiv: "Intensiv", eco: "Eco", auto: "Auto", cotton: "Baumwolle", mix: "Mix", synthetic: "Pflegeleicht" };
@@ -98,6 +105,10 @@ const efnArc = (cx, cy, r, a0, a1) => {
 };
 const efnHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const efnMix = (a, b, k) => { const x = efnHex(a), y = efnHex(b); if (!x || !y) return a; return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+// Mondphase 0..1 (0 = Neumond, 0,5 = Vollmond), genähert über den mittleren Mondmonat ab dem Neumond vom 6.1.2000
+const efnMoon = (t) => { const x = ((t - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return x < 0 ? x + 1 : x; };
+// Trennstellen für lange Gerätenamen („Wasch-maschine“ statt „Waschmaschi-ne“); nach / und - darf umgebrochen werden
+const efnSoft = (n) => String(n).replace(/([a-zäöüß]{3,})(maschine|schrank|pumpe|automat|heizung|spüler|drucker|platte|gerät|steckdose|fernseher|speicher)/gi, "$1\u00AD$2").replace(/([/-])(?=\S)/g, "$1\u200B");
 const efnSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function efnPretty(raw, lang) {
   const k = String(raw || "").split(".").pop().replace(/^.*_program_/, ""), PR = lang === "de" ? EFN_PROG : {};
@@ -175,6 +186,16 @@ const EFN_T = {
     "ed.auto": "Geräte aus dem Energie-Dashboard", "ed.devices": "Weitere Geräte (Leistung)", "ed.name": "Name", "ed.icon": "Symbol", "ed.steady": "Dauerläufer", "ed.steady_h": "Nur unten in der Leiste, hängt sich nicht von selbst unter das Haus", "ed.hidden": "Ausblenden", "ed.ev": "Wallbox (Leistung)",
     "ed.wetter": "Wetter am Himmel", "ed.weather": "Wetter-Entität", "ed.co2an": "CO₂ im Netz anzeigen", "ed.title": "Titel", "ed.sky": "Himmel", "ed.day_curve": "Tageskurve", "ed.energy_today": "Balken „Heute“", "ed.fill": "Bildschirmhöhe füllen", "ed.fill_h": "Für Wanddisplays", "ed.max_power": "Größte Leistung", "ed.max_power_h": "Für die Breite der Linien, Standard 10000 W",
     "ed.language": "Sprache", "ed.lang_auto": "wie Home Assistant",
+    "sun_own": "{p} % Sonnenstrom", "sun_home": "{p} % Sonnenstrom im Haus", "td.sun": "Sonnenstrom",
+    "bo.sun": "{p} % Sonne", "bo.sun_l": "{p} % von der Sonne", "bo.grid": "{p} % Netz", "bo.grid_l": "{p} % aus dem Netz", "bo.aria": "{p} % davon aus dem Netz",
+    "bo.tip": "Akku: {a} kWh, davon {s} kWh von der Sonne und {g} kWh aus dem Netz geladen",
+    "nt.out": "Ausblick", "nt.empty": "Akku leer · Netz", "nt.grid": "~{t} · ab hier Netz", "nt.grid_s": "~{t} Netz", "nt.full": "voll ~{t}",
+    "nt.rise": "Aufgang {t} · morgen ~{k}", "nt.sun": "reicht bis zur Sonne", "nt.sun_l": "reicht bis zur Sonne · dann ~{p} %",
+    "err.design": "design: neo2 oder neo3",
+    "ed.design": "Ansicht", "ed.design_h": "Neo3 zeigt zusätzlich, woher der Akkustrom kam, nachts den Akku bis zum Morgen und die Geräte an den Verbrauchsspitzen", "ed.neo2": "Neo2", "ed.neo3": "Neo3 (neu)", "ed.sec_neo3": "Neuerungen von Neo3",
+    "ed.battery_origin": "Herkunft des Akkustroms", "ed.battery_origin_h": "Sonne oder Netz. Braucht die Zähler von Sonne, Netz und Akku im Energie-Dashboard und einige Tage Verlauf",
+    "ed.night_sky": "Nachthimmel mit Akku-Ausblick", "ed.night_sky_h": "Mond statt Sonne, dazu der Ladestand bis zum Sonnenaufgang",
+    "ed.peak_icons": "Geräte an den Verbrauchsspitzen", "ed.peak_icons_h": "Braucht Geräte mit Leistungssensor", "ed.clear_labels": "Ruhigere Beschriftung", "ed.clear_labels_h": "Schrift mit Hintergrund, ganze Gerätenamen",
   },
   en: {
     "card.name": "PV energy flow (PV Neo)", "card.desc": "Sun, home, grid, battery and devices in one picture, with sky, day curve and replay. Finds its sensors by itself.",
@@ -211,6 +232,16 @@ const EFN_T = {
     "ed.auto": "Devices from the energy dashboard", "ed.devices": "More devices (power)", "ed.name": "Name", "ed.icon": "Icon", "ed.steady": "Always on", "ed.steady_h": "Only in the row at the bottom, does not attach itself below the home", "ed.hidden": "Hide", "ed.ev": "Wallbox (power)",
     "ed.wetter": "Weather in the sky", "ed.weather": "Weather entity", "ed.co2an": "Show CO₂ in the grid", "ed.title": "Title", "ed.sky": "Sky", "ed.day_curve": "Day curve", "ed.energy_today": "“Today” bars", "ed.fill": "Fill the screen height", "ed.fill_h": "For wall displays", "ed.max_power": "Largest power", "ed.max_power_h": "For the width of the lines, default 10000 W",
     "ed.language": "Language", "ed.lang_auto": "same as Home Assistant",
+    "sun_own": "{p}% solar power", "sun_home": "{p}% solar power at home", "td.sun": "solar power",
+    "bo.sun": "{p}% sun", "bo.sun_l": "{p}% from the sun", "bo.grid": "{p}% grid", "bo.grid_l": "{p}% from the grid", "bo.aria": "{p}% of it from the grid",
+    "bo.tip": "Battery: {a} kWh, of which {s} kWh charged from the sun and {g} kWh from the grid",
+    "nt.out": "Outlook", "nt.empty": "Battery empty · grid", "nt.grid": "~{t} · grid from here", "nt.grid_s": "~{t} grid", "nt.full": "full ~{t}",
+    "nt.rise": "Sunrise {t} · tomorrow ~{k}", "nt.sun": "lasts until sunrise", "nt.sun_l": "lasts until sunrise · then ~{p}%",
+    "err.design": "design: neo2 or neo3",
+    "ed.design": "Look", "ed.design_h": "Neo3 also shows where the battery power came from, the battery until morning at night, and the devices at the consumption peaks", "ed.neo2": "Neo2", "ed.neo3": "Neo3 (new)", "ed.sec_neo3": "What is new in Neo3",
+    "ed.battery_origin": "Origin of the battery power", "ed.battery_origin_h": "Sun or grid. Needs the meters of sun, grid and battery in the energy dashboard and a few days of history",
+    "ed.night_sky": "Night sky with battery outlook", "ed.night_sky_h": "Moon instead of the sun, with the state of charge until sunrise",
+    "ed.peak_icons": "Devices at the consumption peaks", "ed.peak_icons_h": "Needs devices with a power sensor", "ed.clear_labels": "Calmer labels", "ed.clear_labels_h": "Text with a background, full device names",
   },
 };
 const efnSprache = (hass, cfg) => {
@@ -380,6 +411,7 @@ function efnPruefen(c, l) {
   if (!efnObj(c)) fehler("err.obj", { k: "config" });
   for (const k of ["pv", "grid", "ev", "names", "colors"]) if (c[k] != null && !efnObj(c[k])) fehler("err.obj", { k });
   for (const k of ["battery", "home"]) if (c[k] != null && c[k] !== false && !efnObj(c[k])) fehler("err.obj", { k });
+  if (c.design != null && !["neo2", "neo3"].includes(c.design)) fehler("err.design");
   if (c.strings != null && c.strings !== "auto" && !(Array.isArray(c.strings) && c.strings.every(efnObj))) fehler("err.list", { k: "strings" });
   if (c.consumers != null && c.consumers !== false && !(Array.isArray(c.consumers) && c.consumers.every((x) => x === "auto" || efnObj(x)))) fehler("err.list", { k: "consumers" });
 }
@@ -419,6 +451,10 @@ class PvEnergieflussCard extends HTMLElement {
     this._ph = { wave: 0 };
     this._rp = null; // Rückblick: { t, playing, data } – Zeitpunkt, den die Karte gerade zeigt
     this._rpData = null;
+    this._hist = null;   // Stundenwerte der letzten 14 Tage: Verbrauch je Uhrzeit, kWh je 100 %, Netzanteil im Akku um Mitternacht
+    this._five = null;   // 5-Minuten-Werte: Ladestand (und Verbrauch vor Mitternacht) seit Sonnenuntergang bzw. Mitternacht
+    this._orig = null;   // Netzanteil im Akku je 5 Minuten: { pts: [[t, q]], q, batHomeGrid }
+    this._peaks = new Map(); // Verbrauchsspitzen → Geräte (Zwischenspeicher)
   }
 
   setConfig(config) {
@@ -459,6 +495,9 @@ class PvEnergieflussCard extends HTMLElement {
     c.layout = c.layout || "auto";
     c.fill = !!c.fill;
     c.fill_margin = c.fill_margin != null ? Number(c.fill_margin) : 8;
+    c.design = c.design === "neo3" ? "neo3" : "neo2";
+    for (const k of EFN_NEO3) c[k] = c[k] == null ? c.design === "neo3" : c[k] !== false;
+    if (!c.battery) c.battery_origin = c.night_sky = false;
     c.nav = Array.isArray(c.nav) ? c.nav.filter((n) => n && n.path) : [];
     c.nav_show = ["always", "never"].includes(c.nav_show) ? c.nav_show : "auto";
     if (typeof c.co2 === "string") c.co2 = { entity: c.co2 };
@@ -466,6 +505,13 @@ class PvEnergieflussCard extends HTMLElement {
     if (typeof c.weather === "string") c.weather = { entity: c.weather };
     c.weather = c.weather && c.weather.entity ? c.weather : null;
     this._config = c;
+    {
+      // Neo3: anderer Akku oder andere Zähler → Verlauf neu holen; Geräte der Spitzen neu zuordnen
+      const hk = JSON.stringify([c.battery && [c.battery.soc_entity, c.battery.capacity_kwh], this._prefs && this._prefs.energy_sources]);
+      if (hk !== this._histKey) { this._histKey = hk; this._hist = this._five = null; this._histAt = this._fiveAt = 0; }
+      this._peaks.clear();
+      this._calcOrigin();
+    }
     const guess = (n) => { for (const [re, ic] of EFN_GUESS) if (re.test(n || "")) return ic; return "mdi:power-plug"; };
     this._devDefs = c.consumers.map((k, i) => {
       const ents = (Array.isArray(k.entity) ? k.entity : [k.entity]).filter(Boolean);
@@ -508,6 +554,7 @@ class PvEnergieflussCard extends HTMLElement {
     if (c.energy_today) this._fetchEnergy();
     if (c.energy_today && c.sky && c.day_curve !== false) this._fetchForecast();
     if (this._rp) this._fetchReplay();
+    this._fetchNeo3();
     this._paintSlow();
     this._kick();
   }
@@ -697,6 +744,7 @@ class PvEnergieflussCard extends HTMLElement {
       e.has = { pv: ids.pv.length > 0, grid: ids.imp.length > 0, bat: ids.bin.length > 0 };
       try { e.split = await this._fetchSplit(ids, e); } catch (err) { e.split = null; }
       this._energy = e;
+      this._calcOrigin();
       this._paintSlow();
     } catch (err) {
       console.warn("[pv-energiefluss-card] Tagesenergie nicht verfügbar", err);
@@ -931,16 +979,232 @@ class PvEnergieflussCard extends HTMLElement {
     const e = this._energy;
     if (!e || !e.curve || !e.curve.length || !e.curve[0].o) return null;
     const r = { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0 }, sp = { pvHome: 0, pvBat: 0, pvGrid: 0, batHome: 0, gridHome: 0, gridBat: 0, batGrid: 0 };
+    let bg = 0;
     for (const p of e.curve) {
       const k = efnClamp((t - (p.t - 150000)) / 300000, 0, 1);
       if (k <= 0) break;
       for (const x in r) r[x] += (p.o[x] || 0) * k;
       for (const x in sp) sp[x] += (p.f[x] || 0) * k;
+      if (this._orig) bg += (p.f.batHome || 0) * k * this._qAt(p.t);
     }
+    if (this._orig) sp.batHomeGrid = bg;
     r.home = Math.max(0, r.pv + r.imp + r.bout - r.exp - r.bin);
     r.has = e.has;
     r.split = sp;
     return r;
+  }
+  /* ---------- Neo3: Akku-Herkunft, Nachthimmel, Spitzen – Daten ----------
+   * Alles aus der HA-Statistik der Energie-Einstellungen und des Ladestands, nur lesend.
+   * _hist (alle 30 min): Stundenwerte der letzten 14 Tage – eine kleine Abfrage.
+   * _five (alle 5 min):  Ladestand je 5 Minuten seit Mitternacht bzw. nachts seit Sonnenuntergang. */
+  _fetchNeo3() {
+    const c = this._config, now = Date.now();
+    if (!c.battery || !c.battery.soc_entity || !(c.battery_origin || c.night_sky)) return;
+    if (!this._histBusy && (now - (this._histAt || 0) > 30 * 60e3 || (this._hist && this._hist.mid !== this._midnight()))) this._fetchHist();
+    if (!this._fiveBusy && now - (this._fiveAt || 0) > 5 * 60e3) this._fetchFive();
+  }
+  _midnight(t = Date.now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  _slots(st, ids) {
+    const m = new Map();
+    for (const k of ["pv", "imp", "exp", "bin", "bout"]) for (const id of ids[k]) for (const r of (st && st[id]) || []) {
+      const t = typeof r.start === "number" ? r.start : Date.parse(r.start);
+      let o = m.get(t); if (!o) m.set(t, (o = { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0 }));
+      o[k] += Math.max(0, r.change || 0);
+    }
+    return [...m.entries()].sort((a, b) => a[0] - b[0]);
+  }
+  _means(st, id) { return ((st && st[id]) || []).filter((r) => r.mean != null).map((r) => [typeof r.start === "number" ? r.start : Date.parse(r.start), r.mean]); }
+  async _fetchHist() {
+    this._histBusy = true;
+    this._histAt = Date.now();
+    const hk = this._histKey;
+    try {
+      const ids = await this._energyIds(), sid = this._config.battery.soc_entity, mid = this._midnight();
+      const from = new Date(Date.now() - 14 * 864e5); from.setMinutes(0, 0, 0);
+      const q = (list, types, units) => this._hass.callWS({ type: "recorder/statistics_during_period", start_time: from.toISOString(), period: "hour", statistic_ids: list, types, ...(units ? { units } : {}) });
+      const list = [...new Set(Object.values(ids).flat())], cap = Number(this._config.battery.capacity_kwh) || 0;
+      const [st, sc] = await Promise.all([list.length ? q(list, ["change"], { energy: "kWh" }) : {}, q([sid], ["mean"])]);
+      if (hk !== this._histKey) return; // inzwischen anders eingestellt
+      const slots = this._slots(st, ids), soc = new Map(this._means(sc, sid));
+      /* „Reicht bis“ in der Nacht: wie in der Akku-Steuerung – Median des Verbrauchs je Uhrzeit über 14 Tage; kWh je 100 % aus
+       * Stunden, in denen der Akku das Haus allein versorgt hat. So nennen beide Seiten dieselbe Uhrzeit. */
+      const per = Array.from({ length: 24 }, () => []);
+      let sl = 0, ss = 0;
+      for (const [t, o] of slots) {
+        const load = Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin);
+        per[new Date(t).getHours()].push(load);
+        const a = soc.get(t), b = soc.get(t + 3600e3);
+        if (o.pv < 0.01 && o.bin < 0.01 && load > 0.1 && o.bout >= 0.8 * load && a != null && b != null && a > b && b > 10) { sl += load; ss += a - b; }
+      }
+      const med = (v) => { const x = [...v].sort((p, r) => p - r), n = x.length; return n ? (n % 2 ? x[(n - 1) / 2] : (x[n / 2 - 1] + x[n / 2]) / 2) : null; };
+      const voll = ids.imp.length && ids.bin.length && ids.bout.length; // ohne Zähler von Netz und Akku wäre der Verbrauch zu klein
+      const prof = per.map((v) => (voll ? med(v) : null));
+      const k100 = ss >= 20 ? (100 * sl) / ss : cap || null;
+      /* Akku-Herkunft bis Mitternacht: Der Inhalt (Ladestand × Kapazität) ist eine Mischung. Entladen ändert die Mischung nicht,
+       * Laden mischt Sonne oder Netz dazu. Der Anfang (vor 14 Tagen) ist unbekannt – ist davon noch viel übrig, zeigt die Karte nichts. */
+      let m = { q: 0, u: 1 }, prev = null;
+      if (k100) for (const [t, o] of slots) {
+        if (t >= mid) break;
+        const s1 = soc.get(t);
+        m = this._mixStep(m, prev != null ? prev : s1, o, k100);
+        if (s1 != null) prev = s1;
+      }
+      this._hist = { mid, prof: prof.every((v) => v != null) ? prof : null, k100, q: m.q, u: m.u, soc: prev };
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Stundenwerte nicht verfügbar", err);
+    } finally {
+      this._histBusy = false;
+      this._calcOrigin();
+      this._curveSig = null;
+      this._paintSlow();
+    }
+  }
+  // Ein Abschnitt: soc = Ladestand davor (%), o = Energie des Abschnitts (kWh); q = Netzanteil, u = noch unbekannter Anteil
+  _mixStep(m, soc, o, k100) {
+    const net = o.bin - o.bout;
+    if (!(net > 0) || soc == null) return m;
+    const home = Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin);
+    const gb = this._flows({ home, pv: o.pv, grid: o.imp - o.exp, bat: -net }).gridBat;
+    const E = Math.max(0, (soc / 100) * k100), sum = E + net;
+    return { q: efnClamp((m.q * E + gb) / sum, 0, 1), u: (m.u * E) / sum };
+  }
+  async _fetchFive() {
+    this._fiveBusy = true;
+    this._fiveAt = Date.now();
+    const hk = this._histKey;
+    try {
+      const ids = await this._energyIds(), sid = this._config.battery.soc_entity, mid = this._midnight();
+      const nt = this._nightNow(true), from = nt && nt.a < mid ? nt.a : mid;
+      const st = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: new Date(from).toISOString(), period: "5minute",
+        statistic_ids: from < mid ? [...new Set([sid, ...Object.values(ids).flat()])] : [sid], types: ["mean", "change"], units: { energy: "kWh" } });
+      if (hk !== this._histKey) return;
+      const soc = this._means(st, sid);
+      const home = from < mid ? this._slots(st, ids).filter(([t]) => t < mid).map(([t, o]) => ({ t: t + 150e3, home: Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin) * 12000 })) : [];
+      this._five = { mid, soc, home, v: Date.now() };
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Ladestand-Verlauf nicht verfügbar", err);
+    } finally {
+      this._fiveBusy = false;
+      this._calcOrigin();
+      this._curveSig = null;
+      this._paintSlow();
+    }
+  }
+  // Netzanteil im Akku je 5 Minuten seit Mitternacht (aus Tageskurve + Ladestand), dazu: wie viel davon ging heute ins Haus
+  _calcOrigin() {
+    const H = this._hist, F = this._five, e = this._energy, mid = this._midnight();
+    this._orig = null;
+    if (!this._config.battery_origin || !H || !H.k100 || H.mid !== mid || !e || !e.curve || !e.split) return;
+    if (!(e.has.pv && e.has.grid && e.has.bat)) return; // fehlt ein Zähler, wäre die Herkunft falsch
+    const soc = new Map((F && F.mid === mid ? F.soc : []).map((x) => [x[0], x[1]]));
+    let m = { q: H.q, u: H.u }, prev = H.soc, used = 0, sum = 0;
+    const pts = [[mid, m.q]];
+    for (const p of e.curve) {
+      if (!p.o) continue;
+      const t = p.t - 150e3;
+      used += (p.f.batHome || 0) * m.q; sum += p.f.batHome || 0;
+      m = this._mixStep(m, prev, p.o, H.k100);
+      const s1 = soc.get(t);
+      if (s1 != null) prev = s1;
+      pts.push([t + 300e3, m.q]);
+    }
+    if (m.u > 0.15) return; // zu wenig Vorgeschichte
+    this._orig = { pts, q: m.q, batHomeGrid: used + Math.max(0, e.split.batHome - sum) * m.q };
+  }
+  // Netzanteil im Akku (0..1) zur Zeit t bzw. jetzt; null = unbekannt
+  _qAt(t) {
+    const O = this._orig;
+    if (!O) return null;
+    if (t == null) t = this._rp ? this._rp.t : null;
+    if (t == null) return O.q;
+    let q = O.pts[0][1];
+    for (const p of O.pts) { if (p[0] <= t) q = p[1]; else break; }
+    return q;
+  }
+  // Nacht: { a: Untergang, b: Aufgang } – sonst null. Im Rückblick bleibt der Tagesbogen (er ist dort die Zeitachse).
+  _nightNow(raw = false) {
+    const c = this._config;
+    if (!raw && (!c.sky || !c.night_sky || this._rp)) return null;
+    const dt = this._dayTimes(), now = Date.now();
+    if (!dt || dt.set <= dt.rise || (now >= dt.rise && now <= dt.set)) return null;
+    return now > dt.set ? { a: dt.set, b: dt.rise + 864e5 } : { a: dt.set - 864e5, b: dt.rise };
+  }
+  /* Ausblick des Ladestands bis zum Sonnenaufgang: bis zur vollen Stunde mit der jetzigen Entladung, danach mit dem üblichen
+   * Verbrauch je Uhrzeit. kind: use (entlädt), charge (lädt aus dem Netz), hold (Akku wird gehalten), empty (an der Reserve). */
+  _nightSim(nt) {
+    const H = this._hist, t = this._t, now = Date.now();
+    if (!H || !H.k100 || t.soc == null || !t.ok || !t.ok.bat) return null;
+    const res = t.reserve != null ? t.reserve : 5, dis = Math.max(0, t.bat), chg = Math.max(0, -t.bat);
+    let x = t.soc, at = now;
+    const pts = [[now, x]];
+    if (chg > 30) {
+      const full = now + (((100 - x) / 100) * H.k100 * 3600e6) / chg;
+      if (full <= nt.b) pts.push([full, 100]); else pts.push([nt.b, x + ((nt.b - now) / (full - now)) * (100 - x)]);
+      return { kind: "charge", pts, full };
+    }
+    if (x <= res + 0.5) return { kind: "empty", pts, empty: now };
+    if (dis <= 30) return { kind: "hold", pts: [...pts, [nt.b, x]], end: x };
+    if (!H.prof) return null;
+    for (let i = 0; i < 30 && at < nt.b; i++) {
+      const end = Math.min((Math.floor(at / 3600e3) + 1) * 3600e3, nt.b), h = (end - at) / 3600e3;
+      const drop = (((i ? H.prof[new Date(at).getHours()] : dis / 1000) * h) / H.k100) * 100;
+      if (x - drop <= res) { const te = at + ((x - res) / drop) * h * 3600e3; pts.push([te, res]); return { kind: "use", pts, empty: te }; }
+      x -= drop; at = end;
+      pts.push([at, x]);
+    }
+    return { kind: "use", pts, end: x };
+  }
+  /* Spitzen: höchste Punkte der Verbrauchslinie und die Geräte dazu. Abgefragt werden nur die 20 Minuten um jede Spitze,
+   * das Ergebnis bleibt gemerkt. Geräte ohne Leistungsmessung (Kochfeld, Backofen) zählen, wenn sie zu der Zeit liefen und
+   * ein größerer Rest ohne Erklärung bleibt. Dauerläufer (auto_flow: false) zählen nicht. */
+  _findPeaks(hp, X, max) {
+    if (hp.length < 6) return [];
+    const s = hp.map((p) => p.w).sort((a, b) => a - b), base = s[Math.floor(s.length / 2)], thr = Math.max(1200, base + 700);
+    const seg = [];
+    let cur = null;
+    for (const p of hp) {
+      if (p.w >= thr) { if (cur && p.t - cur.t1 <= 11 * 60e3) { cur.t1 = p.t; if (p.w > cur.w) { cur.w = p.w; cur.t = p.t; } } else seg.push((cur = { t0: p.t, t1: p.t, t: p.t, w: p.w })); }
+    }
+    const out = [];
+    for (const p of seg.sort((a, b) => b.w - a.w)) {
+      if (out.length >= max) break;
+      if (out.every((q) => Math.abs(X(q.t) - X(p.t)) > (this._G.wide ? 74 : 44))) out.push({ ...p, base });
+    }
+    return out;
+  }
+  async _peakDevs(p) {
+    const key = Math.round(p.t / 300e3);
+    const hit = this._peaks.get(key);
+    if (hit) return hit;
+    const job = { ids: null };
+    this._peaks.set(key, job);
+    if (this._peaks.size > 60) this._peaks.delete(this._peaks.keys().next().value);
+    try {
+      const defs = this._devDefs.filter((d) => d.autoFlow !== false && !d.planned);
+      const ents = [...new Set(defs.flatMap((d) => d.entities || []))], stat = defs.filter((d) => !(d.entities || []).length && d.status);
+      const a = new Date(p.t - 10 * 60e3).toISOString(), b = new Date(p.t + 10 * 60e3).toISOString();
+      const [st, hs] = await Promise.all([
+        ents.length ? this._hass.callWS({ type: "recorder/statistics_during_period", start_time: a, end_time: b, statistic_ids: ents, period: "5minute", types: ["mean"], units: { power: "W" } }) : {},
+        stat.length ? this._hass.callWS({ type: "history/history_during_period", start_time: a, end_time: b, entity_ids: stat.map((d) => d.status), minimal_response: true, no_attributes: true, significant_changes_only: false }) : {},
+      ]);
+      const need = Math.max(1, p.w - p.base), L = [];
+      let known = 0;
+      for (const d of defs) {
+        let w = 0;
+        for (const id of d.entities || []) { const v = this._means(st, id); if (v.length) w += Math.max(...v.filter((x) => Math.abs(x[0] + 150e3 - p.t) <= 6 * 60e3).map((x) => x[1]), 0); }
+        if (w > 0) known += w;
+        if (w >= Math.max(250, need * 0.15)) L.push([d.id, w]);
+      }
+      const left = need - known;
+      if (left > 400) for (const d of stat) if (((hs && hs[d.status]) || []).some((x) => ["run", "running"].includes(String(x.s != null ? x.s : x.state).toLowerCase()))) L.push([d.id, left]);
+      job.ids = L.sort((x, y) => y[1] - x[1]).slice(0, 3).map((x) => x[0]);
+    } catch (err) {
+      console.warn("[pv-energiefluss-card] Geräte zur Spitze nicht verfügbar", err);
+      job.ids = [];
+    }
+    this._curveSig = null;
+    this._paintCurve();
+    return job;
   }
   _eShown() { return this._rp ? this._rpE || null : this._energy; }
   /* Zeitachse des Himmels: Bogen = Sonnenauf- bis -untergang (wie Sonne und Tageskurve), links und rechts davon die Nacht
@@ -1150,7 +1414,7 @@ class PvEnergieflussCard extends HTMLElement {
     const head = root.querySelector(".head");
     if (c.title) { head.hidden = false; head.querySelector(".title").textContent = c.title; this._headNow = head.querySelector(".now"); }
     else this._headNow = null;
-    const tr = (cls) => { const r = root.querySelector(".tr." + cls); return { sum: r.querySelector(".tl span"), segs: [...r.querySelectorAll(".tb i")], kpi: r.querySelector(".tk b") }; };
+    const tr = (cls) => { const r = root.querySelector(".tr." + cls); return { sum: r.querySelector(".tl span"), segs: [...r.querySelectorAll(".tb i")], kpi: r.querySelector(".tk b"), kl: r.querySelector(".tk span") }; };
     this._today = { box: root.querySelector(".today"), gen: tr("gen"), use: tr("use") };
     {
       // Rückblick-Leiste: abspielen/anhalten, Schieber über den ganzen Tag, zurück zu jetzt
@@ -1179,11 +1443,12 @@ class PvEnergieflussCard extends HTMLElement {
   _buildDock() {
     const c = this._config, box = this.shadowRoot.querySelector(".dock");
     box.textContent = "";
+    if (c.clear_labels) box.setAttribute("lang", this._l || "en");
     const mk = (cls, name, icon, fb) => {
       const el = document.createElement("div");
       el.className = "dk" + (cls ? " " + cls : "");
       el.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></div><div class="dn"></div><div class="dv"></div><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="${EFN_PIN}"/></svg>`;
-      el.querySelector(".dn").textContent = name;
+      el.querySelector(".dn").textContent = c.clear_labels ? efnSoft(name) : name;
       this._iconTo(el.querySelector(".ic path"), icon, fb);
       box.appendChild(el);
       return el;
@@ -1243,7 +1508,7 @@ class PvEnergieflussCard extends HTMLElement {
       Object.assign(G, {
         pv: { x: cx, y: 150, r: 54, rw: 7 }, home: { x: cx, y: 318, r: 70, rw: 9 },
         grid: { x: gx, y: 318, r: 50, rw: 6 }, bat: { x: W - gx, y: 318, r: 50, rw: 3 }, sideLbl: true,
-        sat: { y: 470, r: 25, gap: 100, max: Math.max(3, Math.min(9, Math.floor((W - 160) / 100))), chars: 14 },
+        sat: { y: 470, r: 25, gap: 100, max: Math.max(3, Math.min(9, Math.floor((W - 160) / 100))), chars: this._config.clear_labels ? 16 : 14 },
         arc: { x0: cx - aw, x1: cx + aw, y0: 232, apex: 38 }, sky: 330,
         f: { big: 30, val: 24, small: 22, lbl: 12.5, sub: 12, tiny: 11 },
         rib: { min: 2.2, max: 13, gap: 26 },
@@ -1268,6 +1533,8 @@ class PvEnergieflussCard extends HTMLElement {
         chip: { y: 22 * s },
       });
     }
+    // Namen der Satelliten nur kürzen, wenn der Platz wirklich fehlt
+    if (this._config.clear_labels && !G.wide) G.sat.chars = Math.max(11, Math.floor(G.sat.gap / (G.f.tiny * 0.57)));
     return G;
   }
 
@@ -1292,6 +1559,7 @@ class PvEnergieflussCard extends HTMLElement {
       this._paintRp();
     }
     this._applyNav();
+    this._dockCols();
     this._kick();
   }
 
@@ -1299,7 +1567,7 @@ class PvEnergieflussCard extends HTMLElement {
     const G = this._G, c = this._config, col = c.colors, u = this._uid, f = G.f;
     for (const el of [...this._iconUses.keys()]) if (!el.isConnected || (this._svg && this._svg.contains(el))) this._iconUses.delete(el);
     if (this._svg) this._svg.remove();
-    const svg = efnSvg("svg", { viewBox: `0 0 ${G.W} ${G.V}`, role: "img", preserveAspectRatio: "xMidYMid meet", class: G.mode });
+    const svg = efnSvg("svg", { viewBox: `0 0 ${G.W} ${G.V}`, role: "group", preserveAspectRatio: "xMidYMid meet", class: G.mode });
     this._stage.appendChild(svg);
     this._svg = svg;
     const defs = efnSvg("defs", {}, svg);
@@ -1312,12 +1580,15 @@ class PvEnergieflussCard extends HTMLElement {
       efnSvg("stop", { offset: 0.55, "stop-color": color, "stop-opacity": a * 0.3 }, g);
       efnSvg("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 }, g);
     };
-    aura("apv", col.pv); aura("asun", col.pv, 0.55); aura("abat", col.battery, 0.3); aura("agrid", col.grid, 0.3);
+    aura("apv", col.pv); aura("asun", col.pv, 0.55); aura("abat", col.battery, 0.3); aura("agrid", col.grid, 0.3); aura("amoon", "#AFC0EE", 0.5);
     const disc = efnSvg("linearGradient", { id: u + "disc", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
     efnSvg("stop", { offset: 0, style: "stop-color: var(--efn-disc-a)" }, disc);
     efnSvg("stop", { offset: 1, style: "stop-color: var(--efn-disc-b)" }, disc);
     const liq = efnSvg("linearGradient", { id: u + "liq", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
     this._liqStops = [efnSvg("stop", { offset: 0, "stop-color": efnMix(col.battery, "#ffffff", 0.25) }, liq), efnSvg("stop", { offset: 1, "stop-color": col.battery }, liq)];
+    const liqG = efnSvg("linearGradient", { id: u + "liqg", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    efnSvg("stop", { offset: 0, "stop-color": efnMix(col.grid, "#ffffff", 0.22) }, liqG);
+    efnSvg("stop", { offset: 1, "stop-color": col.grid }, liqG);
 
     /* Himmel */
     const gSky = efnSvg("g", { class: "skyl" }, svg);
@@ -1344,10 +1615,27 @@ class PvEnergieflussCard extends HTMLElement {
       efnSvg("rect", { x: efnF(A0.x0), y: 3, width: efnF(A0.x1 - A0.x0), height: efnF(A0.y0 - 3) }, sky);
       const hg = efnSvg("g", { class: "curve", "clip-path": `url(#${u}cvsky)` }, gSky);
       this._cvHome = efnSvg("path", { class: "cvhome" }, hg);
+      // Nacht (Neo3): Ladestand seit Untergang (Fläche), Ausblick bis zum Aufgang (gestrichelt), danach Netz
+      const ngr = efnSvg("linearGradient", { id: u + "nv", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      efnSvg("stop", { offset: 0, "stop-color": col.battery, "stop-opacity": 0.5 }, ngr);
+      efnSvg("stop", { offset: 1, "stop-color": col.battery, "stop-opacity": 0.06 }, ngr);
+      const ng = efnSvg("g", { class: "curve night" }, gSky);
+      this._nv = { g: ng, area: efnSvg("path", { fill: `url(#${u}nv)` }, ng), fcA: efnSvg("path", { fill: `url(#${u}nv)`, opacity: 0.32 }, ng),
+        line: efnSvg("path", { class: "cvline", stroke: col.battery }, ng), fc: efnSvg("path", { class: "cvfc nfc", stroke: col.battery }, ng),
+        net: efnSvg("path", { class: "nnet", stroke: col.grid }, ng), mark: efnSvg("line", { class: "nmark", stroke: col.grid }, ng) };
+      this._nv.lbl = efnSvg("text", { class: "sub nlbl halo-s", "text-anchor": "middle", "font-size": f.tiny }, ng);
+      this._pkG = c.peak_icons ? efnSvg("g", { class: "peaks" }, gSky) : null;
+      this._pkSig = null;
       efnSvg("title", {}, cg).textContent = this._T("cv.title");
       this._cvLeg = null;
+      this._nvLeg = null;
       if (G.wide) {
-        const lg = efnSvg("text", { x: efnF(A0.x0), y: A0.y0 + 16, "font-size": f.tiny - 0.5, class: "sub cvleg" }, gSky);
+        const lgx = A0.x0 + (c.clear_labels ? f.tiny * 0.72 * (this._clock(Date.now(), this._lang()).length + 2) : 0); // neben der Uhrzeit (auch „06:06 AM“)
+        const lg = efnSvg("text", { x: efnF(lgx), y: A0.y0 + 16, "font-size": f.tiny - 0.5, class: "sub cvleg" }, gSky);
+        const ln = efnSvg("text", { x: efnF(lgx), y: A0.y0 + 16, "font-size": f.tiny - 0.5, class: "sub cvleg" }, gSky);
+        for (const [txt, cls] of [["▬ ", "lg-bat"], [this._T("n.battery") + "  "], ["╌ ", "lg-bat"], [this._T("nt.out") + "  "], ["— ", "lg-home"], [this._T("cv.home")]]) efnSvg("tspan", cls ? { class: cls } : {}, ln).textContent = txt;
+        ln.style.display = "none";
+        this._nvLeg = ln;
         const ts = (txt, cls) => { const t = efnSvg("tspan", cls ? { class: cls } : {}, lg); t.textContent = txt; return t; };
         ts("▬ ", "lg-pv"); ts(this._T("cv.pv") + "  "); ts("╌ ", "lg-pv"); ts(this._T("cv.fc") + "  "); ts("— ", "lg-home"); ts(this._T("cv.home"));
         lg.style.display = "none";
@@ -1387,8 +1675,22 @@ class PvEnergieflussCard extends HTMLElement {
     this._sunG = efnSvg("g", { class: "sun" }, gSky);
     this._sunGlow = efnSvg("circle", { r: 34, fill: `url(#${u}asun)` }, this._sunG);
     efnSvg("circle", { r: G.wide ? 11 : 9, fill: col.pv }, this._sunG);
-    this._riseT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x0), y: A.y0 - 9, "text-anchor": "middle", "font-size": f.tiny }, gSky);
-    this._setT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x1), y: A.y0 - 9, "text-anchor": "middle", "font-size": f.tiny }, gSky);
+    {
+      // Mond: dunkle Scheibe, darauf der beleuchtete Teil (echte Phase)
+      const mr = G.wide ? 12 : 9;
+      const g = efnSvg("g", { class: "moon" }, gSky);
+      g.style.display = "none";
+      efnSvg("circle", { r: mr * 3, fill: `url(#${u}amoon)` }, g);
+      efnSvg("circle", { r: mr, class: "mdark" }, g);
+      this._moon = { g, lit: efnSvg("path", { class: "mlit" }, g), r: mr, key: null };
+    }
+    if (this._pkG) gSky.appendChild(this._pkG); // Symbole der Spitzen über Wolken und Regen
+    // Schriftgrund: hält die Kurve hinter „Sonne“ und den Strings zurück, damit die Schrift lesbar bleibt
+    this._plate = c.clear_labels ? { l: efnSvg("rect", { class: "plate", rx: 10, width: 0, height: 0 }, gSky), r: efnSvg("rect", { class: "plate strl", rx: 10, width: 0, height: 0 }, gSky), key: "" } : null;
+    // Uhrzeiten von Auf- und Untergang: unter der Grundlinie, dort läuft keine Kurve durch
+    const lx = c.clear_labels ? { y: A.y0 + (G.wide ? 16 : 13), a: "start", b: "end" } : { y: A.y0 - 9, a: "middle", b: "middle" };
+    this._riseT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x0), y: lx.y, "text-anchor": lx.a, "font-size": f.tiny }, gSky);
+    this._setT = efnSvg("text", { class: "sunlbl halo-s", x: efnF(A.x1), y: lx.y, "text-anchor": lx.b, "font-size": f.tiny }, gSky);
     // Rückblick: Zeiger (Linie bis zum Bogen), Uhrzeit-Etikett und die Wischfläche über dem ganzen Himmel
     {
       const g = efnSvg("g", { class: "rpc" }, gSky);
@@ -1430,7 +1732,7 @@ class PvEnergieflussCard extends HTMLElement {
     mkRib("pvGrid", link(G.pv, 228, G.grid, 0, 0.45));
     if (c.battery) mkRib("pvBat", link(G.pv, 132, G.bat, 0, 0.45));
     mkRib("gridHome", link(G.grid, 90, G.home, 270, 0.3));
-    if (c.battery) mkRib("batHome", link(G.bat, 270, G.home, 90, 0.3));
+    if (c.battery) mkRib("batHome", link(G.bat, 270, G.home, 90, 0.3), null, c.battery_origin ? 3 : 1);
     if (c.battery) {
       // Akku ↔ Netz: Bogen unter dem Haus durch
       const [sx, sy] = efnPt(G.bat.x, G.bat.y, G.bat.r + off, 252), [ex, ey] = efnPt(G.grid.x, G.grid.y, G.grid.r + off, 108);
@@ -1446,6 +1748,7 @@ class PvEnergieflussCard extends HTMLElement {
     const gNodes = efnSvg("g", { class: "nodes" }, svg);
     const node = (N, key, onTap, title) => {
       const g = efnSvg("g", { class: "node " + key }, gNodes);
+      (this._nodeG = this._nodeG || {})[key] = g;
       if (onTap) {
         g.setAttribute("role", "button");
         g.setAttribute("tabindex", "0");
@@ -1499,28 +1802,36 @@ class PvEnergieflussCard extends HTMLElement {
       this._pvL = [text(gNodes, L.x, L.y - lh, f.lbl, "lbl halo-s", "end"), text(gNodes, L.x, L.y + 3, f.sub, "sub halo-s", "end"), text(gNodes, L.x, L.y + 3 + lh, f.sub, "sub halo-s", "end")];
       this._pvL[0].textContent = c.names.pv;
       this._pvL1 = [efnSvg("tspan", {}, this._pvL[1]), efnSvg("tspan", {}, this._pvL[1])];
-      const LG = G.legend, rows = SL.length > 1 ? Math.min(SL.length, LG.rows) : 0, rh = f.tiny * (G.wide ? 1.75 : 1.65);
+      const LS = this._legendList(SL), gStr = efnSvg("g", { class: "strl" }, gNodes);
+      const LG = G.legend, rows = SL.length > 1 ? Math.min(LS.length, LG.rows) : 0, rh = f.tiny * (G.wide ? 1.75 : 1.65);
       const y0 = LG.y - ((rows - 1) * rh) / 2 + 4;
       const barW = G.wide ? 44 : 30, minW = f.tiny * (G.wide ? 5.3 : 4.2), maxW = Math.max(minW, Math.min(f.tiny * 15, G.W - LG.x - barW - 6 - f.tiny * (G.wide ? 9 : 4.6)));
       const breit = (el, s) => { el.textContent = s; let b = 0; try { b = el.getComputedTextLength(); } catch (e) { /* nicht sichtbar */ } return b || s.length * f.tiny * 0.56; };
-      const probe = text(gNodes, 0, 0, f.tiny, "sub", "start");
-      const kurz = SL.slice(0, rows).map((s, i) => { const voll = s.name || `String ${i + 1}`; let k = voll; while (k.length > 2 && breit(probe, k) > maxW - 6) k = k.replace(/…$/, "").slice(0, -1).trimEnd() + "…"; return { voll, k, b: breit(probe, k) }; });
+      const probe = text(gStr, 0, 0, f.tiny, "sub", "start");
+      const kurz = LS.slice(0, rows).map(({ s, i }) => { const voll = s.name || `String ${i + 1}`, mx = maxW + (c.clear_labels && !s.entity ? barW : 0); let k = voll; while (k.length > 2 && breit(probe, k) > mx - 6) k = k.replace(/…$/, "").slice(0, -1).trimEnd() + "…"; return { voll, k, b: breit(probe, k) }; });
+      // ruhigere Beschriftung: Der Name der geplanten Strings („MPPT 3 + 4“) schiebt die Balken der anderen nicht nach rechts
+      const nameW = Math.max(minW, ...kurz.filter((x, i) => !c.clear_labels || LS[i].s.entity).map((x) => x.b + 6));
+      const plan = LS.slice(0, rows).reduce((m, { s }, i) => Math.max(m, s.entity ? 0 : Math.max(nameW, kurz[i].b + 6) + breit(probe, s.planned || this._T("planned"))), 0);
       probe.remove();
-      const nameW = Math.max(minW, ...kurz.map((x) => x.b + 6));
-      this._legend = SL.slice(0, rows).map((s, i) => {
+      this._legend = LS.slice(0, rows).map(({ s, i: si }, i) => {
         const y = y0 + i * rh;
-        const nm = text(gNodes, LG.x, y, f.tiny, "sub halo-s", "start");
+        const nm = text(gStr, LG.x, y, f.tiny, "sub halo-s", "start");
         nm.textContent = kurz[i].k;
         if (kurz[i].k !== kurz[i].voll) efnSvg("title", {}, nm).textContent = kurz[i].voll;
-        const bt = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: barW, height: 5, rx: 2.5, class: "bart" }, gNodes);
-        const bf = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: 0, height: 5, rx: 2.5, fill: col.pv }, gNodes);
-        const vt = text(gNodes, LG.x + nameW + barW + 6, y, f.tiny, (s.entity ? "lv" : "sub") + " halo-s", "start");
-        const bm = efnSvg("line", { class: "soll", y1: y - 8.5, y2: y + 1.5 }, gNodes);
+        const bt = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: barW, height: 5, rx: 2.5, class: "bart" }, gStr);
+        const bf = efnSvg("rect", { x: LG.x + nameW, y: y - 6, width: 0, height: 5, rx: 2.5, fill: col.pv }, gStr);
+        const vt = text(gStr, LG.x + nameW + barW + 6, y, f.tiny, (s.entity ? "lv" : "sub") + " halo-s", "start");
+        const bm = efnSvg("line", { class: "soll", y1: y - 8.5, y2: y + 1.5 }, gStr);
         bm.style.display = "none";
-        if (!s.entity) { bt.style.display = "none"; bf.style.display = "none"; vt.setAttribute("x", efnF(LG.x + nameW)); vt.textContent = s.planned || this._T("planned"); }
-        return { s, bf, vt, barW, bm, bx: LG.x + nameW };
+        if (!s.entity) { bt.style.display = "none"; bf.style.display = "none"; vt.setAttribute("x", efnF(LG.x + Math.max(nameW, kurz[i].b + 6))); vt.textContent = s.planned || this._T("planned"); }
+        return { s, i: si, bf, vt, barW, bm, bx: LG.x + nameW };
       });
-      if (rows && SL.length > rows) { const more = text(gNodes, LG.x, y0 + rows * rh, f.tiny, "sub", "start"); more.textContent = `+${SL.length - rows} ${this._T("more")}`; }
+      if (rows && LS.length > rows) { const more = text(gStr, LG.x, y0 + rows * rh, f.tiny, "sub", "start"); more.textContent = `+${LS.length - rows} ${this._T("more")}`; }
+      if (this._plate && rows) {
+        const P = this._plate.r;
+        P.setAttribute("x", efnF(LG.x - 9)); P.setAttribute("y", efnF(y0 - rh * 0.5 - 7)); P.setAttribute("height", efnF(rows * rh + 8));
+        P.setAttribute("width", efnF(Math.min(G.W - LG.x + 7, Math.max(nameW + barW + 6 + f.tiny * (G.wide ? 8.2 : 4.4), plan) + 18)));
+      }
     }
     // Haus
     {
@@ -1528,9 +1839,10 @@ class PvEnergieflussCard extends HTMLElement {
       efnSvg("circle", { cx: N.x, cy: N.y, r: N.r - N.rw / 2 - 3, fill: `url(#${u}disc)`, class: "edge" }, g);
       efnSvg("circle", { cx: N.x, cy: N.y, r: N.r, class: "rt", "stroke-width": N.rw, fill: "none" }, g);
       this._homeSegs = ["pv", "battery", "grid"].map((k) => efnSvg("path", { class: "rf", stroke: col[k], "stroke-width": N.rw }, g));
+      this._homeStripe = efnSvg("path", { class: "rf stripe", stroke: col.grid, "stroke-width": efnF(N.rw * 0.5) }, g);
       icon(g, "mdi:home-lightning-bolt-outline", "home", N.x, N.y - N.r * 0.44, N.r * 0.34);
       this._homeVal = valText(g, N.x, N.y + N.r * 0.14, f.big);
-      this._homeSub = text(g, N.x, N.y + N.r * 0.42, f.tiny, "sub");
+      this._homeSub = text(g, N.x, N.y + N.r * 0.42, f.tiny * (c.clear_labels && !G.wide ? 0.92 : 1), "sub");
     }
     // Netz
     {
@@ -1555,6 +1867,8 @@ class PvEnergieflussCard extends HTMLElement {
       const lq = efnSvg("g", { "clip-path": `url(#${u}bclip)` }, g);
       this._liqBack = efnSvg("path", { class: "liqb", fill: c.colors.battery }, lq);
       this._liq = efnSvg("path", { fill: `url(#${u}liq)` }, lq);
+      this._liqNet = efnSvg("path", { fill: `url(#${u}liqg)` }, lq);
+      this._liqNet.style.display = "none";
       this._resv = efnSvg("line", { class: "resv", x1: N.x - ir, x2: N.x + ir }, lq);
       this._batRing = efnSvg("circle", { cx: N.x, cy: N.y, r: N.r, fill: "none", "stroke-width": 2.2, stroke: c.colors.battery }, g);
       this._batVal = valText(g, N.x, N.y + N.r * 0.08, f.val, "val halo bv");
@@ -1563,6 +1877,13 @@ class PvEnergieflussCard extends HTMLElement {
       this._waveAmp = null;
       const side = !!G.sideLbl, lx = side ? N.x + N.r + 18 : N.x, ly = side ? N.y - 12 : N.y + N.r + 18, an = side ? "start" : "middle";
       this._batL = [text(gNodes, lx, ly, f.lbl, "lbl", an), text(gNodes, lx, ly + f.sub * 1.4, f.sub, "sub", an), text(gNodes, lx, ly + f.sub * 2.8, f.sub, "sub", an)];
+      this._batRoom = side ? G.W - lx - 8 : 2 * Math.min(lx, G.W - lx) - 12; // Platz für eine Zeile am Akku
+      if (c.battery_origin) {
+        const t = text(gNodes, lx, ly + f.sub * (side ? 4.2 : 2.8), f.sub, "sub", an);
+        const sp = (cls) => efnSvg("tspan", cls ? { class: cls } : {}, t);
+        this._batO = { t, dotB: sp("lg-bat"), a: sp(), dotG: sp("lg-grid"), b: sp(), room: this._batRoom };
+        this._batO.dotB.textContent = "● "; this._batO.dotG.textContent = "● ";
+      } else this._batO = null;
       const nm = c.battery.name || c.names.battery;
       this._batL[0].textContent = !G.wide && nm.length > 14 ? c.names.battery : nm;
     } else this._liq = null;
@@ -1592,7 +1913,7 @@ class PvEnergieflussCard extends HTMLElement {
     this._co2 = null;
     if (c.co2) {
       const x = G.wide ? 18 : 14, y = G.chip.y;
-      const g = node({}, "chip co2", () => this._moreInfo(c.co2.entity), this._T("co2.title"));
+      const g = node({}, "chip co2" + (c.clear_labels ? " clr" : ""), () => this._moreInfo(c.co2.entity), this._T("co2.title"));
       efnSvg("rect", { x: x - 6, y: y - 18, width: G.wide ? 170 : 120, height: G.wide ? 48 : 40, fill: "transparent" }, g);
       const dot = efnSvg("circle", { cx: x + 5, cy: y - 5, r: 5 }, g);
       const v = text(g, x + 16, y + 1, G.wide ? 18 : 15, "val", "start");
@@ -1617,7 +1938,7 @@ class PvEnergieflussCard extends HTMLElement {
   }
 
   /* ---------- Zeichnen ---------- */
-  _rib(key, p, color, dt, rev = false, mix = null) {
+  _rib(key, p, color, dt, rev = false, mix = null, coreC = null) {
     const r = this._ribs && this._ribs[key];
     if (!r) return;
     const G = this._G, col = this._config.colors, max = this._config.max_power, g = G.rib.gap;
@@ -1661,10 +1982,12 @@ class PvEnergieflussCard extends HTMLElement {
           cur[b] -= P;
         }
         const big = sh.indexOf(Math.max(...sh));
-        plan = { sig: cnt.join(","), core: sh[big] >= 0.85 ? [col.pv, col.battery, col.grid][big] : "#8d939b",
+        plan = { sig: cnt.join(","), core: coreC ? coreC : sh[big] >= 0.85 ? [col.pv, col.battery, col.grid][big] : "#8d939b",
           lanes: pos.map((ps, i) => ({ color: [col.pv, col.battery, col.grid][i], dash: ps.length ? ps.map((x, j) => `0 ${efnF(((j + 1 < ps.length ? ps[j + 1] : ps[0] + P) - x) * g)}`).join(" ") : null, base: ps.length ? ps[0] * g : 0 })) };
       }
     }
+    // Akku → Haus: praktisch nur eine Herkunft (ab 96 %) – Perlen in deren Farbe, das Band bleibt grün
+    if (!plan && mix && coreC) { const bc = mix.grid >= 0.5 ? col.grid : col.battery; if (bc !== color) plan = { sig: bc + coreC, core: coreC, lanes: r.lanes.map((l, i) => ({ color: bc, dash: i ? null : `0 ${g}`, base: 0 })) }; }
     if (!plan) plan = { sig: color, core: color, lanes: r.lanes.map((l, i) => ({ color, dash: i ? null : `0 ${g}`, base: 0 })) };
     const sig = plan.sig + (this._dark ? "d" : "l");
     if (r.laneSig !== sig) {
@@ -1719,7 +2042,10 @@ class PvEnergieflussCard extends HTMLElement {
     this._rib("pvBat", fl.pvBat, col.pv, dt);
     this._rib("pvGrid", fl.pvGrid, col.pv, dt);
     this._rib("gridHome", fl.gridHome, col.grid, dt);
-    this._rib("batHome", fl.batHome, col.battery, dt);
+    // Akku-Herkunft: q = Netzanteil im Akku; die Perlen Akku → Haus laufen im selben Verhältnis gemischt
+    const q = c.battery_origin ? this._qAt() : null;
+    this._rib("batHome", fl.batHome, col.battery, dt, false, q != null && q > 0.03 ? { pv: 0, bat: 1 - q, grid: q } : null, col.battery);
+    const nt = this._nightNow(), sim = nt ? this._sim(nt) : null;
     // Akku ↔ Netz erst ab 30 W: darunter ist es Regel-Rauschen zwischen Gleichstrom- und Netzmessung
     if (fl.batGrid >= fl.gridBat) this._rib("batGrid", fl.batGrid >= 30 ? fl.batGrid : 0, col.battery, dt, false);
     else this._rib("batGrid", fl.gridBat >= 30 ? fl.gridBat : 0, col.grid, dt, true);
@@ -1752,8 +2078,8 @@ class PvEnergieflussCard extends HTMLElement {
         sg.mk.classList.toggle("lo", lo);
       }
     });
-    (this._legend || []).forEach((lg, i) => {
-      const s = lg.s;
+    (this._legend || []).forEach((lg) => {
+      const s = lg.s, i = lg.i;
       if (!s.entity) return;
       const p = ok.strings && ok.strings[i] ? d.strings[i] || 0 : 0;
       const q = s.kwp ? p / (s.kwp * 1000) : null;
@@ -1768,7 +2094,7 @@ class PvEnergieflussCard extends HTMLElement {
     const st = this._sunTimes();
     let l2 = "";
     if (!ok.pv) l2 = NA;
-    else if (night && d.pv < 5) l2 = st ? T("night_rise", { t: this._clock(st.rise, lang) }) : T("night");
+    else if (night && d.pv < 5) l2 = nt && G.wide && this._fcNextWh > 50 ? T("nt.rise", { t: this._clock(nt.b, lang), k: K(this._fcNextWh / 1000) }) : st ? T("night_rise", { t: this._clock(st.rise, lang) }) : T("night");
     else if (kwTot) l2 = T("of_kwp", { p: Math.round(pvFrac * 100), k: kwTot.toLocaleString(lang, { maximumFractionDigits: 1 }) });
     low = exTot >= 100 && d.pv < exTot * 0.5; // gesamt deutlich unter der Prognose
     let l2b = "";
@@ -1782,10 +2108,28 @@ class PvEnergieflussCard extends HTMLElement {
     this._pvL1[1].classList.toggle("lo", low);
     this._txt(this._pvL[2], e && e.has.pv ? (this._fcDayWh > 50 ? `${hd} ${T("of_fc", { a: K(e.pv, false), b: K(this._fcDayWh / 1000) })}` : `${hd} ${K(e.pv)}`) : "");
 
+    if (this._plate) {
+      const P = this._plate, key = this._pvL.map((x) => x.textContent.length).join("|") + "|" + this._gkey;
+      if (P.key !== key) {
+        let w = 0;
+        for (const x of this._pvL) { try { w = Math.max(w, x.getComputedTextLength()); } catch (_) { /* unsichtbar */ } }
+        if (w > 0) {
+          P.key = key;
+          const L = G.pvLbl, lh = f.sub * 1.4, mitte = !!(l2 || l2b), n = 1 + (mitte ? 1 : 0) + (this._pvL[2].textContent ? 1 : 0);
+          this._attr(this._pvL[2], "y", efnF(L.y + 3 + (mitte ? lh : 0))); // ohne kWp und Prognose keine leere Zeile
+          P.l.setAttribute("x", efnF(L.x - w - 9)); P.l.setAttribute("width", efnF(w + 18));
+          P.l.setAttribute("y", efnF(L.y - lh - f.lbl * 1.2)); P.l.setAttribute("height", efnF(lh * n + f.lbl * 0.75));
+        }
+      }
+    }
+
     // Haus: Ring = Herkunft gerade jetzt
     setV(this._homeVal, d.home, ok.home);
     const aut = d.home > 0 ? efnClamp(1 - fl.imp / d.home, 0, 1) : 1;
-    this._txt(this._homeSub, bal ? T("own", { p: Math.round(aut * 100) }) : NA);
+    // Mit bekannter Akku-Herkunft (Neo3) zählt Netzstrom aus dem Akku nicht als eigener Strom
+    const own = q == null || !mix ? null : efnClamp(mix.pv + mix.bat * (1 - q), 0, 1);
+    const ownT = own != null ? T("sun_own", { p: Math.round(own * 100) }) : T("own", { p: Math.round(aut * 100) });
+    this._txt(this._homeSub, bal ? ownT : NA);
     {
       const N = G.home, parts = mix ? [mix.pv, mix.bat, mix.grid] : [0, 0, 0];
       const n = parts.filter((x) => x > 0.004).length, gap = n > 1 ? 4 : 0;
@@ -1793,10 +2137,15 @@ class PvEnergieflussCard extends HTMLElement {
       parts.forEach((sh, i) => {
         const span = 360 * sh;
         this._attr(this._homeSegs[i], "d", sh > 0.004 ? efnArc(N.x, N.y, N.r, a + gap / 2, a + span - gap / 2) : "");
+        if (i === 1) {
+          // Streifen im Akku-Abschnitt: dieser Teil kam ursprünglich aus dem Netz
+          const len = (span - gap) * (q || 0);
+          this._attr(this._homeStripe, "d", q > 0.03 && len > 3 ? efnArc(N.x, N.y, N.r, a + span - gap / 2 - len, a + span - gap / 2) : "");
+        }
         a += span;
       });
     }
-    if (this._headNow) this._txt(this._headNow, bal ? T("own", { p: Math.round(aut * 100) }) : "");
+    if (this._headNow) this._txt(this._headNow, bal ? ownT : "");
 
     // Netz
     {
@@ -1832,6 +2181,7 @@ class PvEnergieflussCard extends HTMLElement {
         const lam = ir * 0.95, wave = (a) => { let s = `M${efnF(-2 * ir)} 0`; for (let x = -2 * ir, k = 0; x < 2.2 * ir; x += lam / 2, k++) s += `q${efnF(lam / 4)} ${efnF(k % 2 ? a * 2 : -a * 2)} ${efnF(lam / 2)} 0`; return s + `V${efnF(2.4 * ir)}H${efnF(-2 * ir)}Z`; };
         this._liq.setAttribute("d", wave(amp));
         this._liqBack.setAttribute("d", wave(amp * 0.8));
+        if (this._liqNet) this._liqNet.setAttribute("d", wave(amp * 0.7));
         this._lam = lam;
       }
       if (dt) this._ph.wave = (this._ph.wave + dt * (moving ? 26 : 7)) % this._lam;
@@ -1839,6 +2189,29 @@ class PvEnergieflussCard extends HTMLElement {
       const ph = this._ph.wave;
       this._attr(this._liq, "transform", `translate(${efnF(N.x - ph)} ${efnF(lvl)})`);
       this._attr(this._liqBack, "transform", `translate(${efnF(N.x - this._lam + ph * 0.7)} ${efnF(lvl - 1.5)})`);
+      {
+        // Netzanteil als untere Schicht (Höhe = Anteil am Ladestand)
+        const on = q != null && soc != null && q > 0.03;
+        this._show(this._liqNet, on);
+        if (on) {
+          const ln = N.y + ir - (2 * ir * efnClamp(soc * q, 0, 100)) / 100;
+          this._attr(this._liqNet, "transform", `translate(${efnF(N.x - this._lam * 0.5 + ph * 0.45 - this._lam * 0.5)} ${efnF(ln)})`);
+        }
+        if (this._batO) {
+          this._show(this._batO.t, q != null && soc != null);
+          if (q != null) {
+            const g = Math.round(q * 100);
+            // drei Fassungen je nach Platz: beide Anteile ausgeschrieben, beide kurz, nur der größere
+            const fits = (a, b) => (a.length + b.length + 6) * f.sub * 0.5 <= this._batO.room;
+            const sun = { p: 100 - g }, net = { p: g }, sL = T("bo.sun_l", sun), gL = T("bo.grid_l", net), sK = T("bo.sun", sun), gK = T("bo.grid", net);
+            const lang2 = fits(sL, gL), kurz = fits(sK, gK), one = !lang2 && !kurz;
+            const sB = g < 100 && !(one && g >= 50), sG = g > 0 && !(one && g < 50);
+            this._show(this._batO.dotB, sB); this._show(this._batO.a, sB); this._show(this._batO.dotG, sG); this._show(this._batO.b, sG);
+            this._txt(this._batO.a, (lang2 || one ? sL : sK) + (sB && sG ? "  " : ""));
+            this._txt(this._batO.b, lang2 || one ? gL : gK);
+          }
+        }
+      }
       const res = d.reserve;
       if (res != null && res > 0) { const ry = efnF(N.y + ir - (2 * ir * efnClamp(res, 0, 100)) / 100); this._attr(this._resv, "y1", ry); this._attr(this._resv, "y2", ry); this._show(this._resv, true); }
       else this._show(this._resv, false);
@@ -1853,6 +2226,9 @@ class PvEnergieflussCard extends HTMLElement {
       if (rp) { if (ok.bat && chg > 30) s1 = T("bat.chg", { w: W(chg) }); else if (ok.bat && dis > 30) s1 = T("bat.dis", { w: W(dis) }); } // Rückblick: keine Zeitschätzung
       else if (ok.bat && chg > 30) { s1 = T("bat.chg", { w: W(chg) }); if (cap && soc != null) { const ct = clock((((100 - soc) / 100) * cap) / chg); if (ct) s2 = T("bat.full", { t: ct }); } }
       else if (ok.bat && dis > 30) { s1 = T("bat.dis", { w: W(dis) }); if (cap && soc != null) { const r0 = res != null ? res : 5; const ct = clock((((soc - r0) / 100) * cap) / dis); if (ct) s2 = T("bat.empty", { t: ct }); } }
+      // Neo3, nachts: der Ausblick mit dem üblichen Verbrauch je Uhrzeit (wie in der Akku-Steuerung) statt der Leistung dieser Sekunde
+      if (!rp && sim && sim.kind === "charge" && sim.full) s2 = T("bat.full", { t: clock((sim.full - Date.now()) / 3600e3) || `~${this._clock(sim.full, lang)}` });
+      if (!rp && sim && sim.kind === "use") s2 = sim.empty ? T("bat.empty", { t: `~${this._clock(sim.empty, lang)}` }) : G.wide && T("nt.sun_l", { p: Math.round(sim.end) }).length * f.sub * 0.5 <= this._batRoom ? T("nt.sun_l", { p: Math.round(sim.end) }) : T("nt.sun");
       if (G.wide) {
         this._txt(this._batL[1], s2 || s1);
         this._txt(this._batL[2], e && e.has.bat ? `${hd} +${K(e.bin, false)} / −${K(e.bout)}` : "");
@@ -1880,7 +2256,7 @@ class PvEnergieflussCard extends HTMLElement {
       this._txt(this._wx.s, info[0]);
     }
 
-    this._paintSky(dt, pvFrac, night, st);
+    this._paintSky(dt, pvFrac, night, st, nt);
 
     // Barrierefreiheit (selten)
     if (!this._ariaAt || Date.now() - this._ariaAt > 10000) {
@@ -1888,7 +2264,13 @@ class PvEnergieflussCard extends HTMLElement {
       const parts = [`${c.names.pv} ${W(d.pv)}`, `${c.names.home} ${W(d.home)}`];
       if (c.battery && d.soc != null) parts.push(`${c.names.battery} ${this._fmtSoc(d.soc, lang)}${this._pzl()}%`);
       parts.push(`${c.names.grid} ${T(fl.exp > fl.imp ? "export" : "import")} ${W(Math.max(fl.exp, fl.imp))}`);
+      if (own != null) parts.push(T("sun_home", { p: Math.round(own * 100) }));
       this._svg.setAttribute("aria-label", T("flow") + ": " + parts.join(", "));
+      // dieselben Werte an den Knoten: Die Karte ist eine Gruppe mit Knöpfen, kein Bild
+      const N = this._nodeG || {}, bat = c.battery ? `${c.names.battery}${d.soc != null ? ` ${this._fmtSoc(d.soc, lang)}${this._pzl()}%` : ""}` : "";
+      this._attr(N.pv, "aria-label", parts[0]); this._attr(N.home, "aria-label", parts[1]);
+      this._attr(N.bat, "aria-label", bat + (q != null ? `, ${T("bo.aria", { p: Math.round(q * 100) })}` : ""));
+      this._attr(N.grid, "aria-label", `${c.names.grid} ${T(fl.exp > fl.imp ? "export" : "import")} ${W(Math.max(fl.exp, fl.imp))}`);
     }
   }
 
@@ -1909,7 +2291,7 @@ class PvEnergieflussCard extends HTMLElement {
     return { rise, set, up, frac: (Date.now() - rise) / (set - rise) };
   }
 
-  _paintSky(dt, pvFrac, night, st) {
+  _paintSky(dt, pvFrac, night, st, nt = null) {
     const c = this._config, G = this._G, dark = this._dark;
     const el = this._t.elev;
     const wx = c.weather ? this._state(c.weather.entity) : null;
@@ -1946,8 +2328,8 @@ class PvEnergieflussCard extends HTMLElement {
     const lang = this._lang();
     const day = this._dayTimes();
     if (day) {
-      this._txt(this._riseT, `↑ ${this._clock(day.rise, lang)}`);
-      this._txt(this._setT, `${this._clock(day.set, lang)} ↓`);
+      this._txt(this._riseT, nt ? `↓ ${this._clock(nt.a, lang)}` : `↑ ${this._clock(day.rise, lang)}`);
+      this._txt(this._setT, nt ? `${this._clock(nt.b, lang)} ↑` : `${this._clock(day.set, lang)} ↓`);
     } else { this._txt(this._riseT, ""); this._txt(this._setT, ""); }
     const up = st ? st.up && st.frac > 0 && st.frac < 1 : !night;
     if (st && up) {
@@ -1961,6 +2343,25 @@ class PvEnergieflussCard extends HTMLElement {
       this._show(this._sunG, true);
       this._show(this._arcDone, true);
     } else { this._show(this._sunG, false); this._show(this._arcDone, false); }
+    this._show(this._moon.g, !!nt);
+    if (nt) {
+      const tt = efnClamp((Date.now() - nt.a) / (nt.b - nt.a), 0, 1), m = 1 - tt;
+      const bx = m * m * Q.x0 + 2 * m * tt * Q.cx + tt * tt * Q.x1, by = m * m * Q.y0 + 2 * m * tt * Q.cy + tt * tt * Q.y0;
+      const qx = Q.x0 + tt * (Q.cx - Q.x0), qy = Q.y0 + tt * (Q.cy - Q.y0);
+      this._attr(this._arcDone, "d", `M${efnF(Q.x0)} ${efnF(Q.y0)}Q${efnF(qx)} ${efnF(qy)} ${efnF(bx)} ${efnF(by)}`);
+      this._show(this._arcDone, true);
+      this._attr(this._moon.g, "transform", `translate(${efnF(bx)} ${efnF(by)})`);
+      this._attr(this._moon.g, "opacity", (1 - cloud * 0.35).toFixed(2));
+      const p = efnMoon(Date.now()), key = p.toFixed(2);
+      if (this._moon.key !== key) {
+        this._moon.key = key;
+        // zunehmend: rechts beleuchtet; Schattengrenze = halbe Ellipse
+        const r0 = this._moon.r, k = Math.cos(2 * Math.PI * p), wax = p < 0.5;
+        this._moon.lit.setAttribute("d", `M0 ${-r0}A${r0} ${r0} 0 0 1 0 ${r0}A${efnF(Math.abs(k) * r0)} ${r0} 0 0 ${k > 0 ? 0 : 1} 0 ${-r0}Z`);
+        if (wax) this._moon.lit.removeAttribute("transform"); else this._moon.lit.setAttribute("transform", "scale(-1 1)");
+      }
+    }
+    this._attr(this._arcDone, "stroke", nt ? "#8C9CD0" : c.colors.pv);
     // Wolken, Nebel, Niederschlag. Wolken und Nebel ziehen langsam: nur ca. 8× je Sekunde neu zeichnen.
     const nCl = Math.round(cloud * 4);
     this._skyAcc = (this._skyAcc || 0) + (dt || 0);
@@ -2111,10 +2512,11 @@ class PvEnergieflussCard extends HTMLElement {
       if (el.style.getPropertyValue("--dk-c") !== cc) el.style.setProperty("--dk-c", cc);
       const pg = r.pct != null ? (r.pct / 100).toFixed(3) : "";
       if (el.style.getPropertyValue("--prog") !== pg) { if (pg) el.style.setProperty("--prog", pg); else el.style.removeProperty("--prog"); }
-      this._txt(it.v, r.txt);
+      this._txt(it.v, c.clear_labels ? (r.active && r.inFlow ? (r.hasP && r.on ? W(r.p) : r.pct != null ? `${r.pct}${this._pzl()}%` : this._T("st.run")) : r.txt === this._T("st.off") ? "" : r.txt) : r.txt);
       const tip = (r.tip || it.def.name) + (it.def.planned ? "" : ` · ${this._T("dev.hint")}`);
       if (el.title !== tip) el.title = tip;
     }
+    this._dockCols();
     this._paintToday();
     this._paintCurve();
     this._paintRp();
@@ -2141,13 +2543,20 @@ class PvEnergieflussCard extends HTMLElement {
   _paintCurve() {
     const G = this._G, c = this._config;
     if (!G || !this._cvArea || !this._hass) return;
+    const nt = this._nightNow();
+    this._card.classList.toggle("nt", !!nt);
     const dt = c.sky && c.day_curve !== false ? this._dayTimes() : null;
     const e = this._energy, fc = this._fcData;
-    const sig = [this._gkey, dt && dt.rise, e && e.curveV, fc && fc.v, Math.floor(Date.now() / 30000)].join("|");
+    // Ausblick im selben Takt wie der Text am Akku, sonst nennen Schild und Text kurz verschiedene Uhrzeiten
+    const sv = nt ? this._sim(nt) : null;
+    const sig = [this._gkey, nt ? "n" + nt.a + (sv ? sv.kind + Math.round((sv.empty || sv.full || 0) / 60e3) : "") : "d", this._five && this._five.v, this._hist && this._hist.k100, dt && dt.rise, e && e.curveV, fc && fc.v, Math.floor(Date.now() / 30000)].join("|");
     if (sig === this._curveSig) return;
     this._curveSig = sig;
     const set = (el, d) => this._attr(el, "d", d);
     this._fcDayWh = null;
+    this._fcNextWh = null;
+    if (nt) { for (const el of [this._cvArea, this._cvLine, this._cvFc]) set(el, ""); this._show(this._cvLeg, false); this._fcSums(dt); this._paintNight(nt); return; }
+    this._show(this._nv.g, false); this._show(this._nvLeg, false); this._show(this._riseT, true); this._show(this._setT, true);
     if (!dt || dt.set <= dt.rise) { for (const el of [this._cvArea, this._cvLine, this._cvHome, this._cvFc]) set(el, ""); this._show(this._cvLeg, false); return; }
     const Q = this._arcQ, H = (Q.y0 - Q.cy) / 2, span = dt.set - dt.rise, now = Date.now();
     const X = (t) => efnF(Q.x0 + ((t - dt.rise) / span) * (Q.x1 - Q.x0));
@@ -2182,9 +2591,139 @@ class PvEnergieflussCard extends HTMLElement {
       // Verbrauch leicht glätten (5-Minuten-Spitzen)
       const sm = hp.map((p, i) => ({ t: p.t, w: (hp[Math.max(0, i - 1)].home + p.home * 2 + hp[Math.min(hp.length - 1, i + 1)].home) / 4 }));
       set(this._cvHome, sm.length >= 2 ? sm.map((p, i) => `${i ? "L" : "M"}${X(p.t)} ${Y(p.w)}`).join("") : "");
-    } else { set(this._cvLine, ""); set(this._cvArea, ""); set(this._cvHome, ""); }
+      this._paintPeaks(sm, (t) => Number(X(t)), (w) => Number(Y(w)));
+    } else { set(this._cvLine, ""); set(this._cvArea, ""); set(this._cvHome, ""); this._paintPeaks([]); }
     set(this._cvFc, fpts.length >= 2 ? fpts.map((p, i) => `${i ? "L" : "M"}${X(p.t)} ${Y(p.w)}`).join("") : "");
     this._show(this._cvLeg, pts.length >= 2 || fpts.length >= 2);
+  }
+
+  // Prognose-Summe des gezeigten Tages und (abends) des nächsten Tages
+  _fcSums(dt) {
+    const fc = this._fcData;
+    if (!fc || !dt) return;
+    const a = this._midnight(dt.rise), b = a + 864e5, sum = (x, y) => fc.segs.reduce((n, sg) => n + (sg.t0 >= x && sg.t0 < y ? sg.wh : 0), 0);
+    this._fcDayWh = sum(a, b);
+    if (Date.now() > dt.set) this._fcNextWh = sum(b, b + 864e5);
+  }
+  _sim(nt) {
+    const key = `${nt.a}|${Math.floor(Date.now() / 20000)}|${this._hist ? this._hist.k100 : ""}|${Math.round((this._t.bat || 0) / 50)}`;
+    if (this._simKey !== key) { this._simKey = key; this._simV = this._nightSim(nt); }
+    return this._simV;
+  }
+  /* Nachtkurve: Zeitachse = Mondbogen (links Untergang, rechts Aufgang, Mond = jetzt). Fläche = Ladestand bis jetzt (0–100 %),
+   * gestrichelt = Ausblick, blaue Striche = ab hier Netz, dünne Linie = Hausverbrauch wie am Tag. */
+  _paintNight(nt) {
+    const G = this._G, Q = this._arcQ, V = this._nv, now = Date.now(), lang = this._lang(), col = this._config.colors;
+    const H = ((Q.y0 - Q.cy) / 2) * (G.wide ? 0.86 : 0.74), span = nt.b - nt.a;
+    const uhr = G.f.tiny * 0.72 * (this._clock(now, lang).length + 2); // Breite der Uhrzeiten links und rechts (auch „06:06 AM“)
+    const X = (t) => Q.x0 + (efnClamp(t - nt.a, 0, span) / span) * (Q.x1 - Q.x0), Y = (v) => Q.y0 - (efnClamp(v, 0, 100) / 100) * H;
+    const path = (L) => L.map((p, i) => `${i ? "L" : "M"}${efnF(X(p[0]))} ${efnF(Y(p[1]))}`).join("");
+    const area = (L) => (L.length > 1 ? `M${efnF(X(L[0][0]))} ${efnF(Q.y0)}` + path(L).replace(/^M/, "L") + `L${efnF(X(L[L.length - 1][0]))} ${efnF(Q.y0)}Z` : "");
+    const set = (el, d) => this._attr(el, "d", d);
+    this._show(V.g, true);
+    const past = ((this._five && this._five.soc) || []).filter((p) => p[0] + 300e3 >= nt.a && p[0] < now).map((p) => [Math.max(nt.a, p[0] + 150e3), p[1]]);
+    if (past.length && this._t.soc != null) past.push([now, this._t.soc]);
+    set(V.line, past.length > 1 ? path(past) : "");
+    set(V.area, area(past));
+    const sim = this._sim(nt);
+    set(V.fc, sim && sim.pts.length > 1 ? path(sim.pts) : "");
+    set(V.fcA, sim ? area(sim.pts) : "");
+    const te = sim && sim.empty && sim.empty < nt.b ? sim.empty : null;
+    const res = this._t.reserve != null ? this._t.reserve : 5;
+    set(V.net, te ? `M${efnF(X(te))} ${efnF(Y(res))}H${efnF(Q.x1)}` : "");
+    this._show(V.mark, false); this._show(V.lbl, false); this._show(this._riseT, true); this._show(this._setT, true);
+    // Schild: ab wann Netz bzw. mit wie viel Prozent in den Morgen. Unter der Grundlinie, nie unter dem Haus oder den Uhrzeiten
+    const flag = te ? [te, sim.kind === "empty" ? this._T("nt.empty") : this._T(G.wide ? "nt.grid" : "nt.grid_s", { t: this._clock(te, lang) })]
+      : sim && sim.kind === "charge" && sim.full < nt.b ? [sim.full, this._T("nt.full", { t: this._clock(sim.full, lang) })] : null;
+    if (flag) {
+      const fs = G.f.tiny, w = flag[1].length * fs * 0.56, x = X(flag[0]), cx = G.W / 2;
+      let lx = efnClamp(x, Q.x0 + uhr + w / 2, Q.x1 - uhr - w / 2);
+      const keep = (G.wide ? 34 : 24) + w / 2; // Band Sonne → Haus und Hauskuppe freihalten
+      if (Math.abs(lx - cx) < keep) lx = cx + (x < cx ? -keep : keep);
+      const ly = Q.y0 + (G.wide ? 16 : 13);
+      this._attr(V.lbl, "x", efnF(lx)); this._attr(V.lbl, "y", efnF(ly));
+      this._txt(V.lbl, flag[1]);
+      this._attr(V.mark, "x1", efnF(x)); this._attr(V.mark, "x2", efnF(x)); this._attr(V.mark, "y1", efnF(Y(te ? res : 100))); this._attr(V.mark, "y2", efnF(Q.y0 + 3));
+      this._attr(V.mark, "stroke", te ? col.grid : col.battery);
+      this._show(V.mark, true); this._show(V.lbl, true);
+      // Handy und lange Uhrzeiten: Stößt das Schild an die Zeit am Rand, bleibt das Schild (der Aufgang steht auch bei „Sonne“)
+      this._show(this._riseT, lx - w / 2 > Q.x0 + uhr * 0.8); this._show(this._setT, lx + w / 2 < Q.x1 - uhr * 0.8);
+      if (this._nvLeg) this._attr(this._nvLeg, "x", efnF(lx - w / 2 < Q.x0 + uhr + fs * 27 ? Q.x1 - uhr - fs * 23 : Q.x0 + uhr));
+    }
+    this._show(this._nvLeg, past.length > 1);
+    // Verbrauch
+    // Akku ohne Zähler im Energie-Dashboard: Sein Anteil fehlte im Verbrauch, dann lieber keine Linie
+    const e = this._energy, hp = (e && !e.has.bat ? [] : [...((this._five && this._five.home) || []), ...((e && e.curve) || [])]).filter((p) => p.t >= nt.a && p.t < now && p.home != null);
+    if (this._t.ok && this._t.ok.home && hp.length) hp.push({ t: now, home: this._t.home });
+    const sm = hp.map((p, i) => ({ t: p.t, w: (hp[Math.max(0, i - 1)].home + p.home * 2 + hp[Math.min(hp.length - 1, i + 1)].home) / 4 }));
+    const pmax = Math.max(2500, ...sm.map((p) => p.w)), Yw = (w) => Q.y0 - (Math.max(0, w) / pmax) * H;
+    set(this._cvHome, sm.length > 1 ? sm.map((p, i) => `${i ? "L" : "M"}${efnF(X(p.t))} ${efnF(Yw(p.w))}`).join("") : "");
+    this._paintPeaks(sm, X, Yw);
+  }
+  // Symbole an den Verbrauchsspitzen. Antippen geht durch auf den Himmel: der Rückblick springt zu dieser Uhrzeit.
+  _paintPeaks(hp, X, Y) {
+    const g = this._pkG, G = this._G;
+    if (!g) return;
+    const L = hp.length ? this._findPeaks(hp, X, G.wide ? 4 : 2) : [];
+    const items = [];
+    for (const p of L) {
+      if (Date.now() - p.t < 11 * 60e3) continue; // Mittelwerte der Geräte kommen erst nach dem Abschnitt
+      const hit = this._peaks.get(Math.round(p.t / 300e3));
+      if (!hit) { this._peakDevs(p); continue; }
+      if (hit.ids && hit.ids.length) items.push({ ...p, ids: hit.ids });
+    }
+    // CO₂ links oben und Wetter rechts oben: Dort rückt ein Schild unter die Schrift
+    const ecke = (o) => { try { const a = o.v.getBBox(), b = o.s.getBBox(), x = Math.min(a.x, b.x); return [x, Math.min(a.y, b.y), Math.max(a.x + a.width, b.x + b.width) - x, Math.max(a.y + a.height, b.y + b.height) - Math.min(a.y, b.y)].map(Math.round); } catch (_) { return null; } };
+    const ecken = items.length ? [this._co2, this._wx].map((o) => o && ecke(o)) : [];
+    const sig = JSON.stringify([items.map((p) => [Math.round(X(p.t)), Math.round(Y(p.w)), p.ids]), ecken]);
+    if (sig === this._pkSig) return;
+    this._pkSig = sig;
+    g.textContent = "";
+    const is = G.wide ? 14 : 11, ph = is + 6, lang = this._lang();
+    for (const p of items) {
+      const kw = G.wide ? this._fmtW(p.w, lang) : "", tw = kw ? kw.length * G.f.tiny * 0.55 + 5 : 0;
+      const w = p.ids.length * (is + 3) + 5 + tw, x = efnClamp(X(p.t), w / 2 + 2, G.W - w / 2 - 2);
+      let y = Y(p.w) - ph / 2 - 5, dx = 0;
+      // nicht auf „Sonne“, Strings oder den Sonnen-Knoten: dann darüber
+      const pl = this._plate ? [this._plate.l, ...(this._nightNow() ? [] : [this._plate.r])].map((z) => ["x", "y", "width", "height"].map((k) => Number(z.getAttribute(k)) || 0)) : [];
+      pl.push([G.pv.x - G.pv.r - 6, G.pv.y - G.pv.r - 6, 2 * G.pv.r + 12, 2 * G.pv.r + 12]);
+      for (const [a, b0, bw, bh] of pl) if (bw && x + w / 2 > a - 2 && x - w / 2 < a + bw + 2 && y + ph / 2 > b0 - 2 && y - ph / 2 < b0 + bh + 2) y = Math.min(y, b0 - ph / 2 - 4);
+      if (y - ph / 2 < 3) { y = ph / 2 + 3; dx = w / 2 + 7; } // kein Platz darüber: daneben
+      ecken.forEach((z) => {
+        if (!z || !z[2] || x + dx - w / 2 > z[0] + z[2] + 4 || x + dx + w / 2 < z[0] - 4 || y - ph / 2 > z[1] + z[3] + 1 || y + ph / 2 < z[1]) return;
+        y = z[1] + z[3] + ph / 2 + 2; dx = 0;
+      });
+      const b = efnSvg("g", { class: "pk", transform: `translate(${efnF(x + dx - w / 2)} ${efnF(y - ph / 2)})` }, g);
+      efnSvg("title", {}, b).textContent = `${this._clock(p.t, lang)}: ${p.ids.map((id) => (this._devDefs.find((d) => d.id === id) || {}).name).join(" + ")}`;
+      efnSvg("rect", { width: efnF(w), height: ph, rx: ph / 2, class: "pkb" }, b);
+      p.ids.forEach((id, i) => {
+        const d = this._devDefs.find((z) => z.id === id);
+        if (d) this._iconTo(efnSvg("path", { class: "pki", transform: `translate(${efnF(4 + i * (is + 3))} 3) scale(${(is / 24).toFixed(3)})` }, b), d.icon, "plug");
+      });
+      if (kw) efnSvg("text", { x: efnF(w - 6), y: efnF(ph / 2 + G.f.tiny * 0.35), "text-anchor": "end", "font-size": G.f.tiny, class: "sub" }, b).textContent = kw;
+    }
+  }
+  // Strings der Legende: mit clear_labels stehen geplante Strings zusammen in einer Zeile („MPPT 3 + 4“)
+  _legendList(SL) {
+    const all = SL.map((s, i) => ({ s, i }));
+    if (!this._config.clear_labels) return all;
+    const plan = all.filter(({ s }) => !s.entity);
+    if (plan.length < 2) return all;
+    const nm = plan.map(({ s, i }) => String(s.name || `String ${i + 1}`)), pre = /^(.*?)(\d+)$/.exec(nm[0]);
+    const same = pre && nm.every((n) => n.startsWith(pre[1]) && /^\d+$/.test(n.slice(pre[1].length)));
+    const name = same ? pre[1] + nm.map((n) => n.slice(pre[1].length)).join(" + ") : nm.join(", ");
+    return [...all.filter(({ s }) => s.entity), { s: { name, planned: [...new Set(plan.map(({ s }) => s.planned || this._T("planned")))].join(" / ") }, i: plan[0].i }];
+  }
+  // Dock in einer Reihe, solange jedes Gerät mindestens 66 px bekommt (sonst wie bisher umbrechen)
+  _dockCols() {
+    const box = this.shadowRoot && this.shadowRoot.querySelector(".dock");
+    if (!box) return;
+    const clr = this._config.clear_labels, w = box.clientWidth;
+    box.classList.toggle("clr", clr);
+    if (!clr || !w) return;
+    const n = [...box.children].filter((x) => !x.hidden).length, one = w >= 860 && n > 0 && w / n >= 66;
+    this._sty(box, "grid-template-columns", one ? `repeat(${n}, minmax(0, ${Math.max(66, Math.min(118, Math.floor(w / n) - 4))}px))` : "");
+    this._sty(box, "justify-content", one ? "space-between" : "");
   }
 
   _paintToday() {
@@ -2226,7 +2765,12 @@ class PvEnergieflussCard extends HTMLElement {
     this._txt(T.gen.kpi, genTot > 0.05 ? `${Math.round((100 * (pvSelf + pvBat)) / genTot)}${this._pzl()}%` : "–");
     this._txt(T.use.sum, `${K(e.home)} kWh`);
     set(T.use, [fromPv, fromBat, fromGrid], [this._T("n.pv"), this._T("n.battery"), this._T("n.grid")], useTot);
-    this._txt(T.use.kpi, useTot > 0.05 ? `${Math.round(100 * (1 - fromGrid / useTot))}${this._pzl()}%` : "–");
+    // Akku-Herkunft (Neo3): der Teil des Akkustroms, der aus dem Netz kam, als Streifen im Akku-Abschnitt; rechts der Sonnenanteil
+    const bg = this._orig && e.split ? Math.min(fromBat, this._rp ? e.split.batHomeGrid || 0 : this._orig.batHomeGrid) : null, sB = T.use.segs[1];
+    this._sty(sB, "background-size", bg != null && bg > 0.05 && fromBat > 0 ? `${((100 * bg) / fromBat).toFixed(1)}% 5px` : "0 0");
+    if (bg != null && bg > 0.05) sB.title = this._T("bo.tip", { a: K(fromBat), s: K(fromBat - bg), g: K(bg) });
+    this._txt(T.use.kpi, useTot > 0.05 ? `${Math.round(100 * (1 - (fromGrid + (bg || 0)) / useTot))}${this._pzl()}%` : "–");
+    this._txt(T.use.kl, this._T(bg != null ? "td.sun" : "td.aut"));
   }
 
   _isDark() {
@@ -2298,7 +2842,12 @@ class PvEnergieflussCard extends HTMLElement {
         }
         if (cancel || Math.abs(e.clientX - d.x) >= 8 || Math.abs(e.clientY - d.y) >= 8 || performance.now() - d.at > 600) return;
         const x = svgX(e);
-        if (x != null) { this._rpScrub(this._xToT(x), false); this._rpRelease(); }
+        if (x == null) return;
+        // Nachthimmel: Tippen auf den schon vergangenen Teil springt zu dieser Uhrzeit, sonst öffnet es den Tag wie gewohnt
+        const nt = this._nightNow(), Q = this._arcQ;
+        const tn = nt && Q && x >= Q.x0 && x <= Q.x1 ? nt.a + ((x - Q.x0) / (Q.x1 - Q.x0)) * (nt.b - nt.a) : null;
+        this._rpScrub(tn != null && tn < Date.now() ? tn : this._xToT(x), false);
+        this._rpRelease();
       };
       this._dragH = { move, up: (e) => end(e, false), cancel: (e) => end(e, true), on: false };
     }
@@ -2593,6 +3142,23 @@ tspan.lo { fill: #F08C2E; font-weight: 600; }
 .cvhome { fill: none; stroke: var(--primary-text-color); stroke-width: 1.2; stroke-linejoin: round; opacity: .28; }
 .cvleg .lg-pv { fill: var(--efn-pv); } .cvleg .lg-home { fill: var(--primary-text-color); opacity: .5; }
 .sunlbl { fill: var(--secondary-text-color); }
+.lg-bat { fill: var(--efn-bat); } .lg-grid { fill: var(--efn-grid); } ha-card.dark .lg-grid { fill: #8387EE; }
+.stripe { stroke-linecap: butt; }
+.nfc { stroke-width: 1.8; opacity: .85; }
+.nnet { fill: none; stroke-width: 3; stroke-dasharray: 1 6; stroke-linecap: round; opacity: .95; }
+.nmark { stroke-width: 1.4; stroke-dasharray: 2 3; }
+.nlbl { font-weight: 600; fill: var(--primary-text-color); }
+.mdark { fill: #7d88ab; opacity: .55; } .mlit { fill: #FFF6DC; stroke: #b9a36a; stroke-width: .6; }
+ha-card.dark .mdark { fill: #2b3350; opacity: .95; } ha-card.dark .mlit { fill: #F3EFE0; stroke: none; }
+ha-card.nt .strl { display: none; }
+ha-card.nt .node.pv { opacity: .62; }
+.plate { fill: var(--card-background-color, #fff); opacity: .55; }
+ha-card.dark .plate { fill: #171b28; opacity: .62; }
+.plate, .peaks, .night, .moon { pointer-events: none; }
+.strl { pointer-events: none; }
+.pkb { fill: var(--card-background-color, #fff); opacity: .82; stroke: var(--efn-line); stroke-width: .8; }
+.pki { fill: var(--secondary-text-color); }
+.chip.clr text { paint-order: stroke fill; stroke: var(--card-background-color, #fff); stroke-width: 3px; stroke-opacity: .55; stroke-linejoin: round; }
 .stars circle { fill: #5E6AA8; } ha-card.dark .stars circle { fill: #ffffff; }
 .clouds .cb { fill: #ffffff; } ha-card.dark .clouds .cb { fill: #6f788a; }
 .fog { opacity: .7; } ha-card.dark .fog { opacity: .45; }
@@ -2627,7 +3193,7 @@ tspan.lo { fill: #F08C2E; font-weight: 600; }
 .tl b { color: var(--primary-text-color); font-weight: 600; margin-right: 6px; }
 .tb { grid-area: b; display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: var(--efn-track); }
 .tb i { display: flex; align-items: center; justify-content: center; height: 100%; width: 0; font-style: normal; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; transition: width .8s ease; font-variant-numeric: tabular-nums; }
-.tb .s-pv { background: var(--efn-pv); } .tb .s-bat { background: var(--efn-bat); } .tb .s-grid { background: var(--efn-grid); }
+.tb .s-pv { background: var(--efn-pv); } .tb .s-bat { background: linear-gradient(var(--efn-grid), var(--efn-grid)) right bottom / 0 0 no-repeat var(--efn-bat); } .tb .s-grid { background: var(--efn-grid); }
 .tk { grid-area: k; text-align: right; white-space: nowrap; color: var(--secondary-text-color); }
 .tk b { font-size: 15px; color: var(--primary-text-color); font-weight: 600; margin-right: 5px; font-variant-numeric: tabular-nums; }
 @container (max-width: 560px) {
@@ -2654,6 +3220,8 @@ tspan.lo { fill: #F08C2E; font-weight: 600; }
 .dk.pinned .pin { opacity: .9; }
 .dk.warn .ic::after { content: ""; position: absolute; top: 0; right: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--warning-color, #ffa600); box-shadow: 0 0 0 2px var(--card-background-color, #fff); }
 .dk.warn .dv { color: var(--warning-color, #ffa600); }
+.dock.clr .dn { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; line-height: 1.18; text-align: center; font-size: 11px; }
+.dock.clr .dv { line-height: 1.25; }
 .dk.rest .ic { background: none; box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.35); }
 .dk.rest.on .ic { color: var(--dk-c); }
 .dk.navt .ic { color: var(--primary-color, #03a9f4); }
@@ -2673,7 +3241,7 @@ dialog.bat akku-steuerung-card { display: block; }
 const EFN_ED = { pv: ["pv", "entity"], grid_entity: ["grid", "entity"], grid_invert: ["grid", "invert"], grid_import: ["grid", "import_entity"], grid_export: ["grid", "export_entity"],
   home: ["home", "entity"], bat_power: ["battery", "power_entity"], bat_invert: ["battery", "invert"], bat_charge: ["battery", "charge_entity"], bat_discharge: ["battery", "discharge_entity"],
   soc: ["battery", "soc_entity"], reserve: ["battery", "reserve_entity"], capacity: ["battery", "capacity_kwh"], ev: ["ev", "entity"], title: ["title"], max_power: ["max_power"], language: ["language"], fill: ["fill"],
-  sky: ["sky"], day_curve: ["day_curve"], energy_today: ["energy_today"] };
+  sky: ["sky"], day_curve: ["day_curve"], energy_today: ["energy_today"], design: ["design"], ...Object.fromEntries(EFN_NEO3.map((k) => [k, [k]])) };
 const EFN_ED_AN = ["sky", "day_curve", "energy_today"]; // Schalter, die ohne Angabe an sind
 const EFN_ED_SPR = { de: "Deutsch", en: "English" };
 class PvEnergieflussEditor extends HTMLElement {
@@ -2693,6 +3261,8 @@ class PvEnergieflussEditor extends HTMLElement {
     const c = this._c, d = {};
     for (const [k, [a, b]] of Object.entries(EFN_ED)) { const v = b ? (efnObj(c[a]) ? c[a][b] : undefined) : c[a]; d[k] = Array.isArray(v) ? undefined : v; }
     for (const k of EFN_ED_AN) d[k] = c[k] !== false;
+    d.design = c.design === "neo3" ? "neo3" : "neo2";
+    for (const k of EFN_NEO3) d[k] = c[k] == null ? d.design === "neo3" : c[k] !== false;
     d.fill = !!c.fill; d.grid_invert = !!d.grid_invert; d.bat_invert = !!d.bat_invert; d.language = EFN_ED_SPR[c.language] ? c.language : "auto";
     d.akku = c.battery !== false; d.wetter = c.weather !== false; d.co2an = c.co2 !== false;
     d.weather = typeof c.weather === "string" ? c.weather : efnObj(c.weather) ? c.weather.entity : undefined;
@@ -2708,6 +3278,8 @@ class PvEnergieflussEditor extends HTMLElement {
     const zahl = (name, unit, o) => ({ name, selector: { number: { min: 0, mode: "box", step: 0.01, unit_of_measurement: unit, ...o } } }), teil = (title, schema) => ({ name: "", type: "expandable", title, schema });
     const c = this._c, S = efnWirksam(c, this._F, this._l).strings, eigene = Array.isArray(c.strings) && c.strings.length > 0;
     return [
+      { name: "design", required: true, selector: { select: { mode: "list", options: ["neo2", "neo3"].map((value) => ({ value, label: T("ed." + value) })) } } },
+      ...(d.design === "neo3" ? [teil(T("ed.sec_neo3"), EFN_NEO3.filter((k) => d.akku || !["battery_origin", "night_sky"].includes(k)).map(an))] : []),
       teil(T("ed.sec_pv"), [...(eigene ? [] : S.map((s, i) => zahl(`kwp_${i}`, "kWp", { max: 1000 }))), w("pv")]),
       teil(T("ed.sec_grid"), [w("grid_entity"), an("grid_invert"), w("grid_import"), w("grid_export"), w("home")]),
       teil(T("ed.sec_bat"), [an("akku"), ...(d.akku ? [{ name: "soc", selector: { entity: { filter: { domain: "sensor", device_class: "battery" } } } }, w("bat_power"), an("bat_invert"), w("bat_charge"), w("bat_discharge"),
@@ -2724,7 +3296,7 @@ class PvEnergieflussEditor extends HTMLElement {
   _hilfe(x) {
     const c = this._c, F = this._F, n = (v) => efnIds(v).map((id) => this._name(id)).join(" + "), B = F.battery || {}, G = F.grid || {}, f = (v) => (v ? this._t("ed.found", { x: v }) : undefined);
     const eG = efnObj(c.grid) && (c.grid.entity || c.grid.import_entity || c.grid.export_entity), eB = efnObj(c.battery) && (c.battery.power_entity || c.battery.charge_entity || c.battery.discharge_entity);
-    const fest = { pv: "pv_h", grid_entity: "grid_entity_h", bat_power: "bat_power_h", home: "home_h", reserve: "reserve_h", capacity: "capacity_h", fill: "fill_h", max_power: "max_power_h" }[x.name];
+    const fest = { pv: "pv_h", grid_entity: "grid_entity_h", bat_power: "bat_power_h", home: "home_h", reserve: "reserve_h", capacity: "capacity_h", fill: "fill_h", max_power: "max_power_h", design: "design_h", ...Object.fromEntries(EFN_NEO3.map((k) => [k, k + "_h"])) }[x.name];
     const da = { pv: !(c.pv && c.pv.entity) && F.strings.map((s) => n(s.entity)).join(" + "), grid_entity: !eG && n(G.entity), grid_import: !eG && n(G.import_entity), grid_export: !eG && n(G.export_entity), home: !(c.home && c.home.entity) && F.home && n(F.home.entity),
       soc: n(B.soc_entity), bat_power: !eB && n(B.power_entity), bat_charge: !eB && n(B.charge_entity), bat_discharge: !eB && n(B.discharge_entity), reserve: n(B.reserve_entity), capacity: B.capacity_kwh && `${B.capacity_kwh} kWh`, weather: F.weather && n(F.weather),
       auto: F.consumers.length ? F.consumers.map((g) => g.name).join(", ") : undefined }[x.name];
@@ -2754,7 +3326,9 @@ class PvEnergieflussEditor extends HTMLElement {
     if (v.wetter && ch("weather")) setz("weather", null, v.weather);
     for (const [k, [a, b]] of Object.entries(EFN_ED)) {
       if (!ch(k) || (a === "battery" && n.battery === false)) continue;
-      if (EFN_ED_AN.includes(k)) { if (v[k]) delete n[k]; else n[k] = false; }
+      if (k === "design") { if (v[k] === "neo3") n[k] = "neo3"; else delete n[k]; }
+      else if (EFN_NEO3.includes(k)) { if (v[k] === (v.design === "neo3")) delete n[k]; else n[k] = !!v[k]; }
+      else if (EFN_ED_AN.includes(k)) { if (v[k]) delete n[k]; else n[k] = false; }
       else if (k === "language") { if (v[k] === "auto") delete n[k]; else setz(a, b, v[k]); }
       else setz(a, b, v[k] === false ? undefined : v[k]);
     }

@@ -155,11 +155,60 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("Name nach Sprache", [a.tabs[0].name, (await K1({}, { language: "en" })).tabs[0].name, (await K1({}, { language: "fr" })).tabs[0].name], ["Energiefluss", "Energy flow", "Energy flow"]);
   gleich("ausgeschaltet", (await K1({ energiefluss: false })).tabs, undefined);
   const s = await K1({ energiefluss: "start", energiefluss_karte: { kwp: 9.9, type: "custom:boese" } }); gleich("damit öffnen, Einstellungen der Karte", [s.default, s.tabs[0].card], ["energiefluss", { kwp: 9.9, type: "custom:pv-energiefluss-card" }]);
+  gleich("Ansicht Neo3 kommt aus den Einstellungen des Dashboards", (await K1({ energiefluss_karte: { design: "neo3", night_sky: false } })).tabs[0].card, { design: "neo3", night_sky: false, type: "custom:pv-energiefluss-card" });
   const eigen = { type: "custom:reiter-neo-card", tabs: [{ card: { type: "x" } }] };
   gleich("selbst festgelegte Reiter bleiben", (await K1({ card: { tabs: eigen.tabs }, __karte: eigen })).tabs, eigen.tabs);
   gleich("alte Form { type, options }", (await S.generate({ type: "custom:byd-akku", options: { energiefluss: false } }, h)).views[0].cards[0].tabs, undefined);
   gleich("Hinweis-Seite (Karten fehlen) bleibt", fbmMitReiter(bau({ type: "markdown" }), {}, h).views[0].cards, [{ type: "markdown" }]);
   const vorher = S.generate; await import(pathToFileURL(path.join(K, "dashboard-energiefluss.js")) + "?2"); check("zweimal geladen: nur einmal eingehängt", S.generate === vorher);
+}
+// ---- 15) Ansicht Neo2 oder Neo3 ----
+{
+  const K = X.PvEnergieflussCard.prototype, h = ha([anlage(), speicher()]), F = efnFinden(h, null), N3 = ["battery_origin", "night_sky", "peak_icons", "clear_labels"];
+  const nutzen = (raw, extra = {}) => { const k = Object.assign(Object.create(K), { _raw: { type: "x", ...raw }, _found: F, _l: "de", _peaks: new Map(), _hass: h, _loadPins: () => new Set(), _render: () => {}, ...extra }); k._use(); return k; };
+  const an = (raw) => { const c = nutzen(raw)._config; return [c.design, N3.map((k) => (c[k] ? 1 : 0)).join("")]; };
+  gleich("ohne Angabe bleibt Neo2", an({}), ["neo2", "0000"]);
+  gleich("Neo3 schaltet alle vier Neuerungen ein", an({ design: "neo3" }), ["neo3", "1111"]);
+  gleich("Neo3, eine Neuerung aus", an({ design: "neo3", peak_icons: false }), ["neo3", "1101"]);
+  gleich("Neo2, eine Neuerung an", an({ battery_origin: true }), ["neo2", "1000"]);
+  gleich("Neo3 ohne Akku: keine Herkunft, kein Akku-Ausblick", an({ design: "neo3", battery: false }), ["neo3", "0011"]);
+  gleich("design falsch geschrieben", [(() => { try { efnPruefen({ design: "neo4" }, "de"); return 0; } catch (e) { return e.message; } })(), (() => { try { efnPruefen({ design: "neo4" }, "en"); return 0; } catch (e) { return e.message; } })()], [EFN_T.de["err.design"], EFN_T.en["err.design"]]);
+  { // Neo2 holt nichts zusätzlich
+    let n = 0; const k = nutzen({}, { _fetchHist: () => n++, _fetchFive: () => n++ }); k._fetchNeo3(); const vorher = n; const m = nutzen({ design: "neo3" }, { _fetchHist: () => n++, _fetchFive: () => n++ }); m._fetchNeo3();
+    gleich("Neo2 fragt keine Verlaufswerte ab, Neo3 zwei Mal", [vorher, n], [0, 2]);
+  }
+  { // anderer Akku: alte Verlaufswerte zählen nicht mehr
+    const k = nutzen({ design: "neo3" }); k._hist = { q: 0.4 }; k._use(); const a = !!k._hist; k._raw.battery = { soc_entity: "sensor.anderer" }; k._use(); gleich("anderer Ladestand-Sensor: Verlauf neu holen", [a, k._hist], [true, null]);
+  }
+  gleich("geplante Strings in einer Zeile", nutzen({ design: "neo3" })._legendList([{ name: "MPPT 1", entity: "a" }, { name: "MPPT 3" }, { name: "MPPT 4", planned: "2027" }]).map(({ s, i }) => [s.name, s.planned || null, i]), [["MPPT 1", null, 0], ["MPPT 3 + 4", "geplant / 2027", 1]]);
+
+  // ---- 16) Netzanteil im Akku ----
+  const mix = (m, soc, o) => K._mixStep.call(Object.create(K), m, soc, { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0, ...o }, 10), rund = (m) => [+m.q.toFixed(3), +m.u.toFixed(3)];
+  gleich("5 kWh Sonne im Akku, 5 kWh aus dem Netz dazu: halb Netz", rund(mix({ q: 0, u: 0 }, 50, { imp: 5, bin: 5 })), [0.5, 0]);
+  gleich("Laden mit Sonne senkt den Netzanteil", rund(mix({ q: 0.5, u: 0 }, 50, { pv: 5, bin: 5 })), [0.25, 0]);
+  gleich("Entladen ändert die Mischung nicht", rund(mix({ q: 0.3, u: 0.1 }, 50, { bout: 3 })), [0.3, 0.1]);
+  gleich("unbekannter Anfang wird durch Laden kleiner", rund(mix({ q: 0, u: 1 }, 10, { pv: 9, bin: 9 })), [0, 0.1]);
+  gleich("Haus 2, Sonne 4, Netz 1, Akku +3: 2 aus der Sonne, 1 aus dem Netz", rund(mix({ q: 0, u: 0 }, 0, { pv: 4, imp: 1, bin: 3 })), [0.333, 0]);
+
+  // ---- 17) Ausblick in der Nacht ----
+  const jetzt = Date.now(), prof = Array(24).fill(0.5), sim = (t, H, std = 10) => K._nightSim.call(Object.assign(Object.create(K), { _hist: H, _t: { ok: { bat: true }, reserve: 10, ...t } }), { a: jetzt - 36e5, b: jetzt + std * 36e5 });
+  const H = { k100: 10, prof };
+  { const s = sim({ soc: 30, bat: 500 }, H); gleich("20 % über der Reserve bei 0,5 kW: leer in 4 Stunden", [s.kind, Math.round((s.empty - jetzt) / 36e4) / 10], ["use", 4]); }
+  { const s = sim({ soc: 80, bat: 500 }, H); gleich("reicht bis zum Aufgang: 80 % − 10 h × 5 %", [s.kind, s.empty === undefined, Math.round(s.end)], ["use", true, 30]); }
+  { const s = sim({ soc: 50, bat: -2500 }, H); gleich("lädt mit 2,5 kW: voll in 2 Stunden", [s.kind, Math.round((s.full - jetzt) / 36e4) / 10], ["charge", 2]); }
+  gleich("an der Reserve", sim({ soc: 10, bat: 0 }, H).kind, "empty");
+  gleich("gehalten", sim({ soc: 60, bat: 0 }, H).kind, "hold");
+  gleich("ohne Verbrauch je Uhrzeit, ohne Kapazität oder ohne Ladestand: kein Ausblick", [sim({ soc: 60, bat: 500 }, { k100: 10, prof: null }), sim({ soc: 60, bat: 500 }, { k100: null, prof }), sim({ soc: null, bat: 500 }, H), sim({ soc: 60, bat: 500 }, null)], [null, null, null, null]);
+
+  // ---- 18) Formular ----
+  const E = X.PvEnergieflussEditor.prototype, form = (c) => { const e = Object.assign(Object.create(E), { _c: { type: "x", ...c }, _F: F, _h: h, _l: "de", _draw: () => {}, dispatchEvent: () => {} }); return { e, tippen: (o) => { e._changed({ ...e._form(), ...o }); const { type, ...r } = e._c; return r; }, felder: () => e._schema(e._form()) }; };
+  globalThis.CustomEvent = globalThis.CustomEvent || class { constructor(t, o) { Object.assign(this, { type: t }, o); } };
+  { const f = form({}); gleich("Formular: Auswahl steht ganz oben, Neuerungen erst mit Neo3", [f.felder()[0].name, f.felder()[0].selector.select.options.map((x) => x.value), f.felder().length], ["design", ["neo2", "neo3"], 6]);
+    gleich("Neo3 wählen schreibt nur design", f.tippen({ design: "neo3" }), { design: "neo3" }); const s = f.felder(); gleich("dann stehen die vier Neuerungen da, eingeschaltet", [s.length, s[1].schema.map((x) => x.name), N3.every((k) => f.e._form()[k])], [7, N3, true]);
+    gleich("eine Neuerung ausschalten und wieder an", [f.tippen({ night_sky: false }), f.tippen({ night_sky: true })], [{ design: "neo3", night_sky: false }, { design: "neo3" }]);
+    gleich("zurück auf Neo2 räumt auf", f.tippen({ design: "neo2" }), {}); }
+  gleich("ohne Akku fehlen Herkunft und Nachthimmel", form({ design: "neo3", battery: false }).felder()[1].schema.map((x) => x.name), ["peak_icons", "clear_labels"]);
+  gleich("jedes neue Feld hat Name und Erklärung", ["design", ...N3].filter((k) => ["de", "en"].some((l) => !EFN_T[l]["ed." + k] || !EFN_T[l][`ed.${k}_h`])), []);
 }
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

@@ -2,6 +2,14 @@
 
 ## 2.0.0b16 (in Arbeit)
 
+Neu:
+
+- Karte „PV-Energiefluss“ 0.2.0: Du hast die Wahl zwischen zwei Ansichten, im Formular ganz oben. Neo2 ist die bisherige
+  und bleibt die Vorgabe. Neo3 zeigt zusätzlich, ob der Akkustrom von der Sonne oder aus dem Netz kam, nachts den
+  Ladestand bis zum Sonnenaufgang und die Geräte an den Verbrauchsspitzen. Jede Neuerung lässt sich einzeln ausschalten.
+  Neo3 braucht die Zähler von Sonne, Netz und Akku im Energie-Dashboard; fehlt etwas, bleibt dieser Teil weg.
+  Für Screenreader sind Sonne, Haus, Netz und Akku jetzt in beiden Ansichten einzeln mit ihren Werten erreichbar.
+
 Behoben:
 
 - Umzug von 1.x (Akku-Steuerung 0.55.4 aus 1.x v1.71.4): Solange 2.0 nur beobachtet und die alte Automation noch an ist,

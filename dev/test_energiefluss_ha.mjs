@@ -166,13 +166,39 @@ await bis(`(() => { const s = ${stand}; return s && s.ok.grid ? s : null; })()`)
 const roh = await ev(`(() => { const k = __karte(); k._rpScrub(Date.now() - 36e5, false); return new Promise((r) => setTimeout(() => { const a = __texte(k).concat([...k.shadowRoot.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")), [...k.shadowRoot.querySelectorAll("title")].map((e) => e.textContent), [...k.shadowRoot.querySelectorAll("[title]")].map((e) => e.title)); k._rpExit(); r(a); }, 2500)); })()`);
 const offen = [...new Set(roh)].filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp)$/.test(x));
 check("kein unübersetzter Text (Anzeige, Vorlesetexte, Hinweise)", roh.length > 20 && !offen.length, offen.slice(0, 8).join(" | ") || `${roh.length} Texte`);
-// ---- 7) Formular ----
+// ---- 7) Ansicht Neo3: erst ohne Verlauf (sieht dann aus wie Neo2), dann mit eingespielter Statistik ----
+{
+  const neo3 = async (o = {}) => { await dash("test-fluss", { views: [{ title: "Test", type: "panel", cards: [{ type: "custom:pv-energiefluss-card", design: "neo3", ...o }] }] }); await auf("test-fluss/0"); await bis(`(() => { const s = ${stand}; return s && s.ok.grid ? s : null; })()`); await sleep(3500); };
+  await neo3(); check("Neo3 ohne Verlauf: keine Herkunft, kein Fehler", (await ev(`(() => { const k = __karte(); return [k._config.design, k._orig, k._batO ? k._batO.t.style.display : ""]; })()`)).join("|") === "neo3||none" && !fehler().length, fehler().slice(0, 3).join(" | "));
+  const vorher = await ha.callWS({ type: "energy/get_prefs" });
+  // 15 Tage Stundenwerte: nachts 6 kWh aus dem Netz in den Akku, mittags 4 kWh von der Sonne, abends 10 kWh ans Haus
+  const std = new Date(); std.setMinutes(0, 0, 0); const n = 15 * 24, soc = "sensor.speicher_state_of_charge", Z = ["test_neo_sonne", "test_neo_bezug", "test_neo_einspeisung", "test_neo_rein", "test_neo_raus"].map((x) => "sensor." + x), sum = [0, 0, 0, 0, 0], L = Z.map(() => []), S = [];
+  for (let i = n; i > 0; i--) {
+    const t = new Date(std - i * 36e5), h = t.getHours(), z = [h >= 10 && h < 14 ? 1.5 : 0, h >= 1 && h < 4 ? 2.5 : h < 10 || (h >= 14 && h < 18) ? 0.5 : 0, 0, h >= 1 && h < 4 ? 2 : h >= 10 && h < 14 ? 1 : 0, h >= 18 ? 10 / 6 : 0];
+    z.forEach((v, k) => { sum[k] += v; L[k].push({ start: t.toISOString(), state: sum[k], sum: sum[k] }); }); const x = h < 1 ? 0 : h < 4 ? (h - 1) * 2 : h < 10 ? 6 : h < 14 ? h - 4 : h < 18 ? 10 : 10 - ((h - 18) * 10) / 6; S.push({ start: t.toISOString(), mean: Math.max(1, x * 10), min: 0, max: 100 });
+  }
+  for (const [k, id] of Z.entries()) await zustand(id, sum[k].toFixed(3), { ...K, friendly_name: id });
+  const imp = (id, unit, stats, summe) => ha.callWS({ type: "recorder/import_statistics", metadata: { has_mean: !summe, has_sum: summe, mean_type: summe ? 0 : 1, unit_class: summe ? "energy" : null, name: null, source: "recorder", statistic_id: id, unit_of_measurement: unit }, stats }).catch(() => ha.callWS({ type: "recorder/import_statistics", metadata: { has_mean: !summe, has_sum: summe, name: null, source: "recorder", statistic_id: id, unit_of_measurement: unit }, stats }));
+  for (const [k, id] of Z.entries()) await imp(id, "kWh", L[k], true);
+  await imp(soc, "%", S, false);
+  const grid = neuHA ? { type: "grid", stat_energy_from: Z[1], stat_energy_to: Z[2], stat_cost: null, entity_energy_price: null, number_energy_price: null, stat_compensation: null, entity_energy_price_export: null, number_energy_price_export: null, cost_adjustment_day: 0 } : { type: "grid", flow_from: [{ stat_energy_from: Z[1], stat_cost: null, entity_energy_price: null, number_energy_price: null }], flow_to: [{ stat_energy_to: Z[2], stat_compensation: null, entity_energy_price: null, number_energy_price: null }], cost_adjustment_day: 0 };
+  await ha.callWS({ type: "energy/save_prefs", energy_sources: [{ type: "solar", stat_energy_from: Z[0], config_entry_solar_forecast: null }, grid, { type: "battery", stat_energy_from: Z[4], stat_energy_to: Z[3] }] }); await sleep(4000);
+  await neo3();
+  const o = await bis(`(() => { const k = __karte(); return k && k._hist ? { q: k._hist.q, u: k._hist.u, k100: k._hist.k100, prof: !!k._hist.prof } : null; })()`, 20000);
+  // Rechnung: Jeden Tag kommen 6 kWh aus dem Netz und 4 kWh von der Sonne dazu, der Rest vom Vortag ist fast leer
+  check("Neo3 mit Verlauf: rund 60 % aus dem Netz, Kapazität rund 10 kWh aus dem Verlauf", !!o && Math.abs(o.q - 0.6) < 0.05 && o.u < 0.01 && Math.abs(o.k100 - 10) < 1 && o.prof, o);
+  check("Neo3: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await bild("11-neo3");
+  await groesse(390, 844); await neo3({ language: "en" }); check("Neo3 am Handy: nichts ragt seitlich hinaus", (await ev(ueber)).seite <= 0, await ev(ueber)); await bild("12-neo3-handy"); await groesse(1280, 950);
+  await neo3({ language: "qps" }); const r3 = [...new Set(await ev(`__texte(__karte())`))].map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, "")).filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3: kein unübersetzter Text", !r3.length, r3.slice(0, 8).join(" | "));
+  await ha.callWS({ type: "energy/save_prefs", energy_sources: vorher.energy_sources, device_consumption: vorher.device_consumption }); await sleep(3000);
+}
+// ---- 8) Formular ----
 await dash("test-fluss", { views: [{ title: "Test", cards: [{ type: "custom:pv-energiefluss-card" }] }] }); await auf("test-fluss/0"); await bis(stand);
 await ev(`(async () => { const H = await loadCardHelpers(); const e = await H.createCardElement({ type: "entities", entities: [] }); await e.constructor.getConfigElement(); await customElements.whenDefined("ha-form"); const K = customElements.get("pv-energiefluss-card"), ed = await K.getConfigElement(); window.__ed = ed; window.__cfg = null;
   ed.addEventListener("config-changed", (x) => { window.__cfg = x.detail.config; }); ed.setConfig({ type: "custom:pv-energiefluss-card" }); ed.hass = document.querySelector("home-assistant").hass;
   const b = document.createElement("div"); b.id = "edbox"; b.style.cssText = "position:fixed;z-index:99;inset:0;overflow:auto;background:var(--primary-background-color,#fafafa);padding:16px"; b.append(ed); document.querySelector("home-assistant").shadowRoot.append(b); })()`);
-const felder = await bis(`(() => { const f = __ed._f; return f && f.shadowRoot && f.schema ? f.schema.map((x) => [x.title, x.schema.length]) : null; })()`);
-check("Formular: fünf Abschnitte", !!felder && felder.length === 5, felder);
+const felder = await bis(`(() => { const f = __ed._f; return f && f.shadowRoot && f.schema ? f.schema.map((x) => [x.title || x.name, (x.schema || []).length]) : null; })()`);
+check("Formular: Auswahl der Ansicht und fünf Abschnitte", !!felder && felder.length === 6 && felder[0][1] === 0, felder);
 const hilfe = await ev(`["grid_import", "soc", "auto"].map((n) => __ed._hilfe({ name: n }))`);
 check("Formular: nennt, was gefunden wurde", /^Gefunden: /.test(hilfe[neuHA ? 1 : 0] || "") && /^Gefunden: /.test(hilfe[1] || ""), hilfe);
 const tippen = (n, v) => ev(`(() => { const f = __ed._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, ${J(n)}: ${J(v)} } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
@@ -181,13 +207,16 @@ const soll = async (n, f, v, w) => { const r = await tippen(f, v); check(`Formul
 await soll("nur Geändertes wird geschrieben", "kwp_0", 9.9, { kwp: neuHA ? [9.9, 0] : 9.9 });
 await soll("zurücksetzen räumt auf", "kwp_0", undefined, {});
 await soll("Akku aus", "akku", false, { battery: false }); await soll("Akku an", "akku", true, {});
+await soll("Neo3 wählen", "design", "neo3", { design: "neo3" }); await soll("Neo3 ohne Nachthimmel", "night_sky", false, { design: "neo3", night_sky: false });
+check("Formular: vier Neuerungen von Neo3", (await ev(`__ed._f.schema[1].schema.map((x) => x.name)`)).join() === "battery_origin,night_sky,peak_icons,clear_labels"); await sleep(800); await bild("10-formular-neo3");
+await soll("Nachthimmel wieder an", "night_sky", true, { design: "neo3" }); await soll("zurück auf Neo2", "design", "neo2", {});
 await soll("Himmel aus", "sky", false, { sky: false }); await soll("Himmel an", "sky", true, {});
 await soll("Netz von Hand", "grid_entity", "sensor.x", { grid: { entity: "sensor.x" } }); await soll("Netz wieder leer", "grid_entity", undefined, {});
 await soll("weiteres Gerät", "devices", ["sensor.test_server_power"].slice(0, neuHA ? 0 : 1), neuHA ? {} : { consumers: ["auto", { entity: "sensor.test_server_power" }] }).catch(() => {});
 if (neuHA) { await soll("Dauerläufer", "d1_steady", true, { consumers: ["auto", { entity: "sensor.test_server_power", auto_flow: false }] }); await soll("kein Dauerläufer", "d1_steady", false, {}); }
 else await soll("Gerät wieder weg", "devices", [], {});
 await ev(`(() => { for (const e of __alle("ha-expansion-panel", __ed._f.shadowRoot)) e.expanded = true; })()`); await sleep(1500);
-const leer = await ev(`(() => { const t = []; for (const s of __ed._schema(__ed._form())) for (const f of s.schema) if (f.name) t.push([f.name, __ed._label(f)]); return t.filter(([n, l]) => !l || /^ed\\./.test(l)); })()`);
+const leer = await ev(`(() => { const t = []; for (const s of __ed._schema(__ed._form())) for (const f of s.schema || [s]) if (f.name) t.push([f.name, __ed._label(f)]); return t.filter(([n, l]) => !l || /^ed\\./.test(l)); })()`);
 check("Formular: jedes Feld hat einen Namen", !leer.length, leer); await bild("07-formular");
 check("Formular: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | "));
 // Formular des Dashboards: unten der Reiter, oben das bisherige

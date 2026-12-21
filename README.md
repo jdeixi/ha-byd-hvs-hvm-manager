@@ -42,7 +42,8 @@ Tap a picture to enlarge it. More about each card under [Cards](docs/cards.md).
 ### Energy flow
 
 The whole system in one picture: sun per string, house, grid, battery and devices. Swipe across the sky to rewind the
-day, ▶ plays it back.
+day, ▶ plays it back. Two [looks](docs/cards.md#neo2-or-neo3) to choose from:
+Neo2 and Neo3.
 
 | At night from the battery | Light mode |
 |---|---|

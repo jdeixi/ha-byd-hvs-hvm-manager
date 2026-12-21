@@ -43,7 +43,7 @@ Antippen vergrößert ein Bild. Mehr zu jeder Karte steht unter [Karten](docs/ka
 ### Energiefluss
 
 Die ganze Anlage in einem Bild: Sonne je String, Haus, Netz, Akku und Geräte. Über den Himmel wischen spult den Tag
-zurück, ▶ spielt ihn ab.
+zurück, ▶ spielt ihn ab. Zwei [Ansichten](docs/karten.md#ansicht-neo2-oder-neo3) zur Wahl: Neo2 und Neo3.
 
 | Nachts aus dem Akku | Helles Design |
 |---|---|
