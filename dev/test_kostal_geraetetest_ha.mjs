@@ -267,6 +267,16 @@ check("Verbindung hängt: abgebrochen „lesefehler“, Rückweg versucht", s &&
 x = await starten();
 check("… danach nicht „läuft schon“", !x || !/läuft schon|already running/.test(grund(x)), x ? grund(x) : "");
 
+// ---- Abbruch: Verbindung reißt mitten in der Antwort ab (nach 2 Schreib-Anfragen, dann immer; Z-099) ----
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, kappt_nach: 2 });
+await neueProbe();
+await starten();
+s = await bis(async () => { const z = await zustand(SENSOR); return z.state === "abgebrochen" ? z : null; }, 180000);
+const pk = s ? s.attributes.protokoll.slice(-1)[0] : {};
+check("Verbindung reißt ab: „lesefehler“ statt „fehler“, Eintrag im Protokoll", s && pk.grund === "lesefehler" &&
+  pk.ergebnis === "abgebrochen" && pk.rueckweg_fehler === "IncompleteReadError", J(pk));
+
 // ---- Abbruch: Gerät lehnt ab (Ausnahme 4) ----
 await dienst("kostal_wr", "zuruecksetzen");
 await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, ausnahme_schreiben: 4 });

@@ -18,6 +18,10 @@ Behoben:
   und den Zeitplan auch in dieser Zeit. Nach einem Fehlversuch zählen dabei die Tage der alten Automation, nicht „Neuer
   Versuch“ aus dem Dialog von 2.0. Zwei alte Automationen derselben Funktion meldet die Karte jetzt auch in dieser Zeit.
 - Lastspitzen: Fehlt nur das „Netzziel“, nennt die Karte jetzt „Spitzen kappen“ statt „Einspeisen“.
+- Kostal-Gerätetest (Test): Schloss der Wechselrichter die Verbindung mitten in einer Antwort, brach der Test sofort mit
+  „unerwarteter Fehler“ ab. Jetzt darf eine Messung ausfallen, erst die zweite hintereinander beendet den Test. Reißt die
+  Verbindung beim Zurückstellen ab, steht das jetzt im Protokoll. Bisher fehlte der Eintrag. Geschrieben wird danach wie
+  bisher nichts mehr, der Kostal übernimmt nach seiner Wartezeit.
 
 ## 2.0.0b15 (Vorabversion, nicht an einer Anlage getestet)
 

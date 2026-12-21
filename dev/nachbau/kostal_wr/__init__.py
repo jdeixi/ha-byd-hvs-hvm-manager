@@ -3,7 +3,7 @@
 ``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
 - ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``alte_fw``, ``geraet``,
   ``stumm``, ``still`` [Register ohne Antwort]; Stufe 4: ``schreiben_erlaubt``, ``wartezeit_s``, ``folgt_nicht``,
-  ``ausnahme_schreiben``, ``zeigt_grenze``, ``zeigt_sollwert``, ``stumm_nach``
+  ``ausnahme_schreiben``, ``zeigt_grenze``, ``zeigt_sollwert``, ``stumm_nach``, ``kappt_nach``, ``kappt_noch``
 - ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
   Verbindungen
 - ``kostal_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
@@ -38,6 +38,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.wartezeit_s = float(call.data["wartezeit_s"])
         if "stumm_nach" in call.data:
             nb.stumm_nach = int(call.data["stumm_nach"] or 0)
+        if "kappt_nach" in call.data:
+            nb.kappt_nach, nb.kappt_noch = int(call.data["kappt_nach"] or 0), int(call.data.get("kappt_noch", -1))
         if "ausnahme_schreiben" in call.data:
             nb.ausnahme_schreiben = int(call.data["ausnahme_schreiben"] or 0)
         if "geraet" in call.data:

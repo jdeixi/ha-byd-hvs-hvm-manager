@@ -13,7 +13,8 @@ Sollwert (1034) gilt, solange irgendein Akku-Register geschrieben wird; nach Abl
 Wert). 582 folgt dem Sollwert bzw. wird an 1038/1040 gekappt. Steht 1080 nicht auf 2, nimmt er die Werte an und
 ignoriert sie (wie der Kostal laut Doku). ``folgt_nicht``: nimmt an, regelt aber nicht danach; ``ausnahme_schreiben``:
 beantwortet jedes Schreiben mit dieser Ausnahme; ``zeigt_sollwert``: 1034 zeigt immer den Wert ab Werk (NaN);
-``stumm_nach`` n: nach n angenommenen Schreib-Anfragen antwortet er nicht mehr (wie ``stumm``); ``zeigt_grenze``: 1038/1040 zeigen immer den Wert ab Werk (wie
+``stumm_nach`` n: nach n angenommenen Schreib-Anfragen antwortet er nicht mehr (wie ``stumm``); ``kappt_nach`` n: danach
+schickt er nur den Anfang der Antwort und schließt die Verbindung, ``kappt_noch`` Mal (−1 = immer); ``zeigt_grenze``: 1038/1040 zeigen immer den Wert ab Werk (wie
 vielleicht der G1, der dort die gültige Grenze zeigt). 1034 zeigt danach weiter den letzten Wert (wie am G1 vermutet). Lese-Anfragen auf die Register mit der Seriennummer (14, 527, 559, 1070)
 werden gezählt (``serien``) – der Test prüft, dass keine kommt.
 
@@ -97,6 +98,7 @@ class Nachbau:
         self.zeigt_grenze = False
         self.zeigt_sollwert = False  # 1034 zeigt immer den Wert ab Werk (NaN) statt des Befehls
         self.stumm_nach = 0  # nach so vielen angenommenen Schreib-Anfragen keine Antwort mehr (Verbindung hängt)
+        self.kappt_nach, self.kappt_noch = 0, -1  # nach so vielen Schreib-Anfragen: Antwort abgeschnitten, Verbindung zu
         self.befehl: dict[int, float] = {}  # zuletzt geschrieben (fürs Zurücklesen)
         self.wirkt: dict[int, float] = {}  # gilt gerade (extern), leer nach Ablauf der Wartezeit
         self.extern_bis: float | None = None
@@ -126,6 +128,7 @@ class Nachbau:
     def zuruecksetzen_schreiben(self) -> None:
         self.schreiben_erlaubt, self.wartezeit_s, self.folgt_nicht = False, 60.0, False
         self.ausnahme_schreiben, self.zeigt_grenze, self.zeigt_sollwert, self.stumm_nach = 0, False, False, 0
+        self.kappt_nach, self.kappt_noch = 0, -1
         self.befehl, self.wirkt, self.extern_bis, self.geschrieben_werte = {}, {}, None, []
 
     def _akku_w(self, intern: float) -> float:
@@ -235,7 +238,13 @@ class Nachbau:
                 antwort = self._antwort(pdu[0], pdu[1:])
                 if antwort is None:
                     continue
-                w.write(struct.pack(">HHHB", kennung, 0, len(antwort) + 1, geraet) + antwort)
+                rahmen = struct.pack(">HHHB", kennung, 0, len(antwort) + 1, geraet) + antwort
+                if self.kappt_nach and self.kappt_noch and len(self.geschrieben_werte) >= self.kappt_nach:
+                    self.kappt_noch -= 1 if self.kappt_noch > 0 else 0
+                    w.write(rahmen[:9])  # Kopf und ein Stück der Antwort
+                    await w.drain()
+                    return
+                w.write(rahmen)
                 await w.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
             pass

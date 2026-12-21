@@ -39,6 +39,8 @@ from .sma_lesen import Ausnahme, ModbusFehler
 
 _LOGGER = logging.getLogger(__name__)
 UIDS = ("kostal_geraetetest", "kostal_geraetetest_start", "kostal_geraetetest_stopp")  # Sensor, Knöpfe (nach entry_id_)
+# Verbindung weg oder Antwort passt nicht. IncompleteReadError (mitten in der Antwort geschlossen) ist kein OSError.
+_VERBINDUNG = (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, ModbusFehler)
 REG_NAME = {SOLLWERT: "sollwert_w", LADE_MAX: "lade_max_w", ENTLADE_MAX: "entlade_max_w"}
 
 
@@ -160,7 +162,7 @@ class Geraetetest:
             else:
                 try:
                     frisch, _fehlt, fehler = await self._verbindung_lesen(KG.VORHER)
-                except (OSError, asyncio.TimeoutError, ModbusFehler):
+                except _VERBINDUNG:
                     frisch, fehler = None, "keine_verbindung"
                 gruende = KG.vorbedingungen(kostal=True, erlaubt=True, laeuft=self.laeuft, probe=self.wr.probe,
                                             probe_alter_s=alter, frisch=frisch, fehler=fehler, aktiv=aktiv)
@@ -254,7 +256,7 @@ class Geraetetest:
         while (jetzt := self.hass.loop.time() - t0) < dauer_s:
             try:
                 w = await fn()
-            except (OSError, asyncio.TimeoutError, ModbusFehler) as e:
+            except _VERBINDUNG as e:
                 if isinstance(e, Ausnahme):  # beim Lesen (Schreiben wird in _runde zu _Abbruch)
                     raise _Abbruch("lesefehler", f"Ausnahme {e.code}") from e
                 w = {}
@@ -389,7 +391,7 @@ class Geraetetest:
                 eintrag["rueckweg"] = {str(r): w for r, w in rueck.items() if r not in abgelehnt}
                 if abgelehnt:
                     eintrag["rueckweg_abgelehnt"] = [str(r) for r in abgelehnt]
-            except (OSError, asyncio.TimeoutError, ModbusFehler, asyncio.CancelledError) as e:
+            except (*_VERBINDUNG, asyncio.CancelledError) as e:
                 eintrag["rueckweg_fehler"] = type(e).__name__
         self.protokoll.append(eintrag)
         t = (f"abgebrochen: {KG.text(grund, de)}" if de else f"aborted: {KG.text(grund, de)}") + (f" ({info})" if info else "")
