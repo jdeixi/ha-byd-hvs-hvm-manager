@@ -1,6 +1,10 @@
 # Änderungen
 
-## 2.0.0b15 (in Arbeit)
+## 2.0.0b15 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen), damit die Karten „Akku-Steuerung“ 0.55.3 und „Akku-Zellen“ 0.53.1 kommen. Hast du
+mehrere Türme und „je Turm“ eingeschaltet, prüf danach die Leistung in der Karte (siehe „Anzahl Türme“).
 
 Behoben:
 
@@ -44,6 +48,12 @@ Geändert:
   (40151/40149) nimmt 2.0 nur, wenn die Lese-Probe 41193 = 2507 (Rückfallwert) meldet. Die Lese-Probe zeigt die
   SMA-Firmware jetzt lesbar (z. B. 4.08.39.R). 2.0 schreibt weiter nichts an den Wechselrichter. Nur an nachgebauten
   Geräten getestet.
+
+Bekannt:
+
+- Beim Umzug von 1.x: Solange 2.0 nur beobachtet und die alte Automation noch an ist, schreibt die Karte „2.0 auf
+  Beobachten – schaltet nicht“. Das meint nur 2.0, die alte Automation schaltet weiter. Der Fahrplan zeigt fälliges
+  Vollladen und den Zeitplan in dieser Zeit nicht an.
 
 ## 2.0.0b14 (Vorabversion, nicht an einer Anlage getestet)
 
