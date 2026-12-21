@@ -8,7 +8,8 @@ App Frontend-Cache zurücksetzen), damit die Karte „PV-Energiefluss“ 0.3.0 k
 Neu:
 
 - Karte „PV-Energiefluss“ 0.3.0, nur Ansicht Neo3: Wischen über den Himmel spult jetzt 24 Stunden zurück, auch durch die
-  Nacht bis gestern. Tag und Nacht ziehen dabei als zwei Bilder vorbei. Los geht es immer bei der gezeigten Zeit.
+  Nacht bis gestern. Mit Nachthimmel ziehen Tag und Nacht dabei als zwei Bilder vorbei. Los geht es immer bei der
+  gezeigten Zeit.
 - Neo3: Der Mond zeigt nachts seine echte Phase, daneben steht zum Beispiel „zunehmend 69 %“.
 - Neo2 bleibt die Vorgabe und spult wie bisher den heutigen Tag.
 
@@ -20,6 +21,12 @@ Behoben (Karte „PV-Energiefluss“, wo nichts anderes steht in beiden Ansichte
   der Nachthimmel). Sie merkt sich jetzt die echten Zeiten des Tages.
 - Fand die Karte während des Zurückspulens einen Sensor neu, blieb das Bild leer, bis das Zurückspulen vorbei war.
 - Beim Zurückspulen waren lange Zeilen am Rand abgeschnitten: am Handy bei der Sonne, auf Englisch auch bei Netz und Akku.
+- Sensoren, die es erst seit heute gibt, zeigten beim Zurückspulen ihren ersten Wert auch für die Zeit davor. Jetzt steht
+  dort „–“.
+- Mit der Tastatur: Nach Enter auf dem Himmel ging die Leiste auf, der Regler nahm aber keine Pfeiltasten an. Esc bringt
+  jetzt wieder zum Himmel zurück.
+- Mit „Bewegung reduzieren“ am Gerät blieben die Wolken nach einem Wetterwechsel zu blass oder zu kräftig.
+- Neo3: Steht das Handy auf einer anderen Zeitzone als die Anlage, fehlten je nach Zone Mond und Tageskurve.
 - Mehrere Akkus im Energie-Dashboard: Herkunft des Akkustroms und Ladestand in der Nacht (Neo3) fehlten. Jetzt zählt der
   Mittelwert der Ladestände.
 

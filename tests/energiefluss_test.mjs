@@ -272,5 +272,62 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
     gleich("Ladestand-Verlauf: ein Akku, zwei Akkus, keiner", [k._means(st, "a"), k._means(st, ["a", "b"]), k._means(st, "c")], [[[1, 40], [2, 50]], [[2, 60]], []]);
   }
 }
+// ---- 20) Neo3: andere Zeitzone als die Anlage, hoher Norden, Zeitumstellung, Sensoren ohne Verlauf ----
+{
+  const { PvEnergieflussCard: A } = X, h = ha([anlage(), speicher()]), F = efnFinden(h, null), jetzt = Date.now, zone = process.env.TZ, STD = 36e5, iso = (t) => new Date(t).toISOString();
+  const karte = (T, auf, unter, raw = {}) => { // auf/unter: nächster Auf- und Untergang nach T
+    const k = Object.assign(Object.create(A.prototype), { _raw: { type: "x", design: "neo3", ...raw }, _found: F, _l: "de", _peaks: new Map(), _hass: h, _loadPins: () => new Set(), _render: () => {}, _kick: () => {} });
+    k._use(); k._G = { W: 980 }; k._arcQ = { x0: 40, x1: 940, y0: 230, cx: 490, cy: -150 };
+    k._hass = { states: { "sun.sun": { state: "above_horizon", attributes: { next_rising: iso(auf), next_setting: iso(unter) } } }, config: { latitude: 48 } };
+    Date.now = () => T;
+    return k;
+  };
+  const seite = (k, t) => { const p = k._pageAt(t); return [p.kind, !p.flat, t >= p.a && t <= p.b]; };
+  try {
+    { // Anlage in Mitteleuropa im Juni, der Browser steht auf New York: Aufgang 23:03, Untergang 15:05 des nächsten Kalendertags
+      process.env.TZ = "America/New_York";
+      const T = Date.parse("2026-06-15T14:00:00+02:00"), k = karte(T, Date.parse("2026-06-16T05:03:00+02:00"), Date.parse("2026-06-15T21:05:00+02:00"));
+      gleich("andere Zeitzone: mittags Tag, nachts Nacht, gestern Tag", [T, T - 12 * STD, T - 23 * STD].map((t) => seite(k, t)), [["day", true, true], ["night", true, true], ["day", true, true]]);
+      gleich("andere Zeitzone: Sonne am Mittag oben", k._rpElev(T) > 60, true);
+      const o = karte(T, Date.parse("2026-06-16T05:03:00+02:00"), Date.parse("2026-06-15T21:05:00+02:00"), { night_sky: false }), q = o._pageAt(T), v = o._pageAt(T - 20 * STD);
+      gleich("andere Zeitzone ohne Nachthimmel: ganze Tage, der helle Teil in der Mitte", [q.full && !q.flat, T >= q.rise && T <= q.set, q.b - q.a === 24 * STD, Math.abs(q.rise - q.a - (q.b - q.set)) < 1, v.n === q.n - 1 && v.b === q.a], [true, true, true, true, true]);
+      Date.now = () => T + 9.5 * STD; k._dtC = null; k._hass.states["sun.sun"].attributes = { next_rising: "2026-06-16T03:03:00Z", next_setting: "2026-06-16T19:05:00Z" };
+      gleich("andere Zeitzone, nachts: die Nacht von Untergang bis Aufgang", Object.values(k._nightNow(true)).map(iso), ["2026-06-15T19:05:00.000Z", "2026-06-16T03:03:00.000Z"]);
+    }
+    { // Neuseeland am Tag nach der Zeitumstellung
+      process.env.TZ = "Pacific/Auckland";
+      const T = Date.parse("2026-09-28T10:00:00+13:00"), k = karte(T, Date.parse("2026-09-29T06:59:00+13:00"), Date.parse("2026-09-28T19:21:00+13:00"));
+      gleich("Zeitumstellung: gestern 13 Uhr ist Tag", seite(k, T - 21 * STD), ["day", true, true]);
+      const nr = []; for (let i = 0; i < 365; i++) nr.push(k._dayNo(new Date(2026, 0, 1 + i, 9).getTime())); gleich("Tagesnummern laufen über das Jahr ohne Lücke", nr.every((n, i) => !i || n === nr[i - 1] + 1), true);
+    }
+    process.env.TZ = "Europe/Vienna";
+    { // Polarnacht: nächster Aufgang erst in drei Wochen
+      const T = Date.parse("2026-12-21T12:00:00+01:00"), k = karte(T, Date.parse("2027-01-14T11:34:00+01:00"), Date.parse("2027-01-14T12:11:00+01:00"));
+      gleich("Polarnacht: flache Seite, keine erfundene Sonnenhöhe, keine Nacht bis Jänner", [k._pageAt(T).flat, k._pageAt(T - 8 * STD).flat, k._rpElev(T - 8 * STD), k._nightNow(true)], [true, true, null, null]);
+    }
+    { // erste Stunde nach der Umstellung im März: 24 Stunden zurück ist vorgestern
+      const T = Date.parse("2026-03-30T00:10:00+02:00"), k = karte(T, Date.parse("2026-03-30T06:46:00+02:00"), Date.parse("2026-03-30T19:32:00+02:00")), rufe = [];
+      const ids = { pv: ["pv"], imp: [], exp: [], bin: [], bout: [] }; let gefragt = 0;
+      k._energyIds = async () => { gefragt++; return ids; }; k._hass.callWS = async (m) => { rufe.push(m); return {}; };
+      await k._fetchPrev(); gleich("März: gestern wird ab Samstag 0 Uhr geholt", rufe.map((m) => iso(Date.parse(m.start_time))), ["2026-03-27T23:00:00.000Z"]);
+      await k._fetchPrev(); gleich("gestern wird einmal je Tag geholt", rufe.length, 1);
+      k._config.energy_today = false; k._config.battery = { soc_entity: "soc" }; k._prevAt = 0;
+      await k._fetchPrev(); gleich("ohne Balken „Heute“ kommt nur der Ladestand", [rufe.length, rufe[1].statistic_ids, gefragt], [2, ["soc"], 1]);
+      k._config.battery = null; k._prev = null; k._prevAt = 0;
+      await k._fetchPrev(); gleich("nichts zu holen: keine leere Abfrage", [rufe.length, !!k._prev], [2, true]);
+    }
+    { // Sensor, den es erst seit heute gibt
+      const T = Date.parse("2026-12-18T17:30:00+01:00"), k = karte(T, T + 14 * STD, T + 23 * STD), m0 = T - 4 * STD;
+      k._hass.states["sensor.neu"] = { entity_id: "sensor.neu", state: "2.5", attributes: { unit_of_measurement: "kW" } };
+      k._rp = { data: { mean: new Map([["sensor.neu", [[m0, 3000], [m0 + 3e5, 3100]]]]), step: new Map([["sensor.prog", [[m0, "Eco"]]]]) } };
+      gleich("vor dem ersten Wert: unbekannt statt erfunden", [m0 - 20 * STD, m0 - 6e5, m0].map((t) => k._rpState("sensor.neu", t).state), ["unknown", "3000", "3000"]);
+      gleich("dasselbe für Zustände", [m0 - 20 * STD, m0 + STD].map((t) => k._rpState("sensor.prog", t).state), ["unknown", "Eco"]);
+    }
+    { // Prognose-Summe nur mit Himmel und Tageskurve
+      const T = Date.parse("2026-12-18T13:00:00+01:00"), segs = [{ t0: T - 2 * STD, wh: 9000 }, { t0: T, wh: 6000 }], sum = (raw) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._fcData = { segs }; k._fcSums(); return k._fcDayWh; };
+      gleich("Prognose-Summe: an, ohne Tageskurve, ohne Himmel", [sum({}), sum({ day_curve: false }), sum({ sky: false })], [15000, null, null]);
+    }
+  } finally { Date.now = jetzt; if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+}
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

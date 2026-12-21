@@ -72,7 +72,7 @@ pictures above. **Neo3** also shows:
 
 - **Origin of the battery power:** purple in the battery is power that came from the grid, green came from the sun. The
   home then says "% solar power" instead of "% own power", and grid power out of the battery no longer counts.
-- **24 hours back:** swiping also rewinds through the night to yesterday. Day and night pass by as two pictures.
+- **24 hours back:** swiping also rewinds through the night to yesterday. With the night sky on, day and night pass by as two pictures.
 - **Night sky:** the moon moves along the arc in its real phase. Below it you see the state of charge since sunset and, dashed, how long
   the battery will last. Purple dots mean: from here on the power comes from the grid.
 - **Devices at the consumption peaks:** small icons show who caused a peak.

@@ -994,7 +994,10 @@ class PvEnergieflussCard extends HTMLElement {
       let v;
       let i = -1, lo = 0, hi = m.length - 1;
       while (lo <= hi) { const k = (lo + hi) >> 1; if (m[k][0] <= t) { i = k; lo = k + 1; } else hi = k - 1; }
-      if (i < 0) v = m[0][1];
+      if (i < 0) {
+        if (m[0][0] - t > 15 * 60e3) return { ...live, entity_id: id, state: "unknown" }; // den Sensor gab es noch nicht: kein erfundener Wert
+        v = m[0][1];
+      }
       else if (i < m.length - 1) {
         const [t0, v0] = m[i], [t1, v1] = m[i + 1];
         v = t1 - t0 > 15 * 60e3 ? v0 : v0 + ((v1 - v0) * (t - t0)) / (t1 - t0); // Lücken (HA aus) nicht überbrücken
@@ -1008,7 +1011,7 @@ class PvEnergieflussCard extends HTMLElement {
       return { ...live, entity_id: id, state: String(v), attributes: power ? { ...la, unit_of_measurement: "W" } : la };
     }
     const s = D.step.get(id);
-    if (s && s.length) {
+    if (s && s.length && s[0][0] - t <= 15 * 60e3) {
       let e = s[0];
       for (const x of s) { if (x[0] <= t) e = x; else break; }
       return { ...live, entity_id: id, state: String(e[1]), attributes: e[2] ? { ...la, ...e[2] } : la };
@@ -1490,7 +1493,13 @@ class PvEnergieflussCard extends HTMLElement {
       R.now.addEventListener("click", () => this._rpExit());
       R.range.addEventListener("input", () => this._rpRange(Number(R.range.value)));
       R.range.addEventListener("change", () => this._rpRelease());
-      R.range.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this._rpExit(); } });
+      R.range.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        this._rpExit();
+        const h = this.shadowRoot.querySelector(".rph");
+        if (h) h.focus(); // Fokus zurück auf den Himmel, die Leiste geht zu
+      });
       this._rpRow = R;
     }
     const hint = root.querySelector(".hint");
@@ -2121,8 +2130,13 @@ class PvEnergieflussCard extends HTMLElement {
     const NA = T("na");
     // Tageswerte: im Rückblick von Mitternacht bis zur Rückblick-Zeit
     const e = this._eShown(), rp = this._rp, hd = rp ? T("till", { t: this._clock(rp.t, lang) }) : T("today");
-    // Handy im Rückblick: „bis 16:50 …“ ragte links hinaus; passt es nicht (und in Neo3 immer), steht nur die Uhrzeit davor
-    const zeile = (s, platz) => (rp && ((!G.wide && c.design === "neo3") || s.length * f.sub * 0.46 > platz) ? s.replace(hd, this._clock(rp.t, lang)) : s);
+    // Handy im Rückblick: „bis 16:50 …“ ragte links hinaus; passt es nicht (und in Neo3 immer), steht nur die Uhrzeit davor.
+    // Reicht auch das nicht (Englisch mit AM/PM), fällt die Einheit weg
+    const zeile = (s, platz) => {
+      if (!rp || !((!G.wide && c.design === "neo3") || s.length * f.sub * 0.46 > platz)) return s;
+      const k = s.replace(hd, this._clock(rp.t, lang));
+      return k.length * f.sub * 0.49 > platz ? k.replace(/\s*kWh$/, "") : k;
+    };
 
     // Flüsse
     this._rib("pvHome", fl.pvHome, col.pv, dt);
@@ -2458,12 +2472,12 @@ class PvEnergieflussCard extends HTMLElement {
       const vis = i < nCl;
       this._show(cl.g, vis);
       if (!vis) return;
+      this._attr(cl.g, "opacity", (0.55 + cloud * 0.35).toFixed(2)); // auch bei „Bewegung reduzieren“ (sdt = 0)
       if (!sdt && cl.drawn) return;
       cl.drawn = true;
       cl.x += cl.v * sdt;
       if (cl.x > G.W + 10) cl.x = -cl.w - 10;
       this._attr(cl.g, "transform", `translate(${efnF(cl.x)} ${efnF(cl.y)})`);
-      this._attr(cl.g, "opacity", (0.55 + cloud * 0.35).toFixed(2));
     });
     this._show(this._fog, fog);
     if (fog && (sdt || !this._fogDrawn)) this._fogDrawn = true, this._fogBands.forEach((b) => { if (sdt) { b.x += b.v * sdt; if (b.x > G.W + b.w) b.x = -b.w; if (b.x < -b.w) b.x = G.W + b.w; } this._attr(b.el, "cx", efnF(b.x)); });
@@ -2899,6 +2913,7 @@ class PvEnergieflussCard extends HTMLElement {
       e.preventDefault();
       this._rpScrub(Date.now() - 3600e3, false);
       this._rpRelease();
+      this._paintRp(); // Leiste gleich zeigen, sonst nimmt der Regler den Fokus nicht an
       if (this._rpRow) this._rpRow.range.focus();
     });
   }
@@ -3336,13 +3351,11 @@ ha-card.nt .strl.strl { opacity: 0; }
 .pg, .rpc { pointer-events: none; }
 .rplab { transition: opacity .15s; }
 .rpg circle { fill: none; stroke: var(--primary-text-color); stroke-width: 1.4; stroke-dasharray: 2.5 2.5; opacity: .6; }
-/* Leiste: am Handy klappt sie unter der Zeichnung auf, im Füll-Modus liegt sie auf ihrem unteren Rand – die Zeichnung bleibt gleich groß */
+/* Leiste: klappt unter der Zeichnung auf; im Füll-Modus wird die Zeichnung dafür etwas kleiner */
 .rpr { position: relative; z-index: 2; height: 0; opacity: 0; overflow: hidden; pointer-events: none; transition: height .28s ease, opacity .22s; }
 .rpr.on { height: 38px; opacity: 1; pointer-events: auto; }
-ha-card.fill .rpr, ha-card.fill .rpr.on { height: 0; overflow: visible; }
 .rpi { position: absolute; left: 6px; right: 6px; bottom: 0; height: 32px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--secondary-text-color); }
 ha-card.rp .tb i { transition-duration: .25s; }
-ha-card.fill .rpi { background: var(--card-background-color, #fff); border-radius: 16px; bottom: -5px; }
 .rplive { font-weight: 500; opacity: .75; }
 @container (max-width: 420px) { .rplbl, .rplive { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tb i, .dk, .dk .ic, .satd, .strl, .node.pv, .rpr { transition: none; } }
@@ -3479,22 +3492,39 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
    * Sonnenauf- und -untergang genauso wie beim Zurückspulen und Abspielen.
    * Nummern: ohne Nachthimmel eine Seite je Tag (Mitternacht bis Mitternacht), sonst gerade = Tag, ungerade = die Nacht danach. */
   _viewT() { return this._rp ? this._rp.t : Date.now(); }
-  _nights() { const c = this._config, dt = this._dayTimes(); return !!(c.sky && c.night_sky && dt && dt.set > dt.rise); }
-  _dayNo(t) { return Math.floor((this._midnight(t) + 432e5) / 864e5); }
+  // Auf- und Untergang des heutigen Tages als Paar. Ist der Browser in einer anderen Zeitzone als die Anlage oder liegt sie im hohen
+  // Norden, fällt der Untergang erst auf den nächsten Kalendertag. null: keiner in der Nähe (Polartag, Polarnacht) oder unbekannt
+  _dayPair() {
+    const dt = this._dayTimes(), mid = this._midnight(), D = 864e5;
+    if (!dt || Math.abs(dt.rise - mid) > 2 * D || Math.abs(dt.set - mid) > 2 * D) return null;
+    const set = dt.set > dt.rise ? dt.set : dt.set + D;
+    return set > dt.rise && set - dt.rise < D ? { rise: dt.rise, set } : null;
+  }
+  _nights() { const c = this._config; return !!(c.sky && c.night_sky && this._dayPair()); }
+  _nightNow(raw = false) {
+    if (!this._dayPair()) return null;
+    if (!this._nights()) return super._nightNow(raw);
+    const p = raw || !this._rp ? this._pageAt(Date.now()) : null;
+    return p && p.kind === "night" ? { a: p.a, b: p.b } : null;
+  }
+  _dayNo(t) { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); } // Kalendertag vor Ort, auch bei Zeitumstellung fortlaufend
   _pageByN(n) {
-    const dt = this._dayTimes(), mid = this._midnight(), k0 = this._dayNo(mid), D = 864e5;
+    const dt = this._dayPair(), mid = this._midnight(), k0 = this._dayNo(mid), D = 864e5;
     if (!this._nights()) {
       const k = n - k0, a = this._midnight(mid + k * D + 432e5), p = { n, kind: "day", full: true, a, b: this._midnight(a + 1.5 * D) };
-      return dt && dt.set > dt.rise ? { ...p, rise: dt.rise + k * D, set: dt.set + k * D } : { ...p, flat: true };
+      if (!dt) return { ...p, flat: true };
+      const rise = dt.rise + k * D, set = dt.set + k * D;
+      if (set > p.b) { p.a = rise - (D - (set - rise)) / 2; p.b = p.a + D; } // Untergang erst morgen: der Tag steht in der Mitte
+      return { ...p, rise, set };
     }
     const k = Math.floor(n / 2) - k0, rise = dt.rise + k * D, set = dt.set + k * D;
     return n % 2 === 0 ? { n, kind: "day", a: rise, b: set, rise, set } : { n, kind: "night", a: set, b: rise + D, rise: rise + D, set };
   }
   _pageAt(t) {
-    const d = this._dayNo(t);
-    if (!this._nights()) return this._pageByN(d);
-    const p = this._pageByN(2 * d);
-    return t < p.a ? this._pageByN(2 * d - 1) : t <= p.b ? p : this._pageByN(2 * d + 1);
+    let p = this._pageByN(this._nights() ? 2 * this._dayNo(t) : this._dayNo(t));
+    for (let i = 0; i < 3 && t < p.a; i++) p = this._pageByN(p.n - 1);
+    for (let i = 0; i < 3 && t > p.b; i++) p = this._pageByN(p.n + 1);
+    return p;
   }
   // Abschnitte einer Seite: [x links, x rechts, Zeit links, Zeit rechts]; der ganze Tag hat die Nacht zusammengedrückt am Rand
   _pageSegs(p) {
@@ -3547,7 +3577,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
   }
   // Verlauf je 5 Minuten: gestern (für den Rückblick geholt, sonst seit Sonnenuntergang) und heute
   _curvePts() {
-    const P = this._prev, F = this._five, e = this._energy, old = P && P.mid === this._midnight() ? P.curve : (F && F.home) || [];
+    const P = this._prev, F = this._five, e = this._energy, old = P && P.mid === this._midnight() && P.curve.length ? P.curve : (F && F.home) || [];
     const cut = old.length ? old[old.length - 1].t : -Infinity;
     return [...old, ...((e && e.curve) || []).filter((p) => p.t > cut)];
   }
@@ -3558,21 +3588,23 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
   }
   // Gestern, nur für den Rückblick: Verbrauch, Sonne, Ladestand und Tageswerte je 5 Minuten (einmal je Tag)
   async _fetchPrev(quiet = false) {
-    const c = this._config, mid = this._midnight(), now = Date.now();
-    if (this._prevBusy || !c.energy_today || (this._prev && this._prev.mid === mid) || now - (this._prevAt || 0) < 20000) return;
+    const c = this._config, mid = this._midnight(), now = Date.now(), en = !!c.energy_today;
+    if (this._prevBusy || (this._prev && this._prev.mid === mid && this._prev.en === en) || now - (this._prevAt || 0) < 20000) return;
     this._prevBusy = true;
     this._prevAt = now;
     try {
-      const ids = await this._energyIds(), sid = efnIds(c.battery && c.battery.soc_entity), art = c.design, hk = this._histKey;
-      const from = Math.min(this._midnight(mid - 432e5), this._pageAt(now - EFN_RP_RANGE).a);
-      const st = await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: new Date(from).toISOString(), period: "5minute",
-        statistic_ids: [...new Set([...sid, ...Object.values(ids).flat()])], types: ["mean", "change"], units: { energy: "kWh" } });
+      // ohne „Heute“ zählt nur der Ladestand (für die Nachtkurve)
+      const ids = en ? await this._energyIds() : { pv: [], imp: [], exp: [], bin: [], bout: [] };
+      const sid = efnIds(c.battery && c.battery.soc_entity), art = c.design, hk = this._histKey, L = [...new Set([...sid, ...Object.values(ids).flat()])];
+      const from = Math.min(this._midnight(now - EFN_RP_RANGE), this._pageAt(now - EFN_RP_RANGE).a); // nach der Zeitumstellung auch vorgestern
+      const st = L.length ? await this._hass.callWS({ type: "recorder/statistics_during_period", start_time: new Date(from).toISOString(), period: "5minute",
+        statistic_ids: L, types: ["mean", "change"], units: { energy: "kWh" } }) : {};
       if (art !== this._config.design || hk !== this._histKey) return; // inzwischen umgestellt
       const curve = this._slots(st, ids).filter(([t]) => t < mid).map(([t, o]) => {
         const home = Math.max(0, o.pv + o.imp + o.bout - o.exp - o.bin);
         return { t: t + 150000, pv: o.pv * 12000, home: home * 12000, o, f: this._flows({ home, pv: o.pv, grid: o.imp - o.exp, bat: o.bout - o.bin }) };
       });
-      this._prev = { mid, curve, soc: this._means(st, sid).filter((x) => x[0] < mid), v: now };
+      this._prev = { mid, en, curve, soc: this._means(st, sid).filter((x) => x[0] < mid), v: now };
     } catch (err) {
       if (!quiet) console.warn("[pv-energiefluss-card] Rückblick: gestern nicht verfügbar", err);
     } finally {
@@ -3592,7 +3624,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       return Math.max(5, 90 - Math.abs(lat - decl)) * Math.sin((Math.PI * (t - p.rise)) / (p.set - p.rise));
     }
     const h = p.kind === "night" ? Math.min(t - p.a, p.b - t) : t < p.rise ? p.rise - t : t - p.set;
-    return -Math.min(40, (h / 3600e3) * 11);
+    return -efnClamp((h / 3600e3) * 11, 0, 40);
   }
   // Energie von Mitternacht bis t (aus den 5-Minuten-Abschnitten der Tageskurve), auch für gestern
   _energyUpTo(t) {
@@ -3665,7 +3697,6 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     this._attr(this._stars, "opacity", starOp.toFixed(2));
     for (const S of this._pgs) if (S.n != null && S.hi.style.display !== "none") this._paintMarks(S, pvFrac, cloud);
     // Wolken, Nebel, Niederschlag. Wolken und Nebel ziehen langsam: nur ca. 8× je Sekunde neu zeichnen.
-    const moving = Math.abs(cloud - toCl) > 0.005;
     this._skyAcc = (this._skyAcc || 0) + (dt || 0);
     const sdt = this._skyAcc >= 0.12 || !this._skyDrawn ? this._skyAcc : 0;
     if (sdt || !this._skyDrawn) { this._skyAcc = 0; this._skyDrawn = true; }
@@ -3673,12 +3704,12 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       const o = efnClamp(cloud * 4 - i, 0, 1); // klarer Himmel: keine Wolke
       this._show(cl.g, o > 0.01);
       if (o <= 0.01) return;
-      if (!sdt && cl.drawn && !moving) return;
+      this._attr(cl.g, "opacity", (o * (0.55 + cloud * 0.35)).toFixed(2));
+      if (!sdt && cl.drawn) return;
       cl.drawn = true;
       cl.x += cl.v * sdt;
       if (cl.x > G.W + 10) cl.x = -cl.w - 10;
       this._attr(cl.g, "transform", `translate(${efnF(cl.x)} ${efnF(cl.y)})`);
-      this._attr(cl.g, "opacity", (o * (0.55 + cloud * 0.35)).toFixed(2));
     });
     this._show(this._fog, fog > 0.01);
     this._attr(this._fog, "opacity", fog.toFixed(2));
@@ -3856,7 +3887,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
   }
   // Prognose-Summe des gezeigten Tages und (abends) des nächsten Tages
   _fcSums() {
-    const fc = this._fcData, dt = this._dayTimes();
+    const c = this._config, fc = this._fcData, dt = c.sky && c.day_curve !== false ? this._dayTimes() : null;
     this._fcDayWh = null;
     this._fcNextWh = null;
     if (!fc || !dt) return;
@@ -3931,7 +3962,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
   _bindScrub(el, tap = true) {
     el.addEventListener("pointerdown", (e) => {
       if (e.button > 0 || this._drag) return;
-      this._drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), on: false, tap };
+      this._drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), on: false, tap, el };
       this._fetchReplay(); // Verlauf schon beim Antippen laden
       if (tap) try { el.setPointerCapture(e.pointerId); } catch (err) { /* ohne Capture */ }
       this._dragListen(true);
@@ -3944,6 +3975,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
       this._rpGo(Date.now() - 3600e3);
+      this._paintRp(); // Leiste gleich öffnen, sonst nimmt der Regler den Fokus nicht an
       if (this._rpRow) this._rpRow.range.focus();
     });
   }
@@ -3956,17 +3988,19 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       const move = (e) => {
         const d = this._drag;
         if (!d || d.id !== e.pointerId) return;
-        const x = svgX(e), at = performance.now();
+        if (e.pointerType === "mouse" && !e.buttons) { end(e, true); return; } // Loslassen ging verloren (über einer Webseiten-Karte)
+        const m = this._svg && this._svg.getScreenCTM(), x = e.clientX, at = performance.now();
         if (!d.on) {
           const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
           if (dy > 10 && dy > dx) { this._drag = null; this._dragListen(false); return; } // senkrecht: die Seite scrollt
-          if (dx < 8 || x == null) return;
+          if (dx < 8 || !m) return;
           d.on = true; d.px = x; d.pt = at; d.v = 0;
+          if (!d.tap) try { d.el.setPointerCapture(e.pointerId); } catch (err) { /* ohne Capture */ }
           this._rpGo(this._rp && !this._rp.leaving ? this._rp.t : Date.now(), true);
           return;
         }
-        if (x == null) return;
-        const dx = x - d.px, dt = Math.max(1, at - d.pt);
+        if (!m) return;
+        const dx = (x - d.px) / m.a, dt = Math.max(1, at - d.pt); // Weg in Einheiten der Zeichnung, auch wenn sie gerade kleiner wird
         d.px = x; d.pt = at;
         d.v += (dx / dt - d.v) * Math.min(1, dt / 40); // Tempo des Fingers (für den Schwung)
         this._rpMove(dx, true);
@@ -4029,7 +4063,15 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     if (Date.now() - rp.want < 3 * 60e3) { this._rpExit(); return; } // bis ans Ende gewischt: wieder jetzt
     this._rpArm();
   }
-  _rpArm() { clearTimeout(this._rpIdle); this._rpIdle = setTimeout(() => { if (this._drag && this._drag.on) this._rpArm(); else this._rpExit(); }, EFN_RP_IDLE); }
+  _rpArm() {
+    clearTimeout(this._rpIdle);
+    this._rpIdle = setTimeout(() => {
+      const d = this._drag;
+      if (d && d.on && performance.now() - d.pt < EFN_RP_IDLE) { this._rpArm(); return; } // es wird noch gewischt
+      if (d && d.on) { this._drag = null; this._dragListen(false); }
+      this._rpExit();
+    }, EFN_RP_IDLE);
+  }
   // Zurück zu jetzt: die Zeit läuft weich vor, dann endet der Rückblick
   _rpExit() {
     clearTimeout(this._rpIdle);
@@ -4111,7 +4153,10 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     if (C) { this._show(C.g, !!rp); if (!rp) C.k = C.to = C.box = null; }
     if (!rp || !this._G || !this._pg) return;
     const G = this._G, Q = this._arcQ, lang = this._lang(), p = this._pg, still = this._cam === p.n;
-    const old = this._midnight(rp.t) < this._midnight(), hh = this._clock(rp.t, lang), tag = old ? this._T("rp.yest", { t: hh }) : hh, now = Date.now(), atNow = now - rp.t < 60e3;
+    const m0 = this._midnight(), m1 = this._midnight(rp.t), hh = this._clock(rp.t, lang);
+    // vorgestern gibt es nur in der ersten Stunde nach der Zeitumstellung: dann steht der Wochentag
+    const tag = m1 >= m0 ? hh : m1 >= this._midnight(m0 - 432e5) ? this._T("rp.yest", { t: hh }) : `${new Date(rp.t).toLocaleDateString(lang, { weekday: "short" })} ${hh}`;
+    const now = Date.now(), atNow = now - rp.t < 60e3;
     if (C && Q) {
       const x0 = this._pageX(p, rp.t), x = x0 + (p.n - this._cam) * G.W, on = x0 >= Q.x0 && x0 <= Q.x1 && !p.flat;
       const ya = on ? this._arcPt((x0 - Q.x0) / (Q.x1 - Q.x0))[1] : Q.y0;

@@ -72,7 +72,7 @@ Bildern oben. **Neo3** zeigt zusätzlich:
 
 - **Herkunft des Akkustroms:** Violett im Akku ist Strom, der aus dem Netz kam, Grün kam von der Sonne. Beim Haus steht
   dann „% Sonnenstrom“ statt „% eigener Strom“, und Netzstrom aus dem Akku zählt nicht mehr mit.
-- **24 Stunden zurück:** Wischen spult auch durch die Nacht bis gestern. Tag und Nacht ziehen dabei als zwei Bilder vorbei.
+- **24 Stunden zurück:** Wischen spult auch durch die Nacht bis gestern. Mit Nachthimmel ziehen Tag und Nacht dabei als zwei Bilder vorbei.
 - **Nachthimmel:** Der Mond wandert mit seiner echten Phase über den Bogen. Darunter siehst du den Ladestand seit Sonnenuntergang und gestrichelt,
   wie lange der Akku noch reicht. Violette Punkte heißen: Ab hier kommt der Strom aus dem Netz.
 - **Geräte an den Verbrauchsspitzen:** kleine Symbole zeigen, wer eine Spitze gemacht hat.
