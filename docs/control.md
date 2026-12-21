@@ -77,9 +77,9 @@ their stage only in the menu.
   **backup reserve**. Charge & hold needs it, and many other functions with it.
 - **Inverter firmware:** preferably 1.40.7-1 or newer. Fronius Modbus is only tested on recent firmware and warns about
   older versions, because GEN24 inverters failed with them while the Solar API was on. Below 1.38.6-1 the login for web
-  access probably fails too, even with the right password. **Avoid 1.42.9-1:** several GEN24 inverters no longer accepted
-  Modbus connections with it ([reports](https://github.com/callifo/fronius_modbus/issues/147)). With 1.42.10-1 and
-  1.43.7-1 one user each reports there that it works (as of December 2026).
+  access probably fails too, even with the right password. **1.42.9-1:** on some GEN24 inverters Modbus no longer accepted
+  connections with it, on others it runs without problems ([reports](https://github.com/callifo/fronius_modbus/issues/147)).
+  With 1.43.7-1 it works again for one user there (as of December 2026).
 - **Backup power** (PV Point or Full Backup) if the battery is to supply the house during a power cut. The inverter
   also needs it to **hold the backup reserve**: on one system without backup power set up, the battery discharged below
   it. With PV Point it held the reserve all night. Seen on one system; the SoC mode was changed at the same time.
@@ -568,7 +568,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 | "Charge from grid" ends at once | The target is below the state of charge, or the maximum duration is too short. |
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |
 | "Backup reserve not found" | fronius_modbus needs web access. |
-| fronius_modbus: the login fails although the password is right | Check the inverter firmware, see [Requirements](#requirements). Then restart the inverter and Home Assistant and log in again. |
+| fronius_modbus: the login fails although the password is right | Check the inverter firmware, see [Requirements](#requirements). After an update, set the password of the chosen role again in the Fronius web interface, restart the inverter and Home Assistant, then log in again. The update alone was not enough for everyone. |
 | Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. |
 | "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it. First: is backup power (PV Point or Full Backup) set up on the inverter? Without it, one inverter did not hold it; with PV Point it did. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
 | Charge brake or charge limit does not act | Only in the battery mode "Automatic", only when charging from PV, only with both stages on "Active". |
