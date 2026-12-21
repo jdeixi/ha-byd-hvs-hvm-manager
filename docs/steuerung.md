@@ -75,6 +75,11 @@ Meldungen und Wochenbericht.
   eingebaute Integration „Fronius“ reicht nicht: Ihr fehlt zum Beispiel die Notstromreserve.
 - **Mit Web-Zugang:** In fronius_modbus Benutzer und Passwort der Fronius-Oberfläche eintragen. Nur dann gibt es die
   **Notstromreserve**. Die braucht Laden & Halten, und mit ihm viele andere Funktionen.
+- **Firmware des Wechselrichters:** am besten 1.40.7-1 oder neuer. Fronius Modbus ist nur mit neuer Firmware getestet und
+  warnt vor älterer, weil GEN24 damit bei eingeschalteter Solar API ausfielen. Unter 1.38.6-1 scheitert vermutlich auch
+  die Anmeldung für den Web-Zugang, selbst mit richtigem Passwort. **1.42.9-1 meiden:** Damit nahmen mehrere GEN24 keine
+  Modbus-Verbindung mehr an ([Meldungen dazu](https://github.com/callifo/fronius_modbus/issues/147)). Mit 1.42.10-1 und
+  1.43.7-1 berichtet dort je ein Nutzer, dass es läuft (Stand Dezember 2026).
 - **Notstrom** (PV Point oder Full Backup), wenn der Akku bei einem Stromausfall das Haus versorgen soll. Den braucht
   der Wechselrichter auch, um die **Notstromreserve zu halten**: An einer Anlage entlud der Akku ohne eingerichteten
   Notstrom darunter. Mit PV Point hielt er sie die ganze Nacht. Gesehen an einer Anlage; dabei wurde auch der SoC-Modus
@@ -575,6 +580,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „Laden aus Netz“ endet sofort | Das Ziel liegt unter dem Ladestand, oder die Höchstdauer ist zu kurz. |
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
+| fronius_modbus: Anmeldung schlägt fehl, obwohl das Passwort stimmt | Firmware des Wechselrichters ansehen, siehe [Voraussetzungen](#voraussetzungen). Danach den Wechselrichter und Home Assistant neu starten und noch einmal anmelden. |
 | „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
 | „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht. Zuerst: Ist am Wechselrichter Notstrom (PV Point oder Full Backup) eingerichtet? Ohne hielt er sie an einer Anlage nicht, mit PV Point schon. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
 | Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |
