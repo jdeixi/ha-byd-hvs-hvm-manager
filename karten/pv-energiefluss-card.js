@@ -581,6 +581,7 @@ class PvEnergieflussCard extends HTMLElement {
     this._prevAt = 0; this._skyKey = this._curveSig = this._preKind = null;
     Object.setPrototypeOf(this, P);
   }
+  _haelt() { return !!this._rp; } // bleibt die Zeichnung trotz neuer Größe stehen?
   // Haken für Neo3; in Neo2 ohne Wirkung
   _merken() {}
   _turn() {}
@@ -1623,7 +1624,7 @@ class PvEnergieflussCard extends HTMLElement {
     const key = `${m.mode}:${m.W}x${m.H}/${m.V}`;
     // Im Rückblick bleibt die Zeichnung stehen: Die eingeblendete Leiste verkleinert im Füll-Modus die Bühne, die Zeichnung
     // wird dann nur etwas kleiner dargestellt statt neu gebaut. Beim Zurück zu „jetzt“ passt die alte Größe wieder.
-    if (this._rp && this._G && this._gkey && key !== this._gkey) { this._applyNav(); this._kick(); return; }
+    if (this._haelt() && this._G && this._gkey && key !== this._gkey) { this._applyNav(); this._kick(); return; }
     if (key !== this._gkey) {
       this._gkey = key;
       this._G = this._geom(m);
@@ -3375,6 +3376,8 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     // Verlauf kurz nach dem Öffnen einmal vorab holen, damit schon das erste Wischen echte Werte zeigt
     if (!this._rp && this._config.sky && !this._preT) this._preT = setTimeout(() => { if (this.isConnected && !this._rpData) this._fetchReplay(true); }, 5000);
   }
+  // Füll-Modus: Klappt die Leiste zu, wächst die Bühne in kleinen Schritten. Die neue Größe zählt erst, wenn die Leiste ganz zu ist
+  _haelt() { return !!this._rp || !!(this._rpRow && this._card && this._card.classList.contains("fill") && this._rpRow.box.getBoundingClientRect().height > 0); }
   _fetchReplay(quiet = false) { if (!this._hass) return undefined; this._fetchPrev(quiet); return super._fetchReplay(quiet); }
   _rpVon(now) { return now - EFN_RP_RANGE - 15 * 60e3; }
   _rpToday() { return this._rpOk(); }

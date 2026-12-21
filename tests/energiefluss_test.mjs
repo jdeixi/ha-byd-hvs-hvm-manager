@@ -323,6 +323,10 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
       gleich("vor dem ersten Wert: unbekannt statt erfunden", [m0 - 20 * STD, m0 - 6e5, m0].map((t) => k._rpState("sensor.neu", t).state), ["unknown", "3000", "3000"]);
       gleich("dasselbe für Zustände", [m0 - 20 * STD, m0 + STD].map((t) => k._rpState("sensor.prog", t).state), ["unknown", "Eco"]);
     }
+    { // Füll-Modus: solange die Leiste zuklappt, bleibt die Zeichnung stehen
+      const T = Date.parse("2026-12-18T13:00:00+01:00"), h = (rp, fill, hoch, raw = {}) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._rp = rp; k._card = { classList: { contains: (x) => x === "fill" && fill } }; k._rpRow = { box: { getBoundingClientRect: () => ({ height: hoch }) } }; return k._haelt(); };
+      gleich("Zeichnung hält: Rückblick, Leiste klappt zu, Leiste zu, ohne Füll-Modus, Neo2", [h({}, true, 38), h(null, true, 12), h(null, true, 0), h(null, false, 12), h(null, true, 12, { design: "neo2" })], [true, true, false, false, false]);
+    }
     { // Prognose-Summe nur mit Himmel und Tageskurve
       const T = Date.parse("2026-12-18T13:00:00+01:00"), segs = [{ t0: T - 2 * STD, wh: 9000 }, { t0: T, wh: 6000 }], sum = (raw) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._fcData = { segs }; k._fcSums(); return k._fcDayWh; };
       gleich("Prognose-Summe: an, ohne Tageskurve, ohne Himmel", [sum({}), sum({ day_curve: false }), sum({ sky: false })], [15000, null, null]);
