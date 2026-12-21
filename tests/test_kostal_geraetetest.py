@@ -246,6 +246,51 @@ class Urteil(unittest.TestCase):
         self.assertEqual(KG.urteil("grenzen", 1200.0, [500, 480])[0], "folgt")
         self.assertEqual(KG.urteil("grenzen", -300.0, [-300])[:2], ("nicht_pruefbar", "unter_grenze"))
 
+    def lauf(self, vorher, mediane):
+        """Ein ganzer Lauf aus Medianen je Schritt, wie im Treiber → {Schritt: (Ergebnis, Grund)}."""
+        mitten, erg = {}, {}
+        for name, m in mediane.items():
+            e, g, mitte = KG.urteil(name, vorher, [m], mitten)
+            mitten[name], erg[name] = mitte, (e, g)
+            for n, grund in KG.nachpruefen({k: v[0] for k, v in erg.items()}, mitten):
+                erg[n] = ("nicht_pruefbar", grund)
+        return erg
+
+    def test_lauf_abends(self):  # gleichmäßige Last, Akku entlädt
+        self.assertEqual(self.lauf(1800.0, {"laden_sperren": 1750.0, "entladen_sperren": 20.0, "grenzen": 498.0,
+                                            "netzladen": -498.0, "entladen": 498.0}),
+                         {"laden_sperren": ("nicht_pruefbar", "lud_nicht"), "entladen_sperren": ("folgt", None),
+                          "grenzen": ("folgt", None), "netzladen": ("folgt", None), "entladen": ("folgt", None)})
+
+    def test_lauf_wolken(self):  # Akku lädt, PV-Überschuss fällt während des Tests
+        self.assertEqual(self.lauf(-2850.0, {"laden_sperren": 20.0, "entladen_sperren": -880.0, "grenzen": -470.0,
+                                             "netzladen": -498.0}),
+                         {"laden_sperren": ("folgt", None), "entladen_sperren": ("nicht_pruefbar", "entlud_nicht"),
+                          "grenzen": ("nicht_pruefbar", "gefallen"), "netzladen": ("folgt", None)})
+
+    def test_lauf_sonne_weg(self):  # Überschuss schon beim ersten Schritt weg: Sperre nicht belegt, Grenze auch nicht
+        e = self.lauf(-2850.0, {"laden_sperren": 0.0, "entladen_sperren": -20.0, "grenzen": -10.0, "netzladen": -10.0})
+        self.assertEqual(e["laden_sperren"], ("nicht_pruefbar", "lud_danach_nicht"))
+        self.assertEqual(e["grenzen"], ("nicht_pruefbar", "unter_grenze"))
+        self.assertEqual(e["netzladen"], ("folgt_nicht", None))
+
+    def test_lauf_last_weg(self):
+        e = self.lauf(1500.0, {"laden_sperren": 1500.0, "entladen_sperren": 0.0, "grenzen": 10.0})
+        self.assertEqual(e["entladen_sperren"], ("nicht_pruefbar", "entlud_danach_nicht"))
+
+    def test_lauf_ignoriert(self):  # Kostal tut nichts: nie „folgt“
+        for v in (-2850.0, 1800.0):
+            e = self.lauf(v, dict.fromkeys(("laden_sperren", "entladen_sperren", "grenzen", "netzladen", "entladen"), v))
+            self.assertNotIn("folgt", [x[0] for x in e.values()])
+        # … und die PV fällt dabei auf rund 450 W: „Netzladen −500“ sähe befolgt aus
+        e = self.lauf(-2850.0, {"laden_sperren": -2000.0, "entladen_sperren": -900.0, "grenzen": -460.0, "netzladen": -450.0})
+        self.assertEqual(e, {"laden_sperren": ("folgt_nicht", None), "entladen_sperren": ("nicht_pruefbar", "entlud_nicht"),
+                             "grenzen": ("nicht_pruefbar", "gefallen"), "netzladen": ("nicht_pruefbar", "wie_vorher")})
+
+    def test_gruende_haben_texte(self):
+        for g in ("gefallen", "lud_danach_nicht", "entlud_danach_nicht", "losgelassen", "nachgeprueft"):
+            self.assertEqual(len(KG.TEXTE[g]), 2)
+
     def test_ohne_messung(self):
         self.assertEqual(KG.urteil("netzladen", 0.0, [])[:2], ("nicht_pruefbar", "keine_messung"))
 
@@ -254,7 +299,8 @@ class Urteil(unittest.TestCase):
         self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [500, 490])[:2], ("folgt_nicht", "haelt_noch"))
         self.assertEqual(KG.urteil_zurueck(0.0, -500.0, [0, 5])[0], "folgt")  # Dezember: Akku stand vorher
         self.assertEqual(KG.urteil_zurueck(450.0, 500.0, [480])[:2], ("nicht_pruefbar", "gleich"))
-        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [-2500])[:2], ("nicht_pruefbar", "unklar"))
+        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [-2500])[:2], ("nicht_pruefbar", "losgelassen"))
+        self.assertEqual(KG.urteil_zurueck(-800.0, None, [-2500])[:2], ("nicht_pruefbar", "unklar"))
         self.assertEqual(KG.urteil_zurueck(-800.0, None, [-780])[0], "folgt")  # nur Grenzen liefen
         self.assertEqual(KG.urteil_zurueck(None, 500.0, [0])[:2], ("nicht_pruefbar", "keine_messung"))
 

@@ -25,6 +25,11 @@ geschriebener Wert nach der Wartezeit verfällt, ist unbelegt.
 folgt / folgt nicht / nicht prüfbar (z. B. „Laden sperren“, wenn der Akku vorher gar nicht lud – im Dezember ohne PV
 üblich) / übersprungen. Steht 1080 nicht auf 2, ignoriert der Kostal die Befehle still – dafür ist die Vorbedingung da.
 
+**Wolken und Lastwechsel** (Z-094): Der Vorlauf ist bei den späteren Schritten schon Minuten alt. Was der Akku ohne Befehl
+täte, zeigt dann der letzte Schritt, der diese Richtung frei ließ (``ohne_befehl``): „Entladen sperren“ lässt das Laden
+frei, „Laden sperren“ das Entladen. Eine Sperre gilt nur als befolgt, wenn der Akku nach dem Freigeben wieder lud bzw.
+entlud (``nachpruefen``). Die Grenze zählt nur, wenn der Akku wirklich an ihr steht.
+
 **Abbruch** (Knopf, Ladestand außerhalb ``SOC_ABBRUCH``, Lesefehler, Ausnahme beim Schreiben, Zurücklesen passt nicht,
 eine Funktion auf „Aktiv“, Neuladen): sofort aufhören; einmal ``rueckweg`` schreiben (1034 = 0, 1038/1040 = Werte von
 vorher), dann nichts mehr. Bis die Wartezeit abläuft, gilt dieser letzte Befehl.
@@ -59,6 +64,7 @@ START_ABSTAND = 5  # beim Start mindestens so viele Punkte über 1042: darunter 
 GRENZE_MIN_W = LEISTUNG_W  # 1038/1040 von vorher mindestens so hoch, sonst sind 500 W keine Grenze
 NAH_W = 300.0  # so nah am Befehl (W) ist die Leistung von vorher nicht von „folgt“ zu unterscheiden
 TOL_W = 50.0  # Toleranz beim Zurücklesen und beim Urteil „gesperrt“
+GENAU_W = 25.0  # so genau trifft ein Kostal, der folgt, 500 W (am G1 auf wenige Watt); darunter bremst die Grenze nicht
 
 FOLGT, FOLGT_NICHT, NICHT_PRUEFBAR, UEBERSPRUNGEN, ABGEBROCHEN = (
     "folgt", "folgt_nicht", "nicht_pruefbar", "uebersprungen", "abgebrochen")
@@ -115,6 +121,15 @@ TEXTE: dict[str, tuple[str, str]] = {
     "entlud_nicht": ("der Akku entlud vorher nicht", "the battery was not discharging before"),
     "unter_grenze": ("die Akku-Leistung lag vorher schon unter 650 W", "battery power was already below 650 W"),
     "keine_messung": ("keine Messung", "no measurement"),
+    "gefallen": ("die Akku-Leistung blieb unter 500 W, die Grenze musste nicht bremsen",
+                 "battery power stayed below 500 W, the limit did not have to act"),
+    "lud_danach_nicht": ("nach dem Freigeben lud der Akku auch nicht, vielleicht fehlte nur der PV-Überschuss",
+                         "after the release the battery did not charge either; maybe there was just no PV surplus"),
+    "entlud_danach_nicht": ("nach dem Freigeben entlud der Akku auch nicht, vielleicht fehlte nur die Last",
+                            "after the release the battery did not discharge either; maybe there was just no load"),
+    "losgelassen": ("der letzte Befehl gilt nicht mehr, die Leistung ist aber anders als vorher",
+                    "the last command no longer applies, but the power differs from before"),
+    "nachgeprueft": ("nachgeprüft", "rechecked"),
     "unklar": ("die Leistung passt weder zu vorher noch zum letzten Befehl",
                "the power matches neither the earlier value nor the last command"),
     "gleich": ("der letzte Befehl lag zu nah an der Leistung von vorher", "the last command was too close to the earlier power"),
@@ -275,31 +290,65 @@ def _mitte(messungen: list[float]) -> float | None:
     return float(median(m)) if m else None
 
 
-def urteil(name: str, vorher_w: float | None, messungen: list[float]) -> tuple[str, str | None, float | None]:
-    """Ein Schritt (nicht „zurück“) → (Ergebnis, Grund, Median). ``messungen``: 582 aus der zweiten Hälfte."""
+def ohne_befehl(vorher_w: float | None, mitten: dict[str, float]) -> float | None:
+    """Was täte der Akku gerade ohne Befehl? Aus den Medianen der bisherigen Schritte, sonst der Vorlauf (Z-094)."""
+    g = mitten.get(GRENZEN)
+    if g is not None and abs(g) < LEISTUNG_W - GENAU_W:
+        return g  # unter der Grenze: sie bremste nicht
+    laden, entladen = mitten.get(ENTLADEN_SPERREN), mitten.get(LADEN_SPERREN)  # die andere Richtung war frei
+    if laden is not None and laden < -2 * TOL_W:
+        return laden
+    if entladen is not None and entladen > 2 * TOL_W:
+        return entladen
+    if laden is not None and entladen is not None:
+        return 0.0  # beide Richtungen waren frei, der Akku stand
+    return vorher_w
+
+
+def nachpruefen(ergebnisse: dict[str, str], mitten: dict[str, float]) -> list[tuple[str, str]]:
+    """Sperren, die als befolgt gelten, obwohl der Akku nach dem Freigeben auch nicht lud bzw. entlud → (Schritt, Grund)."""
+    aus = []
+    if ergebnisse.get(LADEN_SPERREN) == FOLGT and mitten.get(ENTLADEN_SPERREN, -math.inf) > -2 * TOL_W:
+        aus.append((LADEN_SPERREN, "lud_danach_nicht"))
+    if ergebnisse.get(ENTLADEN_SPERREN) == FOLGT and mitten.get(GRENZEN, math.inf) < 2 * TOL_W:
+        aus.append((ENTLADEN_SPERREN, "entlud_danach_nicht"))
+    return aus
+
+
+def urteil(name: str, vorher_w: float | None, messungen: list[float],
+           mitten: dict[str, float] | None = None) -> tuple[str, str | None, float | None]:
+    """Ein Schritt (nicht „zurück“) → (Ergebnis, Grund, Median). ``messungen``: 582 aus der zweiten Hälfte;
+    ``mitten``: Mediane der Schritte davor (für ``ohne_befehl``)."""
     m = _mitte(messungen)
     if m is None:
         return NICHT_PRUEFBAR, "keine_messung", None
     p = LEISTUNG_W
     v = vorher_w
+    jetzt = ohne_befehl(vorher_w, mitten or {})
     if name in (NETZLADEN, ENTLADEN):
         # Lag der Akku vorher schon nahe am Befehl (nachts entlädt er mit der Hauslast), sähe Befolgen aus wie Nichtstun
-        if v is not None and abs(v - (-p if name == NETZLADEN else p)) <= NAH_W:
+        soll = -p if name == NETZLADEN else p
+        if v is not None and abs(v - soll) <= NAH_W:
             return NICHT_PRUEFBAR, "wie_vorher", m
-        if name == NETZLADEN:
-            return (FOLGT if -1.6 * p <= m <= -0.5 * p else FOLGT_NICHT), None, m
-        return (FOLGT if 0.5 * p <= m <= 1.6 * p else FOLGT_NICHT), None, m
+        if not 0.5 * p <= math.copysign(1.0, soll) * m <= 1.6 * p:
+            return FOLGT_NICHT, None, m
+        if jetzt is not None and abs(jetzt - soll) <= NAH_W and abs(m - soll) > GENAU_W:
+            return NICHT_PRUEFBAR, "wie_vorher", m  # erst während des Tests in die Nähe gekommen (Wolken)
+        return FOLGT, None, m
     if name == LADEN_SPERREN:
         if v is None or v > -2 * TOL_W:
             return NICHT_PRUEFBAR, "lud_nicht", m
         return (FOLGT if m >= -TOL_W else FOLGT_NICHT), None, m
     if name == ENTLADEN_SPERREN:
+        v = (mitten or {}).get(LADEN_SPERREN, v)  # da war das Entladen frei
         if v is None or v < 2 * TOL_W:
             return NICHT_PRUEFBAR, "entlud_nicht", m
         return (FOLGT if m <= TOL_W else FOLGT_NICHT), None, m
     if name == GRENZEN:
-        if v is None or abs(v) < p + 3 * TOL_W:
+        if jetzt is None or abs(jetzt) < p + 3 * TOL_W:
             return NICHT_PRUEFBAR, "unter_grenze", m
+        if abs(m) < p - GENAU_W:
+            return NICHT_PRUEFBAR, "gefallen", m
         return (FOLGT if abs(m) <= 1.2 * p + TOL_W else FOLGT_NICHT), None, m
     raise ValueError(name)
 
@@ -318,7 +367,7 @@ def urteil_zurueck(vorher_w: float | None, letzter_sollwert: float | None,
             return FOLGT_NICHT, "haelt_noch", m
     if abs(m - vorher_w) <= nah:
         return FOLGT, None, m
-    return NICHT_PRUEFBAR, "unklar", m
+    return NICHT_PRUEFBAR, "unklar" if letzter_sollwert is None else "losgelassen", m
 
 
 def zweite_haelfte(messungen: list[tuple[float, float | None]], dauer_s: float) -> list[float]:

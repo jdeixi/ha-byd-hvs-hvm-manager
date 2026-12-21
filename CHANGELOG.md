@@ -19,7 +19,9 @@ Behoben:
   Kostal nichts tat. Anleitung und Dialog nennen jetzt das Feld der Wartezeit: „Timeout ext. Batteriesteuerung [s]“
   direkt unter „Batteriesteuerung“. Die Anleitung warnt vor der Wartezeit unter „Anfahrbedingungen“ (die gilt nach
   einem Netzfehler). Das Protokoll zeigt je Schritt, welche Werte 1034, 1038 und 1040 beim Zurücklesen hatten, nicht nur
-  die abweichenden.
+  die abweichenden. Ziehen während des Tests Wolken durch, meldet er nicht mehr fälschlich „folgt“: „Grenzen“ zählt nur,
+  wenn der Akku wirklich an der Grenze steht. Eine Sperre zählt nur, wenn der Akku nach dem Freigeben wieder lädt bzw.
+  entlädt. Sonst heißt es „nicht prüfbar“.
 
 Geändert:
 

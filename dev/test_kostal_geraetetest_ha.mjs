@@ -185,6 +185,40 @@ const z2 = n.geschrieben_werte.length;
 await sleep(25000);
 check("… danach nichts mehr geschrieben", (await nachbau()).geschrieben_werte.length === z2);
 
+// ---- Wolken (Z-094): Überschuss fällt während des Tests ----
+const eintrag = (z, name) => (z?.attributes?.protokoll || []).find((p) => p.schritt === name);
+const bisEintrag = (name) => bis(async () => { const z = await zustand(SENSOR); return z && (z.state !== "laeuft" || eintrag(z, name)) ? z : null; }, 200000);
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, werte: { 582: ["s16", -1500] } });
+await neueProbe();
+const t2 = await haJetzt();
+await starten();
+await bis(async () => (await nachbau()).geschrieben_werte.some(([g, w]) => g === 1038 && w === 0), 90000);
+await dienst("kostal_wr", "setzen", { werte: { 582: ["s16", -20] } }); // Sonne weg, noch während „Laden sperren“
+s = await bisEintrag("laden_sperren");
+check("Sonne weg: „Laden sperren“ zuerst „folgt“", eintrag(s, "laden_sperren")?.ergebnis === "folgt", J(eintrag(s, "laden_sperren")));
+s = await bisEintrag("grenzen");
+const lw = eintrag(s, "laden_sperren") || {}, gw = eintrag(s, "grenzen") || {};
+check("… nach dem Freigeben lud er nicht: zurückgenommen auf „nicht prüfbar“", lw.ergebnis === "nicht_pruefbar" &&
+  lw.grund === "lud_danach_nicht" && lw.zuerst === "folgt", J(lw));
+check("… „Grenzen“ nicht prüfbar, obwohl der Vorlauf mit 1500 W lud", gw.ergebnis === "nicht_pruefbar" && gw.grund === "unter_grenze", J(gw));
+await dienst("button", "press", { entity_id: STOPP });
+await bis(async () => (await zustand(SENSOR)).state === "abgebrochen", 30000);
+check("… Logbuch nennt die Nachprüfung", (await logbuch(t2)).some((z) => /„Laden sperren“ nachgeprüft: nicht prüfbar/.test(z)));
+await dienst("kostal_wr", "zuruecksetzen");
+await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, werte: { 582: ["s16", -1500] } });
+await neueProbe();
+await starten();
+await bisEintrag("entladen_sperren");
+await dienst("kostal_wr", "setzen", { werte: { 582: ["s16", -460] } }); // Überschuss fällt knapp unter die Grenze
+s = await bisEintrag("netzladen");
+check("Überschuss fällt auf 460 W: „Grenzen“ nicht prüfbar (gefallen), „Laden sperren“ bleibt „folgt“",
+  eintrag(s, "grenzen")?.grund === "gefallen" && eintrag(s, "grenzen")?.ergebnis === "nicht_pruefbar" &&
+  eintrag(s, "laden_sperren")?.ergebnis === "folgt", J([eintrag(s, "laden_sperren"), eintrag(s, "grenzen")]));
+check("… „Netzladen“ trifft 500 W genau: folgt", eintrag(s, "netzladen")?.ergebnis === "folgt", J(eintrag(s, "netzladen")));
+await dienst("button", "press", { entity_id: STOPP });
+await bis(async () => (await zustand(SENSOR)).state === "abgebrochen", 30000);
+
 // ---- 1038/1040 zeigen den Wert ab Werk (vielleicht wie am G1): notiert, kein Abbruch; 582 entscheidet ----
 await dienst("kostal_wr", "zuruecksetzen");
 await dienst("kostal_wr", "setzen", { schreiben_erlaubt: true, wartezeit_s: 30, zeigt_grenze: true });

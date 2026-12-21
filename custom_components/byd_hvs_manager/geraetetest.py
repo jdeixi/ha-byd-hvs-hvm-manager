@@ -294,6 +294,16 @@ class Geraetetest:
         self._log(t)
         self._melden()
 
+    def _nachpruefen(self, mitten: dict[str, float]) -> None:
+        """Ein „folgt“ zurücknehmen, wenn der Akku nach dem Freigeben auch nicht lud bzw. entlud (Z-094)."""
+        de = self._de()
+        eintraege = {e["schritt"]: e for e in self.protokoll}
+        for name, grund in KG.nachpruefen({k: e["ergebnis"] for k, e in eintraege.items()}, mitten):
+            eintraege[name].update(ergebnis=KG.NICHT_PRUEFBAR, grund=grund, zuerst=KG.FOLGT)
+            self._log(f"„{KG.text(name, de)}“ {KG.text('nachgeprueft', de)}: {KG.text(KG.NICHT_PRUEFBAR, de)} "
+                      f"({KG.text(grund, de)})")
+            self._melden()
+
     async def _lauf(self) -> None:
         de = self._de()
         letzter_sollwert: float | None = None
@@ -309,6 +319,7 @@ class Geraetetest:
             self.vorher["akku_w_vorlauf"] = KG._mitte(werte_vorher)
             vorher_w = self.vorher["akku_w_vorlauf"]
             plan = KG.plan(self.vorher, self.netzladen)
+            mitten: dict[str, float] = {}  # Median je Schritt: was der Akku tut, wenn eine Richtung frei ist (Z-094)
             for nr, s in enumerate(plan, 1):
                 if s.name == KG.ZURUECK:
                     break
@@ -326,12 +337,15 @@ class Geraetetest:
                 await self._takt(lambda s=s: self._runde(s.schreiben), self.schritt_s, s.name, messungen)
                 if SOLLWERT in s.schreiben:
                     letzter_sollwert = s.schreiben[SOLLWERT]
-                erg, grund, mitte = KG.urteil(s.name, vorher_w, KG.zweite_haelfte(messungen, self.schritt_s))
+                erg, grund, mitte = KG.urteil(s.name, vorher_w, KG.zweite_haelfte(messungen, self.schritt_s), mitten)
+                if mitte is not None:
+                    mitten[s.name] = mitte
                 mehr = {"zurueck_abweichend": {str(r): v for r, v in self._abweichend.items()}} if self._abweichend else {}
                 if self._gelesen:
                     mehr["zurueck_gelesen"] = KG.gelesen_bereich(self._gelesen)
                 self._eintrag(s.name, erg, grund, geschrieben={str(r): w for r, w in s.schreiben.items()},
                               vorher_w=vorher_w, mittel_w=mitte, messungen=len(messungen), **mehr)
+                self._nachpruefen(mitten)
             # Zurück auf automatisch: nichts mehr schreiben, Wartezeit + Nachlauf abwarten, dann messen
             nr = len(KG.SCHRITTE)
             warten = float(self.wartezeit_s or 0) + KG.NACHLAUF_S

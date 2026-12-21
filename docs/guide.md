@@ -341,7 +341,7 @@ limit). Never the minimum state of charge (1042), never settings. The steps, 2 m
 |---|---|---|
 | Block charging | charge limit 0 W | the battery stops charging |
 | Block discharging | discharge limit 0 W | the battery stops discharging |
-| Limits 500 W | both limits 500 W | battery power is at most about 650 W |
+| Limits 500 W | both limits 500 W | the battery charges or discharges with about 500 W (475–650 W) |
 | Grid charging 500 W | setpoint −500 W | the battery charges with 250–800 W |
 | Discharging 500 W | setpoint +500 W | the battery discharges with 250–800 W |
 | Back to automatic | nothing any more | the Kostal regulates by itself again after its timeout |
@@ -350,6 +350,8 @@ If the battery does not charge at all before "Block charging", the result is "no
 discharging). If battery power before the test was already close to 500 W (charging or discharging with 200–800 W),
 "Grid charging" or "Discharging" is not testable: following the command would look like doing nothing. At night the
 battery discharges with the house load. The result is clearest with a steady load of about 1 kW, e.g. a fan heater.
+If clouds pass during the test, a step also becomes "not testable": "Block charging" for example if the battery does
+not charge after the release either.
 Without the tick "Grid charging is allowed for me" 2.0 skips the step "Grid charging".
 
 Before the test:

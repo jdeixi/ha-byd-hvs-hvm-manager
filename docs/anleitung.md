@@ -347,7 +347,7 @@ Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritt
 |---|---|---|
 | Laden sperren | Ladegrenze 0 W | der Akku nicht mehr lädt |
 | Entladen sperren | Entladegrenze 0 W | der Akku nicht mehr entlädt |
-| Grenzen 500 W | beide Grenzen 500 W | die Akkuleistung höchstens rund 650 W ist |
+| Grenzen 500 W | beide Grenzen 500 W | der Akku mit rund 500 W lädt oder entlädt (475–650 W) |
 | Netzladen 500 W | Sollwert −500 W | der Akku mit 250–800 W lädt |
 | Entladen 500 W | Sollwert +500 W | der Akku mit 250–800 W entlädt |
 | Zurück auf automatisch | nichts mehr | der Kostal nach seiner Wartezeit wieder selbst regelt |
@@ -355,7 +355,8 @@ Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritt
 Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht prüfbar“ (beim Entladen genauso). Lag die
 Akkuleistung vor dem Test schon nahe an 500 W (200–800 W laden bzw. entladen), sind „Netzladen“ bzw. „Entladen“ nicht
 prüfbar: Befolgen sähe dann aus wie Nichtstun. Nachts entlädt der Akku mit der Hauslast. Am klarsten wird das Ergebnis
-bei einer gleichmäßigen Last um 1 kW, z. B. einem Heizlüfter. Ohne das Häkchen „Netzladen ist bei mir erlaubt“ lässt
+bei einer gleichmäßigen Last um 1 kW, z. B. einem Heizlüfter. Ziehen während des Tests Wolken durch, wird ein Schritt
+ebenfalls „nicht prüfbar“: „Laden sperren“ zum Beispiel, wenn der Akku nach dem Freigeben auch nicht lädt. Ohne das Häkchen „Netzladen ist bei mir erlaubt“ lässt
 2.0 den Schritt „Netzladen“ aus.
 
 Vor dem Test:
