@@ -40,6 +40,7 @@ The first tab of the dashboard: the whole system in one picture. It shows sun, h
 **Tap and swipe**
 
 - **Swipe across the sky** to rewind today. ▶ plays it, "Now" takes you back.
+  With [Neo3](#neo2-or-neo3) you can go back 24 hours.
 - **Tap the battery** to open the [battery control](control.md) if it is set up. Otherwise you get the history of the
   state of charge.
 - **Tap a device in the row** to pin it below the home. A long press shows its history.
@@ -71,16 +72,21 @@ pictures above. **Neo3** also shows:
 
 - **Origin of the battery power:** purple in the battery is power that came from the grid, green came from the sun. The
   home then says "% solar power" instead of "% own power", and grid power out of the battery no longer counts.
-- **Night sky:** the moon moves along the arc. Below it you see the state of charge since sunset and, dashed, how long
+- **24 hours back:** swiping also rewinds through the night to yesterday. Day and night pass by as two pictures.
+- **Night sky:** the moon moves along the arc in its real phase. Below it you see the state of charge since sunset and, dashed, how long
   the battery will last. Purple dots mean: from here on the power comes from the grid.
 - **Devices at the consumption peaks:** small icons show who caused a peak.
 - **Calmer labels:** text with a background and full device names.
 
 ![Energy flow Neo3 at night](bilder/en/64-energy-flow-neo3-night.png)
 
+Rewound to yesterday evening:
+
+![Energy flow Neo3 rewound](bilder/en/66-energy-flow-neo3-rewind.png)
+
 <img src="bilder/en/65-energy-flow-neo3-phone.png" width="300" alt="Energy flow Neo3 on the phone">
 
-You can switch off each of these on its own.
+You can switch off origin, night sky, devices and labels one by one.
 
 **What Neo3 needs:** the meters of sun, grid and battery in the energy dashboard, and a few days of history for the
 origin. Only then does the card calculate them, from the statistics of Home Assistant. If something is missing, that part
@@ -378,7 +384,7 @@ that was found.
 
 ![Energy flow form](bilder/en/58-energy-flow-form.png)
 
-- **Look:** [Neo2 or Neo3](#neo2-or-neo3). With Neo3 you can switch off each new part below it.
+- **Look:** [Neo2 or Neo3](#neo2-or-neo3). With Neo3 there are four new parts below it that you can switch off.
 - **Panel power:** the kWp of each string. The card then shows percentages too.
 - **Grid and battery:** one sensor with a sign or two separate ones. If something runs the wrong way: **flip the sign**.
 - **Always on:** fridge or router then stay in the row at the bottom.
@@ -401,7 +407,7 @@ More keys of the card (directly in a single card, in the dashboard below `energi
 | Key | Default | Meaning |
 |---|---|---|
 | `design` | `neo2` | `neo2` or `neo3` |
-| `battery_origin`, `night_sky`, `peak_icons`, `clear_labels` | like `design` | the four new parts of Neo3 one by one, `true` or `false` |
+| `battery_origin`, `night_sky`, `peak_icons`, `clear_labels` | like `design` | four new parts of Neo3 one by one, `true` or `false` |
 | `strings` | found | your own strings: `[{ name: South, entity: sensor.…, kwp: 6 }]` |
 | `consumers` | `[auto]` | devices: `[auto, { entity: sensor.…, name: Pump, icon: mdi:pump }]`. Without `auto` only your own, `false` none |
 | `battery: false` | – | without a battery |

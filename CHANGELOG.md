@@ -2,10 +2,26 @@
 
 ## 2.0.0b17 (in Arbeit)
 
-Behoben:
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen), damit die Karte „PV-Energiefluss“ 0.3.0 kommt. Sonst ist nichts zu tun.
 
-- Karte „PV-Energiefluss“ 0.2.1: Gleich nach Sonnenuntergang sprang die Karte bis zu zwei Minuten lang wieder auf Tag
-  (Himmel, Sonnenbogen, bei Neo3 der Nachthimmel). Sie merkt sich jetzt die echten Zeiten des Tages. Betrifft Neo2 und Neo3.
+Neu:
+
+- Karte „PV-Energiefluss“ 0.3.0, nur Ansicht Neo3: Wischen über den Himmel spult jetzt 24 Stunden zurück, auch durch die
+  Nacht bis gestern. Tag und Nacht ziehen dabei als zwei Bilder vorbei. Los geht es immer bei der gezeigten Zeit.
+- Neo3: Der Mond zeigt nachts seine echte Phase, daneben steht zum Beispiel „zunehmend 69 %“.
+- Neo2 bleibt die Vorgabe und spult wie bisher den heutigen Tag.
+
+Behoben (Karte „PV-Energiefluss“, wo nichts anderes steht in beiden Ansichten):
+
+- Im dunklen Design blieben Leuchten, Wolken, Sterne und Schnee in den Farben für das helle Design, bis man das Design
+  einmal umschaltete.
+- Gleich nach Sonnenuntergang sprang die Karte bis zu zwei Minuten lang wieder auf Tag (Himmel, Sonnenbogen, bei Neo3
+  der Nachthimmel). Sie merkt sich jetzt die echten Zeiten des Tages.
+- Fand die Karte während des Zurückspulens einen Sensor neu, blieb das Bild leer, bis das Zurückspulen vorbei war.
+- Beim Zurückspulen waren lange Zeilen am Rand abgeschnitten: am Handy bei der Sonne, auf Englisch auch bei Netz und Akku.
+- Mehrere Akkus im Energie-Dashboard: Herkunft des Akkustroms und Ladestand in der Nacht (Neo3) fehlten. Jetzt zählt der
+  Mittelwert der Ladestände.
 
 ## 2.0.0b16 (Vorabversion, nicht an einer Anlage getestet)
 

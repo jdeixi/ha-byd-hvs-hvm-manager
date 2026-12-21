@@ -234,5 +234,43 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
     Date.now = jetzt;
   }
 }
+// ---- 19) Neo3: eigene Klasse über Neo2, Tag und Nacht als Seiten, Mond, Rückblick über 24 Stunden (aus PV_neo3 0.3.0) ----
+{
+  const { PvEnergieflussCard: A, PvEnergieflussNeo3: B, efnMoon, efnMoonLit } = X, h = ha([anlage(), speicher()]), F = efnFinden(h, null), jetzt = Date.now, STD = 36e5;
+  const nutzen = (raw, extra = {}) => { const k = Object.assign(Object.create(A.prototype), { _raw: { type: "x", ...raw }, _found: F, _l: "de", _peaks: new Map(), _hass: h, _loadPins: () => new Set(), _render: () => {}, ...extra }); k._use(); return k; };
+  gleich("angemeldet ist nur eine Karte (und ihr Formular)", [...reg.keys()].filter((n) => n.startsWith("pv-energiefluss")), ["pv-energiefluss-card", "pv-energiefluss-card-editor"]);
+  { // Umstellen bei laufendem Betrieb: ein Rückblick endet, nichts von der anderen Ansicht bleibt liegen
+    const k = nutzen({}), neo3 = () => k instanceof B, zustand = () => [neo3(), k._rp, k._rpData, k._pgs, k._prev];
+    const vorher = neo3(); k._rp = { t: 1 }; k._rpData = { at: 1 }; k._raw.design = "neo3"; k._use(); gleich("Neo2 → Neo3 im Rückblick", [vorher, ...zustand()], [false, true, null, null, null, null]);
+    k._rp = { t: 1 }; k._pgs = [{}, {}]; k._prev = {}; k._use(); gleich("gleiche Ansicht, andere Einstellung: Rückblick bleibt", [neo3(), !!k._rp, !!k._pgs], [true, true, true]);
+    delete k._raw.design; k._use(); gleich("Neo3 → Neo2 im Rückblick", zustand(), [false, null, null, null, null]);
+    k._raw.night_sky = true; k._use(); gleich("einzelner Schalter ohne Neo3: Zeichnung und Bedienung von Neo2", neo3(), false);
+  }
+  // Tag und Nacht als Seiten: 48 Stunden in 10-Minuten-Schritten, Aufgang 7:45, Untergang 16:20
+  const um = (std, m = 0, tag = 21) => new Date(2026, 11, tag, std, m).getTime(), iso = (t) => new Date(t).toISOString(), G = { W: 980 }, Q = { x0: 40, x1: 940, y0: 230, cx: 490, cy: -150 };
+  const karte = (raw, sonne = true) => { const k = nutzen({ design: "neo3", ...raw }); k._G = G; k._arcQ = Q; k._hass = { states: sonne ? { "sun.sun": { state: "above_horizon", attributes: { next_rising: iso(um(7, 45, 22)), next_setting: iso(um(16, 20)) } } } : {} }; return k; };
+  const lauf = (k) => { const S = []; let fehler = ""; for (let t = um(13, 0, 19); t <= um(13); t += 6e5) { const p = k._pageAt(t), v = S[S.length - 1], x = k._pageX(p, t); if (!(t >= p.a && t <= p.b)) fehler = fehler || `${new Date(t)} nicht auf Seite ${p.n}`; if (!(x >= -0.01 && x <= G.W + 0.01)) fehler = fehler || `x ${x}`; if (p.kind === "day" && !p.flat && t > p.rise && t < p.set && Math.abs(k._pageT(p, x) - t) > 1000) fehler = fehler || "Stelle und Zeit passen nicht zusammen";
+      if (!v || v.n !== p.n) { if (v && (p.n !== v.n + 1 || Math.abs(p.a - v.b) > 1000)) fehler = fehler || `Lücke zwischen ${v.n} und ${p.n}`; S.push(p); } } return { S, fehler }; };
+  try {
+    Date.now = () => um(13);
+    { const { S, fehler } = lauf(karte({})); gleich("Seiten: Tag, Nacht, Tag, Nacht, Tag ohne Lücke", [S.map((p) => p.kind).join(), fehler], ["day,night,day,night,day", ""]); gleich("gerade Nummer = Tag", S.every((p) => (p.n % 2 === 0) === (p.kind === "day")), true); }
+    { const { S, fehler } = lauf(karte({ night_sky: false })); gleich("ohne Nachthimmel: drei Tage, Mitternacht bis Mitternacht", [S.length, S.every((p) => p.full && new Date(p.a).getHours() === 0 && new Date(p.b).getHours() === 0), fehler], [3, true, ""]); }
+    { const k = karte({}, false), { S, fehler } = lauf(k); gleich("ohne sun.sun: flache Tage, kein Fehler", [S.length, S.every((p) => p.flat), k._sunTimes(), fehler], [3, true, null, ""]); }
+    { const k = karte({}); gleich("Rückblick: höchstens 24 Stunden zurück, nie in die Zukunft", [k._rpClamp(um(13) - 40 * STD), k._rpClamp(um(20))].map((t) => (um(13) - t) / STD), [24, 0]);
+      gleich("Verlauf: Neo2 ab Mitternacht, Neo3 über 24 Stunden", [nutzen({})._rpVon(um(13)), k._rpVon(um(13))].map((t) => (um(13) - t) / STD), [13, 24.25]); }
+  } finally { Date.now = jetzt; }
+  // Mond: Sonnenfinsternis = Neumond, Mondfinsternis = Vollmond (Zeiten von Neu- und Vollmond in UTC)
+  const nah = (iso0, soll) => { const p = efnMoon(Date.parse(iso0)); let d = Math.abs(p - soll); d = Math.min(d, 1 - d); return d * 29.53 * 24; };
+  const NEUM = ["2024-04-08T18:21Z", "2024-10-02T18:49Z", "2025-03-29T10:58Z", "2025-09-21T19:54Z", "2026-02-17T12:01Z", "2026-08-12T17:37Z"], VOLL = ["2024-03-25T07:00Z", "2025-03-14T06:55Z", "2025-09-07T18:09Z", "2026-03-03T11:38Z", "2026-08-28T04:18Z"];
+  const ab = [...NEUM.map((t) => nah(t, 0)), ...VOLL.map((t) => nah(t, 0.5))]; check("Mondphase stimmt an elf Finsternissen auf eine Stunde", Math.max(...ab) < 1, ab.map((x) => x.toFixed(2)).join(" "));
+  gleich("beleuchtet: Neumond 0, Viertel halb, Vollmond ganz", [0, 0.25, 0.5, 0.75].map((p) => Math.round(efnMoonLit(p) * 100)), [0, 50, 100, 50]);
+  const text = (l) => [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9].map((p) => nutzen({ design: "neo3" }, { _l: l })._moonText(p));
+  gleich("Mond auf Deutsch", text("de"), ["Neumond", "zunehmend 10 %", "Halbmond, zunehmend", "zunehmend 90 %", "Vollmond", "abnehmend 90 %", "Halbmond, abnehmend", "abnehmend 10 %"]);
+  gleich("Mond auf Englisch", text("en"), ["New moon", "waxing 10%", "First quarter", "waxing 90%", "Full moon", "waning 90%", "Last quarter", "waning 10%"]);
+  { // zwei Akkus: Mittel der Ladestände, nur wo beide einen Wert haben
+    const k = nutzen({}), st = { a: [{ start: 1, mean: 40 }, { start: 2, mean: 50 }, { start: 3, mean: null }], b: [{ start: 2, mean: 70 }, { start: 3, mean: 80 }] };
+    gleich("Ladestand-Verlauf: ein Akku, zwei Akkus, keiner", [k._means(st, "a"), k._means(st, ["a", "b"]), k._means(st, "c")], [[[1, 40], [2, 50]], [[2, 60]], []]);
+  }
+}
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

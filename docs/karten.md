@@ -40,6 +40,7 @@ Der erste Reiter im Dashboard: die ganze Anlage in einem Bild. Er zeigt Sonne, H
 **Antippen und wischen**
 
 - **Über den Himmel wischen** spult den heutigen Tag zurück. ▶ spielt ihn ab, „Jetzt“ bringt dich zurück.
+  Mit [Neo3](#ansicht-neo2-oder-neo3) geht es 24 Stunden zurück.
 - **Akku antippen** öffnet die [Akku-Steuerung](steuerung.md), wenn sie eingerichtet ist. Sonst kommt der Verlauf des
   Ladestands.
 - **Gerät in der Leiste antippen** heftet es unter das Haus. Lange drücken zeigt seinen Verlauf.
@@ -71,16 +72,21 @@ Bildern oben. **Neo3** zeigt zusätzlich:
 
 - **Herkunft des Akkustroms:** Violett im Akku ist Strom, der aus dem Netz kam, Grün kam von der Sonne. Beim Haus steht
   dann „% Sonnenstrom“ statt „% eigener Strom“, und Netzstrom aus dem Akku zählt nicht mehr mit.
-- **Nachthimmel:** Der Mond wandert über den Bogen. Darunter siehst du den Ladestand seit Sonnenuntergang und gestrichelt,
+- **24 Stunden zurück:** Wischen spult auch durch die Nacht bis gestern. Tag und Nacht ziehen dabei als zwei Bilder vorbei.
+- **Nachthimmel:** Der Mond wandert mit seiner echten Phase über den Bogen. Darunter siehst du den Ladestand seit Sonnenuntergang und gestrichelt,
   wie lange der Akku noch reicht. Violette Punkte heißen: Ab hier kommt der Strom aus dem Netz.
 - **Geräte an den Verbrauchsspitzen:** kleine Symbole zeigen, wer eine Spitze gemacht hat.
 - **Ruhigere Beschriftung:** Schrift mit Hintergrund und ganze Gerätenamen.
 
 ![Energiefluss Neo3 in der Nacht](bilder/de/64-energiefluss-neo3-nacht.png)
 
+Zurückgespult auf gestern Abend:
+
+![Energiefluss Neo3 zurückgespult](bilder/de/66-energiefluss-neo3-zurueck.png)
+
 <img src="bilder/de/65-energiefluss-neo3-handy.png" width="300" alt="Energiefluss Neo3 am Handy">
 
-Jede Neuerung lässt sich einzeln ausschalten.
+Herkunft, Nachthimmel, Geräte und Beschriftung lassen sich einzeln ausschalten.
 
 **Was Neo3 braucht:** die Zähler von Sonne, Netz und Akku im Energie-Dashboard und für die Herkunft einige Tage Verlauf.
 Nur dann rechnet die Karte sie aus, aus der Statistik von Home Assistant. Fehlt etwas, bleibt dieser Teil weg. Die
@@ -374,7 +380,7 @@ Sensor nehmen.
 
 ![Formular Energiefluss](bilder/de/58-energiefluss-formular.png)
 
-- **Ansicht:** [Neo2 oder Neo3](#ansicht-neo2-oder-neo3). Bei Neo3 steht darunter jede Neuerung zum Ausschalten.
+- **Ansicht:** [Neo2 oder Neo3](#ansicht-neo2-oder-neo3). Bei Neo3 stehen darunter vier Neuerungen zum Ausschalten.
 - **Modulleistung:** die kWp je String. Dann zeigt die Karte auch Prozent.
 - **Netz und Akku:** ein Sensor mit Vorzeichen oder zwei getrennte. Läuft etwas verkehrt herum: **Vorzeichen umdrehen**.
 - **Dauerläufer:** Kühlschrank oder Router bleiben dann unten in der Leiste.
@@ -397,7 +403,7 @@ Weitere Schlüssel der Karte (einzeln direkt in der Karte, im Dashboard unter `e
 | Schlüssel | Vorgabe | Bedeutung |
 |---|---|---|
 | `design` | `neo2` | `neo2` oder `neo3` |
-| `battery_origin`, `night_sky`, `peak_icons`, `clear_labels` | wie `design` | die vier Neuerungen von Neo3 einzeln, `true` oder `false` |
+| `battery_origin`, `night_sky`, `peak_icons`, `clear_labels` | wie `design` | vier Neuerungen von Neo3 einzeln, `true` oder `false` |
 | `strings` | gefunden | eigene Strings: `[{ name: Süd, entity: sensor.…, kwp: 6 }]` |
 | `consumers` | `[auto]` | Geräte: `[auto, { entity: sensor.…, name: Pumpe, icon: mdi:pump }]`. Ohne `auto` nur deine eigenen, `false` keine |
 | `battery: false` | – | ohne Akku |

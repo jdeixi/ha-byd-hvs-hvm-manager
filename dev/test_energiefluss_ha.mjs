@@ -167,6 +167,14 @@ await bis(`(() => { const s = ${stand}; return s && s.ok.grid ? s : null; })()`)
 const roh = await ev(`(() => { const k = __karte(); k._rpScrub(Date.now() - 36e5, false); return new Promise((r) => setTimeout(() => { const a = __texte(k).concat([...k.shadowRoot.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")), [...k.shadowRoot.querySelectorAll("title")].map((e) => e.textContent), [...k.shadowRoot.querySelectorAll("[title]")].map((e) => e.title)); k._rpExit(); r(a); }, 2500)); })()`);
 const offen = [...new Set(roh)].filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp)$/.test(x));
 check("kein unübersetzter Text (Anzeige, Vorlesetexte, Hinweise)", roh.length > 20 && !offen.length, offen.slice(0, 8).join(" | ") || `${roh.length} Texte`);
+// Dunkles Design: Die Karte baut sich neu auf, sobald sie die Sensoren gefunden hat, und muss dabei dunkel bleiben
+const dunkel = (an) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: an ? "dark" : "light" }] });
+await zustand("weather.test", "sunny", { temperature: 7.5, temperature_unit: "°C", friendly_name: "Test" });
+for (const design of ["neo2", "neo3"]) {
+  await dunkel(true); await dash("test-fluss", { views: [{ title: "Test", type: "panel", cards: [{ type: "custom:pv-energiefluss-card", design, weather: "weather.test" }] }] }); await auf("test-fluss/0"); await bis(`(() => { const s = ${stand}; return s && s.ok.grid ? s : null; })()`); await sleep(2500);
+  const d = await ev(`(() => { const k = __karte(); return [k._hass.themes.darkMode, k._isDark(), k._card.classList.contains("dark"), k._clouds.filter((c) => c.g.style.display !== "none").length]; })()`); await dunkel(false); await sleep(1500);
+  check(`${design}: dunkles Design kommt an, helles auch; klarer Himmel ohne Wolke`, J(d) === "[true,true,true,0]" && (await ev(`__karte()._card.classList.contains("dark")`)) === false, d);
+}
 // ---- 7) Ansicht Neo3: erst ohne Verlauf (sieht dann aus wie Neo2), dann mit eingespielter Statistik ----
 {
   const neo3 = async (o = {}) => { await dash("test-fluss", { views: [{ title: "Test", type: "panel", cards: [{ type: "custom:pv-energiefluss-card", design: "neo3", ...o }] }] }); await auf("test-fluss/0"); await bis(`(() => { const s = ${stand}; return s && s.ok.grid ? s : null; })()`); await sleep(3500); };
@@ -204,8 +212,20 @@ c.commit()`], { input: J(fuenf) });
   const h1 = await bis(`(() => { const k = __karte(); return k && k._orig ? { q: k._orig.q, stufen: k._orig.pts.length, t: k._batO.t.textContent, zu: k._batO.t.style.display } : null; })()`, 20000);
   check("Neo3 mit 5-Minuten-Werten: Herkunft des Akkustroms stimmt und steht am Akku", !!h1 && Math.abs(h1.q - q0) < 0.05 && h1.stufen > Math.max(1, jh * 10) && h1.zu !== "none" && h1.t.includes(`${Math.round((1 - h1.q) * 100)} % von der Sonne`), { erwartet: +q0.toFixed(3), ...h1 });
   check("Neo3: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await bild("11-neo3");
+  // Rückblick: Wischen spult, höchstens 24 Stunden; die Herkunft stimmt auch gestern (jeden Tag dieselbe Rechnung)
+  const maus = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 }), F = await ev(`(() => { const b = __karte()._svg.getBoundingClientRect(); return [b.x, b.width, b.y + b.height * 0.06]; })()`);
+  const wisch = async (a, b) => { await maus("mousePressed", F[0] + F[1] * a, F[2]); for (let i = 1; i <= 10; i++) { await maus("mouseMoved", F[0] + F[1] * (a + ((b - a) * i) / 10), F[2]); await sleep(16); } await sleep(80); await maus("mouseReleased", F[0] + F[1] * b, F[2]); };
+  const zurueck = `(() => { const k = __karte(), r = k._rp; return { std: r ? +((Date.now() - r.t) / 36e5).toFixed(2) : null, leiste: k.shadowRoot.querySelector(".rpr").classList.contains("on"), text: k._rpCur.txt.textContent }; })()`;
+  await wisch(0.7, 0.5); await sleep(900); const z1 = await ev(zurueck); for (let i = 0; i < 9; i++) { await wisch(0.9, 0.1); await sleep(80); } await sleep(1200); const z2 = await ev(zurueck);
+  check("Neo3: Wischen spult zurück, höchstens 24 Stunden bis gestern", z1.std > 0.3 && z1.std < 20 && z1.leiste && Math.abs(z2.std - 24) < 0.1 && /^gestern \d/.test(z2.text), [z1, z2]);
+  const proben = []; for (let x = 23; x > 0; x--) { const d = new Date(Date.now() - x * 36e5), h = d.getHours() + d.getMinutes() / 60; if (h >= 4 && h <= 22 && x % 4 === 3) { const a = 2 * Math.min(3, Math.max(0, h - 1)), b = Math.min(4, Math.max(0, h - 10)), soll = Math.round((1 - (a + 0.06) / (a + b + 0.1)) * 100); await ev(`__karte()._rpGo(${+d}); 0`); await sleep(1300); const t = await ev(`(() => { const k = __karte(); return k._batO.t.style.display === "none" ? "" : k._batO.t.textContent; })()`), m = /(\d+) % (?:von der )?Sonne/.exec(t); proben.push([+h.toFixed(1), soll, m ? +m[1] : t]); } }
+  check("Neo3 im Rückblick: Herkunft wie gerechnet", proben.length >= 3 && proben.every(([, a, b]) => typeof b === "number" && Math.abs(a - b) <= 5), proben); await bild("14-neo3-zurueck");
+  await ev(`__karte()._rpExit(); 0`); await sleep(2800); const z3 = await ev(zurueck); check("Neo3: „Jetzt“ schließt den Rückblick, kein Fehler", z3.std === null && !z3.leiste && !fehler().length, [z3, fehler().slice(0, 2)]);
   await groesse(390, 844); await neo3({ language: "en" }); check("Neo3 am Handy: nichts ragt seitlich hinaus", (await ev(ueber)).seite <= 0, await ev(ueber)); await bild("12-neo3-handy"); await groesse(1280, 950);
-  await neo3({ language: "qps" }); const r3 = [...new Set(await ev(`__texte(__karte())`))].map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, "")).filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3: kein unübersetzter Text", !r3.length, r3.slice(0, 8).join(" | "));
+  // Prüfsprache auch im Rückblick: heute, die Nacht und gestern, samt Vorlesetexten
+  const gespult = async (n) => { const a = await ev(`(async () => { const k = __karte(), o = [], z = (ms) => new Promise((r) => setTimeout(r, ms)); for (const h of [0.5, 5, 10, 15, 20, 23.8]) { k._rpGo(Date.now() - h * 36e5); await z(1100); o.push(...__texte(k), ...[...k.shadowRoot.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")), ...[...k.shadowRoot.querySelectorAll("title")].map((e) => e.textContent), ...[...k.shadowRoot.querySelectorAll("[title]")].map((e) => e.title)); } k._rpExit(); await z(2800); return o; })()`);
+    const r = [...new Set(a)].map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, "")).filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check(`${n}: kein unübersetzter Text im Rückblick`, a.length > 100 && !r.length, r.slice(0, 8).join(" | ") || `${a.length} Texte`); };
+  await neo3({ language: "qps" }); await gespult("Neo3"); const r3 = [...new Set(await ev(`__texte(__karte())`))].map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, "")).filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3: kein unübersetzter Text", !r3.length, r3.slice(0, 8).join(" | "));
   // Nacht (Sonne gesetzt vor 2 Stunden, Aufgang in 10 Stunden), der Akku versorgt das Haus mit 800 W
   const sonne = () => zustand("sun.sun", "below_horizon", { friendly_name: "Sun", next_rising: new Date(Date.now() + 10 * 36e5).toISOString(), next_setting: new Date(Date.now() + 22 * 36e5).toISOString() });
   await setzen({ pv: 0, netz: 0, akku: 800, haus: 800, soc: 50 }); await sonne(); await neo3(); await sonne(); await sleep(2500);
@@ -216,7 +236,7 @@ c.commit()`], { input: J(fuenf) });
   await neo3({ language: "qps" }); await sonne(); await sleep(2500);
   const r4 = (await ev(`(() => { const k = __karte(); return __texte(k).concat([...k.shadowRoot.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))); })()`)).map((x) => x.replace(/\u00ad/g, "").replace(/^[\d.,]+ kWh$/, ""));
   const r5 = [...new Set(r4)].filter((x) => !/⟦/.test(x) && /[A-Za-zÄÖÜäöüß]{3,}/.test(x) && !/^(Titel|Test .*|Waschmaschine|Server|MPPT \d+|kWh|kWp|test_neo.*|sensor\..*)$/.test(x)); check("Neo3 nachts mit Herkunft: kein unübersetzter Text", r4.length > 20 && !r5.length, r5.slice(0, 8).join(" | ") || `${r4.length} Texte`);
-  check("Neo3 nachts: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await setzen({ pv: 4200, netz: -1000, akku: -1500, haus: 1700, soc: 55.5 });
+  await gespult("Neo3 nachts"); check("Neo3 nachts: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await setzen({ pv: 4200, netz: -1000, akku: -1500, haus: 1700, soc: 55.5 });
   await ha.callWS({ type: "energy/save_prefs", energy_sources: vorher.energy_sources, device_consumption: vorher.device_consumption }); await sleep(3000);
 }
 // ---- 8) Formular ----
