@@ -9,6 +9,10 @@ Neu:
   Ladestand bis zum Sonnenaufgang und die Geräte an den Verbrauchsspitzen. Jede Neuerung lässt sich einzeln ausschalten.
   Neo3 braucht die Zähler von Sonne, Netz und Akku im Energie-Dashboard; fehlt etwas, bleibt dieser Teil weg.
   Für Screenreader sind Sonne, Haus, Netz und Akku jetzt in beiden Ansichten einzeln mit ihren Werten erreichbar.
+- **SMA-Gerätetest** (Stufe 4 des Tests mit SMA): Auf Knopfdruck und nur mit zwei Häkchen im Dialog schreibt 2.0 kurz an
+  den SMA und misst, ob er den Befehlen folgt: Entladen und Laden sperren, Grenzen 500 W, Netzladen, Entladen, Rückfall.
+  Es erzwingt höchstens 500 W und schreibt nur die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801).
+  Bisher nur am nachgebauten Gerät ausprobiert. Mehr in der Anleitung unter „SMA-Gerätetest“.
 
 Behoben:
 

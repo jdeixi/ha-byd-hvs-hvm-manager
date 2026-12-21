@@ -66,7 +66,7 @@ from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
                modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, umzug, wr_lesen)
-from . import geraetetest, tuerme
+from . import tuerme
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -302,11 +302,9 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # Wechselrichter geändert (Z-069, Z-071): neu laden – die Lese-Sensoren gibt es nur mit SMA bzw. Kostal
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
-    gt = rt_wr.geraetetest if rt_wr is not None else None
-    if gt is not None and (gt.erlaubt, gt.netzladen, gt.wartezeit_s, gt.schritt_s) != geraetetest.optionen(
-            dict(entry.options)):
-        # Kostal-Gerätetest (Z-079) geändert: neu laden – Knöpfe und Sensor gibt es nur mit dem Häkchen; ein laufender
-        # Test bricht dabei ab (hört auf zu schreiben)
+    if rt_wr is not None and rt_wr.geraetetest_geaendert(dict(entry.options)):
+        # Gerätetest von Kostal (Z-079) oder SMA geändert: neu laden – Knöpfe und Sensor gibt es nur mit dem Häkchen; ein
+        # laufender Test bricht dabei ab (hört auf zu schreiben)
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
     entry.runtime_data.poller.apply(entry.options.get(CONF_POLL, 0))

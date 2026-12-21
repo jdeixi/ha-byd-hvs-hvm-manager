@@ -253,9 +253,9 @@ Checked on an HVS only.
 ## Other inverters (test)
 
 For Fronius there is nothing to do here. 2.0 can **read** an **SMA**, **Kostal Plenticore** or **Sungrow** inverter as
-a test: state of charge and power. It writes nothing to the inverter (only exception: the
-[Kostal device test](#kostal-device-test-stage-4-test), only at the push of a button). So far this has only been tried with simulated
-devices. 2.0 can only control a Fronius. With Kostal or SMA the battery control can **observe only**, as a test (see
+a test: state of charge and power. It writes nothing to the inverter (only exception: the device test for
+[SMA](#sma-device-test-stage-4-test) and [Kostal](#kostal-device-test-stage-4-test), only at the push of a button). So
+far this has only been tried with simulated devices. 2.0 can only control a Fronius. With Kostal or SMA the battery control can **observe only**, as a test (see
 [SMA](#sma) and [Kostal](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal
 or Sungrow is still open.
 
@@ -285,6 +285,57 @@ stage “Observe only”. Then create the helpers on the **Control** tab of the 
 helpers](control.md#1-create-the-helpers)). The logbook then shows what 2.0 would write, e.g. for charging from the
 grid “SMA: would write 41259 = 2289, 40793 = 500 W, 40795 = 500 W, …, every 30 s”. 2.0 only uses the setpoint
 (40151/40149) with 41193 = 2507 (fallback value).
+
+#### SMA device test (stage 4, test)
+
+Here 2.0 writes to the SMA for the first time, **only at the push of a button and only while you are there**. The test
+checks whether the inverter follows the commands that "Observe only" so far just writes to the logbook. Battery control
+stays on "Observe only". So far the test has only run against a simulated device.
+
+2.0 writes the operating mode (41259) and the charge and discharge limits (40793–40801). It forces at most 500 W. It never
+writes the setpoint (40149/40151), the reserve or other settings. The steps, 2 minutes each:
+
+| Step | 2.0 writes | follows if |
+|---|---|---|
+| Automatic with open limits | automatic, limits open | the battery charges or discharges with more than 650 W |
+| Block discharging | discharge limit 0 W | the battery stops discharging |
+| Block charging | charge limit 0 W | the battery stops charging |
+| Limits 500 W | both limits 500 W | the battery charges or discharges with at most about 500 W (350–650 W) |
+| Grid charging 500 W | mode "charge", 500 W | the battery charges with 250–800 W |
+| Discharging 500 W | mode "discharge", 500 W | the battery discharges with 250–800 W |
+| Back to automatic | automatic with open limits, once | the inverter regulates by itself again |
+| Fallback without writing | discharge limit 0 W once, then nothing | the battery discharges again by itself |
+
+The last step shows what happens if Home Assistant fails: after a few minutes the inverter should regulate by itself again.
+The log gives the measured time. If the lock stays, 2.0 lifts it itself at the end.
+
+"Cannot be checked" means: without a command the battery would have done the same. "Block discharging" for example if it was
+not discharging before. The result is clearest with a steady load of about 1 kW, e.g. in the evening with a fan heater.
+"Grid charging" and "Discharging" only run with their tick. When discharging, whatever the house does not need goes into
+the grid.
+
+Before the test:
+
+1. Switch off everything that writes to the inverter itself: your own automations, another Modbus program and
+   forecast-based charging in the Sunny Home Manager. Otherwise the two overwrite each other.
+2. **Configure → SMA device test:** tick "Allow the device test" and "I am there during the test …", allow grid charging
+   and discharging if you want, save. 2.0 then creates two buttons and the sensor **SMA device test**.
+
+The test:
+
+1. Button **Start SMA read probe**, wait for "passed".
+2. Within 10 minutes, button **Start SMA device test** (admins only). It only starts with 30–80 % state of charge and if the
+   inverter accepts commands from outside (31061). Otherwise a message says what is missing.
+3. With the defaults the test takes at most about 22 minutes. The sensor shows the step, its attributes the log with the measured
+   power, the logbook every step.
+4. **Abort SMA device test** stops at once. After that 2.0 writes "automatic, limits open" at most once, then nothing. The
+   same happens if the state of charge goes below 25 % or above 85 %, the inverter refuses a command, there is no reading
+   twice in a row, the battery charges or discharges at more than twice the command, or HA reloads. If the open limits in
+   the first step already do not work, 2.0 writes nothing more at all; the inverter then regulates by itself again after
+   its fallback time.
+5. After the test, untick "Allow the device test" again and switch your own automations back on.
+
+Please report the log (attribute `protokoll` of the sensor). 2.0 does not read a serial number.
 
 ### Kostal Plenticore
 

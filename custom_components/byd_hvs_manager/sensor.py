@@ -31,8 +31,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     wr = entry.runtime_data.wr
     if wr is not None and wr.aktiv and wr.modul is not None:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
         async_add_entities([WrProbeSensor(entry, wr.typ), *(WrWertSensor(entry, wr.typ, k) for k in wr.modul.MESSEN)])
-    if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Kostal-Gerätetest (Stufe 4, Z-079)
-        async_add_entities([GeraetetestSensor(entry)])
+    if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Gerätetest Kostal/SMA (Stufe 4, Z-079)
+        async_add_entities([GeraetetestSensor(entry, wr.typ)])
 
 
 class BmsTimeSensor(SensorEntity):
@@ -442,20 +442,20 @@ class WrProbeSensor(SensorEntity):
 
 
 class GeraetetestSensor(SensorEntity):
-    """Kostal-Gerätetest (Stufe 4, Z-079): bereit / läuft / fertig / abgebrochen; Schritt, Gründe und Protokoll als
-    Attribute (ohne Adresse, ohne Seriennummer). Das Logbuch hängt an diesem Sensor."""
+    """Gerätetest von Kostal oder SMA (Stufe 4, Z-079): bereit / läuft / fertig / abgebrochen; Schritt, Gründe und
+    Protokoll als Attribute (ohne Adresse, ohne Seriennummer). Das Logbuch hängt an diesem Sensor."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "kostal_geraetetest"
     _attr_icon = "mdi:clipboard-pulse-outline"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["bereit", "laeuft", "fertig", "abgebrochen"]
     _attr_should_poll = False
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
         self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_kostal_geraetetest"
+        self._attr_translation_key = f"{typ}_geraetetest"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_geraetetest"
         self._attr_device_info = device_info(entry)
 
     async def async_added_to_hass(self) -> None:

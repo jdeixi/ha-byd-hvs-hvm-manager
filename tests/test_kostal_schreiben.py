@@ -158,9 +158,10 @@ class NurDerGeraetetest(unittest.TestCase):
         self.assertEqual(schreiber, {"geraetetest.py"})
 
     def test_sonst_keine_schreibfunktion(self):
-        """Kein anderes Modul baut eine Modbus-Schreib-Anfrage (Funktion 5, 6, 15 oder 16)."""
+        """Kein anderes Modul baut eine Modbus-Schreib-Anfrage (Funktion 5, 6, 15 oder 16). ``sma_schreiben`` ist die eine
+        Schreibstelle für SMA (Stufe 4), geprüft in ``test_sma_schreiben``."""
         for p in _ORDNER.glob("*.py"):
-            if p.name == "kostal_schreiben.py":
+            if p.name in ("kostal_schreiben.py", "sma_schreiben.py"):
                 continue
             t = p.read_text(encoding="utf-8")
             self.assertNotRegex(t, r"struct\.pack\(\s*\">B?HHB", p.name)

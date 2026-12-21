@@ -67,6 +67,7 @@
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
           "wechselrichter": "Wechselrichter (Fronius; andere Hersteller nur lesen – Test)",
           "kostal_geraetetest": "Kostal-Gerätetest (Stufe 4: schreibt kurz – Test)",
+          "sma_geraetetest": "SMA-Gerätetest (Stufe 4: schreibt kurz – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
         }
       },
@@ -929,6 +930,25 @@
           "kt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
           "kt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
         }
+      },
+      "sma_geraetetest": {
+        "title": "SMA-Gerätetest (Stufe 4)",
+        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den SMA und erzwingt dabei höchstens **500 W**. Es schreibt nur die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801), nie den Sollwert (40149/40151), die Reserve oder andere Einstellungen. Schritte: Automatik mit offenen Grenzen, Entladen sperren, Laden sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf Automatik, Rückfall ohne Schreiben. 2.0 misst dabei die Akku-Leistung (31393/31395) und schreibt ein Protokoll. Die Akku-Steuerung bleibt bei „Nur beobachten“.\n\n**Vor dem Test:** Schalte alles aus, was selbst an den Wechselrichter schreibt: eigene Automationen, ein anderes Modbus-Programm und das prognosebasierte Laden im Sunny Home Manager. Am klarsten wird das Ergebnis, wenn der Akku mit rund 1 kW entlädt, z. B. abends mit einem Heizlüfter.\n\n**Start:** zuerst **„SMA-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„SMA-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und dauert mit der Vorgabe höchstens rund 22 Minuten. **„SMA-Gerätetest abbrechen“** hört sofort auf. Das Ergebnis steht im Sensor **„SMA-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Erlauben“ wieder herausnehmen und deine Automationen einschalten.",
+        "data": {
+          "smt_erlaubt": "Gerätetest erlauben",
+          "smt_bestaetigt": "Ich bin beim Test dabei, und nichts anderes schreibt an den Wechselrichter",
+          "smt_netzladen": "Netzladen ist bei mir erlaubt",
+          "smt_entladen": "Entladen mit 500 W ist bei mir erlaubt, auch ins Netz",
+          "smt_rueckfall": "Rückfallzeit des Wechselrichters",
+          "smt_schritt": "Dauer je Schritt"
+        },
+        "data_description": {
+          "smt_bestaetigt": "Eigene Schreib-Automationen, andere Modbus-Programme und das prognosebasierte Laden im Sunny Home Manager sind aus.",
+          "smt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
+          "smt_entladen": "Braucht das Haus weniger als 500 W, geht der Rest ins Netz. Ohne Häkchen lässt 2.0 den Schritt „Entladen 500 W“ aus.",
+          "smt_rueckfall": "So lange nach dem letzten Schreiben regelt der SMA wieder selbst, bei einem Tester rund 5 Minuten. Der letzte Schritt wartet höchstens so lange plus 2 Minuten und misst die echte Zeit.",
+          "smt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
+        }
       }
     },
     "error": {
@@ -967,7 +987,9 @@
       "steuer_trocken_aktiv": "Mit den Steuer-Entitäten von Kostal oder SMA geht vorerst nur „Nur beobachten“ (Teststufe 3: 2.0 schreibt nichts an den Wechselrichter).",
       "kt_nicht_kostal": "Der Gerätetest geht nur mit einem Kostal mit Adresse (Dialog „Wechselrichter“).",
       "kt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes den Akku steuert.",
-      "kt_wartezeit": "Bitte die Wartezeit der externen Steuerung aus dem Web-Portal eintragen."
+      "kt_wartezeit": "Bitte die Wartezeit der externen Steuerung aus dem Web-Portal eintragen.",
+      "smt_nicht_sma": "Der Gerätetest geht nur mit einem SMA mit Adresse (Dialog „Wechselrichter“).",
+      "smt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes an den Wechselrichter schreibt."
     }
   },
   "issues": {
@@ -1330,6 +1352,15 @@
           "fertig": "Fertig",
           "abgebrochen": "Abgebrochen"
         }
+      },
+      "sma_geraetetest": {
+        "name": "SMA-Gerätetest",
+        "state": {
+          "bereit": "Bereit",
+          "laeuft": "Läuft",
+          "fertig": "Fertig",
+          "abgebrochen": "Abgebrochen"
+        }
       }
     },
     "button": {
@@ -1362,6 +1393,12 @@
       },
       "kostal_geraetetest_stopp": {
         "name": "Kostal-Gerätetest abbrechen"
+      },
+      "sma_geraetetest_start": {
+        "name": "SMA-Gerätetest starten"
+      },
+      "sma_geraetetest_stopp": {
+        "name": "SMA-Gerätetest abbrechen"
       }
     },
     "text": {
@@ -1458,10 +1495,10 @@
       "message": "Alles zurücksetzen dürfen nur Administratoren."
     },
     "geraetetest_nur_admin": {
-      "message": "Den Kostal-Gerätetest können nur Administratoren starten."
+      "message": "Den Gerätetest können nur Administratoren starten."
     },
     "geraetetest_nicht_moeglich": {
-      "message": "Der Kostal-Gerätetest startet nicht: {gruende}"
+      "message": "Der Gerätetest startet nicht: {gruende}"
     }
   }
 }

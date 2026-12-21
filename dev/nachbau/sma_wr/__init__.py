@@ -2,10 +2,11 @@
 
 ``sma_wr:`` in configuration.yaml startet ihn. Aktionen:
 - ``sma_wr.setzen``: ``werte`` {Register: Rohwert}, ``weg`` [Register], ``versatz``, ``geraet``, ``stumm``, ``nur_04``,
-  ``still`` [Register ohne Antwort]
+  ``still`` [Register ohne Antwort]; Stufe 4: ``schreiben_erlaubt``, ``rueckfall_s``, ``geraet_max_w`` und die Schalter
+  aus ``server.py``
 - ``sma_wr.zustand`` (mit Antwort): Anfragen je Funktion, Zahl der Schreib-Anfragen, Verbindungen
 - ``sma_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
-Nur Testwerte. Schreib-Anfragen werden nie ausgeführt, nur gezählt.
+Nur Testwerte. Schreib-Anfragen werden ab Werk nie ausgeführt, nur gezählt (Stufe 4: ``schreiben_erlaubt``).
 """
 
 from __future__ import annotations
@@ -38,6 +39,17 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.nur_04 = {int(x) for x in call.data["nur_04"]}
         if "still" in call.data:
             nb.still = {int(x) for x in call.data["still"]}
+        for name in ("schreiben_erlaubt", "folgt_nicht", "kein_netzladen", "kein_rueckfall", "offen_ist_null"):
+            if name in call.data:
+                setattr(nb, name, bool(call.data[name]))
+        for name in ("rueckfall_s", "geraet_max_w", "stoss_w", "zu_viel_w"):
+            if name in call.data:
+                setattr(nb, name, float(call.data[name]))
+        for name in ("ablehnen_ab", "ausnahme_schreiben", "stumm_nach"):
+            if name in call.data:
+                setattr(nb, name, int(call.data[name] or 0))
+        if "ablehnen" in call.data:
+            nb.ablehnen = {int(k): [int(x) for x in v] for k, v in (call.data["ablehnen"] or {}).items()}
 
     async def zustand(call: ServiceCall) -> dict:
         return nb.zustand()
@@ -46,6 +58,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         nb.werte = vorgaben()
         nb.versatz, nb.geraet, nb.stumm, nb.nur_04, nb.still = 0, 3, False, set(), set()
         nb.anfragen, nb.schreiben, nb.verbindungen, nb.hoechstens_offen = {}, [], 0, nb.offen
+        nb.zuruecksetzen_schreiben()
 
     hass.services.async_register(DOMAIN, "setzen", setzen)
     hass.services.async_register(DOMAIN, "zustand", zustand, supports_response=SupportsResponse.ONLY)

@@ -26,7 +26,10 @@ from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, p
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from . import kostal_geraetetest as _KG
+from . import sma_geraetetest as _SG
 from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_WARTEZEIT)
+from .const import (CONF_SMT_BESTAETIGT, CONF_SMT_ENTLADEN, CONF_SMT_ERLAUBT, CONF_SMT_NETZLADEN, CONF_SMT_RUECKFALL,
+                    CONF_SMT_SCHRITT)
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT, WR_PORT_DEFAULT,
                     WR_LESEN_TYPEN, WR_TYP_FRONIUS, WR_TYP_KOSTAL, WR_TYP_SMA, WR_TYP_SUNGROW, WR_VORGABEN, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
                     PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
@@ -867,11 +870,17 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                  "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
         if self._kostal():  # Kostal-Gerätetest (Stufe 4, Z-079) nur mit Kostal und Adresse
             menue.insert(menue.index("wechselrichter") + 1, "kostal_geraetetest")
+        elif self._wr_typ() == WR_TYP_SMA:  # SMA-Gerätetest (Stufe 4) nur mit SMA und Adresse
+            menue.insert(menue.index("wechselrichter") + 1, "sma_geraetetest")
         return self.async_show_menu(step_id="init", menu_options=menue)
 
-    def _kostal(self) -> bool:
+    def _wr_typ(self) -> str | None:
+        """Art des Wechselrichters, wenn eine Adresse eingetragen ist (SMA, Kostal, Sungrow), sonst None."""
         e = wr_lesen.einstellungen(dict(self._entry.options))
-        return e is not None and e[0] == WR_TYP_KOSTAL
+        return e[0] if e is not None else None
+
+    def _kostal(self) -> bool:
+        return self._wr_typ() == WR_TYP_KOSTAL
 
     async def async_step_kostal_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): erlauben, bestätigen, Wartezeit, Netzladen, Dauer je Schritt.
@@ -913,6 +922,41 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         })
         return self.async_show_form(step_id="kostal_geraetetest", data_schema=schema, errors=errors)
 
+    async def async_step_sma_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """SMA-Gerätetest (Stufe 4 des Testplans): erlauben, bestätigen, Netzladen, Entladen ins Netz, Rückfallzeit, Dauer je
+        Schritt. Erst mit beiden Häkchen legt 2.0 die Knöpfe „starten“/„abbrechen“ und den Sensor an. Geschrieben wird
+        nur, wenn jemand „starten“ drückt."""
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            erlaubt = bool(user_input.get(CONF_SMT_ERLAUBT))
+            if self._wr_typ() != WR_TYP_SMA:
+                errors["base"] = "smt_nicht_sma"
+            elif erlaubt and not user_input.get(CONF_SMT_BESTAETIGT):
+                errors[CONF_SMT_BESTAETIGT] = "smt_bestaetigen"
+            else:
+                return self.async_create_entry(data={
+                    # Erlaubnis heraus: auch die Bestätigung weg, vor dem nächsten Test gibt man sie neu
+                    **o, CONF_SMT_ERLAUBT: erlaubt, CONF_SMT_BESTAETIGT: erlaubt,
+                    CONF_SMT_NETZLADEN: bool(user_input.get(CONF_SMT_NETZLADEN)),
+                    CONF_SMT_ENTLADEN: bool(user_input.get(CONF_SMT_ENTLADEN)),
+                    CONF_SMT_RUECKFALL: int(user_input.get(CONF_SMT_RUECKFALL) or _SG.RUECKFALL_S),
+                    CONF_SMT_SCHRITT: int(user_input.get(CONF_SMT_SCHRITT) or _SG.SCHRITT_S)})
+        cur = user_input if user_input is not None else o
+
+        def sekunden(von: int, bis: int) -> NumberSelector:
+            return NumberSelector(NumberSelectorConfig(min=von, max=bis, step=10, unit_of_measurement="s",
+                                                       mode=NumberSelectorMode.BOX))
+        schema = vol.Schema({
+            **{vol.Required(k, default=bool(cur.get(k))): BooleanSelector()
+               for k in (CONF_SMT_ERLAUBT, CONF_SMT_BESTAETIGT, CONF_SMT_NETZLADEN, CONF_SMT_ENTLADEN)},
+            vol.Required(CONF_SMT_RUECKFALL, default=int(cur.get(CONF_SMT_RUECKFALL) or _SG.RUECKFALL_S)):
+                sekunden(_SG.RUECKFALL_MIN_S, _SG.RUECKFALL_MAX_S),
+            vol.Required(CONF_SMT_SCHRITT, default=int(cur.get(CONF_SMT_SCHRITT) or _SG.SCHRITT_S)):
+                sekunden(_SG.SCHRITT_MIN_S, _SG.SCHRITT_MAX_S),
+        })
+        return self.async_show_form(step_id="sma_geraetetest", data_schema=schema, errors=errors)
+
     async def async_step_wechselrichter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wechselrichter (Z-069, Z-071, Z-072): Fronius wie bisher, oder SMA, Kostal bzw. Sungrow nur lesen (Probe und Werte, nie
         schreiben). Port und Gerät: steht in einem Feld der Standardwert eines anderen Herstellers (etwa 502 oder 3 nach der
@@ -942,6 +986,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 if neu_typ != WR_TYP_KOSTAL:  # Gerätetest (Z-079) gilt nur für diesen Kostal: neu erlauben, wenn er wiederkommt
                     data.pop(CONF_KT_ERLAUBT, None)
                     data.pop(CONF_KT_BESTAETIGT, None)
+                if neu_typ != WR_TYP_SMA:  # genauso beim SMA
+                    data.pop(CONF_SMT_ERLAUBT, None)
+                    data.pop(CONF_SMT_BESTAETIGT, None)
                 bleiben = wr_lesen.unique_ids(self._entry.entry_id, neu_typ) if neu_typ else set()
                 reg = er.async_get(self.hass)
                 for opt in _ST_ROLLE:

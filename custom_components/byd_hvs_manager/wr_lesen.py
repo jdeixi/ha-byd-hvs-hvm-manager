@@ -3,8 +3,9 @@
 Ist im Dialog „Wechselrichter“ SMA, Kostal oder Sungrow mit Adresse eingetragen, liest 2.0 nach dem Start von Home Assistant
 einmal die Lese-Probe (alle Register des Herstellers) und danach alle ``WR_TAKT_S`` Sekunden Ladestand und Leistungen.
 **Das Lesen schreibt nie** – ``sma_lesen``, ``kostal_lesen`` und ``sungrow_lesen`` kennen nur Lesen. Geschrieben wird nur
-im Kostal-Gerätetest (Stufe 4, ``geraetetest`` über ``kostal_schreiben``): nur mit dem Häkchen im Dialog und nur per
-Knopf. Solange er läuft, pausieren der Lese-Takt und die Lese-Probe (der Test liest selbst und füllt die Sensoren). Was je Hersteller anders
+im Gerätetest (Stufe 4; Kostal: ``geraetetest`` über ``kostal_schreiben``, SMA: ``geraetetest_sma`` über
+``sma_schreiben``): nur mit dem Häkchen im Dialog und nur per Knopf. Solange er läuft, pausieren der Lese-Takt und die
+Lese-Probe (der Test liest selbst und füllt die Sensoren). Was je Hersteller anders
 ist, steht in einer eigenen Klasse (``ARTEN``), damit eine neue Art nie still im Zweig einer anderen landet. Die übrigen Funktionen von 2.0 bleiben, wie
 sie sind.
 
@@ -22,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from typing import Any
@@ -33,10 +35,11 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import geraetetest, kostal_befehle, kostal_lesen, sma_befehle, sma_lesen, sungrow_lesen, wr_befehle
+from . import (geraetetest, geraetetest_sma, kostal_befehle, kostal_geraetetest, kostal_lesen, sma_befehle, sma_geraetetest,
+               sma_lesen, sungrow_lesen, wr_befehle)
 from .ablauf import sprache
 from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, DOMAIN, WR_LESEN_TYPEN, WR_TAKT_S,
-                    WR_TYP_KOSTAL, WR_VORGABEN)
+                    WR_TYP_KOSTAL, WR_TYP_SMA, WR_VORGABEN)
 
 _LOGGER = logging.getLogger(__name__)
 SOC_VORGABE = "sensor.byd_state_of_charge"
@@ -160,6 +163,23 @@ class _Sungrow(_Art):
 ARTEN: dict[str, type[_Art]] = {"sma": _Sma, "kostal": _Kostal, "sungrow": _Sungrow}
 NAME = {t: a.name for t, a in ARTEN.items()}
 MODUL = {t: a.modul for t, a in ARTEN.items()}
+
+
+@dataclass(frozen=True)
+class _Geraetetest:
+    """Gerätetest einer Art (Stufe 4): Ablauf, Kennungen von Sensor und Knöpfen, Texte der Gründe, Optionen (Dialog)."""
+
+    klasse: Callable[..., Any]
+    uids: tuple[str, ...]
+    text: Callable[[str, bool], str]
+    optionen: Callable[[dict[str, Any]], tuple[Any, ...]]
+
+
+GERAETETESTS: dict[str, _Geraetetest] = {
+    WR_TYP_KOSTAL: _Geraetetest(geraetetest.Geraetetest, geraetetest.UIDS, kostal_geraetetest.text, geraetetest.optionen),
+    WR_TYP_SMA: _Geraetetest(geraetetest_sma.GeraetetestSma, geraetetest_sma.UIDS, sma_geraetetest.text,
+                             geraetetest_sma.optionen),
+}
 ROLLE_DOMAIN = {"steuermodus": "select", "netz_laden": "number", "netz_entladen": "number"}
 ROLLE_OPTION = {"steuermodus": "st_steuermodus", "netz_laden": "st_netz_laden", "netz_entladen": "st_netz_entladen"}
 
@@ -179,11 +199,11 @@ def einstellungen(options: dict[str, Any]) -> tuple[str, str, int, int] | None:
 
 
 def unique_ids(entry_id: str, typ: str) -> set[str]:
-    """Alle Lese-Entitäten einer Art (Sensoren Probe und Werte, Knopf; Kostal: auch die des Gerätetests)."""
+    """Alle Lese-Entitäten einer Art (Sensoren Probe und Werte, Knopf; Kostal und SMA: auch die des Gerätetests)."""
     return ({f"{entry_id}_{typ}_probe", f"{entry_id}_{typ}_probe_knopf"}
             | {f"{entry_id}_{typ}_{k}" for k in MODUL[typ].MESSEN}
             | {f"{entry_id}_{typ}_{r}" for r in ARTEN[typ].steuer_rollen}
-            | ({f"{entry_id}_{u}" for u in geraetetest.UIDS} if typ == WR_TYP_KOSTAL else set()))
+            | ({f"{entry_id}_{u}" for u in GERAETETESTS[typ].uids} if typ in GERAETETESTS else set()))
 
 
 @callback
@@ -217,8 +237,17 @@ class WrLesen:
         self._fehler_gemeldet: str | None = None
         self._stumm_seit: datetime | None = None  # letzter Durchgang mit Zeitüberschreitung oder ohne Verbindung
         self._gestoppt = False
-        # Kostal-Gerätetest (Stufe 4): nur mit Kostal; Knöpfe und Sensor nur mit dem Häkchen im Dialog
-        self.geraetetest = geraetetest.Geraetetest(hass, entry, self) if self.typ == WR_TYP_KOSTAL else None
+        # Gerätetest (Stufe 4): nur mit Kostal oder SMA; Knöpfe und Sensor nur mit dem Häkchen im Dialog
+        self._test_art = GERAETETESTS.get(self.typ or "")
+        self._test_optionen = self._test_art.optionen(dict(entry.options)) if self._test_art else None
+        self.geraetetest = self._test_art.klasse(hass, entry, self) if self._test_art else None
+
+    def geraetetest_geaendert(self, options: dict[str, Any]) -> bool:
+        """Wurde der Dialog des Gerätetests geändert, seit dieser Eintrag geladen ist?"""
+        return self._test_art is not None and self._test_art.optionen(options) != self._test_optionen
+
+    def geraetetest_text(self, code: str, de: bool) -> str:
+        return self._test_art.text(code, de) if self._test_art else code
 
     def _test_laeuft(self) -> bool:
         return self.geraetetest is not None and self.geraetetest.laeuft
@@ -241,9 +270,9 @@ class WrLesen:
     @callback
     def async_start(self) -> None:
         async_andere_entfernen(self.hass, self.entry, self.typ)
-        if self.geraetetest is not None and not self.geraetetest.erlaubt:  # Häkchen heraus: Knöpfe und Sensor weg
+        if self._test_art is not None and not self.geraetetest.erlaubt:  # Häkchen heraus: Knöpfe und Sensor weg
             reg = er.async_get(self.hass)
-            for u in geraetetest.UIDS:
+            for u in self._test_art.uids:
                 for dom in ("sensor", "button"):
                     if (eid := reg.async_get_entity_id(dom, DOMAIN, f"{self.entry.entry_id}_{u}")) is not None:
                         reg.async_remove(eid)

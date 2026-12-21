@@ -258,8 +258,8 @@ der Marke „exp.“.
 
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
 2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter (einzige Ausnahme: der
-[Kostal-Gerätetest](#kostal-gerätetest-stufe-4-test), nur auf Knopfdruck). Ausprobiert ist das
-bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung
+Gerätetest für [SMA](#sma-gerätetest-stufe-4-test) und [Kostal](#kostal-gerätetest-stufe-4-test), nur auf Knopfdruck).
+Ausprobiert ist das bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung
 testweise **nur beobachten** (siehe [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0
 einen SMA, Kostal oder Sungrow wirklich steuert, ist noch offen.
 
@@ -289,6 +289,56 @@ sie vor), Stufe „Nur beobachten“. Dann im Dashboard „BYD Akku“ → Reite
 anlegen](steuerung.md#1-helfer-anlegen)). Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. beim Laden aus dem
 Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert (40151/40149)
 nimmt 2.0 nur bei 41193 = 2507 (Rückfallwert).
+
+#### SMA-Gerätetest (Stufe 4, Test)
+
+Hier schreibt 2.0 zum ersten Mal an den SMA, **nur auf Knopfdruck und nur, wenn du dabei bist**. Der Test prüft, ob der
+Wechselrichter den Befehlen folgt, die „Nur beobachten“ bisher nur ins Logbuch schreibt. Die Akku-Steuerung bleibt dabei
+auf „Nur beobachten“. Bisher lief der Test nur an einem nachgebauten Gerät.
+
+2.0 schreibt die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801). Es erzwingt höchstens 500 W. Den
+Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt es nie. Die Schritte, je 2 Minuten:
+
+| Schritt | 2.0 schreibt | folgt, wenn |
+|---|---|---|
+| Automatik mit offenen Grenzen | Automatik, Grenzen offen | der Akku mit mehr als 650 W lädt oder entlädt |
+| Entladen sperren | Entladegrenze 0 W | der Akku nicht mehr entlädt |
+| Laden sperren | Ladegrenze 0 W | der Akku nicht mehr lädt |
+| Grenzen 500 W | beide Grenzen 500 W | der Akku höchstens mit rund 500 W lädt oder entlädt (350–650 W) |
+| Netzladen 500 W | Betriebsart „laden“, 500 W | der Akku mit 250–800 W lädt |
+| Entladen 500 W | Betriebsart „entladen“, 500 W | der Akku mit 250–800 W entlädt |
+| Zurück auf Automatik | einmal Automatik, Grenzen offen | der Wechselrichter wieder selbst regelt |
+| Rückfall ohne Schreiben | einmal Entladegrenze 0 W, dann nichts | der Akku von selbst wieder entlädt |
+
+Der letzte Schritt zeigt, was bei einem Ausfall von Home Assistant passiert: Der Wechselrichter soll nach einigen Minuten
+wieder selbst regeln. Das Protokoll nennt die gemessene Zeit. Bleibt die Sperre stehen, hebt 2.0 sie am Ende selbst auf.
+
+„Nicht prüfbar“ heißt: Der Akku hätte sich ohne Befehl genauso verhalten. „Entladen sperren“ zum Beispiel, wenn er vorher
+gar nicht entlud. Am klarsten wird das Ergebnis bei einer gleichmäßigen Last um 1 kW, z. B. abends mit einem Heizlüfter.
+„Netzladen“ und „Entladen“ laufen nur mit dem jeweiligen Häkchen. Beim Entladen geht ins Netz, was das Haus nicht braucht.
+
+Vor dem Test:
+
+1. Alles ausschalten, was selbst an den Wechselrichter schreibt: eigene Automationen, ein anderes Modbus-Programm und das
+   prognosebasierte Laden im Sunny Home Manager. Sonst überschreiben sich beide.
+2. **Konfigurieren → SMA-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, bei Bedarf Netzladen
+   und Entladen erlauben, speichern. 2.0 legt dann zwei Knöpfe und den Sensor **SMA-Gerätetest** an.
+
+Der Test:
+
+1. Knopf **SMA-Lese-Probe starten**, warten bis „bestanden“.
+2. Innerhalb von 10 Minuten Knopf **SMA-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und wenn der
+   Wechselrichter Vorgaben von außen annimmt (31061). Sonst sagt eine Meldung, was fehlt.
+3. Mit der Vorgabe dauert der Test höchstens rund 22 Minuten. Der Sensor zeigt den Schritt, die Attribute das Protokoll mit den
+   gemessenen Leistungen, das Logbuch jeden Schritt.
+4. **SMA-Gerätetest abbrechen** hört sofort auf. Danach schreibt 2.0 höchstens einmal „Automatik, Grenzen offen“ und dann
+   nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Wechselrichter einen Befehl ablehnt,
+   zweimal hintereinander kein Messwert kommt, der Akku mit mehr als dem Doppelten des Befehls lädt oder entlädt oder HA
+   neu lädt. Wirken schon die offenen Grenzen im ersten Schritt nicht, schreibt 2.0 gar nichts mehr; der Wechselrichter
+   regelt dann nach seiner Rückfallzeit wieder selbst.
+5. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen und die eigenen Automationen einschalten.
+
+Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 nicht.
 
 ### Kostal Plenticore
 

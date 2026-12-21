@@ -2,8 +2,25 @@
 
 Antwortet wie ein Sunny Tripower Smart Energy laut den Quellen in ``sma_lesen.py``: Gerät 3, Funktion 03 (und 04),
 U32/S32 als zwei Worte, höheres zuerst. Register ohne Wert (die Steuer-Register 40149/40151 sind nur zum Schreiben)
-antworten mit dem NaN-Muster. Unbekannte Register: Ausnahme 2. Schreib-Anfragen (05, 06, 15, 16) werden **nie**
-ausgeführt, nur gezählt und mit Ausnahme 1 beantwortet – der Test prüft, dass keine kommt.
+antworten mit dem NaN-Muster. Unbekannte Register: Ausnahme 2. Schreib-Anfragen (05, 06, 15, 16) werden ab Werk **nie**
+ausgeführt, nur gezählt und mit Ausnahme 1 beantwortet – so bleiben alle Tests „keine Schreib-Anfrage“ gültig.
+
+**Schreiben (Stufe 4, nur mit ``schreiben_erlaubt``):** Funktion 16 mit 2 Registern an 41259, 40793–40801 (je das erste
+von zweien), sonst Ausnahme 2. Diese Register lesen sich danach als 0 (wie laut Berichten am Gerät). Bis ``rueckfall_s``
+nach dem letzten Schreiben gilt das **Fenster**, danach regelt der Nachbau wieder selbst; „selbst“ ist die eingestellte
+Akku-Leistung (31395 − 31393 aus ``werte``, plus = entladen):
+
+- 1438: wie selbst, begrenzt auf 0/kleinste … größte Leistung je Richtung;
+- 2289/2290: lädt/entlädt mit der **größten** Leistung der Richtung, höchstens ``geraet_max_w``. Eine offene Grenze
+  hieße also volle Leistung; ``zwang_max_w`` merkt sich die höchste, die je anlag – auch zwischen zwei Registern eines
+  Satzes. Damit prüft der Test die Schreibreihenfolge.
+
+Schalter für Geräte, die sich anders verhalten: ``folgt_nicht`` (nimmt alles an, tut nichts – wie bei 40151 = 802),
+``kein_netzladen`` (2289 lädt nicht aus dem Netz, ältere Firmware), ``kein_rueckfall`` (das Fenster gilt für immer),
+``offen_ist_null`` (Werte über ``geraet_max_w`` gelten als 0), ``ablehnen`` {Register: [Werte]} bzw. ``ablehnen_ab``
+(Watt-Werte ab dieser Größe) mit Ausnahme 3, ``ausnahme_schreiben`` (jedes Schreiben), ``stumm_nach`` n (nach n
+angenommenen Schreib-Anfragen keine Antwort mehr), ``stoss_w`` (Spitze für ``STOSS_S`` Sekunden nach 2290 → 1438),
+``zu_viel_w`` (hält sich beim Zwingen nicht an die Leistung).
 
 Einstellbar: ``versatz`` (−1 = das Gerät erwartet Register − 1, wie manche Quellen), ``geraet`` (Gerätenummer),
 ``nur_04`` (Register, die nur mit Funktion 04 antworten), ``still`` (Register ohne jede Antwort, wie ein Gerät,
@@ -14,8 +31,13 @@ from __future__ import annotations
 
 import asyncio
 import struct
+import time
 from typing import Any
 
+AUTOMATIK, LADEN, ENTLADEN = 1438, 2289, 2290
+ART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL = 41259, 40793, 40795, 40797, 40799, 40801
+SCHREIBBAR = (ART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)
+STOSS_S = 12.0
 NAN_U32, NAN_S32, NAN_ENUM = 0xFFFFFFFF, 0x80000000, 0x00FFFFFD
 
 
@@ -40,11 +62,85 @@ class Nachbau:
         self.offen = 0
         self.hoechstens_offen = 0
         self._server: asyncio.base_events.Server | None = None
+        self.zuruecksetzen_schreiben()
+
+    def zuruecksetzen_schreiben(self) -> None:
+        self.schreiben_erlaubt = self.folgt_nicht = self.kein_netzladen = False
+        self.kein_rueckfall = self.offen_ist_null = False
+        self.rueckfall_s, self.geraet_max_w = 300.0, 5000.0
+        self.ablehnen: dict[int, list[int]] = {}
+        self.ablehnen_ab = self.ausnahme_schreiben = self.stumm_nach = 0
+        self.stoss_w = self.zu_viel_w = 0.0
+        self.fenster: dict[int, int] = {}  # was gerade gilt, leer nach dem Rückfall
+        self.geschrieben_werte: list[tuple[int, int]] = []  # angenommen, in Reihenfolge
+        self.geschrieben_zeit: list[float] = []  # dazu die Zeit (monotonic)
+        self.zwang_max_w = 0.0  # höchste erzwungene Leistung, die je anlag
+        self._stoss_bis = 0.0
+
+    def fenster_gilt(self) -> bool:
+        if self.fenster and not self.kein_rueckfall and time.monotonic() - self.geschrieben_zeit[-1] >= self.rueckfall_s:
+            self.fenster = {}
+        return bool(self.fenster)
+
+    def _grenze(self, register: int) -> float:
+        w = self.fenster.get(register)
+        if w is None:
+            return self.geraet_max_w if register in (LADEN_MAX, ENTLADEN_MAX) else 0.0
+        if self.offen_ist_null and w > self.geraet_max_w:
+            return 0.0
+        return min(float(w), self.geraet_max_w)
+
+    def akku_w(self) -> float:
+        """Akku-Leistung (plus = entladen): eingestellt oder nach dem Fenster."""
+        selbst = float(self.werte.get(31395, 0)) - float(self.werte.get(31393, 0))
+        if not self.fenster_gilt() or self.folgt_nicht:
+            return selbst
+        if time.monotonic() < self._stoss_bis:
+            return self.stoss_w
+        art = self.fenster.get(ART, AUTOMATIK)
+        if art == LADEN:
+            if self.kein_netzladen:
+                return min(0.0, selbst)
+            return -(self.zu_viel_w or self._grenze(LADEN_MAX))
+        if art == ENTLADEN:
+            return self.zu_viel_w or self._grenze(ENTLADEN_MAX)
+        if selbst < 0:
+            return -min(max(-selbst, self._grenze(LADEN_MIN)), self._grenze(LADEN_MAX))
+        return min(max(selbst, self._grenze(ENTLADEN_MIN)), self._grenze(ENTLADEN_MAX))
+
+    def _schreiben(self, daten: bytes) -> bytes:
+        """Funktion 16 (nur mit ``schreiben_erlaubt``)."""
+        if len(daten) != 9:
+            return bytes([0x90, 3])
+        adr, anzahl, nbytes = struct.unpack(">HHB", daten[:5])
+        register = adr - self.versatz
+        if register not in SCHREIBBAR or anzahl != 2 or nbytes != 4:
+            return bytes([0x90, 2])
+        wert = struct.unpack(">I", daten[5:9])[0]
+        if self.ausnahme_schreiben:
+            return bytes([0x90, int(self.ausnahme_schreiben)])
+        if wert in self.ablehnen.get(register, ()) or (register != ART and self.ablehnen_ab and wert >= self.ablehnen_ab):
+            return bytes([0x90, 3])
+        self.fenster_gilt()
+        if register == ART and self.fenster.get(ART) == ENTLADEN and wert == AUTOMATIK and self.stoss_w:
+            self._stoss_bis = time.monotonic() + STOSS_S
+        self.geschrieben_werte.append((register, wert))
+        self.geschrieben_zeit.append(time.monotonic())
+        self.fenster[register] = wert
+        if self.fenster.get(ART) in (LADEN, ENTLADEN) and not self.folgt_nicht:
+            self.zwang_max_w = max(self.zwang_max_w, abs(self.akku_w()))
+        if self.stumm_nach and len(self.geschrieben_werte) >= self.stumm_nach:
+            self.stumm = True  # diese Antwort geht noch raus, danach keine mehr
+        return struct.pack(">BHH", 16, adr, 2)
 
     def zustand(self) -> dict[str, Any]:
         return {"anfragen": {str(k): v for k, v in sorted(self.anfragen.items())}, "schreiben": len(self.schreiben),
                 "verbindungen": self.verbindungen, "offen": self.offen, "hoechstens_offen": self.hoechstens_offen,
-                "versatz": self.versatz, "geraet": self.geraet}
+                "versatz": self.versatz, "geraet": self.geraet, "schreiben_erlaubt": self.schreiben_erlaubt,
+                "fenster_gilt": self.fenster_gilt(), "fenster": {str(k): v for k, v in sorted(self.fenster.items())},
+                "geschrieben_werte": [[r, v] for r, v in self.geschrieben_werte], "zwang_max_w": self.zwang_max_w,
+                "akku_w": self.akku_w(), "seit_schreiben_s": (round(time.monotonic() - self.geschrieben_zeit[-1], 1)
+                                                              if self.geschrieben_zeit else None)}
 
     async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
         self._server = await asyncio.start_server(self._verbindung, host, port)
@@ -61,6 +157,8 @@ class Nachbau:
         if funktion in (5, 6, 15, 16):
             adr = struct.unpack(">H", daten[:2])[0] if len(daten) >= 2 else -1
             self.schreiben.append((funktion, adr))
+            if funktion == 16 and self.schreiben_erlaubt:
+                return self._schreiben(daten)
             return bytes([funktion | 0x80, 1])
         if funktion not in (3, 4) or len(daten) != 4:
             return bytes([funktion | 0x80, 1])
@@ -68,11 +166,16 @@ class Nachbau:
         register = adr - self.versatz  # versatz −1: das Gerät nimmt Adresse = Register − 1
         if register in self.still:
             return None
+        if self.schreiben_erlaubt and register in SCHREIBBAR and register not in self.werte and anzahl == 2:
+            return struct.pack(">BBHH", funktion, 4, 0, 0)  # Schreib-Register lesen sich als 0
         if anzahl != 2 or register not in self.werte:
             return bytes([funktion | 0x80, 2])
         if (funktion == 3) == (register in self.nur_04):
             return bytes([funktion | 0x80, 1])
         roh = self.werte[register] & 0xFFFFFFFF
+        if register in (31393, 31395) and self.fenster_gilt():
+            w = self.akku_w()
+            roh = int(round(max(0.0, w if register == 31395 else -w)))
         return struct.pack(">BBHH", funktion, 4, roh >> 16, roh & 0xFFFF)
 
     async def _verbindung(self, r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:

@@ -67,6 +67,7 @@
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
           "wechselrichter": "Inverter (Fronius; other makes read-only – test)",
           "kostal_geraetetest": "Kostal device test (stage 4: writes briefly – test)",
+          "sma_geraetetest": "SMA device test (stage 4: writes briefly – test)",
           "aufraeumen": "Clean-up after the move from 1.x (overview only)"
         }
       },
@@ -929,6 +930,25 @@
           "kt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
           "kt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
         }
+      },
+      "sma_geraetetest": {
+        "title": "SMA device test (stage 4)",
+        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the SMA for the first time and forces at most **500 W**. It only writes the operating mode (41259) and the charge and discharge limits (40793–40801), never the setpoint (40149/40151), the reserve or other settings. Steps: automatic with open limits, block discharging, block charging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic, fallback without writing. 2.0 measures the battery power (31393/31395) and writes a log. Battery control stays on “Observe only”.\n\n**Before the test:** Switch off everything that writes to the inverter itself: your own automations, another Modbus program and forecast-based charging in the Sunny Home Manager. The result is clearest while the battery discharges at about 1 kW, e.g. in the evening with a fan heater.\n\n**Start:** first press **“Start SMA read probe”**, then within 10 minutes **“Start SMA device test”** (admins only). It only starts with state of charge 30–80 % and takes at most about 22 minutes with the defaults. **“Abort SMA device test”** stops immediately. The result is in the sensor **“SMA device test”** (attributes) and in the logbook. After the test, untick “Allow” and switch your automations back on.",
+        "data": {
+          "smt_erlaubt": "Allow the device test",
+          "smt_bestaetigt": "I am there during the test, and nothing else writes to the inverter",
+          "smt_netzladen": "Grid charging is allowed for me",
+          "smt_entladen": "Discharging at 500 W is allowed for me, also into the grid",
+          "smt_rueckfall": "Fallback time of the inverter",
+          "smt_schritt": "Duration per step"
+        },
+        "data_description": {
+          "smt_bestaetigt": "Your own writing automations, other Modbus programs and forecast-based charging in the Sunny Home Manager are off.",
+          "smt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
+          "smt_entladen": "If the house needs less than 500 W, the rest goes into the grid. Without the tick, 2.0 skips the step “Discharging 500 W”.",
+          "smt_rueckfall": "This long after the last write, the SMA regulates by itself again, about 5 minutes for one tester. The last step waits at most this long plus 2 minutes and measures the real time.",
+          "smt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
+        }
       }
     },
     "error": {
@@ -967,7 +987,9 @@
       "steuer_trocken_aktiv": "With the Kostal or SMA control entities only “Observe only” works for now (test stage 3: 2.0 writes nothing to the inverter).",
       "kt_nicht_kostal": "The device test only works with a Kostal with an address (dialog “Inverter”).",
       "kt_bestaetigen": "Please confirm that you are there and that nothing else controls the battery.",
-      "kt_wartezeit": "Please enter the timeout of the external control from the web portal."
+      "kt_wartezeit": "Please enter the timeout of the external control from the web portal.",
+      "smt_nicht_sma": "The device test only works with an SMA with an address (dialog “Inverter”).",
+      "smt_bestaetigen": "Please confirm that you are there and that nothing else writes to the inverter."
     }
   },
   "issues": {
@@ -1330,6 +1352,15 @@
           "fertig": "Finished",
           "abgebrochen": "Aborted"
         }
+      },
+      "sma_geraetetest": {
+        "name": "SMA device test",
+        "state": {
+          "bereit": "Ready",
+          "laeuft": "Running",
+          "fertig": "Finished",
+          "abgebrochen": "Aborted"
+        }
       }
     },
     "button": {
@@ -1362,6 +1393,12 @@
       },
       "kostal_geraetetest_stopp": {
         "name": "Abort Kostal device test"
+      },
+      "sma_geraetetest_start": {
+        "name": "Start SMA device test"
+      },
+      "sma_geraetetest_stopp": {
+        "name": "Abort SMA device test"
       }
     },
     "text": {
@@ -1458,10 +1495,10 @@
       "message": "Only administrators can reset everything."
     },
     "geraetetest_nur_admin": {
-      "message": "Only administrators can start the Kostal device test."
+      "message": "Only administrators can start the device test."
     },
     "geraetetest_nicht_moeglich": {
-      "message": "The Kostal device test does not start: {gruende}"
+      "message": "The device test does not start: {gruende}"
     }
   }
 }
