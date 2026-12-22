@@ -327,23 +327,26 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
       const T = Date.parse("2026-12-18T13:00:00+01:00"), h = (rp, fill, hoch, raw = {}) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._rp = rp; k._card = { classList: { contains: (x) => x === "fill" && fill } }; k._rpRow = { box: { getBoundingClientRect: () => ({ height: hoch }) } }; return k._haelt(); };
       gleich("Zeichnung hält: Rückblick, Leiste klappt zu, Leiste zu, ohne Füll-Modus, Neo2", [h({}, true, 38), h(null, true, 12), h(null, true, 0), h(null, false, 12), h(null, true, 12, { design: "neo2" })], [true, true, false, false, false]);
     }
-    { // Mond am Horizont: Uhrzeit und Schild weichen aus. Stößt die Uhrzeit ans Schild, blendet sie sich aus; das Schild bleibt neben dem Sonnenknoten
+    { // Mond am Horizont: Uhrzeit und Schild weichen aus. Stößt die Uhrzeit ans Schild, blendet sie sich aus; das Schild bleibt neben dem Ring des Sonnenknotens
       const T = Date.parse("2026-12-18T16:40:00+01:00");
-      const el = (x, y, text, an, breite = 34) => ({ textContent: text, style: {}, an: "unberührt", setAttribute() {}, getAttribute: (n) => ({ x: String(x), y: String(y), "text-anchor": an })[n], getComputedTextLength() { return this.an === false ? 0 : breite; } });
-      // hohe Darstellung am Handy: Himmel von 64 bis 336, Hausmitte 200. std: Stunden nach 16:40, x: Mitte des Schilds
-      const lage = (std, x, { frei = [80, 80], mitte = false, weg = false, b = 93 } = {}) => {
+      const el = (x, y, text, an, breite = 34) => ({ textContent: text, style: { display: "" }, setAttribute() {}, getAttribute: (n) => ({ x: String(x), y: String(y), "text-anchor": an })[n], getComputedTextLength() { return this.style.display === "none" ? 0 : breite; } });
+      // hohe Darstellung am Handy: Himmel von 64 bis 336, Hausmitte 200. std: Stunden nach 16:40, x: Mitte des Schilds, b: gezeichnete Breite
+      const bau = (std, x, { mitte = false, b = 60, zu = false } = {}) => {
         const k = karte(T, T + 15 * STD, T + 23.6 * STD); k._dtC = { day: new Date(2026, 11, 18).getTime(), rise: T - 9 * STD, set: T - 0.3 * STD }; Date.now = () => T + std * STD;
-        k._G = { W: 400, wide: false, f: { tiny: 10.5 } }; k._arcQ = { x0: 64, y0: 92, cx: 200, cy: -60, x1: 336, y1: 92 };
-        const p = k._pg = k._pageAt(Date.now()), S = { n: p.n, page: p, moonR: 11, lit: [], litClip: el(), halo: el(), riseT: el(64, mitte ? 83 : 105, "↓ 16:22", mitte ? "middle" : "start"), setT: el(336, mitte ? 83 : 105, "07:40 ↑", mitte ? "middle" : "end"), nv: { lbl: el(x, 105, "Battery empty · grid", "middle", b) }, nvLeg: null };
-        S.schild = x == null ? null : { x, y: 105, w: b * 1.25, haus: 24, frei }; if (weg) S.setT.an = false;
-        k._txt = k._paintMoonText = () => {}; k._attr = (e, n, v) => { if (e && n === "transform") e.t = parseFloat(v.slice(10)); }; k._show = (e, v) => { if (e) e.an = v; };
-        k._paintMarks(S, 0, 0); if (weg) { S.setT.an = true; k._paintMarks(S, 0, 0); }
-        return { unter: S.riseT.an, auf: S.setT.an, schild: [x + S.nv.lbl.t - b / 2, x + S.nv.lbl.t + b / 2].map(Math.round), t: S.setT.t };
+        k._G = { W: 400, wide: false, f: { tiny: 10.5 }, pv: { x: 200, y: 142, r: 44, rw: 6 } }; k._arcQ = { x0: 64, y0: 92, cx: 200, cy: -60, x1: 336, y1: 92 };
+        const p = k._pg = k._pageAt(Date.now()), y = mitte ? 83 : 105, S = { n: p.n, page: p, moonR: 11, lit: [], litClip: el(), halo: el(), riseT: el(64, y, "↓ 16:22", mitte ? "middle" : "start"), setT: el(336, y, "07:40 ↑", mitte ? "middle" : "end"), nv: { lbl: el(x, 105, "Schild", "middle", b) }, nvLeg: null };
+        S.schild = x == null ? null : { x, y: 105, w: b * 1.25, haus: 24, frei: [50, 50] }; if (zu) S.riseT.style.display = S.setT.style.display = "none";
+        k._txt = k._paintMoonText = () => {}; k._attr = (e, n, v) => { if (e && n === "transform") e.t = parseFloat(v.slice(10)); };
+        k._paintMarks(S, 0, 0);
+        return { k, S, an: () => [S.riseT, S.setT].map((e) => e.style.display !== "none"), lage: () => [S.schild.x + S.nv.lbl.t - b / 2, S.schild.x + S.nv.lbl.t + b / 2].map(Math.round) };
       };
-      gleich("Uhrzeit und Schild: wenig Platz, viel Platz, kein Schild, Mond schon oben", [lage(0, 143.7, { frei: [5, 80] }), lage(0, 143.7), lage(0, null), lage(5, 143.7, { frei: [5, 80] })].map((q) => q.unter), [false, true, "unberührt", true]);
-      gleich("Schild am Abend und am Morgen: neben Mond und Sonnenknoten", [lage(-0.29, 117.2).schild, lage(14.99, 282.8).schild], [[80, 173], [227, 320]]);
-      gleich("Schild bleibt stehen, wenn der Mond nicht im Weg ist", [lage(12.5, 262, { b: 60 }).schild, lage(14.9, 262, { b: 60 }).schild], [[232, 292], [232, 292]]);
-      gleich("Breite einer ausgeblendeten Uhrzeit wird nachgemessen", lage(14.4, 262, { mitte: true, weg: true }).t, lage(14.4, 262, { mitte: true }).t);
+      gleich("Uhrzeit des Untergangs: Schild nah, Schild weiter weg, kein Schild, Mond schon oben", [bau(0, 146), bau(0, 170), bau(0, null), bau(5, 146)].map((q) => q.an()[0]), [false, true, true, true]);
+      gleich("Uhrzeit des Aufgangs am Morgen: Schild nah, Schild weiter weg", [bau(14.9, 262), bau(14.9, 262, { b: 20 })].map((q) => q.an()[1]), [false, true]);
+      gleich("Langes Schild am Abend und am Morgen: neben dem Mond, nicht auf dem Ring", [bau(-0.29, 117.2, { b: 93 }).lage(), bau(14.99, 282.8, { b: 93 }).lage()], [[75, 168], [232, 325]]);
+      gleich("Schild bleibt stehen, wenn der Mond nicht im Weg ist", [bau(12.5, 262).lage(), bau(14.9, 262).lage()], [[232, 292], [232, 292]]);
+      { const q = bau(-0.29, null, { b: 93 }); q.S.schild = { x: 117.2, y: 105, w: 116, haus: 24, frei: [0, 50] }; q.k._nightRow(q.S); gleich("Neues Schild steht gleich richtig, ohne auf den nächsten Schritt des Monds zu warten", q.lage(), [75, 168]); }
+      { const q = bau(5, 136), s = () => { q.k._nightRow(q.S); return q.an()[0]; }, f = [q.an()[0]]; for (const x of [130, 136, 131, 136, 145]) { q.S.schild.x = x; f.push(s()); } gleich("Uhrzeit blinkt nicht, wenn das Schild leicht hin und her wandert", f, [true, false, false, false, false, true]); }
+      gleich("Breite einer ausgeblendeten Uhrzeit stimmt trotzdem", bau(14.4, 262, { mitte: true, zu: true }).S.setT.t, bau(14.4, 262, { mitte: true }).S.setT.t);
     }
     { // Prognose-Summe nur mit Himmel und Tageskurve
       const T = Date.parse("2026-12-18T13:00:00+01:00"), segs = [{ t0: T - 2 * STD, wh: 9000 }, { t0: T, wh: 6000 }], sum = (raw) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._fcData = { segs }; k._fcSums(); return k._fcDayWh; };

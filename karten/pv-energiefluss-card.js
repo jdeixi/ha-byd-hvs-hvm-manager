@@ -3564,7 +3564,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     const lo = Math.floor(this._cam);
     for (const n of lo === this._cam ? [lo] : [lo, lo + 1]) {
       const S = this._pgs[((n % 2) + 2) % 2];
-      if (S.n !== n) { S.n = n; S.page = this._pageByN(n); S.sig = null; this._paintPage(S); }
+      if (S.n !== n) { S.n = n; S.page = this._pageByN(n); S.sig = S.mond = S.aus = null; this._paintPage(S); }
     }
     for (const S of this._pgs) {
       const d = S.n == null ? 9 : S.n - this._cam, on = Math.abs(d) < 0.999;
@@ -3736,6 +3736,45 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     this._wxAnim = Math.round(toCl * 4) > 0 || !!toFog || !!toPre || X.e !== toE || cloud !== toCl || fog !== toFog || X.pre !== toPre;
   }
   // Sonne bzw. Mond einer Seite, der zurückgelegte Bogen und im Rückblick ein blasser Ring bei jetzt
+  // Zeile unter der Nacht: Uhrzeiten, Legende und Schild machen Platz, solange der Mond am Horizont steht (am Tag wie bisher).
+  // Läuft mit jedem Schritt des Monds und gleich nach jedem Zeichnen der Nacht, damit ein neues Schild nie erst falsch steht
+  _nightRow(S) {
+    const G = this._G, Q = this._arcQ, N = G.pv, R = S.moonR, fs = G.f.tiny, [bx, by, u] = S.mond || [0, 0, 0], c = S.schild, lbl = S.nv && S.nv.lbl;
+    const ly = Number(S.riseT.getAttribute("y")), mid = S.riseT.getAttribute("text-anchor") === "middle";
+    // Breite je Text nur einmal messen, auch wenn er gerade ausgeblendet ist (dann mäße der Browser 0)
+    const wd = (e) => {
+      const k = e.textContent;
+      if (e._wk === k && e._w) return e._w;
+      const aus = e.style.display === "none";
+      if (aus) e.style.display = "";
+      e._w = k ? e.getComputedTextLength() : 0; e._wk = k;
+      if (aus) e.style.display = "none";
+      return e._w;
+    };
+    // wie tief der Mond in eine Zeile reicht (weich), und wie weit sie ausweichen muss, damit sie neben ihm steht
+    const tief = (y) => (S.mond ? efnClamp((by + R - (y - fs - 10)) / 8, 0, 1) : 0), low = tief(ly);
+    const lx = low && u < 0.5 ? low * Math.max(0, bx + R + 5 - (Q.x0 - (mid ? wd(S.riseT) / 2 : 0))) : 0;
+    const rx = low && u >= 0.5 ? low * Math.max(0, Q.x1 + (mid ? wd(S.setT) / 2 : 0) - (bx - R - 5)) : 0;
+    const right = (e) => e === S.setT || (e === S.nvLeg && Number(e.getAttribute("x")) > G.W / 2);
+    for (const e of [S.riseT, S.setT, S.nvLeg]) if (e) this._attr(e, "transform", `translate(${efnF(right(e) ? -rx : lx)} 0)`);
+    // Das Schild weicht nur so weit aus, wie der Mond es braucht, und nie bis auf den Ring des Sonnenknotens (sx: nach rechts positiv)
+    let sx = 0, aus = [false, false];
+    if (c) {
+      const b = (wd(lbl) || c.w) / 2, tc = tief(c.y);
+      if (tc && c.x > G.W / 2 === u >= 0.5) {
+        const dy = N.y - c.y - fs * 0.15, ring = Math.sqrt(Math.max(0, (N.r + N.rw / 2) ** 2 - dy * dy)) + 1;
+        const max = Math.max(0, Math.abs(c.x - G.W / 2) - b - Math.max(c.haus, ring));
+        sx = u < 0.5 ? efnClamp(tc * (bx + R + 5 - (c.x - b)), 0, max) : -efnClamp(tc * (c.x + b - (bx - R - 5)), 0, max);
+      }
+      // Stößt eine Uhrzeit ans Schild, bleibt das Schild (der Aufgang steht auch bei „Sonne“). Wieder da ist sie erst mit etwas mehr Platz, sonst blinkt sie
+      const eng = (platz, i) => platz < (S.aus && S.aus[i] ? 14 : 4);
+      aus = mid ? [c.frei[0] <= 0, c.frei[1] <= 0] : [eng(c.x + sx - b - (Q.x0 + lx + wd(S.riseT)), 0), eng(Q.x1 - rx - wd(S.setT) - (c.x + sx + b), 1)];
+    }
+    if (lbl) this._attr(lbl, "transform", `translate(${efnF(sx)} 0)`);
+    this._show(S.riseT, !aus[0]); this._show(S.setT, !aus[1]);
+    if (!S.aus || S.aus[0] !== aus[0] || S.aus[1] !== aus[1]) S.moonBox = null; // der Text am Mond sucht sich einen neuen Platz
+    S.aus = aus;
+  }
   _paintMarks(S, pvFrac, cloud) {
     const G = this._G, Q = this._arcQ, c = this._config, p = S.page, n0 = this._pg.n, now = Date.now(), t = this._viewT();
     const [a, b] = p.kind === "night" ? [p.a, p.b] : [p.rise, p.set], frac = (x) => (x - a) / (b - a);
@@ -3769,29 +3808,8 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
         S.moonBox = null;
       }
     }
-    // Uhrzeiten der Nacht machen Platz, solange der Mond am Horizont steht (am Tag wie bisher)
-    if (p.kind === "night") {
-      const R = S.moonR, ly = Number(S.riseT.getAttribute("y")), mid = S.riseT.getAttribute("text-anchor") === "middle";
-      // Breite je Text nur einmal messen (ausgeblendet misst der Browser 0, das gilt nicht)
-      const wd = (e) => { const k = e.textContent; if (e._wk !== k || !e._w) { e._wk = k; e._w = k ? e.getComputedTextLength() : 0; } return e._w; };
-      // wie tief der Mond in die Zeile der Uhrzeiten reicht (weich), und wie weit die Zeile ausweichen muss, damit sie neben ihm steht
-      const tief = (y) => (moon ? efnClamp((by + R - (y - G.f.tiny - 10)) / 8, 0, 1) : 0), low = tief(ly);
-      const lx = low && u < 0.5 ? low * Math.max(0, bx + R + 5 - (Q.x0 - (mid ? wd(S.riseT) / 2 : 0))) : 0;
-      const rx = low && u >= 0.5 ? low * Math.max(0, Q.x1 + (mid ? wd(S.setT) / 2 : 0) - (bx - R - 5)) : 0;
-      const right = (e) => e === S.setT || (e === S.nvLeg && Number(e.getAttribute("x")) > G.W / 2);
-      for (const e of [S.riseT, S.setT, S.nvLeg]) if (e) this._attr(e, "transform", `translate(${efnF(right(e) ? -rx : lx)} 0)`);
-      // Das Schild weicht nur so weit aus, wie der Mond es braucht, und nie über den Sonnenknoten
-      const c = S.schild, tc = c ? tief(c.y) : 0;
-      let sx = 0; // nach rechts positiv
-      if (tc && c.x > G.W / 2 === u >= 0.5) {
-        const b = (wd(S.nv.lbl) || c.w) / 2, max = Math.max(0, Math.abs(c.x - G.W / 2) - c.haus - b);
-        sx = u < 0.5 ? efnClamp(tc * (bx + R + 5 - (c.x - b)), 0, max) : -efnClamp(tc * (c.x + b - (bx - R - 5)), 0, max);
-      }
-      if (S.nv) this._attr(S.nv.lbl, "transform", `translate(${efnF(sx)} 0)`);
-      // Stößt eine verschobene Uhrzeit in derselben Zeile ans Schild, bleibt das Schild
-      S.weg = mid ? [0, 0] : [lx - sx, rx + sx];
-      if (c) { this._show(S.riseT, c.frei[0] > S.weg[0]); this._show(S.setT, c.frei[1] > S.weg[1]); }
-    }
+    S.mond = moon ? [bx, by, u] : null;
+    if (p.kind === "night") this._nightRow(S);
     this._paintMoonText(S, moon && !this._rp && S.n === n0, bx, by); // erst jetzt: Uhrzeiten und Schild stehen, wo sie hingehören
     const un = p.flat ? -1 : frac(now), here = !!this._rp && un >= 0 && un <= 1;
     this._show(S.ghost, here);
@@ -3952,13 +3970,11 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       this._attr(V.mark, "x1", efnF(x)); this._attr(V.mark, "x2", efnF(x)); this._attr(V.mark, "y1", efnF(Y(te ? res : 100))); this._attr(V.mark, "y2", efnF(Q.y0 + 3));
       this._attr(V.mark, "stroke", te ? col.grid : col.battery);
       this._show(V.mark, true); this._show(V.lbl, true);
-      // Handy und lange Uhrzeiten: Stößt das Schild an die Zeit am Rand, bleibt das Schild (der Aufgang steht auch bei „Sonne“)
       S.schild = { x: lx, y: ly, w, haus: keep - w / 2, frei: [lx - w / 2 - Q.x0 - uhr * 0.8, Q.x1 - uhr * 0.8 - lx - w / 2] };
-      const [wl, wr] = S.weg || [0, 0];
-      this._show(S.riseT, S.schild.frei[0] > wl); this._show(S.setT, S.schild.frei[1] > wr);
       if (S.nvLeg && lx - w / 2 < lgx + fs * 27) this._attr(S.nvLeg, "x", efnF(Q.x1 - uhr - fs * 23));
     }
     this._show(S.nvLeg, past.length > 1);
+    this._nightRow(S);
     // Verbrauch
     // Akku ohne Zähler im Energie-Dashboard: Sein Anteil fehlte im Verbrauch, dann lieber keine Linie
     const e = this._energy, hp = (e && !e.has.bat ? [] : this._curvePts()).filter((p) => p.t >= nt.a && p.t < end && p.home != null);

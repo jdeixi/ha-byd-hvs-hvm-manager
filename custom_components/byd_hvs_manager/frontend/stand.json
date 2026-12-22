@@ -3,7 +3,7 @@
  "tag": "v1.71.4",
  "paket": "HA BYD HVS/HVM Logger – Karten",
  "version": "1.71.4",
- "stempel": "e7162ddfda",
+ "stempel": "f4c43e3ec4",
  "dateien": {
   "akku-bilanz-card.js": "845ef04363d6afa5",
   "akku-steuerung-card.js": "b8fa7804ae2df0b4",
@@ -12,10 +12,10 @@
   "dashboard-energiefluss.js": "2374d8747bfd1dc7",
   "daten-import-card.js": "3447e71d62f1d961",
   "ha-byd-hvs-hvm-logger-blueprints.js": "ab734aaa0bfde59d",
-  "ha-byd-hvs-hvm-logger.js": "a457ed02102c52f5",
+  "ha-byd-hvs-hvm-logger.js": "a3d2fcbca2e0a9f2",
   "mppt-heatmap-card.js": "3dbb7403d9a6ab3e",
   "pv-auswertung-neo-card.js": "046261f0913569af",
-  "pv-energiefluss-card.js": "2e00189e83fae8b4",
+  "pv-energiefluss-card.js": "de4cc6ccca906644",
   "pv-statistik-card.js": "c9ed1e5279af1a26",
   "reiter-card.js": "520df954b29f4d56",
   "sonnen-vorschau-card.js": "0a2277ce338ae93d"
