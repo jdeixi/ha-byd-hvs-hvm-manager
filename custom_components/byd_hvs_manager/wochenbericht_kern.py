@@ -171,8 +171,9 @@ class Wochenbericht:
         if ende and w.jetzt().timestamp() - int(ende[0]) < NACHLAUF:
             return True
         # 2.0: Dieser Anstieg hat das Ziel erreicht und das Laden gerade beendet – die Akku-Steuerung kam im selben Ereignis
-        # vor dem Bericht dran, ``e`` steht noch nicht im Merker. Erkennbar daran, dass der Modus jünger ist als dieser
-        # Ladestand („Entladen“ endet nie durch einen Anstieg). Der Blueprint kennt den Fall nicht.
+        # vor dem Bericht dran, ``e`` steht noch nicht im Merker (neuere Home Assistant, zum Beispiel 2026.12, stellen das
+        # Ereignis des Moduswechsels hinten an; 2024.11 liefert es sofort). Erkennbar daran, dass der Modus jünger ist als
+        # dieser Ladestand („Entladen“ endet nie durch einen Anstieg). Der Blueprint kennt den Fall nicht.
         m, s = w.geaendert(self.r.modus), w.geaendert(self.r.soc)
         return a.id == "soc" and m is not None and s is not None and m > s
 
