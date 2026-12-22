@@ -1,6 +1,6 @@
 # Änderungen
 
-## 2.0.0b17 (in Arbeit)
+## 2.0.0b17 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
 App Frontend-Cache zurücksetzen), damit die Karte „PV-Energiefluss“ 0.3.0 und die drei neuen Karten kommen. Im Dashboard
