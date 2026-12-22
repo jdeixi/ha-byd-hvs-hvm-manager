@@ -80,6 +80,10 @@ Behoben:
   Akku-Modus verloren gehen. Jetzt bleibt er erhalten.
 - Kostal und SMA, Teststufe 3: „Alles zurücksetzen“ endete mit „nicht alles zurückgesetzt: Wechselrichter“, wenn du den
   Test-Steuermodus vorher von Hand umgestellt hattest. Er schreibt nichts und zählt jetzt nicht mehr mit.
+- Kostal und SMA, Teststufe 3: Stand das Vollladen auf „Aktiv“, meldete 2.0 „Lädt jetzt aus dem Netz auf 100 %“, obwohl der
+  Wechselrichter keinen Befehl bekam. Der Akku-Modus blieb danach auf „Laden aus Netz“ stehen. Jetzt erinnert 2.0 dich nur
+  daran, dass der Akku wieder einmal voll werden soll (Anleitung: „Andere Wechselrichter“). Den Gerätetest sperrt diese
+  Erinnerung nicht.
 - Hast du das Skript nach „Automatik“ angehalten, während 2.0 darauf wartete, blieb ein schon gewählter neuer Akku-Modus bis
   zu 5 Minuten liegen. Jetzt kommt er gleich dran.
 

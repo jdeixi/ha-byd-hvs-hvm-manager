@@ -75,6 +75,10 @@ TEXTE = {
         "erinnern": "Der Akku war seit {tage} nicht voll (eingestellt: {alle}). Einmal auf 100 % laden – dann "
                     "stimmt der Ladestand des BMS wieder am besten. Das geht mit der Akku-Steuerung („Laden aus Netz“, Ziel "
                     "100 %) oder automatisch mit der Stufe „Aktiv“.",
+        "erinnern_ohne": "Der Akku war seit {tage} nicht voll (eingestellt: {alle}). Einmal auf 100 % laden – dann "
+                         "stimmt der Ladestand des BMS wieder am besten. Der BYD HVS/HVM Manager kann deinen "
+                         "Wechselrichter noch nicht steuern: Voll wird der Akku nur durch die Sonne oder durch eine "
+                         "Funktion des Wechselrichters.",
         "nicht": "fällig (seit {tage} nicht voll), heute nicht gestartet: {grund}",
         "g_laeuft": "läuft schon",
         "g_modus": "Akku-Modus „{modus}“",
@@ -109,6 +113,9 @@ TEXTE = {
         "erinnern": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
                     "state of charge of the BMS is at its most accurate again. You can do this with the battery control "
                     "(“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.",
+        "erinnern_ohne": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
+                         "state of charge of the BMS is at its most accurate again. BYD HVS/HVM Manager cannot control "
+                         "your inverter yet: only the sun or a function of the inverter fills the battery.",
         "nicht": "due (not full for {tage}), not started today: {grund}",
         "g_laeuft": "already running",
         "g_modus": "battery mode “{modus}”",
@@ -162,6 +169,8 @@ class VollladenEinstellungen:
     ankuendigen: Any = 3  # Stunden vor der Prüfzeit (0 = nie)
     sprache: str = "de"
     link: str = ""  # Seite mit der Akku-Steuerungs-Karte für die Meldung (z. B. /lovelace/steuerung), leer = ohne
+    # nur 2.0 (Z-132): Kostal, SMA, Sungrow – 2.0 schreibt nichts an den Wechselrichter, es lüde also niemand. „Aktiv“ erinnert dann nur
+    ohne_steuerung: bool = False
 
 
 @dataclass(frozen=True)
@@ -336,6 +345,8 @@ class Vollladen:
         voll_soc = float(self.e.voll_soc)
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         stufe = w.zustand(r.stufe)
+        if self.e.ohne_steuerung and stufe == AKTIV:
+            stufe = ERINNERN
         eingriff = w.zustand(r.eingriff) == "on"
         modus = w.zustand(r.modus)
         soc = zahl(w.zustand(r.soc), -1)
@@ -414,7 +425,7 @@ class Vollladen:
             yield Logbuch(t["log"], t["ausgesetzt"].format(tage=self._tage(seit_tagen), bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
             return
         if stufe == ERINNERN:
-            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern"].format(tage=self._tage(seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage))))
+            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern_ohne" if self.e.ohne_steuerung else "erinnern"].format(tage=self._tage(seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage))))
             return
         halten = self._an(w, r.halten, "on")
         if eingriff or modus != AUTOMATIK or halten or gesperrt:

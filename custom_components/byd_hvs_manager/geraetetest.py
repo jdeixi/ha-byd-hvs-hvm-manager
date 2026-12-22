@@ -132,9 +132,7 @@ class Geraetetest:
 
     def _aktiv(self) -> list[str]:
         """Funktionen der Akku-Steuerung auf „Aktiv“ (dann startet bzw. läuft der Test nicht)."""
-        rt = self.entry.runtime_data
-        return [k for k, (attr, _f) in FK.FUNKTIONEN.items()
-                if getattr(getattr(rt, attr, None), "stufe", None) == FK.AKTIV]
+        return FK.aktive(self.entry.runtime_data)
 
     async def _verbindung_lesen(self, namen: tuple[str, ...]) -> tuple[dict[str, Any], list[str], str | None]:
         _t, host, port, geraet = self.wr.ziel

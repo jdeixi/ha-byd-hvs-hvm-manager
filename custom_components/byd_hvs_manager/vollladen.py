@@ -19,12 +19,16 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
 from . import altbestand
 from . import vollladen_kern as VL
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
-from .const import (CONF_KNOEPFE_LINK, CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, STEUER_ROLLEN, STUFE_AUS, VOLLLADEN_EINSTELLUNGEN,
-                    VOLLLADEN_GEMEINSAM, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT, VOLLLADEN_ROLLEN)
+from .const import (CONF_KNOEPFE_LINK, CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, CONF_WR_TYP, DOMAIN, STEUER_ROLLEN, STUFE_AUS,
+                    VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_GEMEINSAM, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT, VOLLLADEN_ROLLEN,
+                    WR_LESEN_TYPEN)
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,7 +71,17 @@ def neuer_versuch_tage(options: dict[str, Any]) -> Any:
     return vollladen_einstellungen(options, None).neuer_versuch
 
 
-def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -> VL.VollladenEinstellungen:
+def ohne_steuerung(hass: HomeAssistant, options: dict[str, Any]) -> bool:
+    """Kostal, SMA oder Sungrow gewählt und kein anderer Speicher-Steuermodus eingetragen: 2.0 schreibt nichts an den
+    Wechselrichter (Z-132). Mit einem fremden Steuermodus (z. B. fronius_modbus neben einem SMA) steuert 2.0 wie sonst."""
+    if options.get(CONF_WR_TYP) not in WR_LESEN_TYPEN:
+        return False
+    sm = str(options.get("st_steuermodus") or "").strip()
+    eintrag = er.async_get(hass).async_get(sm) if sm else None
+    return not sm or (eintrag is not None and eintrag.platform == DOMAIN)
+
+
+def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None, ohne: bool = False) -> VL.VollladenEinstellungen:
     e: dict[str, Any] = {}
     for opt, (feld, vorgabe) in VOLLLADEN_EINSTELLUNGEN.items():
         try:
@@ -76,7 +90,7 @@ def vollladen_einstellungen(options: dict[str, Any], sprache_code: str | None) -
             x = float(vorgabe)
         e[feld] = _zahl(x)
     return VL.VollladenEinstellungen(**e, pruefzeit=pruefzeit(options), sprache=sprache(sprache_code),
-                                     link=str(options.get(CONF_KNOEPFE_LINK) or "").strip())
+                                     link=str(options.get(CONF_KNOEPFE_LINK) or "").strip(), ohne_steuerung=ohne)
 
 
 class VollladenTreiber(AusloeserTreiber):
@@ -89,12 +103,17 @@ class VollladenTreiber(AusloeserTreiber):
     def stufe(self) -> str:
         return stufe(self.entry.options, CONF_VOLLLADEN_STUFE)
 
+    @property
+    def nur_erinnern(self) -> bool:
+        """Ohne steuerbaren Wechselrichter (Kostal, SMA, Sungrow) erinnert der Wächter nur, auch bei „Aktiv“ (Z-132)."""
+        return self.kern is not None and self.kern.e.ohne_steuerung
+
     def alte(self) -> list[str] | None:
         return altbestand.alte_vollladen(self.hass, self.entry.options)
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_KNOEPFE_LINK, *VOLLLADEN_GEMEINSAM, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
+        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_KNOEPFE_LINK, CONF_WR_TYP, "st_steuermodus", *VOLLLADEN_GEMEINSAM, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:
@@ -104,7 +123,7 @@ class VollladenTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Vollladen: Entitäten im Dialog unvollständig – der Wächter bleibt aus")
             return False
-        self._kern_setzen(VL.Vollladen(r, vollladen_einstellungen(o, self.hass.config.language)))
+        self._kern_setzen(VL.Vollladen(r, vollladen_einstellungen(o, self.hass.config.language, ohne_steuerung(self.hass, o))))
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:

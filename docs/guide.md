@@ -274,6 +274,10 @@ a test: state of charge and power. It writes nothing to the inverter (only excep
 [SMA](#sma) and [Kostal](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal
 or Sungrow is still open.
 
+**A reminder to charge fully** already works with Kostal and SMA: create the helpers on the **Control** tab, choose the stage
+**Active** under **Configure → Full charge**, then set "Full charge" in the card to **Remind** and enter the number of days.
+If the battery has not been full for that long, a message arrives at the check time. 2.0 cannot charge it there.
+
 **Test status:** Reading, "Observe only" and the device test have run on a real Kostal Plenticore and a real SMA Sunny
 Tripower Smart Energy. Reading a Sungrow has so far only been tried with a simulated device.
 
@@ -404,7 +408,8 @@ what 2.0 would send to the inverter.
    to …".
 5. Finally press **Stop now**. While only observing, the mode does not end by itself.
 
-Leave all control functions on "Observe only". If external battery control on the Kostal is not set to "Modbus", the
+Leave the other control functions on "Observe only". The only exception is the full charge: it may
+[remind you](#other-inverters-test). If external battery control on the Kostal is not set to "Modbus", the
 logbook adds that the inverter would ignore the command.
 
 #### Kostal device test (stage 4, test)

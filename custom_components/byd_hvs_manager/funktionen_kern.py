@@ -109,6 +109,17 @@ WR_FRONIUS = "fronius"
 WR_OHNE_UEBERSETZER: tuple[tuple[str, ...], ...] = (("st_steuermodus",),)
 
 
+def aktive(laufzeit: Any) -> list[str]:
+    """Funktionen auf „Aktiv“ – solange startet kein Gerätetest. ``laufzeit``: runtime_data des Eintrags. Ein Vollladen, das
+    ohne steuerbaren Wechselrichter nur erinnert (Z-132), zählt nicht: Es stellt weder Akku-Modus noch Wechselrichter um."""
+    erg = []
+    for schluessel, (attr, _felder) in FUNKTIONEN.items():
+        t = getattr(laufzeit, attr, None)
+        if getattr(t, "stufe", None) == AKTIV and not getattr(t, "nur_erinnern", False):
+            erg.append(schluessel)
+    return erg
+
+
 def wr_fehlt(schluessel: str, options: dict[str, Any], gibt_es: Callable[[str], bool],
              rollen: tuple[tuple[str, ...], ...] | None = None) -> bool:
     """Fehlt der Funktion eine Entität, die nur ein Fronius liefert? ``gibt_es(entity_id)``: Zustand vorhanden;

@@ -278,6 +278,10 @@ Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung testwe
 [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow wirklich
 steuert, ist noch offen.
 
+**Ans Vollladen erinnern** kann 2.0 mit Kostal und SMA schon: Im Reiter **Steuerung** die Helfer anlegen, unter
+**Konfigurieren → Vollladen** die Stufe **Aktiv** wählen, dann in der Karte bei „Vollladen“ **Erinnern** und die Zahl der
+Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Laden kann 2.0 ihn dort nicht.
+
 **Stand der Tests:** Lesen, „Nur beobachten“ und der Gerätetest liefen schon an einem echten Kostal Plenticore und einem
 echten SMA Sunny Tripower Smart Energy. Das Lesen eines Sungrow ist bisher nur an einem nachgebauten Gerät ausprobiert.
 
@@ -408,7 +412,8 @@ was 2.0 an den Wechselrichter schicken würde.
    Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen. Die Karte zeigt „Würde aus dem Netz auf … laden“.
 5. Zum Schluss **Jetzt beenden** drücken. Von selbst endet der Modus beim Beobachten nicht.
 
-Lass alle Funktionen der Steuerung auf „Nur beobachten“. Steht die externe Batteriesteuerung am Kostal nicht auf
+Lass die anderen Funktionen der Steuerung auf „Nur beobachten“. Einzige Ausnahme ist das Vollladen: Es darf
+[dich erinnern](#andere-wechselrichter-test). Steht die externe Batteriesteuerung am Kostal nicht auf
 „Modbus“, sagt das Logbuch dazu, dass der Wechselrichter den Befehl ignorieren würde.
 
 #### Kostal-Gerätetest (Stufe 4, Test)

@@ -133,9 +133,7 @@ class GeraetetestSma:
 
     def _aktiv(self) -> list[str]:
         """Funktionen der Akku-Steuerung auf „Aktiv“ (dann startet bzw. läuft der Test nicht)."""
-        rt = self.entry.runtime_data
-        return [k for k, (attr, _f) in FK.FUNKTIONEN.items()
-                if getattr(getattr(rt, attr, None), "stufe", None) == FK.AKTIV]
+        return FK.aktive(self.entry.runtime_data)
 
     async def _lesen(self, namen: tuple[str, ...]) -> tuple[dict[str, Any], str | None]:
         """Nur lesen, eine Verbindung. → (Werte, Fehler-Code)"""
