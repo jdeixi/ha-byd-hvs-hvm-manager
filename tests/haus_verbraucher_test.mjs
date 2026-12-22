@@ -31,6 +31,7 @@ const tag = (y, m, d, tz = TZ) => { const a = vbMonthStart(k(y, m), tz), want = 
 const tage = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 const reihe = (y1, m1, d1, y2, m2, d2, f) => { const o = []; for (let q = k(y1, m1); q <= k(y2, m2); q++) { const y = Math.floor(q / 12), m = (q % 12) + 1; for (let d = q === k(y1, m1) ? d1 : 1; d <= (q === k(y2, m2) ? d2 : tage(y, m)); d++) o.push({ start: tag(y, m, d), change: typeof f === "function" ? f(y, m, d) : f }); } return o; };
 const O = (l = "de", x = {}) => ({ ...vbAnzeige({ locale: { language: l }, config: { country: "AT", currency: "EUR", ...x } }, {}) });
+gleich("Rundungsrest unter null: kein „−0 kWh“, echte Werte unverändert", [-1e-15, -0.04, 0, 0.05, 7.9, -0.3].map((v) => glatt(vbKwh(v, O()))), ["0 kWh", "0 kWh", "0 kWh", "0,1 kWh", "7,9 kWh", "−0,3 kWh"]);
 
 // ---- 1) Zeit: Monate in Ortszeit, Zeitumstellung, laufender Zeitraum ----
 gleich("Monatsanfang in Ortszeit (Winter, Sommer, New York)", [vbMonthStart(k(2026, 12), TZ), vbMonthStart(k(2026, 7), TZ), vbMonthStart(k(2026, 12), "America/New_York")], [ms("2026-11-30T23:00:00Z"), ms("2026-06-30T22:00:00Z"), ms("2026-12-01T05:00:00Z")]);

@@ -11,8 +11,8 @@ import "./pv-auswertung-neo-card.js?v=0.12.0";
 import "./daten-import-card.js?v=0.3.5";
 import "./byd-akku-dashboard-card.js?v=0.4.3";
 // 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)
-import "./pv-energiefluss-card.js?v=24f4e9bd7a";
-import "./haus-verbraucher-card.js?v=b8c234c9bd";
+import "./pv-energiefluss-card.js?v=5584a017d6";
+import "./haus-verbraucher-card.js?v=2c44e183ba";
 import "./haus-grundlast-card.js?v=04acbdc1cb";
 import "./pv-ertrag-card.js?v=8a48bcb30d";
 import "./dashboard-energiefluss.js?v=58302c29cb";

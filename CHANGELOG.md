@@ -19,6 +19,8 @@ Geändert:
 
 - Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
+- Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“
+  da. Jetzt steht dort 0.
 
 ## 2.0.0b17 (Vorabversion, nicht an einer Anlage getestet)
 

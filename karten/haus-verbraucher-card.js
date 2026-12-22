@@ -25,7 +25,7 @@
  * enthalten solche Tage. Der Monatsabruf zeigt nur, ab welchem Monat es Daten gibt und ob ein Gerät überhaupt welche hat.
  * Keine Abhängigkeiten, keine Zugriffe nach außen.
  */
-const VB_VERSION = "0.1.0";
+const VB_VERSION = "0.1.1";
 
 /* ---------- Texte ---------- Deutsch und Englisch; jede andere Sprache von Home Assistant bekommt Englisch. */
 const VB_T = {
@@ -127,7 +127,7 @@ function vbAnzeige(hass, cfg) {
   const l = vbSprache(hass, cfg), lang = (hass && ((hass.locale && hass.locale.language) || hass.language)) || (l === "de" ? "de" : "en"), C = (hass && hass.config) || {};
   return { l, lang, dat: l === "de" ? (C.country === "AT" ? "de-AT" : "de") : /^en\b/i.test(lang) ? lang : "en", cur: C.currency || "EUR" };
 }
-const vbN = (v, d, o) => (v == null || !isFinite(v) ? "–" : v.toLocaleString(o.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"));
+const vbN = (v, d, o) => (v == null || !isFinite(v) ? "–" : (Math.abs(v) < 0.5 / 10 ** d ? 0 : v).toLocaleString(o.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"));
 const vbKwh = (v, o) => (v == null ? "–" : `${vbN(v, Math.abs(v) < 0.05 || Math.abs(v) >= 99.95 ? 0 : 1, o)}\u00a0kWh`);
 const vbWatt = (v, o) => (v == null ? "–" : `${vbN(v, v < 0.05 || v >= 9.95 ? 0 : 1, o)}\u00a0W`);
 const vbPct = (f, o) => (f == null ? "–" : vbText(o.l, "pct", { n: vbN(f * 100, f * 100 < 0.05 || f * 100 >= 9.95 ? 0 : 1, o) }));

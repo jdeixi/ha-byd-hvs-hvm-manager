@@ -197,6 +197,7 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
 
   // ---- 16) Netzanteil im Akku ----
   const mix = (m, soc, o) => K._mixStep.call(Object.create(K), m, soc, { pv: 0, imp: 0, exp: 0, bin: 0, bout: 0, ...o }, 10), rund = (m) => [+m.q.toFixed(3), +m.u.toFixed(3)];
+  gleich("Rundungsrest unter null: kein „-0,0“, echte Werte unverändert", [-1e-15, -0, -0.04, 0, null, 0.05, 7.9, -0.3].map((v) => K._fmtK(v, "de", false)), ["0,0", "0,0", "0,0", "0,0", "0,0", "0,1", "7,9", "-0,3"]);
   gleich("5 kWh Sonne im Akku, 5 kWh aus dem Netz dazu: halb Netz", rund(mix({ q: 0, u: 0 }, 50, { imp: 5, bin: 5 })), [0.5, 0]);
   gleich("Laden mit Sonne senkt den Netzanteil", rund(mix({ q: 0.5, u: 0 }, 50, { pv: 5, bin: 5 })), [0.25, 0]);
   gleich("Entladen ändert die Mischung nicht", rund(mix({ q: 0.3, u: 0.1 }, 50, { bout: 3 })), [0.3, 0.1]);

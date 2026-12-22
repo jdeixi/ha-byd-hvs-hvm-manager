@@ -1481,7 +1481,8 @@ class PvEnergieflussCard extends HTMLElement {
     const dg = a < 10000 ? 2 : 1;
     return [(a / 1000).toLocaleString(lang, { minimumFractionDigits: dg, maximumFractionDigits: dg }), "kW"];
   }
-  _fmtK(v, lang, unit = true) { const s = (v || 0).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); return unit ? `${s} kWh` : s; }
+  // Ein Rundungsrest knapp unter null (−0,00001) hieße sonst „-0,0“
+  _fmtK(v, lang, unit = true) { const s = (Math.abs(v || 0) < 0.05 ? 0 : v).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); return unit ? `${s} kWh` : s; }
   // Uhrzeit im Format aus dem HA-Profil: „language“ (auch ohne Angabe) nach der Sprache, „system“ nach dem Gerät, „12“, „24“
   _uhr() {
     const h = this._hass, f = h && h.locale && h.locale.time_format;
