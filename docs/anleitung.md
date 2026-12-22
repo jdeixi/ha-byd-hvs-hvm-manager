@@ -1,8 +1,8 @@
 # BYD HVS/HVM Manager – Anleitung
 
 > [!WARNING]
-> **In Entwicklung und nicht getestet.** Es gibt nur Vorabversionen (2.0.0bN). Keine davon ist bisher an einer echten
-> Anlage gelaufen. Wer 1.x nutzt, bleibt bis 2.0.0 bei 1.x.
+> **In Entwicklung und nicht getestet.** Es gibt nur Vorabversionen (2.0.0bN). Die Akku-Steuerung hat bisher an
+> keiner echten Anlage gesteuert. Wer 1.x nutzt, bleibt bis 2.0.0 bei 1.x.
 
 English: [guide.md](guide.md)
 

@@ -1,8 +1,8 @@
 # BYD HVS/HVM Manager – Guide
 
 > [!WARNING]
-> **In development and not tested.** There are only pre-releases (2.0.0bN). None of them has run on a real system yet.
-> If you use 1.x, stay on 1.x until 2.0.0.
+> **In development and not tested.** There are only pre-releases (2.0.0bN). So far the battery control has not
+> controlled a real system. If you use 1.x, stay on 1.x until 2.0.0.
 
 Deutsch: [anleitung.md](anleitung.md)
 
