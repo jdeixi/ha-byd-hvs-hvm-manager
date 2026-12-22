@@ -260,6 +260,8 @@ class Geraetetest:
                 if isinstance(e, Ausnahme):  # beim Lesen (Schreiben wird in _runde zu _Abbruch)
                     raise _Abbruch("lesefehler", f"Ausnahme {e.code}") from e
                 w = {}
+            if self._abbruch is not None:  # Python vor 3.12 verschluckt den Abbruch, wenn gerade eine Antwort kommt
+                raise asyncio.CancelledError
             if w.get("akku_w") is None:
                 fehler_hinterher += 1
                 if fehler_hinterher >= 2:
