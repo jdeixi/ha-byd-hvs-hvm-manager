@@ -105,6 +105,8 @@ is left out. The origin and the time next to the battery are calculated, not mea
   above.
 - **Cell names:** `M1.15` is module 1, cell 15. With several towers `T2.M1.15`.
 - **Balancing:** cells that the BMS is balancing right now have a turquoise dot.
+- **State of charge:** with one decimal if tenths are available. With one tower the battery provides them. With
+  several towers the total is shown in whole percent. The energy flow and the battery control show the same number.
 - **Module header:** average, distance to the median, module voltage and the state of charge according to the BMS. A "≈
   %" behind it is an estimate for this module. It only works at rest and only below 10 % or above 95 %.
 - **Trend:** the weakest cell per day. Yellow and red dots are days beyond the warning thresholds. Tap a dot to open
@@ -381,7 +383,7 @@ the battery card go under `akku:`, those of the control under `control:` inside 
 ```yaml
 type: custom:byd-akku
 akku:
-  soc_decimals: 1
+  soc_decimals: 0
   watch: [15]
 ```
 
@@ -390,6 +392,7 @@ The most important keys of the battery card:
 | Key | Default | Meaning |
 |---|---|---|
 | `title` | from type and number of modules | heading |
+| `soc_decimals` | automatic | decimals of the state of charge: `0`, `1` or `2`. If not set: one if tenths are available, otherwise whole percent |
 | `watch` | – | keep an eye on cells: `15` (tower 1), `"M1.15"` or `"T2.M3.7"` |
 | `warn_mv` / `alarm_mv` | 60 / 120 | yellow / red from this many mV below the median |
 | `trend` | – | `{ entity: sensor.akku_schwachste_zelle_abweichung, days: 90 }` |
@@ -456,6 +459,7 @@ More keys of the card (directly in a single card, in the dashboard below `energi
 | `strings` | found | your own strings: `[{ name: South, entity: sensor.…, kwp: 6 }]` |
 | `consumers` | `[auto]` | devices: `[auto, { entity: sensor.…, name: Pump, icon: mdi:pump }]`. Without `auto` only your own, `false` none |
 | `battery: false` | – | without a battery |
+| `battery: { soc_decimals: 0 }` | automatic | decimals of the state of charge: `0`, `1` or `2` |
 | `home` | found or calculated | `{ entity: sensor.… }` for your own home meter |
 | `weather`, `co2` | found | entity or `false` |
 | `layout` | by width | `wide` (landscape) or `compact` (portrait) |

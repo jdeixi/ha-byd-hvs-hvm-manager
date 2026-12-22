@@ -26,6 +26,8 @@
  *   soh_entity: sensor.byd_state_of_health   # für den Tooltip „bezogen auf Restkapazität“
  *   soc_entity: sensor.byd_state_of_charge   # Ladestand; ab 0.45.0 (B-119) ohne eigene Angabe (oder gleich der Vorgabe) wie in
  *                            # Akku-Zellen auch unter anderer ID gesucht (ebenso SoH, Typ, Module, Türme); fehlt er, Hinweis für Admins
+ *   soc_decimals: 0          # Nachkommastellen des Ladestands oben (0–2). Ohne Angabe ab 0.56.0 (B-167) eine Stelle, wenn es Zehntel
+ *                            # gibt (eigener soc_entity oder Turm-Sensor von byd_hvs bei einem Turm), sonst ganze Prozent. Nur Anzeige
  *   Unter 2.0 (Integration Fronius Battery Manager) gelten ab 0.46.0 (B-072 Teil 2) für die Helfer der Funktionen die Entitäten,
  *   die 2.0 liest (Abo funktionen, Feld „ids“) – auch gegen die Angaben hier; nur „false“ (Funktion aus) bleibt. Nur für Admins
  *   (das Abo gibt es nur für sie); ohne Abo gilt die Konfiguration hier.
@@ -176,7 +178,7 @@ const AKS_USES = { zp: ["hold"], winter: ["hold"], balance: ["hold"], hold: ["ch
 const AKS_STG = ":is(.zseg, .fseg, .rseg, .bseg, .cseg)"; // Stufen-Knöpfe einer Funktion
 const AKS_XRUN = ["winter", "balance", "charge_cap"]; // Funktionen der x-Familie, die „läuft“ aus ihrem Merker lesen (nicht aus dem Zielwert am Zähler)
 const aksCap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const AKS_VERSION = "0.55.4";
+const AKS_VERSION = "0.56.0";
 // Rückblick: Logbuch-Meldungen der Automationen (Wortlaut der Blueprints, deutsch und englisch) einordnen – Warnung, „hätte“ (Nur beobachten),
 // Eingriff je Automatik; alles andere (gelöst, aufgeräumt, eingeschaltet, nichts zu tun, „anderweitig umgestellt“ – das
 // meldet die Lade-Bremse auch beim gewöhnlichen Wechsel auf „Laden aus Netz“ …) zählt nicht. Vollladen: zusätzlich Tage,
@@ -521,6 +523,54 @@ const AKS_BYD = (() => {
   return { UID, TUID, REG, ok, live, reg, res, wait };
 })();
 // <<< byd-sensoren
+// >>> byd-ladestand (Ladestand für die Anzeige, Quelle cards/byd-sensoren/ladestand.js, eingesetzt von tools/byd_sensoren_sync.py – nicht hier ändern)
+const AKS_LST = ((B) => {
+  const G = globalThis.__haBydSoc;
+  const M = G && G.v === 1 ? G : (globalThis.__haBydSoc = { v: 1, dez: new Set(), tw: new Map() });
+  const st = (h, id) => (h && h.states && id ? h.states[id] : undefined);
+  const num = (s) => { const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
+  const stellen = (n) => (n == null || n === "" || !Number.isFinite(Number(n)) ? null : Math.max(0, Math.min(2, Math.round(Number(n)))));
+  // Liefert der Sensor Zehntel? streng (Vorgabe): nur ein Wert mit Nachkomma zählt, nicht schon „63.0“
+  const zehntel = (h, id, streng) => {
+    if (M.dez.has(id)) return true;
+    const s = st(h, id), v = num(s), e = h && h.entities && h.entities[id];
+    const j = v != null && (v % 1 !== 0 || (!streng && (/\.\d/.test(s.state) || !!(e && e.display_precision > 0))));
+    if (j) M.dez.add(id);
+    return j;
+  };
+  const mehrere = (o) => {
+    const c = o.c || {};
+    if (Array.isArray(c.towers) && c.towers.length) return c.towers.length > 1;
+    const n = num(st(o.h, B.res(o, "towers").id));
+    return n != null ? n > 1 : ["tower_2_module_1", "tower_2_soc_diagnosis"].some((k) => B.res(o, k).how !== "miss");
+  };
+  const turm = (o, id, H) => {
+    if (mehrere(o)) return null;
+    const now = Date.now(), t = num(st(o.h, B.res(o, "tower_1_soc_diagnosis").id));
+    let m = M.tw.get(id);
+    if (!m) M.tw.set(id, (m = { t: null, weg: 0, aus: 0, zu: 0 }));
+    if (t != null) { m.t = t; m.weg = 0; } else { m.weg = m.weg || now; if (m.t == null || now - m.weg > 180e3) return null; } // ab dem Ausfall gerechnet
+    const x = Math.min(Math.max(m.t, H), H + 0.9);
+    if (Math.abs(m.t - x) <= 1 + 1e-6) m.aus = 0;
+    else { m.aus = m.aus || now; if (now - m.aus > 120e3) m.zu = now + 900e3; }
+    return now < m.zu ? null : x;
+  };
+  const zeige = (o, n) => {
+    const r = B.res(o, "state_of_charge"), v = num(st(o.h, r.id)), f = stellen(n);
+    if (v == null) return { v: null, d: 0 };
+    if (f === 0) return { v, d: 0 };
+    if (zehntel(o.h, r.id, !r.user)) return { v, d: f == null ? 1 : f };
+    const x = r.user || v % 1 !== 0 ? null : turm({ ...o, u: null }, r.id, v);
+    return { v: x == null ? v : x, d: f == null ? (x == null ? 0 : 1) : f };
+  };
+  const text = (x, lang) => {
+    if (!x || x.v == null) return "–";
+    const d = Number(x.v.toFixed(x.d)) >= 100 ? 0 : x.d;
+    return x.v.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  return { zeige, text, stellen, zehntel };
+})(AKS_BYD);
+// <<< byd-ladestand
 const AKS_HELP = { run: false, reg: {}, at: 0, busy: null, cards: new Set() }; // für alle Karten der Seite gemeinsam
 const aksHelpAll = () => { for (const k of AKS_HELP.cards) if (k.isConnected) k._helpHint(); else AKS_HELP.cards.delete(k); };
 /* B-062 (0.33.0): Baut Home Assistant ein Dashboard neu, ersetzt es die Karten durch neue – auch mitten in „Helfer anlegen“
@@ -1559,13 +1609,9 @@ class AkkuSteuerungCard extends HTMLElement {
     return { chg: a || 0, dis: b || 0, known: a != null || b != null };
   }
   _lang() { return (this._hass && ((this._hass.locale && this._hass.locale.language) || this._hass.language)) || "de"; }
-  // Ladestand oben groß: soc_decimals Nachkommastellen (0–2, Standard 0), volle 100 % ohne Kommastelle
-  _socTxt(v) {
-    const n = this._config.soc_decimals == null ? NaN : Number(this._config.soc_decimals);
-    let d = Number.isFinite(n) ? Math.max(0, Math.min(2, Math.round(n))) : 0;
-    if (Number(Number(v).toFixed(d)) >= 100) d = 0;
-    return Number(v).toLocaleString(this._lang(), { minimumFractionDigits: d, maximumFractionDigits: d });
-  }
+  // Ladestand oben groß (B-167): eine Kommastelle, wenn es Zehntel gibt, sonst ganze Prozent; soc_decimals (0–2) legt es fest.
+  // Nur zum Anzeigen – gerechnet und geschaltet wird mit _v(this._soc())
+  _socTxt() { return AKS_LST.text(AKS_LST.zeige(this._bydO("state_of_charge"), this._config.soc_decimals), this._lang()); }
   /* B-151 (0.52.0): Bezugsleistung des Akkus in W (WChaMax) – InWRte/OutWRte sind Prozent davon. Vorrang: max_power_w aus der
      Konfiguration, dann der Höchstwert der Leistungs-Zahlen von fronius_modbus (die Integration setzt ihn auf WChaMax; er steht
      auch, wenn die Zahl im gerade aktiven Steuermodus „nicht verfügbar“ ist) nach translation_key, dann nach dem Namen (ohne
@@ -1596,11 +1642,12 @@ class AkkuSteuerungCard extends HTMLElement {
   // B-119: Sensor von byd_hvs (Schlüssel wie in sensor.byd_<k>) – eigene Angabe gilt immer, sonst Suche wie in Akku-Zellen
   // (gemeinsamer Baustein AKS_BYD). Die gefundene ID enthält oft die Seriennummer: nur zum Lesen, nie anzeigen, ins Logbuch
   // oder in die Konfiguration der Karte schreiben. Die Entitäten-Registry nur für den Ladestand (umbenannt, ausgeschaltet).
-  _bydR(k) {
+  _bydO(k) {
     const c = this._config || {}, u = k === "state_of_charge" ? c.soc_entity : k === "state_of_health" ? c.soh_entity : null;
-    return AKS_BYD.res({ h: this._hass, c: AKS_BYD_C, u: u && u !== `sensor.byd_${k}` ? u : null, cache: this._bydC || (this._bydC = new Map()),
-      load: (x) => x === "state_of_charge", tag: "akku-steuerung-card", done: this._bydDoneF() }, k);
+    return { h: this._hass, c: AKS_BYD_C, u: u && u !== `sensor.byd_${k}` ? u : null, cache: this._bydC || (this._bydC = new Map()),
+      load: (x) => x === "state_of_charge", tag: "akku-steuerung-card", done: this._bydDoneF() };
   }
+  _bydR(k) { return AKS_BYD.res(this._bydO(k), k); }
   // nach dem Laden der Entitäten-Registry (je Karte dieselbe Funktion)
   _bydDoneF() {
     return this._bydDone || (this._bydDone = () => {
@@ -3414,7 +3461,7 @@ class AkkuSteuerungCard extends HTMLElement {
     const holdOn = this._hold && (this._s(c.hold.switch) || {}).state === "on";
     chip.textContent = holdOn && mode === "Automatik" ? this._t("hold.chip") : this._tv("mode.", mode);
     chip.className = "chip " + (holdOn && mode === "Automatik" ? "bat" : mode === "Automatik" ? "auto" : mode === "Laden aus Netz" ? "grid" : "bat");
-    r.querySelector(".big").textContent = soc != null ? `${this._socTxt(soc)} %` : "–";
+    r.querySelector(".big").textContent = soc != null ? `${this._socTxt()} %` : "–";
     r.querySelector("ha-card").classList.toggle("cr", this._capKwh() != null);
     const fl = r.querySelector(".flow");
     fl.textContent = !fw.known ? "" : chg > 30 ? this._t("flow.charge", { p: this._kwc(chg) }) : dis > 30 ? this._t("flow.discharge", { p: this._kwc(dis) }) : this._t("flow.idle");

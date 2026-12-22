@@ -105,6 +105,8 @@ Herkunft und die Uhrzeit beim Akku sind gerechnet und nicht gemessen.
 - **Farbe** = Abstand zum Median: grün normal, gelb ab 60 mV tiefer, rot ab 120 mV tiefer, blau ab 60 mV höher.
 - **Zellnamen:** `M1.15` ist Modul 1, Zelle 15. Bei mehreren Türmen `T2.M1.15`.
 - **Ausgleich:** Zellen, die das BMS gerade ausgleicht, haben einen türkisen Punkt.
+- **Ladestand:** mit einer Kommastelle, wenn es Zehntel gibt. Bei einem Turm liefert der Akku sie mit. Bei mehreren
+  Türmen steht der Gesamtwert in ganzen Prozent. Der Energiefluss und die Akku-Steuerung zeigen dieselbe Zahl.
 - **Modulkopf:** Durchschnitt, Abstand zum Median, Modulspannung und der Ladestand laut BMS. Ein „≈ %“ dahinter ist eine
   Schätzung für dieses Modul. Die geht nur in Ruhe und nur unter 10 % oder über 95 %.
 - **Trend:** die schwächste Zelle je Tag. Gelbe und rote Punkte sind Tage über den Warnschwellen. Ein Tipp auf einen
@@ -378,7 +380,7 @@ Einstellungen der Akku-Karte kommen im Code-Editor unter `akku:`, die der Steuer
 ```yaml
 type: custom:byd-akku
 akku:
-  soc_decimals: 1
+  soc_decimals: 0
   watch: [15]
 ```
 
@@ -387,6 +389,7 @@ Die wichtigsten Schlüssel der Akku-Karte:
 | Schlüssel | Vorgabe | Bedeutung |
 |---|---|---|
 | `title` | aus Typ und Modulzahl | Überschrift |
+| `soc_decimals` | von selbst | Nachkommastellen beim Ladestand: `0`, `1` oder `2`. Ohne Angabe eine, wenn es Zehntel gibt, sonst ganze Prozent |
 | `watch` | – | Zellen im Auge behalten: `15` (Turm 1), `"M1.15"` oder `"T2.M3.7"` |
 | `warn_mv` / `alarm_mv` | 60 / 120 | ab so viel mV unter dem Median gelb / rot |
 | `trend` | – | `{ entity: sensor.akku_schwachste_zelle_abweichung, days: 90 }` |
@@ -453,6 +456,7 @@ Weitere Schlüssel der Karte (einzeln direkt in der Karte, im Dashboard unter `e
 | `strings` | gefunden | eigene Strings: `[{ name: Süd, entity: sensor.…, kwp: 6 }]` |
 | `consumers` | `[auto]` | Geräte: `[auto, { entity: sensor.…, name: Pumpe, icon: mdi:pump }]`. Ohne `auto` nur deine eigenen, `false` keine |
 | `battery: false` | – | ohne Akku |
+| `battery: { soc_decimals: 0 }` | von selbst | Nachkommastellen beim Ladestand: `0`, `1` oder `2` |
 | `home` | gefunden oder gerechnet | `{ entity: sensor.… }` für einen eigenen Hauszähler |
 | `weather`, `co2` | gefunden | Entität oder `false` |
 | `layout` | nach Breite | `wide` (quer) oder `compact` (hoch) |

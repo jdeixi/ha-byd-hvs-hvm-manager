@@ -40,7 +40,7 @@
  * „Heute“: wohin der Sonnenstrom ging und woher der Hausstrom kam. Wischen über den Himmel spult den Tag zurück.
  * Keine Abhängigkeiten, keine Zugriffe nach außen.
  */
-const EFN_VERSION = "0.3.0";
+const EFN_VERSION = "0.3.1";
 
 const EFN_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", ev: "#C2418F" };
 // Rohzustand → Text (EFN_T „st.…“)
@@ -285,6 +285,65 @@ const efnText = (l, k, v) => {
 const efnEsc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
 const efnObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const efnIds = (x) => (Array.isArray(x) ? x : [x]).filter((e) => typeof e === "string" && e);
+const efnByd = (h, id) => !!(h && h.entities && h.entities[id] && h.entities[id].platform === "byd_hvs");
+/* Sensoren von byd_hvs zum Ladestand `o.id` finden, so wie EFN_LST sie braucht: gleicher Anfang der ID
+ * (sensor.<Name>_state_of_charge → sensor.<Name>_tower_1_soc_diagnosis), sonst der einzige passende von byd_hvs. */
+const EFN_BYD = { res: (o, k) => {
+  if (o.u) return { id: o.u, how: "user", user: true };
+  if (k === "state_of_charge") return { id: o.id, how: "ok" };
+  const S = o.h.states, m = /^(sensor\..+)_state_of_charge$/.exec(o.id), def = m ? `${m[1]}_${k}` : null;
+  if (def && S[def]) return { id: def, how: "ok" };
+  const L = Object.keys(o.h.entities || {}).filter((x) => x.endsWith(`_${k}`) && S[x] && efnByd(o.h, x));
+  return L.length === 1 ? { id: L[0], how: "alt" } : { id: def, how: "miss" };
+} };
+// >>> byd-ladestand (Ladestand für die Anzeige, Quelle cards/byd-sensoren/ladestand.js, eingesetzt von tools/byd_sensoren_sync.py – nicht hier ändern)
+const EFN_LST = ((B) => {
+  const G = globalThis.__haBydSoc;
+  const M = G && G.v === 1 ? G : (globalThis.__haBydSoc = { v: 1, dez: new Set(), tw: new Map() });
+  const st = (h, id) => (h && h.states && id ? h.states[id] : undefined);
+  const num = (s) => { const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
+  const stellen = (n) => (n == null || n === "" || !Number.isFinite(Number(n)) ? null : Math.max(0, Math.min(2, Math.round(Number(n)))));
+  // Liefert der Sensor Zehntel? streng (Vorgabe): nur ein Wert mit Nachkomma zählt, nicht schon „63.0“
+  const zehntel = (h, id, streng) => {
+    if (M.dez.has(id)) return true;
+    const s = st(h, id), v = num(s), e = h && h.entities && h.entities[id];
+    const j = v != null && (v % 1 !== 0 || (!streng && (/\.\d/.test(s.state) || !!(e && e.display_precision > 0))));
+    if (j) M.dez.add(id);
+    return j;
+  };
+  const mehrere = (o) => {
+    const c = o.c || {};
+    if (Array.isArray(c.towers) && c.towers.length) return c.towers.length > 1;
+    const n = num(st(o.h, B.res(o, "towers").id));
+    return n != null ? n > 1 : ["tower_2_module_1", "tower_2_soc_diagnosis"].some((k) => B.res(o, k).how !== "miss");
+  };
+  const turm = (o, id, H) => {
+    if (mehrere(o)) return null;
+    const now = Date.now(), t = num(st(o.h, B.res(o, "tower_1_soc_diagnosis").id));
+    let m = M.tw.get(id);
+    if (!m) M.tw.set(id, (m = { t: null, weg: 0, aus: 0, zu: 0 }));
+    if (t != null) { m.t = t; m.weg = 0; } else { m.weg = m.weg || now; if (m.t == null || now - m.weg > 180e3) return null; } // ab dem Ausfall gerechnet
+    const x = Math.min(Math.max(m.t, H), H + 0.9);
+    if (Math.abs(m.t - x) <= 1 + 1e-6) m.aus = 0;
+    else { m.aus = m.aus || now; if (now - m.aus > 120e3) m.zu = now + 900e3; }
+    return now < m.zu ? null : x;
+  };
+  const zeige = (o, n) => {
+    const r = B.res(o, "state_of_charge"), v = num(st(o.h, r.id)), f = stellen(n);
+    if (v == null) return { v: null, d: 0 };
+    if (f === 0) return { v, d: 0 };
+    if (zehntel(o.h, r.id, !r.user)) return { v, d: f == null ? 1 : f };
+    const x = r.user || v % 1 !== 0 ? null : turm({ ...o, u: null }, r.id, v);
+    return { v: x == null ? v : x, d: f == null ? (x == null ? 0 : 1) : f };
+  };
+  const text = (x, lang) => {
+    if (!x || x.v == null) return "–";
+    const d = Number(x.v.toFixed(x.d)) >= 100 ? 0 : x.d;
+    return x.v.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  return { zeige, text, stellen, zehntel };
+})(EFN_BYD);
+// <<< byd-ladestand
 const efnEin = (l) => (l.length > 1 ? l : l[0]);
 const efnOhneLeere = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ""));
 const efnNr = (id) => { const m = /(?:mppt|string|module|modul|pv)[_ ]?(?:module_|modul_)?(\d+)/i.exec(id || ""); return m ? m[1] : null; };
@@ -683,6 +742,17 @@ class PvEnergieflussCard extends HTMLElement {
     const u = String(s.attributes.unit_of_measurement || "").toLowerCase();
     return u === "kw" ? v * 1000 : u === "mw" ? v * 1e6 : v;
   }
+  /* Ladestand eines Akkus für die Anzeige → { v, d }, d = Nachkommastellen. Regel und Merker sind die der Akku-Karten (EFN_LST),
+   * damit überall dieselbe Zahl steht. Gerechnet, gefüllt und gezeichnet wird weiter mit dem Sensor selbst (t.soc).
+   * Rückblick: Wert aus der Statistik; eine Kommastelle nur, wenn der Sensor selbst Zehntel liefert. */
+  _socZeige(id) {
+    const v = this._num(id, { power: false }), h = this._hass, n = this._config.battery.soc_decimals;
+    if (v == null) return null;
+    const byd = efnByd(h, id);
+    if (!this._rp) return EFN_LST.zeige({ h, id, u: byd ? null : id }, n);
+    const f = EFN_LST.stellen(n);
+    return { v, d: f != null ? f : EFN_LST.zehntel(h, id, byd) ? 1 : 0 };
+  }
   _missing(id) {
     if (this._warned.has(id)) return;
     this._warned.add(id);
@@ -723,8 +793,11 @@ class PvEnergieflussCard extends HTMLElement {
         ok.bat = dv != null && cv != null;
         bat = Math.abs(dv || 0) - Math.abs(cv || 0);
       }
-      const so = efnIds(c.battery.soc_entity).map((id) => this._num(id, { power: false })).filter((v) => v != null); // mehrere Akkus: Mittel
-      t.soc = so.length ? so.reduce((a, b) => a + b, 0) / so.length : null;
+      const mittel = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null), ids = efnIds(c.battery.soc_entity); // mehrere Akkus: Mittel
+      t.soc = mittel(ids.map((id) => this._num(id, { power: false })).filter((v) => v != null));
+      const zg = ids.map((id) => this._socZeige(id)).filter(Boolean); // angezeigte Zahl und ihre Nachkommastellen
+      t.socA = mittel(zg.map((x) => x.v));
+      t.socD = Math.max(0, ...zg.map((x) => x.d));
       t.reserve = c.battery.reserve_entity ? this._num(c.battery.reserve_entity, { power: false }) : (c.battery.reserve ?? null);
     }
     t.bat = bat;
@@ -1440,13 +1513,8 @@ class PvEnergieflussCard extends HTMLElement {
     }
     return this._batW.passt ? voll : kurz;
   }
-  // Ladestand mit battery.soc_decimals Nachkommastellen (0–2, Standard 1 = Auflösung des Fronius-Sensors); volle 100 % ohne Kommastelle
-  _fmtSoc(v, lang) {
-    const b = this._config.battery || {}, n = b.soc_decimals == null ? NaN : Number(b.soc_decimals);
-    let dg = Number.isFinite(n) ? efnClamp(Math.round(n), 0, 2) : 1;
-    if (Number(Number(v).toFixed(dg)) >= 100) dg = 0;
-    return Number(v).toLocaleString(lang, { minimumFractionDigits: dg, maximumFractionDigits: dg });
-  }
+  // Ladestand als Text: t.socD Nachkommastellen (battery.soc_decimals, sonst eine, wenn es Zehntel gibt); volle 100 % ohne Komma
+  _fmtSoc(v, lang) { return EFN_LST.text({ v: Number(v), d: (this._t && this._t.socD) || 0 }, lang); }
   // Schrift des Ladestands verkleinern, wenn die Zahl zu breit für die Blase ist; die Blase bleibt gleich groß
   _fitBat(ir) {
     const v = this._batVal; if (!v || !v.t) return;
@@ -2296,7 +2364,7 @@ class PvEnergieflussCard extends HTMLElement {
     // Akku
     if (c.battery && this._liq) {
       const N = G.bat, ir = N.r - 4, soc = d.soc;
-      this._txt(this._batVal.n, soc == null ? "–" : this._fmtSoc(soc, lang));
+      this._txt(this._batVal.n, d.socA == null ? "–" : this._fmtSoc(d.socA, lang));
       this._txt(this._batVal.u, soc == null ? "" : "%");
       this._fitBat(ir);
       const chg = Math.max(0, -d.bat), dis = Math.max(0, d.bat);
@@ -2391,12 +2459,12 @@ class PvEnergieflussCard extends HTMLElement {
     if (!this._ariaAt || Date.now() - this._ariaAt > 10000) {
       this._ariaAt = Date.now();
       const parts = [`${c.names.pv} ${W(d.pv)}`, `${c.names.home} ${W(d.home)}`];
-      if (c.battery && d.soc != null) parts.push(`${c.names.battery} ${this._fmtSoc(d.soc, lang)}${this._pzl()}%`);
+      if (c.battery && d.soc != null) parts.push(`${c.names.battery} ${this._fmtSoc(d.socA, lang)}${this._pzl()}%`);
       parts.push(`${c.names.grid} ${T(fl.exp > fl.imp ? "export" : "import")} ${W(Math.max(fl.exp, fl.imp))}`);
       if (own != null) parts.push(T("sun_home", { p: Math.round(own * 100) }));
       this._svg.setAttribute("aria-label", T("flow") + ": " + parts.join(", "));
       // dieselben Werte an den Knoten: Die Karte ist eine Gruppe mit Knöpfen, kein Bild
-      const N = this._nodeG || {}, bat = c.battery ? `${c.names.battery}${d.soc != null ? ` ${this._fmtSoc(d.soc, lang)}${this._pzl()}%` : ""}` : "";
+      const N = this._nodeG || {}, bat = c.battery ? `${c.names.battery}${d.soc != null ? ` ${this._fmtSoc(d.socA, lang)}${this._pzl()}%` : ""}` : "";
       this._attr(N.pv, "aria-label", parts[0]); this._attr(N.home, "aria-label", parts[1]);
       this._attr(N.bat, "aria-label", bat + (q != null ? `, ${T("bo.aria", { p: Math.round(q * 100) })}` : ""));
       this._attr(N.grid, "aria-label", `${c.names.grid} ${T(fl.exp > fl.imp ? "export" : "import")} ${W(Math.max(fl.exp, fl.imp))}`);
@@ -3144,9 +3212,9 @@ class PvEnergieflussCard extends HTMLElement {
       d.className = "bat";
       d.innerHTML = `<div class="dh"><button class="x" aria-label="${efnEsc(this._T("close"))}">✕</button></div>`;
       const card = document.createElement("akku-steuerung-card");
-      // Nachkommastellen des Ladestands wie in der Blase (in `control` überschreibbar)
-      const sd = c.battery.soc_decimals == null ? 1 : c.battery.soc_decimals;
-      try { card.setConfig({ soc_decimals: sd, ...(EFN_ED_SPR[c.language] ? { language: c.language } : {}), ...ctl }); } catch (e) { console.warn("[pv-energiefluss-card] Akku-Steuerung", e); return fallback(); }
+      // eigene Nachkommastellen gelten auch im Fenster (in `control` überschreibbar); ohne Angabe entscheidet die Akku-Steuerung selbst
+      const sd = c.battery.soc_decimals == null ? {} : { soc_decimals: c.battery.soc_decimals };
+      try { card.setConfig({ ...sd, ...(EFN_ED_SPR[c.language] ? { language: c.language } : {}), ...ctl }); } catch (e) { console.warn("[pv-energiefluss-card] Akku-Steuerung", e); return fallback(); }
       d.appendChild(card);
       d.querySelector(".x").addEventListener("click", () => d.close());
       d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
@@ -3197,7 +3265,7 @@ class PvEnergieflussCard extends HTMLElement {
     const t = this._t, d = this._d;
     if (t && t.strings) {
       d.strings = t.strings.map((v, i) => (d.strings && isFinite(d.strings[i]) ? d.strings[i] + (v - d.strings[i]) * k : v));
-      for (const key of ["pv", "grid", "bat", "home", "ev", "soc"]) {
+      for (const key of ["pv", "grid", "bat", "home", "ev", "soc", "socA"]) {
         if (t[key] == null) { d[key] = t[key]; continue; }
         d[key] = isFinite(d[key]) ? d[key] + (t[key] - d[key]) * k : t[key];
       }
@@ -4286,7 +4354,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     const t = this._t, d = this._d;
     if (t && t.strings) {
       d.strings = t.strings.map((v, i) => (d.strings && isFinite(d.strings[i]) ? d.strings[i] + (v - d.strings[i]) * k : v));
-      for (const key of ["pv", "grid", "bat", "home", "ev", "soc"]) {
+      for (const key of ["pv", "grid", "bat", "home", "ev", "soc", "socA"]) {
         if (t[key] == null) { d[key] = t[key]; continue; }
         d[key] = isFinite(d[key]) ? d[key] + (t[key] - d[key]) * k : t[key];
       }

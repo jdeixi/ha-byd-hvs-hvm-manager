@@ -2,6 +2,7 @@
 
 Ein Akku mit 1 Turm, 2 Modulen à 16 Zellen (3300 mV), Fehler 0, Ladestand 50 %. Kennungen wie das echte byd_hvs:
 byd_TESTSERIAL_<name>, Module byd_TESTSERIAL_tower<t>_module<m> mit Attribut cell_voltages.
+Der Ladestand des Turms (turm_soc, mit Zehnteln) ist unbekannt, bis man ihn setzt.
 Werte setzen: Aktion byd_hvs.nachbau_setzen {werte: {error_number: "5", soc: 40, ...}, zellen: {"1.1": [..16..]}}.
 """
 

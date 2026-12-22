@@ -3,8 +3,10 @@
 from homeassistant.components.sensor import SensorEntity
 
 DOMAIN = "byd_hvs"
-KOPF = ("towers", "modules", "module_cell_count", "soc", "error_number", "error_string", "battery_type")
-EIDS = {"soc": "state_of_charge"}  # wie beim echten byd_hvs: unique_id …_soc, Entität sensor.byd_state_of_charge
+KOPF = ("towers", "modules", "module_cell_count", "soc", "turm_soc", "error_number", "error_string", "battery_type")
+# wie beim echten byd_hvs: unique_id …_soc, Entität sensor.byd_state_of_charge (ganze Prozent); der Turm kennt Zehntel (Z-109)
+EIDS = {"soc": "state_of_charge", "turm_soc": "tower_1_soc_diagnosis"}
+UIDS = {"turm_soc": "hvs_soc_diagnosis_1"}
 
 
 class Wert(SensorEntity):
@@ -12,9 +14,11 @@ class Wert(SensorEntity):
 
     def __init__(self, daten, key):
         self._d, self._k = daten, key
-        self._attr_unique_id = f"byd_TESTSERIAL_{key}"
+        self._attr_unique_id = f"byd_TESTSERIAL_{UIDS.get(key, key)}"
         self.entity_id = f"sensor.byd_{EIDS.get(key, key)}"
         self._attr_name = f"BYD {key}"
+        if key in EIDS:
+            self._attr_native_unit_of_measurement, self._attr_device_class = "%", "battery"
 
     @property
     def native_value(self):

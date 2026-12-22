@@ -32,5 +32,25 @@ class KeinBrowserFeld(unittest.TestCase):
             self.assertFalse(KH.browser_feld(nein), nein)
 
 
+class Baustein(unittest.TestCase):
+    """Z-109: Die Regel für den Ladestand kommt aus der Akku-Steuerung desselben Commits in „PV-Energiefluss“."""
+
+    KARTE = "pv-energiefluss-card.js"
+    NEU = b"// >>> byd-ladestand (x)\nconst AKS_LST = ((B) => { neu })(AKS_BYD);\n// <<< byd-ladestand"
+    ALT = b"a\n// >>> byd-ladestand (x)\nconst EFN_LST = ((B) => { alt })(EFN_BYD);\n// <<< byd-ladestand\nb"
+
+    def test_nachgezogen(self):
+        dazu = {self.KARTE: self.ALT, "andere.js": b"x"}
+        neu = KH.mit_baustein(dazu, b"vorne\n" + self.NEU + b"\nhinten")
+        self.assertEqual(neu, {self.KARTE: b"a\n" + self.NEU.replace(b"AKS_", b"EFN_") + b"\nb", "andere.js": b"x"})
+        self.assertEqual(dazu[self.KARTE], self.ALT)
+
+    def test_bricht_ab(self):
+        for karte, steuerung in ((b"ohne", self.NEU), (self.ALT, b"ohne"), (self.ALT, self.NEU + self.NEU),
+                                 (self.ALT, self.NEU.replace(b"(AKS_BYD)", b"(X)"))):
+            with self.assertRaises(SystemExit):
+                KH.mit_baustein({self.KARTE: karte}, steuerung)
+
+
 if __name__ == "__main__":
     unittest.main()

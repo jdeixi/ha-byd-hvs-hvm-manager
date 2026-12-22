@@ -391,5 +391,42 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
     }
   } finally { Date.now = jetzt; if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
 }
+// ---- 20) Ladestand: eine Kommastelle, wenn es Zehntel gibt – dieselbe Regel wie in den Akku-Karten (Z-109) ----
+{
+  const K = X.PvEnergieflussCard.prototype, uhr = Date.now, merker = globalThis.__haBydSoc, neu = () => { merker.dez.clear(); merker.tw.clear(); };
+  const byd = (haupt, tuerme = [], name = "byd", mehr = []) => geraet(name, "byd_hvs", "BYD", [sensor(`sensor.${name}_state_of_charge`, { klasse: "battery", einheit: "%", wert: haupt }), ...tuerme.map((w, i) => sensor(`sensor.${name}_tower_${i + 1}_soc_diagnosis`, { klasse: "battery", einheit: "%", wert: w })), ...mehr]);
+  const karte = (teile, raw = {}) => { const h = ha([anlage(), ...teile]), k = Object.assign(Object.create(K), { _raw: { type: "x", ...raw }, _found: efnFinden(h, null), _l: "de", _peaks: new Map(), _hass: h, _loadPins: () => new Set(), _render: () => {}, _missing: () => {}, _d: {} }); k._use(); return k; };
+  const lies = (k) => { k._readTargets(); return k._t.socA == null ? "–" : k._fmtSoc(k._t.socA, "de"); }, zeigt = (teile, raw) => { neu(); return lies(karte(teile, raw)); };
+  const setz = (k, id, w) => { k._hass.states[id].state = w; };
+  gleich("Ladestand: Quelle bleibt der Hauptsensor von byd_hvs", karte([byd("63", ["63.4"])])._config.battery.soc_entity, "sensor.byd_state_of_charge");
+  gleich("byd_hvs mit einem Turm: Zehntel vom Turm", ["63.4", "63.0", "63.9"].map((t) => zeigt([byd("63", [t])])), ["63,4", "63,0", "63,9"]);
+  gleich("Turm etwas daneben: nie andere ganze Prozent als der Hauptsensor", [["64", "63.9"], ["63", "64.0"], ["64", "63.0"], ["99", "100.0"]].map(([a, b]) => zeigt([byd(a, [b])])), ["64,0", "63,9", "64,0", "99,9"]);
+  gleich("Turm unbekannt oder keiner da: ganze Prozent", [["unavailable"], ["unknown"], []].map((b) => zeigt([byd("63", b)])), ["63", "63", "63"]);
+  gleich("voll und leer", [["100", ["100.0"]], ["100", ["99.9"]], ["0", ["0.0"]], ["3", ["3.8"]]].map(([a, b]) => zeigt([byd(a, b)])), ["100", "100", "0,0", "3,8"]);
+  gleich("mehrere Türme: ganze Prozent (Anzahl vom Sensor oder am zweiten Turm erkannt)", [zeigt([byd("63", ["63.1", "63.4"])]), zeigt([byd("63", ["63.4"], "byd", [sensor("sensor.byd_towers", { wert: "2" })])]), zeigt([byd("63", ["63.4"], "byd", [sensor("sensor.byd_towers", { wert: "1" })])])], ["63", "63", "63,4"]);
+  gleich("Türme eines anderen Akkus zählen nicht", zeigt([byd("63"), byd("20", ["63.4"], "keller"), byd("30", ["30.4"], "dach")], { battery: { soc_entity: "sensor.byd_state_of_charge" } }), "63");
+  gleich("Turm unter anderem Namen: zählt, wenn es der einzige ist", zeigt([byd("63"), geraet("t", "byd_hvs", "T", [sensor("sensor.speicher_x_tower_1_soc_diagnosis", { wert: "63.4" })])]), "63,4");
+  gleich("Seriennummer in der ID", zeigt([byd("63", ["63.4"], "byd_battery_test_byd")]), "63,4");
+  gleich("Turm-Sensor einer anderen Integration zählt nicht", zeigt([byd("63"), geraet("fremd", "template", "T", [sensor("sensor.speicher_tower_1_soc_diagnosis", { wert: "63.4" })])]), "63");
+  gleich("Fronius-Sensor: mit und ohne Komma im Wert", ["55.5", "4.0", "55", "100.0"].map((w) => { const sp = speicher(); sp.states["sensor.byd_ladestand"].state = w; return zeigt([sp]); }), ["55,5", "4,0", "55", "100"]);
+  { neu(); const k = karte([speicher()]); gleich("Sensor schreibt „63“ statt „63.0“: die Kommastelle bleibt stehen", ["62.9", "63", "63.1"].map((w) => { setz(k, "sensor.byd_ladestand", w); return lies(k); }), ["62,9", "63,0", "63,1"]); }
+  gleich("eigene Nachkommastellen haben Vorrang", [0, 1, 2].map((n) => [zeigt([byd("63", ["63.4"])], { battery: { soc_decimals: n } }), zeigt([byd("63")], { battery: { soc_decimals: n } })]), [["63", "63"], ["63,4", "63,0"], ["63,40", "63,00"]]);
+  gleich("zwei Akkus: Mittel, eine Kommastelle, sobald einer sie hat", zeigt([byd("60", ["60.4"]), byd("70", [], "keller")], { battery: { soc_entity: ["sensor.byd_state_of_charge", "sensor.keller_state_of_charge"] } }), "65,2");
+  { neu(); const k = karte([byd("63", ["63.4"])]); lies(k); gleich("gerechnet und gefüllt wird weiter mit dem Sensor selbst", [k._t.soc, k._t.socA], [63, 63.4]); }
+  try { // kurze Ausfälle lassen die Zahl nicht springen
+    let T = 1e12; Date.now = () => T; neu(); const k = karte([byd("63", ["63.4"])]), t1 = "sensor.byd_tower_1_soc_diagnosis", nach = (s, w) => { T += s * 1e3; if (w != null) setz(k, t1, w); return lies(k); };
+    gleich("Turm fällt aus: 3 Minuten letzter Wert, dann ganze Prozent, danach wieder Zehntel", [nach(0), nach(10, "unavailable"), nach(170), nach(20), nach(10, "63.6")], ["63,4", "63,4", "63,4", "63", "63,6"]);
+    gleich("Turm lange weit daneben: nach 2 Minuten ganze Prozent, 15 Minuten lang", [nach(0, "60.0"), nach(110), nach(20), nach(10, "63.2"), nach(850), nach(60)], ["63,0", "63,0", "63", "63", "63", "63,2"]);
+  } finally { Date.now = uhr; }
+  { // Rückblick: ganze Prozent aus der Statistik von byd_hvs (Mittelwerte täuschen Zehntel nur vor), Zehntel beim Fronius-Sensor
+    const T = 1e12, bei = (k, id, v) => { k._rp = { t: T, data: { ids: new Set([id]), mean: new Map([[id, [[T - 1e3, v], [T + 1e3, v]]]]), step: new Map() } }; const o = lies(k); k._rp = null; return o; };
+    neu(); const k = karte([byd("63", ["63.4"])]), id = "sensor.byd_state_of_charge"; gleich("Rückblick mit byd_hvs: ganze Prozent, danach wieder Zehntel", [lies(k), bei(k, id, 41.6), lies(k), merker.dez.size], ["63,4", "42", "63,4", 0]);
+    neu(); const f = karte([speicher()]); gleich("Rückblick mit Fronius: eine Kommastelle", bei(f, "sensor.byd_ladestand", 41.64), "41,6");
+  }
+  { // derselbe Baustein wie in den Akku-Karten daneben
+    const bau = (n) => { const m = /\/\/ >>> byd-ladestand[^]*?\/\/ <<< byd-ladestand/.exec(fs.readFileSync(new URL(n, import.meta.url), "utf8")); return m && m[0].replace(/\b(EFN|AKS)_(LST|BYD)\b/g, "$2"); };
+    gleich("Baustein gleich dem der Akku-Steuerung", bau("../karten/pv-energiefluss-card.js") === bau("../custom_components/byd_hvs_manager/frontend/akku-steuerung-card.js"), true);
+  }
+}
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

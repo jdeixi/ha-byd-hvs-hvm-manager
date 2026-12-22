@@ -1,5 +1,23 @@
 # Änderungen
 
+## 2.0.0b18 (in Arbeit)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen). Sonst ist nichts zu tun.
+
+Neu:
+
+- Der Ladestand steht jetzt überall mit einer Kommastelle, zum Beispiel 63,4 %: in der Akku-Karte, in der Akku-Steuerung
+  und im Energiefluss, immer mit derselben Zahl. Die Zehntel gibt es bei einem Turm und bei Sensoren des Wechselrichters.
+  Bei mehreren Türmen steht der Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Wer lieber ganze Prozent mag, stellt
+  „Nachkommastellen des Ladestands“ auf 0.
+- Das ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
+
+Geändert:
+
+- Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
+  stehen Zehntel nur, wenn der Sensor selbst sie liefert.
+
 ## 2.0.0b17 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der

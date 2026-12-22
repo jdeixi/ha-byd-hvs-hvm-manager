@@ -51,6 +51,9 @@
  *   replay: true             # Wiedergabe-Leiste (Tag wählen, abspielen, Tagesgrafik); false = ausblenden
  *   scale: auto              # Skala der Zellbalken: auto | day (fest auf den abgespielten Tag) | [3.0, 3.5] (fest, Volt);
  *                            # umschaltbar unten mit „Skala“ (Auto, Tag, 3,00–3,50 V, 2,70–3,75 V, Eigene), je Gerät gemerkt
+ *   soc_decimals: 0          # Nachkommastellen der Kachel „Ladestand“ (0–2). Ohne Angabe ab 0.54.0 (B-167) eine Stelle, wenn es Zehntel
+ *                            # gibt: byd_hvs meldet den Ladestand in ganzen Prozent, die Zehntel kommen bei einem Turm aus dessen
+ *                            # Sensor (…_tower_1_soc_diagnosis); bei mehreren Türmen und beim Abspielen ganze Prozent
  *   soc_estimate: true       # geschätzten Modul-SOC zeigen (nur in Ruhe und unter 10 % / über 95 %); false = aus
  *   balance_gain: true       # experimentell (ab 0.38.0): Zeile „Ausgleich ‹exp.› 30 T …“ im Modulkasten und im Modul-Fenster – erscheint
  *                            # nur, wenn der Sensor „Ausgleich aufgeholt (experimentell)“ der Begleit-Integration (ab 1.2.0,
@@ -96,7 +99,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.53.1";
+const AZ_VERSION = "0.54.0";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // „⏱ Abfrage“, die zum Lernen von „Rückstand je Modul“ empfohlen wird (s, B-134): Home Assistant wartet nach jedem Auslesen
 // 10 s bis zum nächsten – kürzer als 20 s bringt darum nur bei kleinen Akkus mehr Werte, aber überall mehr Last
@@ -222,6 +225,54 @@ const AZ_BYD = (() => {
   return { UID, TUID, REG, ok, live, reg, res, wait };
 })();
 // <<< byd-sensoren
+// >>> byd-ladestand (Ladestand für die Anzeige, Quelle cards/byd-sensoren/ladestand.js, eingesetzt von tools/byd_sensoren_sync.py – nicht hier ändern)
+const AZ_LST = ((B) => {
+  const G = globalThis.__haBydSoc;
+  const M = G && G.v === 1 ? G : (globalThis.__haBydSoc = { v: 1, dez: new Set(), tw: new Map() });
+  const st = (h, id) => (h && h.states && id ? h.states[id] : undefined);
+  const num = (s) => { const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; };
+  const stellen = (n) => (n == null || n === "" || !Number.isFinite(Number(n)) ? null : Math.max(0, Math.min(2, Math.round(Number(n)))));
+  // Liefert der Sensor Zehntel? streng (Vorgabe): nur ein Wert mit Nachkomma zählt, nicht schon „63.0“
+  const zehntel = (h, id, streng) => {
+    if (M.dez.has(id)) return true;
+    const s = st(h, id), v = num(s), e = h && h.entities && h.entities[id];
+    const j = v != null && (v % 1 !== 0 || (!streng && (/\.\d/.test(s.state) || !!(e && e.display_precision > 0))));
+    if (j) M.dez.add(id);
+    return j;
+  };
+  const mehrere = (o) => {
+    const c = o.c || {};
+    if (Array.isArray(c.towers) && c.towers.length) return c.towers.length > 1;
+    const n = num(st(o.h, B.res(o, "towers").id));
+    return n != null ? n > 1 : ["tower_2_module_1", "tower_2_soc_diagnosis"].some((k) => B.res(o, k).how !== "miss");
+  };
+  const turm = (o, id, H) => {
+    if (mehrere(o)) return null;
+    const now = Date.now(), t = num(st(o.h, B.res(o, "tower_1_soc_diagnosis").id));
+    let m = M.tw.get(id);
+    if (!m) M.tw.set(id, (m = { t: null, weg: 0, aus: 0, zu: 0 }));
+    if (t != null) { m.t = t; m.weg = 0; } else { m.weg = m.weg || now; if (m.t == null || now - m.weg > 180e3) return null; } // ab dem Ausfall gerechnet
+    const x = Math.min(Math.max(m.t, H), H + 0.9);
+    if (Math.abs(m.t - x) <= 1 + 1e-6) m.aus = 0;
+    else { m.aus = m.aus || now; if (now - m.aus > 120e3) m.zu = now + 900e3; }
+    return now < m.zu ? null : x;
+  };
+  const zeige = (o, n) => {
+    const r = B.res(o, "state_of_charge"), v = num(st(o.h, r.id)), f = stellen(n);
+    if (v == null) return { v: null, d: 0 };
+    if (f === 0) return { v, d: 0 };
+    if (zehntel(o.h, r.id, !r.user)) return { v, d: f == null ? 1 : f };
+    const x = r.user || v % 1 !== 0 ? null : turm({ ...o, u: null }, r.id, v);
+    return { v: x == null ? v : x, d: f == null ? (x == null ? 0 : 1) : f };
+  };
+  const text = (x, lang) => {
+    if (!x || x.v == null) return "–";
+    const d = Number(x.v.toFixed(x.d)) >= 100 ? 0 : x.d;
+    return x.v.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  return { zeige, text, stellen, zehntel };
+})(AZ_BYD);
+// <<< byd-ladestand
 // Kennwerte der Karte (Option entities:) → Schlüssel oben
 const AZ_ENT_DEF = { soc: "state_of_charge", soh: "state_of_health", power: "power", voltage: "battery_voltage", temp_min: "min_temperature",
   temp_max: "max_temperature", charge_total: "charge_total", discharge_total: "discharge_total", eta: "eta", error: "error_string",
@@ -908,6 +959,11 @@ class AkkuZellenCard extends HTMLElement {
     if (O.length) what.push(this._e("byd.miss_id", { id: O[0].r.def, keys: O.map((x) => x.key).join(", ") }));
     return `<div class="stalebar bydmiss">${this._e("byd.miss", { list })} ${what.join(" ")} ${this._bydLink()}${this._guideLink("wenn-etwas-nicht-klappt", "troubleshooting")}</div>`;
   }
+  // Ladestand zum Anzeigen (B-167): { v, d } – eine Kommastelle, wenn es Zehntel gibt; u = anderer Sensor (soc_entity der neuen Ansicht)
+  _socZeige(u) { return AZ_LST.zeige(this._bydO(u || (this._entUser && this._entUser.soc)), this._config.soc_decimals); }
+  // Stellen für einen Wert aus dem Verlauf: soc_decimals, sonst eine nur, wenn der Sensor selbst Zehntel liefert (id leer = Ladestand)
+  _socStellen(id) { const n = AZ_LST.stellen(this._config.soc_decimals), e = id || this._ent("soc"); return n != null ? n : AZ_LST.zehntel(this._hass, e, !id && !(this._entUser && this._entUser.soc)) ? 1 : 0; }
+  _socText(x) { return AZ_LST.text(x, this._lang()); }
   _n(v, d = 0) { return v == null ? "–" : Number(v).toLocaleString(this._lang(), { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"); }
   _balStyle() {
     if (this._bs) return this._bs;
@@ -1087,6 +1143,12 @@ class AkkuZellenCard extends HTMLElement {
     if (R) { const v = R.ts && R.ts[t]; return v != null && isFinite(v) ? Number(v) : R.soc != null && isFinite(R.soc) ? Number(R.soc) : null; }
     const s = this._s(`sensor.${this._config.prefix || "byd"}_tower_${t}_soc_diagnosis`), v = s ? parseFloat(s.state) : NaN;
     return isFinite(v) ? v : this._v("soc");
+  }
+  // Stellen dazu: Der Turm-Sensor liefert Zehntel, auch wenn er gerade „63.0“ meldet (sonst spränge die Zahl); R wie bei _towerSoc
+  _towerSocD(t, R, v) {
+    if (R) return (R.ts && R.ts[t] != null) || v % 1 ? 1 : 0;
+    const id = `sensor.${this._config.prefix || "byd"}_tower_${t}_soc_diagnosis`, s = this._s(id);
+    return s && isFinite(parseFloat(s.state)) ? (AZ_LST.zehntel(this._hass, id) ? 1 : 0) : this._socStellen();
   }
   // B-064 (0.31.0): Linkspannung eines Turms in V (sensor.<prefix>_tower_<t>_output_voltage; Wiedergabe: R.ul), sonst null
   _towerLink(t, R) {
@@ -1498,7 +1560,7 @@ class AkkuZellenCard extends HTMLElement {
     const pTxt = p == null ? "–" : Math.abs(p) < 5 ? this._e("pw.idle") : this._e(chg ? "pw.charge" : "pw.discharge", { p: W(Math.abs(p)) });
     const dCls = diff >= c.alarm_mv * 1.5 ? "bad" : diff >= c.alarm_mv ? "warn" : "";
     const kpis = [
-      kpi(this._e("kpi.soc"), `${this._n(soc)} %`),
+      kpi(this._e("kpi.soc"), `${this._socText(RP ? { v: soc, d: this._socStellen() } : this._socZeige())} %`),
       kpi(this._e("kpi.power"), pTxt),
       kpi(this._e("kpi.voltage"), `${this._n(this._v("voltage"), 1)} V`),
       kpi(this._e("kpi.spread"), `${this._n(diff)} mV`, dCls),
@@ -1988,7 +2050,7 @@ Object.assign(AkkuZellenCard.prototype, {
       k(this._e("dk.bal"), balHere ? this._e("dk.bal_n", { n: balHere }) : this._e("dk.bal_none")),
       k(this._e("dk.mod_v"), `${this._n(cv.reduce((a, b) => a + b, 0) / 1000, 2)} V`),
       (() => { const R = this._rpSample(), soc = X.live || R ? this._towerSoc(tw, R) : X.soc;
-        return `<div class="k" title="${this._e("dk.soc_tip", { src: this._multi ? this._t("tower", { t: tw }) : this._t("src.battery") })}"><div class="kl">${this._e("dk.soc")}</div><div class="kv">${soc != null ? `${this._n(soc, soc % 1 ? 1 : 0)} %` : "–"}</div></div>`; })(),
+        return `<div class="k" title="${this._e("dk.soc_tip", { src: this._multi ? this._t("tower", { t: tw }) : this._t("src.battery") })}"><div class="kl">${this._e("dk.soc")}</div><div class="kv">${soc != null ? `${this._socText({ v: soc, d: this._towerSocD(tw, X.live || R ? R : { soc }, soc) })} %` : "–"}</div></div>`; })(),
       (() => { if (this._config.soc_estimate === false) return "";
         const R = this._rpSample(), soc = X.live || R ? this._towerSoc(tw, R) : X.soc;
         const e = this._socEst(soc, avg, X.med, X.live ? this._rest(null) : R ? this._rest(R) : null);
