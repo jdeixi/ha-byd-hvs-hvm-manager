@@ -180,8 +180,8 @@ weiter rechts länger halten. Die Prognose braucht eine Solarprognose im Energie
 **„In 2.0 aus – schaltet nichts“** an einer Funktion heißt: Die Stufe im Menü steht auf „Aus“. „2.0 auf Beobachten –
 schaltet nicht“ heißt: Im Menü steht „Nur beobachten“, und es ist auch keine alte Automation an. Ist nach dem Umzug von
 1.x die alte noch an, steht dort beim Öffnen grau „Alte Automation steuert, 2.0 beobachtet“. Das ist kein Fehler: Deine
-alte Automation schaltet weiter ([umstellen](anleitung.md#funktionen-umstellen)). Diese Hinweise gibt es nur an Funktionen,
-die in der Karte auf „Aktiv“ stehen.
+alte Automation schaltet weiter ([umstellen](anleitung.md#funktionen-umstellen)). Die beiden Hinweise zum Beobachten gibt
+es nur an Funktionen, die in der Karte auf „Aktiv“ stehen.
 
 **„Würde aus dem Netz auf 90 % laden“** steht oben, wenn der Akku-Modus auf „Laden aus Netz“ steht, die Akku-Steuerung im
 Menü aber nur beobachtet, aus ist oder nicht bereit ist. Die Zeile darunter nennt den Grund. Der Wechselrichter bekommt
