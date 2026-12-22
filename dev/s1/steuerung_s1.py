@@ -7,7 +7,7 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w16: erst Wechselrichter, dann Meldung, und
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w18: erst Wechselrichter, dann Meldung, und
 Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
@@ -255,6 +255,12 @@ def szenarien(probe):
         add(f"w15 Laden & Halten endet, während die Entladesperre geschrieben wird{name}", 60, **lang, fail=fail,
             extern=[(zs - 2, e, v, None) for e, v in ev])
     add("w16 Laden & Halten hält: langsame Antwort, die Entladesperre bleibt", 60, **lang, meldung_s=10)
+    # … und gleich wieder eingeschaltet: Laden & Halten sperrt selbst neu, ein zweites „auto“ darf das nicht aufheben
+    add("w17 Laden & Halten am Ziel aus und gleich wieder an: die neue Entladesperre bleibt", 60, **lang,
+        extern=[(zs - 2, e, v, None) for e, v in [(M, "Automatik"), *weg]] + [(zs + 1, HOLD, "on", None), (zs + 1, MERKER, "on", None),
+                                                                             (zs + 4, SM, "block_discharging", None)])
+    add("w18 Entladen endet, Laden & Halten hält: „auto“ und die Zusatz-Aktionen wie immer", 40, soc=60, halten=HAELT,
+        user_events=[(at(0, 30), W.E["dauer"], "0.5", ADMIN), (at(1), M, "Entladen", ADMIN)])
     return s
 
 

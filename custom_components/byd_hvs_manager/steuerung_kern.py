@@ -313,9 +313,12 @@ class Grundsteuerung:
                           and ((modus == AUTOMATIK and ist in (o.laden, o.entladen)) or (modus in (LADEN, ENTLADEN) and ist == o.auto)))
             korrektur = abweichung and not hand
             # ab 1.38.0: Steht nach dem Ende von „Laden aus Netz“ schon „Entladen sperren“ für Laden & Halten, nicht
-            # mit „auto“ überschreiben
-            sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and ist == o.sperren and self._an(w, r.halten)
-                             and self._an(w, r.merker))
+            # mit „auto“ überschreiben. ab 1.73.2 auch nicht, wenn schon „auto“ steht: Dann wurde Laden & Halten gleich wieder
+            # eingeschaltet und setzt die Sperre selbst – ein zweites „auto“ käme danach an und höbe sie auf.
+            sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and self._an(w, r.halten) and self._an(w, r.merker)
+                             and (ist == o.sperren
+                                  or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)
+                                      and o.sperren in (w.attribut(r.steuermodus, "options") or []))))
             # ab 1.73.2 (B-175): Musste dieser Lauf auf eine langsame Meldung warten, steht der Steuermodus schon auf „auto“, und
             # eine andere Funktion (Ladesperre, Lade-Grenze, Bremse) kann ihn seither gestellt haben. Dann nicht überschreiben –
             # außer ein Mensch hat „Automatik“ selbst gewählt. Nur nach „Laden aus Netz“: Ein Wechselrichter, der „Entladen“

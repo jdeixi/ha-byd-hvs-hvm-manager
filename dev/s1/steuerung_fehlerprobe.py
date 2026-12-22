@@ -152,6 +152,13 @@ M = [
  ('o.entladen, o.sperren, "unavailable"', 'o.entladen, "unavailable"'),
  # B-175: was eine andere Funktion seither gestellt hat, bleibt
  ('and not sperre_bleibt and not seither_gestellt:', 'and not sperre_bleibt:'),
+ # „auto“ steht schon, Laden & Halten hält wieder (w17, w18, Lade-Bremse 18, ohne Option 19)
+ ('or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)', 'or (False and a.alt == LADEN and not self._an(w, r.bremse)'),
+ ('or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)', 'or (ist == o.auto and not self._an(w, r.bremse)'),
+ ('or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)', 'or (ist == o.auto and a.alt == LADEN'),
+ ('\n                                      and o.sperren in (w.attribut(r.steuermodus, "options") or []))))', ')))'),
+ ('and modus == AUTOMATIK and self._an(w, r.halten) and self._an(w, r.merker)\n', 'and modus == AUTOMATIK and self._an(w, r.merker)\n'),
+ ('and modus == AUTOMATIK and self._an(w, r.halten) and self._an(w, r.merker)\n', 'and modus == AUTOMATIK and self._an(w, r.halten)\n'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.alt == LADEN'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == ENTLADEN'),
