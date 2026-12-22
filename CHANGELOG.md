@@ -45,6 +45,9 @@ Anleitung:
 - Vor dem Installieren im Marketplace ⋮ → „Vorabversionen einschließen“ wählen. Das fehlte in der Anleitung. Ohne diesen
   Punkt bekommst du Zwischenstände statt der Vorabversionen: Im Marketplace steht dann eine Kennung wie „9cd1f77“, im
   Fenster „Paket“ endet die Version auf „.dev0“. Den Punkt kannst du jederzeit nachträglich einschalten.
+- Der SMA-Gerätetest lief zum ersten Mal an einem echten SMA, einem Sunny Tripower Smart Energy 5.0. Der Wechselrichter
+  folgte in jedem Schritt, der sich abends ohne Sonne prüfen ließ. An der Akku-Steuerung ändert das nichts: Mit SMA kann 2.0
+  weiter nur beobachten.
 
 Behoben:
 
