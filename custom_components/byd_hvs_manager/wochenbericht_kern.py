@@ -162,13 +162,19 @@ class Wochenbericht:
             return (1 if k >= 0 else -1), ent
         return (2 if WARN_RE.search(msg) else 1 if WOULD_RE.search(msg) else 0 if DID_RE.search(msg) else -1), ent
 
-    def _netzmodus(self, w: Welt) -> bool:
+    def _netzmodus(self, w: Welt, a: Ausloeser) -> bool:
         """„Laden aus Netz“ – auch noch kurz nach dessen Ende (Merker ``e``), solange „Automatik“ gilt."""
         modus = w.zustand(self.r.modus)
         if modus != MODUS_AUTO:
             return modus == MODUS_NETZ
         ende = ENDE_RE.findall(str(w.zustand(self.r.merker)))
-        return bool(ende) and w.jetzt().timestamp() - int(ende[0]) < NACHLAUF
+        if ende and w.jetzt().timestamp() - int(ende[0]) < NACHLAUF:
+            return True
+        # 2.0: Dieser Anstieg hat das Ziel erreicht und das Laden gerade beendet – die Akku-Steuerung kam im selben Ereignis
+        # vor dem Bericht dran, ``e`` steht noch nicht im Merker. Erkennbar daran, dass der Modus jünger ist als dieser
+        # Ladestand („Entladen“ endet nie durch einen Anstieg). Der Blueprint kennt den Fall nicht.
+        m, s = w.geaendert(self.r.modus), w.geaendert(self.r.soc)
+        return a.id == "soc" and m is not None and s is not None and m > s
 
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
         r = self.r
@@ -178,7 +184,7 @@ class Wochenbericht:
             x, y = a.alt or "", a.neu or ""
             if ist_zahl(x) and ist_zahl(y) and 0 < float(y) - float(x) < 10:
                 anstieg = float(y) - float(x)
-        netzmodus = self._netzmodus(w)
+        netzmodus = self._netzmodus(w, a)
         nacht = w.zustand("sun.sun") == "below_horizon" or (
             len(r.pv) > 0 and ist_zahl(w.zustand(r.pv[0])) and float(w.zustand(r.pv[0])) < 50)
         if not ((a.id == "bericht" and str(w.jetzt().weekday()) == str(self.e.tag)) or klasse >= 0

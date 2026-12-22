@@ -321,7 +321,8 @@ def szenarien():  # noqa: PLR0915
         memo=js(s=1, e=T0S - 60, l=1, lk=1280), eingaben=BERICHT)
     add("123 Merker ohne Platz für e: bleibt, kein Fehler", 1, lambda s: (s.st[MEMO] == voll and not s.spur, s.spur[:2]),
         memo=voll, modus="Laden aus Netz", ereignisse=[ende])
-    # beide lösen aus, bevor der Lauf e geschrieben hat (in Home Assistant nur wenige Millisekunden): wie 1.x eine Nachladung
+    # Modus und Ladestand mit derselben Zeit: wie 1.x eine Nachladung. Beendet dieser Ladestand selbst das Laden (Modus jünger),
+    # zählt 2.0 ihn als Netzladen: tests/test_wochenbericht_kern.py und dev/test_wochenbericht_ha.mjs, Teil 6
     add("124 Ende und letzter Schritt im selben Augenblick: e fehlt noch", 1,
         m_ist({"s": T0S + 10, "e": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
         sonne="below_horizon", modus="Laden aus Netz", ereignisse=[ende, (10, SOC, "51.0", None)])
