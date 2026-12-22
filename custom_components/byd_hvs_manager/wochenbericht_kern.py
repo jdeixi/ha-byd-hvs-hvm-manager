@@ -1,15 +1,17 @@
 """Wochenbericht ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
 Übertragen aus dem Blueprint ``akku_wochenbericht(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5, mit der
-Lade-Grenze aus Paket 1.53.0 (``fa55ba9``: ihre Stufe hinten in der Liste). Ziel ist dasselbe Verhalten, nicht ein
-besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
+Lade-Grenze aus Paket 1.53.0 (``fa55ba9``: ihre Stufe hinten in der Liste) und dem letzten Schritt eines Netzladens aus
+Paket 1.73.0 (B-169, ``5a7190c``). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
 und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zählt laufend in einem Merker (Text-Helfer, 255 Zeichen, JSON): je Automatik und Wochentag, ob sie eingegriffen hat, auf
 „Nur beobachten“ eingegriffen hätte oder gewarnt hat (Logbuch-Einträge zu ihrer Stufe), wie oft das BMS selbst
 kalibriert hat (jede Änderung des Sensors „letzte Kalibrierung“), wie oft der Akku-Modus auf „Laden aus Netz“ ging und
 jeden Anstieg des Ladestands, solange „Laden aus Netz“ läuft (Netzladen) oder die Sonne nicht scheint (Nachladen durch
-den Wechselrichter). Einmal pro Woche (Tag und Uhrzeit einstellbar) eine Meldung, nur wenn etwas passiert ist; danach
+den Wechselrichter). Der Akku meldet den letzten Schritt oft erst Sekunden nach dem Ende: Bis unter 2 Minuten danach zählt
+er noch zum Netzladen, wenn der Modus dann „Automatik“ ist. Das Ende steht als ``e`` im Merker (die Zeit der letzten
+Änderung taugt nicht: Sie ist auch nach „Entladen“ und nach einem Neustart frisch). Einmal pro Woche (Tag und Uhrzeit einstellbar) eine Meldung, nur wenn etwas passiert ist; danach
 zählt der Merker neu.
 
 **Wie Home Assistant (mode: queued, max: 20):** Variablen und Bedingung gelten beim Auslösen (Schnappschuss: Art des
@@ -35,7 +37,9 @@ from .ablauf import (FEHLT, AufEreignis, AufTageszeit, AufZustand, Aufruf, Auslo
 from .knoepfe_kern import adresse
 
 EREIGNIS = "logbook_entry"
-MODUS_NETZ = "Laden aus Netz"
+MODUS_NETZ, MODUS_AUTO = "Laden aus Netz", "Automatik"
+NACHLAUF = 120  # Sekunden nach dem Ende des Netzladens, in denen ein Anstieg noch dazu zählt (B-169)
+ENDE_RE = re.compile(r'"e": *([0-9]{9,11})')  # wörtlich aus dem Blueprint
 # wie der Prüfstand der Karte: Warnung, „würde“ (Nur beobachten) oder Eingriff; sonst zählt der Eintrag nicht
 WARN_RE = re.compile(r"ließ sich nicht|^Achtung|could not be set|^Warning", re.I)
 WOULD_RE = re.compile(r"nur beobachtet|observed only", re.I)
@@ -135,7 +139,8 @@ class Wochenbericht:
         a: list = [AufEreignis("log", EREIGNIS), AufZustand("soc", (r.soc,), nur_zustand=True)]
         if r.kalibrierung:
             a.append(AufZustand("kal", (r.kalibrierung,), nur_zustand=True))
-        a += [AufZustand("netz", (r.modus,), nach=MODUS_NETZ), AufTageszeit("bericht", self.e.uhrzeit)]
+        a += [AufZustand("netz", (r.modus,), nach=MODUS_NETZ), AufZustand("netzende", (r.modus,), von=MODUS_NETZ),
+              AufTageszeit("bericht", self.e.uhrzeit)]
         return a
 
     def beobachtet(self) -> list[str]:
@@ -157,6 +162,14 @@ class Wochenbericht:
             return (1 if k >= 0 else -1), ent
         return (2 if WARN_RE.search(msg) else 1 if WOULD_RE.search(msg) else 0 if DID_RE.search(msg) else -1), ent
 
+    def _netzmodus(self, w: Welt) -> bool:
+        """„Laden aus Netz“ – auch noch kurz nach dessen Ende (Merker ``e``), solange „Automatik“ gilt."""
+        modus = w.zustand(self.r.modus)
+        if modus != MODUS_AUTO:
+            return modus == MODUS_NETZ
+        ende = ENDE_RE.findall(str(w.zustand(self.r.merker)))
+        return bool(ende) and w.jetzt().timestamp() - int(ende[0]) < NACHLAUF
+
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
         r = self.r
         klasse, ent = self._klasse(a)
@@ -165,13 +178,14 @@ class Wochenbericht:
             x, y = a.alt or "", a.neu or ""
             if ist_zahl(x) and ist_zahl(y) and 0 < float(y) - float(x) < 10:
                 anstieg = float(y) - float(x)
-        netzmodus = w.zustand(r.modus) == MODUS_NETZ
+        netzmodus = self._netzmodus(w)
         nacht = w.zustand("sun.sun") == "below_horizon" or (
             len(r.pv) > 0 and ist_zahl(w.zustand(r.pv[0])) and float(w.zustand(r.pv[0])) < 50)
         if not ((a.id == "bericht" and str(w.jetzt().weekday()) == str(self.e.tag)) or klasse >= 0
                 or (anstieg > 0 and (netzmodus or nacht))
                 or (a.id == "kal" and a.alt is not None and a.neu is not None and a.alt not in FEHLT and a.neu not in FEHLT)
-                or (a.id == "netz" and a.alt is not None and a.alt not in FEHLT)):
+                or (a.id == "netz" and a.alt is not None and a.alt not in FEHLT)
+                or (a.id == "netzende" and a.neu is not None and a.neu not in FEHLT)):
             return None
         return replace(a, daten=Schnappschuss(klasse, anstieg, netzmodus, ent))
 
@@ -243,6 +257,8 @@ class Wochenbericht:
             neu = dict(memo, s=st, k=memo.get("k", 0) + 1)
         elif a.id == "netz":
             neu = dict(memo, s=st, l=memo.get("l", 0) + 1)
+        elif a.id == "netzende":
+            neu = dict(memo, s=st, e=jetzt)
         else:
             kwh = s.anstieg * float(self.e.kapazitaet) / 100
             kosten = runden(kwh * preis * 1000)

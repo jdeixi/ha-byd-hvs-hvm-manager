@@ -30,6 +30,9 @@ Neu:
 
 Geändert:
 
+- **Wochenbericht:** Der Akku meldet den letzten Schritt eines Netzladens oft erst Sekunden nach dessen Ende. Nachts zählte der
+  Bericht ihn als „Wechselrichter hat aus dem Netz nachgeladen“, am Tag gar nicht. Jetzt zählt er bis 2 Minuten danach zum
+  Netzladen. Die laufende Woche wird nicht nachträglich berichtigt.
 - PV-Auswertung, Tagesansicht: Der selbst gedeckte Anteil (Autarkie) rechnet jetzt wie Monat, Jahr und PV-Statistik:
   (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als eigener Strom. An
   Tagen mit Netzladen ist die Zahl darum kleiner, an anderen ändert sie sich meist um höchstens 2 Prozentpunkte. Ein Hinweis

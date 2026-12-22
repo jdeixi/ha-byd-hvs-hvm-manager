@@ -232,7 +232,12 @@ def szenarien():  # noqa: PLR0915
         ereignisse=[(10, MODUS, "Laden aus Netz", None)])
     add("46 Modus von unavailable auf Laden aus Netz: nichts", 1, nichts, modus="unavailable",
         ereignisse=[(10, MODUS, "Laden aus Netz", None)])
-    add("47 Modus auf Automatik: nichts", 1, nichts, modus="Laden aus Netz", ereignisse=[(10, MODUS, "Automatik", None)])
+    add("47 Netzladen endet: Zeit in e (B-169)", 1, m_ist({"s": T0S + 10, "e": T0S + 10}), modus="Laden aus Netz",
+        ereignisse=[(10, MODUS, "Automatik", None)])
+    add("47b Netzladen endet mit unavailable: nichts", 1, nichts, modus="Laden aus Netz", ereignisse=[(10, MODUS, "unavailable", None)])
+    add("47c Laden aus Netz → Entladen: Zeit in e", 1, m_ist({"s": T0S + 10, "e": T0S + 10}), modus="Laden aus Netz",
+        ereignisse=[(10, MODUS, "Entladen", None)])
+    add("47d Entladen → Automatik: nichts", 1, nichts, modus="Entladen", ereignisse=[(10, MODUS, "Automatik", None)])
 
     # ---- Ladestand ----
     add("50 Nacht, Ladestand +1: einmal nachgeladen, 128 Wh", 1, m_ist({"s": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
@@ -279,8 +284,47 @@ def szenarien():  # noqa: PLR0915
         modus="Laden aus Netz", eingaben={"price_entities": [PREIS]}, ereignisse=[(10, SOC, "50.3", None)])
     add("69b Netz +0.7: lk 90 (gerundet)", 1, m_ist({"s": T0S + 10, "lk": 90, "c": 0}), modus="Laden aus Netz",
         ereignisse=[(10, SOC, "50.7", None)])
-    add("68 Netzmodus beim Auslösen zählt (Modus danach Automatik)", 1, m_ist({"s": T0S + 10, "lk": 128, "c": 0}),
+    add("68 Netzmodus beim Auslösen zählt (Modus danach Automatik)", 1, m_ist({"s": T0S + 10, "lk": 128, "c": 0, "e": T0S + 10}),
         modus="Laden aus Netz", ereignisse=[(10, SOC, "51.0", None), (10, MODUS, "Automatik", None)])
+
+    # ---- letzter Schritt nach dem Ende des Netzladens (B-169, ab 1.73.0): bis unter 2 Minuten, nur bei „Automatik“ ----
+    ende = (10, MODUS, "Automatik", None)
+    add("110 nachts, 19 s nach dem Ende: noch Netzladen", 1, m_ist({"s": T0S + 10, "e": T0S + 10, "lk": 128, "c": 0}),
+        sonne="below_horizon", modus="Laden aus Netz", ereignisse=[ende, (29, SOC, "51.0", None)])
+    add("111 am Tag, 19 s nach dem Ende: noch Netzladen, mit Kosten", 1, m_ist({"s": T0S + 10, "e": T0S + 10, "lk": 128, "c": 38}),
+        modus="Laden aus Netz", eingaben={"price_entities": [PREIS]}, ereignisse=[ende, (29, SOC, "51.0", None)])
+    add("112 nachts, 119 s nach dem Ende: noch Netzladen", 3, m_ist({"s": T0S + 10, "e": T0S + 10, "lk": 128, "c": 0}),
+        sonne="below_horizon", modus="Laden aus Netz", ereignisse=[ende, (129, SOC, "51.0", None)])
+    add("113 nachts, genau 2 Minuten nach dem Ende: Nachladung", 3,
+        m_ist({"s": T0S + 10, "e": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 130}),
+        sonne="below_horizon", modus="Laden aus Netz", ereignisse=[ende, (130, SOC, "51.0", None)])
+    add("114 am Tag, genau 2 Minuten nach dem Ende: nichts mehr", 3, m_ist({"s": T0S + 10, "e": T0S + 10}),
+        modus="Laden aus Netz", ereignisse=[ende, (130, SOC, "51.0", None)])
+    add("115 nachts, nach Entladen → Automatik: Nachladung", 1, m_ist({"s": T0S + 30, "n": 1, "nk": 128, "c": 0, "t": T0S + 30}),
+        sonne="below_horizon", modus="Entladen", ereignisse=[ende, (30, SOC, "51.0", None)])
+    add("116 am Tag, Laden aus Netz → Entladen, Anstieg im Entladen: kein Netzladen", 1, m_ist({"s": T0S + 10, "e": T0S + 10}),
+        modus="Laden aus Netz", ereignisse=[(10, MODUS, "Entladen", None), (30, SOC, "51.0", None)])
+    add("117 am Tag, Laden → Entladen → Automatik in 2 Minuten: Netzladen (e gilt)", 1,
+        m_ist({"s": T0S + 10, "e": T0S + 10, "lk": 128, "c": 0}), modus="Laden aus Netz",
+        ereignisse=[(10, MODUS, "Entladen", None), (20, MODUS, "Automatik", None), (30, SOC, "51.0", None)])
+    add("118 e mit Leerzeichen im Merker, frisch: Netzladen", 1, m_ist({"s": 1, "e": T0S - 60, "lk": 128, "c": 0}),
+        memo='{"s": 1, "e": %d}' % (T0S - 60), ereignisse=[(10, SOC, "51.0", None)])
+    add("119 altes e im Merker, nachts: Nachladung", 1, m_ist({"s": 1, "e": T0S - 3600, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
+        sonne="below_horizon", memo=js(s=1, e=T0S - 3600), ereignisse=[(10, SOC, "51.0", None)])
+    add("120 zweites Netzladen: e wird ersetzt", 2, m_ist({"s": T0S + 10, "e": T0S + 70, "l": 1}), modus="Laden aus Netz",
+        ereignisse=[ende, (40, MODUS, "Laden aus Netz", None), (70, MODUS, "Automatik", None)])
+    add("121 Bericht gleich nach dem Ende: Merker neu, der letzte Schritt fehlt (wie 1.x)", 1,
+        lambda s: (len(meldungen(s)) == 1 and memo(s) == {"s": T0S + 30}, s.st[MEMO]), modus="Laden aus Netz",
+        memo=js(s=1, l=1, lk=1280), eingaben=BERICHT, ereignisse=[(25, MODUS, "Automatik", None), (40, SOC, "51.0", None)])
+    add("122 e im Bericht: keine eigene Zeile", 1,
+        lambda s: (len(meldungen(s)) == 1 and meldungen(s)[0][4].count("\n") == 0, meldungen(s)),
+        memo=js(s=1, e=T0S - 60, l=1, lk=1280), eingaben=BERICHT)
+    add("123 Merker ohne Platz für e: bleibt, kein Fehler", 1, lambda s: (s.st[MEMO] == voll and not s.spur, s.spur[:2]),
+        memo=voll, modus="Laden aus Netz", ereignisse=[ende])
+    # beide lösen aus, bevor der Lauf e geschrieben hat (in Home Assistant nur wenige Millisekunden): wie 1.x eine Nachladung
+    add("124 Ende und letzter Schritt im selben Augenblick: e fehlt noch", 1,
+        m_ist({"s": T0S + 10, "e": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
+        sonne="below_horizon", modus="Laden aus Netz", ereignisse=[ende, (10, SOC, "51.0", None)])
 
     # ---- Bericht ----
     m1 = js(s=T0S - 6 * TAG, f={"1": 3, "2": 4 + 128 * 2, "10": 16384 * 5}, k=2, n=3, nk=1234, l=1, lk=5600, c=1680)

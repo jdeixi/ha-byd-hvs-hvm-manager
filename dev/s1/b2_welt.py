@@ -537,6 +537,8 @@ def _blueprint(pfad):
     env.tests["match"] = lambda v, pat, ignorecase=False: re.match(pat, str(v), re.I if ignorecase else 0) is not None
     env.tests["search"] = lambda v, pat, ignorecase=False: re.search(pat, str(v), re.I if ignorecase else 0) is not None
     env.filters["regex_search"] = lambda v, pat, ignorecase=False: re.search(pat, str(v), re.I if ignorecase else 0) is not None
+    # ab 1.73.0 (Wochenbericht, B-169): wie HA ``regex_findall(value, find, ignorecase)``
+    env.filters["regex_findall"] = lambda v, find="", ignorecase=False: re.findall(find, str(v), re.I if ignorecase else 0)
     # ab Baustein 5 (Wochenbericht): wie HA ``regex_replace(value, find, replace, ignorecase)``
     env.filters["regex_replace"] = lambda v="", find="", replace="", ignorecase=False: re.sub(
         find, replace, str(v), flags=re.I if ignorecase else 0)

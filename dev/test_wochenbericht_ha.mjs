@@ -4,7 +4,7 @@
 // der elf von vorher gilt als Vorgabe –, eigener Sensor „letzte Kalibrierung“;
 // Werte gespeichert), Probelauf „Nur beobachten“ (Merker bleibt, statt der Meldung „würde melden: …“ im Logbuch), aktiv:
 // Eingriff, „hätte eingegriffen“ (Eintrag einer Automatik von 2.0, die nur beobachtet – hier „Netzladen sanft“),
-// Kalibrierung, Laden aus Netz, Nachladen und Kosten im Merker, zur eingestellten Zeit die Meldung ans Handy mit Knopf
+// Kalibrierung, Nachladen, Laden aus Netz samt letztem Schritt nach dem Ende (B-169) und Kosten im Merker, zur eingestellten Zeit die Meldung ans Handy mit Knopf
 // „Prüfstand öffnen“, danach zählt der Merker neu. Zum Schluss die alte Automation „Akku – Wochenbericht“ von 1.x: 2.0
 // beobachtet nur, Hinweis „läuft noch“, die Meldung von 1.x hat denselben Text wie das „würde melden“ von 2.0. Dauert
 // etwa 8 Minuten (drei Berichte zur nächsten vollen Minute).
@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "5a7190c"; // Paket 1.73.0 (B-169)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -207,22 +207,27 @@ await log("Stufe geändert", NS, NEU);  // passt nicht: zählt nicht
 await bis(async () => (await memo())?.f?.["1"] === BIT * 128, 10000);
 await sensor(KAL, "2026-12-09T15:00:00+00:00");
 await bis(async () => (await memo())?.k === 1, 10000);
+await sensor(PV, "10", "W");  // wie Nacht: der Wechselrichter lädt selbst nach
+await sleep(500);
+await nachbau({ soc: 51 });
+await bis(async () => (await memo())?.n === 1, 10000);
+await sensor(PV, "1200", "W");
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
 await bis(async () => (await memo())?.l === 1, 10000);
-await nachbau({ soc: 52 });
+await nachbau({ soc: 53 });
 await bis(async () => (await memo())?.lk === 200, 10000);
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
-await sensor(PV, "10", "W");
-await sleep(500);
-await nachbau({ soc: 53 });
-await bis(async () => (await memo())?.n === 1, 10000);
+await bis(async () => (await memo())?.e > 0, 10000);
+await sleep(2000);
+await nachbau({ soc: 54 });  // der letzte Schritt kommt erst nach „Automatik“: noch Netzladen, auch bei Sonne (B-169)
+await bis(async () => (await memo())?.lk === 300, 10000);
 const m4 = await memo();
-check("Aktiv: Merker – Eingriff, hätte (2.0 beobachtend), Kalibrierung, Netz 200 Wh, nachgeladen 100 Wh, Kosten 90",
-  m4 && J(m4.f) === J({ 0: BIT, 1: BIT * 128 }) && m4.k === 1 && m4.l === 1 && m4.lk === 200 && m4.n === 1 && m4.nk === 100
-  && m4.c === 90 && Math.abs(m4.s - s4) < 30 && m4.t >= m4.s, J(m4));
+check("Aktiv: Merker – Eingriff, hätte (2.0 beobachtend), Kalibrierung, Netz 300 Wh mit letztem Schritt, nachgeladen 100 Wh, Kosten 120",
+  m4 && J(m4.f) === J({ 0: BIT, 1: BIT * 128 }) && m4.k === 1 && m4.l === 1 && m4.lk === 300 && m4.n === 1 && m4.nk === 100
+  && m4.c === 120 && Math.abs(m4.e - s4) < 60 && Math.abs(m4.s - s4) < 30 && m4.t >= m4.s, J(m4));
 await sensor(PV, "1200", "W");
 const soll = [`${NAME_EB}: an 1 Tag eingegriffen`, `${NAME_NS}: hätte an 1 Tag eingegriffen (nur beobachtet)`,
-  "BMS hat 1× selbst kalibriert", "Wechselrichter hat 1× aus dem Netz nachgeladen, etwa 0,1 kWh", "Laden aus Netz: 1×, etwa 0,2 kWh",
+  "BMS hat 1× selbst kalibriert", "Wechselrichter hat 1× aus dem Netz nachgeladen, etwa 0,1 kWh", "Laden aus Netz: 1×, etwa 0,3 kWh",
   "Kosten fürs Laden aus dem Netz: etwa 0,1 EUR"].join("\n");
 const p4 = await bis(async () => { const p = await pushes(); return p.length ? p : null; }, 150000);
 check("Aktiv: eine Meldung zur Zeit, Text wie 1.x", p4 && p4.length === 1 && p4[0].title === "Akku – deine Woche" && p4[0].message === soll,
@@ -258,21 +263,26 @@ await bis(async () => (await memo())?.f?.["0"] === BIT, 10000);
 await sleep(1000);
 await sensor(KAL, "2026-12-10T05:00:00+00:00");
 await bis(async () => (await memo())?.k === 1, 10000);
-await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
-await bis(async () => (await memo())?.l === 1, 10000);
-await nachbau({ soc: 52 });
-await bis(async () => (await memo())?.lk === 200, 10000);
-await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
-await sensor(PV, "10", "W");
+await sensor(PV, "10", "W");  // wie Nacht: der Wechselrichter lädt selbst nach
 await sleep(500);
-await nachbau({ soc: 53 });
+await nachbau({ soc: 51 });
 await bis(async () => (await memo())?.n === 1, 10000);
 await sensor(PV, "1200", "W");
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
+await bis(async () => (await memo())?.l === 1, 10000);
+await nachbau({ soc: 53 });
+await bis(async () => (await memo())?.lk === 200, 10000);
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+await bis(async () => (await memo())?.e > 0, 10000);
+await sleep(2000);
+await nachbau({ soc: 54 });  // der letzte Schritt kommt erst nach „Automatik“: noch Netzladen, auch bei Sonne (B-169)
+await bis(async () => (await memo())?.lk === 300, 10000);
+await sensor(PV, "1200", "W");
 const m5 = await memo();
-check("1.x: Merker wie 2.0 (ohne den Eintrag von 2.0)", m5 && J(m5.f) === J({ 0: BIT }) && m5.k === 1 && m5.l === 1 && m5.lk === 200
-  && m5.n === 1 && m5.nk === 100 && m5.c === 90, J(m5));
+check("1.x: Merker wie 2.0 (ohne den Eintrag von 2.0)", m5 && J(m5.f) === J({ 0: BIT }) && m5.k === 1 && m5.l === 1 && m5.lk === 300
+  && m5.n === 1 && m5.nk === 100 && m5.c === 120, J(m5));
 const soll5 = [`${NAME_EB}: an 1 Tag eingegriffen`, "BMS hat 1× selbst kalibriert",
-  "Wechselrichter hat 1× aus dem Netz nachgeladen, etwa 0,1 kWh", "Laden aus Netz: 1×, etwa 0,2 kWh",
+  "Wechselrichter hat 1× aus dem Netz nachgeladen, etwa 0,1 kWh", "Laden aus Netz: 1×, etwa 0,3 kWh",
   "Kosten fürs Laden aus dem Netz: etwa 0,1 EUR"].join("\n");
 const p5 = await bis(async () => { const p = await pushes(); return p.length ? p : null; }, 150000);
 check("1.x: Meldung mit demselben Text", p5 && p5.length === 1 && p5[0].message === soll5, J(p5));
