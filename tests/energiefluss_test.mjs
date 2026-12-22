@@ -327,6 +327,13 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
       const T = Date.parse("2026-12-18T13:00:00+01:00"), h = (rp, fill, hoch, raw = {}) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._rp = rp; k._card = { classList: { contains: (x) => x === "fill" && fill } }; k._rpRow = { box: { getBoundingClientRect: () => ({ height: hoch }) } }; return k._haelt(); };
       gleich("Zeichnung hält: Rückblick, Leiste klappt zu, Leiste zu, ohne Füll-Modus, Neo2", [h({}, true, 38), h(null, true, 12), h(null, true, 0), h(null, false, 12), h(null, true, 12, { design: "neo2" })], [true, true, false, false, false]);
     }
+    { // kurz nach Untergang schiebt der Mond die Uhrzeit nach rechts: Stößt sie ans Schild, blendet sie sich aus
+      const T = Date.parse("2026-12-18T16:40:00+01:00"), el = (x, text) => ({ textContent: text, style: {}, getAttribute: (n) => (n === "x" ? String(x) : n === "y" ? "243" : "start"), setAttribute() {}, getComputedTextLength: () => 34 });
+      const zeigt = (frei, std = 0) => { const k = karte(T, T + 15 * STD, T + 23.6 * STD); k._dtC = { day: new Date(2026, 11, 18).getTime(), rise: T - 9 * STD, set: T - 0.3 * STD }; Date.now = () => T + std * STD; k._G = { W: 980, wide: true, f: { tiny: 11 } };
+        const p = k._pg = k._pageAt(Date.now()), S = { n: p.n, page: p, frei, moonR: 12, lit: [], litClip: el(), halo: el(), riseT: el(40, "↓ 16:22"), setT: el(940, "07:40 ↑"), nv: { lbl: el(150, "~16:55") }, nvLeg: null };
+        S.riseT.an = "unberührt"; k._attr = k._txt = k._paintMoonText = () => {}; k._show = (e, v) => { if (e === S.riseT) e.an = v; }; k._paintMarks(S, 0, 0); return [p.kind, S.riseT.an]; };
+      gleich("Uhrzeit und Schild: wenig Platz, viel Platz, kein Schild, Mond schon oben", [zeigt(5), zeigt(80), zeigt(null), zeigt(5, 5)], [["night", false], ["night", true], ["night", "unberührt"], ["night", true]]);
+    }
     { // Prognose-Summe nur mit Himmel und Tageskurve
       const T = Date.parse("2026-12-18T13:00:00+01:00"), segs = [{ t0: T - 2 * STD, wh: 9000 }, { t0: T, wh: 6000 }], sum = (raw) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._fcData = { segs }; k._fcSums(); return k._fcDayWh; };
       gleich("Prognose-Summe: an, ohne Tageskurve, ohne Himmel", [sum({}), sum({ day_curve: false }), sum({ sky: false })], [15000, null, null]);

@@ -3780,6 +3780,8 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       const rx = low && u >= 0.5 ? low * Math.max(0, Q.x1 + (mid ? wd(S.setT) / 2 : 0) - (bx - R - 5)) : 0;
       const right = (e) => e === S.setT || (S.nv && e === S.nv.lbl) || (e === S.nvLeg && Number(e.getAttribute("x")) > G.W / 2);
       for (const e of [S.riseT, S.setT, S.nvLeg, S.nv && S.nv.lbl]) if (e) this._attr(e, "transform", `translate(${efnF(right(e) ? -rx : lx)} 0)`);
+      S.weg = lx; // kurz nach Sonnenuntergang: vom Mond nach rechts geschoben, stößt die Zeit vielleicht ans Schild
+      if (S.frei != null) this._show(S.riseT, S.frei > lx);
     }
     const un = p.flat ? -1 : frac(now), here = !!this._rp && un >= 0 && un <= 1;
     this._show(S.ghost, here);
@@ -3837,6 +3839,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     this._txt(S.riseT, p.flat ? "" : night ? `↓ ${this._clock(p.a, lang)}` : `↑ ${this._clock(p.rise, lang)}`);
     this._txt(S.setT, p.flat ? "" : night ? `${this._clock(p.b, lang)} ↑` : `${this._clock(p.set, lang)} ↓`);
     this._show(S.nv.g, night); this._show(S.riseT, true); this._show(S.setT, true);
+    S.frei = null; // Platz zwischen Untergangszeit und Schild; null: kein Schild
     if (night) {
       for (const el of [S.area, S.line, S.fc]) this._attr(el, "d", "");
       this._show(S.leg, false);
@@ -3940,7 +3943,8 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       this._attr(V.mark, "stroke", te ? col.grid : col.battery);
       this._show(V.mark, true); this._show(V.lbl, true);
       // Handy und lange Uhrzeiten: Stößt das Schild an die Zeit am Rand, bleibt das Schild (der Aufgang steht auch bei „Sonne“)
-      this._show(S.riseT, lx - w / 2 > Q.x0 + uhr * 0.8); this._show(S.setT, lx + w / 2 < Q.x1 - uhr * 0.8);
+      S.frei = lx - w / 2 - Q.x0 - uhr * 0.8;
+      this._show(S.riseT, S.frei > (S.weg || 0)); this._show(S.setT, lx + w / 2 < Q.x1 - uhr * 0.8);
       if (S.nvLeg && lx - w / 2 < lgx + fs * 27) this._attr(S.nvLeg, "x", efnF(Q.x1 - uhr - fs * 23));
     }
     this._show(S.nvLeg, past.length > 1);
