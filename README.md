@@ -16,9 +16,9 @@ An integration for Home Assistant: view, monitor and control a **BYD battery (HV
 warnings, archive and control in one. No YAML, no blueprints, no resources to add.
 
 **A different inverter?** Only the control needs the GEN24 Plus. Viewing the cells, warnings and archive read the battery
-directly. Without Fronius this runs in tests with simulated devices, not yet on a real system. One exception in the
-control: "Follow-down reserve" takes any number in %, untested and not on Sungrow, SMA or GoodWe
-([more](docs/control.md#follow-down-reserve)). As a test, 2.0 can read an SMA, Kostal Plenticore
+directly. Without Fronius, 2.0 already runs on two real systems, with Kostal and with SMA. Warnings and archive have not
+been checked separately there yet. One exception in the control: "Follow-down reserve" takes any number in %, untested
+and not on Sungrow, SMA or GoodWe ([more](docs/control.md#follow-down-reserve)). As a test, 2.0 can read an SMA, Kostal Plenticore
 or Sungrow SH-RT, but not control it. Only the device test for SMA and Kostal briefly writes something, and only when
 you start it ([more](docs/guide.md#other-inverters-test)).
 

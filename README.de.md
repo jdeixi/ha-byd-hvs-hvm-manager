@@ -17,9 +17,9 @@ Eine Integration für Home Assistant: **BYD-Akku (HVS/HVM) am Fronius GEN24** an
 Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigene Ressourcen.
 
 **Anderer Wechselrichter?** Den GEN24 Plus braucht nur die Steuerung. Zellen ansehen, Warnungen und Archiv lesen den Akku
-direkt. Ohne Fronius läuft das in Tests mit nachgebauten Geräten, an einer echten Anlage noch nicht. Ausnahme in der
-Steuerung: „Reserve nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei Sungrow, SMA und GoodWe
-([mehr](docs/steuerung.md#reserve-nachführen)). Einen SMA, Kostal Plenticore oder Sungrow SH-RT kann 2.0
+direkt. Ohne Fronius läuft 2.0 schon an zwei echten Anlagen, mit Kostal und mit SMA. Warnungen und Archiv sind dort noch
+nicht eigens geprüft. Ausnahme in der Steuerung: „Reserve nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei
+Sungrow, SMA und GoodWe ([mehr](docs/steuerung.md#reserve-nachführen)). Einen SMA, Kostal Plenticore oder Sungrow SH-RT kann 2.0
 testweise lesen, aber nicht steuern. Nur der Gerätetest für SMA und Kostal schreibt kurz etwas, und nur, wenn du ihn
 startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 
