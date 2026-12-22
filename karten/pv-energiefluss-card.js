@@ -285,7 +285,8 @@ const efnText = (l, k, v) => {
 const efnEsc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
 const efnObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const efnIds = (x) => (Array.isArray(x) ? x : [x]).filter((e) => typeof e === "string" && e);
-const efnByd = (h, id) => !!(h && h.entities && h.entities[id] && h.entities[id].platform === "byd_hvs");
+// Sensor von byd_hvs? Den üblichen Namen nehmen die Akku-Karten immer – hier genauso, damit überall dieselbe Zahl steht
+const efnByd = (h, id) => id === "sensor.byd_state_of_charge" || !!(h && h.entities && h.entities[id] && h.entities[id].platform === "byd_hvs");
 /* Sensoren von byd_hvs zum Ladestand `o.id` finden, so wie EFN_LST sie braucht: gleicher Anfang der ID
  * (sensor.<Name>_state_of_charge → sensor.<Name>_tower_1_soc_diagnosis), sonst der einzige passende von byd_hvs. */
 const EFN_BYD = { res: (o, k) => {

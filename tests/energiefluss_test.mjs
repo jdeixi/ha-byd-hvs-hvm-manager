@@ -408,6 +408,7 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("Turm unter anderem Namen: zählt, wenn es der einzige ist", zeigt([byd("63"), geraet("t", "byd_hvs", "T", [sensor("sensor.speicher_x_tower_1_soc_diagnosis", { wert: "63.4" })])]), "63,4");
   gleich("Seriennummer in der ID", zeigt([byd("63", ["63.4"], "byd_battery_test_byd")]), "63,4");
   gleich("Turm-Sensor einer anderen Integration zählt nicht", zeigt([byd("63"), geraet("fremd", "template", "T", [sensor("sensor.speicher_tower_1_soc_diagnosis", { wert: "63.4" })])]), "63");
+  { const t = byd("63", ["63.4"]); t.entities = {}; gleich("üblicher Name ohne Angabe der Integration: wie in den Akku-Karten", zeigt([t], { battery: { soc_entity: "sensor.byd_state_of_charge" } }), "63,4"); }
   gleich("Fronius-Sensor: mit und ohne Komma im Wert", ["55.5", "4.0", "55", "100.0"].map((w) => { const sp = speicher(); sp.states["sensor.byd_ladestand"].state = w; return zeigt([sp]); }), ["55,5", "4,0", "55", "100"]);
   { neu(); const k = karte([speicher()]); gleich("Sensor schreibt „63“ statt „63.0“: die Kommastelle bleibt stehen", ["62.9", "63", "63.1"].map((w) => { setz(k, "sensor.byd_ladestand", w); return lies(k); }), ["62,9", "63,0", "63,1"]); }
   gleich("eigene Nachkommastellen haben Vorrang", [0, 1, 2].map((n) => [zeigt([byd("63", ["63.4"])], { battery: { soc_decimals: n } }), zeigt([byd("63")], { battery: { soc_decimals: n } })]), [["63", "63"], ["63,4", "63,0"], ["63,40", "63,00"]]);
