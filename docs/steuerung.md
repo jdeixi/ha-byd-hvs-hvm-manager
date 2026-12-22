@@ -190,7 +190,8 @@ eine alte oder eigene Automation den Akku-Modus umsetzen, zeigt die Karte es wie
 
 **„Der Wechselrichter lädt weiter aus dem Netz“** ist eine Warnung: Die alte Automation wurde mitten im Laden ausgeschaltet,
 und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zurücksetzen** stellt den Akku-Modus und den
-Wechselrichter auf Automatik.
+Wechselrichter auf Automatik. Beide Anzeigen gibt es genauso beim Entladen: „Würde bis 20 % entladen“ und „Der
+Wechselrichter entlädt den Akku weiter“.
 
 **„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
 oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter.

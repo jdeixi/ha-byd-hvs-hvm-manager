@@ -186,7 +186,8 @@ on the battery mode, the card shows it as usual.
 
 **"The inverter keeps charging from the grid"** is a warning: the old automation was switched off in the middle of charging,
 and 2.0 is only observing. Then nothing ends the charging, not even at the target. **Reset** sets the battery mode and the
-inverter to automatic.
+inverter to automatic. Both also exist for discharging: "Would discharge to 20 %" and "The inverter keeps discharging the
+battery".
 
 **"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
 control is only observing or is off. Holding only starts after charging, so the curve keeps falling.

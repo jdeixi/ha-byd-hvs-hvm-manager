@@ -107,7 +107,8 @@ is left out. The origin and the time next to the battery are calculated, not mea
 - **Balancing:** cells that the BMS is balancing right now have a turquoise dot.
 - **State of charge:** with one decimal if tenths are available. With one tower the battery provides them. With
   several towers the total is shown in whole percent. The battery control shows the same number. The
-  energy flow uses the value of the inverter if there is one. It can differ by a tenth.
+  energy flow uses the value from the energy settings, otherwise the one from the Fronius inverter, otherwise the one from
+  the battery. It can differ by a tenth.
 - **Module header:** average, distance to the median, module voltage and the state of charge according to the BMS. A "≈
   %" behind it is an estimate for this module. It only works at rest and only below 10 % or above 95 %.
 - **Trend:** the weakest cell per day. Yellow and red dots are days beyond the warning thresholds. Tap a dot to open
@@ -378,14 +379,18 @@ Usually there is nothing to configure: the cards detect towers, modules and cell
 ![Form](bilder/en/40-card-form.png)
 
 **"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off, the decimals of the
-state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". In the code editor, settings of
-the battery card go under `akku:`, those of the control under `control:` inside it:
+state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". The decimals there apply to the
+battery card and the battery control. In the code editor, settings of the battery card go under `akku:`, those of the
+control under `control:` inside it, those of the energy flow under `energiefluss_karte:`:
 
 ```yaml
 type: custom:byd-akku
 akku:
   soc_decimals: 0
   watch: [15]
+energiefluss_karte:
+  battery:
+    soc_decimals: 0
 ```
 
 The most important keys of the battery card:

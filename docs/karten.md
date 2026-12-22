@@ -107,7 +107,8 @@ Herkunft und die Uhrzeit beim Akku sind gerechnet und nicht gemessen.
 - **Ausgleich:** Zellen, die das BMS gerade ausgleicht, haben einen türkisen Punkt.
 - **Ladestand:** mit einer Kommastelle, wenn es Zehntel gibt. Bei einem Turm liefert der Akku sie mit. Bei mehreren
   Türmen steht der Gesamtwert in ganzen Prozent. Die Akku-Steuerung zeigt dieselbe Zahl. Der
-  Energiefluss nimmt den Wert vom Wechselrichter, wenn es ihn gibt. Er kann um ein Zehntel abweichen.
+  Energiefluss nimmt den Wert aus den Energie-Einstellungen, sonst den vom Fronius-Wechselrichter, sonst den vom Akku. Er
+  kann um ein Zehntel abweichen.
 - **Modulkopf:** Durchschnitt, Abstand zum Median, Modulspannung und der Ladestand laut BMS. Ein „≈ %“ dahinter ist eine
   Schätzung für dieses Modul. Die geht nur in Ruhe und nur unter 10 % oder über 95 %.
 - **Trend:** die schwächste Zelle je Tag. Gelbe und rote Punkte sind Tage über den Warnschwellen. Ein Tipp auf einen
@@ -376,13 +377,17 @@ anzeigen** umschalten.
 
 **Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus, die
 Nachkommastellen des Ladestands und die Reiter „Energiefluss“, „Verbraucher“, „Grundlast“ und „Einstrahlung“.
-Einstellungen der Akku-Karte kommen im Code-Editor unter `akku:`, die der Steuerung darin unter `control:`:
+Die Nachkommastellen dort gelten für Akku-Karte und Akku-Steuerung. Einstellungen der Akku-Karte kommen im Code-Editor
+unter `akku:`, die der Steuerung darin unter `control:`, die des Energieflusses unter `energiefluss_karte:`:
 
 ```yaml
 type: custom:byd-akku
 akku:
   soc_decimals: 0
   watch: [15]
+energiefluss_karte:
+  battery:
+    soc_decimals: 0
 ```
 
 Die wichtigsten Schlüssel der Akku-Karte:

@@ -9,18 +9,21 @@ Neu:
 
 - Der Ladestand steht jetzt mit einer Kommastelle, zum Beispiel 63,4 %: in der Akku-Karte, in der Akku-Steuerung und im
   Energiefluss. Die Zehntel gibt es bei einem Turm und bei Sensoren des Wechselrichters. Bei mehreren Türmen steht der
-  Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Wer lieber ganze Prozent mag, stellt „Nachkommastellen des
-  Ladestands“ auf 0.
-- Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku, der Energiefluss nimmt den vom Wechselrichter, wenn es ihn gibt.
-  Die beiden können um ein Zehntel auseinanderliegen.
+  Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Im Modul-Fenster der Akku-Karte
+  wechselt „SOC (BMS)“ nicht mehr zwischen „63,4 %“ und „64 %“: Dort steht jetzt „64,0 %“.
+- Wer lieber ganze Prozent mag, stellt im Dashboard „Nachkommastellen des Ladestands“ auf 0. Das gilt für Akku-Karte und
+  Akku-Steuerung. Für den Energiefluss steht es im Code-Editor: `energiefluss_karte: { battery: { soc_decimals: 0 } }`.
+- Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku. Der Energiefluss nimmt den aus deinen Energie-Einstellungen, sonst
+  den vom Fronius-Wechselrichter, sonst den vom Akku. Die Zahlen können um ein Zehntel auseinanderliegen.
 - Akku-Steuerung: Beobachtet sie in 2.0 nur oder ist sie aus, sagt die Karte jetzt „Würde aus dem Netz auf 90 % laden“.
   Bisher stand dort „Der Akku lädt aus dem Netz“, obwohl der Wechselrichter keinen Befehl bekam. Auch die Kacheln und die
   Rückfrage vor dem Start sagen es, und der Fahrplan rechnet ohne dieses Laden. Könnte noch eine alte oder eigene
   Automation den Akku-Modus umsetzen, bleibt die Anzeige wie bisher.
 - Neue Warnung „Der Wechselrichter lädt weiter aus dem Netz“: Sie kommt, wenn du die alte Automation mitten im Laden
-  ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es.
-- „Laden und halten“ hält erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter fallend, und dort
-  steht „Zeitplan bis … (lädt derzeit nicht)“.
+  ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es. Beide Anzeigen
+  gibt es genauso beim Entladen.
+- „Laden & Halten“ und der Zeitplan halten erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter
+  fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“.
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
@@ -39,11 +42,12 @@ Geändert:
   unter dem Tag nennt die Menge, auch in der PV-Statistik.
 - PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
 - Liegen die Vorlagen (Blueprints) von 1.x noch in Home Assistant, kann die Karte „Blueprints älter als das Paket“ melden.
-  Wichtig ist das nur, wenn du sie noch benutzt. Sonst ausblenden.
+  Wichtig ist das nur, wenn du sie noch benutzt: Läuft bei dir noch der Wochenbericht aus 1.x, drücke in der Akku-Steuerung
+  „Blueprints aktualisieren“, sonst zählt er wie bisher. Benutzt du keine mehr, blende den Hinweis aus.
 - Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
 - Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“
-  da. Jetzt steht dort 0.
+  oder „−0“ da. Das ist behoben.
 
 ## 2.0.0b17 (Vorabversion, nicht an einer Anlage getestet)
 
