@@ -137,12 +137,19 @@ M = [
  ('yield from self._leistung(w, a, gesperrt, hand)', 'yield from self._leistung(w, a, gesperrt)'),
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
  # B-175 (ab 1.73.2): „auto“ vor der Meldung, nur solange der beendete Modus noch eingestellt ist
- ('if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'if False:'),
- ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) == o.laden:'),
- ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) == o.entladen:'),
- ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) != o.auto:'),
+ ('if w.zustand(r.modus) == AUTOMATIK and (\n                    w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)\n', 'if False and (\n                    w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)\n'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)\n', 'w.zustand(r.steuermodus) == o.laden\n'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)\n', 'w.zustand(r.steuermodus) == o.entladen\n'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)\n', 'w.zustand(r.steuermodus) != o.auto\n'),
  ('                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)\n            direkt_gesperrt',
   '                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=False)\n            direkt_gesperrt'),
+ # Laden & Halten endet, während die Entladesperre geschrieben wird: sie darf nicht bleiben
+ ('or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not haelt())', ''),
+ ('or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not haelt())', 'or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren)'),
+ ('haelt = lambda: self._an(w, r.halten) and self._an(w, r.merker)', 'haelt = lambda: self._an(w, r.halten)'),
+ ('haelt = lambda: self._an(w, r.halten) and self._an(w, r.merker)', 'haelt = lambda: self._an(w, r.merker)'),
+ ('w.zustand(r.steuermodus) == o.sperren and haelt()\n', 'w.zustand(r.steuermodus) == o.sperren\n'),
+ ('o.entladen, o.sperren, "unavailable"', 'o.entladen, "unavailable"'),
  # B-175: was eine andere Funktion seither gestellt hat, bleibt
  ('and not sperre_bleibt and not seither_gestellt:', 'and not sperre_bleibt:'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.alt == LADEN'),
@@ -150,7 +157,7 @@ M = [
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == ENTLADEN'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and a.user_id is None and a.alt == LADEN'),
  ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt == LADEN'),
- ('and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")', 'and ist not in (o.auto,)'),
+ ('and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")', 'and ist not in (o.auto,)'),
  ('and seit is not None and gestellt is not None and gestellt > seit)', ')'),
  # B-176: Bedingung vor dem Einreihen
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return True or (len(self.e.erlaubt) > 0'),

@@ -7,7 +7,7 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w14: erst Wechselrichter, dann Meldung, und
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w16: erst Wechselrichter, dann Meldung, und
 Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
@@ -244,6 +244,17 @@ def szenarien(probe):
         add(f"w14 Wechselrichter nimmt „Entladen“ nicht an und fällt auf pv_charge_limit, „Automatik“ durch {name}, ein Lauf wartet", 12,
             soc=60, meldung_s=60, user_events=[(at(1), M, "Entladen", ADMIN), (at(5, 20), M, "Automatik", wer)],
             extern=[(at(3), SM, "auto", None), (at(5, 25), SM, "pv_charge_limit", None)])
+    # Laden & Halten endet, während der Wechselrichter die Entladesperre gerade annimmt (Antwort nach 3 s): Sie darf nicht bleiben
+    lang = {"user_events": START, "halten": HAELT, "antwort_s": 3}
+    zs = probe({"minuten": 60, "welt": lang}, lambda w: w.st[SM] == "block_discharging").zeit()
+    weg = [(HOLD, "off"), (MERKER, "off")]
+    for name, ev, fail in (("", [(M, "Automatik"), *weg], []), (", „Akku-Modus“ stellt die Steuerung", weg, []),
+                           (", erst nur der Schalter", weg[:1], []), (", nur der Merker", weg[1:], []),
+                           (", das erste „auto“ scheitert", [(M, "Automatik"), *weg], [(zs + 1, zs + 6)]),
+                           (", der Wechselrichter ist danach 8 min weg", [(M, "Automatik"), *weg], [(zs + 1, zs + 480)])):
+        add(f"w15 Laden & Halten endet, während die Entladesperre geschrieben wird{name}", 60, **lang, fail=fail,
+            extern=[(zs - 2, e, v, None) for e, v in ev])
+    add("w16 Laden & Halten hält: langsame Antwort, die Entladesperre bleibt", 60, **lang, meldung_s=10)
     return s
 
 

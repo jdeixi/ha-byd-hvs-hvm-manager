@@ -54,6 +54,7 @@ class Aufbau:
     def __init__(self, hass, stufe="aktiv", push_dienst=None, **optionen):
         self.hass, self.klemmt, self.geschrieben, self.laeufe, self.meiste = hass, False, [], 0, 0
         self.abbruch = self.verschluckt = self.stumm = False
+        self.modbus = 0.005
         self.skripte = 0
         self.in_ha = []  # Meldungen in Home Assistant
         self.gepusht = 0  # fertig zugestellt
@@ -128,7 +129,7 @@ class Aufbau:
                     self.stumm = False
                     await asyncio.sleep(3600)
                 try:
-                    await asyncio.sleep(0.05 if self.verschluckt else 0.005)  # Modbus
+                    await asyncio.sleep(0.05 if self.verschluckt else self.modbus)
                 except asyncio.CancelledError:
                     if self.verschluckt:
                         raise HomeAssistantError("Writing to the inverter failed") from None
@@ -603,6 +604,31 @@ async def sperre(a):
         check(f"Sperre für Benutzer: „{wer}“ stellt den Steuermodus um", a.wert(a.r.steuermodus) == soll, a.wert(a.r.steuermodus))
 
 
+async def sperre_haengt(a, scheitert):
+    """Laden & Halten endet, während der Wechselrichter die Entladesperre gerade annimmt: Sie darf danach nicht stehen bleiben."""
+    a.setze(a.r.halten, "on")
+    a.setze(a.r.merker, "on")
+    a.modbus = 0.06
+    a.geschrieben.clear()
+    a.setze(a.r.soc, "95")  # Ziel erreicht
+    await asyncio.sleep(0.03)
+    check("Vorbereitung: Die Entladesperre ist unterwegs, noch lädt der Akku",
+          (a.geschrieben, a.wert(a.r.steuermodus)) == (["block_discharging"], "charge_from_grid"), (a.geschrieben, a.wert(a.r.steuermodus)))
+    a.modus("Automatik")
+    a.setze(a.r.merker, "off")
+    a.setze(a.r.halten, "off")
+    if scheitert:
+        await asyncio.sleep(0.05)
+        check("Vorbereitung: Die Entladesperre steht", a.wert(a.r.steuermodus) == "block_discharging", a.wert(a.r.steuermodus))
+        a.klemmt = True
+        await asyncio.sleep(0.05)
+        a.klemmt = False
+    await asyncio.sleep(1.2)
+    check("Akku-Modus und Wechselrichter auf Automatik, keine Sperre", (a.wert(a.r.modus), a.wert(a.r.steuermodus)) == ("Automatik", "auto"),
+          (a.wert(a.r.modus), a.wert(a.r.steuermodus), a.geschrieben))
+    check("höchstens ein Lauf zur Zeit", a.meiste == 1, a.meiste)
+
+
 async def nach_dem_ende(a):
     """Optionen ändern sich, während Home Assistant den Eintrag entlädt oder bevor die Funktion angefangen hat."""
     a.t.async_stop()
@@ -712,6 +738,8 @@ async def main():
     await fall("Gespeichert, während die Funktion nicht läuft", nach_dem_ende)
     await fall("Gespeichert, während der Eintrag entladen wird", beim_entladen)
     await fall("Ein Task lässt sich nicht anlegen", task_scheitert)
+    await fall("Laden & Halten endet, während die Entladesperre geschrieben wird", partial(sperre_haengt, scheitert=False))
+    await fall("Laden & Halten endet, während die Entladesperre geschrieben wird, „auto“ scheitert einmal", partial(sperre_haengt, scheitert=True))
     await fall("Sperre für Benutzer", sperre, **{CONF_STEUER_ERLAUBT: "chef"})
 
 

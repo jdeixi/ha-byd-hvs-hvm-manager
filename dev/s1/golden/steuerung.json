@@ -17980,6 +17980,1745 @@
     "spitze": 60,
     "soc": 59.531
    }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [],
+    "extern": [
+     [
+      2830,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_laden_halten",
+      "off",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird, „Akku-Modus“ stellt die Steuerung",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [],
+    "extern": [
+     [
+      2830,
+      "input_boolean.akku_laden_halten",
+      "off",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird, erst nur der Schalter",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [],
+    "extern": [
+     [
+      2830,
+      "input_boolean.akku_laden_halten",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird, nur der Merker",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [],
+    "extern": [
+     [
+      2830,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.304
+   }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird, das erste „auto“ scheitert",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [
+     [
+      2833,
+      2838
+     ]
+    ],
+    "extern": [
+     [
+      2830,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_laden_halten",
+      "off",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.307
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2841,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "auto",
+     "sensor.soc": "24.3"
+    },
+    "spitze": 24.968,
+    "soc": 24.307
+   }
+  },
+  {
+   "name": "w15 Laden & Halten endet, während die Entladesperre geschrieben wird, der Wechselrichter ist danach 8 min weg",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "fail": [
+     [
+      2833,
+      3312
+     ]
+    ],
+    "extern": [
+     [
+      2830,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_laden_halten",
+      "off",
+      null
+     ],
+     [
+      2830,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "off",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2861,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2894,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2937,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2990,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      3000,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „auto“ stellen (steht auf „block_discharging“, Akku-Modus „Automatik“). Die Automation versucht es alle 5 Minuten wieder.",
+      "input_select.akku_modus"
+     ],
+     [
+      3000,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „auto“ stellen (steht auf „block_discharging“, Akku-Modus „Automatik“). Die Automation versucht es alle 5 Minuten wieder."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "25.0"
+    },
+    "spitze": 24.968,
+    "soc": 24.968
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2835,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2835,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2838,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2861,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2894,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2937,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      2990,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      3000,
+      "logbuch",
+      "Battery control",
+      "Warning: the storage control mode could not be set to “auto” (it is “block_discharging”, battery mode “Automatik”). The automation retries every 5 minutes.",
+      "input_select.akku_modus"
+     ],
+     [
+      3000,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: the storage control mode could not be set to “auto” (it is “block_discharging”, battery mode “Automatik”). The automation retries every 5 minutes."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "25.0"
+    },
+    "spitze": 24.968,
+    "soc": 24.968
+   }
+  },
+  {
+   "name": "w16 Laden & Halten hält: langsame Antwort, die Entladesperre bleibt",
+   "minuten": 60,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "antwort_s": 3,
+    "meldung_s": 10
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Akku-Steuerung",
+      "Laden aus Netz beendet – Laden & Halten hält über die Entladesperre: Steuermodus direkt auf „block_discharging“ gestellt (ohne Umweg über „auto“)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2832,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "25.0"
+    },
+    "spitze": 24.968,
+    "soc": 24.968
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      2832,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_discharging"
+      }
+     ],
+     [
+      2832,
+      "logbuch",
+      "Battery control",
+      "Charge from grid ended – charge & hold is holding via the discharge block: control mode set directly to “block_discharging” (without the detour via “auto”)",
+      "input_select.akku_modus"
+     ],
+     [
+      2832,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      2832,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Laden aus Netz” ended: Target state of charge reached. Battery 25 %, battery mode back to automatic, discharging stays blocked for charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "25.0"
+    },
+    "spitze": 24.968,
+    "soc": 24.968
+   }
   }
  ]
 }

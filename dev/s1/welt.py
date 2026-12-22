@@ -62,7 +62,7 @@ class Welt:
 
     def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
                  halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None,
-                 rueckfall=(), verloren=(), meldung_s=0):
+                 rueckfall=(), verloren=(), meldung_s=0, antwort_s=0):
         self.now = T0
         self.soc = soc
         self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
@@ -77,6 +77,7 @@ class Welt:
         self.rueckfall = [(_zeit(a), _zeit(b), int(n), str(v)) for a, b, n, v in rueckfall]
         self.verloren = [(_zeit(a), _zeit(b)) for a, b in verloren]
         self.meldung_s = meldung_s  # ab 1.73.2 (B-175): so lange braucht der Meldedienst (Sekunden), der Lauf wartet darauf
+        self.antwort_s = antwort_s  # so lange braucht der Wechselrichter, bis ein neuer Steuermodus gilt; der Lauf wartet darauf
         self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
         self.gone = [(_zeit(a), _zeit(b)) for a, b in gone]
         self.drop_template = [(_zeit(a), _zeit(b)) for a, b in drop_template]
@@ -309,6 +310,8 @@ class KernAusfuehrer:
                 return
             wert = None
             if isinstance(req, A.Aufruf):
+                for _ in range(self.welt.antwort_s if req.dienst == "select.select_option" else 0):
+                    yield 1
                 try:
                     self.welt.dienst(req.dienst, req.entity_id, dict(req.daten))
                     wert = True
@@ -543,6 +546,8 @@ class BlueprintAusfuehrer:
                     for _ in range(self.welt.meldung_s):
                         yield 1
                 else:
+                    for _ in range(self.welt.antwort_s if a == "select.select_option" else 0):
+                        yield 1
                     try:
                         self.welt.dienst(a, ent, data)
                     except RuntimeError as e:

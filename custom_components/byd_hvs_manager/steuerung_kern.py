@@ -277,9 +277,13 @@ class Grundsteuerung:
             # ab 1.73.2 (B-175): den Steuermodus gleich hier auf „auto“, vor der Meldung. Der Abgleich nach dem Wechsel auf
             # „Automatik“ ist ein eigener Lauf und wartet, bis dieser fertig ist – so lange lüde oder entlüde der Akku weiter.
             # Nur, solange noch der beendete Modus eingestellt ist. Kontrolle, Wiederholung und Skript macht der Abgleich.
-            if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):
+            # Oder die eigene Entladesperre, wenn „Laden & Halten“ endete, während der Wechselrichter sie gerade annahm.
+            haelt = lambda: self._an(w, r.halten) and self._an(w, r.merker)  # noqa: E731
+            if w.zustand(r.modus) == AUTOMATIK and (
+                    w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)
+                    or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not haelt())):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)
-            direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren
+            direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren and haelt()
             text = t["ende"].format(war=war, grund=grund, soc=runden(w.zustand(r.soc), "?"),
                                     rest=t["ende_gesperrt"] if direkt_gesperrt else t["ende_auto"])
             yield self._melde("ende", t["ende_titel"], text)
@@ -318,7 +322,7 @@ class Grundsteuerung:
             # nicht annimmt und von selbst auf einen anderen Modus fiel, bliebe sonst dort hängen.
             gestellt = w.geaendert(r.steuermodus)
             seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN
-                                and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")
+                                and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")
                                 and seit is not None and gestellt is not None and gestellt > seit)
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
             if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
