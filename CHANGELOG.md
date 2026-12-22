@@ -27,8 +27,8 @@ Geändert:
 
 - PV-Auswertung, Tagesansicht: Der selbst gedeckte Anteil (Autarkie) rechnet jetzt wie Monat, Jahr und PV-Statistik:
   (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als eigener Strom. An
-  Tagen mit Netzladen ist die Zahl darum kleiner, an anderen ändert sie sich kaum. Ein Hinweis unter dem Tag nennt die Menge,
-  auch in der PV-Statistik.
+  Tagen mit Netzladen ist die Zahl darum kleiner, an anderen ändert sie sich meist um höchstens 2 Prozentpunkte. Ein Hinweis
+  unter dem Tag nennt die Menge, auch in der PV-Statistik.
 - PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
 - Liegen die Vorlagen (Blueprints) von 1.x noch in Home Assistant, kann die Karte „Blueprints älter als das Paket“ melden.
   Wichtig ist das nur, wenn du sie noch benutzt. Sonst ausblenden.
