@@ -4,16 +4,18 @@
  * Das Dashboard selbst kommt unverändert aus dem Karten-Paket 1.x. Diese Datei setzt sich davor: Sie lässt das Dashboard
  * bauen, stellt „Energiefluss“ an den Anfang und die anderen ans Ende. Geöffnet wird weiter mit „Akku“.
  * Einstellungen des Dashboards (zusätzlich zu denen von 1.x, auch im Formular „Dashboard bearbeiten“):
- *   energiefluss: true (Vorgabe) | false = ohne den Reiter | "start" = mit diesem Reiter öffnen
+ *   energiefluss: true (Vorgabe) | false = ohne den Reiter | "start" = mit diesem Reiter öffnen (im Formular auch oben bei
+ *     „Beim Öffnen“). Ein gewählter Start-Reiter (auch card.default) gilt auf jedem Gerät einmal neu, danach wieder der
+ *     zuletzt angetippte.
  *   verbraucher, grundlast, einstrahlung: ohne Angabe = nur, wenn die Karte etwas zu zeigen hat | true = immer | false = nie
  *   energiefluss_karte, verbraucher_karte, grundlast_karte, einstrahlung_karte: { … }   Einstellungen der Karte (siehe dort)
  * Wer seine Reiter selbst festgelegt hat (card.tabs), bekommt nichts dazu.
  */
 const FBM_D = {
-  de: { an: "anzeigen", start: "anzeigen und damit öffnen", aus: "nicht anzeigen", auto: "anzeigen, wenn es Daten dafür gibt", immer: "immer anzeigen", feld: "Reiter „{n}“", karte: "Einstellungen der Karte „{n}“",
+  de: { an: "anzeigen", start: "anzeigen und damit öffnen", aus: "nicht anzeigen", auto: "anzeigen, wenn es Daten dafür gibt", immer: "immer anzeigen", feld: "Reiter „{n}“", merken: "Danach merkt sich jedes Gerät den zuletzt angetippten Reiter.", karte: "Einstellungen der Karte „{n}“",
     energiefluss: "Energiefluss", verbraucher: "Verbraucher", grundlast: "Grundlast", einstrahlung: "Einstrahlung", falsch: "energiefluss: true, false oder start", falsch2: "{k}: true oder false",
     verbraucher_h: "Braucht einzelne Geräte im Energie-Dashboard", grundlast_h: "Braucht einen Zähler für Netz oder Haus im Energie-Dashboard oder den Sensor vom Hausverbrauch", einstrahlung_h: "Braucht einen Sensor der Einstrahlung in W/m², zum Beispiel von einer Wetterstation" },
-  en: { an: "show", start: "show and open with it", aus: "do not show", auto: "show if there is data for it", immer: "always show", feld: "“{n}” tab", karte: "Settings of the “{n}” card",
+  en: { an: "show", start: "show and open with it", aus: "do not show", auto: "show if there is data for it", immer: "always show", feld: "“{n}” tab", merken: "After that, each device remembers the tab last tapped.", karte: "Settings of the “{n}” card",
     energiefluss: "Energy flow", verbraucher: "Consumers", grundlast: "Base load", einstrahlung: "Irradiance", falsch: "energiefluss: true, false or start", falsch2: "{k}: true or false",
     verbraucher_h: "Needs individual devices in the energy dashboard", grundlast_h: "Needs a meter for grid or home in the energy dashboard or the sensor of the home consumption", einstrahlung_h: "Needs an irradiance sensor in W/m², for example from a weather station" },
 };
@@ -49,6 +51,18 @@ async function fbmDaten(config, hass) {
   return da;
 }
 
+/* Die Reiter-Karte öffnet mit dem zuletzt angetippten Reiter (je Gerät gemerkt); erst ohne ihn zählt der Start-Reiter. Hat
+ * jemand den Start-Reiter neu gewählt, soll er aber auch dort zählen, wo schon einmal ein Reiter angetippt wurde: Dann vergisst
+ * jedes Gerät einmal den angetippten. */
+const FBM_MERK = "byd-akku", FBM_START = "byd-akku-start";
+function fbmNeuerStart(out) {
+  const k = out && out.views && out.views[0] && out.views[0].cards && out.views[0].cards[0], start = k && k.key === FBM_MERK ? String(k.default) : "";
+  try {
+    if ((localStorage.getItem(FBM_START) || "") === start) return;
+    localStorage.removeItem(`reiter-card:${FBM_MERK}`); localStorage.setItem(FBM_START, start);
+  } catch (e) { /* privates Fenster */ }
+}
+
 function fbmMitReiter(out, config, hass, da = []) {
   const c = fbmNorm(config), v = out && out.views && out.views[0], k = v && v.cards && v.cards[0];
   if (!k || k.type !== "custom:reiter-neo-card" || fbmEigene(c)) return out;
@@ -57,13 +71,24 @@ function fbmMitReiter(out, config, hass, da = []) {
   const reiter = (id) => ({ id, name: T[id], card: { ...(spr ? { language: spr } : {}), ...fbmKarte(c, id), type: `custom:${FBM_ALLE[id]}` } });
   const neu = (id) => !tabs.some((t) => t && t.card && t.card.type === `custom:${FBM_ALLE[id]}`);
   const vorn = c.energiefluss !== false && neu("energiefluss") ? [reiter("energiefluss")] : [], hinten = Object.keys(FBM_DAZU).filter((id) => da.includes(id) && neu(id)).map(reiter);
-  if (!vorn.length && !hinten.length) return out;
-  return { ...out, views: [{ ...v, cards: [{ ...k, ...(vorn.length && c.energiefluss === "start" ? { default: "energiefluss" } : {}), tabs: [...vorn, ...tabs, ...hinten] }, ...v.cards.slice(1)] }, ...out.views.slice(1)] };
+  const start = vorn.length && c.energiefluss === "start" ? "energiefluss" : (c.card || {}).default;
+  if (!vorn.length && !hinten.length && !start) return out;
+  return { ...out, views: [{ ...v, cards: [{ ...k, ...(start ? { default: start, key: k.key || FBM_MERK } : {}), ...(vorn.length || hinten.length ? { tabs: [...vorn, ...tabs, ...hinten] } : {}) }, ...v.cards.slice(1)] }, ...out.views.slice(1)] };
 }
 
 /* Formular „Dashboard bearbeiten“: das von 1.x, darunter die Reiter von 2.0 und die Formulare ihrer Karten */
 class FbmDashboardEditor extends HTMLElement {
-  innen(el) { this._o = el; this.append(el); }
+  innen(el) {
+    this._o = el; this.append(el);
+    // „Energiefluss“ oben bei „Beim Öffnen“ (siehe _oben): in energiefluss: "start" übersetzen, bevor das Formular von 1.x es
+    // sieht – card.default kennt dort nur die eigenen Reiter
+    this.addEventListener("value-changed", (e) => {
+      const f = this._o._f; if (!this._mitOben || !f || e.composedPath()[0] !== f) return;
+      const { default: neu, ...v } = e.detail.value, war = this._c.energiefluss === "start", soll = neu === "energiefluss";
+      if (soll !== war) { const { energiefluss, ...n } = this._c; this._c = soll ? { ...n, energiefluss: "start" } : n; this._o.setConfig(this._c); }
+      e.detail.value = { ...v, default: soll ? (war ? (this._c.card || {}).default : undefined) : neu };
+    }, true);
+  }
   setConfig(c) {
     const n = fbmNorm(c), T = fbmText(this._h);
     if (n.energiefluss != null && ![true, false, "start"].includes(n.energiefluss)) throw new Error(T.falsch);
@@ -74,9 +99,21 @@ class FbmDashboardEditor extends HTMLElement {
   }
   set hass(h) { this._h = h; this._o.hass = h; this._draw(); }
   set lovelace(l) { this._o.lovelace = l; }
+  // „Beim Öffnen“ im Formular von 1.x: „Energiefluss“ dazu, solange es den Reiter gibt. Findet sich das Feld nicht (andere
+  // Fassung), bleibt es bei der Auswahl weiter unten.
+  _oben() {
+    const f = this._o._f, c = this._c, T = fbmText(this._h), feld = f && Array.isArray(f.schema) ? f.schema.find((x) => x.name === "default") : null, w = feld && feld.selector && feld.selector.select;
+    this._mitOben = !!(w && Array.isArray(w.options)) && c.energiefluss !== false && !fbmEigene(c) && !!customElements.get(FBM_ALLE.energiefluss);
+    if (!w || !Array.isArray(w.options)) return;
+    if (!f.fbmHilfe) { const alt = f.computeHelper; f.fbmHilfe = true; f.computeHelper = (x) => (x.name === "default" ? fbmText(this._h).merken : alt && alt(x)); }
+    if (!this._mitOben) return;
+    f.schema = f.schema.map((x) => (x === feld ? { ...x, selector: { select: { ...w, options: [{ value: "energiefluss", label: T.energiefluss }, ...w.options.filter((o) => o.value !== "energiefluss")] } } } : x));
+    if (c.energiefluss === "start") f.data = { ...f.data, default: "energiefluss" };
+  }
   _wahl(k) { const x = this._c[k]; return x === false ? "aus" : k === "energiefluss" ? (x === "start" ? "start" : "an") : x === true ? "immer" : "auto"; }
   _draw() {
     if (!this._c || !this._h || !customElements.get("ha-form")) return;
+    this._oben();
     const T = fbmText(this._h), c = this._c, eigene = fbmEigene(c), alle = Object.keys(FBM_ALLE).filter((k) => customElements.get(FBM_ALLE[k]));
     if (!this._f) {
       this._f = document.createElement("ha-form"); this._f.style.cssText = "display:block;margin-top:24px";
@@ -111,7 +148,7 @@ class FbmDashboardEditor extends HTMLElement {
       ed.hass = this._h;
     }
   }
-  _melden(n) { this._c = n; this._draw(); this._o.setConfig(n); this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: n }, bubbles: true, composed: true })); }
+  _melden(n) { this._c = n; this._o.setConfig(n); this._draw(); this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: n }, bubbles: true, composed: true })); }
 }
 
 function fbmEinhaengen() {
@@ -121,7 +158,7 @@ function fbmEinhaengen() {
   const bauen = S.generate, formular = S.getConfigElement;
   S.generate = async function (config, hass) {
     const [out, da] = await Promise.all([bauen.call(this, config, hass), fbmDaten(config, hass).catch(() => [])]);
-    try { return fbmMitReiter(out, config, hass, da); } catch (e) { console.warn("[dashboard] Reiter", e); return out; }
+    try { const neu = fbmMitReiter(out, config, hass, da); fbmNeuerStart(neu); return neu; } catch (e) { console.warn("[dashboard] Reiter", e); return out; }
   };
   if (formular) S.getConfigElement = async function () { const o = await formular.call(this), w = document.createElement("fbm-dashboard-editor"); w.innen(o); return w; };
 }

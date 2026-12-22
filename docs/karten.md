@@ -377,6 +377,8 @@ anzeigen** umschalten.
 
 **Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus, die
 Nachkommastellen des Ladestands und die Reiter „Energiefluss“, „Verbraucher“, „Grundlast“ und „Einstrahlung“.
+Bei **Beim Öffnen** wählst du den Start-Reiter, auch den „Energiefluss“. Danach merkt sich jedes Gerät den Reiter, den du
+dort zuletzt angetippt hast.
 Die Nachkommastellen dort gelten für Akku-Karte und Akku-Steuerung. Einstellungen der Akku-Karte kommen im Code-Editor
 unter `akku:`, die der Steuerung darin unter `control:`, die des Energieflusses unter `energiefluss_karte:`:
 
@@ -439,7 +441,8 @@ Sensor nehmen.
 - **Modulleistung:** die kWp je String. Dann zeigt die Karte auch Prozent.
 - **Netz und Akku:** ein Sensor mit Vorzeichen oder zwei getrennte. Läuft etwas verkehrt herum: **Vorzeichen umdrehen**.
 - **Dauerläufer:** Kühlschrank oder Router bleiben dann unten in der Leiste.
-- **Reiter „Energiefluss“:** anzeigen, anzeigen und damit öffnen, oder nicht anzeigen.
+- **Reiter „Energiefluss“:** anzeigen, anzeigen und damit öffnen, oder nicht anzeigen. Damit öffnen geht auch ganz oben
+  bei **Beim Öffnen**.
 
 Im Code-Editor des Dashboards sieht das so aus:
 

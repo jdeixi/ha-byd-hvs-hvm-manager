@@ -131,6 +131,18 @@ check("Englisch: Prozent immer ohne Leerzeichen", !tx.some((x) => /\d %/.test(x)
 check("Englisch: kein deutsches Wort im Bild", !tx.some((x) => /[äöüß]|\b(Sonne|Haus|Netz|Akku|heute|Bezug|Einspeisung|lädt|ruhig|Erzeugt|Verbraucht)\b/.test(x)), tx.filter((x) => /[äöüß]/.test(x)).join(" | ")); await bild("05-englisch");
 await dash("test-akku", { strategy: { type: "custom:byd-akku", energiefluss: false } }); await auf("test-akku"); l = await bis(leiste);
 check("„false“: kein Reiter", !!l && !l.includes("energiefluss") && l.length >= 4, l);
+// ---- 4b) „Beim Öffnen“: Der gewählte Start-Reiter zählt auch, wenn auf dem Gerät schon ein Reiter angetippt wurde (Z-124) ----
+{
+  const offen = `(() => { const r = __alle("reiter-neo-card").find((x) => x.isConnected); return r && r._config && r._config.tabs[r._sel] ? r._config.tabs[r._sel].id : null; })()`;
+  const neu = async (c, w) => { if (c) await dash("test-akku", { strategy: { type: "custom:byd-akku", ...c } }); await auf("test-akku"); if (w) await bis(`${offen} === ${J(w)}`, 8000); else await bis(offen); await sleep(1500); return ev(offen); };
+  const tipp = async (id) => { await ev(`(() => { const r = __alle("reiter-neo-card").find((x) => x.isConnected), i = r._config.tabs.findIndex((t) => t.id === ${J(id)}); r.shadowRoot.querySelectorAll(".bar button")[i].click(); })()`); await sleep(500); return ev(offen); };
+  await neu({}); const t1 = await tipp("statistik"), g1 = await neu();
+  check("ohne Wahl: öffnet mit dem zuletzt angetippten Reiter (wie bisher)", t1 === "statistik" && g1 === "statistik", [t1, g1]);
+  const g2 = await neu({ energiefluss: "start" }), t2 = await tipp("akku"), g3 = await neu();
+  check("Energiefluss gewählt: öffnet damit, obwohl schon ein Reiter angetippt war; danach zählt der angetippte", g2 === "energiefluss" && t2 === "akku" && g3 === "akku", [g2, t2, g3]);
+  const g4 = await neu({ card: { default: "heatmap" } }), g5 = await neu({ energiefluss: "start" }), g6 = await neu({ card: { default: "akku" }, energiefluss: false });
+  check("umgestellt und wieder zurück: jede neue Wahl zählt", g4 === "heatmap" && g5 === "energiefluss" && g6 === "akku", [g4, g5, g6]);
+}
 // ---- 5) Energie-Dashboard geht vor (neue HA: Leistungen, alte: nur Zähler) ----
 const W = { unit_of_measurement: "W", device_class: "power", state_class: "measurement" }, K = { unit_of_measurement: "kWh", device_class: "energy", state_class: "total_increasing" };
 for (const [i, v] of [["sued", 2600], ["garage", 1400], ["server", 85], ["waschmaschine", 1900]]) { await zustand(`sensor.test_${i}_power`, v, { ...W, friendly_name: `Test ${i}` }); await zustand(`sensor.test_${i}_energy`, 5, { ...K, friendly_name: `Test ${i}` }); }
@@ -288,6 +300,24 @@ const dk = await ev(`(() => { const f = __ed._k.energiefluss.ed._f; f.dispatchEv
 check("Dashboard-Formular: Einstellungen der Karte", J(dk) === J({ type: "custom:byd-akku", title: "Mein Akku", energiefluss_karte: { sky: false } }), dk);
 const dt = await ev(`(() => { const f = __ed._o._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, title: "Neu" } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
 check("Dashboard-Formular: das bisherige Formular schreibt weiter und behält den Rest", dt && dt.title === "Neu" && dt.energiefluss_karte && dt.energiefluss_karte.sky === false, dt);
+// oben bei „Beim Öffnen“: Energiefluss (Z-124). Wie im echten Dialog kommt jede Änderung als setConfig zurück; gewählt wird
+// am Auswahlfeld selbst, damit auch das Ereignis aus dem Inneren von ha-form vorbeikommt
+await ev(`(() => { __ed.addEventListener("config-changed", (x) => __ed.setConfig(JSON.parse(JSON.stringify(x.detail.config)))); __ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku" }); })()`); await sleep(500);
+const oben = async (was) => { await ev(`(() => { const e = __alle("ha-selector-select", __ed._o._f.shadowRoot)[0]; e.dispatchEvent(new CustomEvent("value-changed", { detail: { value: ${J(was)} }, bubbles: true, composed: true })); })()`); await sleep(300); };
+const titel = async (t) => { await ev(`(() => { const e = __alle("ha-selector-text", __ed._o._f.shadowRoot)[0]; e.dispatchEvent(new CustomEvent("value-changed", { detail: { value: ${J(t)} }, bubbles: true, composed: true })); })()`); await sleep(300); };
+const lage = () => ev(`(() => { const s = __ed._o._f.schema.find((x) => x.name === "default"), { type, ...c } = JSON.parse(JSON.stringify(window.__cfg)); return { c, wahl: s.selector.select.options.map((o) => o.value), oben: __ed._o._f.data.default || null, unten: __ed._f.data.energiefluss, hilfe: __ed._o._f.computeHelper(s) }; })()`);
+await titel("A"); let g = await lage();
+check("„Beim Öffnen“: Energiefluss steht zur Wahl, vor den anderen", g.wahl[0] === "energiefluss" && g.wahl.includes("akku") && g.wahl.length === new Set(g.wahl).size && J(g.c) === J({ title: "A" }) && /Danach merkt sich/.test(g.hilfe), g);
+await oben("energiefluss"); g = await lage(); check("oben gewählt: gespeichert als energiefluss: start, unten steht es auch", J(g.c) === J({ title: "A", energiefluss: "start" }) && g.oben === "energiefluss" && g.unten === "start", g); await bild("08b-beim-oeffnen");
+await titel("B"); g = await lage(); check("danach der Titel: die Wahl bleibt", J(g.c) === J({ title: "B", energiefluss: "start" }) && g.oben === "energiefluss", g);
+await oben("heatmap"); g = await lage(); check("oben anderer Reiter: start ist weg", J(g.c) === J({ title: "B", card: { default: "heatmap" } }) && g.oben === "heatmap" && g.unten === "an", g);
+await dform("start"); await sleep(300); g = await lage(); check("unten gewählt: oben steht es auch", g.c.energiefluss === "start" && g.oben === "energiefluss", g);
+await titel("C"); g = await lage(); check("danach der Titel: beides bleibt", g.c.title === "C" && g.c.energiefluss === "start" && g.oben === "energiefluss", g);
+await oben("akku"); g = await lage(); check("oben Akku: start ist weg", J(g.c) === J({ title: "C", card: { default: "akku" } }) && g.oben === "akku", g);
+await dform("aus"); await sleep(300); g = await lage(); check("Reiter ausgeschaltet: oben nicht mehr zur Wahl", !g.wahl.includes("energiefluss") && g.c.energiefluss === false && g.oben === "akku", g);
+await dform("an"); await sleep(300); await ev(`__ed.setConfig({ type: "custom:byd-akku", card: { tabs: [{ card: { type: "custom:akku-neo-card" } }] } })`); await sleep(300);
+check("selbst festgelegte Reiter: oben nicht zur Wahl", !(await ev(`__ed._o._f.schema.find((x) => x.name === "default").selector.select.options.map((o) => o.value)`)).includes("energiefluss"));
+await ev(`__ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku", energiefluss_karte: { sky: false } })`);
 await ev(`(() => { for (const d of __alle("details", __ed)) d.open = true; })()`); await sleep(1200); await bild("08-dashboard-formular");
 check("am Ende kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | "));
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);

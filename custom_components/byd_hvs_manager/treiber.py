@@ -248,6 +248,7 @@ class Treiber:
         self._aktuell: Ausloeser | None = None  # sein laufender Lauf
         self._wach: set[asyncio.Event] = set()
         self._gestartet_mit: tuple = ()
+        self._an = False  # zwischen async_start und async_stop
         self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
         self.verworfen = 0
         self.modus = "queued"  # wie „mode“ des Blueprints (queued oder single)
@@ -340,11 +341,13 @@ class Treiber:
     @callback
     def async_start(self) -> None:
         """Nach dem Start von Home Assistant einhängen (sofort, wenn er schon läuft)."""
+        self._an = True
         self._gestartet_mit = self._stand()
         self._ab.append(async_at_started(self.hass, self._beim_start))
 
     @callback
     def async_stop(self) -> None:
+        self._an = False
         for ab in self._ab:
             ab()
         self._ab.clear()
@@ -364,8 +367,9 @@ class Treiber:
     @callback
     def apply(self) -> None:
         """Optionen geändert: neu einhängen, wenn sie diesen Treiber betreffen (ein laufender Lauf endet; der Abgleich
-        holt nach). Andere Optionen lassen ihn in Ruhe."""
-        if self._stand() == self._gestartet_mit:
+        holt nach). Andere Optionen lassen ihn in Ruhe. Vor async_start gibt es nichts neu einzuhängen (es liest die
+        Optionen selbst), nach async_stop nie mehr."""
+        if not self._an or self._stand() == self._gestartet_mit:
             return
         self.async_stop()
         self.async_start()
@@ -443,6 +447,8 @@ class Treiber:
         except BaseException:  # sonst bliebe die Marke stehen und die Funktion liefe nie mehr
             if self._marke is marke:
                 self._marke = None
+            if a in self._schlange:  # sonst gälte er bei „single“ als laufend, und jeder weitere verfiele
+                self._schlange.remove(a)
             raise
         if self._marke is marke:
             self._task = task

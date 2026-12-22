@@ -34,6 +34,10 @@ Neu:
 - „Zurücksetzen“ in der Karte geht auch ohne das Skript `script.reset_charging`: Gibt es genau einen Speicher-Steuermodus,
   stellt die Karte ihn auf „auto“. Bei mehreren rät sie nicht: Mit eingetragenen Register-Sensoren bittet sie dich, ihn am
   richtigen Wechselrichter von Hand umzustellen. Ohne diese Sensoren merkt sie nicht, dass noch einer lädt.
+- Dashboard „BYD Akku“: Im Formular steht „Energiefluss“ jetzt auch ganz oben bei „Beim Öffnen“ zur Wahl. Außerdem zählt der
+  gewählte Start-Reiter nun auf jedem Gerät. Bisher tat er das nicht mehr, sobald dort einmal ein Reiter angetippt war.
+  Danach merkt sich jedes Gerät wieder den zuletzt angetippten Reiter. Hast du schon einen Start-Reiter gewählt, öffnet das
+  Dashboard nach dem Update einmal damit.
 - Wann die Steuerung lädt, hält oder entlädt, ist gleich geblieben. Einige Fehler im Ablauf sind behoben, siehe unten.
 
 Anleitung:
@@ -63,6 +67,8 @@ Behoben:
 - Hast du einen Dialog gespeichert oder den Eintrag neu geladen, während die Akku-Steuerung gerade umstellte, kam der neue
   Akku-Modus erst nach 2 bis 7 Minuten beim Wechselrichter an, manchmal gar nicht. Eine höhere Leistung ging verloren. Jetzt
   macht sie gleich weiter.
+- Hast du eine Einstellung genau in dem Moment gespeichert, in dem Home Assistant den Eintrag neu lud, konnte die Funktion
+  danach doppelt laufen und der Wechselrichter jeden Befehl zweimal bekommen. Das kam wohl nur sehr selten vor.
 - Wartete die 5-Minuten-Prüfung schon, konnte sie ein eben gestartetes Laden oder Entladen gleich wieder beenden („Höchstdauer
   abgelaufen“).
 - Brach die Verbindung zum Wechselrichter mehrmals kurz ab, während die Akku-Steuerung auf ihn wartete, konnte ein neuer

@@ -379,9 +379,10 @@ Usually there is nothing to configure: the cards detect towers, modules and cell
 ![Form](bilder/en/40-card-form.png)
 
 **"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off, the decimals of the
-state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". The decimals there apply to the
-battery card and the battery control. In the code editor, settings of the battery card go under `akku:`, those of the
-control under `control:` inside it, those of the energy flow under `energiefluss_karte:`:
+state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". Under **On opening** you pick
+the start tab, "Energy flow" too. After that, each device remembers the tab last tapped there. The decimals apply to
+the battery card and the battery control. In the code editor, settings of the battery card go under `akku:`, those of
+the control under `control:` inside it, those of the energy flow under `energiefluss_karte:`:
 
 ```yaml
 type: custom:byd-akku
@@ -442,7 +443,8 @@ that was found.
 - **Panel power:** the kWp of each string. The card then shows percentages too.
 - **Grid and battery:** one sensor with a sign or two separate ones. If something runs the wrong way: **flip the sign**.
 - **Always on:** fridge or router then stay in the row at the bottom.
-- **"Energy flow" tab:** show, show and open with it, or do not show.
+- **"Energy flow" tab:** show, show and open with it, or do not show. Opening with it can also be chosen at the very top
+  under **On opening**.
 
 In the code editor of the dashboard it looks like this:
 

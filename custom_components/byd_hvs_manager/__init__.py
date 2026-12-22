@@ -233,6 +233,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Abfrage und Zeitplan beenden."""
+    entry.runtime_data.entladen = True
     karten.aus(hass, entry.runtime_data.karten_url)
     if entry.runtime_data.zuruecksetzen is not None:
         entry.runtime_data.zuruecksetzen.stop()
@@ -297,6 +298,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Optionen geändert (Formular oder Entitäten): neue Abstände ohne Neuladen übernehmen."""
+    if entry.runtime_data.entladen:
+        # Home Assistant meldet diesen Zuhörer erst ab, wenn die Plattformen entladen sind. Bis dahin finge hier alles, was
+        # gerade angehalten wurde, noch einmal an und liefe neben dem neuen weiter (Z-126). Der liest die Optionen selbst.
+        return
     rt_wr = entry.runtime_data.wr
     if rt_wr is not None and rt_wr.ziel != wr_lesen.einstellungen(dict(entry.options)):
         # Wechselrichter geändert (Z-069, Z-071): neu laden – die Lese-Sensoren gibt es nur mit SMA bzw. Kostal
@@ -827,6 +832,7 @@ class Runtime:
     preisladen: PreisladenTreiber | None = None  # Netzladen nach Strompreis (2.0, Z-047, neu)
     wr: WrLesen | None = None  # SMA- bzw. Kostal-Wechselrichter nur lesen (Z-069, Z-071)
     zuruecksetzen: Zuruecksetzen | None = None  # „Alles zurücksetzen“ (Z-046)
+    entladen: bool = False  # async_unload_entry läuft oder ist fertig: geänderte Optionen starten nichts mehr
 
 
 class Poller:

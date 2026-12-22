@@ -13,6 +13,7 @@ verschluckt ihn, die Verbindung zum Wechselrichter bricht mehrmals ab. Ab Z-126:
 Dialog wird gespeichert oder der Eintrag neu geladen, während ein neuer Akku-Modus oder eine neue Leistung noch wartet.
 """
 import asyncio
+import dataclasses
 from functools import partial
 import sys
 from types import SimpleNamespace
@@ -37,6 +38,7 @@ except ImportError:  # Stand vor der Frist
 
 ZEIT = 0.02  # Pausen und Fristen des Ablaufs: 10 s → 0,2 s
 fehler = gesamt = 0
+EINMAL = {}  # so viele Zuhörer und Zeitgeber hat die Steuerung nach einem normalen Start
 
 
 def check(name, ok, info=""):
@@ -174,6 +176,7 @@ class Aufbau:
                 self.setze(e, "off")
         self.t.async_start()
         await asyncio.sleep(0.1)
+        EINMAL.setdefault("ab", len(self.t._ab))
         self.modus("Laden aus Netz")
         await asyncio.sleep(0.2)
 
@@ -600,6 +603,80 @@ async def sperre(a):
         check(f"Sperre für Benutzer: „{wer}“ stellt den Steuermodus um", a.wert(a.r.steuermodus) == soll, a.wert(a.r.steuermodus))
 
 
+async def nach_dem_ende(a):
+    """Optionen ändern sich, während Home Assistant den Eintrag entlädt oder bevor die Funktion angefangen hat."""
+    a.t.async_stop()
+    a.entry.options = {**a.entry.options, CONF_STEUER_ZIEL: "anders"}
+    a.t.apply()
+    a.geschrieben.clear()
+    a.modus("Automatik")
+    await asyncio.sleep(0.3)
+    check("angehalten, dann gespeichert: Die Funktion fängt nicht noch einmal an", (a.t.kern, a.geschrieben) == (None, []),
+          (a.t.kern is not None, a.geschrieben))
+    a.t = S.Steuerung(a.hass, a.entry)
+    a.t.alte = lambda: []
+    a.einrichten()
+    a.entry.options = {**a.entry.options, CONF_STEUER_ZIEL: "noch anders"}
+    a.t.apply()
+    a.t.async_start()
+    await asyncio.sleep(0.3)
+    check("vor dem Start gespeichert: hängt trotzdem nur einmal an ihren Auslösern", len(a.t._ab) == EINMAL["ab"], (len(a.t._ab), EINMAL))
+    a.geschrieben.clear()
+    a.modus("Laden aus Netz")
+    await asyncio.sleep(0.3)
+    check("danach arbeitet sie normal", a.geschrieben == ["charge_from_grid"] and a.meiste == 1, (a.geschrieben, a.meiste))
+
+
+async def beim_entladen(a):
+    """Der ganze Eintrag: Optionen ändern sich, während Home Assistant noch auf die Plattformen wartet."""
+    import custom_components.byd_hvs_manager as M
+    angewendet = []
+
+    class Ding:
+        def __getattr__(self, name):
+            return lambda *_a, **_k: angewendet.append(name) if name == "apply" else None
+    rt = SimpleNamespace(**{f.name: None for f in dataclasses.fields(M.Runtime)})
+    rt.poller = rt.bms = rt.health = rt.archiv = rt.warnungen = Ding()
+    rt.steuerung, rt.entladen, a.entry.runtime_data, a.entry.disabled_by = a.t, False, rt, None
+
+    async def plattformen(_entry, _p):
+        a.entry.options = {**a.entry.options, CONF_STEUER_ZIEL: "anders"}
+        await M._options_updated(a.hass, a.entry)
+        return True
+    a.hass.config_entries = SimpleNamespace(async_unload_platforms=plattformen)
+    aus, M.karten.aus = M.karten.aus, lambda *_a: None
+    try:
+        fertig = await M.async_unload_entry(a.hass, a.entry)
+    finally:
+        M.karten.aus = aus
+    await asyncio.sleep(0.1)
+    check("beim Entladen gespeichert: nichts fängt noch einmal an, auch nicht Abfrage und Warnungen",
+          fertig and (angewendet, a.t.kern) == ([], None), (angewendet, a.t.kern is not None))
+
+
+async def task_scheitert(a):
+    """Home Assistant legt den Task einmal nicht an; eine Funktion mit „single“ darf danach nicht stehen bleiben."""
+    a.t.modus = "single"
+    echt = a.entry.async_create_background_task
+
+    def kaputt(_h, coro, _name, eager_start=True):
+        coro.close()
+        raise RuntimeError("kein Task")
+    a.entry.async_create_background_task = kaputt
+    try:
+        a.t.ausloesen(S.Ausloeser("pruefung"))
+        geworfen = False
+    except RuntimeError:
+        geworfen = True
+    a.entry.async_create_background_task = echt
+    laeufe = a.t.letzte.get("lauf", {}).get("id")
+    a.t.letzte.clear()
+    a.t.ausloesen(S.Ausloeser("pruefung"))
+    await asyncio.sleep(0.2)
+    check("ein Task ließ sich nicht anlegen: Der nächste Auslöser kommt trotzdem dran",
+          geworfen and a.t.letzte.get("lauf", {}).get("id") == "pruefung" and not a.t.beschaeftigt, (geworfen, laeufe, a.t.letzte))
+
+
 async def main():
     await fall("Höchstdauer läuft ab", gesund)
     await fall("Höchstdauer läuft ab, der Wechselrichter klemmt, gleich darauf wieder „Laden aus Netz“", klemmt)
@@ -632,6 +709,9 @@ async def main():
     await fall("Steuermodus geschrieben, Leistung noch nicht, gespeichert", modus_ohne_leistung)
     await fall("Erst nur beobachtet, dann „Aktiv“ und gespeichert", nur_gedacht)
     await fall("Der Meldedienst braucht länger als die Frist", push_doppelt, push_dienst=halb_langsam)
+    await fall("Gespeichert, während die Funktion nicht läuft", nach_dem_ende)
+    await fall("Gespeichert, während der Eintrag entladen wird", beim_entladen)
+    await fall("Ein Task lässt sich nicht anlegen", task_scheitert)
     await fall("Sperre für Benutzer", sperre, **{CONF_STEUER_ERLAUBT: "chef"})
 
 
