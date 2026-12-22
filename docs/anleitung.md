@@ -260,9 +260,13 @@ der Marke „exp.“.
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
 2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter (einzige Ausnahme: der
 Gerätetest für [SMA](#sma-gerätetest-stufe-4-test) und [Kostal](#kostal-gerätetest-stufe-4-test), nur auf Knopfdruck).
-Ausprobiert ist das bisher nur an nachgebauten Geräten. Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung
-testweise **nur beobachten** (siehe [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0
-einen SMA, Kostal oder Sungrow wirklich steuert, ist noch offen.
+Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung testweise **nur beobachten** (siehe
+[SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow wirklich
+steuert, ist noch offen.
+
+**Stand der Tests:** Lesen und „Nur beobachten“ liefen schon an einem echten Kostal Plenticore und einem echten SMA Sunny
+Tripower Smart Energy, der Gerätetest nur am Kostal. Der SMA-Gerätetest und das Lesen eines Sungrow sind bisher nur an
+nachgebauten Geräten ausprobiert.
 
 ### SMA
 
