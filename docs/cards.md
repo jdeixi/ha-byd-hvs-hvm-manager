@@ -2,8 +2,9 @@
 
 Part of the [guide](guide.md) · Deutsch: [karten.md](karten.md)
 
-All cards come with the integration. They speak twelve languages and use the one set in Home Assistant
-(the [energy flow](#energy-flow) German and English).
+All cards come with the integration. They speak twelve languages and use the one set in Home Assistant.
+Only the [energy flow](#energy-flow) and the cards [consumers, base load and
+irradiance](#consumers-base-load-and-irradiance) are limited to German and English.
 
 **Contents**
 
@@ -18,6 +19,7 @@ All cards come with the integration. They speak twelve languages and use the one
 - [BMS log](#bms-log)
 - [Battery balance](#battery-balance)
 - [PV cards](#pv-cards)
+- [Consumers, base load and irradiance](#consumers-base-load-and-irradiance)
 - [New and Classic](#new-and-classic)
 - [On the phone](#on-the-phone)
 - [Add or replace a module](#add-or-replace-a-module)
@@ -25,6 +27,7 @@ All cards come with the integration. They speak twelve languages and use the one
 - [Which cards there are](#which-cards-there-are)
 - [Configure the cards](#configure-the-cards)
 - [Configure the energy flow](#configure-the-energy-flow)
+- [Configure consumers, base load and irradiance](#configure-consumers-base-load-and-irradiance)
 
 ## Energy flow
 
@@ -72,9 +75,10 @@ pictures above. **Neo3** also shows:
 
 - **Origin of the battery power:** purple in the battery is power that came from the grid, green came from the sun. The
   home then says "% solar power" instead of "% own power", and grid power out of the battery no longer counts.
-- **24 hours back:** swiping also rewinds through the night to yesterday. With the night sky on, day and night pass by as two pictures.
-- **Night sky:** the moon moves along the arc in its real phase. Below it you see the state of charge since sunset and, dashed, how long
-  the battery will last. Purple dots mean: from here on the power comes from the grid.
+- **24 hours back:** swiping also rewinds through the night to yesterday. With the night sky on, day and night pass by
+  as two pictures.
+- **Night sky:** the moon moves along the arc in its real phase. Below it you see the state of charge since sunset and,
+  dashed, how long the battery will last. Purple dots mean: from here on the power comes from the grid.
 - **Devices at the consumption peaks:** small icons show who caused a peak.
 - **Calmer labels:** text with a background and full device names.
 
@@ -255,6 +259,44 @@ forecast in the energy dashboard, e.g. Forecast.Solar.
 
 ![Solar forecast](bilder/en/25-new-view-forecast.png)
 
+## Consumers, base load and irradiance
+
+Three more tabs after "Battery". Each one appears only once Home Assistant has data for it, and you can
+[switch it off](#configure-consumers-base-load-and-irradiance). The cards only read and switch nothing.
+
+### Consumers
+
+![Where does the power go?](bilder/en/67-consumers.png)
+
+The ranking of your individually measured devices, per month or year: consumption, cost, share of the home and average
+power. Below it you see how much no device explains. Tap a device for its last twelve months.
+
+**Needs:** devices under **Settings → Dashboards → Energy → Individual devices** ("Individual electrical devices" in newer
+versions). Costs appear if a price for power is entered there too.
+
+### Base load
+
+![Base load](bilder/en/68-base-load.png)
+
+What the home needs when nothing is really running: the average from 1 to 5 am, one bar per night, over 30 or 90 nights.
+Plus the trend, the consumption projected to a year and which devices it is. Nights with a big load, for example when the
+car charges, do not count.
+
+**Needs:** the grid meter in the energy dashboard, with solar and battery also their meters. If your inverter has a sensor
+for the home consumption, the card uses that one.
+
+### Irradiance
+
+![PV yield vs. irradiance](bilder/en/69-irradiance.png)
+
+Does a roof area bring less than a year ago with the same sun? The card divides the yield by the measured irradiance. So
+dirt, shade or a failure stand out, even if the weather was different.
+
+**Needs:** an irradiance sensor in W/m², for example from a weather station, and the solar meters in the energy dashboard.
+The comparison comes once the statistics go back a year.
+
+<img src="bilder/en/70-home-cards-phone.png" width="720" alt="Consumers, base load and irradiance on the phone">
+
 ## New and Classic
 
 In the "BYD battery" dashboard you switch between **New** and **Classic** at the top right, on the phone with ⇆. Both
@@ -313,6 +355,9 @@ The "BYD battery" dashboard shows all important cards. You get them one by one w
 | PV statistics | `custom:pv-statistik-card` | production, consumption, grid, battery |
 | MPPT heatmap | `custom:mppt-heatmap-card` | yield per hour and string |
 | Solar outlook | `custom:sonnen-vorschau-card` | yield of the next days |
+| Consumers | `custom:haus-verbraucher-card` | where the power goes, per device |
+| Base load | `custom:haus-grundlast-card` | what the home needs at night |
+| PV yield vs. irradiance | `custom:pv-ertrag-card` | whether a roof area gets weaker |
 | Tabs | `custom:reiter-card` | several cards of any kind with tabs |
 | Data import | `custom:daten-import-card` | [bring in old data](guide.md#bring-in-old-data) |
 
@@ -330,8 +375,8 @@ Usually there is nothing to configure: the cards detect towers, modules and cell
 ![Form](bilder/en/40-card-form.png)
 
 **"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off, the decimals of the
-state of charge and the "Energy flow" tab. In the code editor, settings of the battery card go under `akku:`, those of
-the control under `control:` inside it:
+state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". In the code editor, settings of
+the battery card go under `akku:`, those of the control under `control:` inside it:
 
 ```yaml
 type: custom:byd-akku
@@ -416,3 +461,64 @@ More keys of the card (directly in a single card, in the dashboard below `energi
 | `layout` | by width | `wide` (landscape) or `compact` (portrait) |
 | `fill` | `false` | fill the screen height, for wall displays |
 | `colors` | – | `{ pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6" }` |
+
+## Configure consumers, base load and irradiance
+
+In the "BYD Akku" dashboard: ✏ → Edit dashboard. At the bottom there is a choice for each tab: **show if there is data for
+it** (default), **always show** or **do not show**. Below that you open the settings of the cards. For a single card:
+**Edit**.
+
+In the code editor of the dashboard it looks like this:
+
+```yaml
+type: custom:byd-akku
+einstrahlung: false   # not set: only with data, true: always, false: never
+grundlast_karte:
+  from_hour: 2
+verbraucher_karte:
+  extra:
+    - stat: sensor.router_energy
+      name: Router
+      part_of: Network cabinet
+```
+
+`verbraucher` is the "Consumers" tab, `grundlast` "Base load" and `einstrahlung` "Irradiance". More keys (directly in the
+single card, in the dashboard under `verbraucher_karte:`, `grundlast_karte:` or `einstrahlung_karte:`). All three have
+`title` and `language`.
+
+**Consumers:**
+
+| Key | Default | Meaning |
+|---|---|---|
+| `price` | energy dashboard | price per kWh, number or sensor |
+| `extra` | – | more energy meters or details for devices: `[{ stat: sensor.…, name: Pump, group: Pool }]` |
+| `extra`: `group` | – | devices of the same group share one row |
+| `extra`: `part_of` | energy dashboard | is already part of this device and does not count twice |
+| `hide` | – | hide devices, name or meter: `[Router]` |
+| `max_day_kwh` | 150 | days with more kWh per device count as an error in the statistics |
+
+**Base load:**
+
+| Key | Default | Meaning |
+|---|---|---|
+| `load` | found or calculated | sensor for the power of the home |
+| `from_hour`, `to_hour` | 1, 5 | the hours of the night, also across midnight |
+| `days` | 30 | period when opened, 30 or 90 nights |
+| `spike_w` | 300 | this many watts above the median of the night: the night does not count |
+| `price` | energy dashboard | price per kWh, number or sensor |
+| `consumers` | – | more devices: `[{ entity: sensor.…, name: Pump, part_of: Utility room }]`, also with `*` as a wildcard |
+| `auto_consumers` | `true` | show devices from the energy dashboard |
+| `show_consumers` | `true` | show "What runs at night?" |
+
+**Irradiance:**
+
+| Key | Default | Meaning |
+|---|---|---|
+| `radiation` | found | irradiance sensor in W/m² |
+| `radiation_alt` | – | second sensor to switch to: `{ entity: sensor.…, name: Weather service }` |
+| `planes` | solar meters in the energy dashboard | roof areas: `[{ stat: sensor.…, name: South, kwp: 6, since: "2025-04-01" }]` |
+| `bright_kwh` | 1 | from this many kWh/m² a day counts for the comparison |
+| `warn_percent` | 60 | bright days below this percentage of the target stand out |
+
+With `kwp` you can also compare the areas with each other. Yields before `since` do not count, for example because other
+modules were there.

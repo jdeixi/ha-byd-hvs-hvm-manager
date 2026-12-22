@@ -30,7 +30,8 @@ you start it ([more](docs/guide.md#other-inverters-test)).
 ## What it does
 
 - **Cards:** energy flow of the whole system, every cell of the battery, a whole day to play back, history & report,
-  battery balance sheet, PV statistics, heatmap, solar forecast. A ready-made dashboard is included.
+  battery balance sheet, PV statistics, heatmap, solar forecast, power per device, base load and PV yield vs.
+  irradiance. A ready-made dashboard is included.
 - **Warnings to your phone:** cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
 - **Battery control:** charging from the grid, charge & hold before a power cut, schedule, cell protection, grid
@@ -49,6 +50,13 @@ Neo2 and Neo3.
 | At night from the battery | Light mode |
 |---|---|
 | ![Energy flow at night](docs/bilder/en/59-energy-flow-night.png) | ![Energy flow in light mode](docs/bilder/en/60-energy-flow-light.png) |
+
+**Neo3** also shows whether the battery power came from the sun or from the grid, rewinds 24 hours and has a night sky
+with the real phase of the moon.
+
+| Neo3 by day | Neo3 at night |
+|---|---|
+| ![Energy flow Neo3 by day](docs/bilder/en/63-energy-flow-neo3.png) | ![Energy flow Neo3 at night](docs/bilder/en/64-energy-flow-neo3-night.png) |
 
 ### Battery: every cell
 
@@ -85,6 +93,15 @@ Production, consumption and money, per day, month, year or in total.
 | Heatmap: shade and outages at a glance | Solar forecast: the best time for the laundry |
 |---|---|
 | ![Heatmap](docs/bilder/en/26-new-view-heatmap.png) | ![Solar forecast](docs/bilder/en/25-new-view-forecast.png) |
+
+### Consumers, base load and irradiance
+
+Where the power goes, what the home needs at night and whether a roof area gets weaker. The three tabs appear by
+themselves once Home Assistant has [data for them](docs/cards.md#consumers-base-load-and-irradiance).
+
+| Where does the power go? | Base load | PV yield vs. irradiance |
+|---|---|---|
+| ![Where does the power go?](docs/bilder/en/67-consumers.png) | ![Base load](docs/bilder/en/68-base-load.png) | ![PV yield vs. irradiance](docs/bilder/en/69-irradiance.png) |
 
 ### Battery control
 

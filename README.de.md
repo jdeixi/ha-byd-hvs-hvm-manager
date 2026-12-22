@@ -31,7 +31,8 @@ startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 ## Was es kann
 
 - **Karten:** Energiefluss der ganzen Anlage, jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht,
-  Akku-Bilanz, PV-Statistik, Heatmap, Sonnen-Vorschau. Ein fertiges Dashboard ist dabei.
+  Akku-Bilanz, PV-Statistik, Heatmap, Sonnen-Vorschau, Stromverbrauch je Gerät, Grundlast und PV-Ertrag gegen
+  Einstrahlung. Ein fertiges Dashboard ist dabei.
 - **Warnungen aufs Handy:** Zelle zu tief, Spreizung zu groß, BMS-Fehler, ein Modul wird schwächer.
 - **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
 - **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten vor einem Stromausfall, Zeitplan, Zellschutz, Netzladen nach
@@ -49,6 +50,13 @@ zurück, ▶ spielt ihn ab. Zwei [Ansichten](docs/karten.md#ansicht-neo2-oder-ne
 | Nachts aus dem Akku | Helles Design |
 |---|---|
 | ![Energiefluss in der Nacht](docs/bilder/de/59-energiefluss-nacht.png) | ![Energiefluss im hellen Design](docs/bilder/de/60-energiefluss-hell.png) |
+
+**Neo3** zeigt zusätzlich, ob der Akkustrom von der Sonne oder aus dem Netz kam, spult 24 Stunden zurück und hat nachts
+einen Himmel mit der echten Mondphase.
+
+| Neo3 am Tag | Neo3 in der Nacht |
+|---|---|
+| ![Energiefluss Neo3 am Tag](docs/bilder/de/63-energiefluss-neo3.png) | ![Energiefluss Neo3 in der Nacht](docs/bilder/de/64-energiefluss-neo3-nacht.png) |
 
 ### Akku: jede Zelle
 
@@ -85,6 +93,15 @@ Erzeugung, Verbrauch und Geld, je Tag, Monat, Jahr oder gesamt.
 | Heatmap: Schatten und Ausfälle auf einen Blick | Sonnen-Vorschau: wann Waschen am besten passt |
 |---|---|
 | ![Heatmap](docs/bilder/de/26-neue-ansicht-heatmap.png) | ![Sonnen-Vorschau](docs/bilder/de/25-neue-ansicht-vorschau.png) |
+
+### Verbraucher, Grundlast und Einstrahlung
+
+Wohin der Strom geht, was das Haus nachts braucht und ob eine Dachfläche nachlässt. Die drei Reiter kommen von selbst,
+sobald Home Assistant [Daten dafür](docs/karten.md#verbraucher-grundlast-und-einstrahlung) hat.
+
+| Wohin geht der Strom? | Grundlast | PV-Ertrag gegen Einstrahlung |
+|---|---|---|
+| ![Wohin geht der Strom?](docs/bilder/de/67-verbraucher.png) | ![Grundlast](docs/bilder/de/68-grundlast.png) | ![PV-Ertrag gegen Einstrahlung](docs/bilder/de/69-einstrahlung.png) |
 
 ### Akku-Steuerung
 

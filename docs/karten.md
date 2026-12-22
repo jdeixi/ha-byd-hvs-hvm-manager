@@ -2,8 +2,9 @@
 
 Teil der [Anleitung](anleitung.md) · English: [cards.md](cards.md)
 
-Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant (der
-[Energiefluss](#energiefluss) Deutsch und Englisch).
+Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant. Nur Deutsch und
+Englisch können der [Energiefluss](#energiefluss) und die Karten [Verbraucher, Grundlast und
+Einstrahlung](#verbraucher-grundlast-und-einstrahlung).
 
 **Inhalt**
 
@@ -18,6 +19,7 @@ Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen 
 - [BMS-Log](#bms-log)
 - [Akku-Bilanz](#akku-bilanz)
 - [PV-Karten](#pv-karten)
+- [Verbraucher, Grundlast und Einstrahlung](#verbraucher-grundlast-und-einstrahlung)
 - [Neu und Klassisch](#neu-und-klassisch)
 - [Am Handy](#am-handy)
 - [Modul nachrüsten oder tauschen](#modul-nachrüsten-oder-tauschen)
@@ -25,6 +27,7 @@ Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen 
 - [Welche Karten es gibt](#welche-karten-es-gibt)
 - [Karten einstellen](#karten-einstellen)
 - [Energiefluss einstellen](#energiefluss-einstellen)
+- [Verbraucher, Grundlast und Einstrahlung einstellen](#verbraucher-grundlast-und-einstrahlung-einstellen)
 
 ## Energiefluss
 
@@ -72,9 +75,11 @@ Bildern oben. **Neo3** zeigt zusätzlich:
 
 - **Herkunft des Akkustroms:** Violett im Akku ist Strom, der aus dem Netz kam, Grün kam von der Sonne. Beim Haus steht
   dann „% Sonnenstrom“ statt „% eigener Strom“, und Netzstrom aus dem Akku zählt nicht mehr mit.
-- **24 Stunden zurück:** Wischen spult auch durch die Nacht bis gestern. Mit Nachthimmel ziehen Tag und Nacht dabei als zwei Bilder vorbei.
-- **Nachthimmel:** Der Mond wandert mit seiner echten Phase über den Bogen. Darunter siehst du den Ladestand seit Sonnenuntergang und gestrichelt,
-  wie lange der Akku noch reicht. Violette Punkte heißen: Ab hier kommt der Strom aus dem Netz.
+- **24 Stunden zurück:** Wischen spult auch durch die Nacht bis gestern. Mit Nachthimmel ziehen Tag und Nacht dabei als
+  zwei Bilder vorbei.
+- **Nachthimmel:** Der Mond wandert mit seiner echten Phase über den Bogen. Darunter siehst du den Ladestand seit
+  Sonnenuntergang und gestrichelt, wie lange der Akku noch reicht. Violette Punkte heißen: Ab hier kommt der Strom aus
+  dem Netz.
 - **Geräte an den Verbrauchsspitzen:** kleine Symbole zeigen, wer eine Spitze gemacht hat.
 - **Ruhigere Beschriftung:** Schrift mit Hintergrund und ganze Gerätenamen.
 
@@ -252,6 +257,44 @@ Solarprognose im Energie-Dashboard, z. B. Forecast.Solar.
 
 ![Sonnen-Vorschau](bilder/de/25-neue-ansicht-vorschau.png)
 
+## Verbraucher, Grundlast und Einstrahlung
+
+Drei weitere Reiter hinter „Akku“. Jeder erscheint erst, wenn Home Assistant Daten dafür hat, und lässt sich
+[ausschalten](#verbraucher-grundlast-und-einstrahlung-einstellen). Die Karten lesen nur und schalten nichts.
+
+### Verbraucher
+
+![Wohin geht der Strom?](bilder/de/67-verbraucher.png)
+
+Die Rangliste deiner einzeln gemessenen Geräte, je Monat oder Jahr: Verbrauch, Kosten, Anteil am Haus und mittlere
+Leistung. Darunter steht, wie viel kein Gerät erklärt. Ein Gerät antippen zeigt seine letzten zwölf Monate.
+
+**Braucht:** Geräte unter **Einstellungen → Dashboards → Energie → Einzelne Geräte** (in neueren Fassungen „Einzelne
+elektrische Geräte“). Kosten stehen da, wenn dort auch ein Strompreis eingetragen ist.
+
+### Grundlast
+
+![Grundlast](bilder/de/68-grundlast.png)
+
+Was das Haus braucht, wenn eigentlich nichts läuft: der Durchschnitt von 1 bis 5 Uhr, ein Balken je Nacht, über 30 oder
+90 Nächte. Dazu der Trend, der Verbrauch aufs Jahr gerechnet und welche Geräte es sind. Nächte mit einer großen Last, zum
+Beispiel wenn das Auto lädt, zählen nicht mit.
+
+**Braucht:** den Netzzähler im Energie-Dashboard, mit Sonne und Akku auch deren Zähler. Hat dein Wechselrichter einen
+Sensor für den Hausverbrauch, nimmt die Karte diesen.
+
+### Einstrahlung
+
+![PV-Ertrag gegen Einstrahlung](bilder/de/69-einstrahlung.png)
+
+Bringt eine Dachfläche bei gleicher Sonne weniger als vor einem Jahr? Die Karte teilt den Ertrag durch die gemessene
+Einstrahlung. So fallen Schmutz, Schatten oder ein Ausfall auf, auch wenn das Wetter anders war.
+
+**Braucht:** einen Sensor der Einstrahlung in W/m², zum Beispiel von einer Wetterstation, und die Solarzähler im
+Energie-Dashboard. Der Vergleich kommt, sobald die Statistik ein Jahr zurückreicht.
+
+<img src="bilder/de/70-hauskarten-handy.png" width="720" alt="Verbraucher, Grundlast und Einstrahlung am Handy">
+
 ## Neu und Klassisch
 
 Im Dashboard „BYD Akku“ schaltest du rechts oben zwischen **Neu** und **Klassisch** um, am Handy mit ⇆. Beide zeigen
@@ -308,6 +351,9 @@ Das Dashboard „BYD Akku“ zeigt alle wichtigen Karten. Einzeln bekommst du si
 | PV-Statistik | `custom:pv-statistik-card` | Produktion, Verbrauch, Netz, Akku |
 | MPPT-Heatmap | `custom:mppt-heatmap-card` | Ertrag je Stunde und String |
 | Sonnen-Vorschau | `custom:sonnen-vorschau-card` | Ertrag der nächsten Tage |
+| Verbraucher | `custom:haus-verbraucher-card` | wohin der Strom geht, je Gerät |
+| Grundlast | `custom:haus-grundlast-card` | was das Haus nachts braucht |
+| PV-Ertrag gegen Einstrahlung | `custom:pv-ertrag-card` | ob eine Dachfläche nachlässt |
 | Reiter | `custom:reiter-card` | mehrere beliebige Karten mit Reitern |
 | Daten-Import | `custom:daten-import-card` | [alte Daten übernehmen](anleitung.md#alte-daten-übernehmen) |
 
@@ -326,8 +372,8 @@ anzeigen** umschalten.
 ![Formular](bilder/de/40-kartenformular.png)
 
 **Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus, die
-Nachkommastellen des Ladestands und den Reiter „Energiefluss“. Einstellungen der Akku-Karte kommen im Code-Editor unter
-`akku:`, die der Steuerung darin unter `control:`:
+Nachkommastellen des Ladestands und die Reiter „Energiefluss“, „Verbraucher“, „Grundlast“ und „Einstrahlung“.
+Einstellungen der Akku-Karte kommen im Code-Editor unter `akku:`, die der Steuerung darin unter `control:`:
 
 ```yaml
 type: custom:byd-akku
@@ -412,3 +458,63 @@ Weitere Schlüssel der Karte (einzeln direkt in der Karte, im Dashboard unter `e
 | `layout` | nach Breite | `wide` (quer) oder `compact` (hoch) |
 | `fill` | `false` | Bildschirmhöhe füllen, für Wanddisplays |
 | `colors` | – | `{ pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6" }` |
+
+## Verbraucher, Grundlast und Einstrahlung einstellen
+
+Im Dashboard „BYD Akku“: ✏ → Dashboard bearbeiten. Unten steht für jeden Reiter eine Auswahl: **anzeigen, wenn es Daten
+dafür gibt** (Vorgabe), **immer anzeigen** oder **nicht anzeigen**. Darunter öffnest du die Einstellungen der Karten. Bei
+der einzelnen Karte: **Bearbeiten**.
+
+Im Code-Editor des Dashboards sieht das so aus:
+
+```yaml
+type: custom:byd-akku
+einstrahlung: false   # ohne Angabe: nur mit Daten, true: immer, false: nie
+grundlast_karte:
+  from_hour: 2
+verbraucher_karte:
+  extra:
+    - stat: sensor.router_energie
+      name: Router
+      part_of: Netzwerkschrank
+```
+
+Weitere Schlüssel (einzeln direkt in der Karte, im Dashboard unter `verbraucher_karte:`, `grundlast_karte:` oder
+`einstrahlung_karte:`). `title` und `language` gibt es bei allen drei.
+
+**Verbraucher:**
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `price` | Energie-Dashboard | Strompreis je kWh, Zahl oder Sensor |
+| `extra` | – | weitere Energiezähler oder Angaben zu Geräten: `[{ stat: sensor.…, name: Pumpe, group: Pool }]` |
+| `extra`: `group` | – | Geräte derselben Gruppe stehen in einer Zeile |
+| `extra`: `part_of` | Energie-Dashboard | steckt schon in diesem Gerät und zählt nicht doppelt |
+| `hide` | – | Geräte ausblenden, Name oder Zähler: `[Router]` |
+| `max_day_kwh` | 150 | Tage mit mehr kWh je Gerät gelten als Fehler in der Statistik |
+
+**Grundlast:**
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `load` | gefunden oder gerechnet | Sensor für die Leistung des Hauses |
+| `from_hour`, `to_hour` | 1, 5 | die Stunden der Nacht, auch über Mitternacht |
+| `days` | 30 | Zeitraum beim Öffnen, 30 oder 90 Nächte |
+| `spike_w` | 300 | so viele Watt über dem Median der Nacht: Die Nacht zählt nicht mit |
+| `price` | Energie-Dashboard | Strompreis je kWh, Zahl oder Sensor |
+| `consumers` | – | weitere Geräte: `[{ entity: sensor.…, name: Pumpe, part_of: Technik }]`, auch mit `*` als Platzhalter |
+| `auto_consumers` | `true` | Geräte aus dem Energie-Dashboard zeigen |
+| `show_consumers` | `true` | „Was läuft nachts?“ zeigen |
+
+**Einstrahlung:**
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `radiation` | gefunden | Sensor der Einstrahlung in W/m² |
+| `radiation_alt` | – | zweiter Sensor zum Umschalten: `{ entity: sensor.…, name: Wetterdienst }` |
+| `planes` | Solarzähler im Energie-Dashboard | Dachflächen: `[{ stat: sensor.…, name: Süd, kwp: 6, since: "2025-04-01" }]` |
+| `bright_kwh` | 1 | ab so viel kWh/m² zählt ein Tag für den Vergleich |
+| `warn_percent` | 60 | helle Tage unter so viel Prozent vom Soll fallen auf |
+
+Mit `kwp` lassen sich die Flächen auch untereinander vergleichen. Erträge vor `since` zählen nicht, zum Beispiel weil dort
+noch andere Module lagen.
