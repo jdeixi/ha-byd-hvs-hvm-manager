@@ -247,6 +247,11 @@ await sleep(2000);
 texte = await logbuch(t2);
 check("1080 = 2: „Kostal: würde 1040 = 0 W schreiben“ ohne Hinweis",
   texte.some((m) => m === "Kostal: würde 1040 = 0 W schreiben, alle 10 s neu – Stufe 3, nichts geschrieben"), J(texte));
+// „Alles zurücksetzen“, solange die Test-Auswahl von Hand auf „Entladen sperren“ steht: Am Wechselrichter weicht nichts ab
+await ha.callWS({ type: `${NEU}/zuruecksetzen`, starten: true });
+const zr = await bis(async () => { const z = await ha.callWS({ type: `${NEU}/zuruecksetzen` }); return z && z.phase !== "laeuft" ? z : null; }, 150000);
+check("„Alles zurücksetzen“ zählt die Test-Auswahl nicht als Wechselrichter", zr && zr.phase === "fertig" && zr.offen.length === 0 &&
+  (await wert(SM)) === "block_discharging", J(zr));
 await dienst("select", "select_option", { entity_id: SM, option: "auto" });
 await dienst("number", "set_value", { entity_id: NE, value: 0 });
 await sleep(1000);

@@ -533,7 +533,8 @@ Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
    Automation steuert, 2.0 beobachtet“. So soll es sein. Akku-Steuerung und Laden & Halten haben diesen Hinweis nicht.
 2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen. Nur, wenn der
    Akku-Modus auf „Automatik“ steht und gerade nichts lädt, hält oder bremst. Sonst beendet es niemand. Beim Netzladen
-   warnt die Karte dann, und **Zurücksetzen** beendet es.
+   warnt die Karte dann, und **Zurücksetzen** beendet es. Mit mehreren Wechselrichtern mit Akku braucht die Warnung die
+   Register-Sensoren ([Steuerung](steuerung.md)).
 3. Stufe **Aktiv**.
 
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. So schalten nie zwei Stellen den Wechselrichter. Welche

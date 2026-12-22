@@ -527,7 +527,8 @@ One function at a time, preferably battery control first:
    observes" when you open them. That is how it should be. Battery control and charge & hold do not have this note.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet. Only do this while the
    battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it. For charging from
-   the grid the card then shows a warning, and **Reset** ends it.
+   the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery the warning needs
+   the register sensors ([Control](control.md)).
 3. Stage **Active**.
 
 While the old automation is still on, 2.0 keeps observing. So two places never switch the inverter. **Repairs** names

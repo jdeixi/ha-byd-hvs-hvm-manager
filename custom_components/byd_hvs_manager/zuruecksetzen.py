@@ -56,10 +56,16 @@ def rollen(hass: HomeAssistant, entry: ConfigEntry) -> ZK.Rollen:
     o = entry.options
     from .preisladen import merker_id  # noqa: PLC0415 – vermeidet einen Kreis beim Laden
 
+    # Eine trockene Auswahl (Kostal/SMA, Teststufe 3) schreibt nie: Steht sie von Hand nicht auf „auto“, weicht am
+    # Wechselrichter nichts ab. Mitgezählt, endete der Ablauf immer mit „nicht alles zurückgesetzt: Wechselrichter“.
+    steuermodus = _rolle(o, "st_steuermodus")
+    wr = getattr(getattr(entry, "runtime_data", None), "wr", None)
+    if wr is not None and wr.trocken(steuermodus):
+        steuermodus = None
     return ZK.Rollen(
         modus=_rolle(o, "st_modus"), halten=_rolle(o, "st_halten"), handbetrieb=_rolle(o, "st_handbetrieb"),
         vorher=_rolle(o, "lh_vorher"), st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
-        steuermodus=_rolle(o, "st_steuermodus"), bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
+        steuermodus=steuermodus, bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
         vl_eingriff=_rolle(o, "vl_eingriff"), kalib=_rolle(o, "eb_kalib"), zp_merker=_rolle(o, "zp_merker"),
         ws_merker=_rolle(o, "ws_merker"), ag_merker=_rolle(o, "ag_merker"), nz_merker=_rolle(o, "nz_merker"),
         lg_stufe=_rolle(o, "lg_stufe"), lg_merker=_rolle(o, "lg_merker"), optimierung=_rolle(o, "nz_optimierung"),

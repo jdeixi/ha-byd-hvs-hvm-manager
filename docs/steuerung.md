@@ -185,22 +185,38 @@ es nur an Funktionen, die in der Karte auf „Aktiv“ stehen.
 
 **„Würde aus dem Netz auf 90 % laden“** steht oben, wenn der Akku-Modus auf „Laden aus Netz“ steht, die Akku-Steuerung im
 Menü aber nur beobachtet, aus ist oder nicht bereit ist. Die Zeile darunter nennt den Grund. Der Wechselrichter bekommt
-keinen Befehl, und ein von Hand gestarteter Modus endet nicht von selbst: „Jetzt beenden“ stellt ihn zurück. Könnte noch
-eine alte oder eigene Automation den Akku-Modus umsetzen, zeigt die Karte es wie gewohnt.
+keinen Befehl, und ein von Hand gestarteter Modus endet nicht von selbst: „Jetzt beenden“ stellt ihn zurück. Auch ein
+fälliges Vollladen stellt den Akku-Modus auf „Laden aus Netz“ und meldet, dass es lädt. Lädt dann niemand, bleibt er so, bis
+der Akku voll ist oder du „Jetzt beenden“ drückst. Könnte noch eine alte oder eigene Automation den Akku-Modus umsetzen,
+zeigt die Karte es wie gewohnt.
 
 **„Der Wechselrichter lädt weiter aus dem Netz“** ist eine Warnung: Die alte Automation wurde mitten im Laden ausgeschaltet,
 und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zurücksetzen** stellt den Akku-Modus und den
 Wechselrichter auf Automatik. Beide Anzeigen gibt es genauso beim Entladen: „Würde bis 20 % entladen“ und „Der
 Wechselrichter entlädt den Akku weiter“.
 
-**Mehrere Wechselrichter?** Ohne das Skript `script.reset_charging` stellt **Zurücksetzen** nur um, wenn es genau einen
-Speicher-Steuermodus gibt. Sonst sagt die Karte, dass du ihn am richtigen Wechselrichter von Hand auf `auto` stellen
-sollst. Auch die Warnung kommt dann nur, wenn die Register-Sensoren in der Karte eingetragen sind (`storctl_entity`,
-`outwrte_entity`, `inwrte_entity`).
+**Mehrere Wechselrichter mit Akku?** Gibt es mehr als einen Speicher-Steuermodus, erkennt die Karte das Weiterladen nur mit
+den drei Register-Sensoren, auch wenn du das Skript `script.reset_charging` hast. Ohne sie steht dort „Würde … laden“, auch
+wenn ein Wechselrichter noch lädt, und „Jetzt beenden“ stellt nur den Akku-Modus um. Sieh dann selbst nach und stell den
+Speicher-Steuermodus am richtigen Wechselrichter auf `auto`. Mit den Sensoren kommt die Warnung. Ohne das Skript bittet dich
+**Zurücksetzen** dann, ihn von Hand umzustellen.
+
+Die Sensoren kommen vom Akku-Gerät in fronius_modbus, und zwar von dem Wechselrichter, den 2.0 steuert. Im Dashboard „BYD
+Akku“ trägst du sie im Code-Editor ein. Nimm die beiden Leistungen in Prozent, nicht „Speicher-Ladeleistung“ und
+„Speicher-Entladeleistung“ in Watt:
+
+```yaml
+akku:
+  control:
+    storctl_entity: sensor.…_interner_speicher_steuermodus
+    outwrte_entity: sensor.…_entladeleistung  # in %
+    inwrte_entity: sensor.…_ladeleistung      # in %
+```
 
 **„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
-oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter. Steht der Akku-Modus dabei auf „Laden aus
-Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn auf „Automatik“ zurückstellst.
+oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter. Steht der Akku-Modus dabei von Hand oder durch
+ein Vollladen auf „Laden aus Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn auf „Automatik“ zurückstellst.
+„Laden & Halten“ stellt ihn am Ende selbst zurück.
 
 Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“ und im Fahrplan
 „Zeitplan lädt bis …“, auch wenn niemand lädt.

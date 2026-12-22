@@ -21,18 +21,19 @@ Neu:
   Automation den Akku-Modus umsetzen, bleibt die Anzeige wie bisher.
 - Neue Warnung „Der Wechselrichter lädt weiter aus dem Netz“: Sie kommt, wenn du die alte Automation mitten im Laden
   ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es. Beide Anzeigen
-  gibt es genauso beim Entladen.
+  gibt es genauso beim Entladen. Mit mehreren Wechselrichtern mit Akku kommt die Warnung nur, wenn die Register-Sensoren in
+  der Karte eingetragen sind (docs/steuerung.md).
 - „Laden & Halten“ und der Zeitplan halten erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter
-  fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“. Steht der Akku-Modus dabei auf „Laden aus Netz“
-  oder „Entladen“, setzt der Zeitplan aus, bis du ihn zurückstellst.
+  fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“. Steht der Akku-Modus dabei von Hand oder durch ein
+  Vollladen auf „Laden aus Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn zurückstellst.
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
 - Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
 - „Zurücksetzen“ in der Karte geht auch ohne das Skript `script.reset_charging`: Gibt es genau einen Speicher-Steuermodus,
-  stellt die Karte ihn auf „auto“. Bei mehreren Wechselrichtern rät sie nicht, sondern bittet dich, ihn am richtigen von
-  Hand umzustellen.
+  stellt die Karte ihn auf „auto“. Bei mehreren rät sie nicht: Mit eingetragenen Register-Sensoren bittet sie dich, ihn am
+  richtigen Wechselrichter von Hand umzustellen. Ohne diese Sensoren merkt sie nicht, dass noch einer lädt.
 - Die Regeln der Steuerung sind gleich geblieben. Ein Fehler im Ablauf ist behoben, siehe unten.
 
 Anleitung:
@@ -54,6 +55,8 @@ Behoben:
   Minuten beim Wechselrichter an. Jetzt macht sie gleich weiter.
 - Brach die Verbindung zum Wechselrichter mehrmals kurz ab, während die Akku-Steuerung auf ihn wartete, konnte ein neuer
   Akku-Modus verloren gehen.
+- Kostal und SMA, Teststufe 3: „Alles zurücksetzen“ endete mit „nicht alles zurückgesetzt: Wechselrichter“, wenn du den
+  Test-Steuermodus vorher von Hand umgestellt hattest. Er schreibt nichts und zählt jetzt nicht mehr mit.
 - Hält jemand ein Skript an, das 2.0 gerade aufruft, geht die Steuerung danach mit dem nächsten Schritt weiter.
 
 Geändert:

@@ -181,21 +181,37 @@ observing on functions set to "Active" in the card.
 
 **"Would charge from the grid to 90 %"** at the top means: the battery mode is "Charge from grid", but the battery control
 is only observing in the menu, is off or is not ready. The line below gives the reason. The inverter gets no command, and a
-mode started by hand does not end by itself: "Stop now" resets it. If an old automation or one of your own might still act
-on the battery mode, the card shows it as usual.
+mode started by hand does not end by itself: "Stop now" resets it. A full charge that is due also sets the battery mode to
+"Charge from grid" and reports that it is charging. If nothing charges then, the mode stays until the battery is full or you
+press "Stop now". If an old automation or one of your own might still act on the battery mode, the card shows it as usual.
 
 **"The inverter keeps charging from the grid"** is a warning: the old automation was switched off in the middle of charging,
 and 2.0 is only observing. Then nothing ends the charging, not even at the target. **Reset** sets the battery mode and the
 inverter to automatic. Both also exist for discharging: "Would discharge to 20 %" and "The inverter keeps discharging the
 battery".
 
-**Several inverters?** Without the script `script.reset_charging`, **Reset** only switches if there is exactly one storage
-control mode. Otherwise the card asks you to set it to `auto` by hand on the right inverter. The warning then also needs the
-register sensors in the card configuration (`storctl_entity`, `outwrte_entity`, `inwrte_entity`).
+**Several inverters with a battery?** If there is more than one storage control mode, the card only notices that charging goes
+on if you have entered the three register sensors, even if you have the script `script.reset_charging`. Without them it says
+"Would charge …" although an inverter is still charging, and "Stop now" only changes the battery mode. Check it yourself then,
+and set the storage control mode to `auto` on the right inverter. With the sensors the warning appears. Without the script,
+**Reset** then asks you to switch it by hand.
+
+The sensors belong to the battery device in fronius_modbus, on the inverter that 2.0 controls. In the "BYD battery" dashboard
+you enter them in the code editor. Take the two powers in percent, not "Storage charging power" and "Storage discharging
+power" in watts:
+
+```yaml
+akku:
+  control:
+    storctl_entity: sensor.…_core_storage_control_mode
+    outwrte_entity: sensor.…_discharging_power  # in %
+    inwrte_entity: sensor.…_charging_power      # in %
+```
 
 **"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
-control is only observing or is off. Holding only starts after charging, so the curve keeps falling. If the battery mode is
-on "Charge from grid" or "Discharge" meanwhile, the schedule skips its slots until you set it back to "Automatic".
+control is only observing or is off. Holding only starts after charging, so the curve keeps falling. If you or a full charge
+set the battery mode to "Charge from grid" or "Discharge" meanwhile, the schedule skips its slots until you set it back to
+"Automatic". Charge & hold resets it by itself at the end.
 
 Only administrators see these three. Other users still read "The battery is charging from the grid" and, in the timeline,
 "Schedule charges to …", even if nothing charges.
