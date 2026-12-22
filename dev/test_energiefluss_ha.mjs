@@ -142,6 +142,12 @@ check("„false“: kein Reiter", !!l && !l.includes("energiefluss") && l.length
   check("Energiefluss gewählt: öffnet damit, obwohl schon ein Reiter angetippt war; danach zählt der angetippte", g2 === "energiefluss" && t2 === "akku" && g3 === "akku", [g2, t2, g3]);
   const g4 = await neu({ card: { default: "heatmap" } }), g5 = await neu({ energiefluss: "start" }), g6 = await neu({ card: { default: "akku" }, energiefluss: false });
   check("umgestellt und wieder zurück: jede neue Wahl zählt", g4 === "heatmap" && g5 === "energiefluss" && g6 === "akku", [g4, g5, g6]);
+  // Zweites Dashboard mit anderer Wahl dazwischen geöffnet: Das erste behält seinen angetippten Reiter
+  await neu({ energiefluss: "start" }); const t3 = await tipp("statistik");
+  await dash("test-akku2", { strategy: { type: "custom:byd-akku", card: { default: "heatmap" } } }); await auf("test-akku2"); await bis(`${offen} === "heatmap"`, 8000); await sleep(1500); const z1 = await ev(offen), z2 = await tipp("akku"), g7 = await neu();
+  await auf("test-akku2"); await bis(offen); await sleep(1500); const z3 = await ev(offen), g8 = await neu({}), g9 = (await tipp("heatmap"), await neu());
+  check("zwei Dashboards: jedes behält seinen angetippten Reiter", t3 === "statistik" && z1 === "heatmap" && z2 === "akku" && g7 === "statistik" && z3 === "akku", [t3, z1, z2, g7, z3]);
+  check("Wahl gelöscht: öffnet mit Akku, danach zählt der angetippte", g8 === "akku" && g9 === "heatmap", [g8, g9]);
 }
 // ---- 5) Energie-Dashboard geht vor (neue HA: Leistungen, alte: nur Zähler) ----
 const W = { unit_of_measurement: "W", device_class: "power", state_class: "measurement" }, K = { unit_of_measurement: "kWh", device_class: "energy", state_class: "total_increasing" };

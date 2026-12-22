@@ -107,7 +107,7 @@
           "warn_link": "Link in the message (optional)"
         },
         "data_description": {
-          "warn_ziel": "A phone with the Companion app (notify.mobile_app_…) or a notification in Home Assistant. If the phone is missing, the notification appears in Home Assistant.",
+          "warn_ziel": "A phone with the Companion app (notify.mobile_app_…) or only a notification in Home Assistant. A warning is always shown in Home Assistant too.",
           "warn_link": "Path of the dashboard view with the battery card, e.g. /lovelace/battery."
         },
         "sections": {
@@ -1019,7 +1019,7 @@
     },
     "push_fehlt": {
       "title": "Warning did not reach the phone",
-      "description": "The warning should have gone to {ziel}, but the service is missing or reported an error. It is therefore shown as a notification in Home Assistant. Choose another target under Settings → BYD HVS/HVM Manager → Cell and early warning, then check with the “Test push” button."
+      "description": "The warning should have gone to {ziel}, but the service is missing, reported an error or did not answer. It is shown as a notification in Home Assistant. Choose another target under Settings → BYD HVS/HVM Manager → Cell and early warning, then check with the “Test push” button."
     },
     "warn_doppelt": {
       "title": "Old warning automation is still running",

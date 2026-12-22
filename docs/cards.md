@@ -380,7 +380,8 @@ Usually there is nothing to configure: the cards detect towers, modules and cell
 
 **"BYD battery" dashboard:** ✏ → edit dashboard. The form has title, start tab, control on/off, the decimals of the
 state of charge and the tabs "Energy flow", "Consumers", "Base load" and "Irradiance". Under **On opening** you pick
-the start tab, "Energy flow" too. After that, each device remembers the tab last tapped there. The decimals apply to
+the start tab, "Energy flow" too. After that, each device remembers the tab last tapped there. If the address ends in
+`#…`, that tab counts. Then open the dashboard again from the sidebar. The decimals apply to
 the battery card and the battery control. In the code editor, settings of the battery card go under `akku:`, those of
 the control under `control:` inside it, those of the energy flow under `energiefluss_karte:`:
 

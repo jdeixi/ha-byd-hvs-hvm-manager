@@ -157,17 +157,34 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   const s = await K1({ energiefluss: "start", energiefluss_karte: { kwp: 9.9, type: "custom:boese" } }); gleich("damit öffnen, Einstellungen der Karte", [s.default, s.tabs[0].card], ["energiefluss", { kwp: 9.9, type: "custom:pv-energiefluss-card" }]);
   // Start-Reiter gewählt: fester Merker, und eine neue Wahl vergisst je Gerät einmal den angetippten Reiter
   { const lsVor = globalThis.localStorage, L = new Map(); globalThis.localStorage = { getItem: (k) => (L.has(k) ? L.get(k) : null), setItem: (k, v) => L.set(k, String(v)), removeItem: (k) => L.delete(k) };
-    const M = "reiter-card:byd-akku", tipp = (id) => L.set(M, id), nach = async (c, karte) => { const k = await K1({ ...c, ...(karte ? { __karte: karte } : {}) }); return [k.default, k.key, L.get(M)]; };
+    // „öffnet“ wie reiter-card.js: zuletzt angetippt (Merker aus key, sonst aus den Namen der Reiter), sonst der Start-Reiter
+    const ortVor = globalThis.location, ort = (p) => { globalThis.location = { pathname: `/${p}/0` }; }; ort("a");
+    const M = "reiter-card:byd-akku:a", tipp = (id) => L.set(M, id), nach = async (c, karte) => { const k = await K1({ ...c, ...(karte ? { __karte: karte } : {}) }); return [k.default, k.key, L.get(M)]; };
+    const merk = (k) => `reiter-card:${k.key || "alt"}`, auf = async (p, c) => { ort(p); const k = await K1(c); return L.get(merk(k)) || k.default; }, tippe = async (p, c, id) => { ort(p); L.set(merk(await K1(c)), id); };
     const mitStart = (d, key) => ({ card: { default: d, ...(key ? { key } : {}) }, energiefluss: false, __karte: { type: "custom:reiter-neo-card", default: d, ...(key ? { key } : {}) } });
-    gleich("ohne Wahl: kein eigener Merker, nichts vergessen", [(tipp("x"), await nach({})), L.get("byd-akku-start")], [["akku", undefined, "x"], undefined]);
-    gleich("neu gewählt: der angetippte ist einmal vergessen", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku", undefined]);
-    tipp("akku"); gleich("danach bleibt der angetippte", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku", "akku"]);
-    gleich("anderer Start-Reiter von 1.x, ohne eigene Reiter: zählt auch, die Reiter bleiben", [await nach(mitStart("heatmap")), (await K1(mitStart("heatmap"))).tabs], [["heatmap", "byd-akku", undefined], undefined]);
-    tipp("akku"); gleich("zurück zum ersten: zählt wieder", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku", undefined]);
-    tipp("akku"); await nach({}); gleich("Wahl gelöscht und noch einmal getroffen: zählt wieder", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku", undefined]);
-    gleich("eigener Schlüssel bleibt", (await nach(mitStart("heatmap", "meiner")))[1], "meiner");
+    gleich("ohne Wahl: kein eigener Merker, nichts vergessen", [(tipp("x"), await nach({})), [...L.keys()].filter((x) => /start/.test(x))], [["akku", undefined, "x"], []]);
+    gleich("neu gewählt: der angetippte ist einmal vergessen", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku:a", undefined]);
+    tipp("akku"); gleich("danach bleibt der angetippte", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku:a", "akku"]);
+    gleich("anderer Start-Reiter von 1.x, ohne eigene Reiter: zählt auch, die Reiter bleiben", [await nach(mitStart("heatmap")), (await K1(mitStart("heatmap"))).tabs], [["heatmap", "byd-akku:a", undefined], undefined]);
+    tipp("akku"); gleich("zurück zum ersten: zählt wieder", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku:a", undefined]);
+    tipp("akku"); await nach({}); gleich("Wahl gelöscht und noch einmal getroffen: zählt wieder", await nach({ energiefluss: "start" }), ["energiefluss", "byd-akku:a", undefined]);
+    L.set("reiter-card:meiner", "statistik"); gleich("eigener Schlüssel bleibt, die neue Wahl zählt auch dort", [(await nach(mitStart("heatmap", "meiner")))[1], L.get("reiter-card:meiner")], ["meiner", undefined]);
+    // Mehrere Dashboards: jedes behält seinen Reiter
+    L.clear(); const E = { energiefluss: "start" };
+    await auf("a", E); await tippe("a", E, "akku"); const b1 = await auf("b", {}), a1 = await auf("a", E); await auf("b", mitStart("heatmap")); await tippe("b", mitStart("heatmap"), "statistik");
+    gleich("zwei Dashboards, das andere ohne oder mit anderer Wahl: jedes behält seinen angetippten Reiter", [b1, a1, await auf("a", E), await auf("b", mitStart("heatmap")), await auf("a", E)], ["akku", "akku", "akku", "statistik", "akku"]);
+    gleich("drittes Dashboard mit derselben Wahl neu angelegt: öffnet damit", await auf("c", E), "energiefluss");
+    ort("a"); await K1({ ...E, __karte: { type: "markdown" } }); gleich("einmal die Hinweis-Seite (Karten fehlen): der angetippte Reiter bleibt", await auf("a", E), "akku");
+    // Vor der ersten Wahl angetippt, gewählt, angetippt, mit dem X geleert
+    L.clear(); await tippe("a", {}, "heatmap"); const x0 = await auf("a", {}), x1 = await auf("a", E); await tippe("a", E, "statistik"); const x2 = await auf("a", E), x3 = await auf("a", {}); await tippe("a", {}, "steuerung");
+    gleich("Wahl gelöscht: öffnet mit Akku statt mit einem uralten Reiter, danach zählt der angetippte", [x0, x1, x2, x3, await auf("a", {})], ["heatmap", "energiefluss", "statistik", "akku", "steuerung"]);
+    gleich("danach wirklich Akku gewählt: zählt", await auf("a", mitStart("akku")), "akku");
+    { const ls = globalThis.localStorage; L.clear(); await auf("a", E); await tippe("a", E, "akku"); L.set("byd-akku-start:a", "alt"); globalThis.localStorage = { ...ls, setItem: () => { throw new Error("voll"); } };
+      gleich("Speicher voll: der angetippte Reiter bleibt", await auf("a", E), "akku"); globalThis.localStorage = ls; }
+    ort("a"); { const k = { type: "custom:reiter-neo-card", default: "heatmap", tabs: [{ card: { type: "x" } }] }; L.clear(); gleich("selbst festgelegte Reiter: kein Merker, nichts vergessen", [(await K1({ card: { default: "heatmap", tabs: k.tabs }, __karte: k })).key, L.size], [undefined, 0]); }
     globalThis.localStorage = { getItem: () => { throw new Error("gesperrt"); } }; gleich("Speicher gesperrt: Dashboard steht trotzdem", (await K1({ energiefluss: "start" })).default, "energiefluss");
-    if (lsVor === undefined) delete globalThis.localStorage; else globalThis.localStorage = lsVor; }
+    if (lsVor === undefined) delete globalThis.localStorage; else globalThis.localStorage = lsVor;
+    if (ortVor === undefined) delete globalThis.location; else globalThis.location = ortVor; }
   gleich("Ansicht Neo3 kommt aus den Einstellungen des Dashboards", (await K1({ energiefluss_karte: { design: "neo3", night_sky: false } })).tabs[0].card, { design: "neo3", night_sky: false, type: "custom:pv-energiefluss-card" });
   const eigen = { type: "custom:reiter-neo-card", tabs: [{ card: { type: "x" } }] };
   gleich("selbst festgelegte Reiter bleiben", (await K1({ card: { tabs: eigen.tabs }, __karte: eigen })).tabs, eigen.tabs);

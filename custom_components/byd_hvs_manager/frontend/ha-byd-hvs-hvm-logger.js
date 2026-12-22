@@ -15,7 +15,7 @@ import "./pv-energiefluss-card.js?v=5584a017d6";
 import "./haus-verbraucher-card.js?v=2c44e183ba";
 import "./haus-grundlast-card.js?v=04acbdc1cb";
 import "./pv-ertrag-card.js?v=8a48bcb30d";
-import "./dashboard-energiefluss.js?v=bb251582c8";
+import "./dashboard-energiefluss.js?v=860268ebe0";
 // 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
 // von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.

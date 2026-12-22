@@ -6,7 +6,7 @@
  * Einstellungen des Dashboards (zusätzlich zu denen von 1.x, auch im Formular „Dashboard bearbeiten“):
  *   energiefluss: true (Vorgabe) | false = ohne den Reiter | "start" = mit diesem Reiter öffnen (im Formular auch oben bei
  *     „Beim Öffnen“). Ein gewählter Start-Reiter (auch card.default) gilt auf jedem Gerät einmal neu, danach wieder der
- *     zuletzt angetippte.
+ *     zuletzt angetippte (nicht bei selbst festgelegten Reitern, card.tabs).
  *   verbraucher, grundlast, einstrahlung: ohne Angabe = nur, wenn die Karte etwas zu zeigen hat | true = immer | false = nie
  *   energiefluss_karte, verbraucher_karte, grundlast_karte, einstrahlung_karte: { … }   Einstellungen der Karte (siehe dort)
  * Wer seine Reiter selbst festgelegt hat (card.tabs), bekommt nichts dazu.
@@ -53,17 +53,21 @@ async function fbmDaten(config, hass) {
 
 /* Die Reiter-Karte öffnet mit dem zuletzt angetippten Reiter (je Gerät gemerkt); erst ohne ihn zählt der Start-Reiter. Hat
  * jemand den Start-Reiter neu gewählt, soll er aber auch dort zählen, wo schon einmal ein Reiter angetippt wurde: Dann vergisst
- * jedes Gerät einmal den angetippten. */
-const FBM_MERK = "byd-akku", FBM_START = "byd-akku-start";
-function fbmNeuerStart(out) {
-  const k = out && out.views && out.views[0] && out.views[0].cards && out.views[0].cards[0], start = k && k.key === FBM_MERK ? String(k.default) : "";
+ * jedes Gerät einmal den angetippten. Gemerkt wird je Dashboard (erster Teil der Adresse), sonst vergäße ein zweites Dashboard
+ * mit anderer Wahl jedes Mal den Reiter des ersten.
+ * → true: Hier wurde schon einmal gewählt, der eigene Merker gilt. Das bleibt so, wenn die Wahl gelöscht wird, sonst käme der
+ * Reiter wieder, der vor der ersten Wahl angetippt war. */
+const fbmOrt = () => (globalThis.location && String(location.pathname || "").split("/")[1]) || "";
+function fbmNeuerStart(ort, key, start) {
   try {
-    if ((localStorage.getItem(FBM_START) || "") === start) return;
-    localStorage.removeItem(`reiter-card:${FBM_MERK}`); localStorage.setItem(FBM_START, start);
-  } catch (e) { /* privates Fenster */ }
+    const merker = `byd-akku-start:${ort}`, war = localStorage.getItem(merker);
+    if (war === null && !start) return false;
+    if (war !== start) { localStorage.setItem(merker, start); localStorage.removeItem(`reiter-card:${key}`); }
+    return true;
+  } catch (e) { return !!start; /* privates Fenster */ }
 }
 
-function fbmMitReiter(out, config, hass, da = []) {
+function fbmMitReiter(out, config, hass, da = [], ort = "") {
   const c = fbmNorm(config), v = out && out.views && out.views[0], k = v && v.cards && v.cards[0];
   if (!k || k.type !== "custom:reiter-neo-card" || fbmEigene(c)) return out;
   const tabs = Array.isArray(k.tabs) && k.tabs.length ? k.tabs : FBM_REITER.map((type) => ({ card: { type } }));
@@ -72,8 +76,9 @@ function fbmMitReiter(out, config, hass, da = []) {
   const neu = (id) => !tabs.some((t) => t && t.card && t.card.type === `custom:${FBM_ALLE[id]}`);
   const vorn = c.energiefluss !== false && neu("energiefluss") ? [reiter("energiefluss")] : [], hinten = Object.keys(FBM_DAZU).filter((id) => da.includes(id) && neu(id)).map(reiter);
   const start = vorn.length && c.energiefluss === "start" ? "energiefluss" : (c.card || {}).default;
-  if (!vorn.length && !hinten.length && !start) return out;
-  return { ...out, views: [{ ...v, cards: [{ ...k, ...(start ? { default: start, key: k.key || FBM_MERK } : {}), ...(vorn.length || hinten.length ? { tabs: [...vorn, ...tabs, ...hinten] } : {}) }, ...v.cards.slice(1)] }, ...out.views.slice(1)] };
+  const key = k.key || `byd-akku:${ort}`, gewaehlt = fbmNeuerStart(ort, key, start ? String(start) : "");
+  if (!vorn.length && !hinten.length && !start && !gewaehlt) return out;
+  return { ...out, views: [{ ...v, cards: [{ ...k, ...(start ? { default: start } : {}), ...(gewaehlt ? { key } : {}), ...(vorn.length || hinten.length ? { tabs: [...vorn, ...tabs, ...hinten] } : {}) }, ...v.cards.slice(1)] }, ...out.views.slice(1)] };
 }
 
 /* Formular „Dashboard bearbeiten“: das von 1.x, darunter die Reiter von 2.0 und die Formulare ihrer Karten */
@@ -157,8 +162,9 @@ function fbmEinhaengen() {
   S.fbmEnergiefluss = true;
   const bauen = S.generate, formular = S.getConfigElement;
   S.generate = async function (config, hass) {
+    const ort = fbmOrt(); // vor dem Warten: danach kann schon eine andere Seite offen sein
     const [out, da] = await Promise.all([bauen.call(this, config, hass), fbmDaten(config, hass).catch(() => [])]);
-    try { const neu = fbmMitReiter(out, config, hass, da); fbmNeuerStart(neu); return neu; } catch (e) { console.warn("[dashboard] Reiter", e); return out; }
+    try { return fbmMitReiter(out, config, hass, da, ort); } catch (e) { console.warn("[dashboard] Reiter", e); return out; }
   };
   if (formular) S.getConfigElement = async function () { const o = await formular.call(this), w = document.createElement("fbm-dashboard-editor"); w.innen(o); return w; };
 }

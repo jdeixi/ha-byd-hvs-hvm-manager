@@ -107,7 +107,7 @@
           "warn_link": "Link in der Meldung (freiwillig)"
         },
         "data_description": {
-          "warn_ziel": "Ein Handy mit der Companion-App (notify.mobile_app_…) oder eine Meldung in Home Assistant. Fehlt das Handy, kommt die Meldung in Home Assistant.",
+          "warn_ziel": "Ein Handy mit der Companion-App (notify.mobile_app_…) oder nur eine Meldung in Home Assistant. Eine Warnung steht immer auch in Home Assistant.",
           "warn_link": "Pfad der Dashboard-Ansicht mit der Akku-Karte, z. B. /lovelace/akku."
         },
         "sections": {
@@ -1019,7 +1019,7 @@
     },
     "push_fehlt": {
       "title": "Warnung kam nicht aufs Handy",
-      "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt oder hat einen Fehler gemeldet. Sie steht darum als Meldung in Home Assistant. Unter Einstellungen → BYD HVS/HVM Manager → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
+      "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt, hat einen Fehler gemeldet oder nicht geantwortet. Sie steht als Meldung in Home Assistant. Unter Einstellungen → BYD HVS/HVM Manager → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
     },
     "warn_doppelt": {
       "title": "Alte Warn-Automation läuft noch",

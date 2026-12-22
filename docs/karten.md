@@ -378,7 +378,8 @@ anzeigen** umschalten.
 **Dashboard „BYD Akku“:** ✏ → Dashboard bearbeiten. Das Formular zeigt Titel, Start-Reiter, Steuerung an/aus, die
 Nachkommastellen des Ladestands und die Reiter „Energiefluss“, „Verbraucher“, „Grundlast“ und „Einstrahlung“.
 Bei **Beim Öffnen** wählst du den Start-Reiter, auch den „Energiefluss“. Danach merkt sich jedes Gerät den Reiter, den du
-dort zuletzt angetippt hast.
+dort zuletzt angetippt hast. Steht hinter der Adresse ein `#…`, gilt dieser Reiter. Öffne das Dashboard dann neu über die
+Seitenleiste.
 Die Nachkommastellen dort gelten für Akku-Karte und Akku-Steuerung. Einstellungen der Akku-Karte kommen im Code-Editor
 unter `akku:`, die der Steuerung darin unter `control:`, die des Energieflusses unter `energiefluss_karte:`:
 

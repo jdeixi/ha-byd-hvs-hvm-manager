@@ -9,8 +9,8 @@ Neu:
 
 - Der Ladestand steht jetzt mit einer Kommastelle, zum Beispiel 63,4 %: in der Akku-Karte, in der Akku-Steuerung und im
   Energiefluss. Die Zehntel gibt es bei einem Turm und bei Sensoren des Wechselrichters. Bei mehreren Türmen steht der
-  Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Im Modul-Fenster der Akku-Karte
-  wechselt „SOC (BMS)“ nicht mehr zwischen „63,4 %“ und „64 %“: Dort steht jetzt „64,0 %“.
+  Gesamtwert in Akku-Karte und Akku-Steuerung in ganzen Prozent, 100 % immer ohne Komma. Im Modul-Fenster der
+  Akku-Karte wechselt „SOC (BMS)“ nicht mehr zwischen „63,4 %“ und „64 %“: Dort steht jetzt „64,0 %“.
 - Wer lieber ganze Prozent mag, stellt im Dashboard „Nachkommastellen des Ladestands“ auf 0. Das gilt für Akku-Karte und
   Akku-Steuerung. Für den Energiefluss steht es im Code-Editor: `energiefluss_karte: { battery: { soc_decimals: 0 } }`.
 - Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku. Der Energiefluss nimmt den aus deinen Energie-Einstellungen, sonst
@@ -36,15 +36,16 @@ Neu:
   richtigen Wechselrichter von Hand umzustellen. Ohne diese Sensoren merkt sie nicht, dass noch einer lädt.
 - Dashboard „BYD Akku“: Im Formular steht „Energiefluss“ jetzt auch ganz oben bei „Beim Öffnen“ zur Wahl. Außerdem zählt der
   gewählte Start-Reiter nun auf jedem Gerät. Bisher tat er das nicht mehr, sobald dort einmal ein Reiter angetippt war.
-  Danach merkt sich jedes Gerät wieder den zuletzt angetippten Reiter. Hast du schon einen Start-Reiter gewählt, öffnet das
-  Dashboard nach dem Update einmal damit.
+  Danach merkt sich jedes Gerät wieder den zuletzt angetippten Reiter, bei mehreren Dashboards für jedes einzeln. Hast du
+  schon einen Start-Reiter gewählt, öffnet das Dashboard nach dem Update einmal damit. Steht hinter der Adresse ein #…, gilt
+  dieser Reiter: Öffne das Dashboard dann neu über die Seitenleiste. Mit eigenen Reitern (`card.tabs`) bleibt es wie bisher.
 - Wann die Steuerung lädt, hält oder entlädt, ist gleich geblieben. Einige Fehler im Ablauf sind behoben, siehe unten.
 
 Anleitung:
 
 - Vor dem Installieren im Marketplace ⋮ → „Vorabversionen einschließen“ wählen. Das fehlte in der Anleitung. Ohne diesen
   Punkt bekommst du Zwischenstände statt der Vorabversionen: Im Marketplace steht dann eine Kennung wie „9cd1f77“, im
-  Fenster „Paket“ endet die Version auf „.dev0“. Den Punkt kannst du jederzeit nachträglich einschalten.
+  Fenster „Paket“ endet die Version meist auf „.dev0“. Den Punkt kannst du jederzeit nachträglich einschalten.
 - Der SMA-Gerätetest lief zum ersten Mal an einem echten SMA, einem Sunny Tripower Smart Energy 5.0. Der Wechselrichter
   folgte in jedem Schritt, der sich abends ohne Sonne prüfen ließ. An der Akku-Steuerung ändert das nichts: Mit SMA kann 2.0
   weiter nur beobachten.
@@ -61,12 +62,13 @@ Behoben:
   sich genauso zuerst aus.
 - **Meldungen:** Antwortet der Dienst nicht, wartet die Steuerung höchstens 15 Sekunden (Zell- und Frühwarnung 60 Sekunden),
   dann steht die Meldung in Home Assistant. Ist der Dienst nur langsam, kommt sie doppelt. Die Home-Assistant-App meldet es
-  nicht, wenn sie nichts zustellen konnte. Das steht dann nur im Protokoll.
+  nicht, wenn sie nichts zustellen konnte. Das steht dann nur im Protokoll. Solange ein Dienst hängt, stehen weitere Meldungen nur in Home Assistant.
 - **Zell- und Frühwarnung** stehen darum jetzt immer auch als Meldung in Home Assistant. Bisher ging eine Warnung verloren, wenn
   zum Beispiel gerade das Internet weg war.
-- Antwortete der Wechselrichter auf einen Befehl gar nicht, wartete die Steuerung ohne Ende. Jetzt versucht sie es nach 45
-  Sekunden noch einmal und meldet sich, wenn es nicht geht. Auf dein eigenes Skript nach „Automatik“ oder nach dem Lösen einer
-  Bremse wartet 2.0 höchstens 60 Sekunden, das Skript läuft weiter.
+- Antwortete der Wechselrichter auf einen Befehl gar nicht, wartete die Steuerung ohne Ende. Jetzt bricht sie
+  den Befehl nach 45 Sekunden ab und versucht es wieder. Lässt sich der Akku-Modus fünfmal nicht umstellen, meldet sie sich
+  nach gut 6 Minuten. Auf dein eigenes Skript nach „Automatik“ oder nach dem Lösen einer Bremse wartet 2.0 höchstens 60
+  Sekunden, das Skript läuft weiter.
 - Hast du einen Dialog gespeichert oder den Eintrag neu geladen, während die Akku-Steuerung gerade umstellte, kam der neue
   Akku-Modus erst nach 2 bis 7 Minuten beim Wechselrichter an, manchmal gar nicht. Eine höhere Leistung ging verloren. Jetzt
   macht sie gleich weiter.
@@ -89,7 +91,8 @@ Geändert:
 - PV-Auswertung, Tagesansicht: Der selbst gedeckte Anteil (Autarkie) rechnet jetzt wie Monat, Jahr und PV-Statistik:
   (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als eigener Strom. An
   Tagen mit Netzladen ist die Zahl darum kleiner, an anderen ändert sie sich meist um höchstens 2 Prozentpunkte. Ein Hinweis
-  unter dem Tag nennt die Menge, auch in der PV-Statistik.
+  unter dem Tag nennt die Menge, auch in der PV-Statistik. Der Energiefluss rechnet noch anders und kann an solchen Tagen
+  mehr zeigen.
 - PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
 - Liegen die Vorlagen (Blueprints) von 1.x noch in Home Assistant, kann die Karte „Blueprints älter als das Paket“ melden.
   Wichtig ist das nur, wenn du sie noch benutzt: Läuft bei dir noch der Wochenbericht aus 1.x, drücke in der Akku-Steuerung
