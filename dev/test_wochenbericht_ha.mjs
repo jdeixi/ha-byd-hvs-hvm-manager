@@ -6,8 +6,8 @@
 // Eingriff, „hätte eingegriffen“ (Eintrag einer Automatik von 2.0, die nur beobachtet – hier „Netzladen sanft“),
 // Kalibrierung, Nachladen, Laden aus Netz samt letztem Schritt nach dem Ende (B-169) und Kosten im Merker, zur eingestellten Zeit die Meldung ans Handy mit Knopf
 // „Prüfstand öffnen“, danach zählt der Merker neu. Zum Schluss die alte Automation „Akku – Wochenbericht“ von 1.x: 2.0
-// beobachtet nur, Hinweis „läuft noch“, die Meldung von 1.x hat denselben Text wie das „würde melden“ von 2.0. Dauert
-// etwa 8 Minuten (drei Berichte zur nächsten vollen Minute).
+// beobachtet nur, Hinweis „läuft noch“, die Meldung von 1.x hat denselben Text wie das „würde melden“ von 2.0. Zuletzt beendet
+// die Akku-Steuerung von 2.0 ein Netzladen am Ziel: Der letzte Schritt zählt als Netzladen. Dauert etwa 8 Minuten (drei Berichte zur nächsten vollen Minute).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -73,6 +73,8 @@ const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
   ["input_select", { name: "Akku Entlade-Bremse", options: ["Aus", "Nur beobachten", "Aktiv"] }],
   ["input_select", { name: "Akku Netzladen sanft", options: ["Aus", "Nur beobachten", "Aktiv"] }],
   ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100 }],
+  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5 }],
+  ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5 }],
   ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
   ["input_text", { name: "akku_netzladen_sanft_merker", max: 100 }],
   ["input_text", { name: "akku_netzladen_sanft_werte", max: 120 }],
@@ -299,6 +301,28 @@ await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { woche_stu
   wb_stufen: STUFEN, wb_pv: [PV], wb_preis: [PREIS] }, einstellungen: { wb_tag: tag, wb_uhrzeit: uhr, wb_kapazitaet: 10 } });
 await svc("automation", "turn_off", { entity_id: ALT });
 check("alte aus: Hinweis weg, 2.0 wieder aktiv", (await bis(async () => !(await issue("woche_doppelt")) && (await diag())?.wirksam === "aktiv", 200000)) !== null);
+
+// ---- 6) Die Akku-Steuerung von 2.0 beendet das Laden am Ziel – im selben Ereignis, das der Bericht als letzten Schritt zählt ----
+await nachbau({ soc: 50 });
+await svc("input_text", "set_value", { entity_id: MEMO, value: "" });
+await svc("input_number", "set_value", { entity_id: "input_number.akku_ladeleistung", value: 2500 });
+await svc("input_number", "set_value", { entity_id: "input_number.akku_ziel_ladestand", value: 60 });
+await svc("input_number", "set_value", { entity_id: "input_number.akku_hochstdauer", value: 1 });
+check("Dialog: Steuerung aktiv", (await steuerung("aktiv")).type === "create_entry");
+check("Steuerung wirkt", (await bis(async () => {
+  const x = (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).json()).data.steuerung;
+  return x && x.laeuft && x.wirksam === "aktiv" ? x : null; })) !== null);
+await sensor(PV, "10", "W");  // wie Nacht: falsch gezählt wäre der letzte Schritt eine Nachladung
+await svc("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
+check("Laden aus Netz läuft (charge_from_grid)", (await bis(async () => (await wert(SM)) === "charge_from_grid", 15000)) !== null, await wert(SM));
+await nachbau({ soc: 57 });
+await bis(async () => (await memo())?.lk === 700, 10000);
+await nachbau({ soc: 60 });
+check("Ziel erreicht: 2.0 stellt auf Automatik", (await bis(async () => (await wert(MODUS)) === "Automatik" && (await wert(SM)) === "auto", 15000)) !== null);
+await bis(async () => (await memo())?.lk === 1000, 5000);
+const m6 = await memo();
+check("Bericht: alle 10 Punkte Netzladen, keine Nachladung", m6 && m6.l === 1 && m6.lk === 1000 && !("n" in m6) && m6.e > 0, J(m6));
+await steuerung("aus");
 
 // ---- aufräumen ----
 await woche("aus");
