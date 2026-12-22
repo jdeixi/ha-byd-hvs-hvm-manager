@@ -293,7 +293,8 @@ Netz-Entladeleistung** an. Sie schreiben nichts. Unter **Konfigurieren → Akku-
 sie vor), Stufe „Nur beobachten“. Dann im Dashboard „BYD Akku“ → Reiter **Steuerung** die Helfer anlegen ([Helfer
 anlegen](steuerung.md#1-helfer-anlegen)). Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. beim Laden aus dem
 Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert (40151/40149)
-nimmt 2.0 nur bei 41193 = 2507 (Rückfallwert).
+nimmt 2.0 nur bei 41193 = 2507 (Rückfallwert). Die Karte zeigt dabei „Würde aus dem Netz auf … laden“. Zum Schluss
+**Jetzt beenden** drücken, von selbst endet der Modus beim Beobachten nicht.
 
 #### SMA-Gerätetest (Stufe 4, Test)
 
@@ -385,7 +386,8 @@ was 2.0 an den Wechselrichter schicken würde.
    [Helfer anlegen](steuerung.md#1-helfer-anlegen).
 4. Startest du z. B. **Laden aus Netz**, steht im Logbuch etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“.
    Am Wechselrichter ändert sich nichts. Die Zeile hängt am Helfer **Akku Modus**, nicht am Gerät „BYD HVS/HVM
-   Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen.
+   Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen. Die Karte zeigt „Würde aus dem Netz auf … laden“.
+5. Zum Schluss **Jetzt beenden** drücken. Von selbst endet der Modus beim Beobachten nicht.
 
 Lass alle Funktionen der Steuerung auf „Nur beobachten“. Steht die externe Batteriesteuerung am Kostal nicht auf
 „Modbus“, sagt das Logbuch dazu, dass der Wechselrichter den Befehl ignorieren würde.
@@ -515,9 +517,10 @@ Danach gilt:
 Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
 
 1. Im Menü die Stufe **Nur beobachten** wählen. Ein paar Tage im Logbuch vergleichen, was 2.0 getan hätte und was die
-   alte Automation getan hat. Öffnest du die Funktion in der Karte, steht dort grau „Alte Automation steuert, 2.0
-   beobachtet“. So soll es sein.
-2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen.
+   alte Automation getan hat. Bei Funktionen, die in der Karte auf „Aktiv“ stehen, steht dort beim Öffnen grau „Alte
+   Automation steuert, 2.0 beobachtet“. So soll es sein. Akku-Steuerung und Laden & Halten haben diesen Hinweis nicht.
+2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen. Nur, wenn der
+   Akku-Modus auf „Automatik“ steht und gerade nichts lädt, hält oder bremst. Sonst beendet es niemand.
 3. Stufe **Aktiv**.
 
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. So schalten nie zwei Stellen den Wechselrichter. Welche

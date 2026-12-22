@@ -289,7 +289,8 @@ discharge power**. They write nothing. Enter them under **Configure → Battery 
 stage “Observe only”. Then create the helpers on the **Control** tab of the "BYD battery" dashboard ([Create the
 helpers](control.md#1-create-the-helpers)). The logbook then shows what 2.0 would write, e.g. for charging from the
 grid “SMA: would write 41259 = 2289, 40793 = 500 W, 40795 = 500 W, …, every 30 s”. 2.0 only uses the setpoint
-(40151/40149) with 41193 = 2507 (fallback value).
+(40151/40149) with 41193 = 2507 (fallback value). The card then says "Would charge from the grid to …". Finally press
+**Stop now**: while only observing, the mode does not end by itself.
 
 #### SMA device test (stage 4, test)
 
@@ -380,7 +381,9 @@ what 2.0 would send to the inverter.
    [Create the helpers](control.md#1-create-the-helpers).
 4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, every
    10 s". Nothing changes on the inverter. The line belongs to the helper **Akku Modus**, not to the device "BYD
-   HVS/HVM Manager": look in the activity without a filter or at the helper.
+   HVS/HVM Manager": look in the activity without a filter or at the helper. The card says "Would charge from the grid
+   to …".
+5. Finally press **Stop now**. While only observing, the mode does not end by itself.
 
 Leave all control functions on "Observe only". If external battery control on the Kostal is not set to "Modbus", the
 logbook adds that the inverter would ignore the command.
@@ -508,9 +511,10 @@ After that:
 One function at a time, preferably battery control first:
 
 1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
-   what the old automation did. If you open the function in the card, it says in grey "Old automation in control, 2.0
-   observes". That is how it should be.
-2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet.
+   what the old automation did. Functions set to "Active" in the card then say in grey "Old automation in control, 2.0
+   observes" when you open them. That is how it should be. Battery control and charge & hold do not have this note.
+2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet. Only do this while the
+   battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it.
 3. Stage **Active**.
 
 While the old automation is still on, 2.0 keeps observing. So two places never switch the inverter. **Repairs** names

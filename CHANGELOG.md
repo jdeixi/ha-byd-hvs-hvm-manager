@@ -13,18 +13,25 @@ Neu:
   Ladestands“ auf 0.
 - Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku, der Energiefluss nimmt den vom Wechselrichter, wenn es ihn gibt.
   Die beiden können um ein Zehntel auseinanderliegen.
-- Beobachtet die Akku-Steuerung nur, sagt die Karte jetzt „Würde aus dem Netz auf 90 % laden“. Bisher stand dort „Der Akku
-  lädt aus dem Netz“, obwohl der Wechselrichter keinen Befehl bekam. Auch der Fahrplan rechnet dann nicht mit dem Laden.
-  Steuert noch eine alte oder eigene Automation, bleibt die Anzeige gleich.
+- Akku-Steuerung: Beobachtet sie in 2.0 nur oder ist sie aus, sagt die Karte jetzt „Würde aus dem Netz auf 90 % laden“.
+  Bisher stand dort „Der Akku lädt aus dem Netz“, obwohl der Wechselrichter keinen Befehl bekam. Auch die Kacheln und die
+  Rückfrage vor dem Start sagen es, und der Fahrplan rechnet ohne dieses Laden. Benutzt noch eine alte oder eigene
+  Automation den Akku-Modus, bleibt die Anzeige wie bisher.
+- Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war.
+- Diese drei Punkte sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
 - Das alles ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
 
 Geändert:
 
-- PV-Auswertung und PV-Statistik: Autarkie ist jetzt überall (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in
-  den Akku ging, zählt nicht mehr als eigener Strom. Ein Hinweis nennt die Menge. An Tagen ohne Netzladen ändert sich nichts.
+- PV-Auswertung, Tagesansicht: Der selbst gedeckte Anteil (Autarkie) rechnet jetzt wie Monat, Jahr und PV-Statistik:
+  (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als eigener Strom. An
+  Tagen mit Netzladen ist die Zahl darum kleiner, an anderen ändert sie sich kaum. Ein Hinweis unter dem Tag nennt die Menge,
+  auch in der PV-Statistik.
 - PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
+- Liegen die Vorlagen (Blueprints) von 1.x noch in Home Assistant, kann die Karte „Blueprints älter als das Paket“ melden.
+  Wichtig ist das nur, wenn du sie noch benutzt. Sonst ausblenden.
 - Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
 - Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“

@@ -174,13 +174,16 @@ hold longer. The forecast needs a solar forecast in the energy dashboard.
 ![Timeline](bilder/en/34-timeline.png)
 
 **"Off in 2.0 – switches nothing"** next to a function means: the stage in the menu is "Off". "2.0 set to observe – does
-not switch" means: the menu is set to "Observe only" and no old automation is on either. After the move from 1.x you see
-"Old automation in control, 2.0 observes" in grey when you open the function. This is not an error: your old automation
-keeps switching ([change over](guide.md#switch-functions-over)).
+not switch" means: the menu is set to "Observe only" and no old automation is on either. If the old one is still on after
+the move from 1.x, you see "Old automation in control, 2.0 observes" in grey when you open the function. This is not an
+error: your old automation keeps switching ([change over](guide.md#switch-functions-over)). You only see these notes on
+functions set to "Active" in the card.
 
 **"Would charge from the grid to 90 %"** at the top means: the battery mode is "Charge from grid", but the battery control
-is only observing in the menu. The inverter gets no command, and the mode does not end by itself. "Stop now" resets it. If
-an old automation or one of your own still controls the battery mode, the card shows it as usual.
+is only observing in the menu, is off or is not ready. The line below gives the reason. The inverter gets no command, and a
+mode started by hand does not end by itself: "Stop now" resets it. If an old automation or one of your own still uses the
+battery mode, the card shows it as usual. Only administrators see this, other users still read "The battery is charging from
+the grid".
 
 ## Charging from the grid
 
