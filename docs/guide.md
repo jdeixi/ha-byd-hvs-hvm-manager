@@ -260,9 +260,8 @@ a test: state of charge and power. It writes nothing to the inverter (only excep
 [SMA](#sma) and [Kostal](#battery-control-observe-only-test)). Whether and how 2.0 will really control an SMA, Kostal
 or Sungrow is still open.
 
-**Test status:** Reading and "Observe only" have run on a real Kostal Plenticore and a real SMA Sunny Tripower Smart
-Energy, the device test only on the Kostal. The SMA device test and reading a Sungrow have so far only been tried with
-simulated devices.
+**Test status:** Reading, "Observe only" and the device test have run on a real Kostal Plenticore and a real SMA Sunny
+Tripower Smart Energy. Reading a Sungrow has so far only been tried with a simulated device.
 
 ### SMA
 
@@ -280,9 +279,10 @@ Good to know:
   work. But the SMA only accepts a few connections at once: while testing, watch whether your other Modbus values get
   gaps.
 - Hints in the probe (attribute `hinweise`): `steuerung_nicht_verfuegbar` = the inverter does not accept battery
-  commands from outside. `rueckfall_bleibt` = after a command from outside it keeps the last value instead of falling
-  back. `rueckfall_unbekannt` = could not be read. `soc_weicht_ab` = state of charge from SMA and byd_hvs differ by more
-  than 10 points. `geraetetyp_unbekannt` = not a Sunny Tripower Smart Energy from the list.
+  commands from outside. `rueckfall_bleibt` = it is set to keep the last value after a command from outside. The
+  discharge block from the device test still ended after a good 5 minutes on a real device with this setting.
+  `rueckfall_unbekannt` = could not be read. `soc_weicht_ab` = state of charge from SMA and byd_hvs differ by more than
+  10 points. `geraetetyp_unbekannt` = not a Sunny Tripower Smart Energy from the list.
 
 **Test stage 3 – observe only:** 2.0 also creates **SMA storage control mode**, **SMA grid charge power** and **SMA grid
 discharge power**. They write nothing. Enter them under **Configure → Battery control** (the dialog suggests them),
@@ -295,7 +295,12 @@ grid “SMA: would write 41259 = 2289, 40793 = 500 W, 40795 = 500 W, …, every 
 
 Here 2.0 writes to the SMA for the first time, **only at the push of a button and only while you are there**. The test
 checks whether the inverter follows the commands that "Observe only" so far just writes to the logbook. Battery control
-stays on "Observe only". So far the test has only run against a simulated device.
+stays on "Observe only".
+
+On a real Sunny Tripower Smart Energy 5.0 the test ran to the end on 22 December 2026. The inverter followed in seven of
+eight steps; "Block charging" could not be checked, because there was no sun in the evening. The battery was about 60 W
+off the command: 440 W at "discharge 500 W", 560 W at "charge 500 W". The fallback came after a good 5 minutes. This run
+did not show whether it discharges more than the house needs: the house was using about 2 kW.
 
 2.0 writes the operating mode (41259) and the charge and discharge limits (40793–40801). It forces at most 500 W. It never
 writes the setpoint (40149/40151), the reserve or other settings. The steps, 2 minutes each:

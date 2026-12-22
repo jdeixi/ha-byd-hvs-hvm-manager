@@ -21,6 +21,9 @@ Geändert:
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
 - Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“
   da. Jetzt steht dort 0.
+- Anleitung: Der SMA-Gerätetest lief zum ersten Mal an einem echten SMA, einem Sunny Tripower Smart Energy 5.0. Der
+  Wechselrichter folgte in jedem Schritt, der sich abends ohne Sonne prüfen ließ. An der Akku-Steuerung ändert das nichts:
+  Mit SMA kann 2.0 weiter nur beobachten.
 
 ## 2.0.0b17 (Vorabversion, nicht an einer Anlage getestet)
 

@@ -10,7 +10,7 @@ Testers, Sunny Tripower Smart Energy mit BYD HVS, 19.12.2026):
   (40801), immer als ganzer Satz. Grenzen und Sperren in der Betriebsart Automatik (1438): größte Leistung = Grenze, 0 =
   gesperrt. Zwangsweise laden/entladen, auch aus dem bzw. ins Netz: Betriebsart 2289/2290, kleinste = größte Leistung;
   die Richtung legt die Betriebsart fest. Läuft von selbst aus: Begrenzen wie Zwangsladen/-entladen fällt beim Tester
-  ohne Nachschreiben in die Automatik zurück (einmal gemessen: 5 min nach dem letzten Schreiben; Sunny Boy Storage laut
+  ohne Nachschreiben in die Automatik zurück (Gerätetest: 309 s nach dem letzten Schreiben; Sunny Boy Storage laut
   Berichten unter 1 min), darum alle 30 s nach. „auto“ schreibt einmal Automatik mit offenen Grenzen, dann nichts mehr.
 - **Sollwert:** 40151 = 802 (an) / 803 (aus), 40149 = Watt (minus laden, plus entladen). Nur fürs Netzladen und Entladen
   ins Netz und nur, wenn die Probe 41193 = 2507 („Rückfallwert“) gelesen hat; sonst behielte der Wechselrichter nach
@@ -24,8 +24,12 @@ ohne Nachschreiben (auch mit 41193 = 2506). Zwangsladen mit 2289 lädt aus dem N
 5 kW bei 10000 W in allen vier Grenzen); welche Richtung, entscheidet laut Tester die Betriebsart (im Test standen auch
 die Grenzen der Gegenrichtung auf 10000; 2.0 setzt dort 0 und ``FREI_W``). Mit älterer Firmware lud 2289 anderswo nicht
 aus dem Netz.
-**Unbestätigt:** nur ``FREI_W`` als offene Grenze in der Automatik (der Tester schreibt dort 5000 bei 5 kW) – vor
-Stufe 4 klären.
+**Gerätetest am echten SMA** (Stufe 4, 22.12.2026, 5-kW-Gerät, Firmware 4.08.39.R, abends ohne Sonne): ``FREI_W`` wirkt
+in der Automatik als offene Grenze (Entladen mit bis zu 2,6 kW wie davor), Entladen sperren, 500-W-Grenze und Netzladen
+mit 2289 folgen. Der Akku liegt dabei gleichbleibend rund 60 W Richtung Laden neben dem Befehl (Entladen 440 W, Laden
+563 W bei 500 W). **Nicht gemessen:** Laden sperren/begrenzen und ``FREI_W`` beim Laden mit PV-Überschuss; ob 2290 über
+den Hausbedarf hinaus ins Netz entlädt (das Haus brauchte rund 2 kW, 440 W sähen mit der bloßen 500-W-Grenze genauso
+aus).
 
 **Nie** in einer Liste: Einstellungen im Speicher des Wechselrichters (Reserve 40723/40073, Rückfall 41193/41195/41215,
 Betriebsart der Wirkleistung 40210). ``ERLAUBT`` ist die feste Liste, ``tests/test_sma_befehle.py`` prüft sie.
@@ -43,7 +47,7 @@ AN, AUS = 802, 803
 BETRIEBSART = 41259  # CmpBMS.OpMod (vom Tester bestätigt; 40236 ist eine zweite Adresse dafür)
 AUTOMATIK, LADEN, ENTLADEN = 1438, 2289, 2290  # 303 = aus, 2424 = Voreinstellung: nutzt 2.0 nicht
 LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL = 40793, 40795, 40797, 40799, 40801
-FREI_W = 10000  # Grenze „frei“: beim Zwangsladen über der Gerätegrenze angenommen, als offene Grenze ungetestet
+FREI_W = 10000  # Grenze „frei“: am echten SMA beim Entladen als offene Grenze bestätigt (22.12.2026)
 MAX_W = 10000  # mehr schreibt 2.0 nie
 NACHSCHREIBEN_S = 30
 ERLAUBT = frozenset({SOLLWERT_AN_AUS, SOLLWERT_W, BETRIEBSART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX,

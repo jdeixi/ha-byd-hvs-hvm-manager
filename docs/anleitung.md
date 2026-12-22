@@ -264,9 +264,8 @@ Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung testwe
 [SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow wirklich
 steuert, ist noch offen.
 
-**Stand der Tests:** Lesen und „Nur beobachten“ liefen schon an einem echten Kostal Plenticore und einem echten SMA Sunny
-Tripower Smart Energy, der Gerätetest nur am Kostal. Der SMA-Gerätetest und das Lesen eines Sungrow sind bisher nur an
-nachgebauten Geräten ausprobiert.
+**Stand der Tests:** Lesen, „Nur beobachten“ und der Gerätetest liefen schon an einem echten Kostal Plenticore und einem
+echten SMA Sunny Tripower Smart Energy. Das Lesen eines Sungrow ist bisher nur an einem nachgebauten Gerät ausprobiert.
 
 ### SMA
 
@@ -284,8 +283,9 @@ Gut zu wissen:
   sollte das gehen. Der SMA nimmt aber nur wenige Verbindungen zugleich an: Achte beim Testen darauf, ob deine anderen
   Modbus-Werte Lücken bekommen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_verfuegbar` = der Wechselrichter nimmt keine
-  Akku-Vorgaben von außen an. `rueckfall_bleibt` = nach einer Vorgabe von außen behält er den letzten Wert, statt
-  zurückzufallen. `rueckfall_unbekannt` = ließ sich nicht lesen. `soc_weicht_ab` = Ladestand von SMA und byd_hvs liegen
+  Akku-Vorgaben von außen an. `rueckfall_bleibt` = eingestellt ist, dass er nach einer Vorgabe von außen den letzten
+  Wert behält. Die Entladesperre aus dem Gerätetest fiel an einem echten Gerät mit dieser Einstellung trotzdem nach gut
+  5 Minuten weg. `rueckfall_unbekannt` = ließ sich nicht lesen. `soc_weicht_ab` = Ladestand von SMA und byd_hvs liegen
   mehr als 10 Punkte auseinander. `geraetetyp_unbekannt` = kein Sunny Tripower Smart Energy aus der Liste.
 
 **Teststufe 3 – nur beobachten:** 2.0 legt dazu **SMA Speicher-Steuermodus**, **SMA Netz-Ladeleistung** und **SMA
@@ -299,7 +299,12 @@ nimmt 2.0 nur bei 41193 = 2507 (Rückfallwert).
 
 Hier schreibt 2.0 zum ersten Mal an den SMA, **nur auf Knopfdruck und nur, wenn du dabei bist**. Der Test prüft, ob der
 Wechselrichter den Befehlen folgt, die „Nur beobachten“ bisher nur ins Logbuch schreibt. Die Akku-Steuerung bleibt dabei
-auf „Nur beobachten“. Bisher lief der Test nur an einem nachgebauten Gerät.
+auf „Nur beobachten“.
+
+An einem echten Sunny Tripower Smart Energy 5.0 lief der Test am 22.12.2026 ganz durch. Der Wechselrichter folgte in
+sieben von acht Schritten; „Laden sperren“ war abends ohne Sonne nicht prüfbar. Der Akku lag dabei etwa 60 W neben dem
+Befehl: 440 W bei „entladen 500 W“, 560 W bei „laden 500 W“. Der Rückfall kam nach gut 5 Minuten. Ob er mehr entlädt,
+als das Haus braucht, zeigte dieser Lauf nicht: Das Haus brauchte rund 2 kW.
 
 2.0 schreibt die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801). Es erzwingt höchstens 500 W. Den
 Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt es nie. Die Schritte, je 2 Minuten:
