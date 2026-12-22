@@ -7,6 +7,7 @@
 // auch bei „Aus“, Rolle leer → weg; Vollladen mit eigener höchster Zelle → Konflikt; Eintrag deaktiviert → „geladen“: false,
 // wieder aktiv → true; kein Ereignis ohne Änderung; nach dem Abmelden keins mehr; karten_1x (Z-007) nimmt eine Version an.
 // Z-089 / 1.x B-159: Vollladen hat immer „neuer_versuch“ (ganze Tage aus dem Dialog, auch bei „Aus“), 5 im Dialog → 5.
+// Z-115 / 1.x B-157: und immer „pruefzeit“ („HH:MM“ aus dem Dialog), 04:30 im Dialog → „04:30“.
 // Zum Schluss Neustart mit deaktiviertem Eintrag: HA richtet die Integration nicht ein, die Befehle fehlen
 // (unknown_command – die Karte nimmt dann Variante 1); Eintrag wieder aktiv → Abo geht, „geladen“: true. Etwa 4 Minuten.
 import fs from "node:fs";
@@ -135,6 +136,9 @@ check("ab Werk alles aus (an false, wirksam aus, kein Grund)",
 check("Vollladen „Aus“: trotzdem neuer_versuch 3 (Einstellung); die anderen ohne das Feld (Z-089)",
   e0 && e0.funktionen.fronius_akku_vollladen.neuer_versuch === 3
   && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || !("neuer_versuch" in f)), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
+check("Vollladen „Aus“: trotzdem pruefzeit „03:00“ aus dem Dialog; die anderen ohne das Feld (Z-115)",
+  e0 && e0.funktionen.fronius_akku_vollladen.pruefzeit === "03:00"
+  && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || !("pruefzeit" in f)), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
 check("Steuerung aus: kein Feld „handbetrieb“", e0 && !("handbetrieb" in e0.funktionen.fronius_akku_steuerung), e0 ? J(e0.funktionen.fronius_akku_steuerung) : "");
 check("ids leer; Konflikt höchste Zelle (Vollladen eigene, Lade-Bremse/sanft Vorgabe)",
   e0 && J(e0.ids) === "{}" && J(e0.ids_konflikt) === J(["sensor.akku_hochste_zellspannung"]), e0 ? J({ ids: e0.ids, k: e0.ids_konflikt }) : "");
@@ -149,7 +153,7 @@ const t1 = Date.now();
 await vollladen("aktiv");
 const e1 = await warte((e) => e.funktionen.fronius_akku_vollladen.stufe === "aktiv");
 check("Vollladen „Aktiv“ im Menü → Ereignis: an, aktiv, wirksam aktiv, Helfer der Stufe",
-  e1 && J(e1.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "aktiv", grund: null, alte: [], helfer: [STUFE], neuer_versuch: 3 }),
+  e1 && J(e1.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "aktiv", grund: null, alte: [], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00" }),
   e1 ? `${J(e1.funktionen.fronius_akku_vollladen)} nach ${abo.liste[abo.liste.length - 1].t - t1} ms` : "kein Ereignis");
 check("die anderen bleiben aus", e1 && Object.entries(e1.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || f.an === false));
 
@@ -171,7 +175,7 @@ await bis(async () => { const x = await zustand(ALT); return x && x.state !== "u
 if ((await zustand(ALT))?.state !== "on") await svc("automation", "turn_on", { entity_id: ALT });
 const e2 = await warte((e) => e.funktionen.fronius_akku_vollladen.wirksam === "beobachten", 15000);
 check("alte Automation an → wirksam beobachten, Grund alte_automation, ihre ID", st === 200 && e2
-  && J(e2.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "beobachten", grund: "alte_automation", alte: [ALT], helfer: [STUFE], neuer_versuch: 3 }),
+  && J(e2.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "beobachten", grund: "alte_automation", alte: [ALT], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00" }),
   e2 ? J(e2.funktionen.fronius_akku_vollladen) : `kein Ereignis (Anlegen ${st}, ${J(letztes() && letztes().funktionen.fronius_akku_vollladen)})`);
 const beispielAlt = e2;
 await svc("automation", "turn_off", { entity_id: ALT });
@@ -186,6 +190,14 @@ check("Dialog „Neuer Versuch“ 5 → neuer_versuch 5, sonst gleich", en5 && e
 await vollladen("aktiv");
 const en3 = await warte((e) => e.funktionen.fronius_akku_vollladen.neuer_versuch === 3, 20000);
 check("zurück auf 3 → neuer_versuch 3", !!en3, J(letztes() && letztes().funktionen.fronius_akku_vollladen));
+// Z-115: „Prüfzeit“ im Dialog 04:30 → Feld „04:30“, zurück → „03:00“
+await optionen("vollladen", { vollladen_stufe: "aktiv", einstellungen: { ...EINST, vl_pruefzeit: "04:30:00" }, entitaeten: { vl_zelle_max: ZMAX } });
+const ep4 = await warte((e) => e.funktionen.fronius_akku_vollladen.pruefzeit === "04:30", 20000);
+check("Dialog „Prüfzeit“ 04:30 → pruefzeit „04:30“, sonst gleich", ep4 && ep4.funktionen.fronius_akku_vollladen.wirksam === "aktiv"
+  && ep4.funktionen.fronius_akku_vollladen.neuer_versuch === 3, ep4 ? J(ep4.funktionen.fronius_akku_vollladen) : J(letztes() && letztes().funktionen.fronius_akku_vollladen));
+await vollladen("aktiv");
+const ep3 = await warte((e) => e.funktionen.fronius_akku_vollladen.pruefzeit === "03:00", 20000);
+check("zurück auf 03:00 → pruefzeit „03:00“", !!ep3, J(letztes() && letztes().funktionen.fronius_akku_vollladen));
 
 // Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
 const LEISTUNG = "input_number.charging_power";

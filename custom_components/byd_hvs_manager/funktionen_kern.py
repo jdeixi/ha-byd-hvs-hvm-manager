@@ -24,6 +24,10 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # dieses Feld, sonst 3.
                                  # Ab Karte 0.55.4 (1.x B-162) nur, wenn „alte“ leer ist: Sonst steuert noch die alte
                                  # Automation, und es zählen deren Tage (Feinwert n, sonst 3).
+        "pruefzeit": "HH:MM"     # nur „fronius_akku_vollladen“, ab 2.0.0b18 (Z-115 / 1.x B-157, abgestimmt 22.12.):
+                                 # Prüfzeit aus dem Dialog Vollladen – immer, unabhängig von der Stufe. Die Karte (ab
+                                 # 0.57.0) nimmt wie der Wächter: Feinwert u, sonst dieses Feld, sonst 01:00 – auch das
+                                 # nur, wenn „alte“ leer ist.
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],
