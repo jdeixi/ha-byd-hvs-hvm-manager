@@ -314,9 +314,10 @@ class Grundsteuerung:
                              and self._an(w, r.merker))
             # ab 1.73.2 (B-175): Musste dieser Lauf auf eine langsame Meldung warten, steht der Steuermodus schon auf „auto“, und
             # eine andere Funktion (Ladesperre, Lade-Grenze, Bremse) kann ihn seither gestellt haben. Dann nicht überschreiben –
-            # außer ein Mensch hat „Automatik“ selbst gewählt.
+            # außer ein Mensch hat „Automatik“ selbst gewählt. Nur nach „Laden aus Netz“: Ein Wechselrichter, der „Entladen“
+            # nicht annimmt und von selbst auf einen anderen Modus fiel, bliebe sonst dort hängen.
             gestellt = w.geaendert(r.steuermodus)
-            seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None
+            seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN
                                 and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")
                                 and seit is not None and gestellt is not None and gestellt > seit)
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)

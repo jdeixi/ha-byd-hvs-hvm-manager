@@ -145,9 +145,11 @@ M = [
   '                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=False)\n            direkt_gesperrt'),
  # B-175: was eine andere Funktion seither gestellt hat, bleibt
  ('and not sperre_bleibt and not seither_gestellt:', 'and not sperre_bleibt:'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (a.id == "modus" and a.user_id is None'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.alt == LADEN'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == ENTLADEN'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and a.user_id is None and a.alt == LADEN'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt == LADEN'),
  ('and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")', 'and ist not in (o.auto,)'),
  ('and seit is not None and gestellt is not None and gestellt > seit)', ')'),
  # B-176: Bedingung vor dem Einreihen
@@ -172,7 +174,7 @@ GLEICHWERTIG = {
  # gilt rf_gesetzt nie (der Steuermodus steht dann nicht auf rf_soll, sonst gäbe es nichts zu korrigieren)
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
  # B-175: Prüfung und Neustart korrigieren bei „Automatik“ nur „Laden“ und „Entladen“ – die schließt die nächste Zeile aus
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt == LADEN'),
  # B-176: „einstellung“ (Ziel, Höchstdauer) kommt beim Verbindungsabbruch nicht vor; ein Lauf ohne Sperre tut nichts
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
 }

@@ -7,7 +7,7 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w12: erst Wechselrichter, dann Meldung, und
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w14: erst Wechselrichter, dann Meldung, und
 Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
@@ -237,6 +237,13 @@ def szenarien(probe):
         extern=[(zd + 15, SM, "charge_from_grid", None)])
     add("w12 Wechselrichter nach der Meldung nicht verfügbar: auto wird gesetzt", 34, meldung_s=40, user_events=DAUER_ZIEL + START,
         extern=[(zd + 15, SM, "unavailable", None), (zd + 60, SM, "auto", None)])
+    # nach „Entladen“ gilt immer „auto“
+    add("w13 Entladen: während der Meldung stellt eine andere Funktion den Steuermodus: auto wird gesetzt", 40, soc=60, meldung_s=40,
+        user_events=[(at(0, 30), W.E["dauer"], "0.5", ADMIN), (at(1), M, "Entladen", ADMIN)], extern=[(zd + 15, SM, "block_charging", None)])
+    for wer, name in ((ADMIN, "einen Menschen"), (None, "eine Automation")):
+        add(f"w14 Wechselrichter nimmt „Entladen“ nicht an und fällt auf pv_charge_limit, „Automatik“ durch {name}, ein Lauf wartet", 12,
+            soc=60, meldung_s=60, user_events=[(at(1), M, "Entladen", ADMIN), (at(5, 20), M, "Automatik", wer)],
+            extern=[(at(3), SM, "auto", None), (at(5, 25), SM, "pv_charge_limit", None)])
     return s
 
 
