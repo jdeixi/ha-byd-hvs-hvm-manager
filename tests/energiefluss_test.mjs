@@ -348,6 +348,28 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
       { const q = bau(5, 136), s = () => { q.k._nightRow(q.S); return q.an()[0]; }, f = [q.an()[0]]; for (const x of [130, 136, 131, 136, 145]) { q.S.schild.x = x; f.push(s()); } gleich("Uhrzeit blinkt nicht, wenn das Schild leicht hin und her wandert", f, [true, false, false, false, false, true]); }
       gleich("Breite einer ausgeblendeten Uhrzeit stimmt trotzdem", bau(14.4, 262, { mitte: true, zu: true }).S.setT.t, bau(14.4, 262, { mitte: true }).S.setT.t);
     }
+    { // Uhrzeit im Format aus dem HA-Profil
+      const T = Date.parse("2026-12-18T21:05:00+01:00"), k = karte(T, T + 10 * STD, T + 19 * STD), u = (lang, f) => { k._hass = { language: lang, locale: { language: lang, time_format: f } }; return k._clock(T, lang).replace(/\u202f/g, " "); };
+      gleich("Uhrzeit nach Sprache, 12 und 24 Stunden", ["de", "en"].flatMap((l) => [undefined, "language", "12", "24"].map((f) => u(l, f))), ["21:05", "21:05", "09:05 PM", "21:05", "09:05 PM", "09:05 PM", "09:05 PM", "21:05"]);
+      const geraet = new Date(2023, 0, 1, 22).toLocaleTimeString().includes("10") ? "09:05 PM" : "21:05";
+      gleich("Uhrzeit wie am Gerät eingestellt", [u("de", "system"), u("en", "system")], [geraet, geraet]);
+      gleich("Mitternacht heißt 00:00, nicht 24:00", (() => { u("en", "24"); return k._clock(Date.parse("2026-12-18T00:00:00+01:00"), "en"); })(), "00:00");
+      let neu = 0; const h = (f) => ({ states: {}, language: "en", locale: { language: "en", time_format: f } });
+      Object.assign(k, { _raw: { type: "x" }, _config: {}, _l: "en", _uk: undefined, _use() { neu++; this._uk = `${this._lang()} ${this._uhr()}`; }, _suchen() {}, _readTargets() {}, _merken() {}, _evalDevices() {}, _checkShift() {}, _render() {}, _fetchNeo3() {}, _paintSlow() {}, _kick() {}, _fetchEnergy() {}, _fetchForecast() {} });
+      gleich("Anderes Zeitformat im Profil: Karte baut einmal neu", ["12", "12", "24", "24", "language"].map((f) => { k.hass = h(f); return neu; }), [1, 1, 2, 2, 3]);
+    }
+    { // Zeile am Akku: „morgen“ fällt weg, wenn sie über den Rand ragt
+      const T = Date.parse("2026-12-18T21:05:00+01:00"), z = (lang, max, h, key = "bat.empty") => { const k = karte(T, T + 10 * STD, T + 19 * STD); k._hass = { language: lang, locale: { language: lang } }; k._l = lang; k._batMax = max; k._batL = [null, { textContent: "", style: { display: "" }, getComputedTextLength() { return this.textContent.length * 5.2; } }]; Date.now = () => T; return k._batBis(key, h, lang).replace(/\u202f/g, " "); };
+      gleich("Zeile am Akku: heute, morgen, übermorgen, zu weit weg", [z("de", 300, 1), z("de", 300, 4.3), z("de", 300, 30), z("de", 300, 37), z("de", 300, 0)], ["reicht bis ~22:05", "reicht bis morgen ~01:23", "reicht bis So ~03:05", "", ""]);
+      gleich("Zeile am Akku: zu breit → ohne „morgen“", [z("de", 125, 4.3), z("en", 125, 4.3), z("en", 160, 4.3), z("en", 125, 4.3, "bat.full")], ["reicht bis morgen ~01:23", "lasts until ~01:23 AM", "lasts until tomorrow ~01:23 AM", "full tomorrow ~01:23 AM"]);
+    }
+    { // Rückblick: die Uhrzeit von Auf- und Untergang weicht dem Etikett
+      const T = Date.parse("2026-12-18T16:40:00+01:00"), k = karte(T, T + 15 * STD, T + 23.6 * STD), e = (x, an) => ({ textContent: "↓ 16:22", getComputedTextLength: () => 34, getAttribute: (n) => ({ x: String(x), y: "83", "text-anchor": an })[n], style: { display: "", o: "", getPropertyValue() { return this.o; }, setProperty(n, v) { this.o = v; }, removeProperty() { this.o = ""; } } });
+      k._G = { W: 400, f: { tiny: 10.5 } }; k._cam = 1; const S = { n: 1, riseT: e(64, "middle"), setT: e(336, "end") }, leer = { n: null, riseT: e(64, "middle"), setT: e(336, "end") }; k._pgs = [S, leer];
+      const o = (b, dx) => { S.dx = dx; k._rpZeiten(b); return [S.riseT, S.setT, leer.riseT].map((x) => x.style.o); };
+      gleich("Etikett auf der Uhrzeit: ausgeblendet; daneben, darüber, Rückblick zu Ende: wieder da", [o([70, 70, 130, 90]), o([84, 70, 144, 90]), o([84, 70, 144, 90], [9, 0]), o([70, 40, 130, 60]), o([290, 70, 350, 90]), o(null)], [["0", "", ""], ["", "", ""], ["0", "", ""], ["", "", ""], ["", "0", ""], ["", "", ""]]);
+      k._cam = 0.5; gleich("Etikett beim Umblättern: die Uhrzeit ist mit der Seite verschoben", o([70, 70, 130, 90]), ["", "", ""]);
+    }
     { // Prognose-Summe nur mit Himmel und Tageskurve
       const T = Date.parse("2026-12-18T13:00:00+01:00"), segs = [{ t0: T - 2 * STD, wh: 9000 }, { t0: T, wh: 6000 }], sum = (raw) => { const k = karte(T, T + 19 * STD, T + 3 * STD, raw); k._fcData = { segs }; k._fcSums(); return k._fcDayWh; };
       gleich("Prognose-Summe: an, ohne Tageskurve, ohne Himmel", [sum({}), sum({ day_curve: false }), sum({ sky: false })], [15000, null, null]);

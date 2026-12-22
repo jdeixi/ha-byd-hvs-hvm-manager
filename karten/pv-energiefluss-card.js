@@ -508,6 +508,7 @@ class PvEnergieflussCard extends HTMLElement {
     if (!gleich) { this._energyAt = 0; this._fcAt = 0; this._use(); if (this.isConnected) this.hass = this._hass; }
   }
   _use() {
+    this._uk = `${this._lang()} ${this._uhr()}`;
     const c = JSON.parse(JSON.stringify(efnWirksam(this._raw, this._found, this._l)));
     c.strings = Array.isArray(c.strings) ? c.strings : [];
     c.grid = c.grid || {};
@@ -592,7 +593,7 @@ class PvEnergieflussCard extends HTMLElement {
     this._hass = hass;
     if (!this._raw) return;
     const l = efnSprache(hass, this._raw);
-    if (l !== this._l || !this._config) { this._l = l; this._use(); }
+    if (l !== this._l || !this._config || this._uk !== `${this._lang()} ${this._uhr()}`) { this._l = l; this._use(); } // auch bei anderem Zeitformat im Profil
     this._suchen();
     const c = this._config;
     this._readTargets();
@@ -1323,7 +1324,7 @@ class PvEnergieflussCard extends HTMLElement {
         const sk = EFN_STATUS[raw], st = sk ? T("st." + sk) : raw;
         if (!on && sk !== "off" && !["unknown", "unavailable"].includes(raw)) txt = st;
         const end = def.end && this._state(def.end) ? Date.parse(this._state(def.end).state) : NaN;
-        const hhmm = isFinite(end) ? new Date(end).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : null;
+        const hhmm = isFinite(end) ? this._clock(end, lang) : null;
         const busy = EFN_BUSY.includes(raw);
         prog = busy && def.program ? this._fmtState(def.program) : null;
         const pr = busy && def.progress ? this._num(def.progress, { power: false }) : null;
@@ -1407,8 +1408,38 @@ class PvEnergieflussCard extends HTMLElement {
     return [(a / 1000).toLocaleString(lang, { minimumFractionDigits: dg, maximumFractionDigits: dg }), "kW"];
   }
   _fmtK(v, lang, unit = true) { const s = (v || 0).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); return unit ? `${s} kWh` : s; }
-  _clock(ms, lang) { return new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }); }
+  // Uhrzeit im Format aus dem HA-Profil: „language“ (auch ohne Angabe) nach der Sprache, „system“ nach dem Gerät, „12“, „24“
+  _uhr() {
+    const h = this._hass, f = h && h.locale && h.locale.time_format;
+    return f === "12" || f === "24" ? f : f === "system" ? (new Date(2023, 0, 1, 22).toLocaleTimeString().includes("10") ? "12" : "24") : "";
+  }
+  _clock(ms, lang, uhr = this._uhr()) { return new Date(ms).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", ...(uhr ? { hourCycle: uhr === "12" ? "h12" : "h23" } : {}) }); }
   _txt(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+  // Breite eines Texts, je Text nur einmal gemessen, auch wenn er gerade ausgeblendet ist (dann mäße der Browser 0)
+  _textW(e) {
+    const k = e.textContent;
+    if (e._wk === k && e._w) return e._w;
+    const aus = e.style.display === "none";
+    if (aus) e.style.display = "";
+    e._w = k ? e.getComputedTextLength() : 0; e._wk = k;
+    if (aus) e.style.display = "none";
+    return e._w;
+  }
+  // „reicht bis morgen ~01:23“ für in h Stunden (höchstens 36), übermorgen mit dem Wochentag. Ragt die Zeile so über den Rand
+  // der Karte (Englisch am Handy), bleibt der Tag weg
+  _batBis(key, h, lang) {
+    if (!isFinite(h) || h <= 0 || h > 36) return "";
+    const now = Date.now(), at = now + h * 3600e3, uhr = `~${this._clock(at, lang)}`, kurz = this._T(key, { t: uhr }), tag = this._midnight(at);
+    if (tag === this._midnight(now)) return kurz;
+    const voll = this._T(key, { t: `${tag === this._midnight(this._midnight(now) + 36 * 3600e3) ? this._T("tomorrow") : new Date(at).toLocaleDateString(lang, { weekday: "short" })} ${uhr}` }), E = this._batL[1];
+    if (!this._batW || this._batW.voll !== voll) {
+      this._txt(E, voll);
+      const w = this._textW(E);
+      if (!w) return voll; // noch nicht zu sehen: später messen
+      this._batW = { voll, passt: w <= this._batMax };
+    }
+    return this._batW.passt ? voll : kurz;
+  }
   // Ladestand mit battery.soc_decimals Nachkommastellen (0–2, Standard 1 = Auflösung des Fronius-Sensors); volle 100 % ohne Kommastelle
   _fmtSoc(v, lang) {
     const b = this._config.battery || {}, n = b.soc_decimals == null ? NaN : Number(b.soc_decimals);
@@ -1880,6 +1911,7 @@ class PvEnergieflussCard extends HTMLElement {
       const side = !!G.sideLbl, lx = side ? N.x + N.r + 18 : N.x, ly = side ? N.y - 12 : N.y + N.r + 18, an = side ? "start" : "middle";
       this._batL = [text(gNodes, lx, ly, f.lbl, "lbl", an), text(gNodes, lx, ly + f.sub * 1.4, f.sub, "sub", an), text(gNodes, lx, ly + f.sub * 2.8, f.sub, "sub", an)];
       this._batRoom = side ? G.W - lx - 8 : 2 * Math.min(lx, G.W - lx) - 12; // Platz für eine Zeile am Akku
+      this._batMax = side ? G.W - lx : 2 * Math.min(lx, G.W - lx); this._batW = null; // bis ganz an den Rand
       if (c.battery_origin) {
         const t = text(gNodes, lx, ly + f.sub * (side ? 4.2 : 2.8), f.sub, "sub", an);
         const sp = (cls) => efnSvg("tspan", cls ? { class: cls } : {}, t);
@@ -2319,17 +2351,12 @@ class PvEnergieflussCard extends HTMLElement {
       else this._show(this._resv, false);
       // Zeitschätzung (wie energiefluss-card)
       const cap = (Number(c.battery.capacity_kwh) || 0) * 1000;
-      const clock = (h) => {
-        if (!isFinite(h) || h <= 0 || h > 36) return "";
-        const at = Date.now() + h * 3600e3;
-        return (new Date(at).toDateString() !== new Date(Date.now()).toDateString() ? `${T("tomorrow")} ~` : "~") + this._clock(at, lang);
-      };
       let s1 = ok.bat ? T("bat.wait") : NA, s2 = "";
       if (rp) { if (ok.bat && chg > 30) s1 = T("bat.chg", { w: W(chg) }); else if (ok.bat && dis > 30) s1 = T("bat.dis", { w: W(dis) }); } // Rückblick: keine Zeitschätzung
-      else if (ok.bat && chg > 30) { s1 = T("bat.chg", { w: W(chg) }); if (cap && soc != null) { const ct = clock((((100 - soc) / 100) * cap) / chg); if (ct) s2 = T("bat.full", { t: ct }); } }
-      else if (ok.bat && dis > 30) { s1 = T("bat.dis", { w: W(dis) }); if (cap && soc != null) { const r0 = res != null ? res : 5; const ct = clock((((soc - r0) / 100) * cap) / dis); if (ct) s2 = T("bat.empty", { t: ct }); } }
+      else if (ok.bat && chg > 30) { s1 = T("bat.chg", { w: W(chg) }); if (cap && soc != null) { s2 = this._batBis("bat.full", (((100 - soc) / 100) * cap) / chg, lang); } }
+      else if (ok.bat && dis > 30) { s1 = T("bat.dis", { w: W(dis) }); if (cap && soc != null) { const r0 = res != null ? res : 5; s2 = this._batBis("bat.empty", (((soc - r0) / 100) * cap) / dis, lang); } }
       // Neo3, nachts: der Ausblick mit dem üblichen Verbrauch je Uhrzeit (wie in der Akku-Steuerung) statt der Leistung dieser Sekunde
-      if (!rp && sim && sim.kind === "charge" && sim.full) s2 = T("bat.full", { t: clock((sim.full - Date.now()) / 3600e3) || `~${this._clock(sim.full, lang)}` });
+      if (!rp && sim && sim.kind === "charge" && sim.full) s2 = this._batBis("bat.full", (sim.full - Date.now()) / 3600e3, lang) || T("bat.full", { t: `~${this._clock(sim.full, lang)}` });
       if (!rp && sim && sim.kind === "use") s2 = sim.empty ? T("bat.empty", { t: `~${this._clock(sim.empty, lang)}` }) : G.wide && T("nt.sun_l", { p: Math.round(sim.end) }).length * f.sub * 0.5 <= this._batRoom ? T("nt.sun_l", { p: Math.round(sim.end) }) : T("nt.sun");
       if (G.wide) {
         this._txt(this._batL[1], s2 || s1);
@@ -3741,22 +3768,14 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
   _nightRow(S) {
     const G = this._G, Q = this._arcQ, N = G.pv, R = S.moonR, fs = G.f.tiny, [bx, by, u] = S.mond || [0, 0, 0], c = S.schild, lbl = S.nv && S.nv.lbl;
     const ly = Number(S.riseT.getAttribute("y")), mid = S.riseT.getAttribute("text-anchor") === "middle";
-    // Breite je Text nur einmal messen, auch wenn er gerade ausgeblendet ist (dann mäße der Browser 0)
-    const wd = (e) => {
-      const k = e.textContent;
-      if (e._wk === k && e._w) return e._w;
-      const aus = e.style.display === "none";
-      if (aus) e.style.display = "";
-      e._w = k ? e.getComputedTextLength() : 0; e._wk = k;
-      if (aus) e.style.display = "none";
-      return e._w;
-    };
+    const wd = (e) => this._textW(e);
     // wie tief der Mond in eine Zeile reicht (weich), und wie weit sie ausweichen muss, damit sie neben ihm steht
     const tief = (y) => (S.mond ? efnClamp((by + R - (y - fs - 10)) / 8, 0, 1) : 0), low = tief(ly);
     const lx = low && u < 0.5 ? low * Math.max(0, bx + R + 5 - (Q.x0 - (mid ? wd(S.riseT) / 2 : 0))) : 0;
     const rx = low && u >= 0.5 ? low * Math.max(0, Q.x1 + (mid ? wd(S.setT) / 2 : 0) - (bx - R - 5)) : 0;
     const right = (e) => e === S.setT || (e === S.nvLeg && Number(e.getAttribute("x")) > G.W / 2);
     for (const e of [S.riseT, S.setT, S.nvLeg]) if (e) this._attr(e, "transform", `translate(${efnF(right(e) ? -rx : lx)} 0)`);
+    S.dx = [lx, -rx];
     // Das Schild weicht nur so weit aus, wie der Mond es braucht, und nie bis auf den Ring des Sonnenknotens (sx: nach rechts positiv)
     let sx = 0, aus = [false, false];
     if (c) {
@@ -4181,10 +4200,23 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
     this._live = this._t;
     this._rp = rp; this._t = t; this._d = d;
   }
+  // Rückblick: Liegt das Etikett (links, oben, rechts, unten) auf der Uhrzeit von Auf- oder Untergang, blendet sich diese solange aus
+  _rpZeiten(b) {
+    const fs = this._G ? this._G.f.tiny : 0;
+    for (const S of this._pgs || []) [S.riseT, S.setT].forEach((e, i) => {
+      let weg = false;
+      if (b && S.n != null && e.textContent) {
+        const w = this._textW(e), an = e.getAttribute("text-anchor"), y = Number(e.getAttribute("y"));
+        const x = Number(e.getAttribute("x")) + ((S.dx || [0, 0])[i]) + (S.n - this._cam) * this._G.W - (an === "middle" ? w / 2 : an === "end" ? w : 0);
+        weg = x < b[2] + 2 && x + w > b[0] - 2 && y - fs * 0.8 < b[3] && y + fs * 0.2 > b[1];
+      }
+      this._sty(e, "opacity", weg ? "0" : "");
+    });
+  }
   _paintRp() {
     const rp = this._rp, C = this._rpCur, R = this._rpRow, open = !!rp && !rp.leaving;
     if (R && R.box.classList.contains("on") !== open) { R.box.classList.toggle("on", open); R.box.toggleAttribute("inert", !open); }
-    if (C) { this._show(C.g, !!rp); if (!rp) C.k = C.to = C.box = null; }
+    if (C) { this._show(C.g, !!rp); if (!rp) { C.k = C.to = C.box = null; this._rpZeiten(null); } }
     if (!rp || !this._G || !this._pg) return;
     const G = this._G, Q = this._arcQ, lang = this._lang(), p = this._pg, still = this._cam === p.n;
     const m0 = this._midnight(), m1 = this._midnight(rp.t), hh = this._clock(rp.t, lang);
@@ -4220,6 +4252,7 @@ class PvEnergieflussNeo3 extends PvEnergieflussCard {
       // beim Umblättern kurz noch über CO₂/Wetter: ausblenden, die Uhrzeit steht auch in der Leiste
       const bad = C.box.some((b) => xc + w / 2 > b.x + 2 && xc - w / 2 < b.x + b.width - 2 && yc - C.ph / 2 < b.y + b.height - 2 && yc + C.ph / 2 > b.y + 2);
       this._sty(C.lab, "opacity", bad ? "0" : "");
+      this._rpZeiten(bad ? null : [xc - w / 2, yc - C.ph / 2, xc + w / 2, yc + C.ph / 2]);
       this._attr(C.pill, "x", efnF(xc - w / 2)); this._attr(C.pill, "y", efnF(yc - C.ph / 2)); this._attr(C.pill, "width", String(w));
       this._attr(C.txt, "x", efnF(xc)); this._attr(C.txt, "y", efnF(yc + C.fs * 0.36));
     }

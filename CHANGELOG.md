@@ -25,6 +25,10 @@ Behoben (Karte „PV-Energiefluss“, wo nichts anderes steht in beiden Ansichte
   dort „–“.
 - Mit der Tastatur: Nach Enter auf dem Himmel ging die Leiste auf, der Regler nahm aber keine Pfeiltasten an. Esc bringt
   jetzt wieder zum Himmel zurück.
+- Uhrzeiten folgen jetzt dem Zeitformat aus deinem Home-Assistant-Profil (12 oder 24 Stunden). Bisher galt immer das der
+  Sprache.
+- Auf Englisch ragte „lasts until tomorrow ~01:23 AM“ am Handy über den rechten Rand. Reicht der Akku bis übermorgen,
+  stand trotzdem „morgen“; jetzt steht dort der Wochentag.
 - Mit „Bewegung reduzieren“ am Gerät blieben die Wolken nach einem Wetterwechsel zu blass oder zu kräftig.
 - Neo3: Steht das Handy auf einer anderen Zeitzone als die Anlage, fehlten je nach Zone Mond und Tageskurve.
 - Mehrere Akkus im Energie-Dashboard: Herkunft des Akkustroms und Ladestand in der Nacht (Neo3) fehlten. Jetzt zählt der
