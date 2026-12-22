@@ -181,9 +181,17 @@ observing on functions set to "Active" in the card.
 
 **"Would charge from the grid to 90 %"** at the top means: the battery mode is "Charge from grid", but the battery control
 is only observing in the menu, is off or is not ready. The line below gives the reason. The inverter gets no command, and a
-mode started by hand does not end by itself: "Stop now" resets it. If an old automation or one of your own still uses the
-battery mode, the card shows it as usual. Only administrators see this, other users still read "The battery is charging from
-the grid".
+mode started by hand does not end by itself: "Stop now" resets it. If an old automation or one of your own might still act
+on the battery mode, the card shows it as usual.
+
+**"The inverter keeps charging from the grid"** is a warning: the old automation was switched off in the middle of charging,
+and 2.0 is only observing. Then nothing ends the charging, not even at the target. **Reset** sets the battery mode and the
+inverter to automatic.
+
+**"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
+control is only observing or is off. Holding only starts at the target, so the curve keeps falling.
+
+Only administrators see these three. Other users still read "The battery is charging from the grid".
 
 ## Charging from the grid
 

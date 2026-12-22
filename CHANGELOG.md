@@ -15,13 +15,18 @@ Neu:
   Die beiden können um ein Zehntel auseinanderliegen.
 - Akku-Steuerung: Beobachtet sie in 2.0 nur oder ist sie aus, sagt die Karte jetzt „Würde aus dem Netz auf 90 % laden“.
   Bisher stand dort „Der Akku lädt aus dem Netz“, obwohl der Wechselrichter keinen Befehl bekam. Auch die Kacheln und die
-  Rückfrage vor dem Start sagen es, und der Fahrplan rechnet ohne dieses Laden. Benutzt noch eine alte oder eigene
-  Automation den Akku-Modus, bleibt die Anzeige wie bisher.
+  Rückfrage vor dem Start sagen es, und der Fahrplan rechnet ohne dieses Laden. Könnte noch eine alte oder eigene
+  Automation den Akku-Modus umsetzen, bleibt die Anzeige wie bisher.
+- Neue Warnung „Der Wechselrichter lädt weiter aus dem Netz“: Sie kommt, wenn du die alte Automation mitten im Laden
+  ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es.
+- Laden & Halten und Zeitplan halten erst, wenn das Ziel erreicht ist. Lädt niemand, zeichnet der Fahrplan den Akku deshalb
+  weiter fallend, und dort steht „Zeitplan bis … (lädt derzeit nicht)“.
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
-  nicht in der Karte eingestellt war.
-- Diese drei Punkte sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
-- Das alles ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
+  nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
+  Zurückwechseln gilt wieder die Zeit aus dem Dialog.
+- Diese fünf Punkte zur Akku-Steuerung sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
+- Die Steuerung selbst rechnet und schaltet wie bisher.
 
 Geändert:
 

@@ -50,7 +50,7 @@ QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
 # Paket 1.73.0 vom 22.12.2026: „würde laden“, wenn 2.0 nur beobachtet (B-152), Prüfzeit aus dem Dialog von 2.0 (B-157), Autarkie
 # an Tagen mit Netzladen (B-163), 24-h-Kurve bei anderem Sensornamen (B-168); Akku-Steuerung 0.57.0, PV-Auswertung 0.13.0,
 # PV-Statistik 0.8.0. Davor v1.72.0 = 9804680. Ältere Stände: git log -- werkzeuge/karten_holen.py
-STANDARD = "763706b"
+STANDARD = "cb2f6dc"
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub)
 STANDARD_TAG = "v1.73.0"
 LADER = "ha-byd-hvs-hvm-logger.js"

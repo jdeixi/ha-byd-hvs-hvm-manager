@@ -185,9 +185,17 @@ es nur an Funktionen, die in der Karte auf „Aktiv“ stehen.
 
 **„Würde aus dem Netz auf 90 % laden“** steht oben, wenn der Akku-Modus auf „Laden aus Netz“ steht, die Akku-Steuerung im
 Menü aber nur beobachtet, aus ist oder nicht bereit ist. Die Zeile darunter nennt den Grund. Der Wechselrichter bekommt
-keinen Befehl, und ein von Hand gestarteter Modus endet nicht von selbst: „Jetzt beenden“ stellt ihn zurück. Benutzt noch
-eine alte oder eigene Automation den Akku-Modus, zeigt die Karte es wie gewohnt. Das alles sehen nur Administratoren,
-andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“.
+keinen Befehl, und ein von Hand gestarteter Modus endet nicht von selbst: „Jetzt beenden“ stellt ihn zurück. Könnte noch
+eine alte oder eigene Automation den Akku-Modus umsetzen, zeigt die Karte es wie gewohnt.
+
+**„Der Wechselrichter lädt weiter aus dem Netz“** ist eine Warnung: Die alte Automation wurde mitten im Laden ausgeschaltet,
+und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zurücksetzen** stellt den Akku-Modus und den
+Wechselrichter auf Automatik.
+
+**„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
+oder ist aus. Gehalten wird erst am Ziel, darum fällt die Kurve weiter.
+
+Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“.
 
 ## Laden aus dem Netz
 
