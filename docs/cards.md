@@ -106,7 +106,8 @@ is left out. The origin and the time next to the battery are calculated, not mea
 - **Cell names:** `M1.15` is module 1, cell 15. With several towers `T2.M1.15`.
 - **Balancing:** cells that the BMS is balancing right now have a turquoise dot.
 - **State of charge:** with one decimal if tenths are available. With one tower the battery provides them. With
-  several towers the total is shown in whole percent. The energy flow and the battery control show the same number.
+  several towers the total is shown in whole percent. The battery control shows the same number. The
+  energy flow uses the value of the inverter if there is one. It can differ by a tenth.
 - **Module header:** average, distance to the median, module voltage and the state of charge according to the BMS. A "≈
   %" behind it is an estimate for this module. It only works at rest and only below 10 % or above 95 %.
 - **Trend:** the weakest cell per day. Yellow and red dots are days beyond the warning thresholds. Tap a dot to open

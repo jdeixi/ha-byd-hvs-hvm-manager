@@ -106,7 +106,8 @@ Herkunft und die Uhrzeit beim Akku sind gerechnet und nicht gemessen.
 - **Zellnamen:** `M1.15` ist Modul 1, Zelle 15. Bei mehreren Türmen `T2.M1.15`.
 - **Ausgleich:** Zellen, die das BMS gerade ausgleicht, haben einen türkisen Punkt.
 - **Ladestand:** mit einer Kommastelle, wenn es Zehntel gibt. Bei einem Turm liefert der Akku sie mit. Bei mehreren
-  Türmen steht der Gesamtwert in ganzen Prozent. Der Energiefluss und die Akku-Steuerung zeigen dieselbe Zahl.
+  Türmen steht der Gesamtwert in ganzen Prozent. Die Akku-Steuerung zeigt dieselbe Zahl. Der
+  Energiefluss nimmt den Wert vom Wechselrichter, wenn es ihn gibt. Er kann um ein Zehntel abweichen.
 - **Modulkopf:** Durchschnitt, Abstand zum Median, Modulspannung und der Ladestand laut BMS. Ein „≈ %“ dahinter ist eine
   Schätzung für dieses Modul. Die geht nur in Ruhe und nur unter 10 % oder über 95 %.
 - **Trend:** die schwächste Zelle je Tag. Gelbe und rote Punkte sind Tage über den Warnschwellen. Ein Tipp auf einen

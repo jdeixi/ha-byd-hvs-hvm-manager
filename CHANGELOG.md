@@ -7,10 +7,12 @@ App Frontend-Cache zurücksetzen). Sonst ist nichts zu tun.
 
 Neu:
 
-- Der Ladestand steht jetzt überall mit einer Kommastelle, zum Beispiel 63,4 %: in der Akku-Karte, in der Akku-Steuerung
-  und im Energiefluss, immer mit derselben Zahl. Die Zehntel gibt es bei einem Turm und bei Sensoren des Wechselrichters.
-  Bei mehreren Türmen steht der Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Wer lieber ganze Prozent mag, stellt
-  „Nachkommastellen des Ladestands“ auf 0.
+- Der Ladestand steht jetzt mit einer Kommastelle, zum Beispiel 63,4 %: in der Akku-Karte, in der Akku-Steuerung und im
+  Energiefluss. Die Zehntel gibt es bei einem Turm und bei Sensoren des Wechselrichters. Bei mehreren Türmen steht der
+  Gesamtwert in ganzen Prozent, 100 % immer ohne Komma. Wer lieber ganze Prozent mag, stellt „Nachkommastellen des
+  Ladestands“ auf 0.
+- Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku, der Energiefluss nimmt den vom Wechselrichter, wenn es ihn gibt.
+  Die beiden können um ein Zehntel auseinanderliegen.
 - Das ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
 
 Geändert:
