@@ -15,7 +15,8 @@ const NEU = "byd_hvs_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-h
 // die eigenen von 2.0 (karten/, Z-057)
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
   "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
-  "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "fbm-dashboard-editor"];
+  "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "haus-verbraucher-card",
+  "haus-grundlast-card", "pv-ertrag-card", "fbm-dashboard-editor"];
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRONT = path.join(REPO, "custom_components", NEU, "frontend");
 const dir = process.argv[2];

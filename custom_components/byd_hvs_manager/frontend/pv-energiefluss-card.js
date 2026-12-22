@@ -4312,7 +4312,11 @@ const EFN_ED = { pv: ["pv", "entity"], grid_entity: ["grid", "entity"], grid_inv
 const EFN_ED_AN = ["sky", "day_curve", "energy_today"]; // Schalter, die ohne Angabe an sind
 const EFN_ED_SPR = { de: "Deutsch", en: "English" };
 class PvEnergieflussEditor extends HTMLElement {
-  setConfig(c) { const l = efnSprache(this._h, c); efnPruefen(c, l); this._c = c; this._l = l; this._draw(); }
+  setConfig(c) {
+    const l = efnSprache(this._h, c); efnPruefen(c, l);
+    if (JSON.stringify(c) !== JSON.stringify(this._c)) this._tipp = {}; // von außen geändert; Home Assistant gibt auch jede eigene Änderung zurück
+    this._c = c; this._l = l; this._draw();
+  }
   set hass(h) { this._h = h; if (this._c) this._l = efnSprache(h, this._c); if (!this._prefs && !this._ruft) this._holen(); this._draw(); }
   async _holen() {
     this._ruft = true;
@@ -4338,7 +4342,7 @@ class PvEnergieflussEditor extends HTMLElement {
     const l = this._liste(), auto = l.includes("auto"), eigene = new Set(auto ? this._F.consumers.map((x) => x.entity) : []);
     d.auto = auto; d.devices = l.filter(efnObj).map((x) => efnIds(x.entity)[0]).filter((id) => id && !eigene.has(id));
     this._geraete().forEach(({ d: g }, i) => { d[`d${i}_name`] = g.name; d[`d${i}_icon`] = g.icon; d[`d${i}_steady`] = g.auto_flow === false; d[`d${i}_hidden`] = !!g.hidden; });
-    return d;
+    return Object.assign(d, this._tipp);
   }
   _schema(d) {
     const T = (k, v) => this._t(k, v), an = (name) => ({ name, selector: { boolean: {} } }), w = (name) => ({ name, selector: { entity: { filter: { domain: "sensor", device_class: "power" } } } });
@@ -4401,6 +4405,8 @@ class PvEnergieflussEditor extends HTMLElement {
     }
     const S = efnWirksam(c, this._F, this._l).strings;
     if (S.some((s, i) => ch(`kwp_${i}`))) { const l = S.map((s, i) => Number(v[`kwp_${i}`]) || 0); if (l.every((x) => !x)) delete n.kwp; else n.kwp = l.length === 1 ? l[0] : l; }
+    // Die 0 am Anfang von „0,8“ steht nicht in den Einstellungen. Ohne sie im Feld stehen zu lassen, bliebe nur „,8“ übrig.
+    this._tipp = Object.fromEntries(S.map((s, i) => [`kwp_${i}`, v[`kwp_${i}`]]).filter(([, x]) => x === 0));
     // Geräte
     const G = this._geraete();
     if (ch("auto") || ch("devices") || G.some((g, i) => ["name", "icon", "steady", "hidden"].some((k) => ch(`d${i}_${k}`)))) {
@@ -4432,5 +4438,7 @@ if (!customElements.get("pv-energiefluss-card")) {
   window.customCards.push({ type: "pv-energiefluss-card", name: efnText(l, "card.name"), description: efnText(l, "card.desc"), preview: true, documentationURL: "https://github.com/jdeixi/ha-byd-hvs-hvm-manager#readme" });
   console.info(`%c PV-ENERGIEFLUSS %c ${EFN_VERSION} `, "background:#14A38B;color:#fff;font-weight:600", "background:#333;color:#fff");
 }
+// Sensorsuche auch für die Karte „Grundlast“ (haus-grundlast-card): (hass, Energie-Einstellungen) → { home: { entity }, … }
+if (!globalThis.FBM_FINDEN) globalThis.FBM_FINDEN = efnFinden;
 // Für die Prüfung ohne Browser (tests/energiefluss_test.mjs)
 if (typeof globalThis !== "undefined" && globalThis.__EFN_TEST) Object.assign(globalThis.__EFN_TEST, { efnFinden, efnWirksam, efnText, efnSprache, efnPruefen, EFN_T, PvEnergieflussCard, PvEnergieflussNeo3, PvEnergieflussEditor, efnMoon, efnMoonLit });

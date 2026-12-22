@@ -268,16 +268,20 @@ await soll("weiteres Gerät", "devices", ["sensor.test_server_power"].slice(0, n
 if (neuHA) { await soll("Dauerläufer", "d1_steady", true, { consumers: ["auto", { entity: "sensor.test_server_power", auto_flow: false }] }); await soll("kein Dauerläufer", "d1_steady", false, {}); }
 else await soll("Gerät wieder weg", "devices", [], {});
 await ev(`(() => { for (const e of __alle("ha-expansion-panel", __ed._f.shadowRoot)) e.expanded = true; })()`); await sleep(1500);
+// wirklich tippen: Das Feld von Home Assistant leert sich, wenn die getippte Zahl nicht in den Daten steht
+await ev(`(() => { const i = __alle("input", __alle("ha-selector-number", __ed._f.shadowRoot)[0].shadowRoot)[0]; i.focus(); i.select(); })()`);
+const getippt = []; for (const text of "0.8") { await send("Input.insertText", { text }); await sleep(200); getippt.push(await ev(`(() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a ? a.value : null; })()`)); }
+const kwp = await ev(`window.__cfg && window.__cfg.kwp`); check("Formular: 0.8 kWp getippt, 0.8 gespeichert", (Array.isArray(kwp) ? kwp[0] : kwp) === 0.8 && getippt[2] === "0.8", { getippt, kwp }); await tippen("kwp_0", undefined);
 const leer = await ev(`(() => { const t = []; for (const s of __ed._schema(__ed._form())) for (const f of s.schema || [s]) if (f.name) t.push([f.name, __ed._label(f)]); return t.filter(([n, l]) => !l || /^ed\\./.test(l)); })()`);
 check("Formular: jedes Feld hat einen Namen", !leer.length, leer); await bild("07-formular");
 check("Formular: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | "));
 // Formular des Dashboards: unten der Reiter, oben das bisherige
 await ev(`(async () => { document.querySelector("home-assistant").shadowRoot.querySelector("#edbox").remove(); const S = customElements.get("ll-strategy-dashboard-byd-akku"), ed = await S.getConfigElement(); window.__ed = ed; window.__cfg = null; ed.addEventListener("config-changed", (x) => { window.__cfg = x.detail.config; });
   ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku" }); ed.hass = document.querySelector("home-assistant").hass; const b = document.createElement("div"); b.id = "edbox"; b.style.cssText = "position:fixed;z-index:99;inset:0;overflow:auto;background:var(--primary-background-color,#fafafa);padding:16px"; b.append(ed); document.querySelector("home-assistant").shadowRoot.append(b); })()`);
-await bis(`__ed._f && __ed._k && __ed._k._f && __ed._o._f`);
+await bis(`__ed._f && __ed._k && __ed._k.energiefluss.ed._f && __ed._o._f`);
 const dform = async (wahl) => ev(`(() => { __ed._f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { energiefluss: ${J(wahl)} } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
 check("Dashboard-Formular: ausschalten, damit öffnen, anzeigen", J([await dform("aus"), await dform("start"), await dform("an")]) === J([{ type: "custom:byd-akku", title: "Mein Akku", energiefluss: false }, { type: "custom:byd-akku", title: "Mein Akku", energiefluss: "start" }, { type: "custom:byd-akku", title: "Mein Akku" }]));
-const dk = await ev(`(() => { const f = __ed._k._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, sky: false } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
+const dk = await ev(`(() => { const f = __ed._k.energiefluss.ed._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, sky: false } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
 check("Dashboard-Formular: Einstellungen der Karte", J(dk) === J({ type: "custom:byd-akku", title: "Mein Akku", energiefluss_karte: { sky: false } }), dk);
 const dt = await ev(`(() => { const f = __ed._o._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, title: "Neu" } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
 check("Dashboard-Formular: das bisherige Formular schreibt weiter und behält den Rest", dt && dt.title === "Neu" && dt.energiefluss_karte && dt.energiefluss_karte.sky === false, dt);

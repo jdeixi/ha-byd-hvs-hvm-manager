@@ -3,10 +3,20 @@
 ## 2.0.0b17 (in Arbeit)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
-App Frontend-Cache zurücksetzen), damit die Karte „PV-Energiefluss“ 0.3.0 kommt. Sonst ist nichts zu tun.
+App Frontend-Cache zurücksetzen), damit die Karte „PV-Energiefluss“ 0.3.0 und die drei neuen Karten kommen. Im Dashboard
+„BYD Akku“ können danach drei neue Reiter stehen (siehe „Neu“). Sonst ist nichts zu tun.
 
 Neu:
 
+- Drei neue Karten, im Dashboard „BYD Akku“ als Reiter hinter „Akku“. Sie lesen nur, schalten nichts und sprechen Deutsch
+  und Englisch.
+  - **Verbraucher** („Wohin geht der Strom?“): Rangliste der einzeln gemessenen Geräte, je Monat oder Jahr, mit Kosten,
+    Anteil am Haus und dem Rest, den kein Gerät erklärt.
+  - **Grundlast**: was das Haus nachts braucht, mit Trend, Verbrauch aufs Jahr gerechnet und den Geräten dahinter.
+  - **Einstrahlung** („PV-Ertrag gegen Einstrahlung“): ob eine Dachfläche bei gleicher Sonne weniger bringt als vor einem
+    Jahr. Braucht einen Sensor in W/m², zum Beispiel von einer Wetterstation.
+- Ein neuer Reiter erscheint nur, wenn Home Assistant Daten dafür hat. Im Formular des Dashboards lässt er sich immer
+  anzeigen oder ausschalten.
 - Karte „PV-Energiefluss“ 0.3.0, nur Ansicht Neo3: Wischen über den Himmel spult jetzt 24 Stunden zurück, auch durch die
   Nacht bis gestern. Mit Nachthimmel ziehen Tag und Nacht dabei als zwei Bilder vorbei. Los geht es immer bei der
   gezeigten Zeit.
@@ -33,6 +43,7 @@ Behoben (Karte „PV-Energiefluss“, wo nichts anderes steht in beiden Ansichte
 - Neo3: Steht das Handy auf einer anderen Zeitzone als die Anlage, fehlten je nach Zone Mond und Tageskurve.
 - Mehrere Akkus im Energie-Dashboard: Herkunft des Akkustroms und Ladestand in der Nacht (Neo3) fehlten. Jetzt zählt der
   Mittelwert der Ladestände.
+- Im Formular ging beim Tippen von „0,8“ kWp die 0 verloren, im Feld blieb „,8“ stehen.
 
 ## 2.0.0b16 (Vorabversion, nicht an einer Anlage getestet)
 

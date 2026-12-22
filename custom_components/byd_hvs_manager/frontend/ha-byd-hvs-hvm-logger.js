@@ -11,8 +11,11 @@ import "./pv-auswertung-neo-card.js?v=0.11.1";
 import "./daten-import-card.js?v=0.3.5";
 import "./byd-akku-dashboard-card.js?v=0.4.2";
 // 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)
-import "./pv-energiefluss-card.js?v=d31e4090fe";
-import "./dashboard-energiefluss.js?v=2374d8747b";
+import "./pv-energiefluss-card.js?v=ada621f3ed";
+import "./haus-verbraucher-card.js?v=b8c234c9bd";
+import "./haus-grundlast-card.js?v=04acbdc1cb";
+import "./pv-ertrag-card.js?v=8a48bcb30d";
+import "./dashboard-energiefluss.js?v=58302c29cb";
 // 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
 // von 1.x in „Akku-Info“) und ohne Fehler, sie wird nur gemerkt – egal, welcher Lader zuerst läuft.

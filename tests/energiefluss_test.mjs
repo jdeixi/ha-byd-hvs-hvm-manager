@@ -160,6 +160,19 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("selbst festgelegte Reiter bleiben", (await K1({ card: { tabs: eigen.tabs }, __karte: eigen })).tabs, eigen.tabs);
   gleich("alte Form { type, options }", (await S.generate({ type: "custom:byd-akku", options: { energiefluss: false } }, h)).views[0].cards[0].tabs, undefined);
   gleich("Hinweis-Seite (Karten fehlen) bleibt", fbmMitReiter(bau({ type: "markdown" }), {}, h).views[0].cards, [{ type: "markdown" }]);
+  // Verbraucher, Grundlast, Einstrahlung: nur, wenn die Karte etwas zu zeigen hat
+  const gefragt = [], hat = { "haus-verbraucher-card": (p) => !!(p && p.device_consumption.length), "haus-grundlast-card": (p, k) => !!k.load, "pv-ertrag-card": () => { throw new Error("kaputt"); } };
+  for (const [n, f] of Object.entries(hat)) reg.set(n, class { static async hatDaten(hass, p, k) { gefragt.push([n, k]); return f(p, k); } });
+  let rufe = 0; const mit = (o = {}) => ({ language: "de", callWS: async () => { rufe++; return PREF({ device_consumption: [{ stat_consumption: "sensor.wm" }] }); }, ...o }), ids = async (c, hass) => ((await K1(c, hass)).tabs || []).map((t) => t.id).filter(Boolean), leise = console.warn; console.warn = () => {};
+  gleich("Verbraucher mit Daten, Grundlast ohne, Einstrahlung wirft: Dashboard steht trotzdem", await ids({}, mit()), ["energiefluss", "verbraucher"]);
+  gleich("die Karte sieht ihre Einstellungen", [await ids({ grundlast_karte: { load: "sensor.x" } }, mit()), gefragt.at(-2)], [["energiefluss", "verbraucher", "grundlast"], ["haus-grundlast-card", { type: "custom:haus-grundlast-card", load: "sensor.x" }]]);
+  gleich("immer, nie, ohne Energiefluss", [await ids({ einstrahlung: true, verbraucher: false }, mit()), await ids({ energiefluss: false }, mit()), await ids({ energiefluss: "start", verbraucher: false }, mit())], [["energiefluss", "einstrahlung"], ["verbraucher"], ["energiefluss"]]);
+  { const k = await K1({ energiefluss: false }, mit()); gleich("ohne Energiefluss: die Reiter von 1.x davor, geöffnet wird weiter mit Akku", [k.default, k.tabs.length, k.tabs.at(-1)], ["akku", 5, { id: "verbraucher", name: "Verbraucher", card: { type: "custom:haus-verbraucher-card" } }]); }
+  gleich("Energie-Einstellungen antworten nicht: die letzten gelten", await ids({}, mit({ callWS: async () => { throw new Error("weg"); } })), ["energiefluss", "verbraucher"]);
+  rufe = 0; gleich("alles aus oder eigene Reiter: keine Frage an Home Assistant", [await ids({ verbraucher: false, grundlast: false, einstrahlung: false }, mit()), await ids({ card: { tabs: eigen.tabs }, __karte: eigen }, mit()), rufe], [["energiefluss"], [], 0]);
+  gleich("Reiter schon da: nicht doppelt", fbmMitReiter(bau({ type: "custom:reiter-neo-card", tabs: [{ card: { type: "custom:haus-verbraucher-card" } }] }), { energiefluss: false }, h, ["verbraucher"]).views[0].cards[0].tabs.length, 1);
+  gleich("Texte des Dashboards: gleiche Schlüssel", Object.keys(X.FBM_D.de), Object.keys(X.FBM_D.en));
+  console.warn = leise; for (const n of Object.keys(hat)) reg.delete(n);
   const vorher = S.generate; await import(pathToFileURL(path.join(K, "dashboard-energiefluss.js")) + "?2"); check("zweimal geladen: nur einmal eingehängt", S.generate === vorher);
 }
 // ---- 15) Ansicht Neo2 oder Neo3 ----
@@ -207,6 +220,8 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
     gleich("Neo3 wählen schreibt nur design", f.tippen({ design: "neo3" }), { design: "neo3" }); const s = f.felder(); gleich("dann stehen die vier Neuerungen da, eingeschaltet", [s.length, s[1].schema.map((x) => x.name), N3.every((k) => f.e._form()[k])], [7, N3, true]);
     gleich("eine Neuerung ausschalten und wieder an", [f.tippen({ night_sky: false }), f.tippen({ night_sky: true })], [{ design: "neo3", night_sky: false }, { design: "neo3" }]);
     gleich("zurück auf Neo2 räumt auf", f.tippen({ design: "neo2" }), {}); }
+  { const f = form({}); gleich("0,8 kWp tippen: die 0 bleibt im Feld, bis die Zahl fertig ist", [f.tippen({ kwp_0: 0 }), f.e._form().kwp_0, f.tippen({ kwp_0: 0.8 }), f.e._form().kwp_0, f.tippen({ kwp_0: undefined }), f.e._form().kwp_0], [{}, 0, { kwp: f.e._schema(f.e._form()).flatMap((x) => x.schema || []).filter((x) => /^kwp_/.test(x.name)).map((x, i) => (i ? 0 : 0.8)).reduce((x, y, i, A) => (A.length > 1 ? A : A[0])) }, 0.8, {}, undefined]);
+    f.tippen({ kwp_0: 0 }); f.e.setConfig({ type: "x" }); gleich("dieselben Einstellungen zurück von Home Assistant: die 0 bleibt", f.e._form().kwp_0, 0); f.e.setConfig({ type: "x", title: "Neu" }); gleich("andere Einstellungen von außen: die 0 ist weg", f.e._form().kwp_0, undefined); }
   gleich("ohne Akku fehlen Herkunft und Nachthimmel", form({ design: "neo3", battery: false }).felder()[1].schema.map((x) => x.name), ["peak_icons", "clear_labels"]);
   gleich("jedes neue Feld hat Name und Erklärung", ["design", ...N3].filter((k) => ["de", "en"].some((l) => !EFN_T[l]["ed." + k] || !EFN_T[l][`ed.${k}_h`])), []);
 }
