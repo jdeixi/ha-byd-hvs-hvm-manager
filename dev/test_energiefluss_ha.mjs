@@ -314,7 +314,8 @@ await oben("heatmap"); g = await lage(); check("oben anderer Reiter: start ist w
 await dform("start"); await sleep(300); g = await lage(); check("unten gewählt: oben steht es auch", g.c.energiefluss === "start" && g.oben === "energiefluss", g);
 await titel("C"); g = await lage(); check("danach der Titel: beides bleibt", g.c.title === "C" && g.c.energiefluss === "start" && g.oben === "energiefluss", g);
 await oben("akku"); g = await lage(); check("oben Akku: start ist weg", J(g.c) === J({ title: "C", card: { default: "akku" } }) && g.oben === "akku", g);
-await dform("aus"); await sleep(300); g = await lage(); check("Reiter ausgeschaltet: oben nicht mehr zur Wahl", !g.wahl.includes("energiefluss") && g.c.energiefluss === false && g.oben === "akku", g);
+await oben("energiefluss"); await oben(undefined); g = await lage(); check("oben geleert: beides ist weg", J(g.c) === J({ title: "C" }) && !g.oben && g.unten === "an", g);
+await oben("akku"); await dform("aus"); await sleep(300); g = await lage(); check("Reiter ausgeschaltet: oben nicht mehr zur Wahl", !g.wahl.includes("energiefluss") && g.c.energiefluss === false && g.oben === "akku", g);
 await dform("an"); await sleep(300); await ev(`__ed.setConfig({ type: "custom:byd-akku", card: { tabs: [{ card: { type: "custom:akku-neo-card" } }] } })`); await sleep(300);
 check("selbst festgelegte Reiter: oben nicht zur Wahl", !(await ev(`__ed._o._f.schema.find((x) => x.name === "default").selector.select.options.map((o) => o.value)`)).includes("energiefluss"));
 await ev(`__ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku", energiefluss_karte: { sky: false } })`);
