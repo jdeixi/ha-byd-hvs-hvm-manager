@@ -143,8 +143,8 @@ Alle Karten passen sich dem Handy an. Wer es nüchterner mag, schaltet auf die k
 ## Schnellstart
 
 1. [byd_hvs einrichten](docs/anleitung.md#byd_hvs-einrichten) und dort „Module zusammenfassen“ einschalten.
-2. [BYD HVS/HVM Manager installieren](docs/anleitung.md#installieren-und-einrichten), Home Assistant neu starten,
-   Integration hinzufügen.
+2. [BYD HVS/HVM Manager installieren](docs/anleitung.md#installieren-und-einrichten): im Marketplace zuerst ⋮ →
+   „Vorabversionen einschließen“, dann installieren. Home Assistant neu starten, Integration hinzufügen.
 3. [Dashboard „BYD Akku“ anlegen](docs/anleitung.md#dashboard-anlegen).
 
 Warnungen und Steuerung kommen danach, wenn du willst. Von selbst schaltet die Integration nichts.

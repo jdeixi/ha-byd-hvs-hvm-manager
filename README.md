@@ -143,7 +143,8 @@ All cards adapt to the phone. If you prefer it plainer, switch to the classic vi
 ## Quick start
 
 1. [Set up byd_hvs](docs/guide.md#set-up-byd_hvs) and switch on "Aggregate modules" there.
-2. [Install BYD HVS/HVM Manager](docs/guide.md#install-and-set-up), restart Home Assistant, add the integration.
+2. [Install BYD HVS/HVM Manager](docs/guide.md#install-and-set-up): in the Marketplace first ⋮ → "Include
+   pre-releases", then install. Restart Home Assistant, add the integration.
 3. [Create the "BYD battery" dashboard](docs/guide.md#create-the-dashboard).
 
 Warnings and control come afterwards, if you want them. The integration switches nothing on its own.

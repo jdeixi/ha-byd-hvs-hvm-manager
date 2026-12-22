@@ -68,7 +68,8 @@ yet.
   ([details](control.md#requirements)).
 - For statistics, balance and timeline: the **energy dashboard** of Home Assistant with solar, grid and battery.
 
-The display has been checked on an HVS with one tower. HVM and several towers have been tested with simulated data.
+The display has been checked on an HVS with one tower. It also runs on one user's HVM with two towers. Nobody has
+compared all values there yet. Other sizes have been tested with simulated data.
 
 > **Marketplace or HACS?** Since Home Assistant 2026.11, HACS is built in and called **Marketplace**. This guide uses
 > the new name. In older versions, open HACS instead and restart Home Assistant after installing an integration.
@@ -94,20 +95,31 @@ The display has been checked on an HVS with one tower. HVM and several towers ha
 
 **Step 2.**
 
-1. **Settings → Marketplace → Add via link** → `https://github.com/jdeixi/ha-byd-hvs-hvm-manager` → **Add**. In
-   HACS: ⋮ → **Custom repositories**, type **Integration**.
-2. Open "BYD HVS/HVM Manager" → **Install**. Then **restart** Home Assistant.
+1. **Settings → Marketplace → Add via link** → `https://github.com/jdeixi/ha-byd-hvs-hvm-manager` → **Add**. If
+   no GitHub account is connected yet, the Marketplace asks for it now. In HACS: ⋮ → **Custom repositories**, type
+   **Integration**.
+2. Open "BYD HVS/HVM Manager" → ⋮ → **Include pre-releases** → confirm.
+3. **Install**. Then **restart** Home Assistant.
 
-Without the Marketplace: copy the folder `custom_components/byd_hvs_manager` to `/config/custom_components/` and
-restart.
+> **Why step 2?** So far, 2.0 only has pre-releases. Without this step the Marketplace installs the latest interim state
+> and offers every further one as an update. You can tell because it shows an ID like "9cd1f77" instead of "v2.0.0b…".
+> Already installed that way? Switch it on afterwards and install the offered update to the pre-release.
+>
+> **In HACS** (Home Assistant before 2026.11): in the download window expand "Need a different version?" and pick the
+> newest version. Then, among the entities of "BYD HVS/HVM Manager" in HACS, enable the switch "Pre-release" and turn it
+> on, so that updates come from there too.
+
+Without the Marketplace: download the newest pre-release from the
+[release page](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/releases), copy the folder
+`custom_components/byd_hvs_manager` to `/config/custom_components/` and restart.
 
 **Do you have 1.x?** Then read [Moving from 1.x](#moving-from-1x) first. Otherwise:
 
-3. **Settings → Devices & services → Add integration** → "BYD HVS/HVM Manager".
+4. **Settings → Devices & services → Add integration** → "BYD HVS/HVM Manager".
    ([↗ Start setup](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs_manager))
-4. The dialog first checks what is there: ✓ found, ✗ missing, – cannot be checked yet. You can continue even with ✗.
+5. The dialog first checks what is there: ✓ found, ✗ missing, – cannot be checked yet. You can continue even with ✗.
    [What to do about ✗?](#if-something-does-not-work)
-5. Fill in and **Submit**:
+6. Fill in and **Submit**:
 
 | Field | Recommendation |
 |---|---|
@@ -588,7 +600,8 @@ or Studio Code Server.
 5. **Settings → Repairs** → “Remove the old version “Fronius Battery Manager”” → confirm. This deletes the old,
    switched-off entry and the old folder.
 6. **Restart** Home Assistant. The Marketplace now lists 2.0 as “not installed”.
-7. **Settings → Marketplace** → open “BYD HVS/HVM Manager” → **Install** → **restart** Home Assistant. From now on,
+7. **Settings → Marketplace** → open “BYD HVS/HVM Manager” → ⋮ → **Include pre-releases** (unless it already says
+   “Exclude pre-releases”) → **Install** → **restart** Home Assistant. From now on,
    updates come through the Marketplace again. Without a connected GitHub account it does not look for them by
    itself, though: it only shows a new update once you open the “BYD HVS/HVM Manager” page in the Marketplace (once
    per Home Assistant restart).
@@ -612,6 +625,8 @@ Afterwards:
 3. Check that the new version is running:
    - **Integration:** Devices & services → BYD HVS/HVM Manager → device, line "Version …".
    - **Cards:** button **Package** in the battery card. It shows the version of each card in your browser.
+   - If the version of the integration ends in **".dev0"**, you have an interim state instead of the pre-release. To fix
+     it: [Install, step 2](#install-and-set-up).
 
 If the browser still shows the old version: Ctrl+F5 (Mac: Cmd+Shift+R). In the app: **Settings → Companion app →
 Troubleshooting → Reset frontend cache**.

@@ -31,6 +31,12 @@ Neu:
 - Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
 - Die Regeln der Steuerung sind gleich geblieben. Einen Fehler im Ablauf behebt der nächste Punkt.
 
+Anleitung:
+
+- Vor dem Installieren im Marketplace ⋮ → „Vorabversionen einschließen“ wählen. Das fehlte in der Anleitung. Ohne diesen
+  Punkt bekommst du Zwischenstände statt der Vorabversionen: Im Marketplace steht dann eine Kennung wie „9cd1f77“, im
+  Fenster „Paket“ endet die Version auf „.dev0“. Den Punkt kannst du jederzeit nachträglich einschalten.
+
 Behoben:
 
 - **Akku-Steuerung:** War die Höchstdauer um und nahm der Wechselrichter „Automatik“ nicht sofort an, konnten zwei Läufe
