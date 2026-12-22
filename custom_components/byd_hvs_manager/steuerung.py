@@ -22,7 +22,7 @@ from . import altbestand
 from . import steuerung_kern as SK
 from .ablauf import Ausloeser, sprache
 from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, STEUER_OPTIONEN,
-                    STEUER_ROLLEN, STUFE_AUS, STUFEN)
+                    STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
 from .treiber import Treiber, Verbund
 
 _LOGGER = logging.getLogger(__name__)
@@ -71,6 +71,18 @@ class Steuerung(Treiber):
         keys = (CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, *STEUER_ROLLEN, *STEUER_OPTIONEN)
         return tuple(str(o.get(k)) for k in keys)
 
+    @callback
+    def apply(self) -> None:
+        """Wie beim Treiber. Ein Moduswechsel, der noch wartet oder gerade geschrieben wird, kommt nach dem neuen Einhängen
+        gleich wieder dran: Der Lauf „start“ gleicht erst ab, wenn der Akku-Modus 2 Minuten steht. So lange lüde oder entlüde
+        der Akku weiter, obwohl „Automatik“ dasteht (Z-119). Nur, wenn die Steuerung vorher und nachher wirklich schreibt."""
+        vorher = self._gestartet_mit
+        offen = next((a for a in (*reversed(self._schlange), self._aktuell) if a is not None and a.id == "modus"), None)
+        super().apply()
+        if (offen is not None and vorher is not self._gestartet_mit and vorher[:1] == (STUFE_AKTIV,) and self.kern is not None
+                and self.kern.r.modus == offen.entity_id and self.wirksam() == STUFE_AKTIV):
+            self.ausloesen(offen)
+
     def _bauen(self) -> bool:
         o = self.entry.options
         r = rollen(o)
@@ -105,7 +117,8 @@ class Steuerung(Treiber):
     def _ausloeser(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
                    eltern: str | None, nur_attribute: bool) -> None:
         for a in self.kern.ausloeser_zustand(eid, alt, neu, name, user_id):
-            self.ausloesen(a)
+            if self.kern.wirkt(a):
+                self.ausloesen(a)
         if eid == self.kern.r.ende:
             self._ende_planen()
         self._vorlagen()

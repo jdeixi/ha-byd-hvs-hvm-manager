@@ -35,6 +35,7 @@ from homeassistant.util import dt as dt_util
 from . import warnungen_kern as K
 from .const import (BYD_DOMAIN, CONF_FRUEH_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN,
                     STUFE_AKTIV, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, ZELL_OPTIONEN)
+from .push import FRIST_WARNUNG_S, async_push
 from .sensor import kapazitaet_attribute, kapazitaet_wert, modul_attribute, modul_wert, sprung_attribute
 
 _LOGGER = logging.getLogger(__name__)
@@ -324,11 +325,7 @@ class Warnungen:
                 link = str(self.entry.options.get(CONF_WARN_LINK) or "")
                 if link:
                     daten["data"] = {"url": link, "clickAction": link}
-                try:
-                    await self.hass.services.async_call("notify", ziel, daten, blocking=True)
-                except Exception as err:  # noqa: BLE001 – eine Warnung darf nie verloren gehen
-                    _LOGGER.warning("Push an notify.%s ging nicht (%s) – Meldung kommt in Home Assistant", ziel, err)
-                else:
+                if await async_push(self.hass, ziel, daten, FRIST_WARNUNG_S):
                     ir.async_delete_issue(self.hass, DOMAIN, ISSUE_PUSH)
                     return f"notify.{ziel}"
             else:

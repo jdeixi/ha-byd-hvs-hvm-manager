@@ -24,7 +24,9 @@ fehlt sie bei Automationen, die über die Uhrzeit ausgelöst wurden – bewusste
 **Fehler wie in einer Automation:** Ein Dienst, der fehlt, oder falsche Daten beenden den Lauf immer. Andere Fehler von
 Home Assistant (z. B. „Writing to the inverter failed“) beenden ihn nur, wo der Blueprint kein ``continue_on_error``
 hat. Eine nicht verfügbare Entität überspringt Home Assistant selbst ohne Fehler (gelesen in 2024.11.3 und 2026.12.0).
-Eine Meldung, die nicht ankommt, beendet keinen Lauf (sie geht dann in Home Assistant, wie bei den Warnungen).
+Eine Meldung, die nicht ankommt, beendet keinen Lauf (sie geht dann in Home Assistant, wie bei den Warnungen). Antwortet
+der Meldedienst nicht, gilt das nach ``push.FRIST_LAUF_S`` Sekunden ebenso – bewusste Abweichung: Eine Automation wartet ohne Ende,
+und „auto“ steht oft erst im nächsten Lauf an (Z-119).
 """
 
 from __future__ import annotations
@@ -49,6 +51,7 @@ from homeassistant.util.ulid import ulid_now
 
 from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte, sprache
 from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
+from .push import FRIST_LAUF_S, async_push
 
 _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
@@ -240,6 +243,7 @@ class Treiber:
         self._schlange: deque[Ausloeser] = deque()
         self._task: asyncio.Task | None = None
         self._marke: object | None = None  # der eine Arbeiter, der die Schlange abarbeitet
+        self._aktuell: Ausloeser | None = None  # sein laufender Lauf
         self._wach: set[asyncio.Event] = set()
         self._gestartet_mit: tuple = ()
         self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
@@ -338,11 +342,14 @@ class Treiber:
             self._task.cancel()
         self._task = None
         self._marke = None
+        self._aktuell = None
         self._schlange.clear()
         self._im_lauf = False
-        self.verbund.abmelden(self)
+        # erst den Kern weg, dann abmelden: Dabei fällt der eigene Schatten, andere beobachtende Treiber rechnen neu und
+        # legen vielleicht einen neuen hin – der darf hier keinen Lauf mehr auslösen
         self.kern = None
         self.beobachtet = set()
+        self.verbund.abmelden(self)
 
     @callback
     def apply(self) -> None:
@@ -418,8 +425,13 @@ class Treiber:
         # selbst etwas um, kommt dessen Ereignis hier wieder herein: Die Marke muss darum VOR dem Start stehen, sonst liefen
         # zwei Läufe nebeneinander (Z-119).
         self._marke = marke = object()
-        task = self.entry.async_create_background_task(self.hass, self._abarbeiten(marke),
-                                                       f"{DOMAIN}_{type(self).__name__.lower()}")
+        try:
+            task = self.entry.async_create_background_task(self.hass, self._abarbeiten(marke),
+                                                           f"{DOMAIN}_{type(self).__name__.lower()}")
+        except BaseException:  # sonst bliebe die Marke stehen und die Funktion liefe nie mehr
+            if self._marke is marke:
+                self._marke = None
+            raise
         if self._marke is marke:
             self._task = task
         elif not task.done():  # währenddessen angehalten (async_stop kannte den Task noch nicht)
@@ -428,18 +440,24 @@ class Treiber:
     async def _abarbeiten(self, marke: object) -> None:
         try:
             while self._schlange and self.kern is not None and self._marke is marke:
-                a = self._schlange.popleft()
+                a = self._aktuell = self._schlange.popleft()
                 self._im_lauf = True
                 try:
                     await self._lauf(a)
                 except asyncio.CancelledError:
-                    raise
+                    task = asyncio.current_task()
+                    if self._marke is not marke or task is None or task.cancelling():
+                        raise
+                    # Niemand hat diesen Lauf abgebrochen: Ein Dienst reicht den Abbruch durch, etwa ein Skript, das jemand
+                    # anhält. Nur dieser Lauf endet, die wartenden kommen dran.
+                    _LOGGER.warning("%s: Lauf „%s“ beendet – ein aufgerufener Dienst wurde abgebrochen", self.NAME, a.id)
                 except Exception:  # noqa: BLE001 – ein Fehler im Ablauf darf die Schlange nicht anhalten
                     _LOGGER.exception("%s: Lauf „%s“ abgebrochen", self.NAME, a.id)
                     self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "lauf": a.id}
         finally:
             if self._marke is marke:  # sonst hat async_stop aufgeräumt, vielleicht läuft schon ein neuer Arbeiter
                 self._im_lauf = False
+                self._aktuell = None
                 self._marke = None
 
     # ---- Einen Lauf treiben -----------------------------------------------------------------------------------------
@@ -454,6 +472,9 @@ class Treiber:
         gen = kern.lauf(self.welt, a)
         wert: Any = None
         while True:
+            if self.kern is not kern:  # angehalten, der Abbruch kam aber nicht durch (ein Dienst kann ihn verschlucken)
+                gen.close()
+                return
             try:
                 schritt = gen.send(wert)
             except StopIteration:
@@ -575,11 +596,8 @@ class Treiber:
                 if m.link:
                     extra["url"] = extra["clickAction"] = m.link
                 daten["data"] = extra
-            try:
-                await self.hass.services.async_call("notify", ziel, daten, blocking=True)
+            if await async_push(self.hass, ziel, daten, FRIST_LAUF_S):  # hinge der Dienst, stünden sonst alle weiteren Läufe
                 return
-            except Exception as err:  # noqa: BLE001 – eine Meldung darf nie verloren gehen
-                _LOGGER.warning("Push an notify.%s ging nicht (%s) – Meldung kommt in Home Assistant", ziel, err)
         elif ziel != WARN_SEITENLEISTE:
             _LOGGER.warning("Dienst notify.%s fehlt – Meldung kommt in Home Assistant", ziel)
         try:

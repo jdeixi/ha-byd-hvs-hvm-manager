@@ -19,6 +19,9 @@ wahr), die Uhrzeit des Endes, der Start und alle 5 Minuten. Läufe nacheinander 
   beendete nur den inneren Block – in keinem Szenario sichtbar.
 - Die Vorlagen-Auslöser übernehmen beim Start ihren Wert, ohne auszulösen (wie Home Assistant). Der alte Prüfstand
   begann mit „falsch“.
+- Läufe „einstellung“ und „direkt“ kommen nur in die Schlange, wenn die Sperre für Benutzer greifen kann (``wirkt``). Der
+  Blueprint startet sie immer, sie enden dann ohne Wirkung. Bricht die Verbindung zum Wechselrichter öfter ab, während ein
+  Lauf wartet, füllten sie die 10 Plätze, und ein neuer Akku-Modus ginge verloren.
 - Was mit Meldungen passiert, die nicht ankommen, entscheidet der Treiber (siehe steuerung.py), nicht dieser Ablauf.
 """
 
@@ -175,6 +178,11 @@ class Grundsteuerung:
         gruppen = (("modus", (r.modus,)), ("leistung", (r.leistung,)), ("einstellung", (r.ziel, r.dauer)),
                    ("direkt", (r.steuermodus, r.netz_laden, r.netz_entladen)))
         return [Ausloeser(lid, entity_id, alt, neu, name, user_id) for lid, ids in gruppen if entity_id in ids]
+
+    def wirkt(self, a: Ausloeser) -> bool:
+        """„einstellung“ und „direkt“ tun nur etwas, wenn die Sperre für Benutzer greifen kann. Sonst braucht es keinen Lauf."""
+        return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0 and a.user_id is not None
+                                                         and a.user_id not in self.e.erlaubt)
 
     def _vorlagen_werte(self, w: Welt) -> list[bool]:
         m, soc, ziel = w.zustand(self.r.modus), w.zustand(self.r.soc), w.zustand(self.r.ziel)

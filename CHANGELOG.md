@@ -47,6 +47,14 @@ Behoben:
   nebeneinander schreiben. Hast du in den nächsten 2 Minuten neu gestartet, stellte der alte Lauf den Wechselrichter
   noch einmal auf Automatik. Das Laden begann dann erst einige Minuten später. Jetzt läuft in jeder Funktion immer nur ein
   Lauf nach dem anderen, und eine Änderung im Dialog hält ihn sofort an.
+- Antwortete der Dienst für Meldungen nicht, wartete die Steuerung ohne Ende auf ihn, und der Wechselrichter blieb zum
+  Beispiel nach dem Ende der Höchstdauer auf „Laden aus Netz“. Jetzt wartet sie höchstens 15 Sekunden, dann steht die Meldung
+  in Home Assistant. Zell- und Frühwarnung warten höchstens 60 Sekunden.
+- Hast du den Dialog der Akku-Steuerung gespeichert, während sie gerade umstellte, kam der neue Akku-Modus erst nach 2 bis 7
+  Minuten beim Wechselrichter an. Jetzt macht sie gleich weiter.
+- Brach die Verbindung zum Wechselrichter mehrmals kurz ab, während die Akku-Steuerung auf ihn wartete, konnte ein neuer
+  Akku-Modus verloren gehen.
+- Hält jemand ein Skript an, das 2.0 gerade aufruft, geht die Steuerung danach mit dem nächsten Schritt weiter.
 
 Geändert:
 
