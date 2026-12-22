@@ -239,6 +239,7 @@ class Treiber:
         self._ab: list[CALLBACK_TYPE] = []
         self._schlange: deque[Ausloeser] = deque()
         self._task: asyncio.Task | None = None
+        self._marke: object | None = None  # der eine Arbeiter, der die Schlange abarbeitet
         self._wach: set[asyncio.Event] = set()
         self._gestartet_mit: tuple = ()
         self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
@@ -336,6 +337,7 @@ class Treiber:
         if self._task and not self._task.done():
             self._task.cancel()
         self._task = None
+        self._marke = None
         self._schlange.clear()
         self._im_lauf = False
         self.verbund.abmelden(self)
@@ -410,23 +412,35 @@ class Treiber:
                 _LOGGER.warning("%s: schon %s Läufe – Auslöser „%s“ verfällt", self.NAME, laufend, a.id)
             return
         self._schlange.append(a)
-        if self._task is None or self._task.done():
-            self._task = self.entry.async_create_background_task(self.hass, self._abarbeiten(),
-                                                                 f"{DOMAIN}_{type(self).__name__.lower()}")
+        if self._marke is not None:
+            return  # der laufende Arbeiter nimmt ihn danach dran
+        # Home Assistant führt den neuen Task noch in diesem Aufruf bis zum ersten echten Warten aus. Stellt der Lauf dabei
+        # selbst etwas um, kommt dessen Ereignis hier wieder herein: Die Marke muss darum VOR dem Start stehen, sonst liefen
+        # zwei Läufe nebeneinander (Z-119).
+        self._marke = marke = object()
+        task = self.entry.async_create_background_task(self.hass, self._abarbeiten(marke),
+                                                       f"{DOMAIN}_{type(self).__name__.lower()}")
+        if self._marke is marke:
+            self._task = task
+        elif not task.done():  # währenddessen angehalten (async_stop kannte den Task noch nicht)
+            task.cancel()
 
-    async def _abarbeiten(self) -> None:
-        while self._schlange and self.kern is not None:
-            a = self._schlange.popleft()
-            self._im_lauf = True
-            try:
-                await self._lauf(a)
-            except asyncio.CancelledError:
-                raise
-            except Exception:  # noqa: BLE001 – ein Fehler im Ablauf darf die Schlange nicht anhalten
-                _LOGGER.exception("%s: Lauf „%s“ abgebrochen", self.NAME, a.id)
-                self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "lauf": a.id}
-            finally:
+    async def _abarbeiten(self, marke: object) -> None:
+        try:
+            while self._schlange and self.kern is not None and self._marke is marke:
+                a = self._schlange.popleft()
+                self._im_lauf = True
+                try:
+                    await self._lauf(a)
+                except asyncio.CancelledError:
+                    raise
+                except Exception:  # noqa: BLE001 – ein Fehler im Ablauf darf die Schlange nicht anhalten
+                    _LOGGER.exception("%s: Lauf „%s“ abgebrochen", self.NAME, a.id)
+                    self.letzte["fehler"] = {"zeit": dt_util.now().isoformat(timespec="seconds"), "lauf": a.id}
+        finally:
+            if self._marke is marke:  # sonst hat async_stop aufgeräumt, vielleicht läuft schon ein neuer Arbeiter
                 self._im_lauf = False
+                self._marke = None
 
     # ---- Einen Lauf treiben -----------------------------------------------------------------------------------------
 

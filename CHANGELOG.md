@@ -29,7 +29,14 @@ Neu:
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
 - Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
-- Die Steuerung selbst rechnet und schaltet wie bisher.
+- Die Regeln der Steuerung sind gleich geblieben. Einen Fehler im Ablauf behebt der nächste Punkt.
+
+Behoben:
+
+- **Akku-Steuerung:** War die Höchstdauer um und nahm der Wechselrichter „Automatik“ nicht sofort an, konnten zwei Läufe
+  nebeneinander schreiben. Hast du in den nächsten 2 Minuten neu gestartet, stellte der alte Lauf den Wechselrichter
+  noch einmal auf Automatik. Das Laden begann dann erst einige Minuten später. Jetzt läuft in jeder Funktion immer nur ein
+  Lauf nach dem anderen, und eine Änderung im Dialog hält ihn sofort an.
 
 Geändert:
 
