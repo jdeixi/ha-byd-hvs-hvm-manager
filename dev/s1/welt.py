@@ -475,7 +475,8 @@ class BlueprintAusfuehrer:
         if k == "trigger":
             return ctx["trigger"]["id"] in (c["id"] if isinstance(c["id"], list) else [c["id"]])
         if k == "state":
-            return self.welt.st.get(c["entity_id"]) == c["state"]
+            soll = c["state"] if isinstance(c["state"], list) else [c["state"]]  # Liste: einer davon (Blueprint ab 1.73.0)
+            return self.welt.st.get(c["entity_id"]) in soll
         if k == "not":
             return not all(self.cond(x, ctx) for x in c["conditions"])
         raise AssertionError("Bedingung " + k)

@@ -242,7 +242,7 @@ class Grundsteuerung:
             ende = w.jetzt() + timedelta(hours=zahl(w.zustand(r.dauer), 3))
             yield Aufruf("input_datetime.set_datetime", r.ende, {"timestamp": int(ende.timestamp())})
         # 2.0 (Fund am Nachbau 19.12.): ohne Modus-Helfer (noch nicht angelegt → „unknown“) läuft nichts, das enden
-        # könnte – sonst meldete die Prüfung „unknown beendet: Höchstdauer abgelaufen“. Im Blueprint gibt es den Fall nicht.
+        # könnte – sonst meldete die Prüfung „unknown beendet: Höchstdauer abgelaufen“. Im Blueprint ab 1.73.0 (B-154) ebenso.
         elif (a.id in ("ziel", "ende", "start", "pruefung") and modus != AUTOMATIK and modus not in FEHLT
               and (a.id not in ("start", "pruefung") or w.jetzt().timestamp() >= zahl(w.attribut(r.ende, "timestamp"), 0)
                    or self._ziel_erreicht(w))):

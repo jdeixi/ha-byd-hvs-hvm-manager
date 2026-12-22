@@ -7,7 +7,7 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
 from __future__ import annotations
@@ -203,6 +203,12 @@ def szenarien(probe):
     add("h7 Handbetrieb: Moduswechsel und Höchstdauer gelten weiter", 50, user_events=DAUER_ZIEL + START, **h2)
     add("h8 Handbetrieb: Laden aus Netz, Wechselrichter fällt auf auto", 12, user_events=START,
         extern=[(at(3), SM, "auto", None)], **h2)
+    # ---- ab 1.73.0 (B-154): ohne den Helfer „Akku-Modus“ läuft nichts, das enden könnte ----
+    for fehlt in ("unavailable", "unknown"):
+        add(f"m1 Akku-Modus {fehlt}: Prüfung und Höchstdauer melden nichts", 12, soc=50, st={M: fehlt}, attrs={W.E["ende"]: {
+            "timestamp": (W.T0 + timedelta(minutes=7)).timestamp()}})
+    add("m2 Akku-Modus fällt beim Laden 10 min aus", 40, user_events=START, extern=[(at(3), M, "unavailable", None),
+                                                                                (at(13), M, "Laden aus Netz", None)])
     return s
 
 

@@ -178,6 +178,10 @@ not switch" means: the menu is set to "Observe only" and no old automation is on
 "Old automation in control, 2.0 observes" in grey when you open the function. This is not an error: your old automation
 keeps switching ([change over](guide.md#switch-functions-over)).
 
+**"Would charge from the grid to 90 %"** at the top means: the battery mode is "Charge from grid", but the battery control
+is only observing in the menu. The inverter gets no command, and the mode does not end by itself. "Stop now" resets it. If
+an old automation or one of your own still controls the battery mode, the card shows it as usual.
+
 ## Charging from the grid
 
 ![Battery control](bilder/en/07-battery-control.png)

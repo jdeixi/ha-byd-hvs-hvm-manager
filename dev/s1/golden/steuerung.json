@@ -13921,6 +13921,270 @@
     "spitze": 10.599,
     "soc": 10.13
    }
+  },
+  {
+   "name": "m1 Akku-Modus unavailable: Prüfung und Höchstdauer melden nichts",
+   "minuten": 12,
+   "welt": {
+    "soc": 50,
+    "st": {
+     "input_select.akku_modus": "unavailable"
+    },
+    "attrs": {
+     "input_datetime.akku_ende": {
+      "timestamp": 1796161020.0
+     }
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.4"
+    },
+    "spitze": 50,
+    "soc": 49.375
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.4"
+    },
+    "spitze": 50,
+    "soc": 49.375
+   }
+  },
+  {
+   "name": "m1 Akku-Modus unknown: Prüfung und Höchstdauer melden nichts",
+   "minuten": 12,
+   "welt": {
+    "soc": 50,
+    "st": {
+     "input_select.akku_modus": "unknown"
+    },
+    "attrs": {
+     "input_datetime.akku_ende": {
+      "timestamp": 1796161020.0
+     }
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unknown",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.4"
+    },
+    "spitze": 50,
+    "soc": 49.375
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unknown",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "49.4"
+    },
+    "spitze": 50,
+    "soc": 49.375
+   }
+  },
+  {
+   "name": "m2 Akku-Modus fällt beim Laden 10 min aus",
+   "minuten": 40,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "input_select.akku_modus",
+      "unavailable",
+      null
+     ],
+     [
+      780,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182980
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:43:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "22.6"
+    },
+    "spitze": 22.643,
+    "soc": 22.643
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182980
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      780,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:43:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "22.6"
+    },
+    "spitze": 22.643,
+    "soc": 22.643
+   }
   }
  ]
 }

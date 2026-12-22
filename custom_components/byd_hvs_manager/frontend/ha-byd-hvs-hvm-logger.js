@@ -1,13 +1,13 @@
 // HA BYD HVS/HVM Logger – lädt alle Karten des Pakets (eine Dashboard-Ressource genügt).
 // Erzeugt von tools/paket_bauen.py; ?v=… sorgt dafür, dass Browser nach einem Update die neue Fassung laden.
 import "./akku-zellen-card.js?v=0.54.0";
-import "./akku-steuerung-card.js?v=0.56.0";
+import "./akku-steuerung-card.js?v=0.57.0";
 import "./akku-bilanz-card.js?v=0.6.2";
-import "./pv-statistik-card.js?v=0.7.3";
+import "./pv-statistik-card.js?v=0.8.0";
 import "./mppt-heatmap-card.js?v=0.8.4";
 import "./sonnen-vorschau-card.js?v=0.4.2";
 import "./reiter-card.js?v=0.3.1";
-import "./pv-auswertung-neo-card.js?v=0.12.0";
+import "./pv-auswertung-neo-card.js?v=0.13.0";
 import "./daten-import-card.js?v=0.3.5";
 import "./byd-akku-dashboard-card.js?v=0.4.3";
 // 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)

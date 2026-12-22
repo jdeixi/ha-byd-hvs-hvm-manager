@@ -13,10 +13,18 @@ Neu:
   Ladestands“ auf 0.
 - Akku-Karte und Akku-Steuerung nehmen den Wert vom Akku, der Energiefluss nimmt den vom Wechselrichter, wenn es ihn gibt.
   Die beiden können um ein Zehntel auseinanderliegen.
-- Das ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
+- Beobachtet die Akku-Steuerung nur, sagt die Karte jetzt „Würde aus dem Netz auf 90 % laden“. Bisher stand dort „Der Akku
+  lädt aus dem Netz“, obwohl der Wechselrichter keinen Befehl bekam. Auch der Fahrplan rechnet dann nicht mit dem Laden.
+  Steuert noch eine alte oder eigene Automation, bleibt die Anzeige gleich.
+- Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
+  nicht in der Karte eingestellt war.
+- Das alles ändert nur die Anzeige. Die Steuerung rechnet und schaltet wie bisher.
 
 Geändert:
 
+- PV-Auswertung und PV-Statistik: Autarkie ist jetzt überall (Verbrauch − Netzbezug) ÷ Verbrauch. Strom, der aus dem Netz in
+  den Akku ging, zählt nicht mehr als eigener Strom. Ein Hinweis nennt die Menge. An Tagen ohne Netzladen ändert sich nichts.
+- PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
 - Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
 - Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“
