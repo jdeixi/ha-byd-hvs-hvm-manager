@@ -193,9 +193,10 @@ und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zu
 Wechselrichter auf Automatik.
 
 **„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
-oder ist aus. Gehalten wird erst am Ziel, darum fällt die Kurve weiter.
+oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter.
 
-Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“.
+Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“ und im Fahrplan
+„Zeitplan lädt bis …“, auch wenn niemand lädt.
 
 ## Laden aus dem Netz
 

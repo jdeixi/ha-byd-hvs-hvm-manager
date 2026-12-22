@@ -189,9 +189,10 @@ and 2.0 is only observing. Then nothing ends the charging, not even at the targe
 inverter to automatic.
 
 **"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
-control is only observing or is off. Holding only starts at the target, so the curve keeps falling.
+control is only observing or is off. Holding only starts after charging, so the curve keeps falling.
 
-Only administrators see these three. Other users still read "The battery is charging from the grid".
+Only administrators see these three. Other users still read "The battery is charging from the grid" and, in the timeline,
+"Schedule charges to …", even if nothing charges.
 
 ## Charging from the grid
 

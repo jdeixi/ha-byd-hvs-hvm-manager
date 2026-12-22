@@ -19,13 +19,13 @@ Neu:
   Automation den Akku-Modus umsetzen, bleibt die Anzeige wie bisher.
 - Neue Warnung „Der Wechselrichter lädt weiter aus dem Netz“: Sie kommt, wenn du die alte Automation mitten im Laden
   ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es.
-- Laden & Halten und Zeitplan halten erst, wenn das Ziel erreicht ist. Lädt niemand, zeichnet der Fahrplan den Akku deshalb
-  weiter fallend, und dort steht „Zeitplan bis … (lädt derzeit nicht)“.
+- „Laden und halten“ hält erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter fallend, und dort
+  steht „Zeitplan bis … (lädt derzeit nicht)“.
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
-- Diese fünf Punkte zur Akku-Steuerung sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
+- Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
 - Die Steuerung selbst rechnet und schaltet wie bisher.
 
 Geändert:
