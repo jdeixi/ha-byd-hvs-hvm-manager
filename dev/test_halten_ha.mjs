@@ -26,6 +26,8 @@ let ok = 0, fail = 0;
 const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (x) => JSON.stringify(x);
+// Seit 1.73.2 (B-175) stellt die Akku-Steuerung am Ende gleich „auto“, der Abgleich danach schreibt es noch einmal
+const ohneAbgleich = (l) => { const n = l.findIndex((x, i) => i && x[0] === "steuermodus" && x[1] === "auto" && J(x) === J(l[i - 1])); return l.filter((_, i) => i !== n); };
 
 async function verbinden() {
   for (let i = 0; ; i++) { try { if ((await fetch(URL0 + "/manifest.json")).ok) break; } catch { /* startet noch */ } if (i > 180) process.exit(2); await sleep(1000); }
@@ -217,7 +219,7 @@ check("Aktiv: Knöpfe „Jetzt beenden“ (jetzt) und „In der Steuerung ansehe
 await nachbau({ soc: 60.5 });
 check("Ziel: Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 45000)) !== null, await wert(RES));
 let liste = await geschrieben();
-check("Ziel: Reihenfolge laden → auto → Reserve", J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
+check("Ziel: Reihenfolge laden → auto → Reserve", J(ohneAbgleich(liste)) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
       ["steuermodus", "auto"], ["notstromreserve", 60]]), J(liste));
 const p5b = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Hält 60 %")), 10000);
 check("Ziel: Push „Hält 60 % bis …“", !!p5b, J((await pushes()).map((m) => m.message)));
@@ -413,7 +415,7 @@ check("Knöpfe aus: nur der Knopf zur Seite, kein „Jetzt beenden“", J(p6d?.d
   uri: "/lovelace/akku?aks=hold" }]), J(p6d?.data));
 liste = await geschrieben();
 check("Sperre: Schreiben laden → sperren (Steuerung) → sperren (Laden & Halten), nie „auto“ dazwischen",
-      J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500], ["steuermodus", "block_discharging"],
+      J(ohneAbgleich(liste)) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500], ["steuermodus", "block_discharging"],
                       ["steuermodus", "block_discharging"]]), J(liste));
 
 // ---- 6g) ab 1.47.1 (B-088): Lade-Bremse greift ein und löst sich → Sperre 10 s nach ihrem Merker, nur ins Logbuch ----
@@ -485,7 +487,7 @@ check("umgekehrt: die alte lädt", (await bis(async () => (await wert(SM)) === "
 await nachbau({ soc: 60.5 });
 check("umgekehrt: am Ziel Reserve 60", (await bis(async () => Number(await wert(RES)) === 60, 60000)) !== null, await wert(RES));
 liste = await geschrieben();
-check("umgekehrt: jeder Schritt genau einmal", J(liste) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
+check("umgekehrt: jeder Schritt genau einmal („auto“ mit Abgleich)", J(ohneAbgleich(liste)) === J([["steuermodus", "charge_from_grid"], ["netz_ladeleistung", 2500],
       ["steuermodus", "auto"], ["notstromreserve", 60]]), J(liste));
 await svc("input_boolean", "turn_off", { entity_id: HALTEN });
 check("umgekehrt: aus → Reserve 5", (await bis(async () => Number(await wert(RES)) === 5, 15000)) !== null, await wert(RES));
