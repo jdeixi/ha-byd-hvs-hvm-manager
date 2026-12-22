@@ -7,7 +7,8 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w12: erst Wechselrichter, dann Meldung, und
+Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
 from __future__ import annotations
@@ -209,6 +210,33 @@ def szenarien(probe):
             "timestamp": (W.T0 + timedelta(minutes=7)).timestamp()}})
     add("m2 Akku-Modus fällt beim Laden 10 min aus", 40, user_events=START, extern=[(at(3), M, "unavailable", None),
                                                                                 (at(13), M, "Laden aus Netz", None)])
+    # ---- ab 1.73.2 (B-175): „auto“ vor der Meldung; (B-176): „direkt“ und „einstellung“ nur für die Sperre in die Schlange ----
+    zd = at(30, 1) + at(1)  # Höchstdauer 30 min nach dem Start um 0:01 (DAUER_ZIEL)
+    add("w1 Ziel erreicht, die Meldung dauert 40 s", 60, user_events=START, meldung_s=40)
+    add("w2 Höchstdauer, die Meldung dauert 40 s", 50, user_events=DAUER_ZIEL + START, meldung_s=40)
+    add("w3 Entladen: Höchstdauer, die Meldung dauert 40 s", 40, soc=60, meldung_s=40,
+        user_events=[(at(0, 30), W.E["dauer"], "0.5", ADMIN), (at(1), M, "Entladen", ADMIN)])
+    add("w4 während der Meldung stellt eine andere Funktion den Steuermodus", 50, user_events=DAUER_ZIEL + START, meldung_s=40,
+        extern=[(zd + 15, SM, "block_charging", None)])
+    add("w5 andere Funktion hat den Steuermodus schon vor dem Ende gestellt", 50, user_events=DAUER_ZIEL + START, meldung_s=40,
+        extern=[(at(20), SM, "block_charging", None)])
+    for wer, name in ((ADMIN, "ein Mensch"), (None, "eine Automation")):
+        add(f"w6 „Automatik“ durch {name}, während eine Meldung dauert, dann andere Funktion", 12, meldung_s=60,
+            user_events=START + [(at(5, 20), M, "Automatik", wer)],
+            extern=[(at(3), SM, "auto", None), (at(5, 25), SM, "block_charging", None)])
+    add("w7 „auto“ scheitert am Ende, die Meldung dauert 40 s", 50, user_events=DAUER_ZIEL + START, meldung_s=40, fail=[(zd - 5, zd + 60)])
+    add("w8 Verbindung bricht 4× ab, während eine Meldung dauert, dann neuer Modus", 50, user_events=DAUER_ZIEL + START + [
+        (zd + 100, M, "Laden aus Netz", ADMIN)], meldung_s=120,
+        extern=[(zd + 10 + i * 10 + d, e, v, None) for i in range(4) for e, w in ((SM, "auto"), (NL, "2500"), (NE, "0"))
+                for d, v in ((0, "unavailable"), (4, w))])
+    add("w9 Laden & Halten: am Ziel direkt Entladen sperren, die Meldung dauert 40 s", 60, user_events=START, halten=HAELT, meldung_s=40)
+    # aus der Fehlerprobe
+    add("w10 „Laden aus Netz“ durch eine Automation, während eine Meldung dauert, dann andere Funktion: Laden gilt", 50, meldung_s=60,
+        user_events=DAUER_ZIEL + START + [(zd + 20, M, "Laden aus Netz", None)], extern=[(zd + 25, SM, "block_charging", None)])
+    add("w11 Wechselrichter lädt während der Meldung von selbst weiter: wieder auf auto", 34, meldung_s=40, user_events=DAUER_ZIEL + START,
+        extern=[(zd + 15, SM, "charge_from_grid", None)])
+    add("w12 Wechselrichter nach der Meldung nicht verfügbar: auto wird gesetzt", 34, meldung_s=40, user_events=DAUER_ZIEL + START,
+        extern=[(zd + 15, SM, "unavailable", None), (zd + 60, SM, "auto", None)])
     return s
 
 

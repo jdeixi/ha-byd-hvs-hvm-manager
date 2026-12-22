@@ -76,7 +76,7 @@ M = [
  ('if bremse:\n            if ist != e.opt_sperren:', 'if bremse:\n            if True:'),
  ('elif a.id == "geladen":\n            fall = "halten"', 'elif a.id in ("geladen", "nachholen"):\n            fall = "halten"'),
  ('nachgeholt = not m_an and a.id != "aus"', 'nachgeholt = not m_an'),
- ('if m_an and w.zustand(r.halten) == "on":\n                yield Aufruf("input_boolean.turn_off", r.halten)', 'if w.zustand(r.halten) == "on":\n                yield Aufruf("input_boolean.turn_off", r.halten)'),
+ ('if m_an and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
  ('AufZustand("ziel", (r.ziel,), nicht_nach=FEHLT)', 'AufZustand("ziel", (r.ziel,))'),
  ('AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)', 'AufZustand("geladen", (r.modus,), von=LADEN)'),
  ('(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) == e.opt_auto', '(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) != e.opt_sperren'),

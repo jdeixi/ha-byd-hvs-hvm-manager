@@ -34,7 +34,7 @@ Neu:
 - „Zurücksetzen“ in der Karte geht auch ohne das Skript `script.reset_charging`: Gibt es genau einen Speicher-Steuermodus,
   stellt die Karte ihn auf „auto“. Bei mehreren rät sie nicht: Mit eingetragenen Register-Sensoren bittet sie dich, ihn am
   richtigen Wechselrichter von Hand umzustellen. Ohne diese Sensoren merkt sie nicht, dass noch einer lädt.
-- Die Regeln der Steuerung sind gleich geblieben. Ein Fehler im Ablauf ist behoben, siehe unten.
+- Wann die Steuerung lädt, hält oder entlädt, ist gleich geblieben. Einige Fehler im Ablauf sind behoben, siehe unten.
 
 Anleitung:
 
@@ -48,16 +48,29 @@ Behoben:
   nebeneinander schreiben. Hast du in den nächsten 2 Minuten neu gestartet, stellte der alte Lauf den Wechselrichter
   noch einmal auf Automatik. Das Laden begann dann erst einige Minuten später. Jetzt läuft in jeder Funktion immer nur ein
   Lauf nach dem anderen, und eine Änderung im Dialog hält ihn sofort an.
-- Antwortete der Dienst für Meldungen nicht, wartete die Steuerung ohne Ende auf ihn, und der Wechselrichter blieb zum
-  Beispiel nach dem Ende der Höchstdauer auf „Laden aus Netz“. Jetzt wartet sie höchstens 15 Sekunden, dann steht die Meldung
-  in Home Assistant. Zell- und Frühwarnung warten höchstens 60 Sekunden.
-- Hast du den Dialog der Akku-Steuerung gespeichert, während sie gerade umstellte, kam der neue Akku-Modus erst nach 2 bis 7
-  Minuten beim Wechselrichter an. Jetzt macht sie gleich weiter.
+- **Ziel erreicht oder Höchstdauer um:** Zuerst kam die Meldung aufs Handy, dann stellte 2.0 den Wechselrichter auf Automatik.
+  War das Handy nicht erreichbar, lud oder entlud der Akku so lange weiter, bei der Home-Assistant-App rund 10 Sekunden, bei
+  anderen Diensten manchmal ohne Ende. Jetzt kommt zuerst der Wechselrichter, dann die Meldung. „Laden & Halten“ schaltet
+  sich genauso zuerst aus.
+- **Meldungen:** Antwortet der Dienst nicht, wartet die Steuerung höchstens 15 Sekunden (Zell- und Frühwarnung 60 Sekunden),
+  dann steht die Meldung in Home Assistant. Ist der Dienst nur langsam, kommt sie doppelt. Die Home-Assistant-App meldet es
+  nicht, wenn sie nichts zustellen konnte. Das steht dann nur im Protokoll.
+- **Zell- und Frühwarnung** stehen darum jetzt immer auch als Meldung in Home Assistant. Bisher ging eine Warnung verloren, wenn
+  zum Beispiel gerade das Internet weg war.
+- Antwortete der Wechselrichter auf einen Befehl gar nicht, wartete die Steuerung ohne Ende. Jetzt versucht sie es nach 45
+  Sekunden noch einmal und meldet sich, wenn es nicht geht. Auf dein eigenes Skript nach „Automatik“ oder nach dem Lösen einer
+  Bremse wartet 2.0 höchstens 60 Sekunden, das Skript läuft weiter.
+- Hast du einen Dialog gespeichert oder den Eintrag neu geladen, während die Akku-Steuerung gerade umstellte, kam der neue
+  Akku-Modus erst nach 2 bis 7 Minuten beim Wechselrichter an, manchmal gar nicht. Eine höhere Leistung ging verloren. Jetzt
+  macht sie gleich weiter.
+- Wartete die 5-Minuten-Prüfung schon, konnte sie ein eben gestartetes Laden oder Entladen gleich wieder beenden („Höchstdauer
+  abgelaufen“).
 - Brach die Verbindung zum Wechselrichter mehrmals kurz ab, während die Akku-Steuerung auf ihn wartete, konnte ein neuer
-  Akku-Modus verloren gehen.
+  Akku-Modus verloren gehen. Jetzt bleibt er erhalten.
 - Kostal und SMA, Teststufe 3: „Alles zurücksetzen“ endete mit „nicht alles zurückgesetzt: Wechselrichter“, wenn du den
   Test-Steuermodus vorher von Hand umgestellt hattest. Er schreibt nichts und zählt jetzt nicht mehr mit.
-- Hält jemand ein Skript an, das 2.0 gerade aufruft, geht die Steuerung danach mit dem nächsten Schritt weiter.
+- Hast du das Skript nach „Automatik“ angehalten, während 2.0 darauf wartete, blieb ein schon gewählter neuer Akku-Modus bis
+  zu 5 Minuten liegen. Jetzt kommt er gleich dran.
 
 Geändert:
 

@@ -11,7 +11,8 @@ Ersetzt die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“
   „aktiv“. Vorgabe „beobachten“, damit neben laufenden Blueprints nichts doppelt kommt.
 - **Wohin:** an den gewählten Dienst ``notify.<…>`` (meist das Handy), sonst als Meldung in HA (wie die Vorgabe der
   Blueprints). Fehlt der Dienst oder schlägt er fehl, kommt die Meldung in HA, dazu ein Hinweis unter „Reparaturen“ –
-  eine Warnung geht nie verloren. Der Knopf „Test-Push“ nimmt denselben Weg.
+  eine Warnung geht nie verloren. In Home Assistant steht sie ab 2.0.0b18 immer, denn die Companion-App meldet einen
+  Fehlschlag nicht zurück. Der Knopf „Test-Push“ nimmt denselben Weg, nur ohne diese zweite Meldung.
 - **Sperrzeit und Wiederholzeit** liegen im Speicher (``.storage/byd_hvs_manager.warnungen``) und überstehen
   einen Neustart, wie ``last_triggered`` einer Automation.
 """
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 from dataclasses import fields
 from datetime import datetime
+from functools import partial
 import logging
 import re
 from typing import Any
@@ -310,14 +312,23 @@ class Warnungen:
     # --- Senden ---
 
     async def _senden_und_merken(self, art: str, titel: str, text: str) -> None:
-        wohin = await self.async_senden(titel, text, MELDUNG_ID[art])
+        wohin = await self.async_senden(titel, text, MELDUNG_ID[art], auch_hier=True)
         if self.letzte[art] is not None:
             self.letzte[art]["gesendet_an"] = wohin
         self._speichern()
         self._melden()
 
-    async def async_senden(self, titel: str, text: str, meldung_id: str) -> str:
-        """An den gewählten Dienst, sonst als Meldung in HA. Gibt zurück, wohin es ging."""
+    async def async_senden(self, titel: str, text: str, meldung_id: str, auch_hier: bool = False) -> str:
+        """An den gewählten Dienst, sonst als Meldung in HA. Gibt zurück, wohin es ging.
+
+        ``auch_hier``: immer auch als Meldung in HA. Die Companion-App meldet einen Fehlschlag nicht zurück (kein Internet, Server
+        antwortet nicht) – eine Warnung wäre sonst still verloren (Z-126)."""
+        async def hier() -> None:
+            await self.hass.services.async_call("persistent_notification", "create",
+                                                {"title": titel, "message": text, "notification_id": meldung_id}, blocking=True)
+
+        if auch_hier:
+            await hier()
         ziel = str(self.entry.options.get(CONF_WARN_ZIEL) or WARN_SEITENLEISTE)
         if ziel != WARN_SEITENLEISTE:
             if self.hass.services.has_service("notify", ziel):
@@ -325,15 +336,16 @@ class Warnungen:
                 link = str(self.entry.options.get(CONF_WARN_LINK) or "")
                 if link:
                     daten["data"] = {"url": link, "clickAction": link}
-                if await async_push(self.hass, ziel, daten, FRIST_WARNUNG_S):
-                    ir.async_delete_issue(self.hass, DOMAIN, ISSUE_PUSH)
+                hinweis_weg = partial(ir.async_delete_issue, self.hass, DOMAIN, ISSUE_PUSH)
+                if await async_push(self.hass, ziel, daten, FRIST_WARNUNG_S, hinweis_weg):
+                    hinweis_weg()
                     return f"notify.{ziel}"
             else:
                 _LOGGER.warning("Dienst notify.%s fehlt – Meldung kommt in Home Assistant", ziel)
             ir.async_create_issue(self.hass, DOMAIN, ISSUE_PUSH, is_fixable=False, severity=ir.IssueSeverity.WARNING,
                                   translation_key=ISSUE_PUSH, translation_placeholders={"ziel": f"notify.{ziel}"})
-        await self.hass.services.async_call("persistent_notification", "create",
-                                            {"title": titel, "message": text, "notification_id": meldung_id}, blocking=True)
+        if not auch_hier:
+            await hier()
         return "persistent_notification"
 
     async def async_test(self) -> str:

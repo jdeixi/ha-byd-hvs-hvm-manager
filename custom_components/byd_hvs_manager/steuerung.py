@@ -9,23 +9,26 @@ beobachten“, und ein Hinweis unter „Reparaturen“ nennt sie (pruefung.py, h
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 import logging
 from typing import Any
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.event import async_track_point_in_utc_time, async_track_time_change
 from homeassistant.util import dt as dt_util
 
 from . import altbestand
 from . import steuerung_kern as SK
-from .ablauf import Ausloeser, sprache
-from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, STEUER_OPTIONEN,
-                    STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
+from .ablauf import Aufruf, Ausloeser, sprache
+from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, DOMAIN,
+                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
 from .treiber import Treiber, Verbund
 
 _LOGGER = logging.getLogger(__name__)
+_OFFEN = f"{DOMAIN}_offen"  # hass.data: was beim Aushängen noch offen war (übersteht das Neuladen des Eintrags)
+OFFEN_S = 60  # so lange gilt es noch
 
 
 def rollen(options: dict[str, Any]) -> SK.SteuerRollen | None:
@@ -57,6 +60,7 @@ class Steuerung(Treiber):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund | None = None) -> None:
         super().__init__(hass, entry, verbund or Verbund(hass))
         self._ende_ab = None
+        self._erreicht: Ausloeser | None = None  # der Lauf „modus“, in dem der Steuermodus schon gepasst hat
 
     @property
     def stufe(self) -> str:
@@ -71,17 +75,53 @@ class Steuerung(Treiber):
         keys = (CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, *STEUER_ROLLEN, *STEUER_OPTIONEN)
         return tuple(str(o.get(k)) for k in keys)
 
+    # ---- Neu einhängen, während ein Lauf offen ist -------------------------------------------------------------------
+    # Wird der Dialog gespeichert oder der Eintrag neu geladen, endet der laufende Lauf, und die Schlange ist leer. „start“
+    # gleicht erst ab, wenn der Akku-Modus 2 Minuten steht – so lange lüde oder entlüde der Akku weiter, obwohl „Automatik“
+    # dasteht (Z-119). Darum kommt ein offener Wechsel gleich nach dem Einhängen wieder dran, vor „start“ (Z-126).
+
+    def _offen(self) -> list[Ausloeser]:
+        """Was noch nicht beim Wechselrichter ist: der letzte Moduswechsel, sonst die Leistung. Nur echte Auslöser."""
+        if self.kern is None:
+            return []
+        r = self.kern.r
+        alle = [a for a in (*reversed(self._schlange), self._aktuell) if a is not None and not a.gedacht]
+        da = self._aktuell is not None and self._aktuell is self._erreicht  # der Steuermodus stand schon richtig
+        for a in alle:
+            if a.id == "modus" and not (da and a is self._aktuell):
+                return [a]
+        if (a := next((a for a in alle if a.id == "leistung"), None)) is not None:
+            return [a]
+        if da and not self._aktuell.gedacht:  # die Leistung kommt im selben Lauf erst nach dem Steuermodus
+            return [Ausloeser("leistung", r.leistung)]
+        return []
+
+    def _offen_holen(self) -> list[Ausloeser]:
+        zeit, modus, offen = self.hass.data.get(_OFFEN, {}).pop(self.entry.entry_id, (0.0, None, []))
+        if (self.wirksam() != STUFE_AKTIV or self.kern.r.modus != modus or self.hass.loop.time() - zeit > OFFEN_S):
+            return []
+        return offen
+
+    def _entfaellt(self, a: Ausloeser) -> bool:
+        """Prüfung und Start entfallen, solange ein Moduswechsel wartet: Sie sähen den neuen Akku-Modus mit dem alten „Ende“ und
+        stellten ihn mit „Höchstdauer abgelaufen“ gleich wieder zurück. Der Lauf „modus“ gleicht ohnehin ab. Bewusste
+        Abweichung: Eine Automation sieht ihre Schlange nicht (Z-126)."""
+        return a.id in ("start", "pruefung") and any(x.id == "modus" for x in self._schlange)
+
     @callback
-    def apply(self) -> None:
-        """Wie beim Treiber. Ein Moduswechsel, der noch wartet oder gerade geschrieben wird, kommt nach dem neuen Einhängen
-        gleich wieder dran: Der Lauf „start“ gleicht erst ab, wenn der Akku-Modus 2 Minuten steht. So lange lüde oder entlüde
-        der Akku weiter, obwohl „Automatik“ dasteht (Z-119). Nur, wenn die Steuerung vorher und nachher wirklich schreibt."""
-        vorher = self._gestartet_mit
-        offen = next((a for a in (*reversed(self._schlange), self._aktuell) if a is not None and a.id == "modus"), None)
-        super().apply()
-        if (offen is not None and vorher is not self._gestartet_mit and vorher[:1] == (STUFE_AKTIV,) and self.kern is not None
-                and self.kern.r.modus == offen.entity_id and self.wirksam() == STUFE_AKTIV):
-            self.ausloesen(offen)
+    def ausloesen(self, a: Ausloeser) -> None:
+        super().ausloesen(replace(a, gedacht=True) if self.kern is not None and self.wirksam() != STUFE_AKTIV else a)
+
+    def _steht(self) -> None:
+        """Im Lauf „modus“ merken, dass der Steuermodus einmal gepasst hat: Danach darf ihn eine andere Funktion stellen."""
+        k, a = self.kern, self._aktuell
+        if k is not None and a is not None and a.id == "modus" and k.passt(self.welt):
+            self._erreicht = a
+
+    async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
+        ok = await super()._aufruf(s, ctx)
+        self._steht()
+        return ok
 
     def _bauen(self) -> bool:
         o = self.entry.options
@@ -106,6 +146,9 @@ class Steuerung(Treiber):
         if self._ende_ab:
             self._ende_ab()
             self._ende_ab = None
+        if offen := self._offen():
+            self.hass.data.setdefault(_OFFEN, {})[self.entry.entry_id] = (self.hass.loop.time(), self.kern.r.modus, offen)
+        self._erreicht = None
         super().async_stop()
 
     def _log_ziel(self) -> tuple[str, str | None]:
@@ -116,6 +159,7 @@ class Steuerung(Treiber):
     @callback
     def _ausloeser(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
                    eltern: str | None, nur_attribute: bool) -> None:
+        self._steht()
         for a in self.kern.ausloeser_zustand(eid, alt, neu, name, user_id):
             if self.kern.wirkt(a):
                 self.ausloesen(a)

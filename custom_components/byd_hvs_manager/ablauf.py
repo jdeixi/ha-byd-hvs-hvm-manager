@@ -102,6 +102,7 @@ class Ausloeser:
     eltern: str | None = None  # to_state.context.parent_id (gesetzt = von einer Automation geschaltet)
     daten: Any = None  # Schnappschuss beim Auslösen (oberste Variablen des Blueprints), je Ablauf eigene Form
     ereignis: dict | None = None  # Ereignis-Auslöser (ab Baustein 5): trigger.event.data; Benutzer in user_id
+    gedacht: bool = False  # beim Auslösen galt „Nur beobachten“ – darf später nicht als echter Wechsel gelten
 
 
 Lauf = Generator[Any, Any, None]

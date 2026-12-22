@@ -1,6 +1,6 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.47.1 (`e55b8c4`). Ziel
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.73.2. Ziel
 ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
@@ -15,7 +15,8 @@ Zwei Wege zu halten, wie im Blueprint:
 Ab 1.45.1 (B-085) liest der Start Schalter und „vorher“ frisch, und ein Ende nach „aus“ hört auf, wenn Laden & Halten
 während seines Wartens wieder eingeschaltet wurde – sonst schaltete es den neuen Start am Schluss wieder aus, und die
 Reserve blieb oben. Ab 1.47.1 (B-088) setzt der Auslöser „bremse_frei“ die Entladesperre 10 s nach dem Lösen der
-Lade-Bremse wieder (wie der Abgleich, aber ohne Meldung, wenn es gelingt).
+Lade-Bremse wieder (wie der Abgleich, aber ohne Meldung, wenn es gelingt). Ab 1.73.2 (B-175) schaltet sich Laden & Halten
+erst aus und meldet dann.
 
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
@@ -504,6 +505,8 @@ class LadenHalten:
             frei = not m_wr_da or w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)
             if m_merker and frei:
                 yield Aufruf("input_boolean.turn_off", r.merker)
+            if m_an and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
+                yield Aufruf("input_boolean.turn_off", r.halten)
             if frei or a.id not in ("abgleich", "bremse_frei") or w.jetzt().minute % 30 < 5:
                 if frei and nachgeholt:
                     text = t["s_nachgeholt"]
@@ -513,8 +516,6 @@ class LadenHalten:
                 else:
                     text = t["s_nicht_frei"].format(grund=grund, ist=w.zustand(r.steuermodus))
                 yield self._melde("ende" if frei else "fehler", t["titel_ende"], text)
-            if m_an and w.zustand(r.halten) == "on":
-                yield Aufruf("input_boolean.turn_off", r.halten)
             return
 
         # ---- Start ----
@@ -532,8 +533,8 @@ class LadenHalten:
             else:
                 hindernis = ""
             if hindernis.strip() != "":
-                yield self._melde("fehler", t["titel_nicht"], hindernis.strip())
                 yield Aufruf("input_boolean.turn_off", r.halten)
+                yield self._melde("fehler", t["titel_nicht"], hindernis.strip())
                 return
             if m_bis > m_grenze:
                 yield self._bis_setzen(m_grenze)
@@ -646,6 +647,8 @@ class LadenHalten:
         ok = s.vorher < 5 or self._reserve_gleich(w, s.vorher)
         if ok and s.vorher >= 5:
             yield Aufruf("input_number.set_value", r.vorher, {"value": 0})
+        if a.id != "aus" and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
+            yield Aufruf("input_boolean.turn_off", r.halten)
         if a.id != "nachholen" or ok:
             if a.id == "nachholen" or (a.id == "start" and not s.an):
                 text = t["r_nachgeholt"].format(v=ganz(s.vorher))
@@ -656,8 +659,6 @@ class LadenHalten:
             else:
                 text = t["r_nein"].format(grund=grund, res=w.zustand(r.reserve), v=ganz(s.vorher))
             yield self._melde("ende" if ok else "fehler", t["titel_ende"], text)
-        if a.id != "aus" and w.zustand(r.halten) == "on":
-            yield Aufruf("input_boolean.turn_off", r.halten)
 
     # ---------- Start über die Notstromreserve ----------
 
@@ -669,12 +670,12 @@ class LadenHalten:
             return
         s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))
         if s.bis_ts <= w.jetzt().timestamp() + 300:
-            yield self._melde("fehler", t["titel_nicht"], t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"])))
             yield Aufruf("input_boolean.turn_off", r.halten)
+            yield self._melde("fehler", t["titel_nicht"], t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"])))
             return
         if s.vorher < 5 and not ist_zahl(w.zustand(r.reserve)):
-            yield self._melde("fehler", t["titel_nicht"], t["r_nicht_lesbar"].format(res=w.zustand(r.reserve)))
             yield Aufruf("input_boolean.turn_off", r.halten)
+            yield self._melde("fehler", t["titel_nicht"], t["r_nicht_lesbar"].format(res=w.zustand(r.reserve)))
             return
         if s.bis_ts > s.grenze_ts:
             yield self._bis_setzen(s.grenze_ts)

@@ -172,6 +172,8 @@ do not send anything.
 2. Set cell warning and early warning to **Active** → **Submit**.
 3. On the "BYD HVS/HVM Manager" device press **Test push**. The message must arrive.
 
+A real warning also appears as a notification in Home Assistant (bell), in case the phone cannot be reached.
+
 | The cell warning reports | Default |
 |---|---|
 | a cell is too low | below 2.80 V for 1 minute |

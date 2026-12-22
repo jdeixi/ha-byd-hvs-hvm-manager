@@ -98,6 +98,10 @@ check("A: Spreizung in der Sperrzeit – nur ein Push", (await pushes()).length 
 const zA = await zustand(E.z);
 check("A: Sensor „Zellwarnung zuletzt“", zA.state !== "unknown" && zA.attributes.grund === "tief" && zA.attributes.gesendet_an === "notify.mobile_app_testhandy", J({ s: zA.state, a: zA.attributes }));
 
+const inHA = async (art) => (await ha.callWS({ type: "persistent_notification/get" })).filter((n) => n.notification_id === `${NEU}_${art}`);
+const hA = await inHA("zellwarnung");
+check("A: steht auch als Meldung in Home Assistant", hA.length === 1 && hA[0].message === "Zelle M1.3 bei 2.7 V (Ladestand 50 %).", J(hA));
+
 // B: BMS-Fehler → immer gemeldet, auch in der Sperrzeit
 await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "5", error_string: "Cells voltage error" } });
 const pB = await bis(async () => { const p = await pushes(); return p.length >= 2 ? p : null; });
@@ -116,6 +120,7 @@ check("C: Beobachten schickt nichts", (await pushes()).length === 2, String((awa
 await svc("button", "press", { entity_id: E.test });
 const pD = await bis(async () => { const p = await pushes(); return p.length >= 3 ? p : null; });
 check("D: Test-Push kam", !!pD && pD[2].title === "BYD HVS/HVM Manager: Test", pD ? J(pD[2]) : "");
+check("D: Test-Push steht nicht zusätzlich in Home Assistant", (await inHA("test")).length === 0);
 // Diagnose nach echten Pushes: Der Handy-Dienst trägt meist den Vornamen und darf nirgends drinstehen (Option, Attribute, Speicher)
 const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
 check("Diagnose: Warnungen drin, Name des Handys nirgends", diag.includes('"warnungen"') && !/testhandy/i.test(diag),

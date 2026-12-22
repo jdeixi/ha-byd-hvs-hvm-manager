@@ -880,18 +880,18 @@
      ],
      [
       741,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      741,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 44 %."
-     ],
-     [
-      741,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -979,18 +979,18 @@
      ],
      [
       741,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      741,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 44 %."
-     ],
-     [
-      741,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -1325,18 +1325,18 @@
      ],
      [
       381,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      381,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet („Entladen“ gewählt). Notstromreserve wieder 5 %, Akku 42 %."
-     ],
-     [
-      381,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -1415,18 +1415,18 @@
      ],
      [
       381,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      381,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (“Entladen” selected). Backup reserve back to 5 %, battery 42 %."
-     ],
-     [
-      381,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -6088,18 +6088,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -6174,18 +6174,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -6758,18 +6758,18 @@
      ],
      [
       1350,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1350,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen), aber der Speicher-Steuermodus steht noch auf „block_discharging“ – das Entladen ist weiter gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
-     ],
-     [
-      1350,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ],
      [
       1350,
@@ -7098,18 +7098,18 @@
      ],
      [
       1350,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1350,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up), but the storage control mode is still on “block_discharging” – discharging is still blocked. Check the inverter or fronius_modbus; retrying every 5 minutes."
-     ],
-     [
-      1350,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ],
      [
       1350,
@@ -7425,18 +7425,18 @@
      ],
      [
       604,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      604,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      604,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -7511,18 +7511,18 @@
      ],
      [
       604,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      604,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 60 %."
-     ],
-     [
-      604,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -7639,18 +7639,18 @@
      ],
      [
       848,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      848,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 50 %."
-     ],
-     [
-      848,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -7716,18 +7716,18 @@
      ],
      [
       848,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      848,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 50 %."
-     ],
-     [
-      848,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -8359,18 +8359,18 @@
      ],
      [
       2404,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2404,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit während eines Neustarts abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      2404,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -8445,18 +8445,18 @@
      ],
      [
       2404,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2404,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time ran out during a restart). Discharge block released. Battery 60 %."
-     ],
-     [
-      2404,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -8563,18 +8563,18 @@
      ],
      [
       601,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      601,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet („Entladen“ gewählt). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -8640,18 +8640,18 @@
      ],
      [
       601,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      601,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (“Entladen” selected). Discharge block released. Battery 60 %."
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9456,18 +9456,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "Für „Halten über Entladesperre“ ist die Entität „Speicher-Steuermodus“ nicht eingetragen."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9495,18 +9495,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "For “Hold via discharge block” the entity “Storage control mode” is not set."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9575,18 +9575,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "Der Speicher-Steuermodus ist nicht lesbar (unavailable). Läuft fronius_modbus?"
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9614,18 +9614,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "The storage control mode cannot be read (unavailable). Is fronius_modbus running?"
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9691,18 +9691,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "Der Speicher-Steuermodus kennt die Option „block_discharging“ nicht."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9730,18 +9730,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "The storage control mode does not know the option “block_discharging”."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9805,18 +9805,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "Der Helfer für den Merker „hält über Entladesperre“ fehlt (input_boolean.akku_halten_sperre_eingriff) – in der Karte unter „Helfer anlegen“."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9843,18 +9843,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "The helper for the flag “holding via discharge block” is missing (input_boolean.akku_halten_sperre_eingriff) – see “Create helpers” in the card."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9914,18 +9914,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "„Halten bis“ (02.12. 15:33) liegt nicht in der Zukunft."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -9953,18 +9953,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "“Hold until” (02 Dec 15:33) is not in the future."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -10080,18 +10080,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -10167,18 +10167,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -10299,18 +10299,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -10390,18 +10390,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -10938,18 +10938,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -11019,18 +11019,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -11239,18 +11239,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -11408,18 +11408,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -11563,18 +11563,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -11677,18 +11677,18 @@
      ],
      [
       1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 59 %."
-     ],
-     [
-      1200,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -12116,18 +12116,18 @@
      ],
      [
       720,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      720,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 44 %."
-     ],
-     [
-      720,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -12202,18 +12202,18 @@
      ],
      [
       720,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      720,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 44 %."
-     ],
-     [
-      720,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -12958,18 +12958,18 @@
      ],
      [
       1203,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1203,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      1203,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -13044,18 +13044,18 @@
      ],
      [
       1203,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1203,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      1203,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -13171,18 +13171,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -13257,18 +13257,18 @@
      ],
      [
       1204,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1204,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      1204,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14236,18 +14236,18 @@
      ],
      [
       808,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      808,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 50 %."
-     ],
-     [
-      808,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14322,18 +14322,18 @@
      ],
      [
       808,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      808,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 50 %."
-     ],
-     [
-      808,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14450,18 +14450,18 @@
      ],
      [
       813,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      813,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 50 %."
-     ],
-     [
-      813,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14536,18 +14536,18 @@
      ],
      [
       813,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      813,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 50 %."
-     ],
-     [
-      813,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14664,18 +14664,18 @@
      ],
      [
       814,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      814,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 50 %."
-     ],
-     [
-      814,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14750,18 +14750,18 @@
      ],
      [
       814,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      814,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 50 %."
-     ],
-     [
-      814,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14878,18 +14878,18 @@
      ],
      [
       815,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      815,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 50 %."
-     ],
-     [
-      815,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -14964,18 +14964,18 @@
      ],
      [
       815,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      815,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 50 %."
-     ],
-     [
-      815,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17344,18 +17344,18 @@
      ],
      [
       270,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      270,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt – der Wechselrichter gibt den Akku im Notstrom frei). Notstromreserve wieder 5 %, Akku 60 %."
-     ],
-     [
-      270,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17434,18 +17434,18 @@
      ],
      [
       270,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      270,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected – the inverter releases the battery in backup operation). Backup reserve back to 5 %, battery 60 %."
-     ],
-     [
-      270,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17561,18 +17561,18 @@
      ],
      [
       244,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      244,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      244,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17648,18 +17648,18 @@
      ],
      [
       244,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      244,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected). Discharge block released. Battery 60 %."
-     ],
-     [
-      244,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17776,18 +17776,18 @@
      ],
      [
       1800,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1800,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit während eines Neustarts abgelaufen). Notstromreserve wieder 5 %, Akku 58 %."
-     ],
-     [
-      1800,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -17866,18 +17866,18 @@
      ],
      [
       1800,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1800,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time ran out during a restart). Backup reserve back to 5 %, battery 58 %."
-     ],
-     [
-      1800,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18307,18 +18307,18 @@
      ],
      [
       304,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      304,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 60 %."
-     ],
-     [
-      304,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18393,18 +18393,18 @@
      ],
      [
       304,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      304,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 60 %."
-     ],
-     [
-      304,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18530,18 +18530,18 @@
      ],
      [
       321,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      321,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 41 %."
-     ],
-     [
-      321,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18629,18 +18629,18 @@
      ],
      [
       321,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      321,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 41 %."
-     ],
-     [
-      321,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18701,18 +18701,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "„Halten bis“ (02.12. 15:35) liegt nicht in der Zukunft."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18740,18 +18740,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "“Hold until” (02 Dec 15:35) is not in the future."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18806,18 +18806,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Akku – Laden & Halten nicht gestartet",
       "„Halten bis“ (02.12. 15:35) liegt nicht in der Zukunft."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -18845,18 +18845,18 @@
     "spur": [
      [
       60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      60,
       "meldung",
       "fehler",
       null,
       "Battery – charge & hold not started",
       "“Hold until” (02 Dec 15:35) is not in the future."
-     ],
-     [
-      60,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -21539,6 +21539,13 @@
      ],
      [
       2700,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2700,
       "meldung",
       "ende",
       null,
@@ -21546,13 +21553,6 @@
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 50 %.",
       [],
       "/lovelace/akku?aks=hold"
-     ],
-     [
-      2700,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -21665,6 +21665,13 @@
      ],
      [
       2700,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2700,
       "meldung",
       "ende",
       null,
@@ -21672,13 +21679,6 @@
       "Ended (time is up). Backup reserve back to 5 %, battery 50 %.",
       [],
       "/lovelace/akku?aks=hold"
-     ],
-     [
-      2700,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -21808,18 +21808,18 @@
      ],
      [
       2700,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2700,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Notstromreserve wieder 5 %, Akku 50 %."
-     ],
-     [
-      2700,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -21922,18 +21922,18 @@
      ],
      [
       2700,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      2700,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Backup reserve back to 5 %, battery 50 %."
-     ],
-     [
-      2700,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -25950,18 +25950,18 @@
      ],
      [
       1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1233,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Zeit abgelaufen). Entladesperre gelöst. Akku 59 %."
-     ],
-     [
-      1233,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -26050,18 +26050,18 @@
      ],
      [
       1233,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1233,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (time is up). Discharge block released. Battery 59 %."
-     ],
-     [
-      1233,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -26401,18 +26401,18 @@
      ],
      [
       1230,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1230,
       "meldung",
       "ende",
       null,
       "Akku – Laden & Halten beendet",
       "Beendet (Stromausfall erkannt – der Wechselrichter gibt den Akku im Notstrom frei). Notstromreserve wieder 5 %, Akku 59 %."
-     ],
-     [
-      1230,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {
@@ -26491,18 +26491,18 @@
      ],
      [
       1230,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      1230,
       "meldung",
       "ende",
       null,
       "Battery – charge & hold ended",
       "Ended (power outage detected – the inverter releases the battery in backup operation). Backup reserve back to 5 %, battery 59 %."
-     ],
-     [
-      1230,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.halten",
-      {}
      ]
     ],
     "zustaende": {

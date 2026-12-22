@@ -26,7 +26,7 @@ Home Assistant (z. B. „Writing to the inverter failed“) beenden ihn nur, wo 
 hat. Eine nicht verfügbare Entität überspringt Home Assistant selbst ohne Fehler (gelesen in 2024.11.3 und 2026.12.0).
 Eine Meldung, die nicht ankommt, beendet keinen Lauf (sie geht dann in Home Assistant, wie bei den Warnungen). Antwortet
 der Meldedienst nicht, gilt das nach ``push.FRIST_LAUF_S`` Sekunden ebenso – bewusste Abweichung: Eine Automation wartet ohne Ende,
-und „auto“ steht oft erst im nächsten Lauf an (Z-119).
+und alle weiteren Läufe mit ihr (Z-119). Für alle anderen Dienste gibt es ebenfalls eine Frist (``_dienst``, Z-126).
 """
 
 from __future__ import annotations
@@ -55,6 +55,8 @@ from .push import FRIST_LAUF_S, async_push
 
 _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
+FRIST_DIENST_S = 45  # so lange darf ein Dienst brauchen, etwa ein Schreiben am Wechselrichter
+FRIST_SKRIPT_S = 60  # so lange wartet ein Ablauf auf das eigene Skript („Raten zurücksetzen“ ist in Sekunden fertig)
 try:  # voluptuous heißt ab 2026 intern probatio; beide Namen fangen
     import voluptuous as _vol
     _UNGUELTIG: tuple[type[BaseException], ...] = (_vol.Invalid,)
@@ -284,6 +286,14 @@ class Treiber:
         """(Name, Entität) für das Logbuch."""
         return self.NAME, None
 
+    def _offen_holen(self) -> list[Ausloeser]:
+        """Auslöser, die beim letzten Aushängen noch offen waren und vor „start“ drankommen."""
+        return []
+
+    def _entfaellt(self, a: Ausloeser) -> bool:
+        """Braucht es diesen Lauf nicht mehr, wenn er an der Reihe ist? (Die wartenden stehen in ``_schlange``.)"""
+        return False
+
     def _neu_einplanen(self) -> None:
         """Der eigene Schatten ist weg: Zeit-Auslöser nach den echten Zuständen planen, Vorlagen neu prüfen."""
 
@@ -366,6 +376,8 @@ class Treiber:
             return
         self.verbund.anmelden(self)
         self._einhaengen()
+        for a in self._offen_holen():
+            self.ausloesen(a)
         self.ausloesen(Ausloeser("start"))
         _LOGGER.info("%s läuft (Stufe %s, wirksam %s)", self.NAME, self.stufe, self.wirksam())
 
@@ -440,7 +452,10 @@ class Treiber:
     async def _abarbeiten(self, marke: object) -> None:
         try:
             while self._schlange and self.kern is not None and self._marke is marke:
-                a = self._aktuell = self._schlange.popleft()
+                a = self._schlange.popleft()
+                if self._entfaellt(a):
+                    continue
+                self._aktuell = a
                 self._im_lauf = True
                 try:
                     await self._lauf(a)
@@ -517,7 +532,7 @@ class Treiber:
         if s.entity_id:
             daten["entity_id"] = s.entity_id
         try:
-            await self.hass.services.async_call(domain, dienst, daten, blocking=True, context=ctx)
+            await self._dienst(domain, dienst, daten, ctx)
         except _KONFIGURATIONSFEHLER as err:
             _LOGGER.error("%s: %s (%s) – Lauf beendet", self.NAME, s.dienst, err)
             raise _Abbruch from err
@@ -532,6 +547,41 @@ class Treiber:
             _LOGGER.exception("%s: %s – Lauf beendet", self.NAME, s.dienst)
             raise _Abbruch from err
         return True
+
+    async def _dienst(self, domain: str, dienst: str, daten: dict[str, Any], ctx: Context) -> None:
+        """Einen Dienst rufen und auf ihn warten, aber nicht ohne Ende – sonst stünden alle weiteren Läufe (Z-126). Bewusste
+        Abweichung: Eine Automation wartet ohne Ende.
+
+        - Antwortet der Wechselrichter nicht, gilt der Aufruf nach ``FRIST_DIENST_S`` als gescheitert, und Wiederholung und
+          Warnung des Ablaufs greifen.
+        - Ein Skript läuft nach ``FRIST_SKRIPT_S`` weiter, nur der Ablauf wartet nicht mehr darauf."""
+        if domain != "script":
+            frist = asyncio.timeout(FRIST_DIENST_S)
+            try:
+                async with frist:
+                    await self.hass.services.async_call(domain, dienst, daten, blocking=True, context=ctx)
+            except TimeoutError as err:
+                if not frist.expired():
+                    raise
+                raise HomeAssistantError(f"keine Antwort nach {FRIST_DIENST_S:g} s") from err
+            return
+        task = self.hass.async_create_background_task(
+            self.hass.services.async_call(domain, dienst, daten, blocking=True, context=ctx), f"{DOMAIN}_skript")
+        try:
+            await asyncio.wait({task}, timeout=FRIST_SKRIPT_S)
+        except asyncio.CancelledError:  # der Lauf wird angehalten: das Skript auch, wie bisher
+            task.cancel()
+            raise
+        if task.done():
+            task.result()
+            return
+        _LOGGER.info("%s: %s.%s läuft nach %s s noch – es geht ohne Warten weiter", self.NAME, domain, dienst, FRIST_SKRIPT_S)
+
+        def fertig(t: asyncio.Task) -> None:
+            if not t.cancelled() and (err := t.exception()) is not None:
+                _LOGGER.warning("%s: %s.%s endete mit einem Fehler (%s)", self.NAME, domain, dienst, err)
+
+        task.add_done_callback(fertig)
 
     def _wuerde(self, s: Aufruf) -> str:
         de = sprache(self.hass.config.language) == "de"

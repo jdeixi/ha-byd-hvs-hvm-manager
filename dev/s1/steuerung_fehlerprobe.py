@@ -1,5 +1,5 @@
 """Fehlerprobe für S-1 „Akku-Steuerung“ – der Block „Leistung“ (ab Blueprint v1.44.6, B-083), der Rückfall-Hinweis
-(ab v1.47.0, B-073) und der Handbetrieb (ab v1.56.0, B-118).
+(ab v1.47.0, B-073), der Handbetrieb (ab v1.56.0, B-118) und „erst Wechselrichter, dann Meldung“ (ab v1.73.2, B-175/B-176).
 
   python3 dev/s1/steuerung_fehlerprobe.py            alle Änderungen
   FP_TEIL=2/4 python3 dev/s1/steuerung_fehlerprobe.py nur jede vierte, ab der dritten (zum Aufteilen auf mehrere Läufe)
@@ -136,6 +136,24 @@ M = [
   'yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=soll, modus=modus))'),
  ('yield from self._leistung(w, a, gesperrt, hand)', 'yield from self._leistung(w, a, gesperrt)'),
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
+ # B-175 (ab 1.73.2): „auto“ vor der Meldung, nur solange der beendete Modus noch eingestellt ist
+ ('if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'if False:'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) == o.laden:'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) == o.entladen:'),
+ ('w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):', 'w.zustand(r.steuermodus) != o.auto:'),
+ ('                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)\n            direkt_gesperrt',
+  '                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=False)\n            direkt_gesperrt'),
+ # B-175: was eine andere Funktion seither gestellt hat, bleibt
+ ('and not sperre_bleibt and not seither_gestellt:', 'and not sperre_bleibt:'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (a.id == "modus" and a.user_id is None'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None'),
+ ('and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")', 'and ist not in (o.auto,)'),
+ ('and seit is not None and gestellt is not None and gestellt > seit)', ')'),
+ # B-176: Bedingung vor dem Einreihen
+ ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return True or (len(self.e.erlaubt) > 0'),
+ ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
+ ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id not in ("einstellung", "direkt") and (len(self.e.erlaubt) > 0'),
 ]
 
 GLEICHWERTIG = {
@@ -153,6 +171,10 @@ GLEICHWERTIG = {
  # B-118: rf_korrektur ohne „not hand“ ändert nichts – im Handbetrieb setzt der Abgleich bei Prüfung/Start nichts, also
  # gilt rf_gesetzt nie (der Steuermodus steht dann nicht auf rf_soll, sonst gäbe es nichts zu korrigieren)
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
+ # B-175: Prüfung und Neustart korrigieren bei „Automatik“ nur „Laden“ und „Entladen“ – die schließt die nächste Zeile aus
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None'),
+ # B-176: „einstellung“ (Ziel, Höchstdauer) kommt beim Verbindungsabbruch nicht vor; ein Lauf ohne Sperre tut nichts
+ ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
 }
 
 if __name__ == "__main__":

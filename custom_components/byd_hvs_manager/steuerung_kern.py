@@ -1,7 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.56.0 (zuletzt
-geändert in ``ef3ce93``: Handbetrieb, B-118; davor ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.73.2 (zuletzt
+geändert: am Ende erst der Wechselrichter, dann die Meldung, B-175, und Bedingung vor dem Einreihen, B-176; davor
+``ef3ce93``: Handbetrieb, B-118; ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur
 zurückfällt, B-073; ``4f8ae10``: Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
 fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
 wird, sekundengenau (S-1).
@@ -19,9 +20,6 @@ wahr), die Uhrzeit des Endes, der Start und alle 5 Minuten. Läufe nacheinander 
   beendete nur den inneren Block – in keinem Szenario sichtbar.
 - Die Vorlagen-Auslöser übernehmen beim Start ihren Wert, ohne auszulösen (wie Home Assistant). Der alte Prüfstand
   begann mit „falsch“.
-- Läufe „einstellung“ und „direkt“ kommen nur in die Schlange, wenn die Sperre für Benutzer greifen kann (``wirkt``). Der
-  Blueprint startet sie immer, sie enden dann ohne Wirkung. Bricht die Verbindung zum Wechselrichter öfter ab, während ein
-  Lauf wartet, füllten sie die 10 Plätze, und ein neuer Akku-Modus ginge verloren.
 - Was mit Meldungen passiert, die nicht ankommen, entscheidet der Treiber (siehe steuerung.py), nicht dieser Ablauf.
 """
 
@@ -180,8 +178,10 @@ class Grundsteuerung:
         return [Ausloeser(lid, entity_id, alt, neu, name, user_id) for lid, ids in gruppen if entity_id in ids]
 
     def wirkt(self, a: Ausloeser) -> bool:
-        """„einstellung“ und „direkt“ tun nur etwas, wenn die Sperre für Benutzer greifen kann. Sonst braucht es keinen Lauf."""
-        return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0 and a.user_id is not None
+        """Bedingung des Blueprints ab 1.73.2 (B-176), geprüft vor dem Einreihen: „einstellung“ und „direkt“ braucht nur die Sperre
+        für Benutzer. Bricht die Verbindung zum Wechselrichter öfter ab, während ein Lauf wartet, füllten sie sonst die 10
+        Plätze, und ein neuer Akku-Modus ginge verloren."""
+        return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0 and a.neu is not None and a.user_id is not None
                                                          and a.user_id not in self.e.erlaubt)
 
     def _vorlagen_werte(self, w: Welt) -> list[bool]:
@@ -211,6 +211,11 @@ class Grundsteuerung:
 
     def _ziel_erreicht(self, w: Welt) -> bool:
         return any(self._vorlagen_werte(w))
+
+    def passt(self, w: Welt) -> bool:
+        """Steht der Steuermodus so, wie es der Akku-Modus verlangt?"""
+        o = self.o
+        return w.zustand(self.r.steuermodus) == {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(w.zustand(self.r.modus))
 
     def _melde(self, anlass: str, titel: str, text: str) -> Meldung:
         return Meldung(anlass, titel, text)
@@ -269,6 +274,11 @@ class Grundsteuerung:
                 else:
                     yield self._log(t["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
             yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
+            # ab 1.73.2 (B-175): den Steuermodus gleich hier auf „auto“, vor der Meldung. Der Abgleich nach dem Wechsel auf
+            # „Automatik“ ist ein eigener Lauf und wartet, bis dieser fertig ist – so lange lüde oder entlüde der Akku weiter.
+            # Nur, solange noch der beendete Modus eingestellt ist. Kontrolle, Wiederholung und Skript macht der Abgleich.
+            if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen):
+                yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)
             direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren
             text = t["ende"].format(war=war, grund=grund, soc=runden(w.zustand(r.soc), "?"),
                                     rest=t["ende_gesperrt"] if direkt_gesperrt else t["ende_auto"])
@@ -302,10 +312,17 @@ class Grundsteuerung:
             # mit „auto“ überschreiben
             sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and ist == o.sperren and self._an(w, r.halten)
                              and self._an(w, r.merker))
+            # ab 1.73.2 (B-175): Musste dieser Lauf auf eine langsame Meldung warten, steht der Steuermodus schon auf „auto“, und
+            # eine andere Funktion (Ladesperre, Lade-Grenze, Bremse) kann ihn seither gestellt haben. Dann nicht überschreiben –
+            # außer ein Mensch hat „Automatik“ selbst gewählt.
+            gestellt = w.geaendert(r.steuermodus)
+            seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.user_id is None
+                                and ist not in (o.auto, o.laden, o.entladen, "unavailable", "unknown", "")
+                                and seit is not None and gestellt is not None and gestellt > seit)
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
             if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
                 yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=ist, modus=modus))
-            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt:
+            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt:
                 # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
                 i = 0
                 while True:

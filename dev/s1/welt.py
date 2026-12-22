@@ -62,7 +62,7 @@ class Welt:
 
     def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
                  halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None,
-                 rueckfall=(), verloren=()):
+                 rueckfall=(), verloren=(), meldung_s=0):
         self.now = T0
         self.soc = soc
         self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
@@ -76,6 +76,7 @@ class Welt:
         # verloren = [(von, bis)] – Schreiben des Steuermodus geht ohne Fehler verloren, er ist dabei 2 s „unavailable“
         self.rueckfall = [(_zeit(a), _zeit(b), int(n), str(v)) for a, b, n, v in rueckfall]
         self.verloren = [(_zeit(a), _zeit(b)) for a, b in verloren]
+        self.meldung_s = meldung_s  # ab 1.73.2 (B-175): so lange braucht der Meldedienst (Sekunden), der Lauf wartet darauf
         self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
         self.gone = [(_zeit(a), _zeit(b)) for a, b in gone]
         self.drop_template = [(_zeit(a), _zeit(b)) for a, b in drop_template]
@@ -290,7 +291,7 @@ class KernAusfuehrer:
         self.kern.vorlagen_start(self.kw)
 
     def auf_zustand(self, e, old, new, user):
-        return [{"a": a} for a in self.kern.ausloeser_zustand(e, old, new, e, user)]
+        return [{"a": a} for a in self.kern.ausloeser_zustand(e, old, new, e, user) if self.kern.wirkt(a)]
 
     def vorlagen(self, drop):
         aus = self.kern.ausloeser_vorlagen(self.kw)
@@ -327,6 +328,8 @@ class KernAusfuehrer:
                     yield 1
             elif isinstance(req, A.Meldung):
                 self.welt.melde(req.anlass, req.titel, req.text)
+                for _ in range(self.welt.meldung_s):
+                    yield 1
             elif isinstance(req, A.Logbuch):
                 self.welt.logbuch(req.name, req.text, req.entity_id)
             else:
@@ -443,7 +446,12 @@ class BlueprintAusfuehrer:
                 continue
             ids = t["entity_id"] if isinstance(t["entity_id"], list) else [t["entity_id"]]
             if e in ids:
-                out.append({"id": t["id"], "entity_id": e, "from_state": frm, "to_state": to})
+                trig = {"id": t["id"], "entity_id": e, "from_state": frm, "to_state": to}
+                if self.BLUE.get("conditions"):  # ab 1.73.2 (B-176): geprüft vor dem Einreihen
+                    ctx = self.base_ctx(trig)
+                    if not all(self.cond(c, ctx) for c in self.BLUE["conditions"]):
+                        continue
+                out.append(trig)
         return out
 
     def vorlagen(self, drop):
@@ -478,7 +486,9 @@ class BlueprintAusfuehrer:
             soll = c["state"] if isinstance(c["state"], list) else [c["state"]]  # Liste: einer davon (Blueprint ab 1.73.0)
             return self.welt.st.get(c["entity_id"]) in soll
         if k == "not":
-            return not all(self.cond(x, ctx) for x in c["conditions"])
+            return not any(self.cond(x, ctx) for x in c["conditions"])  # wie HA: keine davon ist wahr
+        if k == "or":
+            return any(self.cond(x, ctx) for x in c["conditions"])
         raise AssertionError("Bedingung " + k)
 
     def seq(self, seq, ctx):
@@ -530,6 +540,8 @@ class BlueprintAusfuehrer:
                     self.welt.logbuch(data["name"], data["message"], data.get("entity_id"))
                 elif a.startswith("notify."):
                     self.welt.melde(data.get("anlass"), data.get("title"), data.get("message"))
+                    for _ in range(self.welt.meldung_s):
+                        yield 1
                 else:
                     try:
                         self.welt.dienst(a, ent, data)

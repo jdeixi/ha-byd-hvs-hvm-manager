@@ -173,6 +173,8 @@ mit, schicken aber nichts.
 2. Zellwarnung und Frühwarnung auf **Aktiv** stellen → **OK**.
 3. Am Gerät „BYD HVS/HVM Manager“ auf **Test-Push** drücken. Die Meldung muss ankommen.
 
+Eine echte Warnung steht zusätzlich als Meldung in Home Assistant (Glocke), falls das Handy gerade nicht erreichbar ist.
+
 | Zellwarnung meldet | Vorgabe |
 |---|---|
 | eine Zelle ist zu tief | unter 2,80 V, 1 Minute lang |
