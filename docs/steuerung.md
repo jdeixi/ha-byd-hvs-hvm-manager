@@ -193,8 +193,14 @@ und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zu
 Wechselrichter auf Automatik. Beide Anzeigen gibt es genauso beim Entladen: „Würde bis 20 % entladen“ und „Der
 Wechselrichter entlädt den Akku weiter“.
 
+**Mehrere Wechselrichter?** Ohne das Skript `script.reset_charging` stellt **Zurücksetzen** nur um, wenn es genau einen
+Speicher-Steuermodus gibt. Sonst sagt die Karte, dass du ihn am richtigen Wechselrichter von Hand auf `auto` stellen
+sollst. Auch die Warnung kommt dann nur, wenn die Register-Sensoren in der Karte eingetragen sind (`storctl_entity`,
+`outwrte_entity`, `inwrte_entity`).
+
 **„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
-oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter.
+oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter. Steht der Akku-Modus dabei auf „Laden aus
+Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn auf „Automatik“ zurückstellst.
 
 Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“ und im Fahrplan
 „Zeitplan lädt bis …“, auch wenn niemand lädt.

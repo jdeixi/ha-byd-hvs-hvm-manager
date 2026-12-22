@@ -189,8 +189,13 @@ and 2.0 is only observing. Then nothing ends the charging, not even at the targe
 inverter to automatic. Both also exist for discharging: "Would discharge to 20 %" and "The inverter keeps discharging the
 battery".
 
+**Several inverters?** Without the script `script.reset_charging`, **Reset** only switches if there is exactly one storage
+control mode. Otherwise the card asks you to set it to `auto` by hand on the right inverter. The warning then also needs the
+register sensors in the card configuration (`storctl_entity`, `outwrte_entity`, `inwrte_entity`).
+
 **"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
-control is only observing or is off. Holding only starts after charging, so the curve keeps falling.
+control is only observing or is off. Holding only starts after charging, so the curve keeps falling. If the battery mode is
+on "Charge from grid" or "Discharge" meanwhile, the schedule skips its slots until you set it back to "Automatic".
 
 Only administrators see these three. Other users still read "The battery is charging from the grid" and, in the timeline,
 "Schedule charges to …", even if nothing charges.

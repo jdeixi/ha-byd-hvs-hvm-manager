@@ -23,13 +23,17 @@ Neu:
   ausschaltest und 2.0 nur beobachtet. Dann beendet das Laden niemand. „Zurücksetzen“ in der Karte beendet es. Beide Anzeigen
   gibt es genauso beim Entladen.
 - „Laden & Halten“ und der Zeitplan halten erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter
-  fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“.
+  fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“. Steht der Akku-Modus dabei auf „Laden aus Netz“
+  oder „Entladen“, setzt der Zeitplan aus, bis du ihn zurückstellst.
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
 - Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
-- Die Regeln der Steuerung sind gleich geblieben. Einen Fehler im Ablauf behebt der nächste Punkt.
+- „Zurücksetzen“ in der Karte geht auch ohne das Skript `script.reset_charging`: Gibt es genau einen Speicher-Steuermodus,
+  stellt die Karte ihn auf „auto“. Bei mehreren Wechselrichtern rät sie nicht, sondern bittet dich, ihn am richtigen von
+  Hand umzustellen.
+- Die Regeln der Steuerung sind gleich geblieben. Ein Fehler im Ablauf ist behoben, siehe unten.
 
 Anleitung:
 
