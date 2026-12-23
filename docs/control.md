@@ -211,7 +211,8 @@ akku:
 **"Schedule until … (does not charge at the moment)"** in the timeline means: the schedule would charge, but the battery
 control is only observing or is off. Holding only starts after charging, so the curve keeps falling. If you or a full charge
 set the battery mode to "Charge from grid" or "Discharge" meanwhile, the schedule skips its slots until you set it back to
-"Automatic". Charge & hold resets it by itself at the end.
+"Automatic". Charge & hold resets it by itself at the end. If the schedule is expected to skip the next slot, its status line
+gives the reason.
 
 Only administrators see these three. Other users still read "The battery is charging from the grid" and, in the timeline,
 "Schedule charges to …", even if nothing charges.

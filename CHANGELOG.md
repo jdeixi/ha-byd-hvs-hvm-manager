@@ -26,14 +26,21 @@ Neu:
 - „Laden & Halten“ und der Zeitplan halten erst nach dem Laden. Lädt niemand, zeichnet der Fahrplan den Akku deshalb weiter
   fallend. Beim Zeitplan steht dort „Zeitplan bis … (lädt derzeit nicht)“. Steht der Akku-Modus dabei von Hand oder durch ein
   Vollladen auf „Laden aus Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn zurückstellst.
+- Lädt der Wechselrichter weiter, ohne dass ihn jemand steuert, steigt die Kurve im Fahrplan bis 100 % (wenn die Karte die
+  Akkugröße kennt).
 - Ist ein Vollladen fällig, aber niemand würde laden, steht dort „Vollladen fällig (lädt derzeit nicht)“ statt einer Uhrzeit.
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
 - Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
+- Zeitplan: Setzt er das nächste Zeitfenster voraussichtlich aus, steht das jetzt auch in seiner Statuszeile, etwa „setzt morgen
+  um 02:00 voraussichtlich aus: Vollladen ist fällig“. Bisher stand dort „startet morgen um 02:00“. Ohne Solarprognose nennt
+  „Demnächst“ jetzt auch Gründe dafür, soweit die Karte sie ohne Prognose kennt.
 - „Zurücksetzen“ in der Karte geht auch ohne das Skript `script.reset_charging`: Gibt es genau einen Speicher-Steuermodus,
   stellt die Karte ihn auf „auto“. Bei mehreren rät sie nicht: Mit eingetragenen Register-Sensoren bittet sie dich, ihn am
   richtigen Wechselrichter von Hand umzustellen. Ohne diese Sensoren merkt sie nicht, dass noch einer lädt.
+- „Alles zurücksetzen“ sagt bei mehreren Wechselrichtern nicht mehr „der Wechselrichter steht schon auf Automatik“, wenn die
+  Karte es nicht wissen kann. Dasselbe gilt, wenn gerade eine Bremse oder die Kalibrierhilfe eingreift.
 - Dashboard „BYD Akku“: Im Formular steht „Energiefluss“ jetzt auch ganz oben bei „Beim Öffnen“ zur Wahl. Außerdem zählt der
   gewählte Start-Reiter nun auf jedem Gerät. Bisher tat er das nicht mehr, sobald dort einmal ein Reiter angetippt war.
   Danach merkt sich jedes Gerät wieder den zuletzt angetippten Reiter, bei mehreren Dashboards für jedes einzeln. Hast du
@@ -99,8 +106,9 @@ Geändert:
   mehr zeigen.
 - PV-Auswertung, Akku: Die 24-Stunden-Kurve kommt auch, wenn der Ladestand-Sensor anders heißt als üblich.
 - Liegen die Vorlagen (Blueprints) von 1.x noch in Home Assistant, kann die Karte „Blueprints älter als das Paket“ melden.
-  Wichtig ist das nur, wenn du sie noch benutzt: Läuft bei dir noch der Wochenbericht aus 1.x, drücke in der Akku-Steuerung
-  „Blueprints aktualisieren“, sonst zählt er wie bisher. Benutzt du keine mehr, blende den Hinweis aus.
+  Wichtig ist das nur, wenn du sie noch benutzt: Läuft bei dir noch der Wochenbericht, die Akku-Steuerung oder „Laden &
+  Halten“ aus 1.x, drücke in der Akku-Steuerung „Blueprints aktualisieren“, sonst laufen sie wie bisher. Benutzt du keine
+  mehr, blende den Hinweis aus.
 - Karte „PV-Energiefluss“ 0.3.1: Kennt dein Akku nur ganze Prozent, steht dort „63 %“ statt „63,0 %“. Beim Zurückspulen
   stehen Zehntel nur, wenn der Sensor selbst sie liefert.
 - Karten „PV-Energiefluss“ und „Wohin geht der Strom?“ (0.1.1): Ein winziger Rundungsrest unter null stand als „−-0,0“

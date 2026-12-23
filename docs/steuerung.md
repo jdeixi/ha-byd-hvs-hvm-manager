@@ -216,7 +216,8 @@ akku:
 **„Zeitplan bis … (lädt derzeit nicht)“** im Fahrplan heißt: Der Zeitplan würde laden, aber die Akku-Steuerung beobachtet nur
 oder ist aus. Gehalten wird erst nach dem Laden, darum fällt die Kurve weiter. Steht der Akku-Modus dabei von Hand oder durch
 ein Vollladen auf „Laden aus Netz“ oder „Entladen“, setzt der Zeitplan aus, bis du ihn auf „Automatik“ zurückstellst.
-„Laden & Halten“ stellt ihn am Ende selbst zurück.
+„Laden & Halten“ stellt ihn am Ende selbst zurück. Setzt der Zeitplan das nächste Zeitfenster voraussichtlich aus, nennt
+seine Statuszeile den Grund.
 
 Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der Akku lädt aus dem Netz“ und im Fahrplan
 „Zeitplan lädt bis …“, auch wenn niemand lädt.
