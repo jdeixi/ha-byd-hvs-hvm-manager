@@ -1,5 +1,7 @@
 # Änderungen
 
+## 2.0.0b19 (in Arbeit)
+
 ## 2.0.0b18 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
