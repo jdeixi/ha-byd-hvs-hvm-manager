@@ -67,7 +67,19 @@ async function steuerung() {
   const e = await karte("akku-steuerung-neo3-card", STEUERUNG, anlage({ stufen, log: melden })); if (!e._gut) return; const S = e._mot; await bis(() => S._rvWarn); await neuZeichnen(e, anlage({ stufen, log: melden }));
   const it = (k) => eins(e, `.it[data-w=${k}]`), weg = F.filter((k) => !it(k)); check("Steuerung: jede Automatik der bisherigen Karte steht da", !weg.length, `es fehlen ${weg.join(", ")}`);
   check("Steuerung: Name und Beschreibung", F.every((k) => it(k) && S._t(`d.${k}`) !== `d.${k}` && [S._fnName(k), S._t(`d.${k}`)].every((x) => it(k).textContent.includes(x))), "kommen nicht mehr aus der bisherigen Karte");
-  check("Steuerung: Stufe „Aktiv“, „Nur beobachten“, „Aus“", !!eins(e, ".it.on[data-w=zp]") && !!eins(e, ".it.obs[data-w=res]") && !!eins(e, ".it.off[data-w=winter]"), "die Werte von _fnStage haben sich geändert");
+  // Gruppen nach dem, was wirklich geschieht. In dieser Anlage gibt es weder 2.0 noch Automationen, darum greift nichts ein, auch nicht auf „Aktiv“
+  const kopf = (g) => text(e, `.gr.${g} h4`), satz = (g) => !!eins(e, `.gr.${g}>p:not(.mu)`), lage = async (auto) => { if (auto) S._autoState = auto; else delete S._autoState; e._zeichne(); await warte(0); }, wo = (k) => ["on", "obs", "off", "unk"].find((g) => eins(e, `.gr.${g} .it.${g}[data-w=${k}]`));
+  check("Steuerung: ohne Automation greift nichts ein, auch nicht auf „Aktiv“", S._autoState("zp").s === "none" && wo("zp") === "off" && kopf("on") === "Greift ein 0", `Zeitplan steht unter „${wo("zp")}“, Überschrift „${kopf("on")}“`);
+  await lage(() => ({ s: "ok" })); check("Steuerung: Stufe „Aktiv“, „Nur beobachten“, „Aus“", wo("zp") === "on" && wo("res") === "obs" && wo("winter") === "off" && kopf("on") === "Greift ein 1" && satz("on") && satz("obs"), "die Werte von _fnStage haben sich geändert");
+  for (const [s, zp, res, x] of [["fbm_observe", "obs", "obs"], ["fbm_unchecked", "obs", "obs"], ["fbm_inv_obs", "obs", "obs"], ["fbm_old", "obs", "obs", { ids: [] }], ["fbm_old", "on", "obs", { ids: ["automation.alt"] }], ["dup", "on", "obs"], ["fbm_conflict", "on", "obs"], ["none_ka", "on", "obs"], ["fbm_off", "off", "off"], ["fbm_unloaded", "off", "off"], ["fbm_notready", "off", "off"], ["fbm_inv", "off", "off"], ["off", "off", "off"], ["unavail", "off", "off"]]) {
+    await lage(() => ({ s, bp: "beispiel", ids: [], ...x })); check(`Steuerung: Gruppe bei „${s}“${x ? ` mit ${x.ids.length} alten Automationen` : ""}`, wo("zp") === zp && wo("res") === res && wo("winter") === "off", `Zeitplan (Aktiv) unter „${wo("zp")}“ statt „${zp}“, Reserve (beobachten) unter „${wo("res")}“ statt „${res}“`); }
+  // ohne Auskunft (kein Admin, noch keine Antwort) oder wenn 2.0 einen anderen Helfer liest: Stufe zeigen, aber keine Wirkung behaupten
+  for (const [n, f] of [["keine Auskunft", () => null], ["fbm_helper", () => ({ s: "fbm_helper", bp: "beispiel", ids: [] })]]) { await lage(f); check(`Steuerung: ${n}: „Aktiv“ statt „Greift ein“, kein Satz zur Wirkung`, wo("zp") === "on" && kopf("on") === "Aktiv 1" && !satz("on") && !satz("obs"), `„${kopf("on")}“`); }
+  await lage(null);
+  // Satz der bisherigen Karte unter der Kurve
+  for (const [n, nt, laedt, soll] of [["ohne Prognose ja", { ok: false, at: 0 }, null, true], ["solange sie lädt nein", null, 1, false], ["mit Prognose nein", { ok: true, pv: new Map(), at: 0 }, null, false]]) {
+    const alt = [S._nt, S._ntBusy]; S._capAll = () => 10; S._fpSimNow = () => null; S._nt = nt; S._ntBusy = laedt; e._zeichne(); check(`Steuerung: „Ohne Verbrauchsprofil und Solarprognose …“ unter der Kurve: ${n}`, soll === (text(e, ".kurve>p") === S._t("fp.nofc")) && soll === !!eins(e, ".kurve>p"), text(e, ".kurve>p")); [S._nt, S._ntBusy] = alt; delete S._capAll; delete S._fpSimNow; }
+  e._zeichne();
   check("Steuerung: Warnung in der Statuszeile", !!eins(e, ".it[data-w=zp] small.wn") && text(e, ".it[data-w=zp] small").length > 5, "Zeitplan steht auf „Aktiv“ und hat keine Zeiten: Neo 3 zeigt den Hinweis nicht oder nicht als Warnung (Klasse warn am span in .prn)");
   check("Steuerung: Prüfstand mit Warnung", !!eins(e, ".wz [data-w=rev] small.wn"), "eine Meldung „Achtung …“ im Logbuch färbt den Prüfstand nicht (Klasse bad am span in .prn)");
   check("Steuerung: Satz, Besitzer, Eingriffe", text(e, ".jetzt h2").length > 3 && alle(e, ".ow > *").length === S._owners().length && alle(e, ".gk").length > 0);
@@ -118,6 +130,15 @@ async function akku() {
   localStorage.setItem("akku-zellen-card:mm", JSON.stringify({ m: "off" })); A._mms = null; await neuZeichnen(e, anlage()); check("Akku: Balken ohne Tiefst- und Höchstwerte", balken() === n && !alle(e, ".mr .b.mm").length && [".b.bad", ".b.warn", ".b.hi"].every((s) => eins(e, `.mr ${s}`))); localStorage.removeItem("akku-zellen-card:mm");
 }
 
+/* Home Assistant hängt eine Seite nach fünf Minuten im Hintergrund aus und danach dasselbe Element wieder ein. Stand im Fenster eines Moduls ein
+   früherer Tag, ist das Fenster dann weg, gilt aber weiter als offen: Die Seite darf nicht auf dem alten Stand stehen bleiben */
+async function akkuWieder() {
+  const e = await karte("akku-neo3-card", AKKU, anlage()); if (!e._gut) return; const A = e._mot, vor = text(e, ".gross");
+  await tipp(e, "modul", "2"); A._rp = { day: "2026-10-05", idx: 0, samples: [{ t: JETZT - 864e5, soc: 40, p: -500, cv: Object.fromEntries(A._data().mods.map((m) => [m.id, m.cv])), ct: {} }] }; e._zeichne(); check("Akku: ein Tag läuft im Fenster eines Moduls", !!A._rp && A._dlg.open);
+  const wirt = e.parentNode; e.remove(); await warte(0); wirt.append(e); await warte(0); A._sig = ""; await neuZeichnen(e, anlage()); // _sig leer: ein neuer Wert ist da, erst dann baut die bisherige Karte neu auf
+  check("Akku: wieder eingehängt zeigt die Seite jetzt, nicht den Tag von vorher", !A._rp && text(e, ".gross") === vor, A._rp ? "der Tag spielt ohne Fenster weiter" : text(e, ".gross")); e.remove();
+}
+
 /* ---------- Reiter und Dashboard ---------- */
 /* Kartenfabrik von Home Assistant, soweit die Reiterkarte sie braucht: „Klassisch“ ist ein Stapel (vertical-stack) */
 globalThis.loadCardHelpers = async () => ({ createCardElement(c) { if (String(c.type).startsWith("custom:")) { const e = dok.createElement(c.type.slice(7)); e.setConfig(c); return e; } const e = dok.createElement("div"), K = (c.cards || []).map((k) => this.createCardElement(k)); e.append(...K); Object.defineProperty(e, "hass", { set: (h) => { for (const k of K) k.hass = h; } }); return e; } });
@@ -135,7 +156,7 @@ async function dashboard() {
 }
 
 /* ---------- Lauf ---------- */
-for (const f of [steuerung, akku, reiter, dashboard]) try { await f(); } catch (e) { check(`${f.name} läuft durch`, false, (e && e.stack ? e.stack.split("\n").slice(0, 3).join(" ") : String(e))); }
+for (const f of [steuerung, akku, akkuWieder, reiter, dashboard]) try { await f(); } catch (e) { check(`${f.name} läuft durch`, false, (e && e.stack ? e.stack.split("\n").slice(0, 3).join(" ") : String(e))); }
 beobachte(null);
 for (const [t, M] of offen) for (const s of LISTE.motoren[t].selektoren || []) check(`${t}: Selektor ${s}`, !M.has(s), "trifft in der gezeichneten Karte nichts mehr. Neo 3 sucht genau diese Verbindung (Klasse und Attribut am selben Element, Teil im richtigen Rahmen)");
 for (const [k, da] of fragen) { const [t, s] = k.split("\t"); check(`Neo 3 fragt ${t} nach ${s}`, da, "in keinem der Zustände war etwas zu finden"); }

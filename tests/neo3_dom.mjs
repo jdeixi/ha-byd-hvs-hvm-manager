@@ -77,7 +77,7 @@ class Knoten extends Ziel {
   querySelector(s) { const O = lies(String(s)), r = suche(this, (e) => (trifft(e, O, this) ? e : null)); if (abfrage) abfrage(this, String(s), r ? 1 : 0); return r; }
   getElementById(id) { return this.querySelector(`[id="${id}"]`); }
   get textContent() { return this.__kinder.map((k) => (k.nodeType === 8 ? "" : k.textContent)).join(""); } set textContent(v) { for (const k of [...this.__kinder]) k.remove(); if (v != null && String(v)) this.append(new Text(v)); }
-  get innerHTML() { return this.__kinder.map((k) => k.outerHTML).join(""); } set innerHTML(v) { for (const k of [...this.__kinder]) k.remove(); parse(String(v ?? ""), this.localName === "template" ? this.content : this); }
+  get innerHTML() { return (this.localName === "template" ? this.content : this).__kinder.map((k) => k.outerHTML).join(""); } set innerHTML(v) { for (const k of [...this.__kinder]) k.remove(); parse(String(v ?? ""), this.localName === "template" ? this.content : this); }
   normalize() {}
 }
 class Text extends Knoten { constructor(v) { super(); this.nodeType = 3; this.nodeName = "#text"; this.data = String(v); } get textContent() { return this.data; } set textContent(v) { this.data = String(v); } get nodeValue() { return this.data; } set nodeValue(v) { this.data = String(v); } get outerHTML() { return this.parentNode && ROH.has(this.parentNode.localName) ? this.data : text(this.data); } cloneNode() { return new Text(this.data); } }

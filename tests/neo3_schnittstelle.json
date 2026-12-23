@@ -27,12 +27,13 @@
     },
     "akku-steuerung-neo-card": {
       "methoden": {
-        "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
+        "_autoRuns": 1, "_autoState": 2, "_capAll": 0, "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
       },
-      "felder": "_config _fn _fpMode _hs _nt",
+      "felder": "_config _fn _fpMode _hs _nt _ntBusy",
       "werte": {
         "_config": { "felder": "mode_entity soc_entity" },
         "_flowW": { "felder": "chg dis known" },
+        "_autoState": { "felder": "bp s" },
         "_fnStage": { "felder": "v" },
         "_fpPlan": { "felder": "run" },
         "_fpSimNow": { "aus": "aksFpSim", "felder": "pts" },
@@ -43,7 +44,7 @@
         "_nt": { "felder": "ok pv" },
         "_owners": { "felder": "cls k l o v" }
       },
-      "texte": "chk.ready_w pg.cells pg.grid pg.grid_charge pg.load pg.reserve stage.Aus d.zp d.full d.res d.brk d.charge_cap d.gr d.dis d.cal d.winter d.balance d.peaks d.feed_in",
+      "texte": "chk.ready_w fp.nofc pg.cells pg.grid pg.grid_charge pg.load pg.reserve stage.Aktiv stage.Aus d.zp d.full d.res d.brk d.charge_cap d.gr d.dis d.cal d.winter d.balance d.peaks d.feed_in",
       "funktionen": { "AKS_FN": "balance brk cal charge charge_cap dis eig feed_in full gr hold peaks res rev winter zp" },
       "ohne_thema": "charge eig hold rev",
       "setzt": { "layout": "page" },
@@ -92,6 +93,7 @@
     "N3Akku._reicht": { "C": "akku-steuerung-neo-card" }, "N3Akku._fluss": { "C": "akku-steuerung-neo-card" },
     "N3Akku._turm": { "D": "akku-neo-card:_data" },
     "N3Steuerung": { "this._mot": "akku-steuerung-neo-card" },
+    "N3Steuerung._wirkt": { "S": "akku-steuerung-neo-card" },
     "N3Steuerung._zeit": { "S": "akku-steuerung-neo-card", "X": "akku-steuerung-neo-card:_fpSimNow", "P": "akku-steuerung-neo-card:_fpPlan", "soon": "akku-steuerung-neo-card:_fpSoon" },
     "n3Reiter": { "this": "reiter-neo-card", "super": "reiter-neo-card" },
     "N3Dashboard": { "D": "ll-strategy-dashboard-byd-akku:klasse" },

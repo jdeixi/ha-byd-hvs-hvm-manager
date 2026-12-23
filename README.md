@@ -119,8 +119,8 @@ Timeline, charging from the grid, charge & hold and cell protection on one page.
 
 A third view for battery, control and irradiance: the result on top, all values one tap deeper. You choose it
 [at the top right of the dashboard](docs/cards.md#neo-3-new-and-classic), the default is still "New". So far
-Neo 3 has been checked in Chrome on the computer, not yet on real phones and tablets and in the apps. Neo3 in the energy flow
-is something else.
+Neo 3 has been checked in Chrome on the computer, an earlier version ran on an iPad. Not yet on real phones and in the apps.
+Neo3 in the energy flow is something else.
 
 | Battery: how it is doing and where its energy comes from | Irradiance: a verdict for each roof area |
 |---|---|

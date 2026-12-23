@@ -369,8 +369,9 @@ which the battery was charged. In the energy flow, solar power in the battery is
 | Module numbers in the picture | Off (only for a module that stands out), On |
 | Cells | Distance from the middle, As before, Grey, Hide |
 
-Fill level and module numbers only exist with "Real picture" and "Drawing". Only there can you tap modules and head, too.
-With "Per module" the line of the reserve is missing, with "No picture" also the fill colour.
+Fill level and module numbers only exist with "Real picture" and "Drawing". Only there can you tap modules and head in the
+picture, too. With "Per module" the line of the reserve is missing, with "No picture" also the fill colour. There is no real
+picture for LVS, it always shows the drawing.
 
 | Light mode | Three towers (HVM) |
 |---|---|
@@ -383,11 +384,14 @@ With "Per module" the line of the reserve is missing, with "No picture" also the
 - **Now:** what the battery is doing and who controls it.
 - **Step in:** "Charge from the grid" and "Charge & hold". To stop, you have to confirm with a second tap.
 - **Next:** the state of charge so far and the forecast for 24 hours. **Coming up** tells you what is due and when.
-- **Automations:** sorted by effect (steps in, observing only, off) or by topic. Tap a function to open it, there you can
-  view and change it.
+- **Automations:** sorted by effect (steps in, observing only, off) or by topic. What counts is what really happens: if a
+  function is set to "Active" in the card but to "Observe only" in 2.0, it is listed under "Observing only". The reason is
+  shown below it. Tap a function to open it, there you can view and change it.
 - **Tools:** check-up, manual mode, measure capacity and more. **Everything on one page** shows the usual control.
 
-These are the same functions, windows and confirmations as in "New", only arranged differently. Only admins can operate them.
+These are the same functions and windows as in "New", only arranged differently. The confirmations are the same, too, plus the
+second tap when you stop something. Only admins can operate them. Without admin rights Neo 3 shows only the stage that is set,
+not whether it has an effect.
 What each function does is described under [Battery control](control.md). The pictures there show "New".
 
 ### Neo 3: Irradiance
@@ -426,9 +430,9 @@ anywhere. "Hide" removes them on this device. "New" and "Classic" do not show th
 <img src="bilder/en/74-neo3-phone.png" width="720" alt="Battery, control and irradiance in Neo 3 on the phone">
 
 - **Languages:** German and English only. In any other language the three tabs are in English.
-- **Devices:** Neo 3 has been checked in Chrome on a computer, also at phone width, and looked at on an iPad. It has not been
-  checked specifically on real phones, in the apps and on wall displays yet. If something does not fit there, switch back to
-  "New".
+- **Devices:** Neo 3 has been checked in Chrome on a computer, also at phone width. An earlier version ran on an iPad. It
+  has not been checked specifically on real phones, in the apps and on wall displays yet. If something does not fit there,
+  switch back to "New".
 - **"Neo 3 does not fit the card version …":** below this note you see the usual card. Reload the page completely once
   (Ctrl+F5, Mac: Cmd+Shift+R). If the note stays, use "New".
 
@@ -670,8 +674,6 @@ or to enter shade and planned areas, use the code editor of the dashboard. The f
 type: custom:byd-akku
 akku:
   picture: drawing
-  control:
-    group_by: topic
 einstrahlung_karte:
   shade:
     West roof: { from: "11-01", to: "01-31" }  # month-day
@@ -698,6 +700,9 @@ einstrahlung_karte:
 | Key | Default | Meaning |
 |---|---|---|
 | `group_by` | `stage` | automations by effect (`stage`) or by topic (`topic`) |
+
+Only enter `control:` if you already have the "Control" tab. Otherwise a tab appears that reports missing helpers, in "New" as
+well.
 
 **Irradiance**, under `einstrahlung_karte:`
 

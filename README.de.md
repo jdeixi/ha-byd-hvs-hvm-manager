@@ -119,8 +119,8 @@ Fahrplan, Laden aus dem Netz, Laden & Halten und der Schutz der Zellen auf einer
 
 Eine dritte Ansicht für Akku, Steuerung und Einstrahlung: oben das Ergebnis, einen Tipp tiefer alle Werte. Du wählst sie
 [rechts oben im Dashboard](docs/karten.md#neo-3-neu-und-klassisch), Vorgabe bleibt „Neu“. Geprüft ist Neo 3
-bisher in Chrome am Computer, noch nicht auf echten Handys und Tablets und in den Apps. Neo3 beim Energiefluss ist etwas
-anderes.
+bisher in Chrome am Computer, eine frühere Fassung lief auf einem iPad. Auf echten Handys und in den Apps noch nicht. Neo3
+beim Energiefluss ist etwas anderes.
 
 | Akku: wie es ihm geht und woher sein Strom kommt | Einstrahlung: ein Urteil je Dachfläche |
 |---|---|

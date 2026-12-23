@@ -366,8 +366,9 @@ Tage, an denen geladen wurde. Im Energiefluss ist Sonnenstrom im Akku grün, hie
 | Modulnummern im Bild | Aus (nur bei einem auffälligen Modul), Ein |
 | Zellen | Abstand zur Mitte, Wie bisher, Grau, Ausblenden |
 
-Füllstand und Modulnummern gibt es nur mit „Echtes Bild“ und „Zeichnung“. Auch antippen kannst du Module und Kopf nur dort.
-Bei „Je Modul“ fehlt die Linie der Reserve, bei „Kein Bild“ auch die Farbe der Füllung.
+Füllstand und Modulnummern gibt es nur mit „Echtes Bild“ und „Zeichnung“. Im Bild antippen kannst du Module und Kopf auch
+nur dort. Bei „Je Modul“ fehlt die Linie der Reserve, bei „Kein Bild“ auch die Farbe der Füllung. Für LVS gibt es kein echtes
+Bild, dort steht immer die Zeichnung.
 
 | Helles Design | Drei Türme (HVM) |
 |---|---|
@@ -380,11 +381,14 @@ Bei „Je Modul“ fehlt die Linie der Reserve, bei „Kein Bild“ auch die Far
 - **Jetzt:** was der Akku tut und wer ihn steuert.
 - **Eingreifen:** „Aus dem Netz laden“ und „Laden & Halten“. Beenden musst du mit einem zweiten Tipp bestätigen.
 - **Als Nächstes:** der Ladestand bisher und die Prognose für 24 Stunden. **Demnächst** sagt, was wann ansteht.
-- **Automatiken:** sortiert nach Wirkung (greift ein, beobachtet nur, aus) oder nach Thema. Antippen öffnet eine
-  Funktion, dort kannst du sie ansehen und umstellen.
+- **Automatiken:** sortiert nach Wirkung (greift ein, beobachtet nur, aus) oder nach Thema. Es zählt, was wirklich
+  geschieht: Steht eine Funktion in der Karte auf „Aktiv“, in 2.0 aber auf „Nur beobachten“, steht sie unter „Beobachtet
+  nur“. Darunter steht der Grund. Antippen öffnet eine Funktion, dort kannst du sie ansehen und umstellen.
 - **Werkzeuge:** Prüfstand, Handbetrieb, Kapazität messen und mehr. **Alles auf einer Seite** zeigt die gewohnte Steuerung.
 
-Es sind dieselben Funktionen, Fenster und Rückfragen wie in „Neu“, nur anders angeordnet. Bedienen können sie nur Admins.
+Es sind dieselben Funktionen und Fenster wie in „Neu“, nur anders angeordnet. Auch die Rückfragen sind dieselben, dazu kommt
+der zweite Tipp beim Beenden. Bedienen können sie nur Admins. Ohne Adminrechte zeigt Neo 3 nur die eingestellte Stufe, nicht,
+ob sie wirkt.
 Was jede Funktion tut, steht unter [Akku-Steuerung](steuerung.md). Die Bilder dort zeigen „Neu“.
 
 ### Neo 3: Einstrahlung
@@ -423,7 +427,7 @@ mit. „Ausblenden“ nimmt sie auf diesem Gerät weg. „Neu“ und „Klassisc
 <img src="bilder/de/74-neo3-handy.png" width="720" alt="Akku, Steuerung und Einstrahlung in Neo 3 am Handy">
 
 - **Sprachen:** nur Deutsch und Englisch. In jeder anderen Sprache sind die drei Reiter Englisch.
-- **Geräte:** Geprüft ist Neo 3 in Chrome am Computer, auch in Handybreite, und auf einem iPad angesehen. Auf echten Handys,
+- **Geräte:** Geprüft ist Neo 3 in Chrome am Computer, auch in Handybreite. Eine frühere Fassung lief auf einem iPad. Auf echten Handys,
   in den Apps und auf Wanddisplays ist es noch nicht gezielt geprüft. Passt dort etwas nicht, schalte auf „Neu“ zurück.
 - **„Neo 3 passt nicht zu der Kartenfassung …“:** Unter diesem Hinweis steht die gewohnte Karte. Lade die Seite einmal ganz
   neu (Strg+F5, Mac: Cmd+Shift+R). Bleibt der Hinweis, nimm „Neu“.
@@ -666,8 +670,6 @@ nicht:
 type: custom:byd-akku
 akku:
   picture: drawing
-  control:
-    group_by: topic
 einstrahlung_karte:
   shade:
     Westdach: { from: "11-01", to: "01-31" }  # Monat-Tag
@@ -694,6 +696,9 @@ einstrahlung_karte:
 | Schlüssel | Vorgabe | Bedeutung |
 |---|---|---|
 | `group_by` | `stage` | Automatiken nach Wirkung (`stage`) oder nach Thema (`topic`) |
+
+Trag `control:` nur ein, wenn du den Reiter „Steuerung“ schon hast. Sonst erscheint ein Reiter, der fehlende Helfer meldet, auch
+in „Neu“.
 
 **Einstrahlung**, unter `einstrahlung_karte:`
 
