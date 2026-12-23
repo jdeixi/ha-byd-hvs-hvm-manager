@@ -32,7 +32,7 @@ Neu:
 - Die Karte zeigt die Prüfzeit des Vollladens, die im Dialog **Vollladen** steht. Bisher zeigte sie 01:00, solange die Zeit
   nicht in der Karte eingestellt war. Ein Tipp auf „Nachts“ oder „Tagsüber“ ändert nichts mehr, wenn das schon gilt. Beim
   Zurückwechseln gilt wieder die Zeit aus dem Dialog.
-- Die neuen Anzeigen in diesen fünf Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
+- Die neuen Anzeigen in diesen sechs Punkten sehen nur Administratoren. Für alle anderen bleibt die Anzeige wie bisher.
 - Zeitplan: Setzt er das nächste Zeitfenster voraussichtlich aus, steht das jetzt auch in seiner Statuszeile, etwa „setzt morgen
   um 02:00 voraussichtlich aus: Vollladen ist fällig“. Bisher stand dort „startet morgen um 02:00“. Ohne Solarprognose nennt
   „Demnächst“ jetzt auch Gründe dafür, soweit die Karte sie ohne Prognose kennt.
