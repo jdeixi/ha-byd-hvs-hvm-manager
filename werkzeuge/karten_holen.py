@@ -2,7 +2,7 @@
 """Karten in die Integration holen (Z-006): python3 werkzeuge/karten_holen.py [<commit>] [--pruefen]
 
 Quelle ist das Karten-Paket aus 1.x („eine Quelle“, Entscheidung E2), und zwar ein fester Commit, nie der Arbeitsbaum
-(dort arbeitet der Tab „Entwicklung“). Geholt wird der fertige Inhalt von ``dist/`` – den baut 1.x aus ``cards/``.
+(dort kann Unfertiges liegen). Geholt wird der fertige Inhalt von ``dist/`` – den baut 1.x aus ``cards/``.
 
 Schreibt nach ``custom_components/byd_hvs_manager/frontend/``:
 - alle ``*.js`` aus ``dist/`` des Commits, unverändert – bis auf eine Zeile im Lader: ``globalThis.HA_BYD_LOGGER = { paket:
@@ -17,6 +17,11 @@ Schreibt nach ``custom_components/byd_hvs_manager/frontend/``:
 - die eigenen Dateien von 2.0 aus ``karten/`` (Z-057, PV-Energiefluss), unverändert bis auf den Baustein „Ladestand“ in
   „PV-Energiefluss“: der kommt aus der Akku-Steuerung des Commits und wird auch in ``karten/`` nachgezogen (Z-109). Der Lader bekommt dafür je Datei eine
   Zeile hinter die der 1.x-Karten; ``?v=`` ist dort die Prüfsumme des Inhalts;
+- darunter die Ansicht „Neo 3“ (Z-137, ``pv-auswertung-neo3-card.js``). Sie rechnet und schaltet nicht selbst, sondern liest
+  private Teile der Karten aus 1.x und von ``pv-ertrag-card``. Nach jedem Holen darum ``node tests/neo3_schnittstelle_test.mjs``
+  und ``node tests/neo3_zeichnen_test.mjs`` laufen lassen: Fehlt einer davon im neuen Commit oder findet „Neo 3“ damit nicht mehr, was
+  es sucht, wird der Test rot. Die Liste steht in ``tests/neo3_schnittstelle.json``.
+  Kommt ein Name aus ``karten/`` auch in ``dist/`` von 1.x vor, bricht das Werkzeug ab und sagt, was zu tun ist;
 - ``stand.json``: Commit, Paketversion, Liste mit Prüfsummen und ein kurzer Stempel für ``?v=`` (ändert sich mit
   jedem Inhalt, auch wenn die Version der Integration gleich bleibt).
 
@@ -43,6 +48,7 @@ EIGENE_REIHE = (  # Reihenfolge im Lader; das Dashboard zuletzt, es fragt die Ka
     "haus-verbraucher-card.js",
     "haus-grundlast-card.js",
     "pv-ertrag-card.js",
+    "pv-auswertung-neo3-card.js",  # hinter allen Karten, auf die sie aufsetzt (1.x und pv-ertrag-card)
     "dashboard-energiefluss.js",
 )
 ZIEL = REPO / "custom_components" / "byd_hvs_manager" / "frontend"
@@ -156,7 +162,8 @@ def holen(commit: str) -> dict[str, bytes]:
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
     dazu = mit_baustein(eigene(), dateien["akku-steuerung-card.js"])
     if doppelt := set(dazu) & set(dateien):
-        raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}")
+        raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}. Diese Karte kommt jetzt aus 1.x: beide Fassungen vergleichen, dann die "
+                         "Datei aus karten/ löschen und die Zeile aus EIGENE_REIHE nehmen (oder die eigene Karte umbenennen, wenn es eine andere ist)")
     # Uhrzeit- und Datumsfelder des Browsers lassen die Home-Assistant-App am Mac abstürzen (WebKit öffnet dort einen Picker,
     # den die Mac-Darstellung nicht kann; 1.x B-158 Teil 1 und 2). Wie tools/paket_bauen.py in 1.x: so ein Feld darf nicht
     # wiederkommen.

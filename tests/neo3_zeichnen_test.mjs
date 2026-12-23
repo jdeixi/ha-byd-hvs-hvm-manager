@@ -1,0 +1,147 @@
+// „Neo 3“ und die bisherigen Karten wirklich zeichnen lassen, in einer kleinen Browser-Nachbildung (neo3_dom.mjs) mit einer erfundenen Anlage.
+//   node tests/neo3_zeichnen_test.mjs   (mit -v jede Prüfung)
+//   KARTEN_ORDNER=<Ordner> NEO3_KARTE=<Datei> node …   prüft andere Fassungen, wie bei neo3_schnittstelle_test.mjs
+//
+// neo3_schnittstelle_test.mjs prüft, ob es die Namen aus der Liste noch gibt. Hier geht es darum, ob Neo 3 damit auch findet, was es sucht:
+//   1) Jeder Selektor der Liste (neo3_schnittstelle.json, „selektoren“) trifft in der gezeichneten Karte etwas. Die Klasse allein irgendwo genügt nicht.
+//   2) Jede Abfrage, die Neo 3 beim Zeichnen und Tippen an eine bisherige Karte stellt, trifft in mindestens einem Zustand etwas.
+//   3) Neo 3 zeigt, was die bisherige Karte zeigt: Automatiken, Stufen, Warnungen, Zellbalken, Knöpfe, Werkzeuge, Fenster, Reiter, Dashboard.
+// Nicht dabei: Aussehen (CSS wird nicht gerechnet) und die Einstrahlung. Alle Werte sind erfunden, die Uhr steht fest.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { beobachte, einrichten } from "./neo3_dom.mjs";
+
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const ORDNER = path.resolve(process.env.KARTEN_ORDNER || path.join(HIER, "..", "custom_components", "byd_hvs_manager", "frontend"));
+const NEO3 = path.resolve(process.env.NEO3_KARTE || path.join(ORDNER, "pv-auswertung-neo3-card.js"));
+const LISTE = JSON.parse(fs.readFileSync(path.join(HIER, "neo3_schnittstelle.json"), "utf8")), worte = (s) => String(s || "").split(/\s+/).filter(Boolean);
+
+let ok = 0; const rot = [], sag = console.log; // die Karten sollen hier nicht mitreden
+const check = (name, gut, was = "") => { if (gut) ok++; else rot.push(`${name}${was ? `: ${was}` : ""}`); if (process.argv.includes("-v")) sag(`${gut ? "✓" : "✗"} ${name}`); return gut; };
+
+/* ---------- Uhr, Nachbildung, Karten ---------- */
+const JETZT = Date.parse("2026-06-15T13:05:00Z"), Uhr = Date, los = performance.now(), jetzt = () => Math.round(JETZT + performance.now() - los);
+globalThis.Date = class Date extends Uhr { constructor(...a) { if (a.length) super(...a); else super(jetzt()); } static now() { return jetzt(); } };
+const dok = einrichten(), { info, warn, log, error } = console, fehler = []; console.info = console.warn = () => {}; console.log = () => {}; console.error = (...a) => fehler.push(a.map((x) => (x && x.stack) || String(x)).join(" ").slice(0, 400));
+for (const k of ["unhandledRejection", "uncaughtException"]) process.on(k, (e) => fehler.push(`nicht abgefangen: ${(e && e.stack) || e}`.slice(0, 400)));
+for (const n of [...fs.readdirSync(ORDNER).filter((x) => x.endsWith("-card.js") && x !== path.basename(NEO3)).sort().map((x) => path.join(ORDNER, x)), NEO3]) try { await import(pathToFileURL(n)); } catch (e) { check(`${path.basename(n)} lässt sich laden`, false, e.message); }
+const warte = (ms) => new Promise((r) => setTimeout(r, ms)), bis = async (f, ms = 8000) => { const e = performance.now() + ms; for (;;) { let r = null; try { r = f(); } catch (x) { r = null; } if (r) return r; if (performance.now() > e) return null; await warte(5); } };
+
+/* ---------- Erfundene Anlage: 2 Module, alle Helfer der Akku-Steuerung mit ihren Vorgaben ---------- */
+const HELFER = JSON.parse((/^const AKS_HELPERS = (\[.*\]);?$/m.exec(fs.readFileSync(path.join(ORDNER, "akku-steuerung-card.js"), "utf8")) || [0, "[]"])[1]);
+check("Die Akku-Steuerung nennt ihre Helfer (AKS_HELPERS)", HELFER.length > 30, "daraus entsteht hier die erfundene Anlage; nachsehen, wo die Liste jetzt steht");
+const ZELLEN = 32, spannung = (m, plus) => Array.from({ length: ZELLEN }, (_, i) => 3300 + ((i * 7 + m * 3) % 9) + plus + ({ "1.4": -70, "2.9": -150, "2.20": 70 }[`${m}.${i}`] || 0));
+function anlage({ stufen = {}, ohne = [], admin = true, sprache = "de", log: L = [] } = {}) {
+  const states = {}, z = (id, state, attributes = {}) => { states[id] = { entity_id: id, state: String(state), attributes: { friendly_name: `Beispiel ${id.split(".")[1]}`, ...attributes }, last_changed: new Date(jetzt() - 6e4).toISOString(), last_updated: new Date(jetzt() - 6e4).toISOString() }; };
+  for (const [id, , o] of HELFER) { const d = id.split(".")[0]; z(id, stufen[id] ?? (d === "input_select" ? o.options[id === "input_select.akku_modus" ? 0 : 1] : d === "input_number" ? o.initial ?? o.min ?? 0 : d === "input_datetime" ? "2026-06-01 12:00:00" : d === "input_boolean" ? "off" : ""), { ...o, ...(d === "input_datetime" ? { timestamp: (JETZT - 14 * 864e5) / 1000 } : {}) }); }
+  for (const m of [1, 2]) z(`sensor.byd_tower_1_module_${m}`, 105600, { cell_voltages: spannung(m, 0), cell_temperatures: [20, 21, 22, 21] });
+  for (const [k, v] of Object.entries({ state_of_charge: 61, state_of_health: 97, power: -850, battery_voltage: 211, min_temperature: 20, max_temperature: 22, error: "No Error", battery_type: "HVS", towers: 1, modules: 2, tower_1_balancing_status: "8".padStart(4, "0").padEnd(32, "0") })) z(`sensor.byd_${k}`, v);
+  z("select.beispiel_self_consumption_optimisation", "auto", { options: ["auto", "manual"] }); z("number.beispiel_target_feed_in", 0, { min: -5000, max: 5000, step: 10 });
+  z("sensor.beispiel_ladestand", "61.4", { unit_of_measurement: "%", device_class: "battery" }); z("sensor.beispiel_bms_log", "1"); z("sun.sun", "above_horizon"); for (const id of ohne) delete states[id];
+  const callWS = async (q) => { if (q.type === "energy/get_prefs") return { energy_sources: [] }; if (q.type === "logbook/get_events") return L; if (q.type === "history/history_during_period") return Object.fromEntries((q.entity_ids || []).filter((id) => /_module_\d$/.test(id)).map((id) => [id, [-22, 14].map((p) => ({ a: { cell_voltages: spannung(+id.slice(-1), p) }, lu: jetzt() / 1000 - 600 }))])); return /list|get_events/.test(q.type) ? [] : {}; };
+  return { states, language: sprache, locale: { language: sprache }, config: { time_zone: "UTC", country: "DE", currency: "EUR", components: ["byd_hvs", "byd_hvs_logger"] }, user: { id: "beispiel", name: "Beispiel", is_admin: admin }, themes: { darkMode: false }, entities: {}, devices: {}, callWS, callApi: async () => { throw { status_code: 404, message: "404" }; }, callService: async (...a) => { fehler.push(`Dienst gerufen: ${a.slice(0, 2).join(".")}`); }, connection: { subscribeEvents: async () => () => {}, subscribeMessage: async () => () => {} } };
+}
+const STEUERUNG = { mode_entity: "input_select.akku_modus", power_entity: "input_number.akku_ladeleistung", target_entity: "input_number.akku_ziel_ladestand", duration_entity: "input_number.akku_hochstdauer", end_entity: "input_datetime.akku_steuerung_ende", soc_entity: "sensor.beispiel_ladestand", brake: true };
+const AKKU = { soc_entity: "sensor.beispiel_ladestand", watch: ["M1.4"], minmax: "today", bmslog: { sensor: "sensor.beispiel_bms_log" }, control: { ...STEUERUNG, page: "steuerung" } };
+
+/* ---------- Mitschreiben: Abfragen von Neo 3 an die bisherigen Karten, getroffene Selektoren der Liste ---------- */
+const fragen = new Map(), offen = new Map(Object.entries(LISTE.motoren).map(([t, E]) => [t, new Set(E.selektoren || [])]));
+const ERBT = { "reiter-neo3-card": "reiter-neo-card" }, name = (e) => ERBT[e.localName] || e.localName, wirt = (n) => { const w = n.nodeType === 11 ? n : n.getRootNode(); return w.host || null; }; // Neo 3 baut auf der Reiterkarte auf, deren Schattenbaum ist also ihrer
+const mitschreiben = () => beobachte((wurzel, s, n) => { const h = wirt(wurzel); if (!h || !offen.has(name(h))) return; const wer = new Error().stack.split("\n").slice(2).find((z) => !z.includes("neo3_dom.mjs")) || ""; if (!wer.includes(path.basename(NEO3))) return; const k = `${name(h)}\t${s.replace(/["']/g, "")}`; fragen.set(k, fragen.get(k) || n > 0); }); // wer = erste Stelle außerhalb der Nachbildung, die fragt
+const schau = (e) => { const M = offen.get(name(e)); beobachte(null); for (const s of M ? [...M] : []) if (e.shadowRoot.querySelector(s)) M.delete(s); mitschreiben(); };
+mitschreiben();
+async function karte(tag, cfg, hass) {
+  const e = dok.createElement(tag); e.setConfig({ type: `custom:${tag}`, ...cfg }); dok.body.append(e); e.hass = hass;
+  const gut = await bis(() => e._gut || e._weg); check(`${tag} zeichnet`, !!gut && !e._weg, e._weg ? `gibt auf und zeigt die bisherige Karte: ${fehler[fehler.length - 1] || ""}` : "wird nicht fertig, eine Grundlage in der bisherigen Karte fehlt"); return e;
+}
+const neuZeichnen = async (e, hass) => { e.hass = hass; await warte(0); if (e._mot._update) e._mot._update(); else if (e._mot._draw) e._mot._draw(); await warte(0); try { e._zeichne(); } catch (x) { check(`${e.localName} zeichnet`, false, x.message); } schau(e._mot); };
+const alle = (e, s) => e.shadowRoot.querySelectorAll(s), eins = (e, s) => e.shadowRoot.querySelector(s), text = (e, s) => { const x = eins(e, s); return x ? x.textContent.replace(/\s+/g, " ").trim() : ""; };
+const tipp = async (e, a, w = "") => { const b = dok.createElement("button"); b.dataset.a = a; b.dataset.w = w; try { e._tipp(a, w, b); } catch (x) { check(`${e.localName}: Tipp auf „${a}“`, false, x.message); } await warte(0); schau(e._mot); };
+const zu = async (e) => { for (const m of [e._mot, e]) for (const d of [...m.shadowRoot.querySelectorAll("dialog[open]")]) d.close(); await warte(0); };
+
+/* ---------- Steuerung ---------- */
+async function steuerung() {
+  const E = LISTE.motoren["akku-steuerung-neo-card"], F = worte(Object.values(E.funktionen)[0]).filter((k) => !worte(E.ohne_thema).includes(k));
+  const stufen = { "input_select.akku_zeitplan": "Aktiv", "input_select.akku_winter_schonung": "Aus" }, melden = [{ entity_id: "input_select.akku_zeitplan", when: JETZT / 1000 - 3600, message: "Achtung: Beispiel" }];
+  const e = await karte("akku-steuerung-neo3-card", STEUERUNG, anlage({ stufen, log: melden })); if (!e._gut) return; const S = e._mot; await bis(() => S._rvWarn); await neuZeichnen(e, anlage({ stufen, log: melden }));
+  const it = (k) => eins(e, `.it[data-w=${k}]`), weg = F.filter((k) => !it(k)); check("Steuerung: jede Automatik der bisherigen Karte steht da", !weg.length, `es fehlen ${weg.join(", ")}`);
+  check("Steuerung: Name und Beschreibung", F.every((k) => it(k) && S._t(`d.${k}`) !== `d.${k}` && [S._fnName(k), S._t(`d.${k}`)].every((x) => it(k).textContent.includes(x))), "kommen nicht mehr aus der bisherigen Karte");
+  check("Steuerung: Stufe „Aktiv“, „Nur beobachten“, „Aus“", !!eins(e, ".it.on[data-w=zp]") && !!eins(e, ".it.obs[data-w=res]") && !!eins(e, ".it.off[data-w=winter]"), "die Werte von _fnStage haben sich geändert");
+  check("Steuerung: Warnung in der Statuszeile", !!eins(e, ".it[data-w=zp] small.wn") && text(e, ".it[data-w=zp] small").length > 5, "Zeitplan steht auf „Aktiv“ und hat keine Zeiten: Neo 3 zeigt den Hinweis nicht oder nicht als Warnung (Klasse warn am span in .prn)");
+  check("Steuerung: Prüfstand mit Warnung", !!eins(e, ".wz [data-w=rev] small.wn"), "eine Meldung „Achtung …“ im Logbuch färbt den Prüfstand nicht (Klasse bad am span in .prn)");
+  check("Steuerung: Satz, Besitzer, Eingriffe", text(e, ".jetzt h2").length > 3 && alle(e, ".ow > *").length === S._owners().length && alle(e, ".gk").length > 0);
+  const werk = () => [...alle(e, ".wz button")].map((b) => b.dataset.a + (b.dataset.w ? `:${b.dataset.w}` : "")).join(" "), W = "plan teil:rev teil:eig teilseite:hand teilseite:kt teilseite:rs paket alles"; check("Steuerung: Werkzeuge", werk() === W, `„${werk()}“ statt „${W}“`);
+  schau(S);
+  // Blätter: das passende Fenster der bisherigen Karte geht auf und wieder zu
+  await tipp(e, "teil", "full"); check("Steuerung: Automatik öffnet ihre Einstellungen", e._dlg.open && S._fn === "full" && !!S.shadowRoot.querySelector(".pg.open .pp[data-fn=full]")); await zu(e); check("Steuerung: danach wieder zu", !S.shadowRoot.querySelector(".pg.open"));
+  await tipp(e, "plan"); check("Steuerung: Planen", S._fpMode === "plan", "der Knopf [data-fpm=plan] schaltet nicht mehr um"); await zu(e); check("Steuerung: Planen endet mit dem Fenster", S._fpMode !== "plan");
+  const go = S.shadowRoot.querySelector("[data-go=res]"); if (go) go.click(); await warte(0); check("Steuerung: Sprung innerhalb der bisherigen Karte öffnet das Blatt", e._dlg.open && S._fn === "res", "die Karte springt nicht mehr über _go"); await zu(e); await tipp(e, "paket"); const pf = S.shadowRoot.querySelector("byd-paket-fenster"), po = () => !!(pf && pf.shadowRoot && pf.shadowRoot.querySelector("dialog[open]")); check("Steuerung: „Paket“ öffnet sein Fenster", po()); e._schliess(); check("Steuerung: Es geht mit der Seite zu, sonst bliebe der Knopf danach tot", !po()); await zu(e);
+  // „Es steuert …“ und „Zurücksetzen“ nur so, wie die bisherige Karte es meint
+  const now = S._now, jetzt = async (x) => { S._now = () => ({ t: "Satz", s: "Erklärung", ...x }); e._zeichne(); }; await jetzt({}); check("Steuerung: Nennt die bisherige Karte niemanden, steht auch hier niemand", !eins(e, ".jetzt .wer")); await jetzt({ by: "res" }); check("Steuerung: „Es steuert …“ mit dem Namen", text(e, ".jetzt .wer").includes(S._fnName("res")), text(e, ".jetzt .wer"));
+  await jetzt({ a: [{ t: "Zurücksetzen", go: "charge", ask: "reset" }] }); check("Steuerung: unter „Zurücksetzen“ steht nicht die Beschreibung des Ladens", text(e, ".gks") === "Zurücksetzen", text(e, ".gks")); S._now = now; e._zeichne();
+  const soon = S._fpSoon; S._fpSoon = () => Array.from({ length: 8 }, (_, i) => ({ t: JETZT + (i + 1) * 36e5, txt: `Termin ${i + 1}` })); e._zeichne(); check("Steuerung: bis zu sechs Termine wie in der bisherigen Karte", (text(e, ".soon").match(/Termin \d/g) || []).length === 6, text(e, ".soon")); S._fpSoon = soon; e._zeichne();
+  // fehlender Helfer: derselbe Hinweis wie in der bisherigen Karte
+  await neuZeichnen(e, anlage({ stufen, ohne: ["input_number.akku_ladeleistung"] })); const mi = S.shadowRoot.querySelector(".miss:not(.bydmiss)"), mt = mi && !mi.hidden ? mi.querySelector("span, p, b") || mi : null;
+  check("Steuerung: Hinweis auf fehlende Helfer", !!mt && [...alle(e, ".me")].some((x) => x.textContent.replace(/\s+/g, " ").includes(mt.textContent.replace(/\s+/g, " ").trim().slice(0, 25))), "steht nicht in Neo 3");
+  const li = mi && mi.querySelector("a[href]"); check("Steuerung: der Link im Hinweis bleibt ein Link", !!li && [...alle(e, ".me a")].some((a) => a.getAttribute("href") === li.getAttribute("href") && a.textContent === li.textContent.trim()));
+  const an = [...alle(e, ".me [data-a=meld]")]; check("Steuerung: Knöpfe am Hinweis", an.length > 0, "der Hinweis der bisherigen Karte hat Knöpfe, der in Neo 3 nicht"); for (const b of an.map((x) => x.dataset.w)) if (!S.shadowRoot.querySelector("dialog[open]")) await tipp(e, "meld", b);
+  check("Steuerung: Knopf am Hinweis öffnet das Fenster der bisherigen Karte", !!S.shadowRoot.querySelector("dialog[open]")); await zu(e);
+  // ohne Verwalterrechte: was die bisherige Karte versteckt, bietet auch Neo 3 nicht an
+  await neuZeichnen(e, anlage({ stufen, admin: false })); check("Steuerung: ohne Verwalterrechte keine Eingriffe", !/teilseite|plan/.test(werk()) && !alle(e, ".gk").length, `noch da: ${werk()}`);
+}
+
+/* ---------- Akku ---------- */
+async function akku() {
+  const e = await karte("akku-neo3-card", AKKU, anlage()); if (!e._gut) return; const A = e._mot; await bis(() => A._mmD && A.shadowRoot.querySelector(".b.mm")); await neuZeichnen(e, anlage()); const n = 2 * ZELLEN;
+  const balken = () => alle(e, ".mr .mo .pl > .b").length; check("Akku: ein Balken je Zelle", balken() === n, `${balken()} statt ${n}`); check("Akku: Balken mit Tiefst- und Höchstwert", alle(e, ".mr .b.mm").length === n && /--a:/.test(A.shadowRoot.querySelector(".b.mm").getAttribute("style")));
+  check("Akku: auffällige Zellen markiert", alle(e, ".mr .b.hit").length === 2, `${alle(e, ".mr .b.hit").length} statt 2`);
+  check("Akku: Ladestand mit Überschrift und Leistung", text(e, ".soc b") === "61,4" && text(e, ".az > small").length > 3 && text(e, ".zu").includes("850"), `„${text(e, ".az")}“`);
+  const kn = [...alle(e, ".kn [data-a=alt]")].map((b) => b.textContent), soll = [...A.shadowRoot.querySelectorAll("button")].filter((b) => b.matches("[data-bms-open], [data-info-open], [data-nhist], [data-pk-open]")).map((b) => b.textContent.trim());
+  check("Akku: Knöpfe der bisherigen Karte", soll.length === 4 && soll.every((x) => kn.includes(x)), `„${kn.join(", ")}“ statt „${soll.join(", ")}“`); check("Akku: „Reicht“ kommt aus der Akku-Steuerung", !!A._ctl && alle(e, ".antw .an").length >= 3, "die Karte hat keine Steuerung mehr (control, _ctl)");
+  await tipp(e, "bms"); check("Akku: Tipp auf das BMS öffnet den Log", !!A.shadowRoot.querySelector("dialog[open]")); await zu(e); await tipp(e, "modul", "2"); check("Akku: Tipp auf ein Modul öffnet es", !!A.shadowRoot.querySelector("dialog[open]")); await zu(e); await tipp(e, "alt", "0"); await zu(e);
+  // „Alle Werte“: dasselbe Bild neben den Werten der bisherigen Karte, es folgt der Zahl daneben (Verlauf, abgespielter Tag); ohne Bild und nach dem Schließen ist alles wie vorher
+  const hoch = (s = ".fb .fu rect") => Math.round(alle(e, s).reduce((x, r) => x + +r.getAttribute("height"), 0)), bild = () => { const f = eins(e, ".fb"); return !!f && !f.hidden && !!f.querySelector("svg") && A.hasAttribute("n3b"); }, zahl = A.shadowRoot.querySelector(".nhead .nbig"), war = zahl.textContent;
+  await tipp(e, "alles"); const jetzt = hoch(); check("Akku: „Alle Werte“ zeigt das Akku-Bild", bild() && jetzt > 0 && jetzt === hoch(".oben .akb .fu rect"), `Bild ${bild()}, Füllung ${jetzt} statt ${hoch(".oben .akb .fu rect")}`);
+  A._hi = 0; zahl.textContent = "20%"; e._fenster(); check("Akku: das Bild folgt dem Verlauf", hoch() > 0 && Math.abs(hoch() / jetzt - 20 / 61.4) < 0.03, `${hoch()} statt ${Math.round((jetzt * 20) / 61.4)}`); A._hi = null; zahl.textContent = war;
+  const D0 = A._data(); A._rp = { day: "2026-10-05", idx: 0, samples: [{ t: JETZT - 864e5, soc: 40, p: -500, cv: Object.fromEntries(D0.mods.map((m) => [m.id, m.cv])), ct: {} }] }; e._fenster(); check("Akku: das Bild folgt dem abgespielten Tag", Math.abs(hoch() / jetzt - 40 / 61.4) < 0.03, `${hoch()} statt ${Math.round((jetzt * 40) / 61.4)}`); A._rp = null; e._fenster(); check("Akku: danach wieder der Stand von jetzt", hoch() === jetzt, `${hoch()} statt ${jetzt}`);
+  e._setz("picture", "none"); check("Akku: ohne Bild auch in „Alle Werte“ keins", !bild() && !A.hasAttribute("n3b")); e._setz(); check("Akku: Bild wieder da", bild());
+  const zwei = { ...D0, towers: [D0.towers[0], { ...D0.towers[0], t: 2 }] }, unter = (o) => [...e._turm(zwei, e._fz.ML, { V: e._an(), fw: { chg: 0, dis: 0 }, ...o }).matchAll(/<b data-z="t\d">([^<]*)</g)].map((m) => m[1]).join("|"); check("Akku: Verlauf mit zwei Türmen: kein Ladestand je Turm, er ist dort nicht bekannt", unter({ hier: 20 }) === "–|–" && /61.*\|.*61/.test(unter({})), `${unter({ hier: 20 })} und ${unter({})}`);
+  A._rpCal = true; A._sig = ""; A._draw(); schau(A); e._fenster(); A._rp = { day: "2026-10-05", idx: 0, samples: [{ t: JETZT - 864e5, soc: 40, p: -500, cv: {}, ct: {} }] }; const laeuft = (A._rpTimer = setInterval(() => {}, 1e6));
+  await zu(e); check("Akku: Schließen beendet die Wiedergabe", !A._rp && !A._rpTimer && !A._rpCal); clearInterval(laeuft); check("Akku: nach dem Schließen ist das Bild weg", !bild() && !A.hasAttribute("n3b") && !A.hasAttribute("n3"));
+  // ein Tag im Fenster eines Moduls: Die Seite dahinter zeigt weiter jetzt
+  await tipp(e, "modul", "2"); const vor = text(e, ".gross"); A._rp = { day: "2026-10-05", idx: 0, samples: [{ t: JETZT - 864e5, soc: 40, p: -500, cv: {}, ct: {} }] }; e._zeichne(); check("Akku: der Tag im Fenster eines Moduls bleibt im Fenster", !!A._rp && text(e, ".gross") === vor); await zu(e); e._zeichne(); check("Akku: danach zeigt die Seite jetzt", !A._rp && text(e, ".gross") === vor, text(e, ".gross"));
+  // Tastatur im Blatt „Ansicht“, und es geht mit dem Reiter zu
+  e._ansicht(1); check("Akku: „Ansicht“ merkt sich den Ort", e._ad.open && !!e._wo); e._schliess(); check("Akku: und geht mit dem Reiter zu", !e._ad.open);
+  // andere Balken: Spanne, ohne Tiefst- und Höchstwerte
+  localStorage.setItem("akku-zellen-card:mm", JSON.stringify({ m: "today", l: ["lo", "hi"] })); A._mms = null; await neuZeichnen(e, anlage()); check("Akku: Balken als Spanne", alle(e, ".mr .b.mm.span").length === n);
+  localStorage.setItem("akku-zellen-card:mm", JSON.stringify({ m: "off" })); A._mms = null; await neuZeichnen(e, anlage()); check("Akku: Balken ohne Tiefst- und Höchstwerte", balken() === n && !alle(e, ".mr .b.mm").length && [".b.bad", ".b.warn", ".b.hi"].every((s) => eins(e, `.mr ${s}`))); localStorage.removeItem("akku-zellen-card:mm");
+}
+
+/* ---------- Reiter und Dashboard ---------- */
+/* Kartenfabrik von Home Assistant, soweit die Reiterkarte sie braucht: „Klassisch“ ist ein Stapel (vertical-stack) */
+globalThis.loadCardHelpers = async () => ({ createCardElement(c) { if (String(c.type).startsWith("custom:")) { const e = dok.createElement(c.type.slice(7)); e.setConfig(c); return e; } const e = dok.createElement("div"), K = (c.cards || []).map((k) => this.createCardElement(k)); e.append(...K); Object.defineProperty(e, "hass", { set: (h) => { for (const k of K) k.hass = h; } }); return e; } });
+async function reiter() {
+  const e = dok.createElement("reiter-neo3-card"); if (!check("reiter-neo3-card ist angemeldet", !!e.setConfig)) return;
+  e.setConfig({ type: "custom:reiter-neo3-card", look_switch: true, tabs: [{ id: "akku", card: { type: "custom:akku-neo-card", ...AKKU } }, { id: "steuerung", card: { type: "custom:akku-steuerung-neo-card" } }] }); dok.body.append(e); e.hass = anlage();
+  const da = (t) => bis(() => [...e.shadowRoot.querySelectorAll(".body > *")].find((x) => x.localName === t && !x.hidden)), taste = async (v) => { const b = eins(e, `.wahl [data-v=${v}]`); if (b) b.click(); await warte(60); };
+  check("Reiter: zeigt Neo 3", !!(await da("akku-neo3-card"))); await bis(() => eins(e, ".wahl [data-v=neo3]")); schau(e); check("Reiter: Auswahl mit drei Ansichten", ["neo3", "neu", "alt"].every((v) => eins(e, `.wahl [data-v=${v}]`)));
+  await taste("neu"); check("Reiter: „Neu“ zeigt die bisherige Karte", !!(await da("akku-neo-card"))); await taste("alt"); check("Reiter: „Klassisch“ zeigt die Karte davor", !!(await bis(() => { const x = eins(e, ".body akku-zellen-card"); return x && x.offsetParent; }))); await taste("neo3"); check("Reiter: zurück zu Neo 3", !!(await da("akku-neo3-card"))); schau(e);
+}
+async function dashboard() {
+  const D = customElements.get("ll-strategy-dashboard-byd-akku"), N = customElements.get("ll-strategy-dashboard-byd-akku-neo3"); if (!check("Beide Dashboards sind angemeldet", !!(D && N))) return; const karten = (x) => (x.views || []).flatMap((v) => v.cards || []), h = anlage();
+  const alt = await D.generate({ type: "custom:byd-akku" }, h), neu = await N.generate({ type: "custom:byd-akku-neo3" }, h);
+  check("Dashboard: die Reiterkarte steht in views[].cards[]", karten(alt).some((k) => k.type === "custom:reiter-neo-card"), "Neo 3 findet sie dort nicht und zeigt das bisherige Dashboard"); check("Dashboard: Neo 3 setzt seine Reiterkarte ein", karten(neu).some((k) => k.type === "custom:reiter-neo3-card"));
+}
+
+/* ---------- Lauf ---------- */
+for (const f of [steuerung, akku, reiter, dashboard]) try { await f(); } catch (e) { check(`${f.name} läuft durch`, false, (e && e.stack ? e.stack.split("\n").slice(0, 3).join(" ") : String(e))); }
+beobachte(null);
+for (const [t, M] of offen) for (const s of LISTE.motoren[t].selektoren || []) check(`${t}: Selektor ${s}`, !M.has(s), "trifft in der gezeichneten Karte nichts mehr. Neo 3 sucht genau diese Verbindung (Klasse und Attribut am selben Element, Teil im richtigen Rahmen)");
+for (const [k, da] of fragen) { const [t, s] = k.split("\t"); check(`Neo 3 fragt ${t} nach ${s}`, da, "in keinem der Zustände war etwas zu finden"); }
+check("Neo 3 stellt Abfragen", fragen.size > 45, `nur ${fragen.size} mitgeschrieben`);
+check("Keine Fehler beim Zeichnen", !fehler.length, [...new Set(fehler)].slice(0, 3).join(" | "));
+Object.assign(console, { info, warn, log, error });
+if (rot.length) console.log([...new Set(rot)].map((x) => `✗ ${x}`).join("\n") + "\n\nWas tun: Hat sich eine bisherige Karte geändert, Neo 3 anpassen und die Liste tests/neo3_schnittstelle.json nachziehen. Nennt eine Meldung die Nachbildung, fehlt ihr etwas, das der Browser kann: tests/neo3_dom.mjs ergänzen.");
+console.log(`neo3_zeichnen_test: ${ok} geprüft, ${new Set(rot).size} fehlgeschlagen`);
+process.exit(rot.length ? 1 : 0);

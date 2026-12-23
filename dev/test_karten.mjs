@@ -12,11 +12,12 @@ import { haTest } from "./ha_test.mjs";
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350";
 const NEU = "byd_hvs_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
 // Elemente, die der Lader definieren muss: 9 Karten, die Neo-Fassungen (pv-auswertung-neo), die Dashboard-Strategie und
-// die eigenen von 2.0 (karten/, Z-057)
+// die eigenen von 2.0 (karten/, Z-057), darunter die Ansicht „Neo 3“ (Z-137)
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
   "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
   "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "haus-verbraucher-card",
-  "haus-grundlast-card", "pv-ertrag-card", "fbm-dashboard-editor"];
+  "haus-grundlast-card", "pv-ertrag-card", "fbm-dashboard-editor", "pv-einstrahlung-neo3-card", "pv-einstrahlung-neo3-editor",
+  "akku-neo3-card", "akku-steuerung-neo3-card", "reiter-neo3-card", "ll-strategy-dashboard-byd-akku-neo3"];
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRONT = path.join(REPO, "custom_components", NEU, "frontend");
 const dir = process.argv[2];

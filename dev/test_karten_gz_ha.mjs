@@ -21,7 +21,8 @@ const NEU = "byd_hvs_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-h
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
   "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
   "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "haus-verbraucher-card",
-  "haus-grundlast-card", "pv-ertrag-card", "fbm-dashboard-editor"];
+  "haus-grundlast-card", "pv-ertrag-card", "fbm-dashboard-editor", "pv-einstrahlung-neo3-card", "pv-einstrahlung-neo3-editor",
+  "akku-neo3-card", "akku-steuerung-neo3-card", "reiter-neo3-card", "ll-strategy-dashboard-byd-akku-neo3"];
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 const FRONT = path.join(dir, "custom_components", NEU, "frontend");

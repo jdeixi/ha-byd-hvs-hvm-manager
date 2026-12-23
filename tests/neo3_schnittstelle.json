@@ -1,0 +1,109 @@
+{
+  "//": [
+    "Was „Neo 3“ (karten/pv-auswertung-neo3-card.js) von den bisherigen Karten benutzt, obwohl es dort privat ist. Einzige Stelle dafür, geprüft von tests/neo3_schnittstelle_test.mjs (Namen, in beide Richtungen; dort steht auch, was der Test nicht sehen kann) und tests/neo3_zeichnen_test.mjs (Selektoren an den gezeichneten Karten).",
+    "motoren → je Karte: methoden = Name und Zahl der Pflicht-Angaben · klasse = statische Methoden · felder = Felder der Karte · werte = Felder in Rückgaben und Einstellungen (aus = weitere Stellen, an denen sie entstehen) · selektoren = was Neo 3 in ihrem Schattenbaum sucht oder gestaltet, je als ganzer Selektor (Klasse und Attribut am selben Element, „>“ = direkt darin) · markup = CSS-Variablen, die sie setzt · setzt = Einstellungen, die Neo 3 ihr gibt · eigene_markup = Klassen und Attribute, die Neo 3 selbst in ihr Markup schreibt · kennwerte = Schlüssel ihrer Sensoren · texte = Schlüssel ihrer Übersetzungen · funktionen = alle Automatiken der Karte, ohne_thema = davon die ohne Platz in N3_THEMA · eigene = Namen, die Neo 3 selbst an die Karte hängt und die sie nicht benutzen darf · nur_wenn_da = die Karte liegt nicht in diesem Repository · vorab = steht schon da, wird aber noch nicht benutzt.",
+    "kuerzel → welche Karte hinter einem Namen im Code von Neo 3 steckt, je Klasse oder Klasse.Methode („Karte:_name“ = Rückgabe dieser Methode). Klassen und Funktionen, die es (noch) nicht gibt, stören nicht. ueber = Feld, über das eine Karte an eine andere kommt. kopiertes_markup = Neo 3 übernimmt den Inhalt von „aus“ dieser Karte in sein eigenes Element „in“ und gestaltet ihn dort."
+  ],
+  "motoren": {
+    "akku-neo-card": {
+      "methoden": {
+        "_autoTitle": 1, "_bid": 1, "_cellName": 2, "_data": 0, "_dayShown": 0, "_e": 2, "_ent": 1, "_modName": 1, "_openDetail": 1, "_paint": 0, "_rpExit": 0, "_rpSample": 0, "_s": 1, "_socText": 1, "_socZeige": 1, "_t": 2, "_t2": 1, "_towerSoc": 2, "_towerSocD": 3, "_v": 1
+      },
+      "felder": "_card _config _ctl _dlg _hi _per _rp _soc",
+      "werte": {
+        "_config": { "felder": "alarm_mv power_positive soc_entity warn_mv" },
+        "_data": { "aus": "_layout", "felder": "L all cv gi m max med min mods modules ok t towers" },
+        "_dayShown": { "felder": "c d lab" },
+        "_socZeige": { "aus": "AZ_LST", "felder": "v" }
+      },
+      "kennwerte": "battery_type battery_type_from_serial battery_type_string error power soc soh temp_max temp_min",
+      "texte": "mod.name",
+      "selektoren": [
+        ".nhead", ".nhead .ncap", ".nhead .nbig", ".nhead .nsub", ".nstage", ".nstage .nhead", ".nstage .nhead .nbig", ".nstage .ntop", ".nstage .rpcal", ".ntop", ".nmid", ".ntiles", ".ntop button", ".ntop .npage", ".ntop [data-bms-open]", ".mod[data-mod] .bars", ".mod .b.mm",
+        ".bars>.b", ".bars>.b.hi", ".bars>.b.warn", ".bars>.b.bad", ".bars>.b.mm", ".bars>.b.mm.span", ".bars>.b.watch", ".bars>.b.bal", "dialog[open]"
+      ],
+      "markup": "--a --b --c",
+      "eigene_markup": ".hit .arg [n3] [n3b]"
+    },
+    "akku-steuerung-neo-card": {
+      "methoden": {
+        "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
+      },
+      "felder": "_config _fn _fpMode _hs _nt",
+      "werte": {
+        "_config": { "felder": "mode_entity soc_entity" },
+        "_flowW": { "felder": "chg dis known" },
+        "_fnStage": { "felder": "v" },
+        "_fpPlan": { "felder": "run" },
+        "_fpSimNow": { "aus": "aksFpSim", "felder": "pts" },
+        "_fpSoon": { "felder": "day est k t txt" },
+        "_hints": { "felder": "k nt soft t to" },
+        "_hs": { "felder": "soc5" },
+        "_now": { "felder": "a act ask by go s t warn" },
+        "_nt": { "felder": "ok pv" },
+        "_owners": { "felder": "cls k l o v" }
+      },
+      "texte": "chk.ready_w pg.cells pg.grid pg.grid_charge pg.load pg.reserve stage.Aus d.zp d.full d.res d.brk d.charge_cap d.gr d.dis d.cal d.winter d.balance d.peaks d.feed_in",
+      "funktionen": { "AKS_FN": "balance brk cal charge charge_cap dis eig feed_in full gr hold peaks res rev winter zp" },
+      "ohne_thema": "charge eig hold rev",
+      "setzt": { "layout": "page" },
+      "selektoren": [
+        "ha-card", ".pg", ".pg.open", ".pr", ".pr[data-fn]", ".pr[data-fn] .prn span", ".pr[data-fn=rev] .prn span.bad", ".prn span.warn", ".hand", ".ktl", ".miss:not(.bydmiss)", ".miss:not(.bydmiss) a[href]", ".bydmiss", ".hph", ".hph button", ".bph", ".eph",
+        ".fpm", "[data-fpm=view]", "[data-fpm=plan]", ".phd", ".pkt", ".prs:not(.pkt)", "[data-pk-open]", "byd-paket-fenster", "dialog[open]",
+        ".pl", ".pl>.phd", ".pl>.pkt", ".pl>.prs", ".pl>.pnow", ".pnow>.pfp", ".pfp", ".pgi", ".pd", ".pd>.pc", ".pc", ".pback", ".rsh"
+      ]
+    },
+    "reiter-neo-card": {
+      "methoden": { "_build": 0, "_create": 1, "_dress": 0, "_look": 1, "_show": 1, "_update": 0, "setConfig": 1 },
+      "felder": "_alt _cards _config _creating _hass _other _sel hass",
+      "werte": { "_config": { "felder": "card language tabs", "eigene": "look_switch" } },
+      "selektoren": [".wahl", ".wahl [data-v=neu]", ".wahl [data-v=alt]", ".wahl .sw", ".body"],
+      "eigene_markup": "[data-v=neo3] .n3w",
+      "eigene": "_bl _blick _satz _sicht _wahlAn _n3 _n3Bau _n3Frueh _n3Karte _n3Nimm _n3Ordne _n3Satz _n3Sicht _n3Start"
+    },
+    "ll-strategy-dashboard-byd-akku": {
+      "klasse": "generate getConfigElement shouldRegenerate",
+      "werte": { "generate": { "aus": "bydDashBauen", "felder": "cards views" } }
+    },
+    "pv-einstrahlung-card": {
+      "nur_wenn_da": true,
+      "methoden": { "_model": 0 },
+      "felder": "_config _raw",
+      "werte": {
+        "_config": { "felder": "bright_kwh check planes radiation warn_percent" },
+        "_model": { "aus": "peMonth peMonths peLastDays _sources", "felder": "any chg full g hell id key last low miss months name pct planes run src ym" }
+      }
+    },
+    "pv-ertrag-card": {
+      "vorab": "benutzt Neo 3 ab 0.4.0",
+      "methoden": { "_model": 2, "_planes": 0, "_sources": 0 },
+      "felder": "_Z _config _err _raw _rawT",
+      "werte": {
+        "_config": { "felder": "bright_kwh check warn_percent" },
+        "_model": { "aus": "pveDays pveMonths pveOneMonth pveLastDays pveStart _sources", "felder": "a ab alt any chg e full g hell id key ks last low miss months n name pct planes prevN run seit src start ym" },
+        "_planes": { "eingabe": true, "felder": "kwp name stat" }
+      }
+    }
+  },
+  "kuerzel": {
+    "N3Einstrahlung": { "this._mot": ["pv-einstrahlung-card", "pv-ertrag-card"] },
+    "N3Einstrahlung._ohne": { "E": "pv-ertrag-card" },
+    "N3Akku": { "this._mot": "akku-neo-card" },
+    "N3Akku._reicht": { "C": "akku-steuerung-neo-card" }, "N3Akku._fluss": { "C": "akku-steuerung-neo-card" },
+    "N3Akku._turm": { "D": "akku-neo-card:_data" },
+    "N3Steuerung": { "this._mot": "akku-steuerung-neo-card" },
+    "N3Steuerung._zeit": { "S": "akku-steuerung-neo-card", "X": "akku-steuerung-neo-card:_fpSimNow", "P": "akku-steuerung-neo-card:_fpPlan", "soon": "akku-steuerung-neo-card:_fpSoon" },
+    "n3Reiter": { "this": "reiter-neo-card", "super": "reiter-neo-card" },
+    "N3Dashboard": { "D": "ll-strategy-dashboard-byd-akku:klasse" },
+    "N3Dashboard.generate": { "out": "ll-strategy-dashboard-byd-akku:generate" },
+    "n3Flaeche": { "M": ["pv-einstrahlung-card:_model", "pv-ertrag-card:_model"] },
+    "n3Grund": { "M": "pv-ertrag-card:_model" },
+    "n3Umschalter": { "this": "reiter-neo-card", "P": "reiter-neo-card", "alt": "reiter-neo-card", "e": "reiter-neo-card" },
+    "n3Auswahl": { "e": "reiter-neo-card" },
+    "n3Module": { "D": "akku-neo-card:_data", "c": "akku-neo-card:_config" }
+  },
+  "ueber": { "_ctl": "akku-steuerung-neo-card" },
+  "kopiertes_markup": { "karte": "akku-neo-card", "aus": ".bars", "in": ".pl" },
+  "eigene_merker": "_g _h _n3",
+  "meldet_an": "pv-einstrahlung-neo3-card pv-einstrahlung-neo3-editor akku-neo3-card akku-steuerung-neo3-card reiter-neo3-card ll-strategy-dashboard-byd-akku-neo3"
+}
