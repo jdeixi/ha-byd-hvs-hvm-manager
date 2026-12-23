@@ -9,6 +9,7 @@
 //   reiter   alle Reiter in allen drei Ansichten
 //   formular „Dashboard bearbeiten“ mit dem Stift, speichern, weiter
 //   eigen    eigenes Dashboard: reiter-neo-card und jede Karte von Neo 3 für sich
+//   spaet    die Kartendatei kommt später als die Seite: „Neo 3“ steht trotzdem gleich in der Auswahl
 //   fenster  Tippen auf Modul, BMS-Kopf und Zeilen der Steuerung; ✕, Esc, daneben und Zurück im Browser
 //   tuerme   2 und 3 Türme
 //   sprache  Englisch und Französisch: kein deutsches Wort in Neo 3
@@ -481,6 +482,19 @@ TEILE.ohne = async () => {
   check("ohne Fronius: „Neo 3“ bietet keine Steuerung an und behauptet nichts über sie", !L.kn.some((x) => /Steuerung/.test(x)) && !/Wechselrichter regelt|ruht/i.test(L.neo3Text), [L.kn, L.reicht]);
   await S.ansicht("neo3"); await S.reiter("akku"); const lauter = []; for (const [i, x] of L.kn.entries()) { await S.tipp(`__karte().shadowRoot.querySelectorAll(".kn button")[${i}]`); await sleep(600); const f = await S.ev("__fenster()"); if (f.length !== 1 || /UNSICHTBAR/.test(f[0][0]) || f[0][1].length < 40) lauter.push([x, f.map((y) => y[1].slice(0, 60))]); await S.taste("Escape"); await sleep(200); } check("ohne Fronius: jeder Knopf unter dem Akku öffnet sein Fenster", !lauter.length, lauter.length ? lauter : L.kn);
   await S.groesse(390); await sleep(800); check("ohne Fronius, Handy: nichts ragt hinaus", (await S.ev("__breit()")) <= 0); await S.bild("96-ohne-handy"); await S.groesse(1280); check("ohne Fronius: Konsole ohne Fehler", !S.fehler().length, S.fehler().slice(0, 3).join(" | "));
+};
+
+/* ================= 15: Kartendatei kommt später als die Seite ================= */
+TEILE.spaet = async () => {
+  const S0 = await seite(); await S0.auf("byd-akku"); await S0.bis("!!(window.customCards || []).length"); const V = await S0.ev(`customElements.get("reiter-neo-card").getStubConfig(document.querySelector("home-assistant").hass)`);
+  await dash("spaet-dash", { views: [{ title: "r", path: "r", type: "panel", cards: [{ ...V, type: "custom:reiter-neo-card" }] }] });
+  const zugang = JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token; let halt = 0;
+  chrome.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.method === "Fetch.requestPaused") setTimeout(() => cdp("Fetch.continueRequest", { requestId: m.params.requestId }, m.sessionId), halt); });
+  const namen = `[...__R().shadowRoot.querySelectorAll(".wahl button")].filter(__da).map((b) => b.textContent).join()`;
+  for (const [weg, name] of [["spaet-dash/r", "reiter-neo-card von Hand"], ["byd-akku", "„BYD Akku“"]]) for (const ms of [700, 2000]) { halt = ms;
+    const zeiten = await Promise.all([1, 2, 3, 4].map(async () => { const P = await oeffne(zugang); await P.send("Fetch.enable", { patterns: [{ urlPattern: "*ha-byd-hvs-hvm-logger.js*" }] }); await P.auf(weg); await P.bis(`!!__R() && !!__R().shadowRoot && !!__R().shadowRoot.querySelector(".wahl")`, 20000); // frischer Browser
+      const t0 = Date.now(); while (Date.now() - t0 < 8000) { if ((await P.ev(namen)) === "Neo 3,Neu,Klassisch") return Date.now() - t0; await sleep(100); } return -1; }));
+    check(`${name}: Karten ${ms} ms später, „Neo 3“ steht binnen 1 s in der Auswahl`, zeiten.every((t) => t >= 0 && t < 1000), zeiten); }
 };
 
 /* ---------- Ablauf ---------- */
