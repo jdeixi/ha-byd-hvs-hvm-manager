@@ -1,3 +1,5 @@
+import asyncio
+
 from homeassistant.components.select import SelectEntity
 
 from . import DOMAIN, OPTIONEN
@@ -28,6 +30,14 @@ class Steuermodus(SelectEntity):
         return self.z.modus
 
     async def async_select_option(self, option: str) -> None:
+        sek = self.z.verzoegern.get("steuermodus", 0)
+        if not sek:
+            return self._stellen(option)
+        async with self.z.bus:  # ein Befehl nach dem anderen, wie am echten Wechselrichter
+            await asyncio.sleep(sek)
+            self._stellen(option)
+
+    def _stellen(self, option: str) -> None:
         self.z.schreiben("steuermodus", option)
         self.z.modus = option
         self.z.modus_gewaehlt(str(option))

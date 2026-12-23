@@ -7,7 +7,7 @@
 
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
-h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w18: erst Wechselrichter, dann Meldung, und
+h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w19: erst Wechselrichter, dann Meldung, und
 Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
 Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
 """
@@ -261,6 +261,11 @@ def szenarien(probe):
                                                                              (zs + 4, SM, "block_discharging", None)])
     add("w18 Entladen endet, Laden & Halten hält: „auto“ und die Zusatz-Aktionen wie immer", 40, soc=60, halten=HAELT,
         user_events=[(at(0, 30), W.E["dauer"], "0.5", ADMIN), (at(1), M, "Entladen", ADMIN)])
+    # Nimmt der Wechselrichter die Sperre dreimal nicht an, „auto“ danach aber schon: Laden & Halten sperrt selbst, darum kein
+    # zweites „auto“ und keine Zusatz-Aktionen
+    ziel = probe({"minuten": 60, "welt": {"user_events": START, "halten": HAELT}}, lambda w: w.st[SM] == "block_discharging").zeit()
+    add("w19 Laden & Halten hält: Sperre dreimal nicht angenommen, „auto“ schon", 60, user_events=START, halten=HAELT,
+        fail=[(ziel - 1, ziel + 55)])
     return s
 
 

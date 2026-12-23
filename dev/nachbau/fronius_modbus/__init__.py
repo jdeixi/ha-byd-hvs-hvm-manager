@@ -27,7 +27,8 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
   ziel_max: 1000   → der Wechselrichter nimmt bei der Ziel-Einspeisung höchstens so viel (Betrag; 0 = keine Grenze)
   nachlauf: 4      → Sekunden, bis die Ziel-Einspeisung nach „manual“ lesbar ist (Vorgabe 0)
   verzoegern: {"notstromreserve": 20} → Schreiben dieser Zahl wird angenommen (steht in der Liste), wirkt aber erst nach
-                   so vielen Sekunden (langsamer Web-Zugang; B-085). {} = alles sofort
+                   so vielen Sekunden (langsamer Web-Zugang; B-085). {} = alles sofort. {"steuermodus": 4} → jeder Befehl an den
+                   Steuermodus braucht so lange, einer nach dem anderen; erst danach gilt er und steht in der Liste (Z-125)
   rueckfall: {"wert": "auto", "nach": 9} → ein zweites Programm schreibt den Steuermodus so viele Sekunden nach jedem
                    Setzen (auf einen anderen Wert) wieder auf „wert“ (B-073; nicht in der Liste). {} = aus
   pv_echt: true   → die PV-Ladegrenze wie fronius_modbus (laut Blueprint Lade-Grenze, 1.x 1.53.0): nur bei
@@ -38,6 +39,8 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
 """
+
+import asyncio
 
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers.discovery import async_load_platform
@@ -65,6 +68,7 @@ class Zustand:
         self.ziel_max = 0.0
         self.nachlauf = 0.0
         self.verzoegern: dict = {}
+        self.bus = asyncio.Lock()  # der Steuermodus nimmt einen Befehl nach dem anderen
         self.rueckfall: dict = {}
         self.pv_echt = False  # PV-Ladegrenze nur in pv_charge_limit / block_discharging (Lade-Grenze, 1.53.0)
         self.pv_block_max = False
