@@ -3,8 +3,9 @@
 Part of the [guide](guide.md) · Deutsch: [karten.md](karten.md)
 
 All cards come with the integration. They speak twelve languages and use the one set in Home Assistant.
-Only the [energy flow](#energy-flow) and the cards [consumers, base load and
-irradiance](#consumers-base-load-and-irradiance) are limited to German and English.
+Only the [energy flow](#energy-flow), the cards [consumers, base load and
+irradiance](#consumers-base-load-and-irradiance) and the [Neo 3](#neo-3-new-and-classic) view are limited to German and
+English.
 
 **Contents**
 
@@ -20,7 +21,7 @@ irradiance](#consumers-base-load-and-irradiance) are limited to German and Engli
 - [Battery balance](#battery-balance)
 - [PV cards](#pv-cards)
 - [Consumers, base load and irradiance](#consumers-base-load-and-irradiance)
-- [New and Classic](#new-and-classic)
+- [Neo 3, New and Classic](#neo-3-new-and-classic)
 - [On the phone](#on-the-phone)
 - [Add or replace a module](#add-or-replace-a-module)
 - ["Package" button](#package-button)
@@ -28,6 +29,7 @@ irradiance](#consumers-base-load-and-irradiance) are limited to German and Engli
 - [Configure the cards](#configure-the-cards)
 - [Configure the energy flow](#configure-the-energy-flow)
 - [Configure consumers, base load and irradiance](#configure-consumers-base-load-and-irradiance)
+- [Configure Neo 3](#configure-neo-3)
 
 ## Energy flow
 
@@ -95,6 +97,9 @@ You can switch off origin, night sky, devices and labels one by one.
 **What Neo3 needs:** the meters of sun, grid and battery in the energy dashboard, and a few days of history for the
 origin. Only then does the card calculate them, from the statistics of Home Assistant. If something is missing, that part
 is left out. The origin and the time next to the battery are calculated, not measured.
+
+**Do not confuse:** at the top right of the dashboard there is also a view called [Neo 3](#neo-3-new-and-classic). That is
+something else: it changes battery, control and irradiance, not the energy flow.
 
 ## Reading the battery card
 
@@ -301,12 +306,131 @@ The comparison comes once the statistics go back a year.
 
 <img src="bilder/en/70-home-cards-phone.png" width="720" alt="Consumers, base load and irradiance on the phone">
 
-## New and Classic
+<a id="new-and-classic"></a>
 
-In the "BYD battery" dashboard you switch between **New** and **Classic** at the top right, on the phone with ⇆. Both
-show the same data. Each device remembers its choice.
+## Neo 3, New and Classic
+
+The "BYD battery" dashboard has three views. All of them show the same data:
+
+| View | what you see |
+|---|---|
+| **New** | the default, as in most pictures here |
+| **Neo 3** | battery, control and irradiance rearranged: the result on top, all values one tap deeper |
+| **Classic** | the plain cards, picture below |
+
+**Switching**
+
+- **On the computer:** tap **Neo 3**, **New** or **Classic** at the top right.
+- **On the phone** and in narrow windows: tap ⇆ next to the tabs, then one of the three views.
+
+Each device remembers its choice. If you choose nothing, it stays on "New".
+
+<img src="bilder/en/75-neo3-picker.png" width="300" alt="Choosing the view on the phone">
+
+Neo 3 only changes the three tabs **Battery**, **Control** and **Irradiance**. All others look the same as in "New". The
+"Tabs Neo" card in a dashboard of your own has the choice too, if it contains one of these three tabs.
+
+**Do not confuse:** the energy flow has a look of its own that is called [Neo3](#neo2-or-neo3). It only changes the picture
+of the energy flow and has nothing to do with this choice.
+
+The classic view:
 
 ![Classic view](bilder/en/27-classic-view.png)
+
+### Neo 3: Battery
+
+![Battery in Neo 3](bilder/en/71-neo3-battery.png)
+
+- **Tower picture:** your battery with its real number of modules, filled up to the state of charge. Module 1 is at the
+  top. If the control is set up, a dashed line shows the reserve.
+- **Small light on the head:** green while charging, blue while discharging, red for a fault, otherwise grey.
+- **Where the energy comes from:** yellow came from the sun, purple from the grid. The upper bar is about the energy in the
+  battery right now, the lower one about everything charged in 14 days.
+- **On the right**, on the phone below it, you see the result: is the battery fine, and does a module stand out? If the
+  control is set up, **Lasts** is added: whether it is charging, supplying the home, idle or at the reserve. A tap on it
+  takes you to the control.
+- **Tap a module**, in the tower picture or below at the cells: opens the [detail view](#a-closer-look-at-a-module).
+- **Tap the head with the BMS:** opens the [BMS log](#bms-log), if you have one.
+- **All values** opens the usual battery card with your battery picture next to it. When you play back a day or move along
+  the chart, the picture fills and empties with it. For past values it shows the charge level only, without origin or reserve.
+
+![All values with the battery picture](bilder/en/78-neo3-all-values.png)
+
+The origin is calculated, not measured. It needs the meters of grid and battery in the energy dashboard and a few days on
+which the battery was charged. In the energy flow, solar power in the battery is green, here it is yellow.
+
+**"View" button:** this is where you change the picture. It applies to this device only. "Back to default" undoes everything.
+
+| Item | Choices (default first) |
+|---|---|
+| Battery picture | Real picture, Drawing, Symbol, No picture |
+| Fill colour | Origin, Single colour |
+| Fill level | Whole tower, Per module |
+| Module numbers in the picture | Off (only for a module that stands out), On |
+| Cells | Distance from the middle, As before, Grey, Hide |
+
+Fill level and module numbers only exist with "Real picture" and "Drawing". Only there can you tap modules and head, too.
+With "Per module" the line of the reserve is missing, with "No picture" also the fill colour.
+
+| Light mode | Three towers (HVM) |
+|---|---|
+| ![Battery in Neo 3, light mode](bilder/en/76-neo3-battery-light.png) | ![Three towers in Neo 3](bilder/en/77-neo3-hvm-3-towers.png) |
+
+### Neo 3: Control
+
+![Control in Neo 3](bilder/en/72-neo3-control.png)
+
+- **Now:** what the battery is doing and who controls it.
+- **Step in:** "Charge from the grid" and "Charge & hold". To stop, you have to confirm with a second tap.
+- **Next:** the state of charge so far and the forecast for 24 hours. **Coming up** tells you what is due and when.
+- **Automations:** sorted by effect (steps in, observing only, off) or by topic. Tap a function to open it, there you can
+  view and change it.
+- **Tools:** check-up, manual mode, measure capacity and more. **Everything on one page** shows the usual control.
+
+These are the same functions, windows and confirmations as in "New", only arranged differently. Only admins can operate them.
+What each function does is described under [Battery control](control.md). The pictures there show "New".
+
+### Neo 3: Irradiance
+
+![Irradiance in Neo 3](bilder/en/73-neo3-irradiance.png)
+
+In the example the west roof has delivered only a good half since August.
+
+- **One sentence on top:** whether all roof areas deliver as expected.
+- **Last two weeks:** a filled circle is a bright day, a dashed one was too dark for a verdict. Tap it to see the day.
+- **A verdict for each area:** "as expected", "too little" or "no verdict". Below it, each month compared with the previous
+  year.
+- **All figures** opens the tables of the usual card.
+
+**How the verdict is made:** the target is what the area delivered a year ago with the same sun. If there were at least three
+bright days in the last two weeks, "too little" means:
+
+- On at least one of them the area was below 60 % of its target.
+- Or it was below 90 % on average, and the last full month or the current one brought more than 10 % less than in the
+  previous year.
+
+If there were fewer bright days, only the last full month counts. "Too little" then means: more than 10 % less than in the
+previous year.
+
+A day is bright from 1 kWh/m² of irradiance. You can [change](#configure-consumers-base-load-and-irradiance) this limit and
+the 60 %. In the first year there is no previous year to compare with, then it says "no verdict".
+
+**Shade period:** if an area lies in the shade every winter, [enter the period](#configure-neo-3). Weak months in it
+are then hatched instead of orange and cause no warning. A bright day below 60 % of the target still counts.
+
+**Planned areas:** you can already enter panels that are still to come. They are shown as "planned" and do not count
+anywhere. "Hide" removes them on this device. "New" and "Classic" do not show them.
+
+### Neo 3: On the phone and limits
+
+<img src="bilder/en/74-neo3-phone.png" width="720" alt="Battery, control and irradiance in Neo 3 on the phone">
+
+- **Languages:** German and English only. In any other language the three tabs are in English.
+- **Devices:** Neo 3 has been checked in Chrome on a computer, also at phone width, and looked at on an iPad. It has not been
+  checked specifically on real phones, in the apps and on wall displays yet. If something does not fit there, switch back to
+  "New".
+- **"Neo 3 does not fit the card version …":** below this note you see the usual card. Reload the page completely once
+  (Ctrl+F5, Mac: Cmd+Shift+R). If the note stays, use "New".
 
 ## On the phone
 
@@ -366,7 +490,8 @@ The "BYD battery" dashboard shows all important cards. You get them one by one w
 | Data import | `custom:daten-import-card` | [bring in old data](guide.md#bring-in-old-data) |
 
 The cards with **Neo** in their name are the new look. **Tabs Neo** (`custom:reiter-neo-card`) is the same view as the
-"BYD battery" dashboard, as a card for a dashboard of your own.
+"BYD battery" dashboard, as a card for a dashboard of your own. [Neo 3](#neo-3-new-and-classic) is not a card of its own in
+this list. You choose it at the top right of the dashboard or in "Tabs Neo".
 
 The cards need space. In a view of the type "Sections" choose the full width.
 
@@ -535,3 +660,61 @@ single card, in the dashboard under `verbraucher_karte:`, `grundlast_karte:` or 
 
 With `kwp` you can also compare the areas with each other. Yields before `since` do not count, for example because other
 modules were there.
+
+## Configure Neo 3
+
+There is nothing you have to configure. What the "View" button changes applies to one device only. To set it for all devices,
+or to enter shade and planned areas, use the code editor of the dashboard. The form does not have these settings:
+
+```yaml
+type: custom:byd-akku
+akku:
+  picture: drawing
+  control:
+    group_by: topic
+einstrahlung_karte:
+  shade:
+    West roof: { from: "11-01", to: "01-31" }  # month-day
+  planes:
+    - name: Garage
+      kwp: 3
+      dir: E
+      tilt: 15
+      planned: true
+```
+
+**Battery**, under `akku:`
+
+| Key | Default | Meaning |
+|---|---|---|
+| `picture` | `photo` | battery picture: `photo`, `drawing`, `symbol` or `none` |
+| `fill` | `origin` | fill colour: `origin` or `plain` (single colour) |
+| `level` | `tower` | fill level: `tower` (whole tower) or `module` (per module) |
+| `numbers` | `off` | module numbers in the picture: `off` (only for a module that stands out) or `on` |
+| `cell_colors` | `deviation` | cells: `deviation` (distance from the middle), `range` (as before), `gray` or `off` |
+
+**Control**, under `akku:` → `control:`
+
+| Key | Default | Meaning |
+|---|---|---|
+| `group_by` | `stage` | automations by effect (`stage`) or by topic (`topic`) |
+
+**Irradiance**, under `einstrahlung_karte:`
+
+| Key | Default | Meaning |
+|---|---|---|
+| `shade` | – | shade period per area, with the name the card shows. Months that are only partly in it count in full |
+| `min_bright_days` | 3 | from this many bright days in two weeks the verdict from days counts |
+| `show_planned` | `true` | show planned areas |
+| `planes`: `planned` | `false` | the area is only planned |
+| `planes`: `tilt` | – | tilt in degrees, for the roof picture. It is also shown below the name |
+| `planes`: `dir` | – | direction (`S`, `SE`, `WSW`). It is shown below the name |
+| `planes`: `shade` | – | shade period directly at the area: `{ from: "11-01", to: "01-31" }` |
+
+- If there are only planned areas under `planes`, the card still finds the others itself. If you enter an area with a meter
+  (`stat`) there, it only shows what is in the list.
+- Without `tilt` an area is a simple rectangle in the roof picture.
+- The form of the dashboard does not accept a planned area without a meter. Stay in the code editor for that.
+- What you have chosen yourself on a device takes priority there.
+- If your "Tabs Neo" card has `tabs:` of its own, the same keys go there, at the card of the tab.
+- "New" and "Classic" ignore these keys.

@@ -1,6 +1,26 @@
 # Änderungen
 
-## 2.0.0b19 (in Arbeit)
+## 2.0.0b19 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen). Sonst ist nichts zu tun. Bis auf die neue Auswahl rechts oben sieht alles aus wie
+vorher, bis du Neo 3 wählst.
+
+Neu:
+
+- **Neo 3**, eine dritte Ansicht neben „Neu“ und „Klassisch“, für die Reiter Akku, Steuerung und Einstrahlung. Du wählst sie
+  rechts oben im Dashboard, am Handy mit ⇆. Jedes Gerät merkt sich seine Wahl, Vorgabe bleibt „Neu“. Die Karte „Reiter
+  Neo“ hat die Auswahl auch, wenn einer der drei Reiter darin steckt.
+- Akku: ein Bild deines Turms, gefüllt bis zum Ladestand, und woher der Strom darin kommt, Sonne oder Netz. Ein Tipp auf ein
+  Modul öffnet dessen Detailansicht, einer auf den Kopf mit dem BMS den BMS-Log, wenn es ihn bei dir gibt. Mit dem Knopf
+  „Ansicht“ stellst du das Bild um. Es steht auch in „Alle Werte“ und füllt und leert sich beim „Tag abspielen“ mit.
+- Steuerung: was gerade läuft, was als Nächstes kommt, und welche Automatik eingreift, nur beobachtet oder aus ist. Es sind
+  dieselben Funktionen und Rückfragen wie in „Neu“.
+- Einstrahlung: ein Urteil je Dachfläche. Neu sind ein Schatten-Zeitraum und geplante Flächen, beides trägst du im
+  Code-Editor ein (docs/karten.md, „Neo 3 einstellen“).
+- Neo 3 gibt es auf Deutsch und Englisch. Geprüft ist es in Chrome am Computer, auch in Handybreite, und auf einem iPad
+  angesehen. Auf echten Handys, in den Apps und auf Wanddisplays ist es noch nicht gezielt geprüft.
+- Neo 3 hat nichts mit der Ansicht „Neo3“ des Energieflusses zu tun. Die bleibt, wie sie ist.
 
 Anleitung:
 

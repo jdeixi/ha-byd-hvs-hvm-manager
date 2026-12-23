@@ -32,6 +32,7 @@ you start it ([more](docs/guide.md#other-inverters-test)).
 - **Cards:** energy flow of the whole system, every cell of the battery, a whole day to play back, history & report,
   battery balance sheet, PV statistics, heatmap, solar forecast, power per device, base load and PV yield vs.
   irradiance. A ready-made dashboard is included.
+- **Three views:** New, Neo 3 and Classic. For battery, control and irradiance, Neo 3 shows the result first.
 - **Warnings to your phone:** cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
 - **Battery control:** charging from the grid, charge & hold before a power cut, schedule, cell protection, grid
@@ -113,6 +114,17 @@ Timeline, charging from the grid, charge & hold and cell protection on one page.
 | Plan charge & hold | What the functions have done | Keep the monthly peak low |
 |---|---|---|
 | ![Timeline](docs/bilder/en/34-timeline.png) | ![Check-up](docs/bilder/en/22-check-up.png) | ![Peak loads](docs/bilder/en/31-peak-loads.png) |
+
+### Neo 3
+
+A third view for battery, control and irradiance: the result on top, all values one tap deeper. You choose it
+[at the top right of the dashboard](docs/cards.md#neo-3-new-and-classic), the default is still "New". So far
+Neo 3 has been checked in Chrome on the computer, not yet on real phones and tablets and in the apps. Neo3 in the energy flow
+is something else.
+
+| Battery: how it is doing and where its energy comes from | Irradiance: a verdict for each roof area |
+|---|---|
+| ![Battery in Neo 3](docs/bilder/en/71-neo3-battery.png) | ![Irradiance in Neo 3](docs/bilder/en/73-neo3-irradiance.png) |
 
 ### Data import and adding a module
 

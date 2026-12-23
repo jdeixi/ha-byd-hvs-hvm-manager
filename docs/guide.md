@@ -152,6 +152,9 @@ battery. With Fronius Modbus, the "Control" tab is added, with Kostal or SMA (te
 
 ![BYD battery dashboard](bilder/en/24-new-view-battery.png)
 
+At the top right you choose between three views: [Neo 3, New and Classic](cards.md#neo-3-new-and-classic). The default is
+"New", as in the picture.
+
 **No "Community dashboards" on your system** (older versions of Home Assistant)? Then create an empty dashboard, ✏ → ⋮ →
 **Raw configuration editor**, and enter only this:
 

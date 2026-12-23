@@ -3,8 +3,8 @@
 Teil der [Anleitung](anleitung.md) · English: [cards.md](cards.md)
 
 Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant. Nur Deutsch und
-Englisch können der [Energiefluss](#energiefluss) und die Karten [Verbraucher, Grundlast und
-Einstrahlung](#verbraucher-grundlast-und-einstrahlung).
+Englisch können der [Energiefluss](#energiefluss), die Karten [Verbraucher, Grundlast und
+Einstrahlung](#verbraucher-grundlast-und-einstrahlung) und die Ansicht [Neo 3](#neo-3-neu-und-klassisch).
 
 **Inhalt**
 
@@ -20,7 +20,7 @@ Einstrahlung](#verbraucher-grundlast-und-einstrahlung).
 - [Akku-Bilanz](#akku-bilanz)
 - [PV-Karten](#pv-karten)
 - [Verbraucher, Grundlast und Einstrahlung](#verbraucher-grundlast-und-einstrahlung)
-- [Neu und Klassisch](#neu-und-klassisch)
+- [Neo 3, Neu und Klassisch](#neo-3-neu-und-klassisch)
 - [Am Handy](#am-handy)
 - [Modul nachrüsten oder tauschen](#modul-nachrüsten-oder-tauschen)
 - [Knopf „Paket“](#knopf-paket)
@@ -28,6 +28,7 @@ Einstrahlung](#verbraucher-grundlast-und-einstrahlung).
 - [Karten einstellen](#karten-einstellen)
 - [Energiefluss einstellen](#energiefluss-einstellen)
 - [Verbraucher, Grundlast und Einstrahlung einstellen](#verbraucher-grundlast-und-einstrahlung-einstellen)
+- [Neo 3 einstellen](#neo-3-einstellen)
 
 ## Energiefluss
 
@@ -96,6 +97,9 @@ Herkunft, Nachthimmel, Geräte und Beschriftung lassen sich einzeln ausschalten.
 **Was Neo3 braucht:** die Zähler von Sonne, Netz und Akku im Energie-Dashboard und für die Herkunft einige Tage Verlauf.
 Nur dann rechnet die Karte sie aus, aus der Statistik von Home Assistant. Fehlt etwas, bleibt dieser Teil weg. Die
 Herkunft und die Uhrzeit beim Akku sind gerechnet und nicht gemessen.
+
+**Nicht verwechseln:** Im Dashboard gibt es rechts oben auch die Ansicht [Neo 3](#neo-3-neu-und-klassisch). Das ist etwas
+anderes: Sie ändert Akku, Steuerung und Einstrahlung, nicht den Energiefluss.
 
 ## Die Akku-Karte lesen
 
@@ -299,12 +303,130 @@ Energie-Dashboard. Der Vergleich kommt, sobald die Statistik ein Jahr zurückrei
 
 <img src="bilder/de/70-hauskarten-handy.png" width="720" alt="Verbraucher, Grundlast und Einstrahlung am Handy">
 
-## Neu und Klassisch
+<a id="neu-und-klassisch"></a>
 
-Im Dashboard „BYD Akku“ schaltest du rechts oben zwischen **Neu** und **Klassisch** um, am Handy mit ⇆. Beide zeigen
-dieselben Daten. Jedes Gerät merkt sich seine Wahl.
+## Neo 3, Neu und Klassisch
+
+Das Dashboard „BYD Akku“ hat drei Ansichten. Alle zeigen dieselben Daten:
+
+| Ansicht | was du siehst |
+|---|---|
+| **Neu** | die Vorgabe, so wie auf den meisten Bildern hier |
+| **Neo 3** | Akku, Steuerung und Einstrahlung neu aufgebaut: oben das Ergebnis, einen Tipp tiefer alle Werte |
+| **Klassisch** | die nüchternen Karten, Bild unten |
+
+**Umschalten**
+
+- **Am Computer:** rechts oben auf **Neo 3**, **Neu** oder **Klassisch**.
+- **Am Handy** und in schmalen Fenstern: ⇆ neben den Reitern, dann eine der drei Ansichten antippen.
+
+Jedes Gerät merkt sich seine Wahl. Wählst du nichts, bleibt es bei „Neu“.
+
+<img src="bilder/de/75-neo3-auswahl.png" width="300" alt="Auswahl der Ansicht am Handy">
+
+Neo 3 ändert nur die drei Reiter **Akku**, **Steuerung** und **Einstrahlung**. Alle anderen sehen aus wie in „Neu“. Die
+Karte „Reiter Neo“ in einem eigenen Dashboard hat die Auswahl auch, wenn einer dieser drei Reiter darin steckt.
+
+**Nicht verwechseln:** Der Energiefluss hat eine eigene Ansicht, die [Neo3](#ansicht-neo2-oder-neo3) heißt. Sie ändert nur
+das Bild des Energieflusses und hat mit dieser Auswahl nichts zu tun.
+
+Die klassische Ansicht:
 
 ![Klassische Ansicht](bilder/de/27-ansicht-klassisch.png)
+
+### Neo 3: Akku
+
+![Akku in Neo 3](bilder/de/71-neo3-akku.png)
+
+- **Turmbild:** dein Akku mit seiner echten Zahl an Modulen, gefüllt bis zum Ladestand. Modul 1 ist oben. Mit
+  eingerichteter Steuerung zeigt eine gestrichelte Linie die Reserve.
+- **Lämpchen am Kopf:** grün beim Laden, blau beim Entladen, rot bei einer Störung, sonst grau.
+- **Woher der Strom kommt:** Gelb kam von der Sonne, Violett aus dem Netz. Der obere Streifen gilt für den Strom, der jetzt
+  im Akku ist, der untere für alles, was in 14 Tagen geladen wurde.
+- **Rechts**, am Handy darunter, steht das Ergebnis: Geht es dem Akku gut, und fällt ein Modul auf? Mit eingerichteter
+  Steuerung kommt **Reicht** dazu: ob er lädt, das Haus versorgt, ruht oder an der Reserve steht. Ein Tipp darauf führt
+  zur Steuerung.
+- **Modul antippen**, im Turmbild oder unten bei den Zellen: öffnet die [Detailansicht](#ein-modul-genauer-ansehen).
+- **Kopf mit dem BMS antippen:** öffnet den [BMS-Log](#bms-log), wenn es ihn bei dir gibt.
+- **Alle Werte** öffnet die gewohnte Akku-Karte, mit deinem Akku-Bild daneben. Spielst du einen Tag ab oder fährst du über
+  den Verlauf, füllt und leert es sich mit. Bei früheren Werten zeigt es nur den Ladestand, ohne Herkunft und Reserve.
+
+![Alle Werte mit Akku-Bild](bilder/de/78-neo3-alle-werte.png)
+
+Die Herkunft ist gerechnet und nicht gemessen. Sie braucht die Zähler von Netz und Akku im Energie-Dashboard und ein paar
+Tage, an denen geladen wurde. Im Energiefluss ist Sonnenstrom im Akku grün, hier ist er gelb.
+
+**Knopf „Ansicht“:** Hier stellst du das Bild um. Es gilt nur auf diesem Gerät. „Zurück zum Standard“ nimmt alles zurück.
+
+| Punkt | Auswahl (Vorgabe zuerst) |
+|---|---|
+| Bild vom Akku | Echtes Bild, Zeichnung, Symbol, Kein Bild |
+| Farbe der Füllung | Herkunft, Einfarbig |
+| Füllstand | Ganzer Turm, Je Modul |
+| Modulnummern im Bild | Aus (nur bei einem auffälligen Modul), Ein |
+| Zellen | Abstand zur Mitte, Wie bisher, Grau, Ausblenden |
+
+Füllstand und Modulnummern gibt es nur mit „Echtes Bild“ und „Zeichnung“. Auch antippen kannst du Module und Kopf nur dort.
+Bei „Je Modul“ fehlt die Linie der Reserve, bei „Kein Bild“ auch die Farbe der Füllung.
+
+| Helles Design | Drei Türme (HVM) |
+|---|---|
+| ![Akku in Neo 3, helles Design](bilder/de/76-neo3-akku-hell.png) | ![Drei Türme in Neo 3](bilder/de/77-neo3-hvm-3-tuerme.png) |
+
+### Neo 3: Steuerung
+
+![Steuerung in Neo 3](bilder/de/72-neo3-steuerung.png)
+
+- **Jetzt:** was der Akku tut und wer ihn steuert.
+- **Eingreifen:** „Aus dem Netz laden“ und „Laden & Halten“. Beenden musst du mit einem zweiten Tipp bestätigen.
+- **Als Nächstes:** der Ladestand bisher und die Prognose für 24 Stunden. **Demnächst** sagt, was wann ansteht.
+- **Automatiken:** sortiert nach Wirkung (greift ein, beobachtet nur, aus) oder nach Thema. Antippen öffnet eine
+  Funktion, dort kannst du sie ansehen und umstellen.
+- **Werkzeuge:** Prüfstand, Handbetrieb, Kapazität messen und mehr. **Alles auf einer Seite** zeigt die gewohnte Steuerung.
+
+Es sind dieselben Funktionen, Fenster und Rückfragen wie in „Neu“, nur anders angeordnet. Bedienen können sie nur Admins.
+Was jede Funktion tut, steht unter [Akku-Steuerung](steuerung.md). Die Bilder dort zeigen „Neu“.
+
+### Neo 3: Einstrahlung
+
+![Einstrahlung in Neo 3](bilder/de/73-neo3-einstrahlung.png)
+
+Im Beispiel bringt das Westdach seit August nur gut die Hälfte.
+
+- **Oben ein Satz:** ob alle Dachflächen liefern wie erwartet.
+- **Letzte zwei Wochen:** Ein voller Kreis ist ein heller Tag, ein gestrichelter war zu dunkel für ein Urteil. Antippen
+  zeigt den Tag.
+- **Je Fläche ein Urteil:** „wie erwartet“, „zu wenig“ oder „kein Urteil“. Darunter jeder Monat im Vergleich zum Vorjahr.
+- **Alle Zahlen** öffnet die Tabellen der gewohnten Karte.
+
+**So entsteht das Urteil:** Das Soll ist, was die Fläche vor einem Jahr bei gleicher Sonne brachte. Gab es in den letzten
+zwei Wochen mindestens drei helle Tage, heißt „zu wenig“:
+
+- An mindestens einem davon lag die Fläche unter 60 % vom Soll.
+- Oder sie lag im Schnitt unter 90 %, und der letzte ganze oder der laufende Monat brachte über 10 % weniger als im Vorjahr.
+
+Waren es weniger helle Tage, zählt nur der letzte ganze Monat. „Zu wenig“ heißt dann: über 10 % weniger als im Vorjahr.
+
+Hell ist ein Tag ab 1 kWh/m² Einstrahlung. Diese Grenze und die 60 % kannst du
+[ändern](#verbraucher-grundlast-und-einstrahlung-einstellen). Im ersten Jahr fehlt der Vergleich mit dem Vorjahr, dann steht
+dort „kein Urteil“.
+
+**Schatten-Zeitraum:** Liegt eine Fläche jeden Winter im Schatten, [trag den Zeitraum ein](#neo-3-einstellen). Schwache
+Monate darin sind dann schraffiert statt orange und lösen keine Warnung aus. Ein heller Tag unter 60 % vom Soll zählt
+trotzdem.
+
+**Geplante Flächen:** Module, die erst kommen, kannst du schon eintragen. Sie stehen als „geplant“ dabei und zählen nirgends
+mit. „Ausblenden“ nimmt sie auf diesem Gerät weg. „Neu“ und „Klassisch“ zeigen sie nicht.
+
+### Neo 3: Am Handy und Grenzen
+
+<img src="bilder/de/74-neo3-handy.png" width="720" alt="Akku, Steuerung und Einstrahlung in Neo 3 am Handy">
+
+- **Sprachen:** nur Deutsch und Englisch. In jeder anderen Sprache sind die drei Reiter Englisch.
+- **Geräte:** Geprüft ist Neo 3 in Chrome am Computer, auch in Handybreite, und auf einem iPad angesehen. Auf echten Handys,
+  in den Apps und auf Wanddisplays ist es noch nicht gezielt geprüft. Passt dort etwas nicht, schalte auf „Neu“ zurück.
+- **„Neo 3 passt nicht zu der Kartenfassung …“:** Unter diesem Hinweis steht die gewohnte Karte. Lade die Seite einmal ganz
+  neu (Strg+F5, Mac: Cmd+Shift+R). Bleibt der Hinweis, nimm „Neu“.
 
 ## Am Handy
 
@@ -362,7 +484,8 @@ Das Dashboard „BYD Akku“ zeigt alle wichtigen Karten. Einzeln bekommst du si
 | Daten-Import | `custom:daten-import-card` | [alte Daten übernehmen](anleitung.md#alte-daten-übernehmen) |
 
 Die Karten mit **Neo** im Namen sind die neue Oberfläche. **Reiter Neo** (`custom:reiter-neo-card`) ist dieselbe Ansicht
-wie das Dashboard „BYD Akku“, als Karte für ein eigenes Dashboard.
+wie das Dashboard „BYD Akku“, als Karte für ein eigenes Dashboard. [Neo 3](#neo-3-neu-und-klassisch) ist keine eigene Karte
+in dieser Liste. Du wählst es rechts oben im Dashboard oder in „Reiter Neo“.
 
 Die Karten brauchen Platz. In einer Ansicht vom Typ „Abschnitte“ die volle Breite wählen.
 
@@ -532,3 +655,62 @@ Weitere Schlüssel (einzeln direkt in der Karte, im Dashboard unter `verbraucher
 
 Mit `kwp` lassen sich die Flächen auch untereinander vergleichen. Erträge vor `since` zählen nicht, zum Beispiel weil dort
 noch andere Module lagen.
+
+## Neo 3 einstellen
+
+Du musst nichts einstellen. Was der Knopf „Ansicht“ ändert, gilt nur auf einem Gerät. Willst du es für alle Geräte vorgeben
+oder Schatten und geplante Flächen eintragen, geht das im Code-Editor des Dashboards. Im Formular gibt es diese Einstellungen
+nicht:
+
+```yaml
+type: custom:byd-akku
+akku:
+  picture: drawing
+  control:
+    group_by: topic
+einstrahlung_karte:
+  shade:
+    Westdach: { from: "11-01", to: "01-31" }  # Monat-Tag
+  planes:
+    - name: Garage
+      kwp: 3
+      dir: O
+      tilt: 15
+      planned: true
+```
+
+**Akku**, unter `akku:`
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `picture` | `photo` | Bild vom Akku: `photo`, `drawing`, `symbol` oder `none` |
+| `fill` | `origin` | Farbe der Füllung: `origin` (Herkunft) oder `plain` (einfarbig) |
+| `level` | `tower` | Füllstand: `tower` (ganzer Turm) oder `module` (je Modul) |
+| `numbers` | `off` | Modulnummern im Bild: `off` (nur bei einem auffälligen Modul) oder `on` |
+| `cell_colors` | `deviation` | Zellen: `deviation` (Abstand zur Mitte), `range` (wie bisher), `gray` oder `off` |
+
+**Steuerung**, unter `akku:` → `control:`
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `group_by` | `stage` | Automatiken nach Wirkung (`stage`) oder nach Thema (`topic`) |
+
+**Einstrahlung**, unter `einstrahlung_karte:`
+
+| Schlüssel | Vorgabe | Bedeutung |
+|---|---|---|
+| `shade` | – | Schatten-Zeitraum je Fläche, mit dem Namen, den die Karte zeigt. Angebrochene Monate zählen ganz |
+| `min_bright_days` | 3 | ab so vielen hellen Tagen in zwei Wochen zählt das Urteil nach Tagen |
+| `show_planned` | `true` | geplante Flächen zeigen |
+| `planes`: `planned` | `false` | die Fläche ist erst geplant |
+| `planes`: `tilt` | – | Neigung in Grad, für das Dachbild. Sie steht auch unter dem Namen |
+| `planes`: `dir` | – | Richtung (`S`, `SO`, `WSW`). Sie steht unter dem Namen |
+| `planes`: `shade` | – | Schatten-Zeitraum direkt bei der Fläche: `{ from: "11-01", to: "01-31" }` |
+
+- Stehen unter `planes` nur geplante Flächen, findet die Karte die übrigen weiter selbst. Trägst du dort eine Fläche mit
+  Zähler (`stat`) ein, zeigt sie nur noch, was in der Liste steht.
+- Ohne `tilt` ist eine Fläche im Dachbild ein einfaches Rechteck.
+- Eine geplante Fläche ohne Zähler nimmt das Formular des Dashboards nicht an. Bleib dafür im Code-Editor.
+- Was du auf einem Gerät selbst gewählt hast, geht dort vor.
+- Hat deine Karte „Reiter Neo“ eigene `tabs:`, stehen dieselben Schlüssel dort bei der Karte des Reiters.
+- „Neu“ und „Klassisch“ beachten diese Schlüssel nicht.

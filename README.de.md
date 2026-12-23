@@ -33,6 +33,7 @@ startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 - **Karten:** Energiefluss der ganzen Anlage, jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht,
   Akku-Bilanz, PV-Statistik, Heatmap, Sonnen-Vorschau, Stromverbrauch je Gerät, Grundlast und PV-Ertrag gegen
   Einstrahlung. Ein fertiges Dashboard ist dabei.
+- **Drei Ansichten:** Neu, Neo 3 und Klassisch. Neo 3 zeigt bei Akku, Steuerung und Einstrahlung zuerst das Ergebnis.
 - **Warnungen aufs Handy:** Zelle zu tief, Spreizung zu groß, BMS-Fehler, ein Modul wird schwächer.
 - **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
 - **Akku-Steuerung:** Laden aus dem Netz, Laden & Halten vor einem Stromausfall, Zeitplan, Zellschutz, Netzladen nach
@@ -113,6 +114,17 @@ Fahrplan, Laden aus dem Netz, Laden & Halten und der Schutz der Zellen auf einer
 | Laden & Halten planen | Was die Funktionen getan haben | Monatsspitze klein halten |
 |---|---|---|
 | ![Fahrplan](docs/bilder/de/34-fahrplan.png) | ![Prüfstand](docs/bilder/de/22-pruefstand.png) | ![Lastspitzen](docs/bilder/de/31-lastspitzen.png) |
+
+### Neo 3
+
+Eine dritte Ansicht für Akku, Steuerung und Einstrahlung: oben das Ergebnis, einen Tipp tiefer alle Werte. Du wählst sie
+[rechts oben im Dashboard](docs/karten.md#neo-3-neu-und-klassisch), Vorgabe bleibt „Neu“. Geprüft ist Neo 3
+bisher in Chrome am Computer, noch nicht auf echten Handys und Tablets und in den Apps. Neo3 beim Energiefluss ist etwas
+anderes.
+
+| Akku: wie es ihm geht und woher sein Strom kommt | Einstrahlung: ein Urteil je Dachfläche |
+|---|---|
+| ![Akku in Neo 3](docs/bilder/de/71-neo3-akku.png) | ![Einstrahlung in Neo 3](docs/bilder/de/73-neo3-einstrahlung.png) |
 
 ### Daten-Import und Modul nachrüsten
 

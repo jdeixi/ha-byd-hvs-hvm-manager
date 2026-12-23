@@ -153,6 +153,9 @@ Akku. Mit Fronius Modbus kommt der Reiter „Steuerung“ dazu, mit Kostal oder 
 
 ![Dashboard BYD Akku](bilder/de/24-neue-ansicht-akku.png)
 
+Rechts oben wählst du zwischen drei Ansichten: [Neo 3, Neu und Klassisch](karten.md#neo-3-neu-und-klassisch). Vorgabe ist
+„Neu“, wie auf dem Bild.
+
 **Gibt es „Community-Dashboards“ bei dir nicht** (ältere Versionen von Home Assistant)? Dann ein leeres Dashboard
 anlegen, ✏ → ⋮ → **Raw-Konfigurationseditor**, und nur das eintragen:
 
