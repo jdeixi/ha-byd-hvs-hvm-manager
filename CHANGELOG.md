@@ -1,8 +1,9 @@
 # Änderungen
 
-## 2.0.0b21 (in Arbeit)
+## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 
-Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden.
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen). Hast du in 2.0 eine Funktion auf „Aktiv“, lies unten, wo sich die Steuerung anders verhält.
 
 Neu:
 
