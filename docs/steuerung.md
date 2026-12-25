@@ -465,6 +465,29 @@ eine Änderung erst beim nächsten Durchgang.
 Es bricht ab, wenn eine Zelle zu hoch oder zu tief kommt, und endet früher, wenn alles ausgeglichen ist. Bei einem
 gesunden Akku endet es sofort. Wie viel es am Rückstand ändert, ist nicht nachgemessen.
 
+### Ziel selbst suchen (experimentell)
+
+Ab Werk aus, noch an keiner Anlage gelaufen. Du schaltest es im Dialog „Ausgleichs-Halten“ ein. Statt auf ein festes Ziel
+zu senken, vergleicht 2.0 beim Entladen jede Minute die Module. Liegt eines 3 Minuten lang mindestens 15 mV unter den
+anderen seines Turms, hält der Akku dort. Findet es bis 65 % nichts, endet der Durchgang.
+
+**So testest du es:** Suche einschalten und die Karte auf „Beobachten“ stellen. Warte, bis der Akku einmal von selbst
+durch 80 bis 65 % entlädt. Im Logbuch steht dann eine dieser Zeilen:
+
+| Logbuch | Bedeutung |
+| --- | --- |
+| „würde hier anhalten …: Ziel 72 %“ | Die Suche findet an deinem Akku ein Fenster. |
+| „hätte bis 65 % kein Fenster gefunden“ | Kein Modul hinkt deutlich genug hinterher. |
+| „hätte nicht suchen können“ | Die Zellwerte der Module waren nicht lesbar. |
+
+Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
+
+- **Nicht belegt:** Wie viel mehr das bringt als ein festes Ziel, ist nur gerechnet. 15 mV und 3 Minuten stammen aus den
+  Aufzeichnungen einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet die Suche nichts.
+- **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs.
+- **Zellwerte 10 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
+  das „Fenster“. Aus dem Netz lädt der Akku dafür nicht nach.
+
 ## Reserve nachführen
 
 Für den Winter: Der Akku soll eine Reserve behalten, z. B. 40 %, ohne dass der Wechselrichter sie aus dem Netz nachlädt.

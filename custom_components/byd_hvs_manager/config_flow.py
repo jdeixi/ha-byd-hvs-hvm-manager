@@ -59,7 +59,7 @@ from .const import (CONF_WR_ANLAGE, CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, 
                     WINTER_EINSTELLUNGEN, WINTER_LISTEN, WINTER_PFLICHT_GEMEINSAM, WINTER_ROLLEN,
                     ZELL_OPTIONEN, CONF_KALIB_SKRIPT, CONF_KALIB_STUFE, KALIB_EINSTELLUNGEN, KALIB_PFLICHT_GEMEINSAM,
                     KALIB_ROLLEN, KALIB_TEXTE, KALIB_ZEITEN, CONF_AUSGLEICH_STUFE, AUSGLEICH_EINSTELLUNGEN,
-                    AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM, AUSGLEICH_ROLLEN, AUSGLEICH_ZEITEN,
+                    AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, AUSGLEICH_ZEITEN,
                     CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, CONF_KNOEPFE_STUFE, KNOEPFE_PFLICHT_GEMEINSAM,
                     CONF_WOCHE_STUFE, WOCHE_KAPAZITAET, WOCHE_LISTEN, WOCHE_PFLICHT_GEMEINSAM, WOCHE_ROLLEN, WOCHE_TAG,
                     WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
@@ -594,12 +594,14 @@ _KH_ZAHLEN = {"kh_start_soc": (5, 60, 1, "%"), "kh_strom": (0.5, 1.9, 0.1, "A"),
 _AG_ENT = {"ag_zelle_min": ("sensor", None), "ag_zelle_max": ("sensor", None), "ag_spreizung": ("sensor", None),
            "ag_soc": ("sensor", None), "ag_reserve": ("number", "fronius_modbus"), "ag_stufe": ("input_select", None),
            "ag_merker": ("input_text", None), "ag_werte": ("input_text", None)}
+_AG_SUCHE_ENT = {"ag_gelernt": ("input_text", None), "ag_kal": ("sensor", None)}
 _AG_LISTEN = {"ag_backup": "binary_sensor", "ag_netzstatus": "sensor"}
 _AG_ZAHLEN = {"ag_start_soc_max": (10, 60, 1, "%"), "ag_oben": (60, 85, 1, "%"), "ag_fenster": (50, 80, 1, "%"),
               "ag_fenster_zelle": (3.15, 3.3, 0.01, "V"), "ag_fenster_spreizung": (15, 60, 1, "mV"),
               "ag_ende_spreizung": (10, 40, 1, "mV"), "ag_ende_minuten": (15, 180, 1, "min"),
               "ag_pruef_minuten": (5, 60, 1, "min"), "ag_halte_zelle": (3.1, 3.3, 0.01, "V"),
               "ag_zelle_abbruch": (3.45, 3.65, 0.01, "V"), "ag_soc_abbruch": (70, 95, 1, "%"), "ag_oben_stunden": (1, 12, 1, "h")}
+_AG_SUCHE_ZAHLEN = {"ag_such_mv": (10, 60, 1, "mV"), "ag_such_minuten": (1, 30, 1, "min"), "ag_such_unten": (50, 75, 1, "%")}
 
 
 def _stufe_feld(o: dict[str, Any], opt: str) -> dict[Any, Any]:
@@ -643,10 +645,11 @@ def _kalib_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
-def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any], hass: Any, entry_id: str) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Ausgleichs-Halten“, sonst Vorgabe. Zellen,
-    Ladestand, Notstromreserve und Notstrom-Sensoren leer: die der Bremsen, der Steuerung bzw. von Laden & Halten."""
-    from .ausgleich import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+    Ladestand, Notstromreserve und Notstrom-Sensoren leer: die der Bremsen, der Steuerung bzw. von Laden & Halten. „Ziel
+    selbst suchen“ (experimentell) ist ein eigener Abschnitt; letzte Kalibrierung leer: der eigene Sensor."""
+    from .ausgleich import eigene_kalibrierung, vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
 
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
@@ -657,6 +660,10 @@ def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema
         notstrom[vol.Optional(opt, description={"suggested_value": wert(opt, o.get(ersatz) or [])})] = \
             EntitySelector(EntitySelectorConfig(domain=dom, multiple=True))
     zeiten = {vol.Required(opt, default=str(wert(opt, v))): TimeSelector() for opt, (_f, v) in AUSGLEICH_ZEITEN.items()}
+    suche: dict[Any, Any] = {vol.Required(AUSGLEICH_SUCHE, default=wert(AUSGLEICH_SUCHE, False) is True): BooleanSelector()}
+    suche.update(_zahlen(_AG_SUCHE_ZAHLEN, AUSGLEICH_EINSTELLUNGEN, wert))
+    suche.update(_entitaeten(_AG_SUCHE_ENT, wert, lambda x: eigene_kalibrierung(hass, entry_id) if x == "ag_kal"
+                             else vorgabe_eigen(x, o)))
     return vol.Schema({
         **_stufe_feld(o, CONF_AUSGLEICH_STUFE),
         vol.Required("entitaeten"): section(vol.Schema(_entitaeten(_AG_ENT, wert, lambda x: vorgabe_eigen(x, o))),
@@ -664,6 +671,7 @@ def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema
         vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
         vol.Required("einstellungen"): section(vol.Schema({**zeiten, **_zahlen(_AG_ZAHLEN, AUSGLEICH_EINSTELLUNGEN, wert)}),
                                                {"collapsed": True}),
+        vol.Required("suche"): section(vol.Schema(suche), {"collapsed": True}),
     })
 
 
@@ -1588,8 +1596,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         jetzt = {**o, **(_flach(user_input) if user_input else {})}
         alte = altbestand.alte_ausgleich(self.hass, jetzt) or []
         return self.async_show_form(
-            step_id="ausgleich", data_schema=_ausgleich_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
-            description_placeholders={"alte_ag": ", ".join(alte) if alte else "–"})
+            step_id="ausgleich",
+            data_schema=_ausgleich_schema(jetzt if user_input else dict(o), vorgaben, self.hass, self._entry.entry_id),
+            errors=errors, description_placeholders={"alte_ag": ", ".join(alte) if alte else "–"})
 
     async def async_step_knoepfe(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Knöpfe in Meldungen (Baustein 5): Stufe, Personen, Link in den Meldungen von Vollladen und Laden & Halten.

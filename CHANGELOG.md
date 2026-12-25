@@ -16,7 +16,11 @@ Neu:
   Ausgleichs-Haltens liegt weiter mindestens 5 % unter dem oberen Ziel, die Vorgabe bleibt 70 %. Hast du einen krummen Wert
   eingetragen, z. B. 72 %, gilt er jetzt genau so. Ist schon gesenkt, gilt eine Änderung erst beim nächsten Durchgang. Auch
   der Regler „Ziel-Ladestand“ in der Karte geht in ganzen Prozent.
-- **Karten auf dem Stand des 1.x-Pakets 1.76.0:**
+- **Ausgleichs-Halten: „Ziel selbst suchen“, experimentell und ab Werk aus.** Statt auf ein festes Ziel zu senken, vergleicht 2.0
+  beim Entladen jede Minute die Module und hält dort an, wo eines deutlich unter den anderen liegt. Findet es bis 65 %
+  nichts, endet der Durchgang. Wie viel mehr das bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht.
+  Stell die Karte darum zuerst auf „Beobachten“: Im Logbuch steht dann, wo 2.0 angehalten hätte.
+- **Karten auf dem Stand des 1.x-Pakets 1.77.0:**
   - Hinter jeder Lade- und Entladeleistung des Akkus steht die C-Rate, z. B. „2,5 kW (0,20 C)“. Ausblenden mit
     `c_rate: false`.
   - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.

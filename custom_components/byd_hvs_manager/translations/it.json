@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Se durante il mantenimento la cella più bassa scende sotto questo valore, il passaggio si interrompe.",
               "ag_oben_stunden": "Se l’obiettivo superiore non viene raggiunto entro questo tempo, il passaggio si interrompe."
             }
+          },
+          "suche": {
+            "name": "Cercare il target da sola (sperimentale)",
+            "description": "**Spento per impostazione predefinita.** Invece di scendere a un obiettivo fisso, durante la scarica l’integrazione confronta i moduli ogni minuto. Se uno è nettamente sotto gli altri della sua torre, si ferma lì.\n\nQuanto renda in più è solo calcolato e i limiti vengono da un solo impianto. Se è in ritardo una sola cella e non un modulo intero, non trova nulla. Imposta prima la scheda su «Osserva»: nel registro vedi dove si sarebbe fermata.",
+            "data": {
+              "ag_suche": "Cercare il target da sola (sperimentale)",
+              "ag_such_mv": "Distanza minima",
+              "ag_such_minuten": "Per questo tempo",
+              "ag_such_unten": "Cercare al massimo fino a",
+              "ag_gelernt": "Obiettivi trovati (interno)",
+              "ag_kal": "Ultima calibrazione del BMS (facoltativo)"
+            },
+            "data_description": {
+              "ag_suche": "Spento = obiettivo fisso da «Finestra (obiettivo per il mantenimento)».",
+              "ag_such_mv": "Di quanto il modulo più debole deve stare sotto gli altri della sua torre.",
+              "ag_such_minuten": "In più servono almeno due misure di seguito. Se byd_hvs interroga la batteria solo ogni 10 minuti, ci vuole più tempo.",
+              "ag_such_unten": "Se fin qui non trova nulla, il passaggio termina.",
+              "ag_gelernt": "Gli ultimi tre. Valgono solo se i valori delle celle dei moduli non sono leggibili. Vuoto = l’helper creato dalla scheda.",
+              "ag_kal": "Dopo una calibrazione gli obiettivi più vecchi non contano più. Vuoto = il sensore «Ultima calibrazione BMS» di questa integrazione."
+            }
           }
         }
       },

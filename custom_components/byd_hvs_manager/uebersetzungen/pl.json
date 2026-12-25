@@ -432,7 +432,6 @@
     "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Nie można ustawić optymalizacji autokonsumpcji na „Automatycznie” (wartość docelowa {w} W). Sprawdź to w falowniku."
   },
   "reserve_kern": {
-    "Reserve to the start value {neu} %": "Rezerwa na wartość startową {neu} %",
     "Battery – follow-down reserve": "Bateria – rezerwa nadążna",
     "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve {res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of {unter} %.": "Uwaga: Bateria rozładowuje się dalej, chociaż rezerwa powinna ją utrzymywać (stan naładowania {soc}, rezerwa {res} %, wartość startowa {start} %). Samo zużycie własne BMS nie obniża go tak szybko. Sprawdź: Czy falownik utrzymuje tę rezerwę (Fronius: czy zasilanie awaryjne jest skonfigurowane)? Czy jako „Stan naładowania” wpisano czujnik, którego używa falownik? Czy inna automatyzacja zmienia rezerwę lub sterowanie magazynem? Rezerwa będzie nadal obniżana razem ze stanem naładowania aż do dolnej granicy {unter} %."
   },

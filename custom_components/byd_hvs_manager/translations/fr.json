@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Si la cellule la plus basse passe sous cette valeur pendant le maintien, le passage s’interrompt.",
               "ag_oben_stunden": "Si la cible haute n’est pas atteinte dans ce délai, le passage s’interrompt."
             }
+          },
+          "suche": {
+            "name": "Chercher la cible elle-même (expérimental)",
+            "description": "**Désactivé par défaut.** Au lieu de descendre à une cible fixe, l’intégration compare les modules chaque minute pendant la décharge. Si l’un est nettement en dessous des autres de sa tour, elle s’arrête là.\n\nLe gain supplémentaire est seulement calculé et les limites viennent d’une seule installation. Si une seule cellule est en retard et non un module entier, elle ne trouve rien. Mettez d’abord la carte sur « Observation » : le journal montre alors où elle se serait arrêtée.",
+            "data": {
+              "ag_suche": "Chercher la cible elle-même (expérimental)",
+              "ag_such_mv": "Écart minimal",
+              "ag_such_minuten": "Pendant ce temps",
+              "ag_such_unten": "Chercher au plus jusqu’à",
+              "ag_gelernt": "Cibles trouvées (interne)",
+              "ag_kal": "Dernier étalonnage du BMS (facultatif)"
+            },
+            "data_description": {
+              "ag_suche": "Désactivé = cible fixe du champ « Fenêtre (cible du maintien) ».",
+              "ag_such_mv": "De combien le module le plus faible doit être en dessous des autres de sa tour.",
+              "ag_such_minuten": "Il faut en plus au moins deux mesures de suite. Si byd_hvs n’interroge la batterie que toutes les 10 minutes, cela prend plus de temps.",
+              "ag_such_unten": "Si elle ne trouve rien jusqu’ici, le passage se termine.",
+              "ag_gelernt": "Les trois dernières. Elles ne servent que si les valeurs des cellules des modules sont illisibles. Vide = l’entrée créée par la carte.",
+              "ag_kal": "Après un étalonnage, les cibles plus anciennes ne comptent plus. Vide = le capteur « Dernier étalonnage du BMS » de cette intégration."
+            }
           }
         }
       },

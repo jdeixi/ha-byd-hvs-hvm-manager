@@ -391,6 +391,19 @@ class Kennzahlen:
             for cb in list(self._listeners):
                 cb()
 
+    def modul_sensoren(self) -> tuple[int, dict[tuple[int, int], str]]:
+        """(Module je Turm, der Sensor je (Turm, Modul)) für das Ausgleichs-Halten: der, den byd_hvs in diesem Lauf angelegt
+        hat; gibt es nur einen aus einem früheren Lauf, dieser (er hat keine Zellwerte). Reste mit höherer Turm- oder
+        Modulnummer, als der Akku jetzt hat, zählen nicht."""
+        sensoren: dict[tuple[int, int], str] = {}
+        for (t, m), ids in self._module.items():
+            if self.je_turm > 0 and (t > self.tuerme or m > self.je_turm):
+                continue
+            st = self._zustand(ids) or next((x for x in map(self.hass.states.get, ids) if x is not None), None)
+            if st is not None:
+                sensoren[(t, m)] = st.entity_id
+        return self.je_turm, sensoren
+
     def diagnose(self) -> dict[str, Any]:
         return {"sensoren": dict(self.stand), "quelle": dict(self.quelle), "geraet": self.geraet}
 

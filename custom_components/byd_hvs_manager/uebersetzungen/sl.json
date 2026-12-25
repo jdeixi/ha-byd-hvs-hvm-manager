@@ -434,7 +434,6 @@
     "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimizacije lastne porabe ni mogoče nastaviti na „Samodejno“ (ciljna vrednost {w} W). Preverite na razsmerniku."
   },
   "reserve_kern": {
-    "Reserve to the start value {neu} %": "Rezerva na začetno vrednost {neu} %",
     "Battery – follow-down reserve": "Baterija – sledilna rezerva",
     "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve {res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of {unter} %.": "Pozor: baterija se še naprej prazni, čeprav naj bi jo rezerva zadržala (stanje napolnjenosti {soc}, rezerva {res} %, začetna vrednost {start} %). Samo zaradi lastne porabe BMS stanje napolnjenosti ne pada tako hitro. Preverite: ali razsmernik drži to rezervo (Fronius: ali je rezervno napajanje nastavljeno)? Ali je kot „Stanje napolnjenosti“ vpisan senzor, s katerim računa razsmernik? Ali kakšna druga avtomatizacija spreminja rezervo ali krmiljenje hranilnika? Rezerva se še naprej znižuje skupaj s stanjem napolnjenosti do spodnje meje {unter} %."
   },

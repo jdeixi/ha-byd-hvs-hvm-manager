@@ -236,7 +236,9 @@ def _boden(n: ast.AST) -> ast.AST:
 
 
 def _auswahl(n: ast.AST) -> set[str] | None:
-    """Mögliche feste Schlüssel: "a" oder "a" if … else "b"; None = steht erst zur Laufzeit fest."""
+    """Mögliche feste Schlüssel: "a" oder "a" if … else "b"; eine feste Zahl (x[0]) liest keine Texttabelle; None = steht erst zur Laufzeit fest."""
+    if isinstance(n, ast.Constant) and isinstance(n.value, int):
+        return set()
     if isinstance(n, ast.IfExp):
         a, b = _auswahl(n.body), _auswahl(n.orelse)
         return a | b if a is not None and b is not None else None

@@ -14,13 +14,17 @@ ein; laden und halten übernehmen die Steuerung und Laden & Halten.
 Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Automation
 „Ausgleichs-Halten“ an ist (Z-031) – auch keine handgeschriebene, die den Merker nennt.
 
-**Probelauf („Nur beobachten“):** Im Logbuch steht, was 2.0 gestellt hätte („würde … stellen“). Der Merker geht still in
-den Schatten (er wird bei jedem Schritt geschrieben).
+**Ziel selbst suchen** (experimentell, Vorgabe aus): Die Zellwerte je Modul kommen aus den Modul-Sensoren von byd_hvs,
+welche das sind, wissen die Kennzahlen (kennzahlen.py). Ohne sie gilt ein festes Ziel.
+
+**Probelauf („Nur beobachten“):** Im Logbuch steht, was 2.0 gestellt hätte („würde … stellen“). Der Merker und die
+gefundenen Ziele gehen still in den Schatten (Buchhaltung, kein Eingriff).
 """
 
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Any
 
 from homeassistant.core import Context
@@ -30,13 +34,14 @@ from . import ausgleich_kern as AG
 from .ablauf import Aufruf, sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (AUSGLEICH_EINSTELLUNGEN, AUSGLEICH_GEMEINSAM, AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM,
-                    AUSGLEICH_ROLLEN, AUSGLEICH_ZEITEN, CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT,
+                    AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, AUSGLEICH_ZEITEN, CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT,
                     ENTLADE_BREMSE_ROLLEN, HALTEN_ROLLEN, KENNZAHL_IDS, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS,
                     VOLLLADEN_ROLLEN)
 from .entlade_bremse import _liste
 from .kalibrierhilfe import _zeit
 from .steuerung import stufe
 from .vollladen import neuer_versuch_tage, pruefzeit
+from .wochenbericht import eigene_kalibrierung
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,7 +96,7 @@ def ausgleich_einstellungen(options: dict[str, Any], sprache_code: str | None) -
         e[feld] = int(x) if x == int(x) and isinstance(vorgabe, int) else x
     for opt, (feld, vorgabe) in AUSGLEICH_ZEITEN.items():
         e[feld] = _zeit(options.get(opt), vorgabe)
-    return AG.AusgleichEinstellungen(**e, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
+    return AG.AusgleichEinstellungen(**e, suche=options.get(AUSGLEICH_SUCHE) is True, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
                                      sprache=sprache(sprache_code))
 
 
@@ -112,7 +117,7 @@ class AusgleichTreiber(AusloeserTreiber):
         o = self.entry.options
         keys = (CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "eb_zelle_min", "lb_zelle_max", "st_soc", "lh_reserve",
                 "lh_backup", "lh_netzstatus", *AUSGLEICH_GEMEINSAM, *AUSGLEICH_ROLLEN, *AUSGLEICH_LISTEN,
-                *AUSGLEICH_EINSTELLUNGEN, *AUSGLEICH_ZEITEN)
+                *AUSGLEICH_EINSTELLUNGEN, *AUSGLEICH_ZEITEN, AUSGLEICH_SUCHE)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:
@@ -122,16 +127,23 @@ class AusgleichTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Ausgleichs-Halten: Entitäten im Dialog unvollständig – es bleibt aus")
             return False
-        self._kern_setzen(AG.Ausgleich(r, ausgleich_einstellungen(o, self.hass.config.language)))
+        if not r.kal_letzte:
+            r = replace(r, kal_letzte=eigene_kalibrierung(self.hass, self.entry.entry_id))
+        self._kern_setzen(AG.Ausgleich(r, ausgleich_einstellungen(o, self.hass.config.language), self._module))
         return True
+
+    def _module(self) -> tuple[int, dict[tuple[int, int], str]]:
+        """Module je Turm und ihre Sensoren (byd_hvs), bei jeder Prüfung frisch: byd_hvs kann später starten."""
+        kennzahlen = getattr(getattr(self.entry, "runtime_data", None), "kennzahlen", None)
+        return kennzahlen.modul_sensoren() if kennzahlen is not None else (0, {})
 
     def _log_ziel(self) -> tuple[str, str | None]:
         return (self.kern.tl["log"], self.kern.r.stufe) if self.kern else (self.NAME, None)
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
-        # Probelauf: der Merker still in den Schatten (Buchhaltung, kein Eingriff)
+        # Probelauf: Merker und gefundene Ziele still in den Schatten (Buchhaltung, kein Eingriff)
         if (self.wirksam() != STUFE_AKTIV and self.kern is not None and s.dienst == "input_text.set_value"
-                and s.entity_id == self.kern.r.merker):
+                and s.entity_id in (self.kern.r.merker, self.kern.r.gelernt)):
             self.verbund.schatten_setzen(self, s)
             return True
         return await super()._aufruf(s, ctx)

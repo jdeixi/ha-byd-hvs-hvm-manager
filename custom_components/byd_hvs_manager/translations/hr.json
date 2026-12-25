@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Ako najniža ćelija tijekom zadržavanja padne ispod te vrijednosti, prolaz se prekida.",
               "ag_oben_stunden": "Ako se gornji cilj u tom vremenu ne dosegne, prolaz se prekida."
             }
+          },
+          "suche": {
+            "name": "Sama traži cilj (eksperimentalno)",
+            "description": "**Tvornički isključeno.** Umjesto spuštanja na stalni cilj, integracija pri pražnjenju svake minute uspoređuje module. Ako je jedan jasno ispod ostalih u svojem tornju, ondje se zaustavlja.\n\nKoliko to više donosi, samo je izračunato, a granice potječu iz jednog jedinog sustava. Ako zaostaje samo jedna ćelija, a ne cijeli modul, neće pronaći ništa. Karticu najprije postavite na „Promatraj”: dnevnik tada pokazuje gdje bi se zaustavila.",
+            "data": {
+              "ag_suche": "Sama traži cilj (eksperimentalno)",
+              "ag_such_mv": "Razlika najmanje",
+              "ag_such_minuten": "Ovoliko dugo",
+              "ag_such_unten": "Traži najviše do",
+              "ag_gelernt": "Pronađeni ciljevi (interno)",
+              "ag_kal": "Zadnja kalibracija BMS-a (neobavezno)"
+            },
+            "data_description": {
+              "ag_suche": "Isključeno = stalni cilj iz polja „Prozor (cilj za zadržavanje)”.",
+              "ag_such_mv": "Za toliko najslabiji modul mora biti ispod ostalih u svojem tornju.",
+              "ag_such_minuten": "Uz to najmanje dva mjerenja zaredom. Ako byd_hvs bateriju očitava samo svakih 10 minuta, traje dulje.",
+              "ag_such_unten": "Ako dovde ne pronađe ništa, prolaz završava.",
+              "ag_gelernt": "Zadnja tri. Vrijede samo ako se vrijednosti ćelija modula ne mogu očitati. Prazno = pomoćnik kojeg izrađuje kartica.",
+              "ag_kal": "Nakon kalibracije stariji ciljevi više se ne računaju. Prazno = senzor „Zadnja kalibracija BMS-a” ove integracije."
+            }
           }
         }
       },

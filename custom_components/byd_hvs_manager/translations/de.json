@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Fällt die tiefste Zelle im Halten darunter, bricht es ab.",
               "ag_oben_stunden": "Wird das obere Ziel so lange nicht erreicht, bricht es ab."
             }
+          },
+          "suche": {
+            "name": "Ziel selbst suchen (experimentell)",
+            "description": "**Ab Werk aus.** Statt auf ein festes Ziel zu senken, vergleicht die Integration beim Entladen jede Minute die Module. Liegt eines deutlich unter den anderen seines Turms, hält sie dort an.\n\nWie viel mehr das bringt, ist nur gerechnet, und die Grenzen stammen von einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet sie nichts. Stelle die Karte zuerst auf „Beobachten“: Im Logbuch steht dann, wo sie angehalten hätte.",
+            "data": {
+              "ag_suche": "Ziel selbst suchen (experimentell)",
+              "ag_such_mv": "Abstand mindestens",
+              "ag_such_minuten": "So lange",
+              "ag_such_unten": "Höchstens suchen bis",
+              "ag_gelernt": "Gefundene Ziele (intern)",
+              "ag_kal": "Letzte Kalibrierung des BMS (freiwillig)"
+            },
+            "data_description": {
+              "ag_suche": "Aus = festes Ziel aus „Fenster (Ziel zum Halten)“.",
+              "ag_such_mv": "So weit muss das schwächste Modul unter den anderen seines Turms liegen.",
+              "ag_such_minuten": "Dazu mindestens zwei Messungen hintereinander. Fragt byd_hvs den Akku nur alle 10 Minuten ab, dauert es länger.",
+              "ag_such_unten": "Findet sie bis hierher nichts, endet der Durchgang.",
+              "ag_gelernt": "Die letzten drei. Sie gelten nur, wenn die Zellwerte der Module nicht lesbar sind. Leer = der Helfer, den die Karte anlegt.",
+              "ag_kal": "Nach einer Kalibrierung zählen ältere Ziele nicht mehr. Leer = der Sensor „BMS letzte Kalibrierung“ dieser Integration."
+            }
           }
         }
       },

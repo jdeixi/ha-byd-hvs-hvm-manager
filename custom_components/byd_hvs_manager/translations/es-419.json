@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Si la celda más baja cae por debajo de este valor mientras se mantiene el estado de carga, la pasada se cancela.",
               "ag_oben_stunden": "Si el objetivo superior no se alcanza en este tiempo, la pasada se cancela."
             }
+          },
+          "suche": {
+            "name": "Buscar el objetivo sola (experimental)",
+            "description": "**Desactivado de fábrica.** En lugar de bajar a un objetivo fijo, la integración compara los módulos cada minuto durante la descarga. Si uno queda claramente por debajo de los demás de su torre, se detiene ahí.\n\nCuánto más aporta solo está calculado y los límites proceden de una sola instalación. Si solo se retrasa una celda y no un módulo entero, no encuentra nada. Pon primero la tarjeta en «Observar»: el registro muestra entonces dónde se habría detenido.",
+            "data": {
+              "ag_suche": "Buscar el objetivo sola (experimental)",
+              "ag_such_mv": "Distancia mínima",
+              "ag_such_minuten": "Durante este tiempo",
+              "ag_such_unten": "Buscar como máximo hasta",
+              "ag_gelernt": "Objetivos encontrados (interno)",
+              "ag_kal": "Última calibración del BMS (opcional)"
+            },
+            "data_description": {
+              "ag_suche": "Apagado = objetivo fijo de «Ventana (objetivo para mantener)».",
+              "ag_such_mv": "Cuánto debe quedar el módulo más débil por debajo de los demás de su torre.",
+              "ag_such_minuten": "Además hacen falta al menos dos mediciones seguidas. Si byd_hvs consulta la batería solo cada 10 minutos, tarda más.",
+              "ag_such_unten": "Si hasta aquí no encuentra nada, la pasada termina.",
+              "ag_gelernt": "Los tres últimos. Solo se usan si los valores de las celdas de los módulos no se pueden leer. Vacío = el ayudante que crea la tarjeta.",
+              "ag_kal": "Después de una calibración, los objetivos más antiguos ya no cuentan. Vacío = el sensor «Última calibración del BMS» de esta integración."
+            }
           }
         }
       },

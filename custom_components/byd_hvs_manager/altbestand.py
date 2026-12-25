@@ -40,7 +40,7 @@ from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_LADE_GRENZE_SKRIPT, LADE_GRENZ
                     STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
                     ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, LASTSPITZEN_BP_EINGABEN,
                     LASTSPITZEN_ROLLEN, RESERVE_BP_EINGABEN, RESERVE_ROLLEN, WINTER_BP_EINGABEN, WINTER_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
-                    AUSGLEICH_BP_EINGABEN, AUSGLEICH_ROLLEN, CONF_KALIB_SKRIPT, KALIB_BP_EINGABEN, KALIB_ROLLEN,
+                    AUSGLEICH_BP_EINGABEN, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, CONF_KALIB_SKRIPT, KALIB_BP_EINGABEN, KALIB_ROLLEN,
                     ZELL_OPTIONEN, CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, WOCHE_BP_EINGABEN, WOCHE_ROLLEN)
 
 _LOGGER = logging.getLogger(__name__)
@@ -1008,7 +1008,10 @@ def alte_ausgleich(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | 
 @callback
 def ausgleich_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     """Vorgaben für den Dialog „Ausgleichs-Halten“ aus der alten Automation."""
-    return _bp_vorgaben(hass, AUSGLEICH_BLUEPRINTS, AUSGLEICH_BP_EINGABEN, "Ausgleichs-Halten")[0]
+    optionen, eingaben = _bp_vorgaben(hass, AUSGLEICH_BLUEPRINTS, AUSGLEICH_BP_EINGABEN, "Ausgleichs-Halten")
+    if eingaben.get("search") is True:  # „Ziel selbst suchen“ (experimentell) steht in der alten Automation an
+        optionen[AUSGLEICH_SUCHE] = True
+    return optionen
 
 
 # ---------------------------------------------------------------------------------------------------------------------

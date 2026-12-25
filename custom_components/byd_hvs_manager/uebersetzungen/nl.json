@@ -430,7 +430,6 @@
     "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "De optimalisatie van het eigen verbruik kan niet op “Automatisch” worden gezet (doelwaarde {w} W). Controleer dit op de omvormer."
   },
   "reserve_kern": {
-    "Reserve to the start value {neu} %": "Reserve naar de startwaarde {neu} %",
     "Battery – follow-down reserve": "Batterij – Meelopende reserve",
     "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve {res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of {unter} %.": "Let op: de batterij blijft ontladen, hoewel de reserve hem moet vasthouden (laadtoestand {soc}, reserve {res} %, startwaarde {start} %). Zo snel daalt hij niet door het eigen verbruik van het BMS. Controleer het volgende: houdt de omvormer deze reserve aan (Fronius: is noodstroom ingericht)? Is als “Laadtoestand” de sensor ingevuld waarmee de omvormer rekent? Wijzigt een andere automatisering de reserve of de aansturing van de batterij? De reserve wordt nog steeds mee verlaagd, tot de ondergrens van {unter} %."
   },

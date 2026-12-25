@@ -455,6 +455,29 @@ been lowered, a change takes effect from the next pass.
 It stops if a cell gets too high or too low, and ends early when everything is balanced. With a healthy battery it ends
 at once. How much it changes the lag has not been measured.
 
+### Find the target by itself (experimental)
+
+Off by default, not yet run on any system. You switch it on in the "Balancing hold" dialog. Instead of lowering to a fixed
+target, 2.0 compares the modules every minute while discharging. If one lies at least 15 mV below the others of its tower
+for 3 minutes, the battery holds there. If it finds nothing down to 65 %, the pass ends.
+
+**How to test it:** switch the search on and set the card to "Observe". Wait until the battery discharges through 80 to
+65 % by itself. The logbook then shows one of these lines:
+
+| Logbook | Meaning |
+| --- | --- |
+| "would stop here …: target 72 %" | The search finds a window on your battery. |
+| "would have found no window down to 65 %" | No module lags clearly enough. |
+| "would not have been able to search" | The cell values of the modules could not be read. |
+
+If the battery came from 100 %, a real pass may turn out differently.
+
+- **Not proven:** how much more this yields than a fixed target is only calculated. 15 mV and 3 minutes come from the
+  recordings of a single system. If only one cell lags instead of a whole module, the search finds nothing.
+- **Requirement:** at least two modules per tower and the cell voltages from byd_hvs.
+- **Cell values unreadable for 10 minutes:** then a fixed target applies, the middle one of the last three found values,
+  otherwise the "window". The battery is not recharged from the grid for this.
+
 ## Follow-down reserve
 
 For winter: the battery is to keep a reserve, e.g. 40 %, without the inverter recharging it from the grid. It does that

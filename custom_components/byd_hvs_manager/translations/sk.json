@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Ak najnižší článok pri držaní klesne pod túto hodnotu, prechod sa predčasne ukončí.",
               "ag_oben_stunden": "Ak sa horný cieľ za tento čas nedosiahne, prechod sa predčasne ukončí."
             }
+          },
+          "suche": {
+            "name": "Hľadať cieľ sama (experimentálne)",
+            "description": "**Z výroby vypnuté.** Namiesto zníženia na pevný cieľ integrácia pri vybíjaní každú minútu porovnáva moduly. Ak je niektorý zreteľne pod ostatnými vo svojej veži, zastaví tam.\n\nO koľko viac to prinesie, je len vypočítané a hranice pochádzajú z jedinej inštalácie. Ak zaostáva len jeden článok, a nie celý modul, nenájde nič. Kartu najprv nastavte na „Sledovať“: denník potom ukáže, kde by zastavila.",
+            "data": {
+              "ag_suche": "Hľadať cieľ sama (experimentálne)",
+              "ag_such_mv": "Rozdiel aspoň",
+              "ag_such_minuten": "Počas tohto času",
+              "ag_such_unten": "Hľadať najviac do",
+              "ag_gelernt": "Nájdené ciele (interné)",
+              "ag_kal": "Posledná kalibrácia BMS (voliteľné)"
+            },
+            "data_description": {
+              "ag_suche": "Vypnuté = pevný cieľ z poľa „Okno (cieľ na držanie)“.",
+              "ag_such_mv": "O koľko musí byť najslabší modul pod ostatnými vo svojej veži.",
+              "ag_such_minuten": "K tomu aspoň dve merania po sebe. Ak sa byd_hvs pýta batérie len každých 10 minút, trvá to dlhšie.",
+              "ag_such_unten": "Ak do tejto hodnoty nič nenájde, prechod sa skončí.",
+              "ag_gelernt": "Posledné tri. Platia len vtedy, keď sa hodnoty článkov modulov nedajú prečítať. Prázdne = pomocník, ktorého vytvorí karta.",
+              "ag_kal": "Po kalibrácii sa staršie ciele už nepočítajú. Prázdne = senzor „BMS – posledná kalibrácia“ tejto integrácie."
+            }
           }
         }
       },

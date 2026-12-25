@@ -1,7 +1,7 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``47cf212``
-(Paket 1.76.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``f710d92``
+(Paket 1.77.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zur Startzeit (17:00) lädt sie über „Laden & Halten“ aus dem Netz bis zum oberen Ziel (80 %), senkt dort das Ziel aufs
@@ -11,6 +11,12 @@ genug klein ist. Abbruch bei hoher Zelle, hohem Ladestand, Stromausfall, Entlade
 im Halten oder wenn das obere Ziel nicht erreicht wird. Von Hand geändert: heraushalten. Nach dem Ende steht das Ziel wie
 vorher und die Stufe auf „Nur beobachten“; wird gerade aus dem Netz geladen (etwa vom Vollladen) oder von Hand entladen,
 erst danach. Schreibt nie selbst in den Wechselrichter.
+
+**Ziel selbst suchen** (experimentell, 1.x B-213, Vorgabe aus): Statt auf ein festes Ziel zu senken, vergleicht sie beim
+Entladen jede Minute die Module eines Turms (Median ihrer Zellen). Liegt das schwächste ``such_minuten`` lang mindestens
+``such_mv`` unter dem Mittel der anderen, hält sie beim jetzigen Ladestand an. Findet sie bis ``such_unten`` nichts, endet
+der Durchgang; sind die Zellwerte 10 Minuten nicht lesbar, gilt ein festes Ziel. In 1.x stehen die Modul-Sensoren als
+Präfix in den Eingaben, hier gibt sie der Treiber (``module``: byd_hvs aus den Kennzahlen, auch mit Seriennummer in der ID).
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -23,6 +29,7 @@ der Aktionen (Texte) liest der Lauf bei seinem Start.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, time as dtime, timedelta
 import json
@@ -48,6 +55,10 @@ TEXTE = {
         "zeit": "%d.%m. %H:%M",
         "lage": "Ladestand {soc} % · tiefste Zelle {umin} V · höchste {umax} V · Spreizung {spread} mV",
         "vorhaben": "lädt bis {oben} %, senkt dann auf {fenster} % und hält bis {bis}",
+        "vorhaben_suche": "lädt bis {oben} %, sucht beim Entladen das Fenster selbst (experimentell, höchstens bis {unten} %) und "
+                          "hält bis {bis}",
+        "vorhaben_blind": " · Zellwerte der Module gerade nicht lesbar – bleibt das so, gilt {fenster} %",
+        "fund": "Modul {modul} liegt {mv} mV unter den anderen",
         "gruende": {"halten": "Laden & Halten läuft schon", "modus": "Akku-Modus ist „{modus}“",
                     "notstrom": "Stromausfall erkannt", "kalib": "die Kalibrierhilfe greift ein", "voll": "Vollladen ist fällig",
                     "art": "Laden & Halten hält über die Entladesperre – so entlädt der Akku nicht ins Fenster",
@@ -71,9 +82,19 @@ TEXTE = {
         "w_verfehlt": "Fenster verfehlt: nach {m} min tiefste Zelle nicht über {u} V oder Spreizung unter {s} mV – hier gleicht "
                       "das BMS wohl nicht aus",
         "w_ausgeglichen": "ausgeglichen: Spreizung {m} min unter {s} mV",
+        "w_leer": "kein Fenster gefunden: bis {unten} % lag kein Modul {m} min lang mindestens {mv} mV unter den anderen",
         "endet": "endet",
         "bricht_ab": "bricht ab",
         "senken": "hält oben ({oben} %): Ziel {fenster} % – das Haus entlädt den Akku ins Fenster · {lage}",
+        "senken_suche": "hält oben ({oben} %): sucht das Fenster, während das Haus den Akku entlädt – höchstens bis {ziel} % · {lage}",
+        "gefunden": "Fenster gefunden: {fund} – hält bei {ziel} %{zuletzt} · {lage}",
+        "zuletzt": " (zuletzt {liste} %)",
+        "ersatz": "Zellwerte der Module seit 10 min nicht lesbar – festes Ziel {ziel} % · {lage}",
+        "suche_aus": "Suche ausgeschaltet – festes Ziel {ziel} % · {lage}",
+        "o_fund": "würde hier anhalten (nur beobachtet): Ziel {ziel} %, {fund}{von_voll} · {lage}",
+        "o_leer": "hätte bis {unten} % kein Fenster gefunden{von_voll} · {lage}",
+        "o_blind": "hätte nicht suchen können: Zellwerte der Module nicht lesbar{von_voll} · {lage}",
+        "von_voll": " · kam von 100 %, nicht von {oben} % – im Durchgang kann es anders ausfallen",
         "fenster": "im Fenster ({fenster} %), hält bis {bis} · {lage}",
         "geprueft": "Fenster passt (tiefste Zelle und Spreizung hoch genug) – hält weiter · {lage}",
         "n_merken": "Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang · {lage}",
@@ -87,6 +108,10 @@ TEXTE = {
         "zeit": "%d %b %H:%M",
         "lage": "state of charge {soc} % · lowest cell {umin} V · highest {umax} V · spread {spread} mV",
         "vorhaben": "charges to {oben} %, then lowers to {fenster} % and holds until {bis}",
+        "vorhaben_suche": "charges to {oben} %, finds the window by itself while discharging (experimental, down to {unten} % at "
+                          "most) and holds until {bis}",
+        "vorhaben_blind": " · cell values of the modules cannot be read right now – if that stays so, {fenster} % applies",
+        "fund": "module {modul} is {mv} mV below the others",
         "gruende": {"halten": "charge & hold is already running", "modus": "battery mode is “{modus}”",
                     "notstrom": "power outage detected", "kalib": "the calibration aid is intervening", "voll": "full charge is due",
                     "art": "charge & hold holds via the discharge block – so the battery does not discharge into the window",
@@ -110,9 +135,20 @@ TEXTE = {
         "w_verfehlt": "window missed: after {m} min lowest cell not above {u} V or spread below {s} mV – the BMS probably "
                       "does not balance here",
         "w_ausgeglichen": "balanced: spread {m} min below {s} mV",
+        "w_leer": "no window found: down to {unten} % no module stayed for {m} min at least {mv} mV below the others",
         "endet": "ends",
         "bricht_ab": "aborts",
         "senken": "holds at the top ({oben} %): target {fenster} % – the house discharges the battery into the window · {lage}",
+        "senken_suche": "holds at the top ({oben} %): looks for the window while the house discharges the battery – down to {ziel} % at "
+                        "most · {lage}",
+        "gefunden": "window found: {fund} – holds at {ziel} %{zuletzt} · {lage}",
+        "zuletzt": " (before: {liste} %)",
+        "ersatz": "cell values of the modules unreadable for 10 min – fixed target {ziel} % · {lage}",
+        "suche_aus": "search switched off – fixed target {ziel} % · {lage}",
+        "o_fund": "would stop here (observed only): target {ziel} %, {fund}{von_voll} · {lage}",
+        "o_leer": "would have found no window down to {unten} %{von_voll} · {lage}",
+        "o_blind": "would not have been able to search: cell values of the modules cannot be read{von_voll} · {lage}",
+        "von_voll": " · came from 100 %, not from {oben} % – a real run may turn out differently",
         "fenster": "in the window ({fenster} %), holds until {bis} · {lage}",
         "geprueft": "window fits (lowest cell and spread high enough) – keeps holding · {lage}",
         "n_merken": "spread below {s} mV – if it stays below for {m} min, the run ends · {lage}",
@@ -141,7 +177,9 @@ class AusgleichRollen:
     sperre: str  # Merker „Laden & Halten hält über die Entladesperre“
     kalib: str  # Merker „Kalibrierhilfe greift ein“
     reserve: str  # number „Notstromreserve“ (nur gelesen)
-    werte: str | None = None  # Feineinstellungen der Karte (JSON: f = Fenster; geht der Einstellung vor)
+    werte: str | None = None  # Feineinstellungen der Karte (JSON: f = Fenster, a = Ziel selbst suchen; gehen den Einstellungen vor)
+    gelernt: str | None = None  # Text-Helfer: die letzten drei selbst gefundenen Ziele (o, a/at, b/bt, c/ct)
+    kal_letzte: str | None = None  # letzte Kalibrierung des BMS: ältere Ziele gelten dann nicht mehr
     halten_werte: str | None = None  # Feineinstellungen von Laden & Halten (s, n)
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
@@ -169,6 +207,10 @@ class AusgleichEinstellungen:
     zelle_abbruch: Any = 3.65  # Abbruch: eine Zelle über (V)
     soc_abbruch: Any = 85  # Abbruch: Ladestand über (%)
     oben_stunden: Any = 6  # Abbruch: oberes Ziel nach … Stunden nicht erreicht
+    suche: Any = False  # Ziel selbst suchen (experimentell)
+    such_mv: Any = 15  # … das schwächste Modul mindestens so weit unter den anderen (mV)
+    such_minuten: Any = 3  # … so lange (min), dazu mindestens zwei Messungen
+    such_unten: Any = 65  # … höchstens bis zu diesem Ladestand (%)
     pruefzeit: str = "01:00:00"  # Prüfzeit des Vollladen-Wächters
     neuer_versuch: Any = 3  # „Neuer Versuch“ des Wächters (Tage), wenn der Feinwert n fehlt (1.x: immer 3)
     sprache: str = "de"
@@ -186,6 +228,14 @@ def _begrenzt(werte: dict, k: str, lo: float, hi: float, sonst: Any) -> Any:
     if (isinstance(v, (int, float)) and not isinstance(v, bool)) or (isinstance(v, str) and ist_zahl(v)):
         return _nativ(min([max([float(v), lo]), hi]))
     return _nativ(sonst)
+
+
+def _zeitpunkt(t: str) -> float:
+    """``as_timestamp(states(…), 0) | float(0)``: ein Zeitpunkt als Text, sonst 0."""
+    try:
+        return datetime.fromisoformat(t).timestamp()
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
 
 
 def _zahl(x: Any) -> bool:
@@ -211,9 +261,11 @@ class Ausgleich:
 
     MODUS, MAX = "queued", 5
 
-    def __init__(self, rollen: AusgleichRollen, einstellungen: AusgleichEinstellungen | None = None) -> None:
+    def __init__(self, rollen: AusgleichRollen, einstellungen: AusgleichEinstellungen | None = None,
+                 module: Callable[[], tuple[int, dict[tuple[int, int], str]]] | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or AusgleichEinstellungen()
+        self.module = module or (lambda: (0, {}))  # Module je Turm (0 = unbekannt) und der Sensor je (Turm, Modul)
         self.t = texte(TEXTE, __name__, self.e.sprache)
         self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
@@ -224,8 +276,8 @@ class Ausgleich:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_min, r.zelle_max, r.spreizung, r.soc, r.stufe, r.merker, r.halten, r.bis, r.ziel, r.modus, r.sperre,
-               r.kalib, r.reserve, r.werte, r.halten_werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
-               r.voll_werte, r.voll_aussetzen, r.voll_merker]
+               r.kalib, r.reserve, r.werte, r.gelernt, r.kal_letzte, r.halten_werte, *r.backup, *r.netzstatus, r.voll_stufe,
+               r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen, r.voll_merker]
         return [e for e in ids if e]
 
     def _st(self, w: Welt, e: str | None) -> str:
@@ -253,13 +305,52 @@ class Ausgleich:
                 x = True
         return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV
 
+    def _modul(self, w: Welt) -> list:  # noqa: C901 – folgt dem Blueprint
+        """Das schwächste Modul: [mV unter dem Mittel der anderen Module seines Turms, Name, letzte Änderung]; je Modul zählt
+        der Median seiner Zellen. Leer = nicht lesbar: kein Modul-Sensor, ein Turm mit nur einem Modul, ein Modul ohne gültige
+        Werte (2000–4000 mV) oder seit über 15 min nicht gemeldet (byd_hvs fragt ab Werk nur alle 10 min ab)."""
+        ok, mv, wo, tuerme, zeit = True, -1, (0, 0), 0, 0
+        soll, sensoren = self.module()
+        for t in range(1, 5):
+            liste = []
+            for m in range(1, 9):
+                e = sensoren.get((t, m))
+                if not e or not w.gibt_es(e):
+                    continue
+                cv = w.attribut(e, "cell_voltages")
+                z = [x for x in cv if isinstance(x, (int, float))] if isinstance(cv, (list, tuple)) else []
+                g = w.gemeldet(e)
+                if (len(z) > 0 and len(z) == len(cv) and min(z) >= 2000 and max(z) <= 4000
+                        and g is not None and (w.jetzt() - g).total_seconds() <= 900):
+                    neu = w.aktualisiert(e)
+                    zeit = max([zeit, int(neu.timestamp()) if neu else 0])
+                    z = sorted(z)
+                    liste.append((((z[(len(z) - 1) // 2] + z[len(z) // 2]) / 2), m))
+                else:
+                    ok = False
+            k = len(liste)
+            if k > 0:
+                tuerme += 1
+                if k < 2 or (soll > 0 and k != soll):
+                    ok = False
+                else:
+                    tief = min(liste)
+                    d = (sum(x[0] for x in liste) - tief[0]) / (k - 1) - tief[0]
+                    if d > mv:
+                        mv, wo = d, (t, tief[1])
+        return [mv, (f"T{wo[0]}.M" if tuerme > 1 else "") + str(wo[1]), zeit] if ok and mv >= 0 else []
+
     # ---- Schnappschuss beim Auslösen: oberste Variablen und Bedingung --------------------------------------------------
 
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
         r, e = self.r, self.e
         st = lambda x: self._st(w, x)  # noqa: E731
         j = w.jetzt()
-        window = _begrenzt(_objekt(st(r.werte)), "f", 50, 80, e.fenster)
+        werte = _objekt(st(r.werte))
+        window = _begrenzt(werte, "f", 50, 80, e.fenster)
+        v = werte.get("a")
+        suche = (True if v in [1, "1", "true", "on"] else False if v in [0, "0", "false", "off"]
+                 else e.suche in [True, "true", "on"])
         hw = _objekt(st(r.halten_werte))
         sperre_art = hw.get("s") in [1, "1", "true", "on"]
         netz_aus = hw.get("n") in [0, "0", "false", "off"]
@@ -279,12 +370,33 @@ class Ausgleich:
         m_c = _nativ(ganz(merker.get("c", 0), 0))
         m_n = _nativ(ganz(merker.get("n", 0), 0))
         m_w = _nativ(merker.get("w", ""))
+        m_x = _nativ(ganz(merker.get("x", 0), 0))  # Suche: 1 = sucht, 2 = Ziel selbst gefunden
+        m_u = _nativ(ganz(merker.get("u", 0), 0))  # … Abstand groß genug seit
+        m_v = _nativ(ganz(merker.get("v", 0), 0))  # … Zellwerte nicht lesbar seit
+        m_o = _nativ(ganz(merker.get("o", 0), 0))  # … nur beobachtet: 1 = war am oberen Ziel, 2 = war ganz voll
         # In ganzen Prozent (1.x bis 1.75 in 5-%-Schritten); das Fenster mindestens 5 % unter dem oberen Ziel. Im laufenden
         # Abschnitt gilt das gemerkte Ziel g: Ein neuer Wert zählt beim Laden erst nach diesem Durchgang, beim Fenster erst
         # beim nächsten Senken
         oben = int(m_g if m_s == "laden" and m_g > 0 else min([max([_rund0(zahl(e.oben, 80)), 60]), 85]))
         fenster_neu = int(min([max([_rund0(zahl(window, 70)), 50]), oben - 5]))
-        fenster = int(m_g if m_s in ("senken", "fenster") and m_g > 0 else fenster_neu)
+        # untere Grenze der Suche; läuft sie schon, gilt die gemerkte (steht als Ziel g)
+        such_unten = int(m_g if m_s == "senken" and m_x == 1 and m_g > 0
+                         else min([max([_rund0(zahl(e.such_unten, 65)), 50]), oben - 5]))
+        # zuletzt gefundene Ziele [Ziel, Zeit], neueste zuerst: höchstens 60 Tage alt, für dasselbe obere Ziel und nach der
+        # letzten Kalibrierung des BMS
+        roh = _objekt(st(r.gelernt)) if r.gelernt else {}
+        ab = max([jetzt - 5184000, _zeitpunkt(st(r.kal_letzte)) if r.kal_letzte else 0.0])
+        gelernt = []
+        if (suche or m_x == 2) and ganz(roh.get("o", 0), 0) == oben:
+            for k in ("a", "b", "c"):
+                z, t = ganz(roh.get(k, 0), 0), ganz(roh.get(k + "t", 0), 0)
+                if 50 <= z <= 85 and t > ab:
+                    gelernt.append([z, t])
+        # Ziel ohne Suche und Ersatz, wenn die Zellwerte nicht lesbar sind: der mittlere der gefundenen Werte (bei zweien der
+        # höhere), sonst das Fenster
+        mitte = sorted(x[0] for x in gelernt)
+        ersatz = int(min([max([mitte[len(mitte) // 2], 50]), oben - 5])) if mitte else fenster_neu
+        fenster = int(m_g if m_s in ("senken", "fenster") and m_g > 0 else ersatz)
         soc = _nativ(zahl(st(r.soc), None))
         umin = _nativ(zahl(st(r.zelle_min), None))
         umax = _nativ(zahl(st(r.zelle_max), None))
@@ -292,6 +404,11 @@ class Ausgleich:
         umin_ok = bool(_zahl(umin) and 2.5 < umin < 3.8)
         umax_ok = bool(_zahl(umax) and 2.5 < umax < 3.8)
         spread_ok = bool(_zahl(spread) and 0 <= spread < 1000)
+        modul = self._modul(w) if suche and stufe in (BEOBACHTEN, AKTIV) else []
+        # Abstand groß genug (nur zusammen mit „lesbar“ gültig). Angehalten wird erst, wenn danach neue Messwerte kamen
+        # (modul[2] > m_u): Bei seltener Abfrage reichte sonst ein einzelner Ausreißer
+        weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15)
+        lange = m_u > 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 60 and len(modul) == 3 and modul[2] > m_u
         reserve = _nativ(zahl(st(r.reserve), None))
         ziel_jetzt = _nativ(zahl(st(r.ziel), 0))
         bis_jetzt = _nativ(ganz(self._attr(w, r.bis, "timestamp"), 0))
@@ -356,9 +473,20 @@ class Ausgleich:
             elif m_s == "laden":
                 aufgabe = ("senken" if automatik and _zahl(reserve) and reserve >= oben - 1 and _zahl(soc) and soc >= oben - 1
                            else "")
+            elif m_s == "senken" and m_x == 1:
+                if not suche:
+                    aufgabe = "ersatz" if _zahl(soc) else ""
+                elif len(modul) != 3:
+                    aufgabe = "v_merken" if m_v == 0 else "ersatz" if jetzt - m_v >= 600 and _zahl(soc) else ""
+                elif weit and _zahl(soc) and soc <= oben - 1:
+                    aufgabe = "u_merken" if m_u == 0 else "gefunden" if lange else ""
+                elif _zahl(soc) and soc <= such_unten + 0.5 and _zahl(reserve) and reserve <= such_unten + 0.5:
+                    aufgabe = "leer"
+                elif m_u > 0 or m_v > 0:
+                    aufgabe = "uv_null"
             elif m_s == "senken":
                 aufgabe = ("fenster" if _zahl(soc) and soc <= fenster + 0.5 and _zahl(reserve) and reserve <= fenster + 0.5
-                           else "")
+                           and ("x" not in merker or reserve >= fenster - 1) else "")
             elif m_s == "fenster":
                 if m_c == 0:
                     if jetzt - m_f >= zahl(e.pruef_minuten, 20) * 60:
@@ -374,11 +502,23 @@ class Ausgleich:
                 aufgabe = "leeren"
         elif a.id == "start":
             aufgabe = "beobachten" if stufe == BEOBACHTEN else "aussetzen" if grund != "" else "starten"
+        elif stufe == BEOBACHTEN and not suche and m_o > 0:
+            aufgabe = "o_weg"
+        elif stufe == BEOBACHTEN and suche and _zahl(soc):  # der Akku entlädt von selbst durch den Bereich
+            if soc >= oben:
+                aufgabe = "o_oben" if m_o == 0 or m_u > 0 or (soc >= 99 and m_o < 2) else ""
+            elif m_o > 0 and weit and soc <= oben - 1 and (soc >= such_unten or m_u > 0):
+                aufgabe = "u_merken" if m_u == 0 else "o_fund" if lange else ""
+            elif m_o > 0 and soc < such_unten:
+                aufgabe = "o_leer"
+            elif m_u > 0:
+                aufgabe = "uv_null"
         if aufgabe == "":  # Bedingung: nichts zu tun – die Automation läuft nicht
             return None
         return replace(a, daten={
             "aufgabe": aufgabe, "jetzt": jetzt, "stufe": stufe, "merker": merker, "m_t": m_t, "m_e": m_e, "m_z": m_z,
-            "m_g": m_g, "m_w": m_w, "soc": soc, "umin": umin, "umax": umax, "spread": spread, "umin_ok": umin_ok,
+            "m_g": m_g, "m_w": m_w, "m_x": m_x, "m_u": m_u, "m_o": m_o, "suche": suche, "such_unten": such_unten, "gelernt": gelernt,
+            "ersatz": ersatz, "modul": modul, "soc": soc, "umin": umin, "umax": umax, "spread": spread, "umin_ok": umin_ok,
             "umax_ok": umax_ok, "spread_ok": spread_ok, "ziel_jetzt": ziel_jetzt, "oben": oben, "fenster": fenster,
             "bis_ts": bis_ts, "grund": grund, "abbruch": abbruch})
 
@@ -390,7 +530,11 @@ class Ausgleich:
         lage = t["lage"].format(soc=_rund0(s["soc"]) if _zahl(s["soc"]) else "–", umin=_f3(s["umin"]) if s["umin_ok"] else "–",
                                 umax=_f3(s["umax"]) if s["umax_ok"] else "–",
                                 spread=int(_rund0(s["spread"])) if s["spread_ok"] else "–")
-        vorhaben = t["vorhaben"].format(oben=s["oben"], fenster=s["fenster"], bis=zeit_text(w, s["bis_ts"], t["zeit"]))
+        suche, modul = s["suche"], s["modul"]
+        vorhaben = t["vorhaben_suche" if suche else "vorhaben"].format(
+            oben=s["oben"], fenster=s["fenster"], unten=s["such_unten"], bis=zeit_text(w, s["bis_ts"], t["zeit"]))
+        if suche and len(modul) != 3:
+            vorhaben += t["vorhaben_blind"].format(fenster=s["fenster"])
         modus = helferwert(self._st(w, r.modus), e.sprache)
         grund_txt = t["gruende"].get(s["grund"], "").format(modus=modus, max=ganz(e.start_soc_max))
         abbruch_txt = t["abbrueche"].get(s["abbruch"], "").format(
@@ -398,6 +542,16 @@ class Ausgleich:
             soc=ganz(e.soc_abbruch), modus=modus, h=ganz(e.oben_stunden), oben=s["oben"])
         merker = s["merker"]
         aufgabe = s["aufgabe"]
+        # neues Ziel beim Senken, beim Fund und beim Rückfall aufs feste Ziel (nie über den Ladestand – sonst lädt Laden &
+        # Halten nach)
+        unter = int(s["soc"] // 1) if _zahl(s["soc"]) else s["such_unten"]
+        if aufgabe in ("gefunden", "o_fund"):
+            ziel_neu = min([max([unter, s["such_unten"]]), s["oben"] - 5])
+        elif aufgabe == "ersatz":
+            ziel_neu = max([min([s["ersatz"], unter]), 50])
+        else:
+            ziel_neu = s["such_unten"] if suche else s["fenster"]
+        fund = t["fund"].format(modul=modul[1], mv=int(_rund0(modul[0]))) if len(modul) == 3 else ""
 
         def log(text: str) -> Logbuch:
             return Logbuch(t["log"], text, r.stufe)
@@ -425,7 +579,7 @@ class Ausgleich:
             yield merke({"s": "fertig", "t": s["m_t"], "w": "hand"})
             yield log(t["hand"].format(was=t["hand_ziel"] if s["ziel_jetzt"] != s["m_g"] else t["hand_bis"]))
         # ---------- Stufe umgestellt oder Abbruchgrund: über „Halten bis“ beenden ----------
-        elif aufgabe in ("stufe", "abbruch", "verfehlt", "ausgeglichen"):
+        elif aufgabe in ("stufe", "abbruch", "verfehlt", "ausgeglichen", "leer"):
             warum = "stufe" if aufgabe == "stufe" else s["abbruch"] if aufgabe == "abbruch" else aufgabe
             if aufgabe == "stufe":
                 warum_txt = t["w_stufe"].format(stufe=helferwert(s["stufe"], e.sprache))
@@ -434,22 +588,51 @@ class Ausgleich:
             elif aufgabe == "verfehlt":
                 warum_txt = t["w_verfehlt"].format(m=ganz(e.pruef_minuten), u=_f2(zahl(e.fenster_zelle, 3.21)),
                                                    s=ganz(e.fenster_spreizung))
+            elif aufgabe == "leer":
+                warum_txt = t["w_leer"].format(unten=s["such_unten"], m=ganz(e.such_minuten), mv=ganz(e.such_mv))
             else:
                 warum_txt = t["w_ausgeglichen"].format(m=ganz(e.ende_minuten), s=ganz(e.ende_spreizung))
             yield merke(dict(merker, s="ende", w=warum))
             yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s["jetzt"]})
-            yield log((t["endet"] if aufgabe in ("verfehlt", "ausgeglichen", "stufe") else t["bricht_ab"]) + ": " + warum_txt
+            yield log((t["endet"] if aufgabe in ("verfehlt", "ausgeglichen", "stufe", "leer") else t["bricht_ab"]) + ": " + warum_txt
                       + " · " + lage)
         # ---------- hält oben: Ziel aufs Fenster senken ----------
         elif aufgabe == "senken":
-            yield merke(dict(merker, s="senken", g=s["fenster"]))
-            yield Aufruf("input_number.set_value", r.ziel, {"value": s["fenster"]})
-            yield log(t["senken"].format(oben=s["oben"], fenster=s["fenster"], lage=lage))
+            yield merke(dict(merker, s="senken", g=ziel_neu, x=1, u=0, v=0) if suche else dict(merker, s="senken", g=ziel_neu))
+            yield Aufruf("input_number.set_value", r.ziel, {"value": ziel_neu})
+            yield log(t["senken_suche" if suche else "senken"].format(oben=s["oben"], fenster=ziel_neu, ziel=ziel_neu, lage=lage))
+        # ---------- Suche (experimentell): merken, seit wann der Abstand reicht bzw. die Zellwerte fehlen ----------
+        elif aufgabe == "o_oben":
+            yield merke(dict(merker, o=(2 if s["soc"] >= 99 or s["m_o"] == 2 else 1), u=0))
+        elif aufgabe == "o_weg":
+            yield merke(dict(merker, o=0, u=0))
+        elif aufgabe in ("u_merken", "v_merken", "uv_null"):
+            yield merke(dict(merker, u=(s["jetzt"] if aufgabe == "u_merken" else 0), v=(s["jetzt"] if aufgabe == "v_merken" else 0)))
+        # ---------- Suche: Fenster gefunden oder zurück aufs feste Ziel – erst merken, dann einstellen (sonst „von Hand“) ----------
+        elif aufgabe in ("gefunden", "ersatz"):
+            yield merke(dict(merker, g=ziel_neu, x=(2 if aufgabe == "gefunden" else 0), u=0, v=0))
+            yield Aufruf("input_number.set_value", r.ziel, {"value": ziel_neu})
+            zuletzt = t["zuletzt"].format(liste=", ".join(str(x[0]) for x in s["gelernt"])) if s["gelernt"] else ""
+            yield log(t["gefunden" if aufgabe == "gefunden" else "ersatz" if suche else "suche_aus"].format(
+                fund=fund, ziel=ziel_neu, zuletzt=zuletzt, lage=lage))
+        # ---------- Suche, nur beobachtet: Der Akku entlädt von selbst durch den Bereich ----------
+        elif aufgabe in ("o_fund", "o_leer"):
+            yield merke(dict(merker, o=0, u=0))
+            yield log(t["o_fund" if aufgabe == "o_fund" else "o_leer" if len(modul) == 3 else "o_blind"].format(
+                ziel=ziel_neu, fund=fund, unten=s["such_unten"], lage=lage,
+                von_voll=t["von_voll"].format(oben=s["oben"]) if s["m_o"] == 2 else ""))
         elif aufgabe == "fenster":
             yield merke(dict(merker, s="fenster", f=s["jetzt"]))
             yield log(t["fenster"].format(fenster=s["fenster"], bis=zeit_text(w, s["m_e"], t["zeit"]), lage=lage))
         elif aufgabe == "geprueft":
             yield merke(dict(merker, c=1))
+            # selbst gefunden und bestätigt: merken (die letzten drei) – nur als Ersatz und zum Vergleich, gesucht wird jedes
+            # Mal neu
+            if s["m_x"] == 2 and w.gibt_es(r.gelernt):
+                funde: dict[str, Any] = {"o": s["oben"]}
+                for k, (z, zeit) in zip("abc", [[int(s["m_g"]), s["jetzt"]], *s["gelernt"]][:3]):
+                    funde.update({k: z, k + "t": zeit})
+                yield Aufruf("input_text.set_value", r.gelernt, {"value": _json(funde)})
             yield log(t["geprueft"].format(lage=lage))
         elif aufgabe in ("n_merken", "n_vergessen"):
             yield merke(dict(merker, n=(s["jetzt"] if aufgabe == "n_merken" else 0)))
@@ -460,7 +643,10 @@ class Ausgleich:
             yield merke("")
         # ---------- Startzeit ----------
         elif aufgabe == "beobachten":
-            yield merke({"s": "beob", "w": s["grund"], "d": str(w.jetzt().date())})
+            neu = {"s": "beob", "w": s["grund"], "d": str(w.jetzt().date())}
+            if s["m_o"] > 0 and suche:  # die Suche beobachtet gerade: „war oben“ behalten
+                neu.update(o=s["m_o"], u=s["m_u"])
+            yield merke(neu)
             if s["grund"]:
                 yield log(t["wuerde_aus"].format(grund=grund_txt, lage=lage))
             else:

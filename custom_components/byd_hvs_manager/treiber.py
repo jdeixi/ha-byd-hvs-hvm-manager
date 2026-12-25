@@ -224,6 +224,12 @@ class HAWelt:
         st = self.hass.states.get(entity_id) if entity_id else None
         return st.last_reported if st is not None else None
 
+    def aktualisiert(self, entity_id: str | None) -> datetime | None:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.seit
+        st = self.hass.states.get(entity_id) if entity_id else None
+        return st.last_updated if st is not None else None
+
     def person(self, user_id: str | None) -> str | None:
         if not user_id:
             return None

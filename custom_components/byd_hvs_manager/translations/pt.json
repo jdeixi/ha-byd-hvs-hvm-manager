@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Se, enquanto a bateria é mantida na janela, a célula mais baixa descer abaixo deste valor, a passagem é interrompida.",
               "ag_oben_stunden": "Se o alvo superior não for atingido dentro deste tempo, a passagem é interrompida."
             }
+          },
+          "suche": {
+            "name": "Procurar o alvo sozinha (experimental)",
+            "description": "**Desligado de origem.** Em vez de baixar para um alvo fixo, a integração compara os módulos a cada minuto durante a descarga. Se um ficar claramente abaixo dos outros da sua torre, para aí.\n\nQuanto mais isso rende está apenas calculado e os limites vêm de uma única instalação. Se só uma célula estiver atrasada e não um módulo inteiro, não encontra nada. Ponha primeiro o cartão em «Observar»: o registo mostra então onde teria parado.",
+            "data": {
+              "ag_suche": "Procurar o alvo sozinha (experimental)",
+              "ag_such_mv": "Distância mínima",
+              "ag_such_minuten": "Durante este tempo",
+              "ag_such_unten": "Procurar no máximo até",
+              "ag_gelernt": "Alvos encontrados (interno)",
+              "ag_kal": "Última calibração do BMS (opcional)"
+            },
+            "data_description": {
+              "ag_suche": "Desligado = alvo fixo de «Janela (alvo para manter)».",
+              "ag_such_mv": "Quanto o módulo mais fraco tem de ficar abaixo dos outros da sua torre.",
+              "ag_such_minuten": "São precisas ainda pelo menos duas medições seguidas. Se o byd_hvs consultar a bateria apenas a cada 10 minutos, demora mais.",
+              "ag_such_unten": "Se até aqui não encontrar nada, a passagem termina.",
+              "ag_gelernt": "Os três últimos. Só se aplicam se os valores das células dos módulos não puderem ser lidos. Vazio = o auxiliar criado pelo cartão.",
+              "ag_kal": "Depois de uma calibração, os alvos mais antigos deixam de contar. Vazio = o sensor «Última calibração do BMS» desta integração."
+            }
           }
         }
       },

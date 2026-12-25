@@ -430,7 +430,6 @@
     "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Non è possibile impostare l’ottimizzazione dell’autoconsumo su «Automatico» (valore obiettivo {w} W). Controlla l’inverter."
   },
   "reserve_kern": {
-    "Reserve to the start value {neu} %": "Riserva al valore iniziale {neu} %",
     "Battery – follow-down reserve": "Batteria – Riserva che segue",
     "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve {res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of {unter} %.": "Attenzione: la batteria continua a scaricarsi, anche se la riserva dovrebbe mantenerla (stato di carica {soc}, riserva {res} %, valore iniziale {start} %). Il consumo proprio del BMS non la fa scendere così in fretta. Controlla: l’inverter mantiene questa riserva (Fronius: l’alimentazione di emergenza è configurata)? Come «Stato di carica» è inserito il sensore con cui lavora l’inverter? Un’altra automazione modifica la riserva o il controllo dell’accumulo? La riserva continua a essere abbassata fino al limite inferiore di {unter} %."
   },

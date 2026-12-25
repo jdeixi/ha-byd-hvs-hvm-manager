@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Zakt de laagste cel tijdens het vasthouden onder deze waarde, dan wordt de doorgang afgebroken.",
               "ag_oben_stunden": "Wordt het bovenste doel binnen deze tijd niet bereikt, dan wordt de doorgang afgebroken."
             }
+          },
+          "suche": {
+            "name": "Doel zelf zoeken (experimenteel)",
+            "description": "**Standaard uit.** In plaats van naar een vast doel te verlagen, vergelijkt de integratie bij het ontladen elke minuut de modules. Ligt er één duidelijk onder de andere van haar toren, dan stopt ze daar.\n\nHoeveel meer dat oplevert, is alleen berekend en de grenzen komen van één enkele installatie. Loopt er maar één cel achter en niet een hele module, dan vindt ze niets. Zet de kaart eerst op “Observeren”: in het logboek staat dan waar ze zou zijn gestopt.",
+            "data": {
+              "ag_suche": "Doel zelf zoeken (experimenteel)",
+              "ag_such_mv": "Verschil minstens",
+              "ag_such_minuten": "Zo lang",
+              "ag_such_unten": "Zoeken tot hooguit",
+              "ag_gelernt": "Gevonden doelen (intern)",
+              "ag_kal": "Laatste kalibratie van het BMS (optioneel)"
+            },
+            "data_description": {
+              "ag_suche": "Uit = vast doel uit “Venster (doel voor het vasthouden)”.",
+              "ag_such_mv": "Zo ver moet de zwakste module onder de andere van haar toren liggen.",
+              "ag_such_minuten": "Daarnaast minstens twee metingen achter elkaar. Vraagt byd_hvs de batterij maar om de 10 minuten op, dan duurt het langer.",
+              "ag_such_unten": "Vindt ze tot hier niets, dan eindigt de doorgang.",
+              "ag_gelernt": "De laatste drie. Ze gelden alleen als de celwaarden van de modules niet leesbaar zijn. Leeg = de helper die de kaart aanmaakt.",
+              "ag_kal": "Na een kalibratie tellen oudere doelen niet meer mee. Leeg = de sensor “Laatste kalibratie van het BMS” van deze integratie."
+            }
           }
         }
       },

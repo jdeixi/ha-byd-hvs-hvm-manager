@@ -66,6 +66,7 @@ class Welt:
         self.kw = kw
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
         self.reported = {}  # last_reported: jedes Schreiben, auch ohne Änderung
+        self.updated = {}  # last_updated: Zustand oder Attribute haben sich geändert
         self.ereignisse = [(zeit(t), e, v, u) for t, e, v, u in ereignisse]
         # Ereignisse auf dem Bus (ab Baustein 5): (Zeit, event_type, data, user_id)
         self.bus = [(zeit(t), typ, dict(d), u) for t, typ, d, u in bus]
@@ -98,6 +99,8 @@ class Welt:
     def set(self, e, v, user=None, init=False, parent=None, attrs=None):
         old = self.st.get(e)
         self.st[e] = str(v)
+        if init or old != str(v) or (attrs is not None and self.attrs.get(e) != dict(attrs)):
+            self.updated[e] = self.now
         if attrs is not None:
             self.attrs[e] = dict(attrs)
         self.reported[e] = self.now
@@ -265,6 +268,9 @@ class KernWelt:
 
     def gemeldet(self, e):
         return self.w.reported.get(e) if e in self.w.st else None
+
+    def aktualisiert(self, e):
+        return self.w.updated.get(e) if e in self.w.st else None
 
     def person(self, user_id):
         return None
@@ -497,6 +503,16 @@ def _strptime(text, fmt, default="__x"):
         return default
 
 
+def _as_timestamp(d, default="__x"):
+    """Wie HA ``as_timestamp``: Zeitpunkt oder Text mit einem Zeitpunkt, sonst der Ersatzwert."""
+    try:
+        return (datetime.fromisoformat(d) if isinstance(d, str) else d).timestamp()
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        if default == "__x":
+            raise ValueError(f"Template error: as_timestamp got invalid input '{d}'") from None
+        return default
+
+
 def _vorgaben(node):
     out = {}
     for k, v in (node or {}).items():
@@ -583,7 +599,7 @@ class BlueprintAusfuehrer:
             return e
 
         def objekt(e):
-            return St(entity_id=e, state=w.st[e], last_changed=w.changed[e], last_reported=w.reported.get(e, w.changed[e]),
+            return St(entity_id=e, state=w.st[e], last_changed=w.changed[e], last_reported=w.reported.get(e, w.changed[e]), last_updated=w.updated.get(e, w.changed[e]),
                       attributes=w.attrs.get(e, {}))
 
         class States:
@@ -603,7 +619,7 @@ class BlueprintAusfuehrer:
                  now=lambda: w.now, timedelta=timedelta, none=None, expand=expand, strptime=_strptime,
                  today_at=lambda t="": (datetime.combine(w.now.date(), _parse_time(t), w.now.tzinfo) if t
                                         else w.now.replace(hour=0, minute=0, second=0, microsecond=0)),
-                 as_timestamp=lambda d: d.timestamp())
+                 as_timestamp=_as_timestamp)
         if extra:
             g.update(extra)
         return g

@@ -843,6 +843,26 @@
               "ag_halte_zelle": "Jeśli podczas utrzymywania najniższe ogniwo spadnie poniżej tej wartości, przebieg zostaje przerwany.",
               "ag_oben_stunden": "Jeśli w tym czasie górny cel nie zostanie osiągnięty, przebieg zostaje przerwany."
             }
+          },
+          "suche": {
+            "name": "Szukaj celu samodzielnie (eksperymentalne)",
+            "description": "**Domyślnie wyłączone.** Zamiast obniżać do stałego celu, integracja podczas rozładowania co minutę porównuje moduły. Jeśli jeden jest wyraźnie poniżej pozostałych w swojej wieży, zatrzymuje się tam.\n\nO ile więcej to daje, jest tylko obliczone, a granice pochodzą z jednej instalacji. Jeśli odstaje tylko jedno ogniwo, a nie cały moduł, niczego nie znajdzie. Najpierw ustaw kartę na „Obserwuj”: dziennik pokaże wtedy, gdzie by się zatrzymała.",
+            "data": {
+              "ag_suche": "Szukaj celu samodzielnie (eksperymentalne)",
+              "ag_such_mv": "Różnica co najmniej",
+              "ag_such_minuten": "Przez ten czas",
+              "ag_such_unten": "Szukaj najwyżej do",
+              "ag_gelernt": "Znalezione cele (wewnętrzne)",
+              "ag_kal": "Ostatnia kalibracja BMS (opcjonalnie)"
+            },
+            "data_description": {
+              "ag_suche": "Wyłączone = stały cel z pola „Okno (cel utrzymywania)”.",
+              "ag_such_mv": "O tyle najsłabszy moduł musi być poniżej pozostałych w swojej wieży.",
+              "ag_such_minuten": "Do tego co najmniej dwa pomiary z rzędu. Jeśli byd_hvs odpytuje baterię tylko co 10 minut, trwa to dłużej.",
+              "ag_such_unten": "Jeśli do tej wartości nic nie znajdzie, przebieg się kończy.",
+              "ag_gelernt": "Ostatnie trzy. Obowiązują tylko wtedy, gdy nie da się odczytać wartości ogniw modułów. Puste = pomocnik, którego tworzy karta.",
+              "ag_kal": "Po kalibracji starsze cele już się nie liczą. Puste = czujnik „Ostatnia kalibracja BMS” tej integracji."
+            }
           }
         }
       },

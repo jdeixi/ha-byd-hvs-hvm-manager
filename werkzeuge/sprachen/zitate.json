@@ -2,6 +2,7 @@
  "quellen": {
   "2.0 darf diesen Akku steuern": "dialog:options/step/wr_steuern/data/wr_steuern_erlaubt",
   "30° geneigt, Süden": "frei",
+  "Ab Werk aus": "frei",
   "Adresse des Akkus": "dialog:options/step/allgemein/data/akku_adresse",
   "Akku – Knöpfe in Meldungen": {
    "fest": "Battery – buttons in notifications"
@@ -99,6 +100,7 @@
   "Geräte & Dienste": "ha:Geräte & Dienste",
   "Gerätetest erlauben": "dialog:options/step/kostal_geraetetest/data/kt_erlaubt",
   "Grenze je Turm": "1x:akku-steuerung-card:charge_cap.t",
+  "Fenster (Ziel zum Halten)": "dialog:options/step/ausgleich/sections/einstellungen/data/ag_fenster",
   "Halten bis": "dialog:options/step/laden_halten/sections/entitaeten/data/lh_bis",
   "Halten über Entladesperre": "1x:akku-steuerung-card:fine.hold.s",
   "Helfer anlegen": "1x:akku-steuerung-card:help.title",

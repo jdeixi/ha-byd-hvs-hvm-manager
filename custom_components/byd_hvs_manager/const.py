@@ -557,6 +557,9 @@ AUSGLEICH_ROLLEN = {  # Option → (Feld in ausgleich_kern.AusgleichRollen, Vorg
     "ag_stufe": ("stufe", "input_select.akku_ausgleich", True),
     "ag_merker": ("merker", "input_text.akku_ausgleich_merker", True),
     "ag_werte": ("werte", "input_text.akku_ausgleich_werte", False),
+    # „Ziel selbst suchen“ (experimentell, 1.x B-213). Letzte Kalibrierung leer = der eigene Sensor (BMS-Log)
+    "ag_gelernt": ("gelernt", "input_text.akku_ausgleich_gelernt", False),
+    "ag_kal": ("kal_letzte", None, False),
 }
 AUSGLEICH_LISTEN = {"ag_backup": ("backup", "lh_backup"), "ag_netzstatus": ("netzstatus", "lh_netzstatus")}
 AUSGLEICH_EINSTELLUNGEN = {  # Option → (Feld in ausgleich_kern.AusgleichEinstellungen, Vorgabe)
@@ -565,7 +568,9 @@ AUSGLEICH_EINSTELLUNGEN = {  # Option → (Feld in ausgleich_kern.AusgleichEinst
     "ag_ende_spreizung": ("ende_spreizung", 20), "ag_ende_minuten": ("ende_minuten", 45),
     "ag_pruef_minuten": ("pruef_minuten", 20), "ag_halte_zelle": ("halte_zelle", 3.2),
     "ag_zelle_abbruch": ("zelle_abbruch", 3.65), "ag_soc_abbruch": ("soc_abbruch", 85), "ag_oben_stunden": ("oben_stunden", 6),
+    "ag_such_mv": ("such_mv", 15), "ag_such_minuten": ("such_minuten", 3), "ag_such_unten": ("such_unten", 65),
 }
+AUSGLEICH_SUCHE = "ag_suche"  # „Ziel selbst suchen“ (experimentell), Vorgabe aus; der Schalter in der Karte geht vor
 AUSGLEICH_ZEITEN = {"ag_start": ("start", "17:00:00"), "ag_ende": ("ende", "12:00:00")}
 # Eingaben des Blueprints fronius_akku_ausgleich (1.x) → Option (nur die eigenen)
 AUSGLEICH_BP_EINGABEN = {"cell_min_entity": "ag_zelle_min", "cell_max_entity": "ag_zelle_max", "spread_entity": "ag_spreizung",
@@ -576,7 +581,9 @@ AUSGLEICH_BP_EINGABEN = {"cell_min_entity": "ag_zelle_min", "cell_max_entity": "
                          "window": "ag_fenster", "window_cell_min": "ag_fenster_zelle",
                          "window_spread_min": "ag_fenster_spreizung", "end_spread": "ag_ende_spreizung",
                          "end_minutes": "ag_ende_minuten", "check_minutes": "ag_pruef_minuten", "hold_cell_min": "ag_halte_zelle",
-                         "cell_max_abort": "ag_zelle_abbruch", "soc_abort": "ag_soc_abbruch", "top_hours": "ag_oben_stunden"}
+                         "cell_max_abort": "ag_zelle_abbruch", "soc_abort": "ag_soc_abbruch", "top_hours": "ag_oben_stunden",
+                         "learn_entity": "ag_gelernt", "search_mv": "ag_such_mv", "search_minutes": "ag_such_minuten",
+                         "search_low": "ag_such_unten"}
 
 # Knöpfe in Meldungen (2.0, Baustein 5 – knoepfe.py, knoepfe_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Knöpfe in
 # Meldungen“. Gemeinsam: Schalter „Laden & Halten“ (Steuerung), „Vollladen aussetzen bis“ (Vollladen). Eigen: die Personen,

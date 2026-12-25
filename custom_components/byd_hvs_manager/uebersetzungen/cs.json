@@ -432,7 +432,6 @@
     "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimalizaci vlastní spotřeby nelze nastavit na „Automaticky“ (cílová hodnota {w} W). Zkontrolujte to prosím na střídači."
   },
   "reserve_kern": {
-    "Reserve to the start value {neu} %": "Rezerva na počáteční hodnotu {neu} %",
     "Battery – follow-down reserve": "Baterie – posuvná rezerva",
     "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve {res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of {unter} %.": "Pozor: baterie se dál vybíjí, i když by ji rezerva měla držet (stav nabití {soc}, rezerva {res} %, počáteční hodnota {start} %). Vlastní spotřebou BMS stav nabití tak rychle neklesá. Zkontrolujte prosím: Drží střídač tuto rezervu (Fronius: je nastavené záložní napájení)? Je jako „Stav nabití“ zadaný senzor, se kterým počítá střídač? Nemění rezervu nebo řízení úložiště jiná automatizace? Rezerva se dál snižuje spolu se stavem nabití až k dolní mezi {unter} %."
   },

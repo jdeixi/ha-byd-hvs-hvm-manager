@@ -104,7 +104,7 @@ const sensor = (id, v, unit) => ha.fetchWithAuth(`/api/states/${id}`, { method: 
   body: J({ state: String(v), attributes: { unit_of_measurement: unit } }) });
 const zellen = async () => { await sensor(ZMIN, 3.3, "V"); await sensor(ZMAX, 3.34, "V"); await sensor(SPREAD, 40, "mV"); };
 const winter = (stufe) => optionen("winter", { winter_stufe: stufe, entitaeten: { ws_reserve: RES, ws_zelle_min: ZMIN }, notstrom: {}, einstellungen: {} });
-const ausgleich = (stufe) => optionen("ausgleich", { ausgleich_stufe: stufe, notstrom: {}, einstellungen: {},
+const ausgleich = (stufe) => optionen("ausgleich", { ausgleich_stufe: stufe, notstrom: {}, einstellungen: {}, suche: {},
   entitaeten: { ag_reserve: RES, ag_zelle_min: ZMIN, ag_zelle_max: ZMAX, ag_spreizung: SPREAD } });
 const vollladen = (stufe) => optionen("vollladen", { vollladen_stufe: stufe, entitaeten: {}, einstellungen: { vl_pruefzeit: "01:00:00",
   vl_ladeleistung: 1500, vl_hoechstdauer: 10, vl_end_spannung: 3.45, vl_endleistung: 500, vl_abbruch: 3.7, vl_neuer_versuch: 3, vl_ankuendigen: 0,

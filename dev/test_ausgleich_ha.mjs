@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "47cf212"; // Paket 1.76.0
+const BP_COMMIT = process.env.BP_COMMIT || "f710d92"; // Paket 1.77.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -104,7 +104,7 @@ const steuerung = (stufe) => optionen("steuerung", { steuerung_stufe: stufe, ste
   erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid", st_opt_sperren: "block_discharging" } });
 const EIGEN = { ag_reserve: RES, ag_zelle_min: ZMIN, ag_zelle_max: ZMAX, ag_spreizung: SPREAD };
 const ausgleich = (stufe, entitaeten = EIGEN, einstellungen = {}) =>
-  optionen("ausgleich", { ausgleich_stufe: stufe, entitaeten, notstrom: {}, einstellungen });
+  optionen("ausgleich", { ausgleich_stufe: stufe, entitaeten, notstrom: {}, einstellungen, suche: {} });
 const BP = path.join(dir, "blueprints", "automation", "test");
 const automation = async (id, cfg) => (await ha.fetchWithAuth(`/api/config/automation/config/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J(cfg) })).status;
 const issue = async (id) => (await ha.callWS({ type: "repairs/list_issues" })).issues.find((i) => i.domain === NEU && i.issue_id === id);
@@ -168,7 +168,7 @@ check("Dialog zeigt sich (alte: –), Notstromreserve ohne Vorschlag, Zellen = K
   && vorschlag(f.data_schema, "ag_zelle_min") === "sensor.akku_tiefste_zellspannung" && vorschlag(f.data_schema, "ag_zelle_max") === "sensor.akku_hochste_zellspannung"
   && vorschlag(f.data_schema, "ag_spreizung") === "sensor.akku_zellen_spreizung" && vorschlag(f.data_schema, "ag_soc") === SOC,
   J({ p: f.description_placeholders, r: vorschlag(f.data_schema, "ag_reserve"), z: vorschlag(f.data_schema, "ag_zelle_max"), s: vorschlag(f.data_schema, "ag_soc") }));
-f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aktiv", entitaeten: {}, notstrom: {}, einstellungen: {} });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aktiv", entitaeten: {}, notstrom: {}, einstellungen: {}, suche: {} });
 check("Dialog: aktiv ohne Notstromreserve → Fehler „unvollständig“", f.type === "form" && f.errors?.base === "ausgleich_unvollstaendig", J(f.errors));
 const EINST = { ag_start: "18:30:00", ag_ende: "11:00:00", ag_start_soc_max: 40, ag_oben: 77, ag_fenster: 68, ag_fenster_zelle: 3.22,
   ag_fenster_spreizung: 30, ag_ende_spreizung: 15, ag_ende_minuten: 60, ag_pruef_minuten: 25, ag_halte_zelle: 3.19, ag_zelle_abbruch: 3.6,
@@ -183,7 +183,7 @@ check("Dialog: gespeichert, Helfer mit Vorgabe", J(vs) === J({ ag_zelle_min: ZMI
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aus", entitaeten: EIGEN, notstrom: {},
   einstellungen: { ag_start: start1, ag_ende: "12:00:00", ag_start_soc_max: 45, ag_oben: 80, ag_fenster: 70, ag_fenster_zelle: 3.21,
     ag_fenster_spreizung: 25, ag_ende_spreizung: 20, ag_ende_minuten: 45, ag_pruef_minuten: 20, ag_halte_zelle: 3.2, ag_zelle_abbruch: 3.65,
-    ag_soc_abbruch: 85, ag_oben_stunden: 6 } });
+    ag_soc_abbruch: 85, ag_oben_stunden: 6 }, suche: {} });
 check(`Dialog: Einstellungen zurück auf die Vorgaben, Startzeit ${start1}`, f.type === "create_entry", J(f.errors));
 
 await bisStart(start1);
@@ -297,7 +297,7 @@ check("Hinweis nennt die handgeschriebene", ((await issue("ausgleich_doppelt"))?
 f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "ausgleich" });
 check("Dialog nennt sie („Gerade an“)", (f.description_placeholders?.alte_ag || "").includes(HAND), J(f.description_placeholders));
-await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aktiv", entitaeten: EIGEN, notstrom: {}, einstellungen: {} });
+await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aktiv", entitaeten: EIGEN, notstrom: {}, einstellungen: {}, suche: {} });
 await svc("automation", "turn_off", { entity_id: HAND });
 check("handgeschriebene aus: Hinweis weg", (await bis(async () => !(await issue("ausgleich_doppelt")), 30000)) !== null);
 check("handgeschriebene aus: wirksam aktiv", (await diag()).wirksam === "aktiv", J(await diag()));
@@ -326,7 +326,7 @@ check("Dialog: Vorgaben aus der alten Automation (Reserve, Zellen, Spreizung), n
   && vorschlag(f.data_schema, "ag_zelle_max") === ZMAX && vorschlag(f.data_schema, "ag_spreizung") === SPREAD
   && (f.description_placeholders?.alte_ag || "").includes(ALT),
   J({ r: vorschlag(f.data_schema, "ag_reserve"), z: vorschlag(f.data_schema, "ag_zelle_max"), alte: f.description_placeholders }));
-f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aus", entitaeten: EIGEN, notstrom: {}, einstellungen: {} });
+f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aus", entitaeten: EIGEN, notstrom: {}, einstellungen: {}, suche: {} });
 check("Dialog: aus gespeichert", f.type === "create_entry", J(f.errors));
 await ruhe();
 const s7 = await ablauf(alteAnlegen);

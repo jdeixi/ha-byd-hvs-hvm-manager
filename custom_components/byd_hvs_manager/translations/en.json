@@ -843,6 +843,26 @@
               "ag_halte_zelle": "If the lowest cell drops below while holding, it aborts.",
               "ag_oben_stunden": "If the top target is not reached within this time, it aborts."
             }
+          },
+          "suche": {
+            "name": "Find the target by itself (experimental)",
+            "description": "**Off by default.** Instead of lowering to a fixed target, the integration compares the modules every minute while discharging. If one lies clearly below the others of its tower, it stops there.\n\nHow much more that yields is only calculated, and the limits come from a single system. If only one cell lags instead of a whole module, it finds nothing. Set the card to “Observe” first: the logbook then shows where it would have stopped.",
+            "data": {
+              "ag_suche": "Find the target by itself (experimental)",
+              "ag_such_mv": "Gap at least",
+              "ag_such_minuten": "For this long",
+              "ag_such_unten": "Search down to at most",
+              "ag_gelernt": "Found targets (internal)",
+              "ag_kal": "Last calibration of the BMS (optional)"
+            },
+            "data_description": {
+              "ag_suche": "Off = fixed target from “Window (target for holding)”.",
+              "ag_such_mv": "How far the weakest module must lie below the others of its tower.",
+              "ag_such_minuten": "Plus at least two readings in a row. If byd_hvs polls the battery only every 10 minutes, it takes longer.",
+              "ag_such_unten": "If it finds nothing down to here, the run ends.",
+              "ag_gelernt": "The last three. They only apply when the cell values of the modules cannot be read. Empty = the helper created by the card.",
+              "ag_kal": "After a calibration, older targets no longer count. Empty = the sensor “BMS last calibration” of this integration."
+            }
           }
         }
       },
