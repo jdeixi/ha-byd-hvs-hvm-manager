@@ -59,7 +59,7 @@ QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
 # Paket 1.77.0 vom 25.12.2026 (in 1.x noch nicht veröffentlicht, darum ohne Tag): Ausgleichs-Halten in ganzen Prozent und mit der Suche nach
 # dem eigenen Ziel (experimentell), Akku-Steuerung 0.61.0. Davor 1.75.1 = 0633b8d (Uhrzeitformat aus dem Profil, Leistung in kW, C-Werte,
 # zwölf Sprachen) und v1.73.2 = 7f74b91. Ältere Stände: git log -- werkzeuge/karten_holen.py
-STANDARD = "f710d92"
+STANDARD = "30a082a"
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub); leer, solange es keinen gibt
 STANDARD_TAG = ""
 LADER = "ha-byd-hvs-hvm-logger.js"

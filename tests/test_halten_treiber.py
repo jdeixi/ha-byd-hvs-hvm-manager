@@ -85,6 +85,7 @@ class Anlage:
         return float(s.zustand if s else self.st[self.r.reserve].state) == 5
 
 
+@unittest.skipIf(sys.version_info < (3, 11), "asyncio.timeout im Treiber: ab Python 3.11 (Home Assistant 2024.11: 3.12)")
 class EigenesAusschalten(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         for p in (mock.patch.object(T, "Context", Context), mock.patch.object(T.dt_util, "now", lambda: JETZT, create=True),

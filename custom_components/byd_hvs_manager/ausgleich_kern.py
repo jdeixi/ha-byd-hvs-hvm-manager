@@ -1,6 +1,6 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``f710d92``
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``30a082a``
 (Paket 1.77.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -16,7 +16,14 @@ erst danach. Schreibt nie selbst in den Wechselrichter.
 Entladen jede Minute die Module eines Turms (Median ihrer Zellen). Liegt das schwächste ``such_minuten`` lang mindestens
 ``such_mv`` unter dem Mittel der anderen, hält sie beim jetzigen Ladestand an. Findet sie bis ``such_unten`` nichts, endet
 der Durchgang; sind die Zellwerte 10 Minuten nicht lesbar, gilt ein festes Ziel. In 1.x stehen die Modul-Sensoren als
-Präfix in den Eingaben, hier gibt sie der Treiber (``module``: byd_hvs aus den Kennzahlen, auch mit Seriennummer in der ID).
+Präfix in den Eingaben, hier gibt sie der Treiber (``module``: byd_hvs aus den Kennzahlen, auch mit Seriennummer in der ID);
+die Akku-Leistung (ob er gerade lädt) ist hier die von „Laden & Halten“, mit dem Vorzeichen von dort.
+
+Der Abstand zählt nur beim Entladen von oben. Lädt der Akku zwischendurch (unter −50 W), zählt er danach erst wieder, wenn
+der Ladestand so tief ist wie davor (``l`` im Merker: der tiefste seit oben) oder der Akku wieder oben war. Ein höheres Ziel
+als die untere Grenze stellt die Suche nur ein, wenn der Ladestand frisch ist (``soc_frisch``: in 15 min gemeldet, in 30 min
+geändert): Steht er still, während der Akku weiter entlädt, läge die Reserve über dem echten Stand, und der Wechselrichter
+lüde aus dem Netz.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -36,7 +43,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
+from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, ist_zahl, watt_faktor, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
@@ -90,6 +97,7 @@ TEXTE = {
         "gefunden": "Fenster gefunden: {fund} – hält bei {ziel} %{zuletzt} · {lage}",
         "zuletzt": " (zuletzt {liste} %)",
         "ersatz": "Zellwerte der Module seit 10 min nicht lesbar – festes Ziel {ziel} % · {lage}",
+        "steht": "Zellwerte der Module nicht lesbar, Ladestand steht still – bleibt bei {ziel} % · {lage}",
         "suche_aus": "Suche ausgeschaltet – festes Ziel {ziel} % · {lage}",
         "o_fund": "würde hier anhalten (nur beobachtet): Ziel {ziel} %, {fund}{von_voll} · {lage}",
         "o_leer": "hätte bis {unten} % kein Fenster gefunden{von_voll} · {lage}",
@@ -144,6 +152,7 @@ TEXTE = {
         "gefunden": "window found: {fund} – holds at {ziel} %{zuletzt} · {lage}",
         "zuletzt": " (before: {liste} %)",
         "ersatz": "cell values of the modules unreadable for 10 min – fixed target {ziel} % · {lage}",
+        "steht": "cell values of the modules unreadable, state of charge stands still – stays at {ziel} % · {lage}",
         "suche_aus": "search switched off – fixed target {ziel} % · {lage}",
         "o_fund": "would stop here (observed only): target {ziel} %, {fund}{von_voll} · {lage}",
         "o_leer": "would have found no window down to {unten} %{von_voll} · {lage}",
@@ -180,6 +189,7 @@ class AusgleichRollen:
     werte: str | None = None  # Feineinstellungen der Karte (JSON: f = Fenster, a = Ziel selbst suchen; gehen den Einstellungen vor)
     gelernt: str | None = None  # Text-Helfer: die letzten drei selbst gefundenen Ziele (o, a/at, b/bt, c/ct)
     kal_letzte: str | None = None  # letzte Kalibrierung des BMS: ältere Ziele gelten dann nicht mehr
+    leistung: str | None = None  # Akku-Leistung (W, kW oder MW): lädt er gerade?
     halten_werte: str | None = None  # Feineinstellungen von Laden & Halten (s, n)
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
@@ -211,6 +221,7 @@ class AusgleichEinstellungen:
     such_mv: Any = 15  # … das schwächste Modul mindestens so weit unter den anderen (mV)
     such_minuten: Any = 3  # … so lange (min), dazu mindestens zwei Messungen
     such_unten: Any = 65  # … höchstens bis zu diesem Ladestand (%)
+    vorzeichen: str = "discharge"  # Akku-Leistung: + = Entladen (byd_hvs, in 1.x immer) oder "charge"
     pruefzeit: str = "01:00:00"  # Prüfzeit des Vollladen-Wächters
     neuer_versuch: Any = 3  # „Neuer Versuch“ des Wächters (Tage), wenn der Feinwert n fehlt (1.x: immer 3)
     sprache: str = "de"
@@ -308,11 +319,12 @@ class Ausgleich:
     def _modul(self, w: Welt) -> list:  # noqa: C901 – folgt dem Blueprint
         """Das schwächste Modul: [mV unter dem Mittel der anderen Module seines Turms, Name, letzte Änderung]; je Modul zählt
         der Median seiner Zellen. Leer = nicht lesbar: kein Modul-Sensor, ein Turm mit nur einem Modul, ein Modul ohne gültige
-        Werte (2000–4000 mV) oder seit über 15 min nicht gemeldet (byd_hvs fragt ab Werk nur alle 10 min ab)."""
+        Werte (2000–4000 mV) oder seit über 15 min nicht gemeldet (byd_hvs fragt ab Werk nur alle 10 min ab), oder ein Turm, in
+        dem sich seit 30 min kein Wert geändert hat."""
         ok, mv, wo, tuerme, zeit = True, -1, (0, 0), 0, 0
         soll, sensoren = self.module()
         for t in range(1, 5):
-            liste = []
+            liste, neueste = [], 0
             for m in range(1, 9):
                 e = sensoren.get((t, m))
                 if not e or not w.gibt_es(e):
@@ -323,7 +335,7 @@ class Ausgleich:
                 if (len(z) > 0 and len(z) == len(cv) and min(z) >= 2000 and max(z) <= 4000
                         and g is not None and (w.jetzt() - g).total_seconds() <= 900):
                     neu = w.aktualisiert(e)
-                    zeit = max([zeit, int(neu.timestamp()) if neu else 0])
+                    neueste = max([neueste, int(neu.timestamp()) if neu else 0])
                     z = sorted(z)
                     liste.append((((z[(len(z) - 1) // 2] + z[len(z) // 2]) / 2), m))
                 else:
@@ -331,13 +343,13 @@ class Ausgleich:
             k = len(liste)
             if k > 0:
                 tuerme += 1
-                if k < 2 or (soll > 0 and k != soll):
+                if k < 2 or (soll > 0 and k != soll) or w.jetzt().timestamp() - neueste > 1800:
                     ok = False
                 else:
                     tief = min(liste)
                     d = (sum(x[0] for x in liste) - tief[0]) / (k - 1) - tief[0]
                     if d > mv:
-                        mv, wo = d, (t, tief[1])
+                        mv, wo, zeit = d, (t, tief[1]), neueste
         return [mv, (f"T{wo[0]}.M" if tuerme > 1 else "") + str(wo[1]), zeit] if ok and mv >= 0 else []
 
     # ---- Schnappschuss beim Auslösen: oberste Variablen und Bedingung --------------------------------------------------
@@ -374,6 +386,7 @@ class Ausgleich:
         m_u = _nativ(ganz(merker.get("u", 0), 0))  # … Abstand groß genug seit
         m_v = _nativ(ganz(merker.get("v", 0), 0))  # … Zellwerte nicht lesbar seit
         m_o = _nativ(ganz(merker.get("o", 0), 0))  # … nur beobachtet: 1 = war am oberen Ziel, 2 = war ganz voll
+        m_l = _nativ(zahl(merker.get("l", 0), 0))  # … tiefster Ladestand seit oben
         # In ganzen Prozent (1.x bis 1.75 in 5-%-Schritten); das Fenster mindestens 5 % unter dem oberen Ziel. Im laufenden
         # Abschnitt gilt das gemerkte Ziel g: Ein neuer Wert zählt beim Laden erst nach diesem Durchgang, beim Fenster erst
         # beim nächsten Senken
@@ -398,6 +411,12 @@ class Ausgleich:
         ersatz = int(min([max([mitte[len(mitte) // 2], 50]), oben - 5])) if mitte else fenster_neu
         fenster = int(m_g if m_s in ("senken", "fenster") and m_g > 0 else ersatz)
         soc = _nativ(zahl(st(r.soc), None))
+        # Ein höheres Ziel als die untere Grenze stellt die Suche nur mit frischem Ladestand ein (in 15 min gemeldet, in
+        # 30 min geändert): Steht er still, während der Akku weiter entlädt, läge die Reserve sonst über dem echten Stand, und
+        # der Wechselrichter lüde aus dem Netz
+        gemeldet, seit = (w.gemeldet(r.soc), w.geaendert(r.soc)) if w.gibt_es(r.soc) else (None, None)
+        soc_frisch = (gemeldet is not None and seit is not None and (j - gemeldet).total_seconds() <= 900
+                      and (j - seit).total_seconds() < 1800)
         umin = _nativ(zahl(st(r.zelle_min), None))
         umax = _nativ(zahl(st(r.zelle_max), None))
         spread = _nativ(zahl(st(r.spreizung), None))
@@ -405,10 +424,31 @@ class Ausgleich:
         umax_ok = bool(_zahl(umax) and 2.5 < umax < 3.8)
         spread_ok = bool(_zahl(spread) and 0 <= spread < 1000)
         modul = self._modul(w) if suche and stufe in (BEOBACHTEN, AKTIV) else []
+        # Lädt der Akku gerade? Fehlt der Sensor oder meldet er keine Zahl: nein. In solchen Takten hält die Suche nicht an und
+        # endet nicht. Ein kurzer Ausschlag lässt die 3 Minuten nicht von vorn beginnen, längeres Laden schon
+        p = float(st(r.leistung)) * watt_faktor(w, r.leistung) if ist_zahl(st(r.leistung)) else 0
+        laedt = (p if e.vorzeichen == "discharge" else 0 - p) < -50
+        lang_laedt = laedt and m_u > 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 120
+        # Der Abstand zählt nur beim Entladen von oben: Beim Laden und nach einem Zwischenladen liegt er anders. Darum läuft der
+        # tiefste Ladestand seit oben mit (l, in Schritten von 0,5 %, auch wenn die Zellwerte fehlen). Gezählt wird nur, wenn
+        # der Akku so tief ist wie nie seit oben (tiefer) – das stimmt auch, wenn das Laden niemand gesehen hat (Home Assistant
+        # aus, seltene Abfrage). Meldet der Sensor nur ganze Prozent, steht nach dem Laden dieselbe Zahl schon fast 1 % zu früh
+        # da: Dann zählt erst die nächste darunter (l − 0,5; ein Flackern um 1 % ohne Laden ändert nichts)
+        tiefer = _zahl(soc) and (m_l == 0 or soc <= m_l + (0.4 if m_u > 0 else 0.2))
+        if not _zahl(soc) or soc > oben - 1:
+            l_wert = m_l
+        elif m_l == 0 or soc < m_l - 0.45:
+            l_wert = round(soc, 1)
+        elif soc == _rund0(soc) and m_l == _rund0(m_l) and (soc > m_l + 1.2 or (soc > m_l + 0.2 and laedt)):
+            l_wert = m_l - 0.5
+        else:
+            l_wert = m_l
+        l_neu = l_wert != m_l
         # Abstand groß genug (nur zusammen mit „lesbar“ gültig). Angehalten wird erst, wenn danach neue Messwerte kamen
         # (modul[2] > m_u): Bei seltener Abfrage reichte sonst ein einzelner Ausreißer
-        weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15)
-        lange = m_u != 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 60 and len(modul) == 3 and modul[2] > m_u
+        weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15) and tiefer
+        lange = (m_u != 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 60 and len(modul) == 3 and modul[2] > m_u
+                 and soc_frisch)
         reserve = _nativ(zahl(st(r.reserve), None))
         ziel_jetzt = _nativ(zahl(st(r.ziel), 0))
         bis_jetzt = _nativ(ganz(self._attr(w, r.bis, "timestamp"), 0))
@@ -475,15 +515,23 @@ class Ausgleich:
                            else "")
             elif m_s == "senken" and m_x == 1:
                 if not suche:
-                    aufgabe = "ersatz" if _zahl(soc) else ""
+                    aufgabe = "ersatz" if _zahl(soc) and soc_frisch else ""
+                elif m_l > 0 and _zahl(soc) and soc >= oben:
+                    aufgabe = "l_weg"
                 elif len(modul) != 3:
-                    aufgabe = "v_merken" if m_v == 0 else "ersatz" if jetzt - m_v >= 600 and _zahl(soc) else ""
-                elif weit and _zahl(soc) and soc <= oben - 1:
-                    aufgabe = "u_merken" if m_u == 0 else "gefunden" if lange else ""
-                elif _zahl(soc) and soc <= such_unten + 0.5 and _zahl(reserve) and reserve <= such_unten + 0.5:
+                    aufgabe = ("v_merken" if m_v == 0 else "ersatz" if _zahl(soc) and jetzt - m_v >= (600 if soc_frisch else 2400)
+                               else "l_merken" if l_neu else "")
+                elif weit and soc <= oben - 1 and laedt:
+                    aufgabe = "uv_null" if m_v > 0 or lang_laedt else "l_merken" if l_neu else ""
+                elif weit and soc <= oben - 1:
+                    aufgabe = "u_merken" if m_u == 0 else "gefunden" if lange else "l_merken" if l_neu else ""
+                elif (not laedt and _zahl(soc) and soc <= such_unten + 0.5
+                      and _zahl(reserve) and reserve <= such_unten + 0.5):
                     aufgabe = "leer"
                 elif m_u > 0 or m_v > 0:
                     aufgabe = "uv_null"
+                elif l_neu:
+                    aufgabe = "l_merken"
             elif m_s == "senken":
                 aufgabe = ("fenster" if _zahl(soc) and soc <= fenster + 0.5 and _zahl(reserve) and reserve <= fenster + 0.5
                            and ("x" not in merker or reserve >= fenster - 1) else "")
@@ -506,19 +554,24 @@ class Ausgleich:
             aufgabe = "o_weg"
         elif stufe == BEOBACHTEN and suche and _zahl(soc):  # der Akku entlädt von selbst durch den Bereich
             if soc >= oben:
-                aufgabe = "o_oben" if m_o == 0 or m_u > 0 or (soc >= 99 and m_o < 2) else ""
+                aufgabe = "o_oben" if m_o == 0 or m_u > 0 or m_l > 0 or (soc >= 99 and m_o < 2) else ""
+            elif m_o > 0 and weit and soc <= oben - 1 and laedt:
+                aufgabe = "uv_null" if lang_laedt else "l_merken" if l_neu else ""
             elif m_o > 0 and weit and soc <= oben - 1 and (soc >= such_unten or m_u > 0):
-                aufgabe = "u_merken" if m_u == 0 else "o_fund" if lange else ""
-            elif m_o > 0 and soc < such_unten:
+                aufgabe = "u_merken" if m_u == 0 else "o_fund" if lange else "l_merken" if l_neu else ""
+            elif m_o > 0 and not (laedt and m_u > 0) and soc < such_unten:
                 aufgabe = "o_leer"
             elif m_u > 0:
                 aufgabe = "uv_null"
+            elif m_o > 0 and l_neu:
+                aufgabe = "l_merken"
         if aufgabe == "":  # Bedingung: nichts zu tun – die Automation läuft nicht
             return None
         return replace(a, daten={
             "aufgabe": aufgabe, "jetzt": jetzt, "stufe": stufe, "merker": merker, "m_t": m_t, "m_e": m_e, "m_z": m_z,
-            "m_g": m_g, "m_w": m_w, "m_x": m_x, "m_u": m_u, "m_o": m_o, "suche": suche, "such_unten": such_unten, "gelernt": gelernt,
-            "ersatz": ersatz, "modul": modul, "soc": soc, "umin": umin, "umax": umax, "spread": spread, "umin_ok": umin_ok,
+            "m_g": m_g, "m_w": m_w, "m_x": m_x, "m_u": m_u, "m_o": m_o, "m_l": m_l, "l_wert": l_wert, "suche": suche,
+            "such_unten": such_unten, "gelernt": gelernt, "ersatz": ersatz, "modul": modul, "soc": soc, "soc_frisch": soc_frisch,
+            "umin": umin, "umax": umax, "spread": spread, "umin_ok": umin_ok,
             "umax_ok": umax_ok, "spread_ok": spread_ok, "ziel_jetzt": ziel_jetzt, "oben": oben, "fenster": fenster,
             "bis_ts": bis_ts, "grund": grund, "abbruch": abbruch})
 
@@ -548,7 +601,7 @@ class Ausgleich:
         if aufgabe in ("gefunden", "o_fund"):
             ziel_neu = min([max([unter, s["such_unten"]]), s["oben"] - 5])
         elif aufgabe == "ersatz":
-            ziel_neu = max([min([s["ersatz"], unter]), 50])
+            ziel_neu = max([min([s["ersatz"], unter]), 50]) if s["soc_frisch"] else s["such_unten"]
         else:
             ziel_neu = s["such_unten"] if suche else s["fenster"]
         fund = t["fund"].format(modul=modul[1], mv=int(_rund0(modul[0]))) if len(modul) == 3 else ""
@@ -598,22 +651,30 @@ class Ausgleich:
                       + " · " + lage)
         # ---------- hält oben: Ziel aufs Fenster senken ----------
         elif aufgabe == "senken":
-            yield merke(dict(merker, s="senken", g=ziel_neu, x=1, u=0, v=0) if suche else dict(merker, s="senken", g=ziel_neu))
+            yield merke(dict(merker, s="senken", g=ziel_neu, x=1, u=0, v=0, l=0) if suche
+                        else dict(merker, s="senken", g=ziel_neu))
             yield Aufruf("input_number.set_value", r.ziel, {"value": ziel_neu})
             yield log(t["senken_suche" if suche else "senken"].format(oben=s["oben"], fenster=ziel_neu, ziel=ziel_neu, lage=lage))
-        # ---------- Suche (experimentell): merken, seit wann der Abstand reicht bzw. die Zellwerte fehlen ----------
+        # ---------- Suche (experimentell): merken, seit wann der Abstand reicht bzw. die Zellwerte fehlen, und den tiefsten
+        # Ladestand seit oben ----------
         elif aufgabe == "o_oben":
-            yield merke(dict(merker, o=(2 if s["soc"] >= 99 or s["m_o"] == 2 else 1), u=0))
+            yield merke(dict(merker, o=(2 if s["soc"] >= 99 or s["m_o"] == 2 else 1), u=0, l=0))
         elif aufgabe == "o_weg":
-            yield merke(dict(merker, o=0, u=0))
+            yield merke(dict(merker, o=0, u=0, l=0))
+        elif aufgabe == "l_weg":  # wieder oben: der tiefere Stand davor zählt nicht mehr
+            yield merke(dict(merker, l=0, u=0))
+        elif aufgabe == "l_merken":
+            yield merke(dict(merker, l=s["l_wert"]))
         elif aufgabe in ("u_merken", "v_merken", "uv_null"):
-            yield merke(dict(merker, u=(s["jetzt"] if aufgabe == "u_merken" else 0), v=(s["jetzt"] if aufgabe == "v_merken" else 0)))
+            yield merke(dict(merker, u=(s["jetzt"] if aufgabe == "u_merken" else 0), v=(s["jetzt"] if aufgabe == "v_merken" else 0),
+                             l=(min([s["l_wert"], round(s["soc"], 1)]) if _zahl(s["soc"]) else s["m_l"])))
         # ---------- Suche: Fenster gefunden oder zurück aufs feste Ziel – erst merken, dann einstellen (sonst „von Hand“) ----------
         elif aufgabe in ("gefunden", "ersatz"):
             yield merke(dict(merker, g=ziel_neu, x=(2 if aufgabe == "gefunden" else 0), u=0, v=0))
             yield Aufruf("input_number.set_value", r.ziel, {"value": ziel_neu})
             zuletzt = t["zuletzt"].format(liste=", ".join(str(x[0]) for x in s["gelernt"])) if s["gelernt"] else ""
-            yield log(t["gefunden" if aufgabe == "gefunden" else "ersatz" if suche else "suche_aus"].format(
+            yield log(t["gefunden" if aufgabe == "gefunden" else "steht" if not s["soc_frisch"] else "ersatz" if suche
+                        else "suche_aus"].format(
                 fund=fund, ziel=ziel_neu, zuletzt=zuletzt, lage=lage))
         # ---------- Suche, nur beobachtet: Der Akku entlädt von selbst durch den Bereich ----------
         elif aufgabe in ("o_fund", "o_leer"):
@@ -645,7 +706,7 @@ class Ausgleich:
         elif aufgabe == "beobachten":
             neu = {"s": "beob", "w": s["grund"], "d": str(w.jetzt().date())}
             if s["m_o"] > 0 and suche:  # die Suche beobachtet gerade: „war oben“ behalten
-                neu.update(o=s["m_o"], u=s["m_u"])
+                neu.update(o=s["m_o"], u=s["m_u"], l=s["m_l"])
             yield merke(neu)
             if s["grund"]:
                 yield log(t["wuerde_aus"].format(grund=grund_txt, lage=lage))

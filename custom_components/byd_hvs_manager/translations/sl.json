@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Številska entiteta „Backup reserve“ iz fronius_modbus (spletni dostop) – ne „Modbus storage reserve“ in ne „SoC Minimum (Web API)“.",
               "lh_vorher": "Interni pomnilnik: zapomni si prejšnjo rezervo. Prazno = pomočnik, ki ga ustvari kartica.",
-              "lh_leistung": "Samo za „Zadrži z zaporo praznjenja“: prepozna, če se baterija kljub zapori prazni."
+              "lh_leistung": "Za „Zadrži z zaporo praznjenja“: prepozna, če se baterija kljub zapori prazni. Zadrževanje za izravnavo po njej med iskanjem cilja prepozna, ali se baterija polni."
             }
           },
           "notstrom": {

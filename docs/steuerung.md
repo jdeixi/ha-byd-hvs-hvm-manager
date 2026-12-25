@@ -486,8 +486,15 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Nicht belegt:** Wie viel mehr das bringt als ein festes Ziel, ist nur gerechnet. 15 mV und 3 Minuten stammen aus den
   Aufzeichnungen einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet die Suche nichts.
 - **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs.
+- **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
+  so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“. Kommt der Ladestand
+  nur in ganzen Prozent, kann ein Laden von weniger als 1 % unbemerkt bleiben.
 - **Zellwerte 10 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
-  das „Fenster“. Aus dem Netz lädt der Akku dafür nicht nach.
+  das „Fenster“, aber nie mehr als der angezeigte Ladestand. Als nicht lesbar gelten sie auch, wenn sie sich in einem Turm
+  30 Minuten lang nicht ändern.
+- **Anzeige des Ladestands steht still:** Ab 30 Minuten stellt die Suche kein höheres Ziel mehr ein, damit der Akku nicht aus
+  dem Netz nachlädt. In den ersten 30 Minuten, nach einem kurzen Ausfall des Sensors oder nach einem Neustart von Home
+  Assistant kann das Ziel über dem echten Stand liegen. Dann lädt der Wechselrichter bis dorthin aus dem Netz nach.
 
 ## Reserve nachführen
 

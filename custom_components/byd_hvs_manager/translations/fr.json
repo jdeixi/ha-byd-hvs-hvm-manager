@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Entité de type nombre « Backup reserve » de fronius_modbus (accès web) – pas « Modbus storage reserve » ni « SoC Minimum (Web API) ».",
               "lh_vorher": "Mémoire interne : retient la réserve d’avant. Vide = l’entrée créée par la carte.",
-              "lh_leistung": "Uniquement pour « Maintenir par blocage de la décharge » : détecte si la batterie se décharge malgré le blocage."
+              "lh_leistung": "Pour « Maintenir par blocage de la décharge » : détecte si la batterie se décharge malgré le blocage. Le maintien d’équilibrage s’en sert pendant la recherche de la cible pour savoir si la batterie se charge."
             }
           },
           "notstrom": {

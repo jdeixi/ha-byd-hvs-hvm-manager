@@ -538,13 +538,14 @@ KALIB_BP_EINGABEN = {"power_entity": "kh_leistung", "cell_min_entity": "kh_zelle
 # Ausgleichs-Halten (2.0, Baustein 5 – ausgleich.py, ausgleich_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
 # „Ausgleichs-Halten“. Der Helfer „Akku Ausgleichs-Halten“ von 1.x bleibt Rolle (die Karte schaltet ihn). Gemeinsam:
 # Akku-Modus, Ziel, Schalter „Laden & Halten“, Merker „Laden & Halten hält über die Entladesperre“ (Steuerung), „Halten
-# bis“ und Feinwerte (Laden & Halten), Merker der Kalibrierhilfe (Bremsen), Helfer und Prüfzeit des Vollladens. Eigen:
+# bis“, Feinwerte, Akku-Leistung und ihr Vorzeichen (Laden & Halten), Merker der Kalibrierhilfe (Bremsen), Helfer und
+# Prüfzeit des Vollladens. Eigen:
 # Zellen, Spreizung, Ladestand, Notstromreserve und Notstrom-Sensoren (leer = die der Bremsen, der Steuerung bzw. von
 # Laden & Halten), die Helfer Stufe und Merker.
 CONF_AUSGLEICH_STUFE = "ausgleich_stufe"
 AUSGLEICH_GEMEINSAM = {  # Option → Feld in ausgleich_kern.AusgleichRollen
     "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "st_merker": "sperre", "lh_bis": "bis",
-    "lh_werte": "halten_werte", "eb_kalib": "kalib", "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt",
+    "lh_werte": "halten_werte", "lh_leistung": "leistung", "eb_kalib": "kalib", "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt",
     "vl_tage": "voll_tage", "vl_werte": "voll_werte", "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
 }
 AUSGLEICH_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_halten", "st_merker", "lh_bis", "eb_kalib")

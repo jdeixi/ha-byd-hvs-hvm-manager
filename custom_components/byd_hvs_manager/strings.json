@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Number entity “Backup reserve” of fronius_modbus (web access) – not “Modbus storage reserve” and not “SoC Minimum (Web API)”.",
               "lh_vorher": "Internal memory: remembers the reserve from before. Empty = the helper the card creates.",
-              "lh_leistung": "Only for “Hold via discharge block”: detects when the battery discharges despite the block."
+              "lh_leistung": "For “Hold via discharge block”: detects when the battery discharges despite the block. The balancing hold uses it while searching for the target to see whether the battery is charging."
             }
           },
           "notstrom": {

@@ -12,6 +12,9 @@ keiner, bleibt die Vorgabe (ein Turm, wie bisher). Eine im Dialog eingetragene R
 Die Treiber fragen beim Einhängen (nach dem Start von Home Assistant, das Register ist dann geladen). Kommt byd_hvs
 erst danach dazu, gilt der gefundene Sensor nach dem nächsten Neustart oder Speichern eines Dialogs. Die gefundene ID
 kann die Seriennummer enthalten: nie ins Log oder in die Diagnose schreiben.
+
+Genauso sucht das Ausgleichs-Halten die Akku-Leistung (``leistung``, ab 2.0.0b21): Die Zellwerte der Module findet es über
+das Register, ``sensor.byd_power`` gäbe es bei anderen IDs aber nicht, und die Suche nach dem Ziel sähe kein Laden.
 """
 
 from __future__ import annotations
@@ -27,16 +30,18 @@ from .const import BYD_DOMAIN
 VORGABE = "sensor.byd_towers"
 ROLLEN = ("lg_tuerme", "ns_tuerme", "kh_tuerme")  # Optionen mit dieser Vorgabe (Lade-Grenze, Sanft, Kalibrierhilfe)
 _UID = re.compile(r"byd_[A-Za-z0-9]*_towers")  # wie die Karte: ^byd_[A-Za-z0-9]*_towers$
+LEISTUNG = "sensor.byd_power"
+_UID_LEISTUNG = re.compile(r"byd_[A-Za-z0-9]*_power")
 
 
 @callback
-def finden(hass: HomeAssistant) -> str | None:
-    """ID des Türme-Sensors von byd_hvs, sonst None (keiner oder nicht eindeutig)."""
-    if hass.states.get(VORGABE) is not None:
-        return VORGABE
+def finden(hass: HomeAssistant, vorgabe_id: str = VORGABE, uid: re.Pattern[str] = _UID) -> str | None:
+    """ID des Türme-Sensors von byd_hvs (oder eines anderen Kopf-Sensors), sonst None (keiner oder nicht eindeutig)."""
+    if hass.states.get(vorgabe_id) is not None:
+        return vorgabe_id
     treffer = [e.entity_id for e in er.async_get(hass).entities.values()
                if e.platform == BYD_DOMAIN and e.domain == "sensor" and not e.disabled_by
-               and _UID.fullmatch(str(e.unique_id or ""))]
+               and uid.fullmatch(str(e.unique_id or ""))]
     if len(treffer) > 1:
         treffer = [eid for eid in treffer
                    if (st := hass.states.get(eid)) is not None and not st.attributes.get("restored")]
@@ -51,6 +56,12 @@ def mit_tuerme(hass: HomeAssistant, options: Mapping[str, Any]) -> Mapping[str, 
     if not eid or eid == VORGABE:
         return options
     return {**options, **{opt: eid for opt in leer}}
+
+
+@callback
+def leistung(hass: HomeAssistant, eid: str | None) -> str | None:
+    """Die Akku-Leistung: Steht noch die Vorgabe da und gibt es sie nicht, der gefundene Sensor von byd_hvs."""
+    return finden(hass, LEISTUNG, _UID_LEISTUNG) or eid if eid == LEISTUNG else eid
 
 
 @callback

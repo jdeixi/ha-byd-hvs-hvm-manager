@@ -13,7 +13,10 @@ einem Durchgang (Merker), damit nicht Stunden nachgespielt werden müssen.
 „Ziel selbst suchen“ (ab 192): ``mod`` beschreibt die Modul-Sensoren von byd_hvs (sensor.byd_tower_T_module_M mit
 ``cell_voltages``): ``n`` Module in ``tuerme`` Türmen, das schwache (``schwach``, im letzten Turm) liegt beim Laden 3 mV,
 sonst ``max(3, (73,6 − Ladestand) × 8)`` mV unter den anderen – ab 71 % sind es über 15. ``kurve`` ([[unter Ladestand, mV], …])
-ersetzt das, ``abfrage`` ist der Takt von byd_hvs in s, ``weg`` ein Zeitraum ohne Werte, ``statt`` andere Werte je Modul.
+ersetzt das, ``abfrage`` ist der Takt von byd_hvs in s, ``weg`` ein Zeitraum ohne Werte, ``statt`` andere Werte je Modul,
+``steht`` ({Turm oder „Turm.Modul“: s}): Dort hat sich seit so vielen Sekunden vor dem Start kein Wert mehr geändert.
+``leistung`` ist die Akku-Leistung (+ = Entladen), ``sonne`` Zeiträume, in denen der Akku 1 % je Minute lädt. Der Ladestand
+meldet sich alle 30 s, außer in ``soc_stumm``.
 Der Kern bekommt die Sensoren wie vom Treiber als Liste, der Blueprint findet sie über seine Eingabe „Präfix“.
 """
 from __future__ import annotations
@@ -21,6 +24,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +42,7 @@ BACKUP, NETZ = "binary_sensor.notstrom", "sensor.netzstatus"
 V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
 V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
 V_MERKER = "input_text.akku_vollladen_merker"
+LEISTUNG = "sensor.byd_power"  # Akku-Leistung, + = Entladen (1.x: aus der Eingabe „Präfix“)
 WERTE = "input_text.akku_ausgleich_werte"  # Feineinstellungen der Karte (1.x 1.76.0): f = Fenster, a = Ziel selbst suchen (1.77.0)
 GELERNT, KAL = "input_text.akku_ausgleich_gelernt", "sensor.bms_letzte_kalibrierung"
 T0S = int(B.T0.timestamp())
@@ -80,6 +85,7 @@ def gelernt(*ziele, o=80, vor=TAG):
 
 class Welt(B.Welt):
     def __init__(self, aus, *a, **k):
+        self.gestellt = []  # (Ziel, Ladestand, frisch) bei jedem neuen Ziel
         super().__init__(aus, *a, **k)
         if isinstance(aus, B.KernAusfuehrer):  # im Betrieb gibt sie der Treiber (kennzahlen.modul_sensoren)
             aus.kern.module = self.module
@@ -105,8 +111,13 @@ class Welt(B.Welt):
             unter = 25.0
         if m.get("soll", n) is not None:
             self.set("sensor.byd_modules", str(m.get("soll", n)), None, init=init)
+        steht = m.get("steht", {})
         for t in range(1, tuerme + 1):
             for x in range(1, n + 1):
+                alt = steht.get(str(t), steht.get(f"{t}.{x}"))
+                if alt is not None and not init:  # meldet sich, aber immer mit denselben Werten
+                    self.reported[f"sensor.byd_tower_{t}_module_{x}"] = self.now
+                    continue
                 mitte = 3290.0 - (unter if (t, x) == (tuerme, m.get("schwach", 1)) else 0)
                 zellen = [mitte + (z % 3 - 1) for z in range(32)]
                 if not m.get("starr"):  # eine Zelle zappelt: neue Messwerte, gleicher Median
@@ -115,6 +126,8 @@ class Welt(B.Welt):
                 da = not weg and zellen is not None
                 self.set(f"sensor.byd_tower_{t}_module_{x}", "3.29" if da else "unavailable", None, init=init,
                          attrs={"cell_voltages": zellen} if da else {})
+                if alt is not None:
+                    self.updated[f"sensor.byd_tower_{t}_module_{x}"] = B.T0 - timedelta(seconds=alt)
         alter = m.get("alter", 0)
         if alter:
             for e in self.reported:
@@ -138,6 +151,8 @@ class Welt(B.Welt):
         for e, v in werte.items():
             if e not in ohne:
                 self.set(e, v, None, init=True)
+        if "leistung" in k:
+            self.set(LEISTUNG, k["leistung"], None, init=True, attrs={"unit_of_measurement": k["einheit"]} if "einheit" in k else None)
         if "mod" in k:
             self.module_melden(init=True)
         self._zeit(BIS, k.get("bis", T0S - TAG), init=True)
@@ -167,6 +182,16 @@ class Welt(B.Welt):
             self.set(p[1], p[2], None, parent=p[3])
         if "mod" in self.kw and self.zeit() % self.kw["mod"].get("abfrage", 30) == 0:
             self.module_melden()
+        if SOC in self.st and self.now.second % 30 == 0 and not any(a <= self.zeit() < b for a, b in self.kw.get("soc_stumm", ())):
+            self.reported[SOC] = self.now  # byd_hvs meldet auch denselben Wert bei jeder Abfrage
+        if "sonne" in self.kw:
+            scheint = any(a <= self.zeit() < b for a, b in self.kw["sonne"])
+            if LEISTUNG in self.st and self.now.second == 30:
+                self.set(LEISTUNG, "-3000" if scheint else self.kw["leistung"], None)
+            if scheint:
+                if self.now.second == 30:
+                    self.set(SOC, str(min(100.0, float(self.st[SOC]) + 1)), None)
+                return
         if "entladen" in self.kw and self.now.second == 30 and self.zeit() // 60 % self.kw["entladen"] == 0:
             self.set(SOC, str(max(5.0, float(self.st[SOC]) - 1)), None)  # der Akku entlädt von selbst (nur beobachtet)
         if not self.lh or self.st.get(HALTEN) != "on":
@@ -196,6 +221,9 @@ class Welt(B.Welt):
     def _dienst(self, a, ent, data):
         if a == "input_number.set_value":
             assert ent == ZIEL, (a, ent)
+            self.gestellt.append((float(data["value"]), float(self.st[SOC]) if B._is_number(self.st[SOC]) else None,
+                                  (self.now - self.reported[SOC]).total_seconds() <= 900
+                                  and (self.now - self.changed[SOC]).total_seconds() < 1800))
             self.set(ent, str(float(data["value"])), None, parent="ag")
         elif a == "input_text.set_value":
             assert ent in (MERKER, GELERNT) and isinstance(data["value"], str) and len(data["value"]) <= 255, (ent, data)
@@ -218,6 +246,7 @@ def fabrik(e, sprache):
     r = AG.AusgleichRollen(zelle_min=ZMIN, zelle_max=ZMAX, spreizung=SPREAD, soc=SOC, stufe=STUFE, merker=MERKER, halten=HALTEN,
                            bis=BIS, ziel=ZIEL, modus=MODUS, sperre=SPERRE, kalib=KALIB, reserve=RES, werte=WERTE, halten_werte=HWERTE,
                            gelernt=e["learn_entity"] or None, kal_letzte=e["cal_last_entity"] or None,
+                           leistung=LEISTUNG,
                            backup=(BACKUP,), netzstatus=(NETZ,), voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
                            voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
                           voll_merker=V_MERKER)
@@ -866,7 +895,7 @@ def szenarien():  # noqa: C901, PLR0915
 
     def c203(s):
         m = merker(s)
-        return (m == json.loads(lauf_merker("senken", g=65, x=1, u=0, v=0)) and s.st[ZIEL] == "65.0"
+        return (m == json.loads(lauf_merker("senken", g=65, x=1, u=0, v=0, l=0)) and s.st[ZIEL] == "65.0"
                 and len(logs(s, "hält oben (80 %): sucht das Fenster, während das Haus den Akku entlädt – höchstens bis 65 %",
                              "holds at the top (80 %): looks for the window while the house discharges the battery – down to 65 % at most")) == 1), \
             f"Merker {m}, Logbuch {logs(s)}"
@@ -1062,7 +1091,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("303 nur beobachtet: Abstand erst unter 65: kein Fund", 1, lambda s: (merker(s).get("o") == 0 and len(logs(s, "hätte bis 65 %", "would have found no window")) == 1,
         f"{merker(s)} {logs(s)}"), soc="64.0", merker=beob_merker(o=1, u=0), mod=WEIT, **BE)
     add("303b nur beobachtet: nie oben gewesen, unter 65: sagt nichts", 2, c_nichts, soc="64.0", merker=beob_merker(o=0, u=0), mod=WEIT, **BE)
-    add("303c nur beobachtet: bei 65 noch nicht vorbei", 2, c_nichts, soc="65.0", merker=beob_merker(o=1, u=0), mod={"kurve": [[90, 9.0]]}, **BE)
+    add("303c nur beobachtet: bei 65 noch nicht vorbei", 2, c_nichts, soc="65.0", merker=beob_merker(o=1, u=0, l=65.0), mod={"kurve": [[90, 9.0]]}, **BE)
     add("304 nur beobachtet: Suche aus: vergisst „war oben“", 1, c_o(0, u=0), soc="72.0", merker=beob_merker(o=2, u=5), mod=WEIT, **{**BE, "werte": ""})
     add("305 nur beobachtet: Suche aus, nichts gemerkt: schreibt nichts", 2, c_nichts, soc="80.0", merker=beob_merker(), mod=WEIT, **{**BE, "werte": ""})
     add("306 nur beobachtet: Ladestand unbekannt: nichts", 2, c_nichts, soc="unknown", merker=beob_merker(o=1, u=0), mod=WEIT, **BE)
@@ -1077,6 +1106,170 @@ def szenarien():  # noqa: C901, PLR0915
         soc="40.0", merker=mk(s="beob", w="", d="2026-12-08", o=0, u=0), mod=M, **{**BE, "werte": ""})
     add("312 Startzeit gleich nach dem Ausschalten der Suche: „war oben“ fällt weg", 1, lambda s: (merker(s) == {"s": "beob", "w": "", "d": "2026-12-09"}, f"{merker(s)}"),
         soc="40.0", merker=mk(s="beob", w="", d="2026-12-08", o=2, u=0), mod=M, eingaben={"start_time": "15:30:30"}, **{**BE, "werte": ""})
+
+    # ---- Laden zwischendurch: Der Abstand zählt nur beim Entladen von oben (Paket 1.77.0, 30a082a) ----
+    KEIN = {"kurve": [[90, 9.0]]}
+    LAD = {"leistung": "-300"}
+
+    def c_m(**x):  # so steht der Merker am Ende, nichts im Logbuch
+        return lambda s: (all(merker(s).get(k) == v for k, v in x.items()) and not logs(s), f"{merker(s)} {logs(s)}")
+    add("313 Akku lädt, Abstand groß: fängt nicht zu zählen an", 3, c_nichts, merker=such_merker(l=72.0), mod=WEIT, **LAD, **steht("72.0"))
+    add("314 ein kurzer Ausschlag ins Laden: hält nicht an, zählt aber weiter", 1, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **LAD, **steht("72.0"))
+    add("314b … und danach gleich gefunden", 2, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **LAD, **steht("72.0"),
+        ereignisse=[[70, LEISTUNG, "400", None]])
+    add("315 lädt seit doppelt so lang wie nötig: zählt neu", 1, c_m(u=0, v=0, l=72.0), merker=such_merker(u=T0S - 300, l=72.0), mod=WEIT, **LAD, **steht("72.0"))
+    add("315b eine Sekunde früher: noch nicht", 1, c_nichts, merker=such_merker(u=T0S - 299, l=72.0), mod=WEIT, **LAD, **steht("72.0"))
+    add("315c Eingabe 1 min: schon nach 2 min", 1, c_m(u=0), merker=such_merker(u=T0S - 60, l=72.0), mod=WEIT, eingaben={"search_minutes": 1}, **LAD, **steht("72.0"))
+    add("316 genau −50 W: gilt nicht als Laden", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="-50", **steht("72.0"))
+    add("316b −50,1 W: lädt", 1, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="-50.1", **steht("72.0"))
+    add("317 −0,06 kW: lädt", 1, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="-0.06", einheit="kW", **steht("72.0"))
+    add("317b −0,04 kW: lädt nicht", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="-0.04", einheit="kW", **steht("72.0"))
+    add("317c −0,001 MW: lädt", 1, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="-0.001", einheit="MW", **steht("72.0"))
+    add("318 Leistung unbekannt: lädt nicht", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="unavailable", **steht("72.0"))
+    add("318b Akku entlädt mit 3 kW: lädt nicht", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, leistung="3000", **steht("72.0"))
+    add("319 lädt, Zellwerte waren vorher weg: vergisst, seit wann", 1, c_m(u=0, v=0, l=72.0), merker=such_merker(v=T0S - 60, l=72.0), mod=WEIT, **LAD, **steht("72.0"))
+
+    # nach dem Laden: erst wieder so tief wie davor
+    add("319z lädt zwischen oben − 1 und oben: die Zeit beginnt gleich neu", 1, c_m(u=0, l=79.2), merker=such_merker(u=T0S - 60, l=79.2), mod=WEIT,
+        **LAD, **steht("79.4"))
+    add("320 nach dem Laden 2 % höher: zählt nicht", 3, c_nichts, merker=such_merker(l=72.4), mod=WEIT, **steht("74.3"))
+    add("320b … und eine laufende Zeit beginnt neu", 1, c_m(u=0, l=72.4), merker=such_merker(u=T0S - 170, l=72.4), mod=WEIT, **steht("74.3"))
+    add("321 0,2 über dem tiefsten Stand: zählt", 1, c_m(u=T0S + 60, l=72.0), merker=such_merker(l=72.0), mod=WEIT, **steht("72.2"))
+    add("321b 0,3 darüber: noch nicht", 3, c_nichts, merker=such_merker(l=72.0), mod=WEIT, **steht("72.3"))
+    add("321c läuft die Zeit schon, reichen 0,4", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **steht("72.4"))
+    add("321d 0,5 nicht mehr", 1, c_m(u=0, l=72.0), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **steht("72.5"))
+    add("322 noch kein tiefster Stand gemerkt: zählt und merkt ihn sich", 1, c_m(u=T0S + 60, l=72.3), merker=such_merker(l=0), mod=WEIT, **steht("72.3"))
+
+    # der tiefste Stand läuft mit
+    add("323 0,4 tiefer: merkt sich nichts Neues", 3, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **steht("71.6"))
+    add("323b 0,5 tiefer: läuft mit", 1, c_m(l=71.5, u=0, v=0), merker=such_merker(l=72.0), mod=KEIN, **steht("71.5"))
+    add("323c auch während die 3 Minuten laufen", 1, c_m(l=71.2, u=T0S - 60), merker=such_merker(u=T0S - 60, l=72.0), mod=WEIT, **steht("71.2"))
+    add("323d auch wenn der Akku lädt (Ladestand hinkt nach)", 1, c_m(l=71.2, u=T0S - 60), merker=such_merker(u=T0S - 60, l=72.0), mod=WEIT, **LAD, **steht("71.2"))
+    add("323e auch ohne lesbare Zellwerte", 1, c_m(l=71.2, v=T0S - 60), merker=such_merker(v=T0S - 60, l=72.0), **steht("71.2"))
+    add("323f beim Neubeginn gilt der tiefere: 71,8 statt 72", 1, c_m(l=71.8, u=T0S + 60), merker=such_merker(l=72.0), mod=WEIT, **steht("71.8"))
+    add("323g mit zwei Kommastellen: gerundet", 1, c_m(l=71.3), merker=such_merker(l=72.0), mod=KEIN, **steht("71.26"))
+    add("323h über oben − 1 läuft er noch nicht mit", 2, c_nichts, merker=such_merker(l=0), mod=KEIN, **steht("79.4"))
+    add("323i genau bei oben − 1 schon", 1, c_m(l=79.0), merker=such_merker(l=0), mod=KEIN, **steht("79.0"))
+    add("324 Ladestand unbekannt: der tiefste Stand bleibt", 1, c_m(l=72.0, v=T0S + 60), merker=such_merker(l=72.0), **{**steht("72.0"), "soc": "unknown"})
+
+    # Ladestand nur in ganzen Prozent: nach dem Laden zählt erst die nächste Zahl darunter
+    add("325 ganze Prozent, 2 % höher: tiefster Stand 71,5", 1, c_m(l=71.5), merker=such_merker(l=72.0), mod=KEIN, **steht("74.0"))
+    add("325b ganze Prozent, 1 % höher und lädt: tiefster Stand 71,5", 1, c_m(l=71.5), merker=such_merker(l=72.0), mod=KEIN, **LAD, **steht("73.0"))
+    add("325c ganze Prozent, 1 % höher ohne Laden: flackert nur", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **steht("73.0"))
+    add("325d ganze Prozent, wieder 72 nach dem Laden: zählt nicht", 3, c_nichts, merker=such_merker(l=71.5), mod=WEIT, **steht("72.0"))
+    add("325e … bei 71 schon", 1, c_m(u=T0S + 60, l=71.0), merker=such_merker(l=71.5), mod=WEIT, **steht("71.0"))
+    add("325f Kommastelle beim Ladestand: 73,6 ändert nichts", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **LAD, **steht("73.6"))
+    add("325g Kommastelle beim tiefsten Stand (71,8): ganze 74 ändern nichts", 2, c_nichts, merker=such_merker(l=71.8), mod=KEIN, **LAD, **steht("74.0"))
+    add("325h derselbe Stand und lädt: ändert nichts", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **LAD, **steht("72.0"))
+
+    # wieder ganz oben: von vorn
+    add("326 lädt bis oben: der tiefere Stand davor zählt nicht mehr", 1, c_m(l=0, u=0), merker=such_merker(u=T0S - 60, l=74.0), mod=WEIT, **steht("80.0"))
+    add("326b bei 79,9 noch nicht", 2, c_nichts, merker=such_merker(l=74.0), mod=KEIN, **steht("79.9"))
+    add("326c oben ohne tiefsten Stand: nichts", 2, c_nichts, merker=such_merker(l=0), mod=KEIN, **steht("80.0"))
+
+    # unten angekommen
+    add("327 unten angekommen, lädt gerade: endet noch nicht", 2, c_nichts, merker=such_merker(l=65.0), mod=KEIN, **LAD, **steht("65.0"))
+    add("327b … danach schon", 2, c_leer, merker=such_merker(l=65.0), mod=KEIN, **LAD, **steht("65.0"), ereignisse=[[70, LEISTUNG, "0", None]])
+
+    # Ladestand steht still: kein höheres Ziel als die untere Grenze (sonst lüde der Wechselrichter aus dem Netz)
+    ALT = {"seit": {SOC: 1800}}  # der Ladestand hat sich seit 30 min nicht geändert
+
+    def c_steht(s):
+        m = merker(s)
+        return (m.get("g") == 65 and m.get("x") == 0 and s.st[ZIEL] == "65.0"
+                and len(logs(s, "nicht lesbar, Ladestand steht still – bleibt bei 65 %", "unreadable, state of charge stands still – stays at 65 %")) == 1), \
+            f"Merker {m}, Logbuch {logs(s)}"
+    add("328 Zellwerte 10 min weg, Ladestand steht: wartet noch", 1, c_kein_fund, merker=such_merker(v=T0S - 540, l=72.0), **ALT, **steht("72.0"))
+    add("328b nach 40 min: bleibt bei 65", 1, c_steht, merker=such_merker(v=T0S - 2340, l=72.0), gelernt=gelernt(75, 74), **ALT, **steht("78.0"))
+    add("328c nach 39 min: wartet", 1, c_kein_fund, merker=such_merker(v=T0S - 2280, l=72.0), **ALT, **steht("72.0"))
+    add("328g … eine Sekunde davor noch nicht", 1, c_kein_fund, merker=such_merker(v=T0S - 2339, l=72.0), **ALT, **steht("72.0"))
+    add("328d vor 28 min geändert: frisch genug, festes Ziel 70", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.0), seit={SOC: 1680}, **steht("72.0"))
+    add("328e seit 16 min nicht gemeldet: gilt als stehend", 17, lambda s: (
+        merker(s).get("x") == 1 and not logs(s) and s.st[ZIEL] == "65.0", f"{merker(s)} {logs(s)}"),
+        merker=such_merker(v=T0S + 420, l=72.0), soc_stumm=[[1, 99999]], **steht("72.0"))
+    add("328f seit 15 min nicht gemeldet: gilt noch", 15, c_fest(70), merker=such_merker(v=T0S + 300, l=72.0), soc_stumm=[[1, 99999]], **steht("72.0"))
+    add("329 Abstand reicht, Ladestand steht: hält noch nicht an", 2, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **ALT, **steht("72.0"))
+    add("329b … sobald er sich ändert, schon", 2, c_fund(71), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **ALT, **steht("72.0"),
+        ereignisse=[[70, SOC, "71.8", None]])
+    add("330 Suche aus, Ladestand steht: Ziel bleibt", 2, c_nichts, merker=such_merker(l=72.0), mod=M, **ALT, **{**steht("76.0"), "werte": '{"a":0}'})
+    add("330b … sobald er sich ändert: festes Ziel 70", 2, c_fest(70, "Suche ausgeschaltet", "search switched off"), merker=such_merker(l=72.0), mod=M,
+        **ALT, **{**steht("76.0"), "werte": '{"a":0}'}, ereignisse=[[70, SOC, "75.5", None]])
+
+    # Zellwerte eines Turms stehen still
+    add("331 Zellwerte seit 30 min dieselben: nicht lesbar", 1, c_m(v=T0S + 60), merker=such_merker(l=72.0), mod={**WEIT, "steht": {"1": 1741}}, **steht("72.0"))
+    add("331b genau 30 min: gilt noch", 1, c_m(u=T0S + 60), merker=such_merker(l=72.0), mod={**WEIT, "steht": {"1": 1740}}, **steht("72.0"))
+    add("331c zwei Türme, der gesunde steht still: nicht lesbar", 1, c_m(v=T0S + 60), merker=such_merker(l=72.0),
+        mod={**WEIT, "tuerme": 2, "steht": {"1": 1800}}, **steht("72.0"))
+    add("332 zwei Türme, der mit dem Abstand ohne neue Werte: hält nicht an", 2, c_nichts, merker=such_merker(u=T0S - 170, l=72.0),
+        mod={**WEIT, "tuerme": 2, "steht": {"2": 200}}, **steht("72.0"))
+    add("332b … der andere ohne neue Werte: hält an", 2, c_fund(72, "T2.M1"), merker=such_merker(u=T0S - 170, l=72.0),
+        mod={**WEIT, "tuerme": 2, "steht": {"1": 200}}, **steht("72.0"))
+    add("332c ein Modul seit 1 h unverändert, die anderen zappeln: gilt", 2, c_fund(72), merker=such_merker(u=T0S - 170, l=72.0),
+        mod={**WEIT, "steht": {"1.5": 3600}}, **steht("72.0"))
+    add("333 Zeit im Merker unter 0 (von Hand)", 1, c_fund(72), merker=such_merker(u=-5, l=72.0), mod=WEIT, **steht("72.0"))
+
+    # Nur beobachten
+    add("334 nur beobachtet: lädt, Abstand groß: zählt nicht", 2, c_nichts, soc="72.0", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **LAD, **BE)
+    add("334b nur beobachtet: lädt, der tiefste Stand läuft mit", 1, c_o(1, u=0, l=71.4), soc="71.4", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **LAD, **BE)
+    add("334c nur beobachtet: lädt lang: zählt neu", 1, c_o(1, u=0, l=72.0), soc="72.0", merker=beob_merker(o=1, u=T0S - 300, l=72.0), mod=WEIT, **LAD, **BE)
+    add("335 nur beobachtet: nach dem Laden höher: zählt nicht", 2, c_nichts, soc="74.3", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **BE)
+    add("335b nur beobachtet: … wieder so tief: zählt", 2, c_wuerde(72, False), soc="72.2", merker=beob_merker(o=1, u=T0S - 170, l=72.0), mod=WEIT, **BE)
+    add("336 nur beobachtet: wieder oben: der tiefste Stand fällt weg", 1, c_o(1, u=0, l=0), soc="80.0", merker=beob_merker(o=1, u=0, l=74.0), mod=M, **BE)
+    add("337 nur beobachtet: unter 65, lädt kurz, Zeit läuft: wartet", 1, c_o(1), soc="64.8", merker=beob_merker(o=1, u=T0S - 60, l=65.0), mod=WEIT, **LAD, **BE)
+    add("337b nur beobachtet: unter 65, lädt, keine Zeit läuft: nichts gefunden", 1, lambda s: (merker(s).get("o") == 0 and len(logs(
+        s, "hätte bis 65 %", "would have found no window")) == 1, f"{merker(s)} {logs(s)}"), soc="64.0", merker=beob_merker(o=1, u=0, l=65.0), mod=KEIN, **LAD, **BE)
+    add("337c nur beobachtet: unter 65, lädt, Zeit läuft, kein Abstand mehr: erst die Zeit weg", 1, c_o(1, u=0, l=64.8), soc="64.8",
+        merker=beob_merker(o=1, u=T0S - 60, l=65.0), mod=KEIN, **LAD, **BE)
+    add("338 nur beobachtet: Ladestand steht: kein Eintrag", 2, c_nichts, soc="72.0", merker=beob_merker(o=1, u=T0S - 170, l=72.0), mod=WEIT, **ALT, **BE)
+    add("339 nur beobachtet: kein Abstand: der tiefste Stand läuft mit", 1, c_o(1, u=0, l=70.0), soc="70.0", merker=beob_merker(o=1, u=0, l=72.0), mod=KEIN, **BE)
+    add("339b nur beobachtet: war nie oben: kein tiefster Stand", 2, c_nichts, soc="70.0", merker=beob_merker(o=0, u=0), mod=KEIN, **BE)
+    add_s("340 Startzeit, nur beobachten: behält auch den tiefsten Stand", 2, lambda s: (merker(s).get("o") == 1 and merker(s).get("l") == 70.0
+        and merker(s).get("d") == "2026-12-09", f"{merker(s)}"), soc="70.0", merker=mk(s="beob", w="", d="2026-12-08", o=1, u=0, l=70.0), mod=KEIN, **BE)
+
+    # ganze Wege mit Sonne: 80 → entlädt, lädt zwischendurch, entlädt wieder
+    def c_sonne(s):
+        m = merker(s)
+        return (m.get("x") == 2 and 65 <= m["g"] <= 71 and len(logs(s, "Fenster gefunden", "window found")) == 1
+                and all(z <= max(65, l or 0) for z, l, _ in s.gestellt[1:])), f"Merker {m}, gestellt {s.gestellt}, {logs(s)}"
+    for i, (von, bis) in enumerate(((180, 300), (420, 720), (600, 660), (690, 840))):
+        add(f"34{1 + i} ganzer Weg, Sonne von Minute {von // 60} bis {bis // 60}", 60, c_sonne, werte=AN, mod=M, gelernt="", sonne=[[von, bis]],
+            leistung="400", **OBEN)
+    add("345 ganzer Weg, Sonne lädt wieder bis oben", 60, c_sonne, werte=AN, mod=M, gelernt="", sonne=[[300, 600]], leistung="400", **OBEN)
+    add("346 ganzer Weg ohne Leistungs-Sensor", 60, c_sonne, werte=AN, mod=M, gelernt="", sonne=[[420, 720]], **OBEN)
+
+    # Zufallsfolgen (fest vorgegeben): Ladestand, Leistung, Zellwerte und Neustarts durcheinander. Geprüft wird die eine
+    # Regel, auf die es ankommt: Das Ziel steht nie über dem Ladestand, und steht der still, bleibt es an der unteren Grenze
+    def c_zufall(s):
+        return all(z <= 65 or (f and l is not None and z <= l) for z, l, f in s.gestellt), f"gestellt {s.gestellt}, {merker(s)}, {logs(s)}"
+    for i in range(48):
+        z = random.Random(1000 + i).random
+        stelle, soc, zeit, ereig, mv = i % 3, 79.0 - 8 * z(), 0, [], 9.0
+        folge = 1 if z() < 0.75 else -1  # entlädt oder lädt
+        steht_bis = 0
+        while zeit < 75 * 60:
+            zeit += 20 + int(z() * 100)
+            if z() < 0.12:
+                folge = -folge
+                ereig.append([zeit, LEISTUNG, ("%d" % (folge * (30 + int(z() * 900)))) if z() < 0.9 else "unavailable", None])
+            if zeit < steht_bis:
+                continue
+            if z() < 0.03:
+                steht_bis = zeit + int(z() * 3000)
+            soc = min(84.0, max(60.0, soc - folge * z() * 0.7))
+            ereig.append([zeit, SOC, str(float([round(soc, 1), int(soc), round(soc)][stelle])) if z() < 0.98 else "unavailable", None])
+        weg = [[a, a + int(z() * 1500)] for a in (int(z() * 4000),)] if z() < 0.4 else []
+        mod = {"kurve": [[66 + 9 * z(), 15.0 + 10 * z()], [72 + 6 * z(), 12 + 6 * z()], [90, 9.0]], "weg": weg,
+               "abfrage": [30, 60, 300, 600][int(z() * 4)], "tuerme": 1 + int(z() * 2)}
+        mod["kurve"].sort()
+        wk = dict(mod=mod, ereignisse=ereig, leistung="300", lh=False, werte=AN, gelernt=gelernt(74, 72))
+        if z() < 0.3:
+            a = 60 * int(5 + z() * 40)
+            wk["ha_aus"] = [[a, a + 60 * int(2 + z() * 10)]]
+        if i % 4 == 3:
+            wk.update(soc="80.0", merker=beob_merker(o=1 + int(z() * 2), u=0, l=0), stufe="Nur beobachten")
+        else:
+            wk.update(soc="79.0", reserve="65.0", ziel="65.0", merker=such_merker(l=0), **W)
+        add(f"Z{i + 1:02d} Zufallsfolge", 80, c_zufall, **wk)
     return R
 
 

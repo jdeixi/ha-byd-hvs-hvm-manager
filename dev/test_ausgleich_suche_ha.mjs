@@ -3,16 +3,17 @@
 // Prüft: Dialog (Abschnitt „suche“ mit Vorgaben, ab Werk aus, gespeichert), Probelauf „Nur beobachten“ (würde hier
 // anhalten; Merker still, nichts gestellt), Durchgang aktiv (senkt auf die untere Grenze, findet Modul 2, hält beim
 // Ladestand, prüft das Fenster, merkt sich das Ziel), Neustart von Home Assistant mitten in der Suche, Zellwerte nicht
-// lesbar (festes Ziel aus dem Gemerkten), Schalter der Karte aus. Zum Schluss derselbe Durchgang mit dem Blueprint von
-// 1.x: gleiche Zwischenstände, gleiches Logbuch. Laden & Halten läuft hier nicht (Stufe aus): Ladestand und Reserve stellt
-// der Test. Fälle: beobachten, neustart, blind, wie1x (Vorgabe alle, zusammen etwa 25 Minuten; einzeln auf mehrere
-// Wegwerf-HA verteilbar).
+// lesbar (festes Ziel aus dem Gemerkten), Schalter der Karte aus. Lädt der Akku zwischendurch, zählt der Abstand erst wieder
+// unter dem Ladestand davor. Dieses und der ganze Durchgang laufen danach auch mit dem Blueprint von 1.x: gleiche
+// Zwischenstände, gleiches Logbuch. Laden & Halten läuft hier nicht (Stufe aus): Ladestand und Reserve stellt der Test.
+// Fälle: beobachten, neustart, blind, laedt, wie1x (Vorgabe alle, zusammen etwa 40 Minuten; einzeln auf mehrere Wegwerf-HA
+// verteilbar).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const BP_COMMIT = process.env.BP_COMMIT || "f710d92"; // Paket 1.77.0
+const BP_COMMIT = process.env.BP_COMMIT || "30a082a"; // Paket 1.77.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager", dir = process.argv[2], FAELLE = process.argv.slice(3);
@@ -245,7 +246,74 @@ if (dran("blind")) {
   await ruhe();
 }
 
-// ---- 6) Fall wie1x: ein ganzer Durchgang mit 2.0, derselbe mit dem Blueprint von 1.x ----
+// ---- Automation mit dem Blueprint von 1.x (2.0 steht dabei auf „aus“) ----
+const BP = path.join(dir, "blueprints", "automation", "test"), ALT = "automation.test_alte_ausgleich";
+async function bp1xAn() {
+  check("Dialog: aus", (await ausgleich("aus")).type === "create_entry");
+  fs.mkdirSync(BP, { recursive: true });
+  fs.writeFileSync(path.join(BP, "fronius_akku_ausgleich.yaml"), bp1x("fronius_akku_ausgleich.yaml"));
+  await svc("automation", "reload");
+}
+async function alteAnlegen(start) {
+  const r = await ha.fetchWithAuth("/api/config/automation/config/test_alte_ausgleich", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({
+    alias: "Test alte Ausgleich", use_blueprint: { path: "test/fronius_akku_ausgleich.yaml", input: { cell_min_entity: ZMIN, cell_max_entity: ZMAX, spread_entity: SPREAD,
+      soc_entity: SOC, backup_entities: [], grid_status_entities: [], stage_entity: STUFE, memo_entity: MERKER, values_entity: WERTE, hold_entity: HALTEN, until_entity: BIS,
+      target_entity: ZIEL, mode_entity: MODUS, block_marker_entity: SPERRE, cal_active_entity: KALIB, reserve_entity: RES, start_time: start, search: true, search_minutes: 1,
+      prefix: "byd", learn_entity: GELERNT, cal_last_entity: kal } } }) });
+  check("alte Automation angelegt", r.status === 200);
+  check("alte Automation an", (await bis(async () => { const x = await zustand(ALT); if (x?.attributes?.id !== "test_alte_ausgleich" || x.state === "unavailable") return null;
+    if (x.state !== "on") { await svc("automation", "turn_on", { entity_id: ALT }); return null; } return x; }, 30000)) !== null);
+}
+async function bp1xWeg() {
+  await svc("automation", "turn_off", { entity_id: ALT });
+  await ha.fetchWithAuth("/api/config/automation/config/test_alte_ausgleich", { method: "DELETE" });
+  fs.rmSync(path.join(BP, "fronius_akku_ausgleich.yaml"), { force: true });
+  await svc("automation", "reload");
+}
+
+// ---- 6) Fall laedt: Die Sonne lädt mitten in der Suche (74 → 76 %), der Ladestand kommt in ganzen Prozent ----
+async function zwischenladen(vorbereiten) {
+  const s = {}, t0 = await haJetzt();
+  const kurz = async () => { const m = await merker(); return { x: m?.x, u: m?.u > 0 ? "seit" : m?.u, l: m?.l, ziel: await wert(ZIEL) }; };
+  const schritt = async (soc, watt) => { await sensor("sensor.byd_power", watt, "W"); await lage(soc, 65); await module(20); await takt(); return kurz(); };
+  await text(GELERNT, "");
+  await vorbereiten("17:00:00");
+  await takt();  // die Karte steht noch auf „Aus“: Ein Takt dazwischen beendete den Durchgang
+  await suchend();
+  await text(MERKER, J({ ...(await merker()), v: 0, l: 74 }));
+  await sensor("sensor.byd_power", -300, "W");
+  await lage(74, 65);
+  await module(20);
+  await karte("Aktiv");
+  s.laedt = await schritt(74, -300);
+  s.laedt2 = await schritt(74, -300);
+  s.hoeher = await schritt(76, -300);
+  s.gleich = await schritt(74, 400);  // dieselbe Zahl wie davor: noch nicht so tief
+  s.gleich2 = await schritt(74, 400);
+  s.tiefer = await schritt(73, 400);
+  s.gefunden = await schritt(73, 400);
+  s.log = agZeilen(await logbuch(t0));
+  await sensor("sensor.byd_power", 0, "W");
+  return s;
+}
+if (dran("laedt")) {
+  const s7 = await zwischenladen(async (start) => check("Dialog: aktiv mit Suche", (await ausgleich("aktiv", { ag_start: start }, SUCHE)).type === "create_entry"));
+  const nichts = { x: 1, u: 0, ziel: "65.0" };
+  const erwartet = { laedt: { ...nichts, l: 74 }, laedt2: { ...nichts, l: 74 }, hoeher: { ...nichts, l: 73.5 }, gleich: { ...nichts, l: 73.5 }, gleich2: { ...nichts, l: 73.5 },
+    tiefer: { ...nichts, u: "seit", l: 73 }, gefunden: { x: 2, u: 0, l: 73, ziel: "73.0" } };
+  const NAMEN = { laedt: "Akku lädt, Abstand groß: zählt nicht", laedt2: "… auch nicht nach einer weiteren Messung", hoeher: "bei 76 %: zählt erst wieder unter 74 %",
+    gleich: "entlädt, wieder bei 74 %: zählt noch nicht", gleich2: "… und bleibt so", tiefer: "bei 73 %: zählt", gefunden: "… und hält dort" };
+  for (const k of Object.keys(erwartet)) check(`Zwischenladen: ${NAMEN[k]}`, ["x", "u", "l", "ziel"].every((f) => s7[k][f] === erwartet[k][f]), J(s7[k]));
+  check("Zwischenladen: eine Zeile im Logbuch", s7.log.length === 1 && /^Fenster gefunden: Modul 2 liegt 20 mV unter den anderen – hält bei 73 % · /.test(s7.log[0]), J(s7.log));
+  await ruhe();
+  await bp1xAn();
+  const s8 = await zwischenladen(alteAnlegen);
+  check("1.x: Zwischenladen mit gleichen Zwischenständen und gleichem Logbuch wie 2.0", J(s8) === J(s7), J({ bp: s8, neu: s7 }));
+  await bp1xWeg();
+  await ruhe();
+}
+
+// ---- 7) Fall wie1x: ein ganzer Durchgang mit 2.0, derselbe mit dem Blueprint von 1.x ----
 if (dran("wie1x")) {
   const s3 = await durchgang(aktiv);
   pruefen("Suche", s3);
@@ -253,29 +321,11 @@ if (dran("wie1x")) {
   check("Diagnose: läuft aktiv, ohne Seriennummer", (await diagAlle()).ausgleich.wirksam === "aktiv" && !/TESTSERIAL|cell_voltages/.test(d3), d3);
   await ruhe();
 
-  check("Dialog: aus", (await ausgleich("aus")).type === "create_entry");
-  const BP = path.join(dir, "blueprints", "automation", "test");
-  fs.mkdirSync(BP, { recursive: true });
-  fs.writeFileSync(path.join(BP, "fronius_akku_ausgleich.yaml"), bp1x("fronius_akku_ausgleich.yaml"));
-  await svc("automation", "reload");
-  const ALT = "automation.test_alte_ausgleich";
-  const alteAnlegen = async (start) => {
-    const r = await ha.fetchWithAuth("/api/config/automation/config/test_alte_ausgleich", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({
-      alias: "Test alte Ausgleich", use_blueprint: { path: "test/fronius_akku_ausgleich.yaml", input: { cell_min_entity: ZMIN, cell_max_entity: ZMAX, spread_entity: SPREAD,
-        soc_entity: SOC, backup_entities: [], grid_status_entities: [], stage_entity: STUFE, memo_entity: MERKER, values_entity: WERTE, hold_entity: HALTEN, until_entity: BIS,
-        target_entity: ZIEL, mode_entity: MODUS, block_marker_entity: SPERRE, cal_active_entity: KALIB, reserve_entity: RES, start_time: start, search: true, search_minutes: 1,
-        prefix: "byd", learn_entity: GELERNT, cal_last_entity: kal } } }) });
-    check("alte Automation angelegt", r.status === 200);
-    check("alte Automation an", (await bis(async () => { const x = await zustand(ALT); if (x?.attributes?.id !== "test_alte_ausgleich" || x.state === "unavailable") return null;
-      if (x.state !== "on") { await svc("automation", "turn_on", { entity_id: ALT }); return null; } return x; }, 30000)) !== null);
-  };
+  await bp1xAn();
   await alteAnlegen("17:00:00");
   const s6 = await durchgang(alteAnlegen);
   check("1.x: gleiche Zwischenstände und gleiches Logbuch wie 2.0", J(s6) === J(s3), J({ bp: s6, neu: s3 }));
-  await svc("automation", "turn_off", { entity_id: ALT });
-  await ha.fetchWithAuth("/api/config/automation/config/test_alte_ausgleich", { method: "DELETE" });
-  fs.rmSync(path.join(BP, "fronius_akku_ausgleich.yaml"), { force: true });
-  await svc("automation", "reload");
+  await bp1xWeg();
   await ruhe();
 }
 ha.close();

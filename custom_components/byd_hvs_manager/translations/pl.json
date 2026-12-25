@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Encja liczbowa „Backup reserve” z fronius_modbus (dostęp przez WWW) – nie „Modbus storage reserve” i nie „SoC Minimum (Web API)”.",
               "lh_vorher": "Pamięć wewnętrzna: zapamiętuje poprzednią rezerwę. Puste = pomocnik, którego tworzy karta.",
-              "lh_leistung": "Tylko dla „Utrzymuj przez blokadę rozładowania”: wykrywa, gdy bateria rozładowuje się mimo blokady."
+              "lh_leistung": "Dla „Utrzymuj przez blokadę rozładowania”: wykrywa, gdy bateria rozładowuje się mimo blokady. Utrzymanie do wyrównania rozpoznaje po niej podczas szukania celu, czy bateria się ładuje."
             }
           },
           "notstrom": {

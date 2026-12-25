@@ -23,8 +23,8 @@ import test_sprache_treiber as TT  # noqa: E402 – lädt die Treiber mit nachge
 _P = TT._PAKET  # noqa: SLF001
 C, AT, A = (sys.modules[f"{_P}.{n}"] for n in ("const", "ausloeser_treiber", "ablauf"))
 STUFEN = {v: "beobachten" for k, v in vars(C).items() if k.startswith("CONF_") and "STUFE" in k}
-# Was in einem Feld stehen kann: Entität, Zahl, Uhrzeit, Haken, Liste
-WERTE = ("sensor.anders", 7, "02:20:00", True, ["sensor.anders"])
+# Was in einem Feld stehen kann: Entität, Zahl, Uhrzeit, Haken, Liste, Vorzeichen
+WERTE = ("sensor.anders", 7, "02:20:00", True, ["sensor.anders"], "charge")
 
 
 class Optionen(dict):

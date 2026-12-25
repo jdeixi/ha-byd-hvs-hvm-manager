@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Brojčani entitet „Backup reserve” iz fronius_modbus (web pristup) – ne „Modbus storage reserve” i ne „SoC Minimum (Web API)”.",
               "lh_vorher": "Interna memorija: pamti prijašnju rezervu. Prazno = pomoćnik kojeg izrađuje kartica.",
-              "lh_leistung": "Samo za „Zadrži blokadom pražnjenja”: prepoznaje kad se baterija prazni unatoč blokadi."
+              "lh_leistung": "Za „Zadrži blokadom pražnjenja”: prepoznaje kad se baterija prazni unatoč blokadi. Zadržavanje za izjednačavanje pri traženju cilja po njoj prepoznaje puni li se baterija."
             }
           },
           "notstrom": {

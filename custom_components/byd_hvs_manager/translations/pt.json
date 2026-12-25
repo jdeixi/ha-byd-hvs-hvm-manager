@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Entidade numérica «Backup reserve» do fronius_modbus (acesso web) – não «Modbus storage reserve» nem «SoC Minimum (Web API)».",
               "lh_vorher": "Memória interna: guarda a reserva anterior. Vazio = o auxiliar criado pelo cartão.",
-              "lh_leistung": "Só para «Manter através do bloqueio da descarga»: deteta se a bateria descarrega apesar do bloqueio."
+              "lh_leistung": "Para «Manter através do bloqueio da descarga»: deteta se a bateria descarrega apesar do bloqueio. «Manter para equilibrar» usa-a durante a procura do alvo para saber se a bateria está a carregar."
             }
           },
           "notstrom": {

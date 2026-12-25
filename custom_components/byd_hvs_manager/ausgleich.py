@@ -2,10 +2,10 @@
 
 Hängt den Ablauf aus ausgleich_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben, Stufen
 und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Ausgleichs-Halten“. Gemeinsam: Akku-Modus, Ziel,
-Schalter „Laden & Halten“ und Merker „hält über die Entladesperre“ (Akku-Steuerung), „Halten bis“ und Feinwerte (Laden &
-Halten), Merker der Kalibrierhilfe (Bremsen), Helfer und Prüfzeit des Vollladen-Wächters (Vollladen). Eigen: tiefste und
-höchste Zelle, Spreizung, Ladestand, Notstromreserve und Notstrom-Sensoren (leer = die der Bremsen, der Steuerung bzw.
-von Laden & Halten), die Helfer Stufe und Merker.
+Schalter „Laden & Halten“ und Merker „hält über die Entladesperre“ (Akku-Steuerung), „Halten bis“, Feinwerte und
+Akku-Leistung samt Vorzeichen (Laden & Halten), Merker der Kalibrierhilfe (Bremsen), Helfer und Prüfzeit des
+Vollladen-Wächters (Vollladen). Eigen: tiefste und höchste Zelle, Spreizung, Ladestand, Notstromreserve und
+Notstrom-Sensoren (leer = die der Bremsen, der Steuerung bzw. von Laden & Halten), die Helfer Stufe und Merker.
 
 Das Ausgleichs-Halten schreibt nie in den Wechselrichter: Es setzt Ziel und „Halten bis“ und schaltet „Laden & Halten“
 ein; laden und halten übernehmen die Steuerung und Laden & Halten.
@@ -15,7 +15,8 @@ Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur,
 „Ausgleichs-Halten“ an ist (Z-031) – auch keine handgeschriebene, die den Merker nennt.
 
 **Ziel selbst suchen** (experimentell, Vorgabe aus): Die Zellwerte je Modul kommen aus den Modul-Sensoren von byd_hvs,
-welche das sind, wissen die Kennzahlen (kennzahlen.py). Ohne sie gilt ein festes Ziel.
+welche das sind, wissen die Kennzahlen (kennzahlen.py). Ohne sie gilt ein festes Ziel. Ob der Akku zwischendurch lädt, sagt
+die Akku-Leistung von Laden & Halten; ohne sie zählt nur der Ladestand.
 
 **Probelauf („Nur beobachten“):** Im Logbuch steht, was 2.0 gestellt hätte („würde … stellen“). Der Merker und die
 gefundenen Ziele gehen still in den Schatten (Buchhaltung, kein Eingriff).
@@ -31,12 +32,13 @@ from homeassistant.core import Context
 
 from . import altbestand
 from . import ausgleich_kern as AG
+from . import tuerme
 from .ablauf import Aufruf, sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (AUSGLEICH_EINSTELLUNGEN, AUSGLEICH_GEMEINSAM, AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM,
                     AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, AUSGLEICH_ZEITEN, CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT,
-                    ENTLADE_BREMSE_ROLLEN, HALTEN_ROLLEN, KENNZAHL_IDS, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS,
-                    VOLLLADEN_ROLLEN)
+                    ENTLADE_BREMSE_ROLLEN, HALTEN_EINSTELLUNGEN, HALTEN_ROLLEN, KENNZAHL_IDS, STEUER_ROLLEN,
+                    STUFE_AKTIV, STUFE_AUS, VOLLLADEN_ROLLEN)
 from .entlade_bremse import _liste
 from .kalibrierhilfe import _zeit
 from .steuerung import stufe
@@ -96,7 +98,10 @@ def ausgleich_einstellungen(options: dict[str, Any], sprache_code: str | None) -
         e[feld] = int(x) if x == int(x) and isinstance(vorgabe, int) else x
     for opt, (feld, vorgabe) in AUSGLEICH_ZEITEN.items():
         e[feld] = _zeit(options.get(opt), vorgabe)
-    return AG.AusgleichEinstellungen(**e, suche=options.get(AUSGLEICH_SUCHE) is True, pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
+    vorzeichen = options.get("lh_vorzeichen", HALTEN_EINSTELLUNGEN["lh_vorzeichen"][1])
+    return AG.AusgleichEinstellungen(**e, suche=options.get(AUSGLEICH_SUCHE) is True,
+                                     vorzeichen="charge" if str(vorzeichen) == "charge" else "discharge",
+                                     pruefzeit=pruefzeit(options), neuer_versuch=neuer_versuch_tage(options),
                                      sprache=sprache(sprache_code))
 
 
@@ -116,7 +121,7 @@ class AusgleichTreiber(AusloeserTreiber):
     def _stand(self) -> tuple:
         o = self.entry.options
         keys = (CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "vl_neuer_versuch", "eb_zelle_min", "lb_zelle_max", "st_soc",
-                "lh_reserve", "lh_backup", "lh_netzstatus", *AUSGLEICH_GEMEINSAM, *AUSGLEICH_ROLLEN, *AUSGLEICH_LISTEN,
+                "lh_reserve", "lh_backup", "lh_netzstatus", "lh_vorzeichen", *AUSGLEICH_GEMEINSAM, *AUSGLEICH_ROLLEN, *AUSGLEICH_LISTEN,
                 *AUSGLEICH_EINSTELLUNGEN, *AUSGLEICH_ZEITEN, AUSGLEICH_SUCHE)
         return tuple(str(o.get(k)) for k in keys)
 
@@ -129,6 +134,7 @@ class AusgleichTreiber(AusloeserTreiber):
             return False
         if not r.kal_letzte:
             r = replace(r, kal_letzte=eigene_kalibrierung(self.hass, self.entry.entry_id))
+        r = replace(r, leistung=tuerme.leistung(self.hass, r.leistung))  # wie die Modul-Sensoren auch bei anderen IDs finden
         self._kern_setzen(AG.Ausgleich(r, ausgleich_einstellungen(o, self.hass.config.language), self._module))
         return True
 

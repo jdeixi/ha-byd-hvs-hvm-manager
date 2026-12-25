@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Getalentiteit “Backup reserve” van fronius_modbus (webtoegang) – niet “Modbus storage reserve” en niet “SoC Minimum (Web API)”.",
               "lh_vorher": "Intern geheugen: onthoudt de vorige reserve. Leeg = de helper die de kaart aanmaakt.",
-              "lh_leistung": "Alleen voor “Vasthouden via ontlaadblokkade”: herkent het als de batterij ondanks de blokkade ontlaadt."
+              "lh_leistung": "Voor “Vasthouden via ontlaadblokkade”: herkent het als de batterij ondanks de blokkade ontlaadt. Het vasthouden voor balanceren ziet hieraan bij het zoeken naar het doel of de batterij laadt."
             }
           },
           "notstrom": {

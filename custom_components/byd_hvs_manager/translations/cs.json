@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Číselná entita „Backup reserve“ z fronius_modbus (webový přístup) – ne „Modbus storage reserve“ a ne „SoC Minimum (Web API)“.",
               "lh_vorher": "Interní paměť: pamatuje si předchozí rezervu. Prázdné = pomocník, kterého vytvoří karta.",
-              "lh_leistung": "Jen pro „Držet blokováním vybíjení“: rozpozná, že se baterie i přes blokování vybíjí."
+              "lh_leistung": "Pro „Držet blokováním vybíjení“: rozpozná, že se baterie i přes blokování vybíjí. Držení pro vyrovnání podle něj při hledání cíle pozná, zda se baterie nabíjí."
             }
           },
           "notstrom": {

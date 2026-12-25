@@ -230,7 +230,7 @@
             "data_description": {
               "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus-Speicherreserve“ und nicht „SoC-Minimum (Web-API)“.",
               "lh_vorher": "Interner Speicher: merkt sich die Reserve von vorher. Leer = der Helfer, den die Karte anlegt.",
-              "lh_leistung": "Nur für „Halten über Entladesperre“: erkennt, wenn der Akku trotz Sperre entlädt."
+              "lh_leistung": "Für „Halten über Entladesperre“: erkennt, wenn der Akku trotz Sperre entlädt. Das Ausgleichs-Halten erkennt daran bei der Suche nach dem Ziel, ob der Akku lädt."
             }
           },
           "notstrom": {
