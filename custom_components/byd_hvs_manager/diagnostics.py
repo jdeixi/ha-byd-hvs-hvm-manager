@@ -36,7 +36,9 @@ _IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
 # können in Fehlertexten der Funktionen stehen („letzte“ → „fehler“ → „dienst“/„text“), werden überall ersetzt
 _NOTIFY = re.compile(r"\bnotify\.\w+")
 _URL = re.compile(r"\b(?:https?|homeassistant)://\S+")
-_SERIE = re.compile(r"\b[A-Z0-9]{14,}\b")
+# Seriennummern: allein im Text (groß) oder als Teil einer Entitäts-ID (dort klein: „sensor.byd_<Nummer>_modules“, Z-167)
+_SERIE = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]{14,}(?![A-Za-z0-9])"
+                    r"|(?<=[._])(?=(?:[a-z]*\d){6})[a-z0-9]{14,}(?![A-Za-z0-9])")
 _PFAD = re.compile(r"(?<![\w.])/(?:[\w.@-]+/)+[\w.@-]*")  # mindestens zwei Ebenen: /share/x, /config/y.db
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
 _PAKET_AUTO = re.compile(r"^automation\.(akku|byd)_\w+$")

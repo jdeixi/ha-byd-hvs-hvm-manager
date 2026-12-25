@@ -14,6 +14,8 @@ Behoben:
 - **Logbuch beim Beobachten:** Manche Zeilen lasen sich wie ein Eingriff („bremst: Notstromreserve 5 → 12 %“), obwohl 2.0 nur
   beobachtet. Jetzt steht „(nur beobachtet)“ oder „(2.0 beobachtet)“ dahinter. Auch der alte Wochenbericht von 1.x zählt sie nicht
   mehr als Eingriff.
+- **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus und ist einer davon abgeschaltet, stand die Nummer
+  als Teil seiner ID in der Datei. Jetzt steht dort „<Kennung>“.
 
 ## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 

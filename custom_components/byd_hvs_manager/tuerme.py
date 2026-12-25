@@ -14,8 +14,8 @@ erst danach dazu, gilt der gefundene Sensor nach dem nächsten Neustart oder Spe
 kann die Seriennummer enthalten: nie ins Log oder in die Diagnose schreiben.
 
 Genauso sucht 2.0 die Akku-Leistung und die Akku-Spannung (``kopf``): im Ausgleichs-Halten ab 2.0.0b21, in Lade-Bremse,
-Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und Kalibrierhilfe ab 2.0.0b22 (Z-163). Ohne das lasen sie bei anderen IDs still einen
-Sensor, den es nicht gibt.
+Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und Kalibrierhilfe ab 2.0.0b22 (Z-163). Ohne das lasen sie bei
+anderen IDs still einen Sensor, den es nicht gibt.
 """
 
 from __future__ import annotations

@@ -36,6 +36,16 @@ check("Zeit, Zahlen und Wahrheitswerte unverändert", neu["steuerung"]["letzte"]
     "letzte"]["fehler"]["zeit"] and neu["zahl"] == 3 and neu["an"] is True)
 check("Entitäts-IDs bleiben", D._ohne_ziel("input_select.akku_modus / sensor.byd_soc") == "input_select.akku_modus / sensor.byd_soc")
 
+# Seriennummer des Akkus als Teil einer ID (Z-167; erfundene Nummer). „Prüfung“ nennt abgeschaltete Sensoren mit ihrer ID
+befund = D._tief({"kopf_aus": ["sensor.byd_x01x234y5678901234_modules", "sensor.keller_x01x234y5678901234"],
+                  "balancing_aus": ["sensor.byd_X01X234Y5678901234_cells_balancing"], "text": "X01X234Y5678901234 fehlt"}, sauber)
+check("Seriennummer in Entitäts-IDs ist weg", "5678901234" not in repr(befund), repr(befund))
+check("… welcher Sensor es ist, bleibt", befund["kopf_aus"][0] == "sensor.byd_<Kennung>_modules"
+      and befund["balancing_aus"][0] == "sensor.byd_<Kennung>_cells_balancing", repr(befund))
+for eid in ("sensor.byd_tower_1_module_1", "input_number.akku_ladegrenze_einschalten", "sensor.smart_meter_wirkenergiebezug_2026",
+            "sensor.byd_battery_voltage", "automation.akku_ausgleichshalten12", "0x0327005200000000"):
+    check(f"„{eid}“ bleibt", sauber(eid) == eid, sauber(eid))
+
 
 class _Sma:  # SMA nur lesen (Z-069): was wr_lesen.WrLesen.diagnose() liefert, mit Testwerten
     aktiv = True
