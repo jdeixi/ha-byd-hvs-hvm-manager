@@ -38,6 +38,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import datetime
 import logging
+import re
 from typing import Any
 
 from homeassistant.components.logbook import async_log_entry
@@ -54,9 +55,11 @@ from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
 from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 from .push import FRIST_LAUF_S, async_push
 from .sprachen import logsprache, satz
+from .wochenbericht_kern import DID_RE, WOULD_RE
 
 _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
+_SAGT_ES = re.compile(r"^(Nur beobachten|Observe only)\b")  # Zeilen, die es schon selbst sagen
 FRIST_DIENST_S = 45  # so lange darf ein Dienst brauchen, etwa ein Schreiben am Wechselrichter
 FRIST_SKRIPT_S = 60  # so lange wartet ein Ablauf auf das eigene Skript („Raten zurücksetzen“ ist in Sekunden fertig)
 try:  # voluptuous heißt ab 2026 intern probatio; beide Namen fangen
@@ -529,7 +532,7 @@ class Treiber:
             elif isinstance(schritt, Meldung):
                 await self._melde(schritt)
             elif isinstance(schritt, Logbuch):
-                self._log(schritt.name, schritt.text, schritt.entity_id)
+                self._log(schritt.name, self._zeile(schritt.text), schritt.entity_id)
 
     @callback
     def _schatten_pruefen(self) -> None:
@@ -603,6 +606,18 @@ class Treiber:
                 _LOGGER.warning("%s: %s.%s endete mit einem Fehler (%s)", self.NAME, domain, dienst, err)
 
         task.add_done_callback(fertig)
+
+    def _zeile(self, text: str) -> str:
+        """Logbuch-Zeile eines Ablaufs. Beobachtet 2.0 nur, steht es dabei (Z-166): Der Ablauf schreibt „bremst: …“ auch
+        dann, wenn eine alte Automation schaltet. „(nur beobachtet)“ zählen Prüfstand und Wochenbericht als „hätte
+        eingegriffen“, auch der alte von 1.x. Darum steht es nur an Zeilen, die sie sonst als Eingriff zählten, an den
+        anderen ein Zusatz, den sie nicht kennen."""
+        if self.wirksam() == STUFE_AKTIV or WOULD_RE.search(text) or _SAGT_ES.search(text):
+            return text
+        sprache = self.hass.config.language
+        if DID_RE.search(text):
+            return text + satz((" (nur beobachtet)", " (observed only)"), __name__, logsprache(sprache))
+        return text + satz((" (2.0 beobachtet)", " (2.0 is observing)"), __name__, logsprache(sprache))
 
     def _wuerde(self, s: Aufruf) -> str:
         sp = logsprache(self.hass.config.language)  # Logbuch: Deutsch oder Englisch, nie die ganze Sprache

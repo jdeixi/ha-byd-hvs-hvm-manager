@@ -1114,6 +1114,8 @@
   {"modul": "ausgleich_kern", "neu": ["würde hier anhalten (nur beobachtet): Ziel {ziel} %, {fund}{von_voll} · {lage}", "would stop here (observed only): target {ziel} %, {fund}{von_voll} · {lage}"], "grund": "1.x B-213 (Paket 1.77.0): Das Ausgleichs-Halten sucht sein Ziel selbst (experimentell)"},
   {"modul": "ausgleich_kern", "neu": ["hätte bis {unten} % kein Fenster gefunden{von_voll} · {lage}", "would have found no window down to {unten} %{von_voll} · {lage}"], "grund": "1.x B-213 (Paket 1.77.0): Das Ausgleichs-Halten sucht sein Ziel selbst (experimentell)"},
   {"modul": "ausgleich_kern", "neu": ["hätte nicht suchen können: Zellwerte der Module nicht lesbar{von_voll} · {lage}", "would not have been able to search: cell values of the modules cannot be read{von_voll} · {lage}"], "grund": "1.x B-213 (Paket 1.77.0): Das Ausgleichs-Halten sucht sein Ziel selbst (experimentell)"},
-  {"modul": "ausgleich_kern", "neu": [" · kam von 100 %, nicht von {oben} % – im Durchgang kann es anders ausfallen", " · came from 100 %, not from {oben} % – a real run may turn out differently"], "grund": "1.x B-213 (Paket 1.77.0): Das Ausgleichs-Halten sucht sein Ziel selbst (experimentell)"}
+  {"modul": "ausgleich_kern", "neu": [" · kam von 100 %, nicht von {oben} % – im Durchgang kann es anders ausfallen", " · came from 100 %, not from {oben} % – a real run may turn out differently"], "grund": "1.x B-213 (Paket 1.77.0): Das Ausgleichs-Halten sucht sein Ziel selbst (experimentell)"},
+  {"modul": "treiber", "neu": [" (nur beobachtet)", " (observed only)"], "grund": "Z-166: Beobachtet 2.0 nur, steht das an jeder Logbuch-Zeile"},
+  {"modul": "treiber", "neu": [" (2.0 beobachtet)", " (2.0 is observing)"], "grund": "Z-166: Beobachtet 2.0 nur, steht das an jeder Logbuch-Zeile"}
  ]
 }
