@@ -208,7 +208,7 @@ const aktiv = async (start) => check(`Dialog: aktiv mit Suche, Startzeit ${start
 // ---- 4) Neustart von Home Assistant mitten in der Suche: sucht danach weiter ----
 if (dran("neustart")) {
   pruefen("mit Neustart", await durchgang(aktiv, async () => {
-    ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); await verbinden(); await zellwerte();
+    ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); await verbinden(); await zellwerte(); await lage(74, 65);  // der Nachbau fängt wieder bei 50 % an
     await bis(async () => (await wert("sensor.byd_tower_1_module_2")) === "3269" || (await wert("sensor.byd_tower_1_module_2")) === "3270", 60000);
   }));
   await ruhe();
