@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Hledat cíl sama (experimentální)",
-            "description": "**Z výroby vypnuto.** Místo snížení na pevný cíl porovnává integrace při vybíjení každou minutu moduly. Je-li některý zřetelně pod ostatními ve své věži, zastaví tam.\n\nO kolik víc to přinese, je jen spočítáno a meze pocházejí z jediné instalace. Zaostává-li jen jeden článek, a ne celý modul, nenajde nic. Kartu nejdřív nastavte na „Sledovat“: deník pak ukáže, kde by zastavila.",
+            "name": "Automaticky hledat cíl (experimentální)",
+            "description": "**Z výroby vypnuto.** Místo snížení na pevný cíl porovnává integrace při vybíjení každou minutu moduly. Je-li některý zřetelně pod ostatními ve své věži, integrace se tam zastaví.\n\nO kolik víc to přinese, je jen spočítáno a meze pocházejí z jediné instalace. Zaostává-li jen jeden článek, a ne celý modul, nenajde nic. Kartu nejdřív nastavte na „Sledovat“: deník pak ukáže, kde by se zastavila.",
             "data": {
-              "ag_suche": "Hledat cíl sama (experimentální)",
+              "ag_suche": "Automaticky hledat cíl (experimentální)",
               "ag_such_mv": "Rozdíl alespoň",
               "ag_such_minuten": "Po tuto dobu",
               "ag_such_unten": "Hledat nejvýše do",
@@ -858,7 +858,7 @@
             "data_description": {
               "ag_suche": "Vypnuto = pevný cíl z pole „Okno (cíl pro držení)“.",
               "ag_such_mv": "O kolik musí být nejslabší modul pod ostatními ve své věži.",
-              "ag_such_minuten": "K tomu alespoň dvě měření po sobě. Pokud se byd_hvs ptá baterie jen každých 10 minut, trvá to déle.",
+              "ag_such_minuten": "K tomu alespoň dvě měření po sobě. Pokud se byd_hvs dotazuje baterie jen každých 10 minut, trvá to déle.",
               "ag_such_unten": "Pokud do této hodnoty nic nenajde, průchod skončí.",
               "ag_gelernt": "Poslední tři. Platí jen tehdy, když hodnoty článků modulů nelze přečíst. Prázdné = pomocník, kterého vytvoří karta.",
               "ag_kal": "Po kalibraci se starší cíle už nepočítají. Prázdné = senzor „Poslední kalibrace BMS“ této integrace."

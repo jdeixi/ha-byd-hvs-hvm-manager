@@ -23,7 +23,8 @@ Unterklassen (je Ablauf) liefern Stufe, alte Automationen, Optionen und den Kern
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
+from functools import partial
 import logging
 from typing import Any
 
@@ -83,7 +84,7 @@ class AusloeserTreiber(Treiber):
         for z in sorted({t.zeit for t in self.specs if isinstance(t, AufTageszeit)}):
             # wie ``trigger: time`` mit fester Uhrzeit; fällt sie auf einen Takt, kommen beide in einem Aufruf von _zeit
             h, m, s = (int(x) for x in z.split(":"))
-            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, hour=h, minute=m, second=s))
+            self._ab.append(async_track_time_change(self.hass, partial(self._tageszeit, (h, m, s)), hour=h, minute=m, second=s))
         for typ in sorted({t.typ for t in self.specs if isinstance(t, AufEreignis)}):
             self._ab.append(self.hass.bus.async_listen(typ, self._ereignis))
 
@@ -241,6 +242,14 @@ class AusloeserTreiber(Treiber):
     def _takt_sekunden(self, now: datetime) -> None:
         """Zeitgeber „alle n Sekunden“."""
         self._zeit(dt_util.as_local(now).replace(microsecond=0))
+
+    @callback
+    def _tageszeit(self, hms: tuple[int, int, int], now: datetime) -> None:
+        """Zeitgeber einer festen Uhrzeit. HA gibt die Uhrzeit des Aufrufs mit: War HA gerade beschäftigt und kommt er zu
+        spät, gilt trotzdem die geplante, sonst fiele der Lauf für diesen Tag (Wochenbericht: für diese Woche) aus."""
+        lokal = dt_util.as_local(now)
+        soll = lokal.replace(hour=hms[0], minute=hms[1], second=hms[2], microsecond=0)
+        self._zeit(soll if soll <= lokal else soll - timedelta(days=1))
 
     @callback
     def _uhrzeit(self, now: datetime) -> None:

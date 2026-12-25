@@ -23,6 +23,8 @@ Neu:
 - **Karten auf dem Stand des 1.x-Pakets 1.77.0:**
   - Die Karte „Akku-Steuerung“ und Neo 3 zeigen hinter jeder Lade- und Entladeleistung des Akkus die C-Rate, z. B.
     „2,5 kW (0,20 C)“. Ausblenden mit `c_rate: false` in der Karte „Akku-Steuerung“.
+  - Kostal und SMA: Nimmt 2.0 „Laden aus Netz“ oder „Entladen“ gerade nicht an, sagt die Karte „Akku-Steuerung“ das schon vor
+    dem Start und nennt den Grund. Geprüft nur mit einem nachgebauten SMA.
   - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.
   - Leistungssensoren in kW oder MW zeigen die Karten richtig an. Bisher stand dort „Ruhe“, obwohl der Akku lud.
   - Den Daten-Import gibt es jetzt in allen zwölf Sprachen. Am Handy ragt die Spaltenauswahl nicht mehr aus der Karte.
@@ -49,11 +51,14 @@ dieser Funktionen in 2.0 auf „Aktiv“ haben:
 - **Vollladen** wartet bis zu 5 Minuten, wenn Laden & Halten genau zur Prüfzeit endet. Bisher fiel es für diesen Tag aus.
 - **Kalibrierhilfe:** Unmögliche Zellspannungen und eine kurz fehlende Akku-Leistung zählen nicht mehr als fertiger
   Durchgang.
-- **Leistungssensor in kW:** Hast du beim Akku-, Netz- oder PV-Sensor die Einheit auf kW umgestellt, griffen die Bremsen, die
-  Lade-Grenze, die Kalibrierhilfe und „Lastspitzen“ nie ein. Jetzt rechnen sie um. byd_hvs liefert Watt, da ändert sich nichts.
+- **Leistungssensor in kW:** Hast du beim Akku-Sensor (bei „Lastspitzen“: Netz-Sensor) die Einheit auf kW umgestellt, griffen
+  die Bremsen, die Lade-Grenze, die Kalibrierhilfe und „Lastspitzen“ nie ein, und die Warnungen trotz Sperre blieben aus. Mit
+  einem PV-Sensor in kW zählte der Wochenbericht Laden mit Sonne als Netzladen. Jetzt rechnen sie um. byd_hvs liefert
+  Watt, da ändert sich nichts.
 - **Wochenbericht:** Das Ende einer Begrenzung durch „Lastspitzen“ zählt nicht mehr als Eingriff.
-- **BMS-Log einlesen:** Ist die Datei die übersetzte Fassung aus Be Connect („Historical Info“), sagt 2.0 das jetzt. Bisher las
-  es still nichts ein. Gebraucht wird die rohe Datei („Historical Data“).
+- **Wochenbericht um 09:00:** Er fällt nicht mehr aus, wenn Home Assistant genau in dieser Sekunde beschäftigt ist.
+- **„Neuer Versuch“ des Vollladens:** Eine Änderung im Dialog gilt jetzt sofort auch für Ausgleichs-Halten, Winter-Schonung,
+  Zeitplan und Netzladen nach Strompreis. Bisher erst nach dem nächsten Neustart.
 - **Meldungen in allen Sprachen** nennen Modus und Stufe wie die Karte, z. B. auf Englisch “Charge from grid” statt “Laden aus
   Netz”. Nach „Alles zurücksetzen“ steht „zusätzlich gestellt“ statt „nachgeholfen“.
 

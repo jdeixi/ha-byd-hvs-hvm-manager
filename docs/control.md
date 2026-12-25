@@ -461,8 +461,9 @@ Off by default, not yet run on any system. You switch it on in the "Balancing ho
 target, 2.0 compares the modules every minute while discharging. If one lies at least 15 mV below the others of its tower
 for 3 minutes, the battery holds there. If it finds nothing down to 65 %, the pass ends.
 
-**How to test it:** switch the search on and set the card to "Observe". Wait until the battery discharges through 80 to
-65 % by itself. The logbook then shows one of these lines:
+**How to test it:** switch the search on, choose "Active" in the menu and "Observe" in the card. If the old automation is
+still running, switch it off first, otherwise the line in the logbook may be missing. Wait until the battery discharges
+through 80 to 65 % by itself. The logbook then shows one of these lines:
 
 | Logbook | Meaning |
 | --- | --- |

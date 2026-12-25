@@ -583,7 +583,7 @@ AUSGLEICH_BP_EINGABEN = {"cell_min_entity": "ag_zelle_min", "cell_max_entity": "
                          "end_minutes": "ag_ende_minuten", "check_minutes": "ag_pruef_minuten", "hold_cell_min": "ag_halte_zelle",
                          "cell_max_abort": "ag_zelle_abbruch", "soc_abort": "ag_soc_abbruch", "top_hours": "ag_oben_stunden",
                          "learn_entity": "ag_gelernt", "search_mv": "ag_such_mv", "search_minutes": "ag_such_minuten",
-                         "search_low": "ag_such_unten"}
+                         "search_low": "ag_such_unten", "cal_last_entity": "ag_kal"}
 
 # Knöpfe in Meldungen (2.0, Baustein 5 – knoepfe.py, knoepfe_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Knöpfe in
 # Meldungen“. Gemeinsam: Schalter „Laden & Halten“ (Steuerung), „Vollladen aussetzen bis“ (Vollladen). Eigen: die Personen,

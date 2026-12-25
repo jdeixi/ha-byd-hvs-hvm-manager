@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Procurar o alvo sozinha (experimental)",
-            "description": "**Desligado de origem.** Em vez de baixar para um alvo fixo, a integração compara os módulos a cada minuto durante a descarga. Se um ficar claramente abaixo dos outros da sua torre, para aí.\n\nQuanto mais isso rende está apenas calculado e os limites vêm de uma única instalação. Se só uma célula estiver atrasada e não um módulo inteiro, não encontra nada. Ponha primeiro o cartão em «Observar»: o registo mostra então onde teria parado.",
+            "name": "Procurar o alvo automaticamente (experimental)",
+            "description": "**Desligado de origem.** Em vez de baixar para um alvo fixo, a integração compara os módulos a cada minuto durante a descarga. Se um ficar claramente abaixo dos outros da sua torre, a integração mantém a bateria nesse nível.\n\nO ganho adicional está apenas calculado e os limites vêm de uma única instalação. Se só uma célula estiver atrasada e não um módulo inteiro, não encontra nada. Ponha primeiro o cartão em «Observar»: o registo mostra então onde teria parado.",
             "data": {
-              "ag_suche": "Procurar o alvo sozinha (experimental)",
+              "ag_suche": "Procurar o alvo automaticamente (experimental)",
               "ag_such_mv": "Distância mínima",
               "ag_such_minuten": "Durante este tempo",
               "ag_such_unten": "Procurar no máximo até",

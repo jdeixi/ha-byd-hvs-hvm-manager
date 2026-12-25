@@ -471,8 +471,9 @@ Ab Werk aus, noch an keiner Anlage gelaufen. Du schaltest es im Dialog „Ausgle
 zu senken, vergleicht 2.0 beim Entladen jede Minute die Module. Liegt eines 3 Minuten lang mindestens 15 mV unter den
 anderen seines Turms, hält der Akku dort. Findet es bis 65 % nichts, endet der Durchgang.
 
-**So testest du es:** Suche einschalten und die Karte auf „Beobachten“ stellen. Warte, bis der Akku einmal von selbst
-durch 80 bis 65 % entlädt. Im Logbuch steht dann eine dieser Zeilen:
+**So testest du es:** Suche einschalten, im Menü „Aktiv“ und in der Karte „Beobachten“ wählen. Läuft noch die alte
+Automation, schalte sie vorher aus, sonst kann die Zeile im Logbuch fehlen. Warte, bis der Akku einmal von selbst durch 80 bis
+65 % entlädt. Im Logbuch steht dann eine dieser Zeilen:
 
 | Logbuch | Bedeutung |
 | --- | --- |

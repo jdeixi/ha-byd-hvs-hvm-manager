@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Hľadať cieľ sama (experimentálne)",
-            "description": "**Z výroby vypnuté.** Namiesto zníženia na pevný cieľ integrácia pri vybíjaní každú minútu porovnáva moduly. Ak je niektorý zreteľne pod ostatnými vo svojej veži, zastaví tam.\n\nO koľko viac to prinesie, je len vypočítané a hranice pochádzajú z jedinej inštalácie. Ak zaostáva len jeden článok, a nie celý modul, nenájde nič. Kartu najprv nastavte na „Sledovať“: denník potom ukáže, kde by zastavila.",
+            "name": "Automaticky hľadať cieľ (experimentálne)",
+            "description": "**Z výroby vypnuté.** Namiesto zníženia na pevný cieľ integrácia pri vybíjaní každú minútu porovnáva moduly. Ak je niektorý zreteľne pod ostatnými vo svojej veži, integrácia sa tam zastaví.\n\nO koľko viac to prinesie, je len vypočítané a hranice pochádzajú z jedinej inštalácie. Ak zaostáva len jeden článok, a nie celý modul, nenájde nič. Kartu najprv nastavte na „Sledovať“: denník potom ukáže, kde by sa zastavila.",
             "data": {
-              "ag_suche": "Hľadať cieľ sama (experimentálne)",
+              "ag_suche": "Automaticky hľadať cieľ (experimentálne)",
               "ag_such_mv": "Rozdiel aspoň",
               "ag_such_minuten": "Počas tohto času",
               "ag_such_unten": "Hľadať najviac do",
@@ -858,7 +858,7 @@
             "data_description": {
               "ag_suche": "Vypnuté = pevný cieľ z poľa „Okno (cieľ na držanie)“.",
               "ag_such_mv": "O koľko musí byť najslabší modul pod ostatnými vo svojej veži.",
-              "ag_such_minuten": "K tomu aspoň dve merania po sebe. Ak sa byd_hvs pýta batérie len každých 10 minút, trvá to dlhšie.",
+              "ag_such_minuten": "K tomu aspoň dve merania po sebe. Ak byd_hvs načítava hodnoty z batérie len každých 10 minút, trvá to dlhšie.",
               "ag_such_unten": "Ak do tejto hodnoty nič nenájde, prechod sa skončí.",
               "ag_gelernt": "Posledné tri. Platia len vtedy, keď sa hodnoty článkov modulov nedajú prečítať. Prázdne = pomocník, ktorého vytvorí karta.",
               "ag_kal": "Po kalibrácii sa staršie ciele už nepočítajú. Prázdne = senzor „BMS – posledná kalibrácia“ tejto integrácie."

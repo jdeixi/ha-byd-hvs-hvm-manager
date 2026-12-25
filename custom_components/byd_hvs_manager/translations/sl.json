@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Cilj poišči sama (poskusno)",
-            "description": "**Privzeto izklopljeno.** Namesto znižanja na stalen cilj integracija pri praznjenju vsako minuto primerja module. Če je eden jasno pod drugimi v svojem stolpu, se tam ustavi.\n\nKoliko več to prinese, je le izračunano, meje pa izvirajo iz ene same naprave. Če zaostaja le ena celica in ne cel modul, ne najde ničesar. Kartico najprej nastavite na „Opazuj“: dnevnik nato pokaže, kje bi se ustavila.",
+            "name": "Samodejno iskanje cilja (eksperimentalno)",
+            "description": "**Privzeto izklopljeno.** Namesto znižanja na stalen cilj integracija pri praznjenju vsako minuto primerja module. Če je eden jasno pod drugimi v svojem stolpu, se integracija tam ustavi.\n\nKoliko več to prinese, je le izračunano, meje pa izvirajo iz enega samega sistema. Če zaostaja le ena celica in ne cel modul, ne najde ničesar. Kartico najprej nastavite na „Opazuj“: dnevnik nato pokaže, kje bi se ustavila.",
             "data": {
-              "ag_suche": "Cilj poišči sama (poskusno)",
+              "ag_suche": "Samodejno iskanje cilja (eksperimentalno)",
               "ag_such_mv": "Razlika vsaj",
               "ag_such_minuten": "Toliko časa",
               "ag_such_unten": "Išči največ do",

@@ -115,8 +115,8 @@ class AusgleichTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "eb_zelle_min", "lb_zelle_max", "st_soc", "lh_reserve",
-                "lh_backup", "lh_netzstatus", *AUSGLEICH_GEMEINSAM, *AUSGLEICH_ROLLEN, *AUSGLEICH_LISTEN,
+        keys = (CONF_AUSGLEICH_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "vl_neuer_versuch", "eb_zelle_min", "lb_zelle_max", "st_soc",
+                "lh_reserve", "lh_backup", "lh_netzstatus", *AUSGLEICH_GEMEINSAM, *AUSGLEICH_ROLLEN, *AUSGLEICH_LISTEN,
                 *AUSGLEICH_EINSTELLUNGEN, *AUSGLEICH_ZEITEN, AUSGLEICH_SUCHE)
         return tuple(str(o.get(k)) for k in keys)
 

@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Cercare il target da sola (sperimentale)",
-            "description": "**Spento per impostazione predefinita.** Invece di scendere a un obiettivo fisso, durante la scarica l’integrazione confronta i moduli ogni minuto. Se uno è nettamente sotto gli altri della sua torre, si ferma lì.\n\nQuanto renda in più è solo calcolato e i limiti vengono da un solo impianto. Se è in ritardo una sola cella e non un modulo intero, non trova nulla. Imposta prima la scheda su «Osserva»: nel registro vedi dove si sarebbe fermata.",
+            "name": "Ricerca automatica dell’obiettivo (sperimentale)",
+            "description": "**Spento per impostazione predefinita.** Invece di scendere a un obiettivo fisso, durante la scarica l’integrazione confronta i moduli ogni minuto. Se uno è nettamente sotto gli altri della sua torre, l’integrazione si ferma lì.\n\nQuanto renda in più è solo calcolato e i limiti vengono da un solo impianto. Se è in ritardo una sola cella e non un modulo intero, non trova nulla. Imposta prima la scheda su «Osserva»: nel registro vedi dove si sarebbe fermata.",
             "data": {
-              "ag_suche": "Cercare il target da sola (sperimentale)",
+              "ag_suche": "Ricerca automatica dell’obiettivo (sperimentale)",
               "ag_such_mv": "Distanza minima",
               "ag_such_minuten": "Per questo tempo",
               "ag_such_unten": "Cercare al massimo fino a",

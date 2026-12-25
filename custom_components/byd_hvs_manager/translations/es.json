@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Buscar el objetivo sola (experimental)",
-            "description": "**Desactivado de fábrica.** En lugar de bajar a un objetivo fijo, la integración compara los módulos cada minuto durante la descarga. Si uno queda claramente por debajo de los demás de su torre, se detiene ahí.\n\nCuánto más aporta solo está calculado y los límites proceden de una sola instalación. Si solo se retrasa una celda y no un módulo entero, no encuentra nada. Pon primero la tarjeta en «Observar»: el registro muestra entonces dónde se habría detenido.",
+            "name": "Buscar el objetivo automáticamente (experimental)",
+            "description": "**Desactivado de fábrica.** En lugar de bajar a un objetivo fijo, la integración compara los módulos cada minuto durante la descarga. Si uno queda claramente por debajo de los demás de su torre, la integración se detiene ahí.\n\nEl rendimiento adicional solo está calculado y los límites proceden de una sola instalación. Si solo se retrasa una celda y no un módulo entero, no encuentra nada. Pon primero la tarjeta en «Observar»: el registro muestra entonces dónde se habría detenido.",
             "data": {
-              "ag_suche": "Buscar el objetivo sola (experimental)",
+              "ag_suche": "Buscar el objetivo automáticamente (experimental)",
               "ag_such_mv": "Distancia mínima",
               "ag_such_minuten": "Durante este tiempo",
               "ag_such_unten": "Buscar como máximo hasta",

@@ -62,7 +62,7 @@ class ZeitplanTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_ZEITPLAN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, *ZEITPLAN_GEMEINSAM, *ZEITPLAN_ROLLEN)
+        keys = (CONF_ZEITPLAN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "vl_neuer_versuch", *ZEITPLAN_GEMEINSAM, *ZEITPLAN_ROLLEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

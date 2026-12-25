@@ -408,7 +408,7 @@ class Ausgleich:
         # Abstand groß genug (nur zusammen mit „lesbar“ gültig). Angehalten wird erst, wenn danach neue Messwerte kamen
         # (modul[2] > m_u): Bei seltener Abfrage reichte sonst ein einzelner Ausreißer
         weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15)
-        lange = m_u > 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 60 and len(modul) == 3 and modul[2] > m_u
+        lange = m_u != 0 and jetzt - m_u >= zahl(e.such_minuten, 3) * 60 and len(modul) == 3 and modul[2] > m_u
         reserve = _nativ(zahl(st(r.reserve), None))
         ziel_jetzt = _nativ(zahl(st(r.ziel), 0))
         bis_jetzt = _nativ(ganz(self._attr(w, r.bis, "timestamp"), 0))

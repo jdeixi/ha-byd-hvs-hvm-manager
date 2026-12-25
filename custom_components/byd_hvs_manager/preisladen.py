@@ -100,7 +100,7 @@ class PreisladenTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_PREISLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_PL_PREIS_MAX, CONF_PL_ATTRIBUT,
+        keys = (CONF_PREISLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "vl_neuer_versuch", CONF_PL_PREIS_MAX, CONF_PL_ATTRIBUT,
                 *PREISLADEN_GEMEINSAM, *PREISLADEN_ROLLEN, *PREISLADEN_LISTEN.values(), *PREISLADEN_ZEITEN,
                 *PREISLADEN_ZAHLEN)
         return tuple(str(o.get(k)) for k in keys)

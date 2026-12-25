@@ -104,8 +104,8 @@ class WinterTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_WINTER_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "eb_zelle_min", "st_soc", "lh_reserve", "lh_backup",
-                "lh_netzstatus", *WINTER_GEMEINSAM, *WINTER_ROLLEN, *WINTER_LISTEN, *WINTER_EINSTELLUNGEN)
+        keys = (CONF_WINTER_STUFE, CONF_VOLLLADEN_PRUEFZEIT, "vl_neuer_versuch", "eb_zelle_min", "st_soc", "lh_reserve",
+                "lh_backup", "lh_netzstatus", *WINTER_GEMEINSAM, *WINTER_ROLLEN, *WINTER_LISTEN, *WINTER_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

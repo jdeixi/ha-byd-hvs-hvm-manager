@@ -845,12 +845,12 @@
             }
           },
           "suche": {
-            "name": "Chercher la cible elle-même (expérimental)",
+            "name": "Chercher la cible automatiquement (expérimental)",
             "description": "**Désactivé par défaut.** Au lieu de descendre à une cible fixe, l’intégration compare les modules chaque minute pendant la décharge. Si l’un est nettement en dessous des autres de sa tour, elle s’arrête là.\n\nLe gain supplémentaire est seulement calculé et les limites viennent d’une seule installation. Si une seule cellule est en retard et non un module entier, elle ne trouve rien. Mettez d’abord la carte sur « Observation » : le journal montre alors où elle se serait arrêtée.",
             "data": {
-              "ag_suche": "Chercher la cible elle-même (expérimental)",
+              "ag_suche": "Chercher la cible automatiquement (expérimental)",
               "ag_such_mv": "Écart minimal",
-              "ag_such_minuten": "Pendant ce temps",
+              "ag_such_minuten": "Durée minimale",
               "ag_such_unten": "Chercher au plus jusqu’à",
               "ag_gelernt": "Cibles trouvées (interne)",
               "ag_kal": "Dernier étalonnage du BMS (facultatif)"

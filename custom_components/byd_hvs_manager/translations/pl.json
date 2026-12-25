@@ -845,10 +845,10 @@
             }
           },
           "suche": {
-            "name": "Szukaj celu samodzielnie (eksperymentalne)",
-            "description": "**Domyślnie wyłączone.** Zamiast obniżać do stałego celu, integracja podczas rozładowania co minutę porównuje moduły. Jeśli jeden jest wyraźnie poniżej pozostałych w swojej wieży, zatrzymuje się tam.\n\nO ile więcej to daje, jest tylko obliczone, a granice pochodzą z jednej instalacji. Jeśli odstaje tylko jedno ogniwo, a nie cały moduł, niczego nie znajdzie. Najpierw ustaw kartę na „Obserwuj”: dziennik pokaże wtedy, gdzie by się zatrzymała.",
+            "name": "Automatyczne szukanie celu (eksperymentalne)",
+            "description": "**Domyślnie wyłączone.** Zamiast obniżać do stałego celu, integracja podczas rozładowania co minutę porównuje moduły. Jeśli jeden jest wyraźnie poniżej pozostałych w swojej wieży, integracja zatrzymuje się w tym miejscu.\n\nDodatkowy zysk jest tylko obliczony, a granice pochodzą z jednej instalacji. Jeśli odstaje tylko jedno ogniwo, a nie cały moduł, niczego nie znajdzie. Najpierw ustaw kartę na „Obserwuj”: dziennik pokaże wtedy, gdzie by się zatrzymała.",
             "data": {
-              "ag_suche": "Szukaj celu samodzielnie (eksperymentalne)",
+              "ag_suche": "Automatyczne szukanie celu (eksperymentalne)",
               "ag_such_mv": "Różnica co najmniej",
               "ag_such_minuten": "Przez ten czas",
               "ag_such_unten": "Szukaj najwyżej do",
