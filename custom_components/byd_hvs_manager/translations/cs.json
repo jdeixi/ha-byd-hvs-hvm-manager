@@ -225,7 +225,7 @@
               "lh_vorher": "Zapamatovaná záložní rezerva",
               "lh_ladesperre": "Přepínač „Blokace nabíjení“",
               "lh_werte": "Jemné nastavení (text)",
-              "lh_leistung": "Výkon baterie (W)"
+              "lh_leistung": "Výkon baterie (W nebo kW)"
             },
             "data_description": {
               "lh_reserve": "Číselná entita „Backup reserve“ z fronius_modbus (webový přístup) – ne „Modbus storage reserve“ a ne „SoC Minimum (Web API)“.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Brzdy",
-        "description": "Tři funkce, každá s vlastním stupněm:\n\n**Brzda nabíjení:** Stoupne-li nejvyšší článek při nabíjení nad počáteční hodnotu, brzda sníží nabíjecí výkon z FV na 80 % a pak ho každých 30 sekund snižuje dál, ale nikdy ne pod minimální výkon. Brzda se uvolní, když článek klesne pod hodnotu pro uvolnění, když je baterie plná nebo když se už nenabíjí.\n\n**Brzda vybíjení:** Je-li nejnižší článek při vybíjení jednu minutu pod prahem, brzda zvýší záložní rezervu na aktuální stav nabití. Baterie se tak dál nevybíjí. Stoupne-li stav nabití o 3 body nad tuto rezervu nebo vypadne-li proud, vrátí se původní rezerva. Jednou za několik dní se baterie smí úplně vybít, aby se BMS mohl zkalibrovat.\n\n**Limit nabíjení:** Baterie se z FV nabíjí nejvýše výkonem nastaveným v kartě, a to od určitého stavu nabití nebo vždy (výchozí 5 kW od 80 %). Brzda nabíjení má přednost.\n\n**Nejdřív nastavte:** „Řízení baterie“. Všechny tři se uvolní i tehdy, když režim baterie není na „Automaticky“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: brzda nabíjení {alte_lb} · brzda vybíjení {alte_eb} · limit nabíjení {alte_lg}.",
+        "description": "Tři funkce, každá s vlastním stupněm:\n\n**Brzda nabíjení:** Stoupne-li nejvyšší článek při nabíjení nad počáteční hodnotu, brzda sníží nabíjecí výkon z FV na 80 % a pak ho každých 30 sekund snižuje dál, ale nikdy ne pod minimální výkon. Brzda se uvolní, když článek klesne pod hodnotu pro uvolnění nebo když se baterie 10 minut nenabíjela. Krátký mrak ji neuvolní.\n\n**Brzda vybíjení:** Je-li nejnižší článek při vybíjení jednu minutu pod prahem, brzda zvýší záložní rezervu na aktuální stav nabití. Baterie se tak dál nevybíjí. Stoupne-li stav nabití o 3 body nad tuto rezervu nebo vypadne-li proud, vrátí se původní rezerva. Jednou za několik dní se baterie smí úplně vybít, aby se BMS mohl zkalibrovat.\n\n**Limit nabíjení:** Baterie se z FV nabíjí nejvýše výkonem nastaveným v kartě, a to od určitého stavu nabití nebo vždy (výchozí 5 kW od 80 %). Brzda nabíjení má přednost.\n\n**Nejdřív nastavte:** „Řízení baterie“. Všechny tři se uvolní i tehdy, když režim baterie není na „Automaticky“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: brzda nabíjení {alte_lb} · brzda vybíjení {alte_eb} · limit nabíjení {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Brzda nabíjení",
@@ -588,7 +588,7 @@
             "name": "Síť",
             "data": {
               "sp_zaehler": "Měřič odběru ze sítě",
-              "sp_netzleistung": "Výkon sítě teď (W)"
+              "sp_netzleistung": "Výkon sítě teď (W nebo kW)"
             },
             "data_description": {
               "sp_zaehler": "Měřič, jehož hodnota jen roste (kWh, MWh nebo Wh), např. z Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Baterie, střídač a pomocníci",
             "data": {
-              "kh_leistung": "Výkon baterie (W)",
+              "kh_leistung": "Výkon baterie (W nebo kW)",
               "kh_zelle_min": "Nejnižší napětí článku (V)",
               "kh_spannung": "Napětí baterie (V)",
               "kh_tuerme": "Počet věží",
@@ -870,7 +870,7 @@
               "wb_merker": "Paměť „Týdenní zpráva“ (interní)",
               "wb_kal": "Poslední kalibrace BMS (volitelné)",
               "wb_stufen": "Stupně automatik",
-              "wb_pv": "Výkon FV (W, volitelné)",
+              "wb_pv": "Výkon FV (W nebo kW, volitelné)",
               "wb_preis": "Cena odběru elektřiny (volitelné)"
             },
             "data_description": {

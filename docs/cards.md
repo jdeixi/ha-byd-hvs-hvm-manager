@@ -114,6 +114,8 @@ something else: it changes battery, control and irradiance, not the energy flow.
   the battery. It can differ by a tenth.
 - **Module header:** average, distance to the median, module voltage and the state of charge according to the BMS. A "≈
   %" behind it is an estimate for this module. It only works at rest and only below 10 % or above 95 %.
+- **Times** are shown with 12 or 24 hours, as set in your profile under "Time format". You always type 24-hour times. This
+  also applies to the battery control.
 - **Trend:** the weakest cell per day. Yellow and red dots are days beyond the warning thresholds. Tap a dot to open
   that day.
 
@@ -457,8 +459,33 @@ one.
 3. **Bring to target and hold** (only with Fronius, admins only): pick "Hold until" → **Start**. The battery goes to the
    target and stays there, even when the sun shines. Charge & hold and the charge block must be set up for this:
    [how to](control.md#charge-block-add-a-module).
-4. Your installer does the installation. Afterwards the card shows the new module by itself. Charge the battery fully
-   once.
+4. Your installer (a qualified specialist) does the installation, because the voltage on the modules is life-threatening.
+   Afterwards the card shows the new module by itself. Charge the battery fully once.
+
+### After the installation
+
+Does the new module match the old ones? You can see it the next time the battery is almost empty after the first full
+charge, below about 10 %. Look at the module boxes and under [History & report](#history--report). If it held less charge
+than the others when it was installed, it looks like this:
+
+- When the battery is almost empty, its cells are **clearly lower** than those of the old modules, but close to each other.
+  In the middle you see little of this.
+- The state of charge **jumps**: to 100 % at the top when charging, downwards when discharging.
+- You get **less energy** out. The battery is empty as soon as the module with the least charge is empty.
+
+**What helps:** the BMS evens out the modules by itself, but with little current. A large difference takes **weeks**. Use
+the battery normally and charge it fully on a regular basis. If it is almost empty most of the time, the BMS hardly
+balances. It is working if the gap at an almost empty battery gets smaller over the weeks.
+
+**Measuring:** two [experimental sensors](guide.md#experimental-sensors) help with this. After an **additional** module,
+"Module lag" starts learning again, and "Balancing caught up" only counts days with the new number of modules. They do not
+notice a **replacement** with the same number: then do not trust "Balancing caught up" for 30 days and "Module lag" for
+several months.
+
+**If it does not get better after a few weeks** or the battery reports errors: ask the installer or BYD. Removing modules
+again and equalising them individually is work for a specialist.
+
+How fast the BMS balances has only been observed on a single HVS and is not a statement by BYD.
 
 ## "Package" button
 

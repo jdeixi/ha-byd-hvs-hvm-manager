@@ -48,7 +48,7 @@ BERICHT = {"report_time": "15:30:30"}  # Mittwoch 15:30:30: der Bericht kommt im
 # Regel des Kerns für Einträge, die 2.0 nur beobachtet – hier unabhängig aus dem Blueprint abgeschrieben
 _WARN = re.compile(r"ließ sich nicht|^Achtung|could not be set|^Warning", re.I)
 _WOULD = re.compile(r"nur beobachtet|observed only", re.I)
-_DID = re.compile(r"^(senkt|hält ab jetzt|Reserve (wieder )?auf den Startwert|bremst|begrenzt|startet:|holt|speist|beendet:|"
+_DID = re.compile(r"^(senkt|hält ab jetzt|Reserve (wieder )?auf den Startwert|bremst|begrenzt(?! nicht)|startet:|holt|speist|beendet:|"
                   r"lowers|holding from now on|Reserve (back )?to the start value|brakes|limits|starts:|draws|feeds|ended:)|"
                   r"Ladeleistung auf \d+ W gesenkt|charging power lowered to \d+ W")
 
@@ -92,7 +92,8 @@ class Welt(B.Welt):
         self.set(SOC, k.get("soc", "50.0"), None, init=True)
         self.set(KAL, k.get("kal", "2026-12-01T10:00:00+00:00"), None, init=True)
         self.set(SONNE, k.get("sonne", "above_horizon"), None, init=True)
-        self.set(PV, k.get("pv", "1200.0"), None, init=True)
+        self.set(PV, k.get("pv", "1200.0"), None, init=True,
+                 attrs={"unit_of_measurement": k["pv_einheit"]} if "pv_einheit" in k else {})
         self.set(PREIS, k.get("preis", "0.30"), None, init=True, attrs={"unit_of_measurement": k.get("einheit", "EUR/kWh")})
         for e in STUFEN:
             name = k.get("namen", {}).get(e, NAMEN[e])
@@ -248,6 +249,19 @@ def szenarien():  # noqa: PLR0915
     add("53 Tag, PV genau 50 W: nichts", 1, nichts, pv="50", eingaben={"pv_entities": [PV]}, ereignisse=[(10, SOC, "51.0", None)])
     add("54 Tag, PV nicht lesbar: nichts", 1, nichts, pv="unavailable", eingaben={"pv_entities": [PV]},
         ereignisse=[(10, SOC, "51.0", None)])
+    # PV in kW oder MW (B-196)
+    add("54b Tag, PV 1.2 kW: nichts", 1, nichts, pv="1.2", pv_einheit="kW", eingaben={"pv_entities": [PV]},
+        ereignisse=[(10, SOC, "51.0", None)])
+    add("54c Tag, PV genau 0.05 kW: nichts", 1, nichts, pv="0.05", pv_einheit="kW", eingaben={"pv_entities": [PV]},
+        ereignisse=[(10, SOC, "51.0", None)])
+    add("54d Tag, PV 0.049 kW: wie Nacht", 1, m_ist({"s": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
+        pv="0.049", pv_einheit="kW", eingaben={"pv_entities": [PV]}, ereignisse=[(10, SOC, "51.0", None)])
+    add("54e Tag, PV 0.0012 MW: nichts", 1, nichts, pv="0.0012", pv_einheit="MW", eingaben={"pv_entities": [PV]},
+        ereignisse=[(10, SOC, "51.0", None)])
+    add("54f Tag, PV 49 W mit Einheit: wie Nacht", 1, m_ist({"s": T0S + 10, "n": 1, "nk": 128, "c": 0, "t": T0S + 10}),
+        pv="49", pv_einheit="W", eingaben={"pv_entities": [PV]}, ereignisse=[(10, SOC, "51.0", None)])
+    add("54g Tag, PV in kW nicht lesbar: nichts", 1, nichts, pv="unavailable", pv_einheit="kW",
+        eingaben={"pv_entities": [PV]}, ereignisse=[(10, SOC, "51.0", None)])
     add("55 Laden aus Netz, +2.5: lk 320, ohne Preis c 0", 1, m_ist({"s": T0S + 10, "lk": 320, "c": 0}), modus="Laden aus Netz",
         ereignisse=[(10, SOC, "52.5", None)])
     add("56 Sprung um 10: nichts", 1, nichts, sonne="below_horizon", ereignisse=[(10, SOC, "60.0", None)])
@@ -402,7 +416,20 @@ def szenarien():  # noqa: PLR0915
         bus=[eintrag(10, "würde begrenzen (nur beobachtet) auf 5 kW · lädt 5,2 kW · Ladestand 85 %", LG)])
     add("97 Bericht mit Lade-Grenze", 1, zeile("Lade-Grenze:"), memo=js(s=1, f={"11": 1}), eingaben=BERICHT)
 
+    # ---- Ende einer Begrenzung ist kein Eingriff (B-204) ----
+    ende = "begrenzt nicht mehr · Netz-Ladeleistung wieder 5000 W"
+    add("98 Lastspitzen „begrenzt nicht mehr“: nichts", 1, nichts, bus=[eintrag(10, ende, LS)])
+    add("98b Lastspitzen begrenzt, dann nicht mehr: ein Eingriff", 1, m_ist({"s": T0S + 10, "f": {"7": BIT}}),
+        bus=[eintrag(10, "begrenzt das Netzladen auf 2000 W", LS), eintrag(20, ende, LS)])
+    add("98c „begrenzt nicht mehr … ließ sich nicht“: bleibt eine Warnung", 1, m_ist({"s": T0S + 10, "f": {"7": BIT * 16384}}),
+        bus=[eintrag(10, "begrenzt nicht mehr · Netz-Ladeleistung ließ sich nicht zurückstellen", LS)])
+    add("98d Englisch: limits zählt, no longer limiting nicht", 1, m_ist({"s": T0S + 10, "f": {"7": BIT}}),
+        bus=[eintrag(10, "limits grid charging to 2000 W", LS), eintrag(20, "no longer limiting · grid charging power back to 5000 W", LS)])
+
     # ---- Einträge von 2.0, die nur beobachten ----
+    add("99 2.0 beobachtet: „begrenzt nicht mehr“: nichts", 1, nichts, bus=[eintrag(10, ende, LS, beob=True)])
+    add("99b 2.0 beobachtet: „begrenzt …“ → würde", 1, m_ist({"s": T0S + 10, "f": {"7": BIT * 128}}),
+        bus=[eintrag(10, "begrenzt das Netzladen auf 2000 W", LS, beob=True)])
     add("100 2.0 beobachtet: senkt → würde", 1, m_ist({"s": T0S + 10, "f": {"2": BIT * 128}}),
         bus=[eintrag(10, "senkt die Entladeleistung auf 0 W", beob=True),
              eintrag(10, "Nur beobachten – würde Entladeleistung auf „0.0“ stellen", beob=True)])

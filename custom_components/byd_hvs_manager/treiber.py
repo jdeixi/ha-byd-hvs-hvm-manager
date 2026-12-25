@@ -19,7 +19,8 @@ Geht ein Treiber auf „Aktiv“ oder hört er auf, fällt **sein** Schatten weg
 wieder den echten Wert; dabei lösen keine Zustands-Auslöser aus, nur Wartende und Vorlagen prüfen neu.
 
 **Eigene Schreibvorgänge tragen immer eine ``parent_id``** (Kennung des Verbunds), auch im Schatten. In Home Assistant
-fehlt sie bei Automationen, die über die Uhrzeit ausgelöst wurden – bewusste Abweichung (siehe laden_halten_kern.py).
+fehlt sie bei Automationen, die über die Uhrzeit ausgelöst wurden – bewusste Abweichung (wie Laden & Halten
+sein eigenes Ausschalten erkennt: halten.py).
 
 **Fehler wie in einer Automation:** Ein Dienst, der fehlt, oder falsche Daten beenden den Lauf immer. Andere Fehler von
 Home Assistant (z. B. „Writing to the inverter failed“) beenden ihn nur, wo der Blueprint kein ``continue_on_error``

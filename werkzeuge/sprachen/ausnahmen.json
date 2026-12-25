@@ -94,7 +94,8 @@
     "Es läuft schon ein Lesevorgang (PID {pid}) – nichts zu tun",
     "{label}: nichts Neues – entweder gibt es keine neuen Einträge, oder der Lesezeiger des Akkus steht mitten im Log (nach einer Pause beginnt er wieder vorn)",
     ", {leer} leere Plätze",
-    "{label}, Seite {…}: {…} Einträge"
+    "{label}, Seite {…}: {…} Einträge",
+    "{path}: keine Zeile mit den 23 Datenbytes – das ist wohl die übersetzte Datei aus Be Connect („Historical Info“). Bitte die rohe nehmen („Historical Data“). Nichts gespeichert."
    ],
    "diagnostics": [
     "{…} von {…} aktiv"
@@ -170,6 +171,10 @@
    "pruefung": [
     "Laden aus Netz"
    ],
+   "sprachen": [
+    "Laden aus Netz",
+    "Charge from grid"
+   ],
    "steuerung_kern": [
     "Laden aus Netz"
    ],
@@ -180,10 +185,7 @@
  },
  "zahlen": {},
  "zitat_de": {},
- "zitat_en": {
-  "python:laden_halten_kern:“Entladen” selected": "steht auf Deutsch da, die Karte zeigt “Discharge”",
-  "python:vollladen_kern:The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the state of charge of the BMS is at its most accurate again. You can do this with the battery control (“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.": "“Aktiv” steht auf Deutsch da, die Karte zeigt “Active”"
- },
+ "zitat_en": {},
  "glossar_frei": {
   "karte:pv-energiefluss-card:st.off": "Zustand von Geräten (Geschirrspüler, Drucker), nicht einer Automatik",
   "karte:pv-energiefluss-card:today": "steht im Bild vor den Tageswerten: Auf Französisch wäre „aujourd’hui“ zu breit",

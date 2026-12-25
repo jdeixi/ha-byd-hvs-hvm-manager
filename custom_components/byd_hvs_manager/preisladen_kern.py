@@ -39,7 +39,7 @@ from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
-from .sprachen import komma, logsprache, texte
+from .sprachen import helferwert, komma, logsprache, texte
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 
 AUTOMATIK = "Automatik"
@@ -572,7 +572,7 @@ class Preisladen:
                          else "kalib" if r.kalib and w.zustand(r.kalib) == "on" else "kurz" if m_e - jetzt < KURZ
                          else "erreicht" if soc >= ziel - 0.5 else "")
             if grund:
-                modus = w.zustand(r.modus)
+                modus = helferwert(w.zustand(r.modus), self.e.sprache)  # im englischen Text englisch, wie im Zeitplan
                 yield self._merker({**m, "s": "aus", "w": grund})
                 yield self._log(t["aussetzen"].format(grund=self._grund(
                     grund, modus=modus, soc=_zahl_text(zahl(w.zustand(r.soc), 0), self.komma))))

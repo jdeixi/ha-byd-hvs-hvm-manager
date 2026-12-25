@@ -1,15 +1,16 @@
 """Kalibrierhilfe (SOC-Feinkalibrierung des BMS begünstigen) ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel
-ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Im Zeitfenster (02:00–10:00) und unter dem Start-Ladestand (30 %) begrenzt sie das Entladen auf Strom × Türme ×
 Akkuspannung (1,7 A je Turm), damit die tiefste Zelle bei kleinem Strom durch die Kalibrierfenster des BMS läuft. Nach
 mindestens 2 Stunden und tiefster Zelle unter „Durchgang fertig unter“ (3,14 V) – oder wenn der Akku nicht mehr entlädt
 – ist der Durchgang vollständig: Sie löst, merkt sich die Zeit und hilft frühestens nach der Pause (3 Tage) wieder.
 Gelöst wird auch am Ende des Fensters, beim Laden, bei Stufe ≠ „Aktiv“, Akku-Modus ≠ „Automatik“, solange die
-Lade-Bremse eingreift, während Laden & Halten (nach 5 Minuten) und wenn der Akku vorher still steht.
+Lade-Bremse eingreift, während Laden & Halten (nach 5 Minuten) und wenn der Akku vorher still steht. Die tiefste Zelle
+zählt nur zwischen 2,5 und 4,0 V, und eine fehlende Akku-Leistung ist kein „entlädt nicht mehr“ (1.x B-191).
 
 **Zwei Stufen:** Die Stufe der Kalibrierhilfe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -27,11 +28,27 @@ import math
 import re
 from typing import Any
 
-from .ablauf import AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Meldung, Pause, Welt, ganz, runden, zahl
+from .ablauf import (
+    AufStart,
+    AufTakt,
+    Aufruf,
+    Ausloeser,
+    AufZustand,
+    Lauf,
+    Logbuch,
+    Meldung,
+    Pause,
+    Welt,
+    ganz,
+    ist_zahl,
+    runden,
+    watt,
+    zahl,
+)
 from .lade_bremse_kern import hoechstens_max
 from .laden_halten_kern import WERTE_MUSTER
 from .winter_schonung_kern import _begrenzt
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Kalibrierhilfe“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -55,6 +72,7 @@ TEXTE = {
         "g_modus": "anderer Akku-Modus",
         "g_bremse": "Lade-Bremse greift ein",
         "g_steht": "Akku steht nach weniger als 2 h",
+        "g_leistung": "Akku-Leistung fehlt seit 10 Minuten",
         "g_wr": "Wechselrichter anderweitig umgestellt ({wr})",
         "geloest": "gelöst ({grund}) · Ladestand {soc} % · tiefste Zelle {umin} V",
         "titel": "Akku: Kalibrierhilfe-Durchgang vollständig",
@@ -79,6 +97,7 @@ TEXTE = {
         "g_modus": "other battery mode",
         "g_bremse": "charge brake is intervening",
         "g_steht": "battery at rest after less than 2 h",
+        "g_leistung": "battery power missing for 10 minutes",
         "g_wr": "inverter changed by something else ({wr})",
         "geloest": "released ({grund}) · state of charge {soc} % · lowest cell {umin} V",
         "titel": "Battery: calibration aid run complete",
@@ -99,7 +118,7 @@ class KalibRollen:
     """Entitäten (im Übergang die Helfer von 1.x)."""
 
     soc: str  # Ladestand (%)
-    leistung: str  # Akku-Leistung (W, + = Entladen)
+    leistung: str  # Akku-Leistung (W oder kW, + = Entladen)
     zelle_min: str  # tiefste Zellspannung (V)
     spannung: str  # Akkuspannung (V)
     tuerme: str  # Anzahl Türme
@@ -216,7 +235,8 @@ class Kalibrierhilfe:
         j = w.jetzt()
         stufe = self._st(w, r.stufe)
         soc = zahl(self._st(w, r.soc), 100)
-        p = zahl(self._st(w, r.leistung), 0)
+        p = watt(w, r.leistung, 0)  # in W, auch wenn der Sensor kW liefert (1.x B-196)
+        p_da = ist_zahl(self._st(w, r.leistung))
         umin = zahl(self._st(w, r.zelle_min), 0)
         towers = max([ganz(self._st(w, r.tuerme), 1), 1])
         ubat = zahl(self._st(w, r.spannung), 0)
@@ -236,8 +256,10 @@ class Kalibrierhilfe:
         merker_s = self._seit(w, r.eingriff)
         pause_ok = eingriff or merker_s >= 3600
         stopp = zahl(s.stopp, 3.14)
-        durch_fenster = 0 < umin < stopp
-        fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))
+        # unmögliche Werte (Aussetzer, Messfehler) sind weder „unter dem Stoppwert“ noch hoch genug zum Begrenzen (1.x B-191)
+        umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0
+        durch_fenster = umin_ok and umin < stopp
+        fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))
 
         # ---------- 1) lösen ----------
         if eingriff and wr_da and (fertig or not faellig or stufe != AKTIV or not im_fenster or laden or durch_fenster
@@ -248,7 +270,7 @@ class Kalibrierhilfe:
             elif not faellig:
                 grund = t["g_pause"]
             elif stufe != AKTIV:
-                grund = t["g_stufe"].format(stufe=stufe)
+                grund = t["g_stufe"].format(stufe=helferwert(stufe, e.sprache))
             elif not im_fenster:
                 grund = t["g_fenster"]
             elif laden:
@@ -262,7 +284,7 @@ class Kalibrierhilfe:
             elif bremse:
                 grund = t["g_bremse"]
             elif steht:
-                grund = t["g_steht"]
+                grund = t["g_steht"] if p_da else t["g_leistung"]
             else:
                 grund = t["g_wr"].format(wr=wr)
             if wr == e.opt_grenze:
@@ -286,7 +308,7 @@ class Kalibrierhilfe:
             return
 
         # ---------- 2) begrenzen (Stufe Aktiv) ----------
-        unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0
+        unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0
         if (not eingriff and stufe == AKTIV and im_fenster and faellig and automatik and not bremse and unter
                 and wr == e.opt_auto and pause_ok and not halten and halten_s >= 300 and p >= 50):
             yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_grenze})

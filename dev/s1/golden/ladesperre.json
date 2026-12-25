@@ -562,7 +562,7 @@
       135,
       "logbuch",
       "Battery charge block",
-      "released (battery mode “Entladen”), charge & hold keeps running",
+      "released (battery mode “Discharge”), charge & hold keeps running",
       "input_boolean.akku_halten_ladesperre"
      ]
     ],
@@ -2224,7 +2224,7 @@
       75,
       "logbuch",
       "Battery charge block",
-      "released (battery mode “Laden aus Netz”), charge & hold keeps running",
+      "released (battery mode “Charge from grid”), charge & hold keeps running",
       "input_boolean.akku_halten_ladesperre"
      ],
      [
@@ -5058,7 +5058,7 @@
       75,
       "logbuch",
       "Battery charge block",
-      "released (battery mode “Entladen”), charge & hold keeps running",
+      "released (battery mode “Discharge”), charge & hold keeps running",
       "input_boolean.akku_halten_ladesperre"
      ],
      [
@@ -6443,6 +6443,370 @@
      "input_select.akku_modus": "Automatik",
      "select.steuermodus": "auto",
      "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "52 Akku-Leistung in kW: lädt trotz Sperre",
+   "minuten": 12,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "einheit": "kW",
+    "ereignisse": [
+     [
+      300,
+      "sensor.byd_power",
+      "-0.5",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "meldung",
+      "laedt",
+      "Akku – Ladesperre wirkt nicht",
+      "Der Steuermodus steht auf „block_charging“, aber der Akku lädt seit 5 Minuten (-0.5 kW). Die Sperre wirkt an diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder den Wechselrichter prüfen."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.5"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "meldung",
+      "laedt",
+      "Battery – charge block has no effect",
+      "The control mode is “block_charging”, but the battery has been charging for 5 minutes (-0.5 kW). The block apparently has no effect on this inverter – the state of charge can rise above the target. End charge & hold or check the inverter."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.5"
+    }
+   }
+  },
+  {
+   "name": "53 Akku-Leistung in kW: lädt knapp unter der Schwelle",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "einheit": "kW",
+    "ereignisse": [
+     [
+      60,
+      "sensor.byd_power",
+      "-0.15",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.15"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.15"
+    }
+   }
+  },
+  {
+   "name": "54 Akku-Leistung in kW, + = Laden",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "einheit": "kW",
+    "eingaben": {
+     "power_positive": "charge"
+    },
+    "ereignisse": [
+     [
+      60,
+      "sensor.byd_power",
+      "0.151",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Akku – Ladesperre wirkt nicht",
+      "Der Steuermodus steht auf „block_charging“, aber der Akku lädt seit 5 Minuten (0.151 kW). Die Sperre wirkt an diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder den Wechselrichter prüfen."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0.151"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Battery – charge block has no effect",
+      "The control mode is “block_charging”, but the battery has been charging for 5 minutes (0.151 kW). The block apparently has no effect on this inverter – the state of charge can rise above the target. End charge & hold or check the inverter."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0.151"
+    }
+   }
+  },
+  {
+   "name": "55 Akku-Leistung in MW",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "einheit": "MW",
+    "ereignisse": [
+     [
+      60,
+      "sensor.byd_power",
+      "-0.0005",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Akku – Ladesperre wirkt nicht",
+      "Der Steuermodus steht auf „block_charging“, aber der Akku lädt seit 5 Minuten (-0.0005 MW). Die Sperre wirkt an diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder den Wechselrichter prüfen."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.0005"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Battery – charge block has no effect",
+      "The control mode is “block_charging”, but the battery has been charging for 5 minutes (-0.0005 MW). The block apparently has no effect on this inverter – the state of charge can rise above the target. End charge & hold or check the inverter."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-0.0005"
+    }
+   }
+  },
+  {
+   "name": "56 Akku-Leistung mit Einheit W",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "einheit": "W",
+    "ereignisse": [
+     [
+      60,
+      "sensor.byd_power",
+      "-500.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Akku – Ladesperre wirkt nicht",
+      "Der Steuermodus steht auf „block_charging“, aber der Akku lädt seit 5 Minuten (-500.0 W). Die Sperre wirkt an diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder den Wechselrichter prüfen."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-500.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Battery – charge block has no effect",
+      "The control mode is “block_charging”, but the battery has been charging for 5 minutes (-500.0 W). The block apparently has no effect on this inverter – the state of charge can rise above the target. End charge & hold or check the inverter."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-500.0"
+    }
+   }
+  },
+  {
+   "name": "57 Akku-Leistung ohne Einheit gilt als W",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "ereignisse": [
+     [
+      60,
+      "sensor.byd_power",
+      "-500.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Akku – Ladesperre wirkt nicht",
+      "Der Steuermodus steht auf „block_charging“, aber der Akku lädt seit 5 Minuten (-500.0 W). Die Sperre wirkt an diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder den Wechselrichter prüfen."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-500.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      360,
+      "meldung",
+      "laedt",
+      "Battery – charge block has no effect",
+      "The control mode is “block_charging”, but the battery has been charging for 5 minutes (-500.0 W). The block apparently has no effect on this inverter – the state of charge can rise above the target. End charge & hold or check the inverter."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "-500.0"
     }
    }
   }

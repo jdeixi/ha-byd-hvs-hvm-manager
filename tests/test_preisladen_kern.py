@@ -630,6 +630,24 @@ class AblaufTest(unittest.TestCase):
         self.assertEqual(self.w.log, ["plans 01:00–04:00: charges to 80 % (avg 0.083 EUR/kWh, 68 % below the average "
                                       "after; forecast 4.2 kWh)"])
 
+    def test_akku_modus_englisch(self):
+        """Der Helfer kennt den Akku-Modus nur auf Deutsch; der englische Text nennt ihn wie die Karte (1.x B-208)."""
+        for sp, modus, text in (("en", "Laden aus Netz", "skips: battery mode is “Charge from grid”"),
+                                ("en", "Entladen", "skips: battery mode is “Discharge”"),
+                                ("en", "Manuell", "skips: battery mode is “Manuell”"),  # unbekannt: wie er ist
+                                ("it", "Entladen", "skips: battery mode is “Discharge”"),  # Logbuch: nur Deutsch und Englisch
+                                ("de", "Entladen", "setzt aus: Akku-Modus ist „Entladen“")):
+            with self.subTest(sprache=sp, modus=modus):
+                w = Welt(ort(2026, 12, 14, 22, 0, 50))
+                standard(w)
+                k = kern(sprache=sp)
+                takt(k, w)
+                bis_ende(k, w, ort(2026, 12, 15, 0, 59, 50))
+                w.set(E["modus"], modus)
+                bis_ende(k, w, ort(2026, 12, 15, 1, 0, 50))
+                self.assertEqual(w.log[-1], text)
+                self.assertEqual((merker(w)["s"], merker(w)["w"]), ("aus", "modus"))
+
     def test_prognose_heute_von_gestern_wartet(self):
         w = Welt(ort(2026, 12, 15, 0, 0, 50))
         standard(w)

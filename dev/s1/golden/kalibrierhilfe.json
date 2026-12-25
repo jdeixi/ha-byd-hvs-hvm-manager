@@ -6005,7 +6005,7 @@
       24,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Nur beobachten) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Observe) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -6130,7 +6130,7 @@
       24,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -7037,7 +7037,7 @@
       244,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -7309,7 +7309,7 @@
       7,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -7446,7 +7446,7 @@
       7,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -8383,7 +8383,7 @@
       24,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 26 % · lowest cell 3.188 V",
+      "released (stage Off) · state of charge 26 % · lowest cell 3.188 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -9944,7 +9944,7 @@
       7,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -10344,7 +10344,7 @@
       7,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -10466,7 +10466,7 @@
       7,
       "logbuch",
       "Battery calibration aid",
-      "released (stage Aus) · state of charge 25 % · lowest cell 3.200 V",
+      "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -10485,6 +10485,1502 @@
      "sensor.byd_soc": "25.0",
      "sensor.tuerme": "2",
      "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "108 Akku-Leistung in kW: begrenzt auf 1300 W",
+   "minuten": 3,
+   "welt": {
+    "p_einheit": "kW"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      62,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "begrenzt Entladen auf 1300 W (1.7 A je Turm) bis 17:00 Uhr · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1.3",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      62,
+      "logbuch",
+      "Battery calibration aid",
+      "limits discharging to 1300 W (1.7 A per tower) until 17:00 · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1.3",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "109 Akku-Leistung in kW, Eingriff seit 3 h, entlädt mit 1,3 kW: nichts",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "p_einheit": "kW"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1.3",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1.3",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "110 Akku-Leistung in kW, Akku lädt (−0,5 kW): gelöst",
+   "minuten": 2,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "p_einheit": "kW",
+    "ereignisse": [
+     [
+      20,
+      "sim.hauslast",
+      "-500",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Akku lädt) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "-0.5",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "-500",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (battery is charging) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "-0.5",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "-500",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "111 Akku-Leistung in kW, Nur beobachten: Logbuch nennt W, wie 44",
+   "minuten": 35,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "p_einheit": "kW"
+   },
+   "de": {
+    "spur": [
+     [
+      1800,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "würde Entladen auf 1300 W begrenzen (nur beobachtet) · jetzt 2000 W · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      1800,
+      "logbuch",
+      "Battery calibration aid",
+      "would limit discharging to 1300 W (observed only) · now 2000 W · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "112 tiefste Zelle 2,5 V (unmöglich) nach 3 h: kein Durchgang",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "zmin": "2.5"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "2.5",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "2.5",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "113 tiefste Zelle 0,5 V (unmöglich) nach 1 h: kein Grund zu lösen",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 3600
+    },
+    "zmin": "0.5"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "0.5",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "0.5",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "114 tiefste Zelle 2,501 V nach 3 h: Durchgang vollständig",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "zmin": "2.501"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 2.501 V",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      64,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830264
+      }
+     ],
+     [
+      64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 2.501 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "2.501",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 2.501 V",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      64,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830264
+      }
+     ],
+     [
+      64,
+      "meldung",
+      "",
+      "Battery: calibration aid run complete",
+      "3.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 2.501 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "2.501",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "115 tiefste Zelle 4,0 V (unmöglich): begrenzt nicht",
+   "minuten": 3,
+   "welt": {
+    "zmin": "4.0"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "4.0",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "4.0",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "116 tiefste Zelle 3,999 V: begrenzt",
+   "minuten": 3,
+   "welt": {
+    "zmin": "3.999"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      62,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "begrenzt Entladen auf 1300 W (1.7 A je Turm) bis 17:00 Uhr · Ladestand 25 % · tiefste Zelle 3.999 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.999",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      62,
+      "logbuch",
+      "Battery calibration aid",
+      "limits discharging to 1300 W (1.7 A per tower) until 17:00 · state of charge 25 % · lowest cell 3.999 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.999",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "117 Nur beobachten, tiefste Zelle 4,1 V (unmöglich): nichts",
+   "minuten": 35,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "zmin": "4.1"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "4.1",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "4.1",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "118 Akku-Leistung fällt nach 3 h aus: kein Durchgang",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "p_weg": [
+     [
+      30,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "119 Akku-Leistung fehlt 10 min, Eingriff seit 3 h: gelöst, kein Durchgang",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "p_weg": [
+     [
+      30,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Akku-Leistung fehlt seit 10 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Battery calibration aid",
+      "released (battery power missing for 10 minutes) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "120 Akku-Leistung fehlt 10 min, Eingriff seit 1 h: gelöst",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 3600
+    },
+    "p_weg": [
+     [
+      30,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Akku-Leistung fehlt seit 10 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Battery calibration aid",
+      "released (battery power missing for 10 minutes) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "121 Akku-Leistung fehlt 5 min und kommt wieder: nichts",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "p_weg": [
+     [
+      30,
+      330
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "122 Akku-Leistung fehlt, Zelle unter 3,14 V nach 3 h: Durchgang vollständig",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "zmin": "3.13",
+    "p_weg": [
+     [
+      30,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      64,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830264
+      }
+     ],
+     [
+      64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      64,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830264
+      }
+     ],
+     [
+      64,
+      "meldung",
+      "",
+      "Battery: calibration aid run complete",
+      "3.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "123 Lösen, tiefste Zelle nicht lesbar: Logbuch nennt 0.000 V",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "zmin": "unavailable",
+    "ereignisse": [
+     [
+      20,
+      "input_select.akku_kalibrierhilfe",
+      "Aus",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      20,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      22,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      24,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      24,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 0.000 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "unavailable",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      20,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      22,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      24,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      24,
+      "logbuch",
+      "Battery calibration aid",
+      "released (stage Off) · state of charge 25 % · lowest cell 0.000 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "unavailable",
      "sim.hauslast": "2000",
      "sim.reserve_erreicht": "off"
     }

@@ -1,6 +1,6 @@
 {
- "blueprint_de": "winter_schonung.yaml",
- "blueprint_en": "winter_schonung_en.yaml",
+ "blueprint_de": "fronius_akku_winter_schonung.yaml",
+ "blueprint_en": "fronius_akku_winter_schonung_en.yaml",
  "szenarien": [
   {
    "name": "1 tief, keine Zählung: Zählung beginnt (nur Merker)",
@@ -375,7 +375,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "would skip: battery mode is “Laden aus Netz” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "would skip: battery mode is “Charge from grid” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
       "input_select.akku_winter_schonung"
      ]
     ],
@@ -467,7 +467,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "skips: battery mode is “Entladen” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "skips: battery mode is “Discharge” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
       "input_select.akku_winter_schonung"
      ]
     ],
@@ -702,7 +702,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "skips: battery mode is “Laden aus Netz” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "skips: battery mode is “Charge from grid” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
       "input_select.akku_winter_schonung"
      ],
      [
@@ -6287,7 +6287,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "ends charge & hold early (stage Aus)",
+      "ends charge & hold early (stage Off)",
       "input_select.akku_winter_schonung"
      ],
      [
@@ -6451,7 +6451,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "ends charge & hold early (stage Nur beobachten)",
+      "ends charge & hold early (stage Observe)",
       "input_select.akku_winter_schonung"
      ],
      [
@@ -7249,7 +7249,7 @@
       300,
       "logbuch",
       "Battery winter care",
-      "skips: battery mode is “Entladen” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "skips: battery mode is “Discharge” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
       "input_select.akku_winter_schonung"
      ],
      [
@@ -13108,6 +13108,190 @@
      "input_text.akku_vollladen_merker": "{\"t\":1796691600}",
      "input_text.akku_vollladen_werte": "{\"n\":3}",
      "input_text.akku_winter_schonung_merker": "{\"s\":\"an\",\"t\":1796830500,\"e\":1796916900,\"z\":80.0,\"g\":10}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "125 Akku-Modus „Laden aus Netz“: setzt aus, englisch “Charge from grid”",
+   "minuten": 11,
+   "welt": {
+    "merker": "{\"a\":1796805000}",
+    "modus": "Laden aus Netz"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Winter-Schonung",
+      "setzt aus: Akku-Modus ist „Laden aus Netz“ · tiefste Zelle seit 09.12. 08:30 unter 3.00 V (jetzt 2.950 V) · Ladestand 4 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery winter care",
+      "skips: battery mode is “Charge from grid” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   }
+  },
+  {
+   "name": "126 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist",
+   "minuten": 11,
+   "welt": {
+    "merker": "{\"a\":1796805000}",
+    "modus": "Pause"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Winter-Schonung",
+      "setzt aus: Akku-Modus ist „Pause“ · tiefste Zelle seit 09.12. 08:30 unter 3.00 V (jetzt 2.950 V) · Ladestand 4 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Pause",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}",
+     "input_text.akku_winter_schonung_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.ladestand": "4.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.tiefste_zelle": "2.95"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_winter_schonung_merker",
+      {
+       "value": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery winter care",
+      "skips: battery mode is “Pause” · lowest cell since 09 Dec 08:30 below 3.00 V (now 2.950 V) · state of charge 4 %",
+      "input_select.akku_winter_schonung"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Pause",
+     "input_select.akku_vollladen": "Aus",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "input_text.akku_winter_schonung_merker": "{\"a\":1796805000,\"s\":\"aus\",\"w\":\"modus\"}",
      "input_text.akku_winter_schonung_werte": "",
      "number.notstromreserve": "5.0",
      "sensor.ladestand": "4.0",

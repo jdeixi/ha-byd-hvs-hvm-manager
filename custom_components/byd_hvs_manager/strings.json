@@ -225,7 +225,7 @@
               "lh_vorher": "Remembered backup reserve",
               "lh_ladesperre": "Switch “Charge block”",
               "lh_werte": "Fine settings (text)",
-              "lh_leistung": "Battery power (W)"
+              "lh_leistung": "Battery power (W or kW)"
             },
             "data_description": {
               "lh_reserve": "Number entity “Backup reserve” of fronius_modbus (web access) – not “Modbus storage reserve” and not “SoC Minimum (Web API)”.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Brakes",
-        "description": "Three functions, each with its own stage:\n\n**Charge brake:** when the highest cell rises above the start value while charging, it lowers the PV charging power to 80 % and further every 30 seconds, never below the minimum power. It releases when the cell drops below the release value, the battery is full or no longer charges.\n\n**Discharge brake:** when the lowest cell stays below the threshold for a minute while discharging, it raises the backup reserve to the current state of charge. The battery then stops discharging. When the state of charge rises 3 points above this reserve, or the power is out, the old reserve comes back. Every few days the battery may run empty once so that the BMS can calibrate.\n\n**Charge limit:** the battery charges from PV with at most the power set in the card, from a state of charge or always (default 5 kW from 80 %). The charge brake has priority.\n\n**Set up first:** “Battery control”. All three also release when the battery mode is not “Automatic”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation (or one you wrote yourself with the same helpers) is off. Still on: charge brake {alte_lb} · discharge brake {alte_eb} · charge limit {alte_lg}.",
+        "description": "Three functions, each with its own stage:\n\n**Charge brake:** when the highest cell rises above the start value while charging, it lowers the PV charging power to 80 % and further every 30 seconds, never below the minimum power. It releases when the cell drops below the release value or the battery has not charged for 10 minutes. A passing cloud does not release it.\n\n**Discharge brake:** when the lowest cell stays below the threshold for a minute while discharging, it raises the backup reserve to the current state of charge. The battery then stops discharging. When the state of charge rises 3 points above this reserve, or the power is out, the old reserve comes back. Every few days the battery may run empty once so that the BMS can calibrate.\n\n**Charge limit:** the battery charges from PV with at most the power set in the card, from a state of charge or always (default 5 kW from 80 %). The charge brake has priority.\n\n**Set up first:** “Battery control”. All three also release when the battery mode is not “Automatic”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation (or one you wrote yourself with the same helpers) is off. Still on: charge brake {alte_lb} · discharge brake {alte_eb} · charge limit {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Charge brake",
@@ -588,7 +588,7 @@
             "name": "Grid",
             "data": {
               "sp_zaehler": "Grid import meter",
-              "sp_netzleistung": "Grid power now (W)"
+              "sp_netzleistung": "Grid power now (W or kW)"
             },
             "data_description": {
               "sp_zaehler": "Always counts up (kWh, MWh or Wh), e.g. from the Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Battery, inverter and helpers",
             "data": {
-              "kh_leistung": "Battery power (W)",
+              "kh_leistung": "Battery power (W or kW)",
               "kh_zelle_min": "Lowest cell voltage (V)",
               "kh_spannung": "Battery voltage (V)",
               "kh_tuerme": "Number of towers",
@@ -870,7 +870,7 @@
               "wb_merker": "Memo “Weekly report” (internal)",
               "wb_kal": "Last calibration of the BMS (optional)",
               "wb_stufen": "Stages of the automations",
-              "wb_pv": "PV power (W, optional)",
+              "wb_pv": "PV power (W or kW, optional)",
               "wb_preis": "Electricity import price (optional)"
             },
             "data_description": {

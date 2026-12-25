@@ -1,14 +1,15 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel ist
-dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
-und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
+dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt, dann zur Prüfzeit: Stufe
 „Nur erinnern“ → Meldung; Stufe „Aktiv“ → über die Akku-Steuerung aus dem Netz auf 100 % laden (Ziel, Leistung und
 Höchstdauer vorher merken, danach zurückstellen). Zellschutz: über der Bremsspannung auf die Endleistung senken (nicht,
 wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung beenden. Vorankündigung einige Stunden vorher;
-„Nächste Ladung aussetzen“ (Helfer) verschiebt.
+„Nächste Ladung aussetzen“ (Helfer) verschiebt. Räumt Laden & Halten zur Prüfzeit noch auf, wartet der Wächter bis zu
+5 Minuten auf dessen Ende (1.x B-189, Z-142).
 
 **Zwei Stufen:** Die Stufe des Wächters ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 erinnern``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
@@ -41,6 +42,7 @@ from .ablauf import (
     Lauf,
     Logbuch,
     Meldung,
+    Pause,
     Warte,
     Welt,
     ganz,
@@ -51,7 +53,7 @@ from .ablauf import (
 )
 from .knoepfe_kern import adresse, knopf_link, knopf_voll
 from .laden_halten_kern import WERTE_MUSTER
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
 AKTIV, ERINNERN = "Aktiv", "Nur erinnern"  # Werte des Helfers „Stufe Vollladen“ (auch englisch)
@@ -82,9 +84,11 @@ TEXTE = {
                          "Wechselrichter noch nicht steuern: Voll wird der Akku nur durch die Sonne oder durch eine "
                          "Funktion des Wechselrichters.",
         "nicht": "fällig (seit {tage} nicht voll), heute nicht gestartet: {grund}",
+        "g_stufe": "Stufe „{stufe}“",
         "g_laeuft": "läuft schon",
         "g_modus": "Akku-Modus „{modus}“",
         "g_halten": "Laden & Halten läuft",
+        "g_voll": "Akku ist gerade voll",
         "g_versuch": "letzter Versuch vor weniger als {n}",
         "t_fehler": "Akku – Vollladen nicht gestartet",
         "fehler": "Ziel, Leistung oder Höchstdauer der Akku-Steuerung ließen sich nicht einstellen – nichts gestartet.",
@@ -93,7 +97,7 @@ TEXTE = {
                  "{d} h. {ende}",
         "start_kwh": "etwa {kwh} kWh, ",
         "start_sanft": "Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",
-        "start_end": "Ab {p} W Endleistung, sobald die höchste Zelle hoch steigt.",
+        "start_end": "Nur noch {p} W, sobald die Spannung der höchsten Zelle hoch steigt.",
         "tag": "{n} Tag", "tage": "{n} Tagen", "jeden": "jeden Tag", "alle": "alle {n} Tage",
     },
     "en": {
@@ -114,14 +118,16 @@ TEXTE = {
         "t_erinnern": "Battery – please charge it fully once",
         "erinnern": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
                     "state of charge of the BMS is at its most accurate again. You can do this with the battery control "
-                    "(“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.",
+                    "(“Charge from grid”, target 100 %) or automatically with the stage “Active”.",
         "erinnern_ohne": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
                          "state of charge of the BMS is at its most accurate again. BYD HVS/HVM Manager cannot control "
                          "your inverter yet: only the sun or a function of the inverter fills the battery.",
         "nicht": "due (not full for {tage}), not started today: {grund}",
+        "g_stufe": "stage “{stufe}”",
         "g_laeuft": "already running",
         "g_modus": "battery mode “{modus}”",
         "g_halten": "charge & hold is running",
+        "g_voll": "the battery is full right now",
         "g_versuch": "last attempt less than {n} ago",
         "t_fehler": "Battery – full charge not started",
         "fehler": "Target, power or maximum duration of the battery control could not be changed – nothing started.",
@@ -129,8 +135,8 @@ TEXTE = {
         "start": "The battery has not been full for {tage}. Now charging from the grid to 100 % – {kwh}with {p} W, at most "
                  "{d} h. {ende}",
         "start_kwh": "about {kwh} kWh, ",
-        "start_sanft": "Towards the end “gentle grid charging” lowers the power.",
-        "start_end": "{p} W final power as soon as the highest cell gets high.",
+        "start_sanft": "Towards the end “Gentle grid charging” lowers the power.",
+        "start_end": "Only {p} W once the voltage of the highest cell gets high.",
         "tag": "{n} day", "tage": "{n} days", "jeden": "every day", "alle": "every {n} days",
     },
 }
@@ -153,6 +159,8 @@ class VollladenRollen:
     zelle_max: str  # höchste Zellspannung
     sanft: str | None = None  # Stufe „Sanftes Netzladen“
     halten: str | None = None  # Schalter „Laden & Halten“
+    halten_vorher: str | None = None  # von Laden & Halten gemerkte Notstromreserve (ab 5 = noch zurückzustellen)
+    halten_sperre: str | None = None  # Merker „hält über Entladesperre“ von Laden & Halten
     werte: str | None = None  # Feineinstellungen der Karte (JSON)
     aussetzen: str | None = None  # input_datetime „Vollladen aussetzen bis“
 
@@ -264,7 +272,7 @@ class Vollladen:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.stufe, r.tage, r.zuletzt, r.eingriff, r.merker, r.modus, r.ziel, r.leistung, r.dauer, r.soc, r.zelle_max,
-               r.sanft, r.halten, r.werte, r.aussetzen]
+               r.sanft, r.halten, r.halten_vorher, r.halten_sperre, r.werte, r.aussetzen]
         return [e for e in ids if e]
 
     def _werte(self, w: Welt) -> dict:
@@ -338,6 +346,17 @@ class Vollladen:
     def _kwh(self, soc: float) -> float:
         return round((100 - soc) / 100 * float(self.e.kapazitaet), 1)
 
+    def _stufe(self, w: Welt) -> str:
+        """Stufe des Helfers; ohne steuerbaren Wechselrichter erinnert „Aktiv“ nur (Z-132)."""
+        s = w.zustand(self.r.stufe)
+        return ERINNERN if self.e.ohne_steuerung and s == AKTIV else s
+
+    def _halten_raeumt(self, w: Welt) -> bool:
+        """Laden & Halten ist an oder hat noch etwas zurückzustellen (Notstromreserve, Entladesperre)."""
+        r = self.r
+        return (self._an(w, r.halten, "on") or zahl(w.zustand(r.halten_vorher), 0) >= 5
+                or self._an(w, r.halten_sperre, "on"))
+
     def _endleistung(self, w: Welt, s: Schnappschuss) -> Any:
         return max([s.taper_power, zahl(w.attribut(self.r.leistung, "min"), 0)])
 
@@ -348,9 +367,7 @@ class Vollladen:
         r, tl, s = self.r, self.tl, a.daten
         voll_soc = float(self.e.voll_soc)
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
-        stufe = w.zustand(r.stufe)
-        if self.e.ohne_steuerung and stufe == AKTIV:
-            stufe = ERINNERN
+        stufe = self._stufe(w)
         eingriff = w.zustand(r.eingriff) == "on"
         modus = w.zustand(r.modus)
         soc = zahl(w.zustand(r.soc), -1)
@@ -426,6 +443,22 @@ class Vollladen:
         # ---------- Prüfzeit ----------
         if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
             return
+        # 1.x B-189: Endet Laden & Halten genau jetzt (etwa ein Zeitfenster bis zur Prüfzeit), schreibt es noch die Notstromreserve
+        # zurück und ist erst Sekunden später aus. Höchstens 5 Minuten darauf warten, dann neu lesen.
+        # versuch: Der Abstand zum nächsten Versuch zählt ab der Prüfzeit, nicht ab dem späteren Start (sonst ein Tag mehr).
+        versuch = int(w.jetzt().timestamp())
+        gewartet = (stufe == AKTIV and not eingriff and not gesperrt and skip_ts <= w.jetzt().timestamp()
+                    and modus in (AUTOMATIK, LADEN) and self._halten_raeumt(w))
+        if gewartet:
+            yield Warte(lambda: w.zustand(r.modus) == AUTOMATIK and not self._halten_raeumt(w), 300)
+            # Laden & Halten beendet beim Ausschalten auch ein „Laden aus Netz“, das bis zu 5 s danach begann – es wäre unseres.
+            # Nicht länger: Ein Zeitfenster des Zeitplans, das jetzt beginnt, startete sonst vorher.
+            yield Pause(6)
+        stufe = self._stufe(w)
+        eingriff = w.zustand(r.eingriff) == "on"
+        modus = w.zustand(r.modus)
+        soc = zahl(w.zustand(r.soc), -1)
+        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen else 0
         if skip_ts > w.jetzt().timestamp():  # ausgesetzt: nur ins Logbuch
             yield Logbuch(tl["log"], tl["ausgesetzt"].format(tage=self._tage(tl, seit_tagen),
                                                              bis=zeit_text(w, skip_ts, tl["ausgesetzt_fmt"])), r.stufe)
@@ -436,9 +469,16 @@ class Vollladen:
                     tage=self._tage(t, seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage)))))
             return
         halten = self._an(w, r.halten, "on")
-        if eingriff or modus != AUTOMATIK or halten or gesperrt:
-            grund = (tl["g_laeuft"] if eingriff else tl["g_modus"].format(modus=modus) if modus != AUTOMATIK
-                     else tl["g_halten"] if halten else tl["g_versuch"].format(n=self._tage(tl, ganz(s.retry_days))))
+        gerade_voll = gewartet and soc > voll_soc
+        if stufe != AKTIV or eingriff or modus != AUTOMATIK or halten or gesperrt or gerade_voll:
+            if gerade_voll:  # merken – der Auslöser „voll“ braucht 2 Minuten und käme vielleicht nicht mehr
+                yield self._jetzt_setzen(w)
+            ls = logsprache(self.e.sprache)
+            grund = (tl["g_stufe"].format(stufe=helferwert(stufe, ls)) if stufe != AKTIV
+                     else tl["g_laeuft"] if eingriff
+                     else tl["g_modus"].format(modus=helferwert(modus, ls)) if modus != AUTOMATIK
+                     else tl["g_halten"] if self._an(w, r.halten, "on") else tl["g_voll"] if gerade_voll
+                     else tl["g_versuch"].format(n=self._tage(tl, ganz(s.retry_days))))
             yield Logbuch(tl["log"], tl["nicht"].format(tage=self._tage(tl, seit_tagen), grund=grund), r.stufe)
             return
         # aktiv: starten
@@ -446,7 +486,7 @@ class Vollladen:
         d_soll = max([min([s.max_hours, zahl(w.attribut(r.dauer, "max"), 99)]), zahl(w.attribut(r.dauer, "min"), 0)])
         yield Aufruf("input_text.set_value", r.merker, {"value": _json({
             "z": zahl(w.zustand(r.ziel), 80), "p": zahl(w.zustand(r.leistung), 2000), "d": zahl(w.zustand(r.dauer), 2),
-            "t": int(w.jetzt().timestamp()), "ps": float(p_soll), "ds": float(d_soll)})})
+            "t": versuch, "ps": float(p_soll), "ds": float(d_soll)})})
         yield Aufruf("input_number.set_value", r.ziel, {"value": 100})
         yield Aufruf("input_number.set_value", r.leistung, {"value": p_soll})
         yield Aufruf("input_number.set_value", r.dauer, {"value": d_soll})

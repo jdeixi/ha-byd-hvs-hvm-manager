@@ -49,7 +49,7 @@ M = [
  ('    return n >= start or n < ende\n', '    return n > start or n < ende\n'),
  # Werte des Laufs
  ('soc = zahl(self._st(w, r.soc), 100)', 'soc = zahl(self._st(w, r.soc), 0)'),
- ('p = zahl(self._st(w, r.leistung), 0)', 'p = zahl(self._st(w, r.leistung), 100)'),
+ ('p = watt(w, r.leistung, 0)', 'p = watt(w, r.leistung, 100)'),
  ('umin = zahl(self._st(w, r.zelle_min), 0)', 'umin = zahl(self._st(w, r.zelle_min), 3.2)'),
  ('towers = max([ganz(self._st(w, r.tuerme), 1), 1])', 'towers = max([ganz(self._st(w, r.tuerme), 2), 1])'),
  ('towers = max([ganz(self._st(w, r.tuerme), 1), 1])', 'towers = ganz(self._st(w, r.tuerme), 1)'),
@@ -83,18 +83,18 @@ M = [
  ('wr_da = wr not in NICHT_DA', 'wr_da = True'),
  ('pause_ok = eingriff or merker_s >= 3600', 'pause_ok = True'),
  ('pause_ok = eingriff or merker_s >= 3600', 'pause_ok = eingriff or merker_s > 3600'),
- ('durch_fenster = 0 < umin < stopp', 'durch_fenster = umin < stopp'),
- ('durch_fenster = 0 < umin < stopp', 'durch_fenster = 0 < umin <= stopp'),
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
-  'fertig = eingriff and merker_s > 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))'),
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
-  'fertig = eingriff and merker_s >= 7200 and (durch_fenster or (p < 50 and halten_s >= 300))'),
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
+ ('durch_fenster = umin_ok and umin < stopp', 'durch_fenster = umin < stopp'),
+ ('durch_fenster = umin_ok and umin < stopp', 'durch_fenster = umin_ok and umin <= stopp'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
+  'fertig = eingriff and merker_s > 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
+  'fertig = eingriff and merker_s >= 7200 and (durch_fenster or (p < 50 and p_da and halten_s >= 300))'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
   'fertig = eingriff and merker_s >= 7200 and not halten and durch_fenster'),
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
-  'fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or p < 50)'),
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
-  'fertig = merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
+  'fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da))'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
+  'fertig = merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))'),
  ('return (w.jetzt() - g).total_seconds() if g is not None else NIE', 'return (w.jetzt() - g).total_seconds() if g is not None else 0'),
  # Lösen
  ('if eingriff and wr_da and (fertig or not faellig or stufe != AKTIV', 'if eingriff and (fertig or not faellig or stufe != AKTIV'),
@@ -116,7 +116,7 @@ M = [
  ('grund = t["g_zelle"].format(u=s.stopp)', 'grund = t["g_zelle"].format(u=stopp)'),
  ('            elif not automatik:\n                grund = t["g_modus"]\n', ''),
  ('            elif bremse:\n                grund = t["g_bremse"]\n', ''),
- ('            elif steht:\n                grund = t["g_steht"]\n', ''),
+ ('            elif steht:\n                grund = t["g_steht"] if p_da else t["g_leistung"]\n', ''),
  ('            if wr == e.opt_grenze:\n                yield Aufruf("number.set_value"', '            if wr_da:\n                yield Aufruf("number.set_value"'),
  ('{"value": hoechstens_max(w, r.entladegrenze, e.freigabe)},\n                             weiter=True)',
   '{"value": hoechstens_max(w, r.entladegrenze, e.freigabe)})'),
@@ -136,11 +136,27 @@ M = [
  ('wie=x["fenster"] if durch_fenster else x["reserve"]', 'wie=x["fenster"]'),
  ('yield Meldung("", self.t["titel"], text', 'yield Meldung("kalibrierhilfe", self.t["titel"], text'),
  ('t["geloest"].format(grund=grund, soc=runden(soc), umin=_v3(umin))', 't["geloest"].format(grund=grund, soc=soc, umin=_v3(umin))'),
+ # Akku-Leistung in kW (1.x B-196)
+ ('p = watt(w, r.leistung, 0)', 'p = zahl(self._st(w, r.leistung), 0)'),
+ # unmögliche Zellspannung, fehlende Leistung (1.x B-191)
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = 2.5 < umin < 4.0'),
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 0 < umin < 4.0'),
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 <= umin < 4.0'),
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.6 < umin < 4.0'),
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin <= 4.0'),
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 3.9'),
+ ('durch_fenster = umin_ok and umin < stopp', 'durch_fenster = 0 < umin < stopp'),
+ ('unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0', 'unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0'),
+ ('(durch_fenster or (p < 50 and p_da and halten_s >= 300))', '(durch_fenster or (p < 50 and halten_s >= 300))'),
+ ('(durch_fenster or (p < 50 and p_da and halten_s >= 300))', '(p_da and (durch_fenster or (p < 50 and halten_s >= 300)))'),
+ ('grund = t["g_steht"] if p_da else t["g_leistung"]', 'grund = t["g_steht"]'),
+ ('grund = t["g_steht"] if p_da else t["g_leistung"]', 'grund = t["g_leistung"]'),
+ ('grund = t["g_stufe"].format(stufe=helferwert(stufe, e.sprache))', 'grund = t["g_stufe"].format(stufe=stufe)'),
  # Begrenzen
- ('unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0', 'unter = soc < zahl(s.start_soc, 30) and umin >= stopp and ubat > 0'),
- ('unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0', 'unter = soc <= zahl(s.start_soc, 30) and umin > stopp and ubat > 0'),
- ('unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0', 'unter = soc <= zahl(s.start_soc, 30) and umin >= stopp'),
- ('unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0', 'unter = soc <= 30 and umin >= stopp and ubat > 0'),
+ ('unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0', 'unter = soc < zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0'),
+ ('unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0', 'unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin > stopp and ubat > 0'),
+ ('unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0', 'unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp'),
+ ('unter = soc <= zahl(s.start_soc, 30) and umin_ok and umin >= stopp and ubat > 0', 'unter = soc <= 30 and umin_ok and umin >= stopp and ubat > 0'),
  ('if (not eingriff and stufe == AKTIV and im_fenster and faellig and automatik and not bremse and unter',
   'if (not eingriff and stufe == AKTIV and faellig and automatik and not bremse and unter'),
  ('if (not eingriff and stufe == AKTIV and im_fenster and faellig and automatik and not bremse and unter',
@@ -186,6 +202,8 @@ M = [
 ]
 
 GLEICHWERTIG = {
+ # ohne Zahl ist umin 0 (oder nan, inf) und damit ohnehin außerhalb von 2,5 bis 4,0 V
+ ('umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0', 'umin_ok = 2.5 < umin < 4.0'),
  # Ohne Eingriff tut ein Lauf aus „einstellung“/„start“ außerhalb der Bedingung nichts: Begrenzen braucht Fenster und
  # „Aktiv“ (dann stimmt die Bedingung ohnehin), Beobachten braucht den Takt. Nur ein wartender Lauf, der ins Fenster
  # hineinläuft, wäre anders – vor ihm müsste ein Lauf mit Pause stehen, und der hält den Eingriff an.
@@ -196,8 +214,8 @@ GLEICHWERTIG = {
  ('faellig = letzte == 0 or (j.timestamp() - letzte) >= zahl(s.tage, 3) * 86400',
   'faellig = (j.timestamp() - letzte) >= zahl(s.tage, 3) * 86400'),
  # „fertig“ zählt nur beim Lösen, und das verlangt den Eingriff schon.
- ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))',
-  'fertig = merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and halten_s >= 300))'),
+ ('fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))',
+  'fertig = merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))'),
 }
 
 if __name__ == "__main__":

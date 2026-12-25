@@ -151,7 +151,7 @@
       },
       "steuerung": {
         "title": "Upravljanje baterije",
-        "description": "Osnova upravljanja: **Samodejno**, **Polni iz omrežja** in **Prazni** prek integracije fronius_modbus. Ko je cilj dosežen ali poteče maks. trajanje, se način sam vrne na „Samodejno“. Upravljanje vsakih 5 minut preveri, ali razsmernik dela, kar mora.\n\n**Ste tu prvič?** Najprej ustvarite pomočnike: nadzorna plošča „Baterija BYD“ → zavihek „Krmiljenje“ → **Prikaži** → **Ustvari**. Nato tukaj izberite način krmiljenja hranilnika, moč polnjenja iz omrežja in moč praznjenja v omrežje ter stopnjo nastavite na **Aktivno**.\n\n**Kostal ali SMA (test):** Tri polja so že izpolnjena z entitetami iz 2.0. Pri stopnji **Opazuj** dnevnik pokaže, kaj bi 2.0 zapisala. **Aktivno** je novo in deluje šele po testu naprave in s kljukicami v pogovornem oknu „Upravljaj razsmernik Kostal“ ali „Upravljaj razsmernik SMA“.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kaj bi upravljanje naredilo.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Battery control“ izklopljena. Še vklopljeno: {alte}. Vaše stare nastavitve so že vnesene.",
+        "description": "Osnova upravljanja: **Samodejno**, **Polni iz omrežja** in **Prazni** prek integracije fronius_modbus. Ko je cilj dosežen ali poteče maks. trajanje, se način sam vrne na „Samodejno“. Upravljanje vsakih 5 minut preveri, ali razsmernik dela, kar mora.\n\n**Ste tu prvič?** Najprej ustvarite pomočnike: nadzorna plošča „Baterija BYD“ → zavihek „Upravljanje“ → **Prikaži** → **Ustvari**. Nato tukaj izberite način krmiljenja hranilnika, moč polnjenja iz omrežja in moč praznjenja v omrežje ter stopnjo nastavite na **Aktivno**.\n\n**Kostal ali SMA (test):** Tri polja so že izpolnjena z entitetami iz 2.0. Pri stopnji **Opazuj** dnevnik pokaže, kaj bi 2.0 zapisala. **Aktivno** je novo in deluje šele po testu naprave in s kljukicami v pogovornem oknu „Upravljaj razsmernik Kostal“ ali „Upravljaj razsmernik SMA“.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kaj bi upravljanje naredilo.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Battery control“ izklopljena. Še vklopljeno: {alte}. Vaše stare nastavitve so že vnesene.",
         "data": {
           "steuerung_stufe": "Stopnja",
           "steuerung_ziel": "Obvestilo pošlji na"
@@ -225,7 +225,7 @@
               "lh_vorher": "Zapomnjena rezerva za izpad",
               "lh_ladesperre": "Stikalo „Zapora polnjenja“",
               "lh_werte": "Fine nastavitve (besedilo)",
-              "lh_leistung": "Moč baterije (W)"
+              "lh_leistung": "Moč baterije (W ali kW)"
             },
             "data_description": {
               "lh_reserve": "Številska entiteta „Backup reserve“ iz fronius_modbus (spletni dostop) – ne „Modbus storage reserve“ in ne „SoC Minimum (Web API)“.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Zavore",
-        "description": "Tri funkcije, vsaka s svojo stopnjo:\n\n**Zavora polnjenja:** Če najvišja celica med polnjenjem preseže začetno vrednost, zavora zniža moč polnjenja iz FE na 80 % in jo nato vsakih 30 sekund zniža še naprej, vendar nikoli pod najmanjšo moč. Sprosti se, ko celica pade pod vrednost sprostitve, ko je baterija polna ali ko se ne polni več.\n\n**Zavora praznjenja:** Če je najnižja celica med praznjenjem eno minuto pod pragom, zavora dvigne rezervo za izpad na trenutno stanje napolnjenosti. Tako se baterija ne prazni naprej. Ko se stanje napolnjenosti dvigne 3 točke nad to rezervo ali ko pride do izpada elektrike, se vrne prejšnja rezerva. Vsakih nekaj dni se baterija sme enkrat povsem izprazniti, da se BMS lahko kalibrira.\n\n**Meja polnjenja:** Baterija se iz FE polni največ z močjo, nastavljeno v kartici, od določenega stanja napolnjenosti ali vedno (privzeto 5 kW od 80 %). Zavora polnjenja ima prednost.\n\n**Najprej nastavite:** „Upravljanje baterije“. Vse tri se sprostijo tudi, ko način baterije ni „Samodejno“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: zavora polnjenja {alte_lb} · zavora praznjenja {alte_eb} · meja polnjenja {alte_lg}.",
+        "description": "Tri funkcije, vsaka s svojo stopnjo:\n\n**Zavora polnjenja:** Če najvišja celica med polnjenjem preseže začetno vrednost, zavora zniža moč polnjenja iz FE na 80 % in jo nato vsakih 30 sekund zniža še naprej, vendar nikoli pod najmanjšo moč. Sprosti se, ko celica pade pod vrednost sprostitve ali ko se baterija 10 minut ni polnila. Kratek oblak je ne sprosti.\n\n**Zavora praznjenja:** Če je najnižja celica med praznjenjem eno minuto pod pragom, zavora dvigne rezervo za izpad na trenutno stanje napolnjenosti. Tako se baterija ne prazni naprej. Ko se stanje napolnjenosti dvigne 3 točke nad to rezervo ali ko pride do izpada elektrike, se vrne prejšnja rezerva. Vsakih nekaj dni se baterija sme enkrat povsem izprazniti, da se BMS lahko kalibrira.\n\n**Meja polnjenja:** Baterija se iz FE polni največ z močjo, nastavljeno v kartici, od določenega stanja napolnjenosti ali vedno (privzeto 5 kW od 80 %). Zavora polnjenja ima prednost.\n\n**Najprej nastavite:** „Upravljanje baterije“. Vse tri se sprostijo tudi, ko način baterije ni „Samodejno“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: zavora polnjenja {alte_lb} · zavora praznjenja {alte_eb} · meja polnjenja {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Zavora polnjenja",
@@ -588,7 +588,7 @@
             "name": "Omrežje",
             "data": {
               "sp_zaehler": "Števec odjema iz omrežja",
-              "sp_netzleistung": "Moč omrežja zdaj (W)"
+              "sp_netzleistung": "Moč omrežja zdaj (W ali kW)"
             },
             "data_description": {
               "sp_zaehler": "Šteje vedno samo navzgor (kWh, MWh ali Wh), npr. števec Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Baterija, razsmernik in pomočniki",
             "data": {
-              "kh_leistung": "Moč baterije (W)",
+              "kh_leistung": "Moč baterije (W ali kW)",
               "kh_zelle_min": "Najnižja napetost celice (V)",
               "kh_spannung": "Napetost baterije (V)",
               "kh_tuerme": "Število stolpov",
@@ -870,7 +870,7 @@
               "wb_merker": "Oznaka „Tedensko poročilo“ (interna)",
               "wb_kal": "Zadnja kalibracija BMS (neobvezno)",
               "wb_stufen": "Stopnje avtomatik",
-              "wb_pv": "Moč FE (W, neobvezno)",
+              "wb_pv": "Moč FE (W ali kW, neobvezno)",
               "wb_preis": "Cena elektrike za odjem (neobvezno)"
             },
             "data_description": {

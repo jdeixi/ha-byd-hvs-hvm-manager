@@ -1,7 +1,7 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.73.2. Ziel
-ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 0633b8d (Paket
+1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zwei Wege zu halten, wie im Blueprint:
@@ -18,14 +18,20 @@ Reserve blieb oben. Ab 1.47.1 (B-088) setzt der Auslöser „bremse_frei“ die 
 Lade-Bremse wieder (wie der Abgleich, aber ohne Meldung, wenn es gelingt). Ab 1.73.2 (B-175) schaltet sich Laden & Halten
 erst aus und meldet dann.
 
+**Ab 1.74.0:** Ein Lauf, der gewartet hat, hebt die Reserve nicht mehr an, wenn das Halten inzwischen beendet ist, und ein
+Nachholen schaltet einen neuen Start nicht aus (B-179). Zeigt der Wechselrichter bei „Automatik“ noch „Laden aus Netz“, wartet das Ende
+auf die Akku-Steuerung, und der Merker bleibt bis zu 15 Minuten an: Ihre direkte Sperre kann noch kommen (B-183). Wählt jemand einen
+anderen Akku-Modus oder schaltet aus, während die Sperre noch versucht wird, hört das auf (B-184). „aus“ durch eine andere
+Automation, etwa den Knopf „Jetzt beenden“, beendet auch das Halten über die Notstromreserve (B-187). Akku-Leistung auch in kW (B-196).
+
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
   sie an, wenn die Meldung an die Companion-App geht. „Jetzt beenden“ führt der Ablauf „Knöpfe in Meldungen“ aus.
-- „Von einer Automation geschaltet“ (``parent_id``): Der Treiber gibt jedem eigenen Schreiben eine ``parent_id``. In HA
-  fehlt sie bei Läufen aus Zeit-Auslösern; bis v1.44.5 löste deshalb das eigene Ausschalten des Blueprints nach
-  misslungenem Zurückschreiben einen zweiten Ende-Lauf aus (doppelte Fehlermeldung). Seit v1.44.6 (B-079) zählt „aus“
-  in 1.x nur, wenn eine Person ausschaltet oder es vor „Halten bis“ geschieht – das gilt hier genauso, beide melden
-  jetzt einmal (dev/test_halten_ha.mjs Fall 6e und 9).
+- **Eigenes Ausschalten** (zählt nicht als „aus“, B-079 und B-187): Der Blueprint vergleicht den Kontext des Ausschaltens mit dem der
+  Automation. Der gehört aber dem zuletzt ausgelösten Lauf und gilt nur 5 s. Hier kennt der Treiber die Kontexte seiner Läufe
+  (``HaltenWelt``): Eigen ist, was ein Lauf dieses Ablaufs geschaltet hat, sonst nichts. Die ``parent_id`` hilft nicht, alle Abläufe von
+  2.0 haben dieselbe. Es fällt nur auf, wenn hinter dem Lauf schon einer wartet: Der Blueprint hält dann manchmal das eigene Ausschalten
+  für ein fremdes (doppelte Meldung) oder das der Automation, die gerade das Ziel geändert hat, für das eigene.
 """
 
 from __future__ import annotations
@@ -34,7 +40,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 import json
 import re
-from typing import Any
+from typing import Any, Protocol
 
 from .ablauf import (
     FEHLT,
@@ -54,6 +60,7 @@ from .ablauf import (
     ganz,
     ist_zahl,
     runden,
+    watt,
     zahl,
     zeit_text,
 )
@@ -68,6 +75,7 @@ WERTE_MUSTER = re.compile(r'^ *[{] *("[A-Za-z0-9_]+" *: *(-?(0|[1-9][0-9]{0,15})
 TEXTE = {
     "de": {
         "datum": "%d.%m. %H:%M",
+        "modi": {AUTOMATIK: "Automatik", LADEN: "Laden aus Netz", ENTLADEN: "Entladen"},
         "titel": "Akku – Laden & Halten",
         "titel_ende": "Akku – Laden & Halten beendet",
         "titel_nicht": "Akku – Laden & Halten nicht gestartet",
@@ -79,9 +87,16 @@ TEXTE = {
         "s_grund": {"aus": "ausgeschaltet", "ausfall": "Stromausfall erkannt", "entladen": "„Entladen“ gewählt",
                     "start": "Zeit während eines Neustarts abgelaufen", "zeit": "Zeit abgelaufen"},
         "s_nachgeholt": "Entladesperre nachträglich gelöst – der Akku darf wieder entladen.",
+        "s_auto": "Der Speicher-Steuermodus steht wieder auf „{opt}“ – der Akku darf wieder entladen.",
+        "s_weg": "Die Entladesperre ist nicht mehr gesetzt (Speicher-Steuermodus „{ist}“, Akku-Modus „{modus}“).",
         "s_frei": "Beendet ({grund}).{geloest} Akku {soc} %.",
         "s_geloest": " Entladesperre gelöst.",
+        "s_laedt": "Beendet ({grund}), aber der Speicher-Steuermodus steht noch auf „charge_from_grid“ – der Akku lädt vielleicht "
+                   "weiter. Wechselrichter bzw. fronius_modbus prüfen. Die Akku-Steuerung versucht es weiter, im Handbetrieb aber erst "
+                   "danach.",
         "s_nicht_frei": "Beendet ({grund}), aber der Speicher-Steuermodus steht noch auf „{ist}“ – das Entladen ist weiter "
+                        "gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
+        "s_vielleicht": "Beendet ({grund}), aber der Speicher-Steuermodus steht noch auf „{ist}“ – das Entladen ist vielleicht noch "
                         "gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
         "h_zukunft": "„Halten bis“ ({bis}) liegt nicht in der Zukunft.",
         "h_wr": "Für „Halten über Entladesperre“ ist die Entität „Speicher-Steuermodus“ nicht eingetragen.",
@@ -91,12 +106,12 @@ TEXTE = {
         "s_start": "Lädt aus dem Netz bis {ziel} % und sperrt dann das Entladen bis {bis} (Speicher-Steuermodus „{opt}“).{begrenzt} {warn}",
         "begrenzt": " („Halten bis“ auf {tage} Tage begrenzt.)",
         "s_bremse": "wartet mit der Entladesperre: Die Lade-Bremse greift ein (Steuermodus „{ist}“)",
-        "s_log_entlaedt": "Akku entlädt trotz Entladesperre ({p} W) – Sperre neu geschrieben",
+        "s_log_entlaedt": "Akku entlädt trotz Entladesperre ({p} {einheit}) – Sperre neu geschrieben",
         "s_log_ok": "Entladesperre neu gesetzt (Steuermodus stand auf „{ist}“)",
         "s_log_frei": "Lade-Bremse gelöst – Entladesperre wieder gesetzt (Steuermodus stand auf „{ist}“)",
         "s_log_nein": "Entladesperre nicht gesetzt (Steuermodus „{ist}“)",
-        "s_entlaedt": "Achtung: Der Steuermodus steht auf „{opt}“, aber der Akku entlädt seit 5 Minuten ({p} W). Die Sperre "
-                      "wurde neu geschrieben. Bleibt es dabei, wirkt sie an diesem Wechselrichter nicht – Laden & Halten "
+        "s_entlaedt": "Achtung: Der Steuermodus steht auf „{opt}“, aber der Akku entlädt seit 5 Minuten ({p} {einheit}). "
+                      "Die Sperre wurde neu geschrieben. Bleibt es dabei, wirkt sie an diesem Wechselrichter nicht – Laden & Halten "
                       "beenden oder den Wechselrichter prüfen.",
         "vor_ziel": "Laden vor dem Ziel beendet – ",
         "s_haelt": "{vor}Hält {stand} % bis {bis} (Entladen gesperrt). Der Akku entlädt sich bis dahin nicht, das Haus nimmt "
@@ -132,6 +147,7 @@ TEXTE = {
     },
     "en": {
         "datum": "%d %b %H:%M",
+        "modi": {AUTOMATIK: "Automatic", LADEN: "Charge from grid", ENTLADEN: "Discharge"},
         "titel": "Battery – charge & hold",
         "titel_ende": "Battery – charge & hold ended",
         "titel_nicht": "Battery – charge & hold not started",
@@ -140,12 +156,18 @@ TEXTE = {
                    "backup operation without Home Assistant has not been tested.",
         "warn_nein": "WARNING: no sensors for a power outage are entered – in a power outage the discharge block stays. "
                      "Whether the inverter releases the battery in backup operation anyway has not been tested.",
-        "s_grund": {"aus": "switched off", "ausfall": "power outage detected", "entladen": "“Entladen” selected",
+        "s_grund": {"aus": "switched off", "ausfall": "power outage detected", "entladen": "“Discharge” selected",
                     "start": "time ran out during a restart", "zeit": "time is up"},
         "s_nachgeholt": "Discharge block released afterwards – the battery may discharge again.",
+        "s_auto": "The storage control mode is back on “{opt}” – the battery may discharge again.",
+        "s_weg": "The discharge block is no longer set (storage control mode “{ist}”, battery mode “{modus}”).",
         "s_frei": "Ended ({grund}).{geloest} Battery {soc} %.",
         "s_geloest": " Discharge block released.",
+        "s_laedt": "Ended ({grund}), but the storage control mode is still on “charge_from_grid” – the battery may keep charging. "
+                   "Check the inverter or fronius_modbus. Battery control keeps trying, but in manual mode only after it ends.",
         "s_nicht_frei": "Ended ({grund}), but the storage control mode is still on “{ist}” – discharging is still blocked. "
+                        "Check the inverter or fronius_modbus; retrying every 5 minutes.",
+        "s_vielleicht": "Ended ({grund}), but the storage control mode is still on “{ist}” – discharging is possibly still blocked. "
                         "Check the inverter or fronius_modbus; retrying every 5 minutes.",
         "h_zukunft": "“Hold until” ({bis}) is not in the future.",
         "h_wr": "For “Hold via discharge block” the entity “Storage control mode” is not set.",
@@ -155,12 +177,12 @@ TEXTE = {
         "s_start": "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}",
         "begrenzt": " (“Hold until” limited to {tage} days.)",
         "s_bremse": "waiting with the discharge block: the charge brake is intervening (control mode “{ist}”)",
-        "s_log_entlaedt": "battery discharges despite the discharge block ({p} W) – block written again",
+        "s_log_entlaedt": "battery discharges despite the discharge block ({p} {einheit}) – block written again",
         "s_log_ok": "discharge block set again (control mode was “{ist}”)",
         "s_log_frei": "charge brake released – discharge block set again (control mode was “{ist}”)",
         "s_log_nein": "discharge block not set (control mode “{ist}”)",
-        "s_entlaedt": "Warning: the control mode is “{opt}”, but the battery has been discharging for 5 minutes ({p} W). The "
-                      "block was written again. If it stays that way, it has no effect on this inverter – end charge & hold "
+        "s_entlaedt": "Warning: the control mode is “{opt}”, but the battery has been discharging for 5 minutes ({p} {einheit}). "
+                      "The block was written again. If it stays that way, it has no effect on this inverter – end charge & hold "
                       "or check the inverter.",
         "vor_ziel": "Charging ended before the target – ",
         "s_haelt": "{vor}Holding {stand} % until {bis} (discharging blocked). The battery does not discharge until then, the "
@@ -170,7 +192,7 @@ TEXTE = {
                    "held right now. Check the inverter or fronius_modbus; retrying every 5 minutes.",
         "r_grund": {"aus": "switched off", "zeit": "time is up",
                     "ausfall": "power outage detected – the inverter releases the battery in backup operation",
-                    "geladen": "“Entladen” selected", "start": "time ran out during a restart", "sonst": "caught up"},
+                    "geladen": "“Discharge” selected", "start": "time ran out during a restart", "sonst": "caught up"},
         "r_nachgeholt": "Backup reserve set back to {v} % afterwards.",
         "r_ok": "Ended ({grund}). Backup reserve back to {v} %, battery {soc} %.",
         "r_ok_ohne": "Ended ({grund}).",
@@ -198,6 +220,22 @@ TEXTE = {
 }
 
 
+class HaltenWelt(Welt, Protocol):
+    """Dazu für Laden & Halten: wer geschaltet hat (B-187)."""
+
+    def kontext(self, entity_id: str | None) -> Any:
+        """Herkunft der letzten Änderung (``context.id``): gleich, wenn derselbe Lauf oder dasselbe Skript geschaltet hat."""
+        ...
+
+    def eigen(self, kontext: Any) -> bool:
+        """Stammt eine Änderung mit dieser Herkunft aus einem Lauf dieses Ablaufs?"""
+        ...
+
+    def laeuft(self) -> bool:
+        """Läuft oder wartet gerade ein Lauf? (``this.attributes.current > 0``)"""
+        ...
+
+
 @dataclass(frozen=True)
 class HaltenRollen:
     """Entitäten (im Übergang die Helfer von 1.x)."""
@@ -214,7 +252,7 @@ class HaltenRollen:
     ladesperre: str | None = None  # Schalter „Ladesperre beim Halten“
     bremse: str | None = None  # Merker „Lade-Bremse greift ein“
     werte: str | None = None  # Text: Feineinstellungen der Karte (JSON)
-    leistung: str | None = None  # Akku-Leistung (W)
+    leistung: str | None = None  # Akku-Leistung (W oder kW)
     backup: tuple[str, ...] = ()  # Binärsensoren „an“ im Notstrom
     netzstatus: tuple[str, ...] = ()  # Sensoren „off_grid“ / „off_grid_operating“ im Notstrom
 
@@ -252,7 +290,11 @@ class Schnappschuss:
     merker_an: bool
     ladesperre_an: bool
     knopf_ts: int = 0  # Zeit des Auslösens: „Jetzt beenden“ gilt 12 h ab da (``now().timestamp() | int`` im Blueprint)
-    ausgeloest_ts: float = 0.0  # Zeit des Auslösens = ``trigger.to_state.last_changed`` beim Zustands-Auslöser (B-079)
+    ausgeloest_ts: float = 0.0  # Zeit des Auslösens; bei „aus“ ``trigger.to_state.last_changed`` (B-079)
+    minute: int = 0  # Minute des Auslösens (``trigger.now`` beim Takt)
+    kontext: Any = None  # nur „aus“: Herkunft des Ausschaltens …
+    eigen: bool = False  # … und ob sie ein Lauf dieses Ablaufs ist (B-187)
+    laeuft: bool = False  # beim Auslösen lief oder wartete schon ein Lauf
 
 
 def _schalter(v: Any, sonst: bool) -> bool:
@@ -316,7 +358,7 @@ class LadenHalten:
 
     def _entlaedt(self, w: Welt) -> bool:
         r, e = self.r, self.e
-        p = zahl(w.zustand(r.leistung), 0) if r.leistung not in ("", None) else 0
+        p = watt(w, r.leistung, 0) if r.leistung not in ("", None) else 0
         return (self._an(w, r.merker) and r.steuermodus not in ("", None) and w.zustand(r.steuermodus) == e.opt_sperren
                 and (p if e.vorzeichen == "discharge" else 0 - p) > 150)
 
@@ -329,7 +371,7 @@ class LadenHalten:
         v = json.loads(t)
         return v if isinstance(v, dict) else {}
 
-    def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
+    def schnappschuss(self, w: HaltenWelt, a: Ausloeser) -> Ausloeser | None:
         """Der Auslöser mit den Variablen von jetzt – oder None, wenn die Bedingung des Blueprints nicht passt."""
         r, e = self.r, self.e
         werte = self._werte(w)
@@ -344,13 +386,18 @@ class LadenHalten:
         grenze_ts = w.jetzt().timestamp() + zahl(max_tage, 3) * 86400
         soc = zahl(w.zustand(r.soc), -1)
         ziel = zahl(w.zustand(r.ziel), 0)
+        jetzt = w.jetzt()
+        ausgeloest, kontext = jetzt, None
+        if a.id == "aus":
+            ausgeloest, kontext = w.geaendert(r.halten) or jetzt, w.kontext(r.halten)
         s = Schnappschuss(
             netzladen=netzladen, max_tage=max_tage, reserve_max=reserve_max, an=w.zustand(r.halten) == "on", vorher=vorher,
             bis_ts=bis_ts, grenze_ts=grenze_ts, soc=soc, ziel=ziel,
             halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)),
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
             merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()),
-            ausgeloest_ts=w.jetzt().timestamp())
+            ausgeloest_ts=ausgeloest.timestamp(), minute=jetzt.minute, kontext=kontext,
+            eigen=kontext is not None and w.eigen(kontext), laeuft=w.laeuft())
         if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen", "bremse_frei") and not s.merker_an:
             return None
         return replace(a, daten=s)
@@ -383,6 +430,26 @@ class LadenHalten:
         r = self.r
         return r.steuermodus in ("", None) or w.zustand(r.steuermodus) not in ("charge_from_grid", "discharge_to_grid", *FEHLT)
 
+    def _seit_modus(self, w: Welt) -> float:
+        """Sekunden seit dem letzten Wechsel des Akku-Modus."""
+        seit = w.geaendert(self.r.modus)
+        return (w.jetzt() - seit).total_seconds() if seit is not None else float("inf")
+
+    @staticmethod
+    def _von_anderen(a: Ausloeser, s: Schnappschuss, bis_ts: float) -> bool:
+        """„aus“ zählt, wenn eine Person ausschaltet oder jemand anderes vor „Halten bis“ (B-079) – auch eine andere Automation, etwa der
+        Knopf „Jetzt beenden“ (B-187). Das eigene Ausschalten zählt nicht: Misslang das Zurückschreiben, stünde sonst gleich ein zweites
+        Ende mit zweiter Meldung an."""
+        return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)
+
+    def _lief_schon(self, w: HaltenWelt, s: Schnappschuss) -> bool:
+        """„Laden aus Netz“ lief beim Ausschalten schon – sonst hat es seither jemand gewählt, und es bleibt. 5 s Spielraum: Der eigene
+        Start setzt es vielleicht gerade noch. Keiner bei gleicher Herkunft: Dieselbe Automation hat ausgeschaltet und danach das Laden
+        gewählt, dann will sie laden (B-187)."""
+        seit = w.geaendert(self.r.modus)
+        spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 5
+        return seit is not None and seit.timestamp() - s.ausgeloest_ts < spielraum
+
     def _reserve_gleich(self, w: Welt, wert: Any) -> bool:
         return ganz(zahl(w.zustand(self.r.reserve), -1), -1) == ganz(wert)
 
@@ -392,7 +459,7 @@ class LadenHalten:
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
-    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
+    def lauf(self, w: HaltenWelt, a: Ausloeser) -> Lauf:
         s: Schnappschuss = a.daten
         r = self.r
         # choose: der erste passende Zweig
@@ -400,9 +467,11 @@ class LadenHalten:
             yield from self._ueber_sperre(w, a, s)
             return
         jetzt = w.jetzt().timestamp()
-        # „aus“ zählt nur, wenn eine Person ausschaltet oder jemand vor „Halten bis“ (ab 1.44.6, B-079)
-        if ((a.id == "aus" and s.vorher >= 5 and a.eltern is None
-             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))
+        modus = w.zustand(r.modus)
+        # Es lief gerade ein Ende vor der Zeit (Stromausfall, „Entladen“)? Dann ist das Ausschalten schon erledigt. Es hat „Laden aus Netz“
+        # immer schon beendet: Lädt der Akku noch, hat jemand anderes ausgeschaltet.
+        erledigt = s.laeuft and (modus == ENTLADEN or (self._ausfall(w) and modus != LADEN))
+        if ((a.id == "aus" and s.vorher >= 5 and self._von_anderen(a, s, s.bis_ts) and (a.user_id is not None or not erledigt))
                 or (a.id == "ende" and s.an)
                 or (a.id == "bis" and s.an and s.bis_ts <= jetzt + 60)
                 or (a.id == "ausfall" and s.an)
@@ -414,7 +483,6 @@ class LadenHalten:
         if a.id == "an":
             yield from self._start(w, a, s)
             return
-        modus = w.zustand(r.modus)
         if (s.an and s.vorher >= 5 and jetzt < s.bis_ts - 60 and (
                 (a.id == "geladen" and a.neu == AUTOMATIK)
                 or (a.id == "ziel" and modus == AUTOMATIK)
@@ -428,7 +496,7 @@ class LadenHalten:
 
     # ---------- Halten über die Entladesperre (Modbus) ----------
 
-    def _ueber_sperre(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+    def _ueber_sperre(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss) -> Lauf:  # noqa: C901 – folgt dem Blueprint
         r, e, tl = self.r, self.e, self.tl
         m_an = w.zustand(r.halten) == "on"
         m_merker = self._an(w, r.merker)
@@ -476,6 +544,9 @@ class LadenHalten:
         # ---- Ende (Uhrzeit, Schalter aus, Stromausfall, „Entladen“ gewählt) bzw. Aufräumen ----
         if fall == "ende":
             nachgeholt = not m_an and a.id != "aus"
+            # Das Ende selbst: der erste Lauf (Schalter noch an), Ausschalten durch andere oder ein Neustart. Bleibt der Merker an,
+            # kommen die wartenden Läufe gleich noch einmal hier vorbei: Die warten und warnen dann nicht noch einmal.
+            erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))
             if not m_an:
                 grund = "aus"
             elif m_ausfall:
@@ -486,18 +557,32 @@ class LadenHalten:
                 grund = "start"
             else:
                 grund = "zeit"
-            umgestellt = (m_an or a.id == "aus") and m_modus == LADEN
+            umgestellt = m_modus == LADEN and (m_an or (a.id == "aus" and self._lief_schon(w, s)))
             if umgestellt:
                 yield self._modus(w, AUTOMATIK)
             if m_wr_da and not m_ausfall and (umgestellt or a.id in ("geladen", "entladen")):
                 yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)
+            # „Automatik“, aber der Wechselrichter zeigt noch „Laden aus Netz“: Die Akku-Steuerung stellt ihn gerade um, vielleicht auf die
+            # Sperre, die sie am Ziel direkt setzt (B-183). Abwarten, was kommt; der Schalter geht vorher aus, dann löst sie ihre Sperre
+            # selbst wieder. Nur 15 Minuten nach dem Moduswechsel, danach kommt keine Sperre mehr. Beim Schreiben kurz nicht verfügbar
+            # heißt „noch nicht fertig“, nicht „gesperrt“.
+            if m_wr_da and (erstes or a.id == "abgleich") and w.zustand(r.steuermodus) in FEHLT:
+                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 15)
+            laedt_noch = (m_wr_da and w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == "charge_from_grid"
+                          and self._seit_modus(w) < 900)
+            if laedt_noch and erstes:
+                if m_an and w.zustand(r.halten) == "on":
+                    yield Aufruf("input_boolean.turn_off", r.halten)
+                yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)
+                                     or w.zustand(r.modus) != AUTOMATIK), 60)
+                yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 15)
             sperre_steht = m_wr_da and w.zustand(r.steuermodus) == e.opt_sperren
             if sperre_steht:
                 i = 0
                 while True:
                     i += 1
                     yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
-                    yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 10)
+                    yield Warte(lambda: w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT), 10)
                     if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:
                         yield Pause(i * 10)
                     if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5:
@@ -505,26 +590,34 @@ class LadenHalten:
                 if w.zustand(r.steuermodus) == e.opt_auto:
                     yield Pause(3)
                     yield from self._skript()
-            if (m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) == e.opt_auto
+            if (m_merker and m_wr_da and not sperre_steht and not laedt_noch and w.zustand(r.steuermodus) == e.opt_auto
                     and w.zustand(r.modus) == AUTOMATIK):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
                 yield Pause(3)
                 yield from self._skript()
-            frei = not m_wr_da or w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)
+            if m_wr_da and w.zustand(r.steuermodus) in FEHLT:
+                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 15)
+            frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)
+                                   and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK
+                                            and self._seit_modus(w) < 900))
             if m_merker and frei:
                 yield Aufruf("input_boolean.turn_off", r.merker)
-            if m_an and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
+            if m_an and not laedt_noch and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
                 yield Aufruf("input_boolean.turn_off", r.halten)
-            if frei or a.id not in ("abgleich", "bremse_frei") or w.jetzt().minute % 30 < 5:
-                def ende(t: Any) -> str:
-                    if frei and nachgeholt:
-                        return t["s_nachgeholt"]
-                    if frei:
-                        return t["s_frei"].format(grund=t["s_grund"][grund], geloest=t["s_geloest"] if m_merker else "",
-                                                  soc=runden(zahl(w.zustand(r.soc), 0)))
-                    return t["s_nicht_frei"].format(grund=t["s_grund"][grund], ist=w.zustand(r.steuermodus))
-
-                yield self._melde("ende" if frei else "fehler", "titel_ende", ende)
+            # Melden: das Ende einmal; misslungenes Lösen sofort, danach im Takt nur zur vollen und halben Stunde
+            seit = w.geaendert(r.halten)
+            if (frei or erstes or (a.id in ("abgleich", "bremse_frei") and (s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 5
+                                   and seit is not None and (w.jetzt() - seit).total_seconds() > 600)):
+                ist = w.zustand(r.steuermodus)
+                if not frei:
+                    text = "s_laedt" if ist == "charge_from_grid" else "s_nicht_frei" if ist == e.opt_sperren else "s_vielleicht"
+                elif not nachgeholt:
+                    text = "s_frei"
+                else:
+                    text = "s_nachgeholt" if sperre_steht else "s_auto" if ist == e.opt_auto else "s_weg"
+                yield self._melde("ende" if frei else "fehler", "titel_ende", lambda t: t[text].format(
+                    grund=t["s_grund"][grund], geloest=t["s_geloest"] if m_merker else "", soc=runden(zahl(w.zustand(r.soc), 0)),
+                    ist=ist, opt=e.opt_auto, modus=t["modi"].get(w.zustand(r.modus), w.zustand(r.modus))))
             return
 
         # ---- Start ----
@@ -591,16 +684,22 @@ class LadenHalten:
         while True:
             i += 1
             yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_sperren}, weiter=True)
-            yield Warte(lambda: w.zustand(r.steuermodus) == e.opt_sperren, 10)
-            if w.zustand(r.steuermodus) != e.opt_sperren and i < 5 and w.zustand(r.halten) == "on":
-                yield Pause(i * 10)
-            if w.zustand(r.steuermodus) == e.opt_sperren or i >= 5 or w.zustand(r.halten) != "on":
+            yield Warte(lambda: w.zustand(r.steuermodus) == e.opt_sperren or w.zustand(r.modus) != AUTOMATIK, 10)
+            if w.zustand(r.steuermodus) != e.opt_sperren and i < 5 and w.zustand(r.halten) == "on" and w.zustand(r.modus) == AUTOMATIK:
+                yield Warte(lambda: w.zustand(r.halten) != "on" or w.zustand(r.modus) != AUTOMATIK, i * 10)
+            if (w.zustand(r.steuermodus) == e.opt_sperren or i >= 5 or w.zustand(r.halten) != "on"
+                    or w.zustand(r.modus) != AUTOMATIK):
                 break
+        # Akku-Modus gewechselt oder ausgeschaltet: Der nächste Lauf übernimmt, keine Meldung, dass es hält (B-184)
+        if w.zustand(r.modus) != AUTOMATIK or w.zustand(r.halten) != "on":
+            return
         ok = w.zustand(r.steuermodus) == e.opt_sperren
         stand = runden(zahl(w.zustand(r.soc), 0))
+        leistung = {"p": w.zustand(r.leistung) if r.leistung else "unknown",
+                    "einheit": w.attribut(r.leistung, "unit_of_measurement") or "W"}
         if not frisch:
             if fall == "entlaedt":
-                text = tl["s_log_entlaedt"].format(p=w.zustand(r.leistung) if r.leistung else "unknown")
+                text = tl["s_log_entlaedt"].format(**leistung)
             elif ok and a.id == "bremse_frei":
                 text = tl["s_log_frei"].format(ist=ist)
             elif ok:
@@ -615,7 +714,7 @@ class LadenHalten:
             def haelt(t: Any) -> str:
                 bis = zeit_text(w, m_bis_ts, t["datum"])
                 if fall == "entlaedt":
-                    return t["s_entlaedt"].format(opt=e.opt_sperren, p=w.zustand(r.leistung) if r.leistung else "unknown")
+                    return t["s_entlaedt"].format(opt=e.opt_sperren, **leistung)
                 if ok and frisch:
                     vor = t["vor_ziel"] if a.id == "geladen" and m_soc >= 0 and stand < m_ziel - 0.5 else ""
                     return t["s_haelt"].format(vor=vor, stand=ganz(stand), bis=bis, warn=t[warnsatz])
@@ -627,7 +726,7 @@ class LadenHalten:
 
     # ---------- Beenden über die Notstromreserve; Zurückschreiben nachholen ----------
 
-    def _beenden(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
+    def _beenden(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss) -> Lauf:
         r = self.r
         if a.id == "aus":
             grund = "aus"
@@ -642,7 +741,7 @@ class LadenHalten:
         else:
             grund = "sonst"
         stop_charge = a.id in ("aus", "ende", "bis", "ausfall") or (a.id == "start" and s.an)
-        umgestellt = stop_charge and w.zustand(r.modus) == LADEN
+        umgestellt = stop_charge and w.zustand(r.modus) == LADEN and (a.id != "aus" or self._lief_schon(w, s))
         if umgestellt:
             yield self._modus(w, AUTOMATIK)
         if s.vorher >= 5 and ((umgestellt and a.id != "ausfall") or a.id == "geladen"):
@@ -652,8 +751,9 @@ class LadenHalten:
                                  or (w.zustand(r.modus) == ENTLADEN and w.zustand(r.steuermodus) == "discharge_to_grid")
                                  or (w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) == "charge_from_grid")), 180)
             yield Pause(20)
-        # Während des Wartens wieder eingeschaltet → der neue Start übernimmt, „vorher“ bleibt gemerkt (ab 1.45.1, B-085)
-        if a.id == "aus" and w.zustand(r.halten) == "on":
+        # Während des Wartens wieder eingeschaltet → der neue Start übernimmt, „vorher“ bleibt gemerkt (ab 1.45.1, B-085; ab 1.74.0 auch
+        # beim Nachholen, B-179)
+        if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "on":
             return
         if s.vorher >= 5:
             yield Aufruf("number.set_value", r.reserve, {"value": ganz(s.vorher)}, weiter=True)
@@ -661,13 +761,16 @@ class LadenHalten:
         ok = s.vorher < 5 or self._reserve_gleich(w, s.vorher)
         if ok and s.vorher >= 5:
             yield Aufruf("input_number.set_value", r.vorher, {"value": 0})
-        if a.id != "aus" and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
+        # vor der Meldung (ab 1.73.2, B-175); nur, wenn er beim Auslösen an war – sonst wartet schon ein neuer Start (B-179)
+        if a.id != "aus" and s.an and w.zustand(r.halten) == "on":
             yield Aufruf("input_boolean.turn_off", r.halten)
         if a.id != "nachholen" or ok:
-            if a.id == "nachholen" or (a.id == "start" and not s.an):
+            if not ok:
+                text = "r_nein"
+            elif a.id == "nachholen" or (a.id == "start" and not s.an):
                 text = "r_nachgeholt"
             else:
-                text = "r_nein" if not ok else "r_ok" if s.vorher >= 5 else "r_ok_ohne"
+                text = "r_ok" if s.vorher >= 5 else "r_ok_ohne"
             yield self._melde("ende" if ok else "fehler", "titel_ende", lambda t: t[text].format(
                 grund=t["r_grund"][grund], v=ganz(s.vorher), soc=runden(s.soc), res=w.zustand(r.reserve)))
 
@@ -729,10 +832,20 @@ class LadenHalten:
 
     # ---------- Laden beendet (Ziel, Höchstdauer, von Hand) → halten; Ziel geändert; nachholen ----------
 
+    def _vorbei(self, w: Welt) -> bool:
+        """Inzwischen ausgeschaltet, beendet, abgelaufen oder ein anderer Akku-Modus?"""
+        r = self.r
+        return (w.zustand(r.halten) != "on" or zahl(w.zustand(r.vorher), 0) < 5 or w.zustand(r.modus) != AUTOMATIK
+                or w.jetzt().timestamp() >= zahl(w.attribut(r.bis, "timestamp"), 0) - 60)
+
     def _halten(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
         r = self.r
         if a.id == "bis":
             yield self._bis_setzen(s.grenze_ts)
+            return
+        # Hat dieser Lauf gewartet, kann das Halten inzwischen beendet sein (z. B. Stromausfall): nicht wieder anheben, „vorher“ steht auf 0,
+        # und niemand stellte die Reserve zurück (B-179)
+        if self._vorbei(w):
             return
         if a.id == "ziel" and s.netzladen and s.soc >= 0 and s.soc < s.ziel - 0.5:
             yield self._modus(w, LADEN)
@@ -741,8 +854,7 @@ class LadenHalten:
         if a.id == "geladen":
             yield Warte(lambda: self._steuermodus_fertig(w), 180)
             yield Pause(20)
-            if (w.zustand(r.halten) != "on" or w.zustand(r.modus) != AUTOMATIK
-                    or w.jetzt().timestamp() >= zahl(w.attribut(r.bis, "timestamp"), 0) - 60):
+            if self._vorbei(w):
                 return
         yield Aufruf("number.set_value", r.reserve, {"value": halten}, weiter=True)
         yield Warte(lambda: self._reserve_gleich(w, halten), 120)

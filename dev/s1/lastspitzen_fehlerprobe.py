@@ -69,7 +69,9 @@ M = [
  ('grenze = _nativ(max([zahl(werte.get("l", 2000), 2000), 500]))', 'grenze = _nativ(max([zahl(werte.get("l", 2500), 2000), 500]))'),
  ('grenze = _nativ(max([zahl(werte.get("l", 2000), 2000), 500]))', 'grenze = _nativ(max([werte.get("l", 2000), 500]))'),
  ('ist = _nativ(zahl(w.zustand(r.netz_laden), None))', 'ist = _nativ(zahl(w.zustand(r.netz_laden), 0))'),
- ('bezug = _nativ(zahl(w.zustand(r.netzleistung), None))', 'bezug = _nativ(zahl(w.zustand(r.netzleistung), 0))'),
+ ('bezug = _nativ(watt(w, r.netzleistung, None))', 'bezug = _nativ(watt(w, r.netzleistung, 0))'),
+ # 1.x B-196 (1.74.0): Netzleistung in kW
+ ('bezug = _nativ(watt(w, r.netzleistung, None))', 'bezug = _nativ(zahl(w.zustand(r.netzleistung), None))'),
  ('_objekt(st) if w.zustand(r.sanft_stufe) == AKTIV and st.startswith("{") else {}', '_objekt(st) if st.startswith("{") else {}'),
  ('_objekt(st) if w.zustand(r.sanft_stufe) == AKTIV and st.startswith("{") else {}',
   '_objekt(st) if w.zustand(r.sanft_stufe) == AKTIV and st.startswith("{") and st.endswith("}") else {}'),

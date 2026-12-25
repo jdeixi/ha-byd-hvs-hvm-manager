@@ -7,13 +7,14 @@
 // sich nicht schreiben → 3 Versuche und „Achtung“, die Prüfung alle 5 Minuten schreibt sie nach und meldet „korrigiert“.
 // Ab 1.47.0 (B-073): Steht der Steuermodus gleich nach einer Korrektur wieder auf dem alten Wert, Hinweis im Logbuch.
 // Ab 1.56.0 (B-118): Handbetrieb – solange „Handbetrieb bis“ in der Zukunft liegt, stellt die Prüfung nicht zurück (Logbuch
-// nur zur vollen/halben Stunde); danach korrigiert die nächste Prüfung wieder. Der Helfer ist von Anfang an da (Zeit vorbei). Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
+// nur zur vollen/halben Stunde); danach korrigiert die nächste Prüfung wieder. Der Helfer ist von Anfang an da (Zeit vorbei).
+// Ab 1.74.0 (B-178): Beendet die Steuerung den Modus selbst, schreibt sie „auto“ genau einmal. Startet den Container zweimal neu. Räumt die alte Automation und den Blueprint wieder weg.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "4f8ae10"; // v1.44.6
+const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
@@ -131,7 +132,7 @@ check("Beobachten: Logbuch „würde … charge_from_grid“", texte3.some((m) =
 check("Beobachten: Logbuch „würde … 2500“", texte3.some((m) => m.includes("Netz-Ladeleistung") && m.includes("2500")));
 check("Beobachten: am Ziel „würde Automatik“ und „würde melden: … beendet“",
       texte3.some((m) => m.includes("„Automatik“")) && texte3.some((m) => m.includes("würde melden") && m.includes("beendet")), J(texte3));
-check("Beobachten: danach „würde … auto“ (Abgleich im Schatten)", texte3.some((m) => m.includes("„auto“")));
+check("Beobachten: danach „würde … auto“", texte3.some((m) => m.includes("„auto“")));
 check("Beobachten: keine Fehlermeldung „Achtung“", !texte3.some((m) => m.includes("Achtung")));
 await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
 await nachbau({ soc: 40 });
@@ -201,6 +202,9 @@ check("Ziel erreicht: Modus zurück auf Automatik", (await bis(async () => (awai
 check("Ziel erreicht: Steuermodus auto", (await bis(async () => (await wert(SM)) === "auto", 15000)) !== null);
 const p5 = await bis(async () => (await pushes()).find((m) => (m.title || "").includes("beendet")), 10000);
 check("Ziel erreicht: Push „Akku-Steuerung beendet“ ans Handy", !!p5, p5 ? p5.message : J(await pushes()));
+await sleep(6000);  // 3 s Pause und Zusatz-Aktionen, dazu der Lauf „modus“ des eigenen Wechsels
+check("Ziel erreicht: „auto“ genau einmal geschrieben (B-178)", J((await geschrieben()).filter((x) => x[0] === "steuermodus"))
+  === J([["steuermodus", "charge_from_grid"], ["steuermodus", "auto"]]), J(await geschrieben()));
 check("Push-Text wie im Blueprint", p5 && p5.message === "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 60 %, zurück auf Automatik.", p5?.message);
 
 // ---- 6) Modbus-Aussetzer beim Start: erster Versuch scheitert, der zweite klappt ----

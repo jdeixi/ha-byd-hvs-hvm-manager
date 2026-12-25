@@ -3,8 +3,9 @@
 Hängt den Ablauf aus vollladen_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben, Warten,
 Stufen und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Vollladen“. Gemeinsam mit der Steuerung:
 Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Ladestand, Schalter „Laden & Halten“; die Meldung geht wie die der Steuerung.
-Eigen: höchste Zelle, die Helfer des Wächters (Stufe, Tage, „zuletzt voll“, Eingriff, Merker, Feineinstellungen,
-Aussetzen) und „Sanftes Netzladen“.
+Aus Laden & Halten (nur gelesen, keine eigene Einstellung): die gemerkte Notstromreserve und der Merker der Entladesperre – so
+lange räumt es noch auf, und der Wächter wartet (1.x B-189, Z-142). Eigen: höchste Zelle, die Helfer des Wächters (Stufe, Tage,
+„zuletzt voll“, Eingriff, Merker, Feineinstellungen, Aussetzen) und „Sanftes Netzladen“.
 
 **Zwei Stufen:** Der Helfer „Stufe Vollladen“ von 1.x bleibt der Schalter der Karte (Aus / Nur erinnern / Aktiv). Die
 Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Automation „Vollladen“ an ist
@@ -26,12 +27,16 @@ from . import altbestand
 from . import vollladen_kern as VL
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
-from .const import (CONF_KNOEPFE_LINK, CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, CONF_WR_TYP, DOMAIN, STEUER_ROLLEN, STUFE_AUS,
-                    VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_GEMEINSAM, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT, VOLLLADEN_ROLLEN,
-                    WR_LESEN_TYPEN)
+from .const import (CONF_KNOEPFE_LINK, CONF_VOLLLADEN_PRUEFZEIT, CONF_VOLLLADEN_STUFE, CONF_WR_TYP, DOMAIN, HALTEN_ROLLEN,
+                    STEUER_ROLLEN, STUFE_AUS, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_GEMEINSAM, VOLLLADEN_PFLICHT_GEMEINSAM,
+                    VOLLLADEN_PRUEFZEIT, VOLLLADEN_ROLLEN, WR_LESEN_TYPEN)
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
+
+# Was Laden & Halten noch zurückzustellen hat: Option → (Feld in vollladen_kern.VollladenRollen, Vorgabe) – dieselben Entitäten wie dort
+_VON_HALTEN = {"lh_vorher": ("halten_vorher", HALTEN_ROLLEN["lh_vorher"][1]),
+               "st_merker": ("halten_sperre", STEUER_ROLLEN["st_merker"][1])}
 
 
 def vollladen_rollen(options: dict[str, Any]) -> VL.VollladenRollen | None:
@@ -47,6 +52,8 @@ def vollladen_rollen(options: dict[str, Any]) -> VL.VollladenRollen | None:
         if pflicht and not wert:
             return None
         werte[feld] = wert
+    for opt, (feld, vorgabe) in _VON_HALTEN.items():
+        werte[feld] = str(options.get(opt) or vorgabe or "").strip() or None
     return VL.VollladenRollen(**werte)
 
 
@@ -113,7 +120,8 @@ class VollladenTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_KNOEPFE_LINK, CONF_WR_TYP, "st_steuermodus", *VOLLLADEN_GEMEINSAM, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
+        keys = (CONF_VOLLLADEN_STUFE, CONF_VOLLLADEN_PRUEFZEIT, CONF_KNOEPFE_LINK, CONF_WR_TYP, "st_steuermodus",
+                *VOLLLADEN_GEMEINSAM, *_VON_HALTEN, *VOLLLADEN_ROLLEN, *VOLLLADEN_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

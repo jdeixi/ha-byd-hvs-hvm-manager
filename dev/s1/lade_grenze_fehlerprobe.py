@@ -50,7 +50,9 @@ M = [
  ('ab = _nativ(min([max([zahl(werte.get("s", 80), 80), 0]), 100]))', 'ab = _nativ(min([max([zahl(werte.get("s", 75), 75), 0]), 100]))'),
  ('immer = ganz(werte.get("a", 0), 0) == 1', 'immer = False'),
  ('soc = _nativ(zahl(st(r.soc), -1))', 'soc = _nativ(zahl(st(r.soc), 0))'),
- ('laden = runden(max([0, 0 - zahl(st(r.leistung), 0)]))', 'laden = runden(max([0, zahl(st(r.leistung), 0)]))'),
+ ('laden = runden(max([0, 0 - watt(w, r.leistung, 0)]))', 'laden = runden(max([0, watt(w, r.leistung, 0)]))'),
+ # 1.x B-196 (1.74.0): Akku-Leistung in kW
+ ('laden = runden(max([0, 0 - watt(w, r.leistung, 0)]))', 'laden = runden(max([0, 0 - zahl(st(r.leistung), 0)]))'),
  ('notstrom = (len([x for x in r.backup if st(x) == "on"]) > 0', 'notstrom = (False'),
  ('or len([x for x in r.netzstatus if st(x) in INSELNETZ]) > 0)', 'or len([x for x in r.netzstatus if st(x) == "off_grid"]) > 0)'),
  ('bremse = st(r.bremse_eingriff) == "on" or (st(r.bremse_stufe) == AKTIV and zahl(st(r.bremse_grenze), 0) > 0)',
@@ -135,6 +137,7 @@ M = [
   'return s.replace(".", ",") if self.komma else s'),
  ('"lage": "lädt {kw} kW · Ladestand {soc} %"', '"lage": "lädt {kw} kW · Ladestand {soc}%"'),
  ('"l_soc": "state of charge below {soc} %"', '"l_soc": "state of charge under {soc} %"'),
+ ('t["l_stufe"].format(stufe=helferwert(stufe, e.sprache))', 't["l_stufe"].format(stufe=stufe)'),
  ('"l_stufe": "Stufe „{stufe}“"', '"l_stufe": "Stufe {stufe}"'),
  ('"wieder_auto": "Inverter is on “{opt}” again', '"wieder_auto": "Inverter is “{opt}” again'),
  ('"halten": "begrenzt die Ladeleistung auf {p}, während Laden & Halten das Entladen sperrt · {lage}"',

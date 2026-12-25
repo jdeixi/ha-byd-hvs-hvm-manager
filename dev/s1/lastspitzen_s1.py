@@ -8,7 +8,8 @@ Die Welt: Start Mittwoch 9. Dezember 15:30 (UTC, Beginn einer Viertelstunde), Ak
 „auto“, Stufe „Aus“, Merker leer, Haus 800 W. Lädt die Akku-Steuerung aus dem Netz (``laden=True``: Akku-Modus „Laden
 aus Netz“ und Steuermodus „charge_from_grid“), zieht der Akku die Netz-Ladeleistung zusätzlich. Netzleistung und Zähler
 (kWh mit drei Stellen, Wh mit zwei; zählt beim Einspeisen nicht) werden alle 5 s gemeldet; ``haus``: [(Sekunde, W), …] ändert die Hauslast. ``fehler``: Zeiträume, in
-denen das Schreiben der Netz-Ladeleistung mit Fehler scheitert.
+denen das Schreiben der Netz-Ladeleistung mit Fehler scheitert. ``p_einheit``: Einheit der Netzleistung (W, kW, MW);
+``p_text``: fester Zustand der Netzleistung.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ S_STUFE, S_MERKER = "input_select.akku_netzladen_sanft", "input_text.akku_netzla
 T0S = int(B.T0.timestamp())
 Z0 = 12345.678  # kWh am Anfang
 FAKTOR = {"kWh": 1000, "MWh": 1000000, "Wh": 1}
+WATT = {"kW": (1000, 3), "MW": (1000000, 6)}  # Einheit der Netzleistung → (Faktor, Stellen)
 
 
 def js(**x):
@@ -53,7 +55,7 @@ class Welt(B.Welt):
         for e, v in werte.items():
             self.set(e, v, None, init=True)
         self.set(Z, self._z_text(), None, init=True, attrs={"unit_of_measurement": self.einheit})
-        self.set(P, str(float(round(self._leistung()))), None, init=True, attrs={"unit_of_measurement": "W"})
+        self.set(P, self._p_text(), None, init=True, attrs={"unit_of_measurement": k.get("p_einheit", "W")})
         self.fehler = [(B.zeit(a), B.zeit(b)) for a, b in k.get("fehler", [])]
         self.plan = {int(s): float(w) for s, w in k.get("haus", [])}
 
@@ -66,6 +68,12 @@ class Welt(B.Welt):
         if self.kw.get("z_weg") and any(B.zeit(a) <= self.now < B.zeit(b) for a, b in self.kw["z_weg"]):
             return "unavailable"
         return str(round(self.wh / FAKTOR[self.einheit], {"kWh": 3, "MWh": 6, "Wh": 2}[self.einheit]))
+
+    def _p_text(self):
+        if "p_text" in self.kw:
+            return self.kw["p_text"]
+        p, einheit = float(round(self._leistung())), self.kw.get("p_einheit", "W")
+        return str(round(p / WATT[einheit][0], WATT[einheit][1]) if einheit in WATT else p)
 
     def _laedt(self):
         return self.st[MODUS] == "Laden aus Netz" and self.st[STEUER] == self.kw.get("option", "charge_from_grid")
@@ -82,7 +90,7 @@ class Welt(B.Welt):
         if s % 5 == 0:
             self.set(Z, self._z_text(), None)
             if not (self.kw.get("p_weg") and any(B.zeit(a) <= self.now < B.zeit(b) for a, b in self.kw["p_weg"])):
-                self.set(P, str(float(round(self._leistung()))), None)
+                self.set(P, self._p_text(), None)
             else:
                 self.set(P, "unavailable", None)
 
@@ -266,6 +274,17 @@ def szenarien():  # noqa: C901, PLR0915
         lambda s: (s.st[MONATE].startswith("2612:") and s.st[MONATE].endswith(":312345"), s.st[MONATE]),
         start="2026-12-31T23:50:00+00:00", merker=js(t=int(datetime.fromisoformat("2026-12-31T23:46:00+00:00").timestamp()),
                                                      e=Z0 * 1000 - 50, g=0))
+
+    # ---- 1.x B-196 (1.74.0): Netzleistung in kW oder MW ----
+    def c57(s):
+        return (c19(s)[0] and nl_werte(s)[0] == 1100 and s.st[P] in ("1.9", "0.0019")
+                and logs(s) in (["begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W"],
+                                ["limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W"])), \
+            f"{logs(s)} {nl_werte(s)} {s.st[P]}"
+    add("57 Netzleistung in kW: wie 19", 12, c57, stufe="Aktiv", werte=js(l=2000), p_einheit="kW", **L)
+    add("58 Netzleistung in MW: wie 19", 12, c57, stufe="Aktiv", werte=js(l=2000), p_einheit="MW", **L)
+    add("59 Netzleistung „nan“: nichts", 6, lambda s: (not nl_werte(s) and not logs(s) and not s.errors, s.spur[:4]), stufe="Aktiv",
+        werte=js(l=2000), nl="2500.0", p_text="nan", **L)
     return R
 
 

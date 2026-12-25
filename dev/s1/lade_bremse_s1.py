@@ -5,7 +5,10 @@
 
 Die Welt: PV liefert ``pv`` Watt zum Laden; steht der Steuermodus auf „PV-Ladebegrenzung“, lädt der Akku höchstens mit
 der Grenze. Höchste Zelle und Ladestand setzen die Szenarien. Der Wechselrichter übernimmt Steuermodus und Grenze nach
-1 s; ein nicht verfügbarer Steuermodus überspringt Aufrufe ohne Fehler (wie Home Assistant).
+1 s; ein nicht verfügbarer Steuermodus überspringt Aufrufe ohne Fehler (wie Home Assistant). ``einheit`` (kW, MW): der
+Leistungssensor liefert in dieser Einheit. ``leistung_weg``: in diesen Zeiten ist er nicht verfügbar. ``schwankt`` (Zeit,
+Watt): ab dann wechselt die PV-Leistung alle 20 s zwischen diesem Wert und der Hälfte. ``ohne``: diese Entitäten gibt es
+nicht.
 """
 from __future__ import annotations
 
@@ -46,8 +49,13 @@ class Welt(B.Welt):
                 self.set(e, k[key], None, init=True)
         if "pvl_max" in k:
             self.attrs[PVL] = {"min": 0.0, "max": float(k["pvl_max"])}
+        if "einheit" in k:
+            self.attrs[POWER] = {"unit_of_measurement": k["einheit"]}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
+        self.leistung_weg = [(B.zeit(a), B.zeit(b)) for a, b in k.get("leistung_weg", ())]
         self._leistung()
+        for e in k.get("ohne", ()):
+            del self.st[e]
 
     def eingaben_vorgabe(self):
         return {"cell_max_entity": ZMAX, "power_entity": POWER, "soc_entity": SOC, "cell_max_no_entity": ZNR,
@@ -59,7 +67,9 @@ class Welt(B.Welt):
         laden = self.pv
         if self.st[STM] == PVLIM:
             laden = min(laden, B._flt(self.st[PVL], 0))
-        neu = str(float(-round(laden)))
+        neu = str(float(-round(laden)) / {"kW": 1000, "MW": 1000000}.get(self.kw.get("einheit"), 1))
+        if any(a <= self.now < b for a, b in self.leistung_weg):
+            neu = "unavailable"
         if self.st.get(POWER) != neu and self.aus is not None:
             self.set(POWER, neu, None)
         else:
@@ -72,6 +82,8 @@ class Welt(B.Welt):
         for t, pv in self.kw.get("pv_ab", ()):
             if B.zeit(t) == self.now:
                 self.pv = float(pv)
+        if "schwankt" in self.kw and self.zeit() >= self.kw["schwankt"][0]:
+            self.pv = float(self.kw["schwankt"][1]) / (1 + (self.zeit() // 20) % 2)
         self._leistung()
 
     def _dienst(self, a, ent, data):
@@ -109,6 +121,10 @@ def fabrik(e, sprache):
 
 def logs(s, teil):
     return [m for _, m in s.logbuch if teil in m]
+
+
+def geloest(s):
+    return [x[0] for x in s.spur if x[1] == "logbuch" and ("gelöst" in x[3] or "released" in x[3])]
 
 
 def grenzen(s):
@@ -151,13 +167,16 @@ def szenarien():
     add("5 anderer Akku-Modus: Merker weg, Wechselrichter bleibt", 3, c5, **HEISS,
         ereignisse=[(20, ZMAX, "3.46", None), (100, MODUS, "Laden aus Netz", LH)])
 
+    # 1.x B-190 (1.74.0): Ein voller Akku oder eine Wolke allein löst nicht mehr, eine laufende Bremse senkt weiter
     def c6(s):
-        return bool(logs(s, "Akku voll") or logs(s, "battery full")) and s.st[STM] == "auto", f"Logbuch {s.logbuch[-1:]}"
-    add("6 Akku voll", 3, c6, **HEISS, ereignisse=[(20, ZMAX, "3.46", None), (100, SOC, "99.5", None)])
+        return (not geloest(s) and grenzen(s) == [3200, 2600, 2100, 1800] and s.st[STM] == PVLIM
+                and bool(logs(s, "Ladestand 100 %") or logs(s, "state of charge 100 %"))), f"Grenzen {grenzen(s)}, Logbuch {s.logbuch[-1:]}"
+    add("6 Akku voll: löst nicht, senkt weiter", 3, c6, **HEISS, ereignisse=[(20, ZMAX, "3.46", None), (70, SOC, "99.6", None)])
 
     def c7(s):
-        return bool(logs(s, "lädt nicht mehr") or logs(s, "no longer charging")) and s.st[STM] == "auto", f"Logbuch {s.logbuch[-1:]}"
-    add("7 lädt nicht mehr (Wolke)", 3, c7, **HEISS, ereignisse=[(20, ZMAX, "3.46", None)], pv_ab=[(100, 20)])
+        return (not geloest(s) and grenzen(s) == [3200, 2600, 2100, 1800] and s.st[EINGRIFF] == "on"), f"Grenzen {grenzen(s)}, Logbuch {s.logbuch[-1:]}"
+    add("7 Wolke: löst nicht, danach geht es mit der alten Grenze weiter", 6, c7, **HEISS, ereignisse=[(20, ZMAX, "3.46", None)],
+        pv_ab=[(100, 20), (250, 4000)])
 
     def c8(s):
         return (bool(logs(s, "anderweitig umgestellt (auto)") or logs(s, "changed by something else (auto)")) and s.st[STM] == PVLIM), \
@@ -194,9 +213,10 @@ def szenarien():
         ereignisse=[(20, ZMAX, "3.46", None), (50, ZNR, "unknown", None), (100, ZMAX, "3.30", None)])
 
     def c15(s):
-        return bool(s.verworfen), f"verworfen {s.verworfen[:2]}"
-    add("15 Einstellung geändert, während ein Lauf läuft: verfällt", 3, c15, **HEISS,
-        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "3.30", None), (121, MODUS, "Entladen", U)])
+        g = geloest(s)
+        return (not s.verworfen and len(g) == 1 and g[0] < 50 and s.st[STM] == "auto"), f"gelöst {g}, verworfen {s.verworfen}"
+    add("15 Stufe auf Aus, während ein Lauf läuft: kommt gleich danach dran", 2, c15, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (31, STUFE, "Aus", U)])
 
     def c16(s):
         return (s.st[STM] == "unavailable" and s.st[EINGRIFF] == "on" and s.st[GRENZE] == "1800.0"), f"Grenze {s.st[GRENZE]}, Spur {[x[2] for x in s.spur][:4]}"
@@ -253,8 +273,10 @@ def szenarien():
         ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "3.30", None)])
 
     def c28(s):
-        return (not logs(s, "Akku voll") and not logs(s, "battery full") and s.st[STM] == PVLIM), f"Logbuch {s.logbuch[-1:]}"
-    add("28 Ladestand 99,2 %: bremst weiter", 3, c28, **HEISS, ereignisse=[(20, ZMAX, "3.46", None), (100, SOC, "99.2", None)])
+        b = [x[0] for x in s.spur if x[1] == "logbuch"]
+        return (b[:1] == [122] and grenzen(s)[:1] == [3200]), f"Logbuch bei {b}"
+    add("28 Ladestand 99,5 %: fängt nicht neu an, bei 99,4 % schon", 3, c28, **dict(HEISS, soc=99.5),
+        ereignisse=[(20, ZMAX, "3.46", None), (100, SOC, "99.4", None)])
 
     def c29(s):
         return grenzen(s)[:1] == [3200], f"Grenzen {grenzen(s)}"
@@ -338,6 +360,179 @@ def szenarien():
         return s.st[STM] == "auto" and grenzen(s)[-1:] == [12800.0], f"Grenzen {grenzen(s)}"
     add("43 Lösen, Höchstwert der Zahl 20000 W über der Freigabe: 12800 W", 6, c43, **dict(HEISS, pvl_max=20000),
         ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    # ---- 1.x B-190 (1.74.0): erst nach 10 Minuten ohne Ladung oder ohne gültige Zellspannung lösen ----
+    MITTE = "3.41"  # zwischen Freigabewert und Startwert: weder lösen noch bremsen
+
+    def ruht(s):
+        return bool(logs(s, "gelöst (lädt seit 10 Minuten nicht)") or logs(s, "released (not charging for 10 minutes)"))
+
+    def zelle_weg(s):
+        return bool(logs(s, "gelöst (höchste Zellspannung fehlt seit 10 Minuten) · Ladestand 60 %")
+                    or logs(s, "released (highest cell voltage missing for 10 minutes) · state of charge 60 %"))
+
+    def c44(s):
+        g = geloest(s)
+        return (len(g) == 1 and 700 <= g[0] < 710 and ruht(s) and s.st[STM] == "auto" and grenzen(s)[-1:] == [12800]), f"gelöst {g}, Logbuch {s.logbuch[-1:]}"
+    add("44 10 Minuten nicht geladen, die Leistung schwankt: der Auslöser löst", 13, c44, **HEISS, schwankt=(100, 40),
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)])
+
+    def c45(s):
+        return not geloest(s) and s.st[EINGRIFF] == "on", f"Logbuch {s.logbuch[-1:]}"
+    add("45 lädt mit 50 W weiter: löst nicht", 13, c45, **HEISS, ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)],
+        pv_ab=[(90, 50)])
+
+    def c46(s):
+        g = geloest(s)
+        return (len(g) == 1 and 720 <= g[0] < 730 and ruht(s)), f"gelöst {g}"
+    add("46 Neustart in den 10 Minuten: der Takt löst, weil sich die Leistung so lange nicht ändert", 13, c46, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)], pv_ab=[(100, 0)], ha_aus=[(200, 250)])
+
+    def c47(s):
+        return not geloest(s) and grenzen(s)[-1:] == [1800] and s.st[EINGRIFF] == "on", f"Grenzen {grenzen(s)}, Logbuch {s.logbuch[-1:]}"
+    add("47 Akku-Leistung fehlt 12 Minuten: das ist nicht „lädt nicht“", 15, c47, **HEISS, leistung_weg=[(100, 820)],
+        ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c48(s):
+        return (not geloest(s) and grenzen(s) == [3200, 2600, 2100, 1800]
+                and not [x for x in s.spur if 100 <= x[0] < 200]), f"Grenzen {grenzen(s)}, gelöst {geloest(s)}"
+    add("48 Zellspannung kurz weg: weder lösen noch senken", 5, c48, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "unavailable", None), (200, ZMAX, "3.46", None)])
+
+    def c49(s):
+        g = geloest(s)
+        return (len(g) == 1 and 720 <= g[0] < 730 and zelle_weg(s) and s.st[STM] == "auto"), f"gelöst {g}, Logbuch {s.logbuch[-1:]}"
+    add("49 Zellspannung 10 Minuten weg: lösen, ohne Zelle im Text", 13, c49, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "unavailable", None)])
+
+    def c50(s):
+        return (not geloest(s) and grenzen(s) == [3200, 2600]), f"Grenzen {grenzen(s)}, gelöst {geloest(s)}"
+    add("50 Zellspannung unmöglich (4,0 V, 2,5 V, 0 V): weder lösen noch senken", 6, c50, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (70, ZMAX, "4.0", None), (160, ZMAX, "2.5", None), (250, ZMAX, "0", None)])
+
+    def c51(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("51 Zellspannung 4,2 V ohne laufende Bremse: nicht bremsen", 3, c51, **HEISS, zelle=4.2)
+
+    def c52(s):
+        return (geloest(s) and geloest(s)[0] < 40 and bool(logs(s, "fehlt seit 10 Minuten") or logs(s, "missing for 10 minutes"))), f"gelöst {geloest(s)}"
+    add("52 den Sensor der höchsten Zelle gibt es nicht: gleich lösen", 2, c52, **HEISS, eingriff="on", grenze=2600, wr=PVLIM, pvl=2600,
+        ohne=[ZMAX])
+
+    def c53(s):
+        return (len(geloest(s)) == 1 and bool(logs(s, "höchste Zelle unter 3.37 V") or logs(s, "highest cell below 3.37 V"))), f"Logbuch {s.logbuch}"
+    add("53 Steuermodus 11 Minuten weg, Zelle niedrig und keine Ladung: Grund ist die Zelle", 13, c53, stufe="Aktiv", pv=0,
+        eingriff="on", grenze=1800, wr="unavailable", pvl=1800, zelle=3.30, ereignisse=[(660, STM, PVLIM, (None, "fronius"))])
+
+    def c54(s):
+        return len(geloest(s)) == 1 and ruht(s), f"Logbuch {s.logbuch}"
+    add("54 wie 53, Zellspannung fehlt: Grund ist „lädt nicht“", 13, c54, stufe="Aktiv", pv=0, eingriff="on", grenze=1800,
+        wr="unavailable", pvl=1800, zelle="unavailable", ereignisse=[(660, STM, PVLIM, (None, "fronius"))])
+
+    def c55(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("55 10 Minuten nicht geladen, keine Bremse: „ruhe“ läuft gar nicht", 12, c55, stufe="Aktiv", pv=0, zelle=3.46, nr=40,
+        ereignisse=[(5, ZMAX, "3.40", None)])
+
+    # ---- 1.x B-190, zweiter Teil: die gemerkte Grenze zählt auf „Aktiv“ nur im Eingriff ----
+    def c56(s):
+        return (grenzen(s)[:2] == [3200, 2600] and s.st[EINGRIFF] == "on"), f"Grenzen {grenzen(s)}, Logbuch {s.logbuch[-2:]}"
+    add("56 Nur beobachten bis zur Mindestleistung, dann Aktiv: bremst ab der jetzigen Ladeleistung", 6, c56, stufe="Nur beobachten",
+        pv=4000, ereignisse=[(20, ZMAX, "3.46", None), (200, STUFE, "Aktiv", U)])
+
+    def c57(s):
+        d = [x[2:5] for x in s.spur]
+        return (d == [("input_number.set_value", GRENZE, {"value": 0})]), f"Spur {s.spur}"
+    add("57 Rest in der Grenze auf Aktiv, Zelle in der Mitte: auf 0, ohne Logbuch", 3, c57, **HEISS, zelle=MITTE, grenze=1800)
+
+    def c58(s):
+        return not s.spur and s.st[GRENZE] == "1800.0", f"Spur {s.spur}"
+    add("58 dasselbe auf Nur beobachten: die Grenze bleibt", 3, c58, stufe="Nur beobachten", pv=4000, zelle=MITTE, grenze=1800)
+
+    def c59(s):
+        return not grenzen(s) and s.st[GRENZE] == "0.0", f"Spur {s.spur}"
+    add("59 Rest in der Grenze, Ladestand 99,6 %: fängt nicht neu an", 3, c59, **dict(HEISS, soc=99.6), zelle=3.46, grenze=1800)
+
+    def c60(s):
+        return (bool(s.errors) and grenzen(s) == [3200, 2600, 2100, 1800, 1800] and s.st[PVL] == "1800.0"), f"Grenzen {grenzen(s)}, Abbrüche {s.errors[:1]}"
+    add("60 letzter Schritt kommt nicht an: noch einmal schreiben, auch bei der Mindestleistung", 5, c60, **HEISS,
+        modbus_verloren=[(119, 122)], ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c61(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("61 Wechselrichter zeigt 200 W mehr als gewollt: nicht noch einmal schreiben", 2, c61, **HEISS, zelle=3.46, grenze=1800,
+        eingriff="on", wr=PVLIM, pvl=2000)
+
+    def c62(s):
+        a = logs(s, "anderweitig umgestellt (auto)") or logs(s, "changed by something else (auto)")
+        return (bool(a) and grenzen(s)[:1] == [3200]), f"Logbuch {s.logbuch}"
+    add("62 Mindestleistung erreicht, Steuermodus steht auf auto: zurücksetzen statt noch einmal schreiben", 2, c62, **HEISS, zelle=3.46,
+        grenze=1800, eingriff="on", pvl=12800)
+
+    def c63(s):
+        w = logs(s, "würde bremsen") or logs(s, "would brake")
+        return len(w) == 4 and not grenzen(s), f"Logbuch {s.logbuch}"
+    add("63 Nur beobachten, die Lade-Grenze begrenzt auf 5 kW: an der Mindestleistung ist Schluss", 5, c63,
+        **dict(HEISS, stufe="Nur beobachten", wr=PVLIM, pvl=5000), ereignisse=[(20, ZMAX, "3.46", None)])
+
+    # ---- Abstand der Schritte und Schlange ----
+    def c64(s):
+        return ([x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"][:3] == [32, 60, 90]), f"Spur {[x[:3] for x in s.spur]}"
+    add("64 Start-Auslöser 5 s nach einem Schritt: kein weiterer Schritt", 2, c64, **HEISS, neustart=[35, 65],
+        ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c65(s):
+        return ([x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"][:2] == [32, 55]), f"Spur {[x[:3] for x in s.spur]}"
+    add("65 Start-Auslöser 25 s nach einem Schritt: senkt", 2, c65, **HEISS, neustart=[55], ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c66(s):
+        return ([x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"][:2] == [62, 90]), f"Spur {[x[:3] for x in s.spur]}"
+    add("66 der Abstand zählt auch ab dem Merker", 2, c66, **HEISS, modbus_verloren=[(29, 31)], neustart=[75],
+        ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c67(s):
+        return (len(s.verworfen) == 1 and s.verworfen[0][0] == B.zeit(123) and len(geloest(s)) == 1), f"verworfen {s.verworfen}"
+    add("67 drei Änderungen während des Lösens: die dritte verfällt", 3, c67, **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "3.30", None), (121, MODUS, "Entladen", U), (122, MODUS, "Automatik", U),
+                    (123, MODUS, "Entladen", U)])
+
+    # ---- 1.x B-196 (1.74.0): Leistungssensor in kW oder MW ----
+    def c68(s):
+        g = grenzen(s)
+        return (g[:4] == [3200, 2600, 2100, 1800] and g[-1] == 12800 and s.st[STM] == "auto"
+                and bool(logs(s, "Ladeleistung 4.0 kW") or logs(s, "charging power 4.0 kW"))), f"Grenzen {g}, Logbuch {s.logbuch[:1]}"
+    add("68 wie 1, Leistungssensor in kW", 6, c68, **HEISS, einheit="kW",
+        ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+
+    def c69(s):
+        g = geloest(s)
+        return (len(g) == 1 and 1300 <= g[0] < 1310 and ruht(s)), f"gelöst {g}, Logbuch {s.logbuch[-1:]}"
+    add("69 kW: „ruhe“ zählt erst ab dem Ende der Ladung", 23, c69, **HEISS, einheit="kW", schwankt=(700, 40),
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)])
+
+    def c70(s):
+        return grenzen(s) == [3200, 2600, 2100, 1800], f"Grenzen {grenzen(s)}"
+    add("70 Leistungssensor in MW", 3, c70, **HEISS, einheit="MW", ereignisse=[(20, ZMAX, "3.46", None)])
+
+    def c71(s):
+        g = geloest(s)
+        return (len(g) == 1 and 1000 <= g[0] < 1010 and ruht(s)), f"gelöst {g}"
+    add("71 Akku-Leistung fehlt 5 Minuten, danach keine Ladung: die 10 Minuten zählen ab dem ersten Wert", 18, c71, **HEISS,
+        leistung_weg=[(100, 400)], schwankt=(100, 40), ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)])
+
+    # ---- Lösen schreibt nur an den Wechselrichter, wenn die Bremse dort noch eingestellt ist ----
+    def c72(s):
+        nach = [x for x in s.spur if x[1] == "dienst" and x[0] > 95 and x[2] in ("number.set_value", "select.select_option")]
+        return (not nach and len(geloest(s)) == 1 and s.st[STM] == "block_discharging" and s.st[EINGRIFF] == "off"
+                and s.st[GRENZE] == "0.0" and not logs(s, "zurück an") and not logs(s, "back to the")), f"danach {nach}, Logbuch {s.logbuch[-1:]}"
+    add("72 Lösen, kurz davor hat jemand „Entladen sperren“ gesetzt: nichts an den Wechselrichter", 3, c72, **LG,
+        ereignisse=[(20, ZMAX, "3.46", None), (95, STM, "block_discharging", LH), (95, ZMAX, "3.30", None)])
+
+    def c73(s):
+        return (not grenzen(s) and len(geloest(s)) == 1 and s.st[STM] == PVLIM and not logs(s, "zurück an") and not logs(s, "back to the")), \
+            f"Logbuch {s.logbuch[-1:]}"
+    add("73 Nur beobachten, die Lade-Grenze begrenzt: beim Lösen kein „zurück an die Lade-Grenze“", 3, c73, **dict(LG, stufe="Nur beobachten"),
+        ereignisse=[(20, ZMAX, "3.46", None), (95, ZMAX, "3.30", None)])
     return R
 
 

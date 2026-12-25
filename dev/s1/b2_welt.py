@@ -674,7 +674,7 @@ class BlueprintAusfuehrer:
                     except Exception:  # noqa: BLE001 – Fehler in der Vorlage: hier wie „falsch“ (der Kern ebenso)
                         v = False
                 else:  # wie HA: nur eine Zahl zählt; ``above``/``below`` als Grenzen ohne Gleichheit
-                    x = _flt(self.welt.st.get(t["entity_id"]), None)
+                    x = _flt(self._zahlenwert(t), None)
                     v = (x is not None and ("above" not in t or x > float(t["above"]))
                          and ("below" not in t or x < float(t["below"])))
                 dauer = sum(int((t.get("for") or {}).get(k, 0)) * n for k, n in (("seconds", 1), ("minutes", 60), ("hours", 3600)))
@@ -704,6 +704,17 @@ class BlueprintAusfuehrer:
             elif t["trigger"] not in ("state", "homeassistant", "event"):
                 raise AssertionError("Auslöser " + t["trigger"])
         return out
+
+    def _zahlenwert(self, t):
+        """Wert eines ``numeric_state``: der Zustand oder (ab 1.74.0) ``value_template`` mit ``state`` als Zustandsobjekt."""
+        e = t["entity_id"]
+        if "value_template" not in t or e not in self.welt.st:
+            return self.welt.st.get(e)
+        try:
+            return self.render(t["value_template"], dict(self.trig_ctx(), state=St(
+                entity_id=e, state=self.welt.st[e], attributes=self.welt.attrs.get(e, {}))))
+        except Exception:  # noqa: BLE001 – wie HA: ein Fehler in der Vorlage löst nicht aus
+            return None
 
     def base_ctx(self, trig):
         ctx = self.g({"trigger": trig})

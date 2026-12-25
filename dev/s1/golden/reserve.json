@@ -8680,7 +8680,7 @@
       1201,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35.8 %, reserve 36 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35.8 %, reserve 36 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -8688,7 +8688,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.8 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.8 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       1500,
@@ -9283,7 +9283,7 @@
       301,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35.5 %, reserve 38 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35.5 %, reserve 38 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -9291,7 +9291,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 38 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 38 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -10533,7 +10533,7 @@
       300,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 2.5 %, reserve 5 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 2.5 %, reserve 5 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -10541,7 +10541,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 2.5 %, reserve 5 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 2.5 %, reserve 5 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -10667,7 +10667,7 @@
       360,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 39 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 39 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -10675,7 +10675,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 39 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 39 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -11491,7 +11491,7 @@
       301,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 44 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 44 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -11499,7 +11499,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 44 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 44 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ]
     ],
     "zustaende": {
@@ -12181,7 +12181,7 @@
       301,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35.5 %, reserve 36 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35.5 %, reserve 36 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -12189,7 +12189,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 36 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       900,
@@ -12295,7 +12295,7 @@
       2101,
       "logbuch",
       "Battery follow-down reserve",
-      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 37 %) – does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35 %, reserve 37 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
       "input_select.akku_reserve_nachfuhren"
      ],
      [
@@ -12303,7 +12303,7 @@
       "meldung",
       "",
       "Battery – follow-down reserve",
-      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 37 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35 %, reserve 37 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
      ],
      [
       2400,
@@ -15994,6 +15994,134 @@
      "input_text.akku_reserve_werte": "{\"m\":0}",
      "number.notstromreserve": "15.0",
      "sensor.byd_soc": "33.4",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "136 Entlädt trotz Reserve: Logbuch und Meldung nennen den Sensor „Ladestand“ (“State of charge”)",
+   "minuten": 7,
+   "welt": {
+    "soc": "35.5",
+    "res": "39.0",
+    "werte": "{\"m\":0}",
+    "merker": "{\"m\":\"a\",\"v\":40,\"g\":39,\"s\":1796825100,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":[30,36.5,1]}"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796825100,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":[90,35.5,2]}"
+      }
+     ],
+     [
+      301,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "senkt Reserve 39 → 38 % · Ladestand 35,5 %",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      301,
+      "logbuch",
+      "Akku Reserve nachführen",
+      "Achtung: Der Akku entlädt trotz Reserve weiter (Ladestand 35,5 %, Reserve 38 %) – hält der Wechselrichter diese Reserve? Steht als „Ladestand“ der Sensor, mit dem er rechnet?",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      301,
+      "meldung",
+      "",
+      "Akku – Reserve nachführen",
+      "Achtung: Der Akku entlädt weiter, obwohl die Reserve ihn halten soll (Ladestand 35,5 %, Reserve 38 %, Startwert 40 %). So schnell sinkt er durch den Eigenverbrauch des BMS nicht. Bitte prüfen: Hält der Wechselrichter diese Reserve (Fronius: Ist Notstrom eingerichtet)? Ist als „Ladestand“ der Sensor eingetragen, mit dem der Wechselrichter rechnet? Ändert eine andere Automation die Reserve oder die Speichersteuerung? Die Reserve wird bis zur Untergrenze 5 % weiter mitgesenkt."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796825100,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":[90,35.5,2]}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "35.5",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.notstromreserve",
+      {
+       "value": 38
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_reserve_merker",
+      {
+       "value": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796825100,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":[90,35.5,2]}"
+      }
+     ],
+     [
+      301,
+      "logbuch",
+      "Battery follow-down reserve",
+      "lowers reserve 39 → 38 % · state of charge 35.5 %",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      301,
+      "logbuch",
+      "Battery follow-down reserve",
+      "Warning: the battery keeps discharging despite the reserve (state of charge 35.5 %, reserve 38 %) – does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
+      "input_select.akku_reserve_nachfuhren"
+     ],
+     [
+      301,
+      "meldung",
+      "",
+      "Battery – follow-down reserve",
+      "Warning: the battery keeps discharging although the reserve should hold it (state of charge 35.5 %, reserve 38 %, start value 40 %). The BMS's own consumption does not lower it this fast. Please check: does the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does another automation change the reserve or the storage control? The reserve is still lowered down to the lower limit of 5 %."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_reserve_start": "40.0",
+     "input_number.akku_reserve_untergrenze": "5.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_text.akku_entlade_bremse_merker": "",
+     "input_text.akku_reserve_merker": "{\"m\":\"a\",\"v\":40,\"g\":38,\"s\":1796825100,\"q\":38.5,\"i\":0,\"lt\":0,\"ht\":0,\"f\":0,\"n\":0,\"w\":[90,35.5,2]}",
+     "input_text.akku_reserve_werte": "{\"m\":0}",
+     "number.notstromreserve": "38.0",
+     "sensor.byd_soc": "35.5",
      "sensor.netzstatus": "on_grid"
     }
    }

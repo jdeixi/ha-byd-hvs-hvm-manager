@@ -151,7 +151,7 @@
       },
       "steuerung": {
         "title": "Batterijbesturing",
-        "description": "De basis van de besturing: **Automatisch**, **Laden uit net** en **Ontladen** via de integratie fronius_modbus. Als het doel is bereikt of na de maximale duur gaat ze vanzelf terug naar Automatisch. Elke 5 minuten controleert ze of de omvormer doet wat hij moet doen.\n\n**Nieuw hier?** Maak eerst de helpers aan: dashboard “BYD-batterij” → tabblad “Sturing” → **Bekijken** → **Aanmaken**. Kies daarna hier opslagregelmodus, netlaadvermogen en netontlaadvermogen en zet de stand op **Actief**.\n\n**Kostal of SMA (test):** De drie velden zijn al ingevuld met de entiteiten van 2.0. Bij **Observeren** toont het logboek wat 2.0 zou schrijven. **Actief** is nieuw en kan pas na de apparaattest en met de vinkjes in het dialoogvenster “Kostal aansturen” of “SMA aansturen”.\n\n**Observeren** verandert niets. In het logboek staat wat de besturing zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery control” uit staat. Nog aan: {alte}. Je oude instellingen zijn al ingevuld.",
+        "description": "De basis van de besturing: **Automatisch**, **Laden uit net** en **Ontladen** via de integratie fronius_modbus. Als het doel is bereikt of na de maximale duur gaat ze vanzelf terug naar Automatisch. Elke 5 minuten controleert ze of de omvormer doet wat hij moet doen.\n\n**Nieuw hier?** Maak eerst de helpers aan: dashboard “BYD-batterij” → tabblad “Besturing” → **Bekijken** → **Aanmaken**. Kies daarna hier opslagregelmodus, netlaadvermogen en netontlaadvermogen en zet de stand op **Actief**.\n\n**Kostal of SMA (test):** De drie velden zijn al ingevuld met de entiteiten van 2.0. Bij **Observeren** toont het logboek wat 2.0 zou schrijven. **Actief** is nieuw en kan pas na de apparaattest en met de vinkjes in het dialoogvenster “Kostal aansturen” of “SMA aansturen”.\n\n**Observeren** verandert niets. In het logboek staat wat de besturing zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery control” uit staat. Nog aan: {alte}. Je oude instellingen zijn al ingevuld.",
         "data": {
           "steuerung_stufe": "Stand",
           "steuerung_ziel": "Melding sturen naar"
@@ -225,7 +225,7 @@
               "lh_vorher": "Onthouden waarde van de noodstroomreserve",
               "lh_ladesperre": "Schakelaar “Laadblokkade”",
               "lh_werte": "Fijnafstelling (tekst)",
-              "lh_leistung": "Batterijvermogen (W)"
+              "lh_leistung": "Batterijvermogen (W of kW)"
             },
             "data_description": {
               "lh_reserve": "Getalentiteit “Backup reserve” van fronius_modbus (webtoegang) – niet “Modbus storage reserve” en niet “SoC Minimum (Web API)”.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Remmen",
-        "description": "Drie functies, elk met een eigen stand:\n\n**Laadrem:** Stijgt de hoogste cel bij het laden boven de startwaarde, dan verlaagt de rem het PV-laadvermogen naar 80 % en elke 30 seconden verder, nooit onder het minimale vermogen. De rem geeft de batterij weer vrij als de cel onder de vrijgavewaarde zakt of als de batterij vol is of niet meer laadt.\n\n**Ontlaadrem:** Ligt de laagste cel bij het ontladen een minuut lang onder de drempel, dan verhoogt de rem de noodstroomreserve naar de huidige laadtoestand. Zo ontlaadt de batterij niet verder. Stijgt de laadtoestand 3 punten boven deze reserve of valt de stroom uit, dan komt de oude reserve terug. Om de paar dagen mag de batterij één keer leeglopen, zodat het BMS kan kalibreren.\n\n**Laadgrens:** De batterij laadt uit PV hoogstens met het vermogen uit de kaart, vanaf een bepaalde laadtoestand of altijd (standaard 5 kW vanaf 80 %). De laadrem heeft voorrang.\n\n**Eerst instellen:** “Batterijbesturing”. Alle drie geven de batterij ook vrij als de batterijmodus niet op “Automatisch” staat.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: Laadrem {alte_lb} · Ontlaadrem {alte_eb} · Laadgrens {alte_lg}.",
+        "description": "Drie functies, elk met een eigen stand:\n\n**Laadrem:** Stijgt de hoogste cel bij het laden boven de startwaarde, dan verlaagt de rem het PV-laadvermogen naar 80 % en elke 30 seconden verder, nooit onder het minimale vermogen. De rem geeft de batterij weer vrij als de cel onder de vrijgavewaarde zakt of als de batterij 10 minuten niet heeft geladen. Bij een korte wolk blijft de rem actief.\n\n**Ontlaadrem:** Ligt de laagste cel bij het ontladen een minuut lang onder de drempel, dan verhoogt de rem de noodstroomreserve naar de huidige laadtoestand. Zo ontlaadt de batterij niet verder. Stijgt de laadtoestand 3 punten boven deze reserve of valt de stroom uit, dan komt de oude reserve terug. Om de paar dagen mag de batterij één keer leeglopen, zodat het BMS kan kalibreren.\n\n**Laadgrens:** De batterij laadt uit PV hoogstens met het vermogen uit de kaart, vanaf een bepaalde laadtoestand of altijd (standaard 5 kW vanaf 80 %). De laadrem heeft voorrang.\n\n**Eerst instellen:** “Batterijbesturing”. Alle drie geven de batterij ook vrij als de batterijmodus niet op “Automatisch” staat.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: Laadrem {alte_lb} · Ontlaadrem {alte_eb} · Laadgrens {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Laadrem",
@@ -588,7 +588,7 @@
             "name": "Net",
             "data": {
               "sp_zaehler": "Meter netafname",
-              "sp_netzleistung": "Netvermogen nu (W)"
+              "sp_netzleistung": "Netvermogen nu (W of kW)"
             },
             "data_description": {
               "sp_zaehler": "Telt steeds verder op (kWh, MWh of Wh), bijv. van de Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Batterij, omvormer en helpers",
             "data": {
-              "kh_leistung": "Batterijvermogen (W)",
+              "kh_leistung": "Batterijvermogen (W of kW)",
               "kh_zelle_min": "Laagste celspanning (V)",
               "kh_spannung": "Batterijspanning (V)",
               "kh_tuerme": "Aantal torens",
@@ -870,7 +870,7 @@
               "wb_merker": "Markering “Weekrapport” (intern)",
               "wb_kal": "Laatste kalibratie van het BMS (optioneel)",
               "wb_stufen": "Standen van de functies",
-              "wb_pv": "PV-vermogen (W, optioneel)",
+              "wb_pv": "PV-vermogen (W of kW, optioneel)",
               "wb_preis": "Stroomprijs voor afname (optioneel)"
             },
             "data_description": {

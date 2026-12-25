@@ -236,6 +236,8 @@ M = [
  ('"leck_log": "Achtung: Der Akku entlädt trotz Reserve weiter (Ladestand {soc}, Reserve {res} %)', '"leck_log": "Achtung: Der Akku entlädt trotz Reserve weiter (Ladestand {soc})'),
  ('So schnell sinkt er durch den Eigenverbrauch des BMS nicht. ', ''),
  ('to the lower limit of {unter} %.', 'to the lower limit.'),
+ ('Is the sensor entered as “State of charge” the one', 'Is the sensor entered as “state of charge” the one'),  # 1.x 1.75.0 (B-208)
+ ('Is the “State of charge” sensor the one', 'Is the “state of charge” sensor the one'),
  ('"titel": "Battery – follow-down reserve"', '"titel": "Battery"'),
  ('"aus_ok": "ausgeschaltet · Reserve wieder {z} %{vorher} · Ladestand {soc}"', '"aus_ok": "ausgeschaltet · Reserve wieder {z} % · Ladestand {soc}"'),
  ('"ein": "{wer} · Reserve {res} %, Startwert {start} %, Untergrenze {unter} % · Ladestand {soc}"', '"ein": "{wer} · Reserve {res} %, Startwert {start} % · Ladestand {soc}"'),

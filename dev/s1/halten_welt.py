@@ -19,6 +19,17 @@ Vorlagen-Auslöser, der beim Einhängen (Start, Neustart) schon wahr ist, löst 
 
 Zusatz für B-085 (1.45.1): ``web_dauer`` – Sekunden, bis ein angenommenes Schreiben der Notstromreserve wirkt (der
 Web-Zugang ist langsam). Vorgabe 0 wie bisher: sofort.
+
+Zusatz für 1.75.1 (B-183, B-184, B-187, B-196):
+- Jede Änderung trägt einen **Kontext** mit Kennung, jeder Lauf hat einen eigenen. Was der Blueprint über ``this`` sieht (Kontext der
+  Automation: der zuletzt ausgelöste Lauf, höchstens 5 s über dessen Ende hinaus; ``current``: laufende und wartende Läufe), ist wie in
+  der ``Sim`` von 1.x nachgebaut. Der Kern-Ausführer kennt wie der Treiber in 2.0 die Kennungen seiner eigenen Läufe.
+- Der Benutzer eines Ereignisses darf ``(Benutzer, parent_id[, Kennung])`` sein: ``(None, "knopf")`` ist eine andere Automation, mit
+  gleicher Kennung mehrmals derselbe Lauf von ihr.
+- ``einheit``: Einheit der Akku-Leistung („kW“ liefert ein Tausendstel). ``flackert``: ``("vorher" | "nachher", Sekunden)`` – der
+  Steuermodus ist bei jedem Schreiben kurz „unavailable“, bevor bzw. nachdem er den neuen Wert zeigt. ``direkt_dauer``: Sekunden, bis die
+  direkte Sperre der Akku-Steuerung ankommt (Schreibbefehle danach warten so lange). ``steuerung_verloren``: Zeiträume, in denen
+  Schreibbefehle der Akku-Steuerung verloren gehen. ``meldung_dauer``: Sekunden, die der Meldedienst braucht (der Lauf wartet darauf).
 """
 from __future__ import annotations
 
@@ -71,8 +82,12 @@ def _text(t):
 class Welt:
     def __init__(self, aus, soc, reserve=5, ziel=50, storage=STM, modus="Automatik", user_events=(), modbus_tot=(), lehnt_ab=None,
                  standard_meldung=False, eingaben=None, werte=None, web_tot=(), neustart=(), modbus_verloren=(), rueckfall=None,
-                 bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False, web_dauer=0):
+                 bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False, web_dauer=0,
+                 einheit=None, flackert=None, direkt_dauer=1, steuerung_verloren=(), meldung_dauer=0):
         self.now, self.soc = T0, soc
+        self.ids = 0
+        self.einheit, self.flackert, self.direkt_dauer, self.meldung_dauer = einheit, flackert, direkt_dauer, meldung_dauer
+        self.steuerung_verloren = [(_zeit(a), _zeit(b)) for a, b in steuerung_verloren]
         self.web_dauer, self.web_offen = web_dauer, []
         self.web_tot = [(_zeit(a), _zeit(b)) for a, b in web_tot]
         self.neustart = [_zeit(t) for t in neustart]
@@ -103,6 +118,8 @@ class Welt:
         self.set_dt(BIS, T0 - timedelta(hours=8), init=True)
         if werte is not None:
             self.st[WERTE] = werte
+        if einheit is not None:
+            self.attrs[POWER] = {"unit_of_measurement": einheit}
         self.update_soc()
         self.peak = soc
         self.tief = soc
@@ -110,18 +127,22 @@ class Welt:
         aus.binden(self, storage=storage, standard_meldung=standard_meldung, eingaben=dict(eingaben or {}))
 
     # ---- Zustände ----
-    def set(self, e, v, user, init=False, parent=None):
+    def neue_id(self):
+        self.ids += 1
+        return f"k{self.ids}"
+
+    def set(self, e, v, user, init=False, parent=None, cid=None):
         old = self.st.get(e)
         self.st[e] = str(v)
         if init or old != str(v):
             self.changed[e] = self.now
-            self.ctx[e] = (user, parent)
+            self.ctx[e] = St(id=cid or self.neue_id(), user_id=user, parent_id=parent)
         if not init and old != str(v):
             self.on_state(e, old, str(v), user, parent)
 
-    def set_dt(self, e, dt, init=False, user=None, parent=None):
+    def set_dt(self, e, dt, init=False, user=None, parent=None, cid=None):
         self.attrs[e] = {"timestamp": dt.timestamp()}
-        self.set(e, dt.strftime("%Y-%m-%d %H:%M:%S"), user, init=init, parent=parent)
+        self.set(e, dt.strftime("%Y-%m-%d %H:%M:%S"), user, init=init, parent=parent, cid=cid)
 
     def update_soc(self):
         self.st[SOC] = f"{self.soc:.1f}"
@@ -139,16 +160,17 @@ class Welt:
     def zeit(self):
         return int((self.now - T0).total_seconds())
 
-    def dienst(self, a, ent, data):
+    def dienst(self, a, ent, data, cid=None):
+        """``cid``: Kennung des Laufs, der den Dienst ruft (sein Kontext)."""
         self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
         try:
-            self._dienst(a, ent, data)
+            self._dienst(a, ent, data, cid)
         except AssertionError:
             raise
         except Exception as e:  # noqa: BLE001 – wie HA: Fehler des Dienstes
             raise DienstFehler(f"{type(e).__name__}: {e}") from e
 
-    def _dienst(self, a, ent, data):
+    def _dienst(self, a, ent, data, cid):
         if a == "number.set_value" and ent == RES and (
                 (self.lehnt_ab is not None and float(data["value"]) >= self.lehnt_ab) or any(x <= self.now < y for x, y in self.web_tot)):
             self.abgelehnt.append((self.now, int(float(data["value"]))))
@@ -157,13 +179,13 @@ class Welt:
         elif a == "number.set_value" and ent == RES:  # Web-Zugang: stört Modbus
             self.web.append((self.now, int(float(data["value"]))))
             self.stoer_bis = self.now + timedelta(seconds=STOER)
-            self.set(ent, int(float(data["value"])), None, parent="lh")
+            self.set(ent, int(float(data["value"])), None, parent="lh", cid=cid)
         elif a in ("input_select.select_option", "input_number.set_value"):
-            self.set(ent, data.get("option", data.get("value")), None, parent="lh")
+            self.set(ent, data.get("option", data.get("value")), None, parent="lh", cid=cid)
         elif a in ("input_boolean.turn_off", "input_boolean.turn_on"):
-            self.set(ent, "on" if a.endswith("on") else "off", None, parent="lh")
+            self.set(ent, "on" if a.endswith("on") else "off", None, parent="lh", cid=cid)
         elif a == "input_datetime.set_datetime":
-            self.set_dt(ent, datetime.fromtimestamp(float(data["timestamp"]), timezone.utc), parent="lh")
+            self.set_dt(ent, datetime.fromtimestamp(float(data["timestamp"]), timezone.utc), parent="lh", cid=cid)
         elif a == "select.select_option":
             assert ent == STM, f"select.select_option auf {ent!r}"
             self.lh_modbus.append((self.now, data["option"]))
@@ -204,14 +226,29 @@ class Welt:
             self.stoer_bis = self.now + timedelta(seconds=STOER)
             self.set(RES, v, None, parent="lh")
         tot = any(a <= self.now < b for a, b in self.modbus_tot)
+        geschrieben = False
         for p in [p for p in self.pending if p[0] <= self.now]:
             if tot or self.now < self.stoer_bis:
                 continue
+            if self.direkt_dauer > 1 and p[1] == "steuermodus":
+                if geschrieben or any(q[1] == "steuermodus" and q[0] > self.now for q in self.pending[:self.pending.index(p)]):
+                    continue  # die direkte Sperre ist noch unterwegs, spätere Schreibbefehle warten dahinter, einer nach dem anderen
+                geschrieben = True
             self.pending.remove(p)
             wer = p[3] if len(p) > 3 else "steuerung"
+            if p[1] == "steuermodus" and wer == "steuerung" and any(a <= self.now < b for a, b in self.steuerung_verloren):
+                continue
             self.modbus.append((p[0], self.now, f"{p[1]}={p[2]}" + ("" if wer == "steuerung" else f" ({wer})")))
             if p[1] == "steuermodus":
-                self.set(STM, self.anzeige.get(p[2], p[2]) if wer == "lh" else p[2], None, parent=wer)
+                zeigt = self.anzeige.get(p[2], p[2]) if wer == "lh" else p[2]
+                if self.flackert and self.flackert[0] == "vorher":
+                    self.set(STM, "unavailable", None, parent=wer)
+                    self.pending.append([self.now + timedelta(seconds=self.flackert[1]), "zeigt", zeigt, wer])
+                else:
+                    self.set(STM, zeigt, None, parent=wer)
+                    if self.flackert:
+                        self.pending.append([self.now + timedelta(seconds=1), "zeigt", "unavailable", wer])
+                        self.pending.append([self.now + timedelta(seconds=1 + self.flackert[1]), "zeigt", zeigt, wer])
                 self.sperre = p[2] == "block_discharging"
                 self.out = 0 if p[2] in ("block_discharging", "charge_from_grid") else 100
                 if p[2] == "auto" and wer != "lh":
@@ -219,6 +256,8 @@ class Welt:
             elif p[1] == "reset":
                 self.sperre = False
                 self.out = 100
+            elif p[1] == "zeigt":
+                self.set(STM, p[2], None, parent=wer)
             elif p[1] == "merker":
                 self.set(p[2], p[3 + 1], None, parent=wer)
         if self.rueckfall and self.now == self.rueckfall[0] and self.sperre:
@@ -239,7 +278,7 @@ class Welt:
             if (self.direkt and self.direkt_seit is None and halten and self.st.get(BREMSE) != "on" and self.st[STM] not in ("unavailable", "unknown")
                     and "block_discharging" in self.attrs[STM]["options"]):
                 self.direkt_seit = self.now
-                self.pending.append([self.now + timedelta(seconds=1), "steuermodus", "block_discharging"])
+                self.pending.append([self.now + timedelta(seconds=self.direkt_dauer), "steuermodus", "block_discharging"])
             elif (self.direkt_seit is None or self.st[STM] == "block_discharging" or not halten
                   or self.now - self.direkt_seit >= timedelta(seconds=60)):
                 self.direkt_seit = None
@@ -252,7 +291,8 @@ class Welt:
             self.soc = max(res, self.soc - 2500 / 3600 / 128)
         elif self.soc > res and not self.sperre:
             self.soc = max(res, self.soc - 400 / 3600 / 128)
-        self.st[POWER] = "-2500" if mode == "charge_from_grid" else "2500" if mode == "discharge_to_grid" else "400" if self.soc > res and not self.sperre else "0"
+        p = "-2500" if mode == "charge_from_grid" else "2500" if mode == "discharge_to_grid" else "400" if self.soc > res and not self.sperre else "0"
+        self.st[POWER] = str(float(p) / 1000) if self.einheit == "kW" else p
         self.tief = min(self.tief, self.soc)
         self.peak = max(self.peak, self.soc)
         self.update_soc()
@@ -262,13 +302,13 @@ class Welt:
         self.now += timedelta(seconds=1)
         self.wechselrichter()
         for t, e, v, u in [x for x in self.user_events if x[0] == self.now]:
-            u, parent = tuple(u) if isinstance(u, (tuple, list)) else (u, None)  # (None, "knopf"): von einer Automation geschaltet
+            u, parent, cid = (*u, None)[:3] if isinstance(u, (tuple, list)) else (u, None, None)  # (None, "knopf"[, "x"]): eine Automation
             if e == BIS:
-                self.set_dt(e, v, user=u)
+                self.set_dt(e, v, user=u, parent=parent, cid=cid)
             else:
                 if e == STM:
                     self.sperre = v == "block_discharging"
-                self.set(e, v, u, parent=parent)
+                self.set(e, v, u, parent=parent, cid=cid)
         if any(a <= self.now < b for a, b in self.ha_aus):
             self.queue, self.cur = [], None
             self.aus.ha_aus()
@@ -290,6 +330,7 @@ class Welt:
             except Exception as e:  # noqa: BLE001 – wie HA: der Lauf bricht ab
                 self.abbruch(f"{type(e).__name__}: {e}")
                 self.cur = None
+            self.aus.lauf_aus()
 
     def ende(self):
         return {"zustaende": {k: self.st[k] for k in sorted(self.st)}, "soc": round(self.soc, 3), "spitze": round(self.peak, 3),
@@ -322,6 +363,16 @@ class KernWelt:
     def person(self, user_id):
         return None
 
+    # ---- wie die Welt des Treibers in halten.py ----
+    def kontext(self, e):
+        return self.w.ctx[e].id if e in self.w.ctx else None
+
+    def eigen(self, kontext):
+        return kontext in self.w.aus.eigene
+
+    def laeuft(self):
+        return bool(self.w.queue) or self.w.cur is not None
+
 
 class KernAusfuehrer:
     def __init__(self, sprache="de"):
@@ -329,6 +380,7 @@ class KernAusfuehrer:
 
     def binden(self, welt, storage, standard_meldung, eingaben):
         self.welt, self.kw = welt, KernWelt(welt)
+        self.eigene = set()  # Kennungen der eigenen Läufe
         self.standard = standard_meldung
         e = eingaben
         rollen = LH.HaltenRollen(halten=HOLD, bis=BIS, vorher=VORHER, modus=MODUS, ziel=ZIEL, soc=SOC, reserve=RES,
@@ -357,6 +409,9 @@ class KernAusfuehrer:
 
     def ha_aus(self):
         self.tpl_prev = {}
+
+    def lauf_aus(self):
+        pass
 
     def takt(self, prev):
         now, out = self.welt.now, []
@@ -388,6 +443,8 @@ class KernAusfuehrer:
 
     def lauf(self, a):
         gen = self.kern.lauf(self.kw, a)
+        cid = self.welt.neue_id()
+        self.eigene.add(cid)
         wert = None
         while True:
             try:
@@ -397,7 +454,7 @@ class KernAusfuehrer:
             wert = None
             if isinstance(req, A.Aufruf):
                 try:
-                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten))
+                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten), cid)
                     wert = True
                 except DienstFehler as e:
                     if not req.weiter:
@@ -419,6 +476,8 @@ class KernAusfuehrer:
                     self.welt.melde(None, "akku_laden_halten_fehler" if req.anlass == "fehler" else "akku_laden_halten", req.titel, req.text)
                 else:
                     self.welt.melde(req.anlass, None, req.titel, req.text, req.knoepfe, req.link)
+                for _ in range(self.welt.meldung_dauer):
+                    yield 1
             elif isinstance(req, A.Logbuch):
                 self.welt.log(req.name, req.text, req.entity_id)
             else:
@@ -523,6 +582,7 @@ class BlueprintAusfuehrer:
         d.update(eingaben)
         self.BLUE = self._resolve({k: v for k, v in self.D.items() if k != "blueprint"}, d)
         self.tpl_prev = {}
+        self.this_ctx, self.this_seit = {"id": "start", "parent_id": None, "user_id": None}, welt.now - timedelta(hours=1)
 
     def _resolve(self, x, inputs):
         if isinstance(x, dict) and "__input__" in x:
@@ -547,7 +607,7 @@ class BlueprintAusfuehrer:
                 return w.st.get(gueltig(e), "unknown")
 
             def __getitem__(self, e):
-                return St(state=w.st[e], last_changed=w.changed[e]) if gueltig(e) in w.st else None
+                return St(state=w.st[e], last_changed=w.changed.get(e, w.now), context=w.ctx.get(e)) if gueltig(e) in w.st else None
 
         g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e)) == v, state_attr=lambda e, a: w.attrs.get(gueltig(e), {}).get(a),
                  now=lambda: w.now, timedelta=timedelta, none=None,
@@ -565,13 +625,23 @@ class BlueprintAusfuehrer:
     def _fire(self, trig):
         ctx = self.base_ctx(trig)
         if all(self.cond(c, ctx) for c in self.BLUE.get("conditions") or []):
+            # Jeder Lauf hat einen eigenen Kontext, die Automation (``this``) zeigt den des zuletzt ausgelösten
+            to = trig.get("to_state")
+            ctx["_lauf"] = self.welt.neue_id()
+            self.this_ctx = {"id": ctx["_lauf"], "parent_id": to.context.id if to is not None else None, "user_id": None}
+            self.this_seit = self.welt.now
             return [(trig, ctx)]
         return []
+
+    def lauf_aus(self):
+        """Der Kontext gilt 5 s: Endet ein Lauf später, bekommt die Automation dabei einen neuen."""
+        if self.welt.now - self.this_seit > timedelta(seconds=5):
+            self.this_ctx = {"id": self.welt.neue_id(), "parent_id": None, "user_id": None}
 
     def auf_zustand(self, e, old, new, user, parent):
         out = []
         # last_changed: Zeit der Änderung (ab 1.44.6 im Blueprint gelesen, B-079)
-        to = St(state=new, name=e, context=St(user_id=user, parent_id=parent), last_changed=self.welt.now)
+        to = St(state=new, name=e, context=self.welt.ctx[e], last_changed=self.welt.now)
         for t in self.BLUE["triggers"]:
             if t["trigger"] != "state":
                 continue
@@ -589,6 +659,7 @@ class BlueprintAusfuehrer:
 
     def ha_aus(self):
         self.tpl_prev = {}
+        self.this_ctx = {"id": self.welt.neue_id(), "parent_id": None, "user_id": None}
 
     def trig_ctx(self):
         ctx = self.g({})
@@ -620,13 +691,14 @@ class BlueprintAusfuehrer:
             elif t["trigger"] == "time_pattern":
                 m = int(str(t["minutes"]).strip("/"))
                 if now.second == 0 and now.minute % m == 0:
-                    out += self._fire({"id": t["id"]})
+                    out += self._fire({"id": t["id"], "now": now})
             elif t["trigger"] == "homeassistant" and now in self.welt.neustart:
                 out += self._fire({"id": t["id"]})
         return out
 
     def base_ctx(self, trig):
-        ctx = self.g({"trigger": trig})
+        laeufe = len(self.welt.queue) + (self.welt.cur is not None)
+        ctx = self.g({"trigger": trig, "this": {"context": dict(self.this_ctx), "attributes": {"current": laeufe}}})
         for part in ("trigger_variables", "variables"):
             for k, v in self.BLUE.get(part, {}).items():
                 ctx[k] = self.render(v, ctx) if isinstance(v, str) else v
@@ -681,8 +753,7 @@ class BlueprintAusfuehrer:
                 for _ in range(int(float(self.render(step["delay"]["seconds"], ctx)))):
                     yield 1
             elif "wait_template" in step:
-                h, m, s = (int(x) for x in step["timeout"].split(":"))
-                for _ in range(h * 3600 + m * 60 + s):
+                for _ in range(self.dauer(step["timeout"], ctx)):
                     if self.render(step["wait_template"], ctx) is True:
                         break
                     yield 1
@@ -696,8 +767,16 @@ class BlueprintAusfuehrer:
                         self.welt.fehlversuch(str(e))
                 else:
                     self.action(step, ctx)
+                if step["action"] == "notify.handy":
+                    for _ in range(self.welt.meldung_dauer):
+                        yield 1
             else:
                 raise AssertionError("unbekannter Schritt " + str(step))
+
+    def dauer(self, t, ctx):
+        """„00:02:00“ oder eine Vorlage, die Sekunden ergibt."""
+        t = str(self.render(t, ctx))
+        return int(sum(int(x) * n for x, n in zip(t.split(":"), (3600, 60, 1)))) if ":" in t else int(float(t))
 
     def action(self, step, ctx):
         a = step["action"]
@@ -710,4 +789,4 @@ class BlueprintAusfuehrer:
         elif a == "persistent_notification.create":
             self.welt.melde(None, data.get("notification_id"), data.get("title"), data.get("message"))
         else:
-            self.welt.dienst(a, ent, data)
+            self.welt.dienst(a, ent, data, ctx.get("_lauf"))

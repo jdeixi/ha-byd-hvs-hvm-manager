@@ -3,19 +3,20 @@
 // Prüft: Stufe aus tut nichts, Dialog „Vollladen“ (Prüfzeit, Werte), Probelauf „Nur beobachten“ (alles nur „würde“, die
 // Helfer bleiben), ganzer Ablauf aktiv (Ziel 100 %, Leistung und Höchstdauer gemerkt und gesetzt, „Laden aus Netz“,
 // höchste Zelle hoch → Endleistung, „voll“ → Automatik, Werte zurück, Push „beendet“), „alle 1 Tag“ nach eigener Ladung
-// startet und nach einem Fehlversuch nicht (1.x B-155, Z-080), „Nur erinnern“, Vorankündigung,
+// startet und nach einem Fehlversuch nicht (1.x B-155, Z-080), Laden & Halten endet erst nach der Prüfzeit (1.x B-189, Z-142),
+// „Nur erinnern“, Vorankündigung,
 // mit Link und Knöpfen (Baustein 5): Vorankündigung trägt „Heute nicht“ und die Seite, der Knopf setzt aus;
 // 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
 // Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
 // Logbuch, gleiche Pushes wie 2.0. Die Akku-Steuerung ist aus (der Wächter stellt nur ihre Helfer); „Laden aus Netz“ endet
-// hier durch den Wächter selbst. Dauert etwa 25 Minuten (Prüfzeit zur vollen Minute, Auslöser nach 60 s und 120 s).
+// hier durch den Wächter selbst. Dauert etwa 30 Minuten (Prüfzeit zur vollen Minute, Auslöser nach 60 s und 120 s).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "65ece47"; // v1.44.5
+const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -201,7 +202,7 @@ check("Start: Merker {z: 80, p: 2000, d: 2, t, ps: 1500, ds: 10}", m && m.z === 
 const p4a = await pushes();
 check("Push „Akku – Vollladen“: seit 20 Tagen, etwa 1.3 kWh, 1500 W, höchstens 10 h, Endleistung 500 W",
   p4a.length === 1 && p4a[0].title === "Akku – Vollladen" && p4a[0].message === "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – "
-  + "etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Ab 500 W Endleistung, sobald die höchste Zelle hoch steigt.", J(p4a));
+  + "etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Nur noch 500 W, sobald die Spannung der höchsten Zelle hoch steigt.", J(p4a));
 await zelle(3.47);
 check("höchste Zelle 3.47 V: Leistung 500 W", (await bis(async () => (await wert(LEISTUNG)) === "500.0", 90000)) !== null, await wert(LEISTUNG));
 await nachbau({ soc: 100 });
@@ -259,6 +260,27 @@ check("Fehlversuch gestern: nicht gestartet, kein Push", (await wert(MODUS)) ===
   && (await pushes()).length === 0, J(await helferWerte()));
 await ruhe();
 await tageMin(7);
+
+// ---- 4d) 1.x B-189: Laden & Halten endet erst kurz nach der Prüfzeit → wartet, startet 6 s danach, Versuch ab der Prüfzeit ----
+await svc("input_boolean", "turn_on", { entity_id: HALTEN });
+pz = await pruefzeit();
+const p4d = await pruefTs(pz);
+const t4d = await haJetzt();
+check("Halten läuft: Dialog aktiv", (await vollladen("aktiv", pz)).type === "create_entry");
+await sleep(Math.max(0, p4d * 1000 - Date.now()) + 15000);
+check("Halten läuft 15 s nach der Prüfzeit noch: nicht gestartet, noch keine Zeile", (await wert(MODUS)) === "Automatik"
+  && (await wert(EINGRIFF)) === "off" && vlZeilen(await logbuch(t4d)).length === 0, J({ ...(await helferWerte()), log: vlZeilen(await logbuch(t4d)) }));
+const aus4d = Date.now();
+await svc("input_boolean", "turn_off", { entity_id: HALTEN });
+check("Halten aus: startet", (await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 60000)) !== null,
+  J(await helferWerte()));
+check("Halten aus: startet frühestens 6 s danach", Date.now() - aus4d >= 5900, `${Date.now() - aus4d} ms`);
+m = await merker();
+check("Halten aus: Versuch zählt ab der Prüfzeit", m && m.t >= p4d && m.t <= p4d + 5, J({ t: m?.t, pruefzeit: p4d }));
+await nachbau({ soc: 100 });
+check("nach dem Warten: voll, Werte zurück", (await bis(async () => J(await helferWerte())
+  === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000)) !== null, J(await helferWerte()));
+await ruhe();
 
 // ---- 5) Stufen-Helfer „Nur erinnern“: nur ein Push ----
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Nur erinnern" });

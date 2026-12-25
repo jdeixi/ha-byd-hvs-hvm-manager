@@ -5823,6 +5823,263 @@
      "sensor.netzleistung": "800.0"
     }
    }
+  },
+  {
+   "name": "57 Netzleistung in kW: wie 19",
+   "minuten": 12,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "p_einheit": "kW",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "1.9"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "1.9"
+    }
+   }
+  },
+  {
+   "name": "58 Netzleistung in MW: wie 19",
+   "minuten": 12,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "p_einheit": "MW",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "0.0019"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "0.0019"
+    }
+   }
+  },
+  {
+   "name": "59 Netzleistung „nan“: nichts",
+   "minuten": 6,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "nl": "2500.0",
+    "p_text": "nan",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345733.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2500.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.008",
+     "sensor.netzleistung": "nan"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345733.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2500.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.008",
+     "sensor.netzleistung": "nan"
+    }
+   }
   }
  ]
 }

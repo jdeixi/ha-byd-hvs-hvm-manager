@@ -67,7 +67,11 @@ M = [
   'elif (halten == "on" and (stufe != AKTIV or m_t not in [f[0] for f in fenster]) and jetzt < m_e'),
  ('                  and ganz(bis_attr, 0) == m_e):', '                  ):'),
  ('yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": jetzt})', 'yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": jetzt + 1})'),
- ('grund = t["stufe"].format(stufe=stufe) if stufe != AKTIV else t["geaendert"]', 'grund = t["geaendert"]'),
+ ('grund = t["stufe"].format(stufe=helferwert(stufe, self.e.sprache)) if stufe != AKTIV else t["geaendert"]', 'grund = t["geaendert"]'),
+ # 1.x 1.75.0 (B-208): Akku-Modus und Stufe im englischen Text englisch
+ ('grund = t["stufe"].format(stufe=helferwert(stufe, self.e.sprache))', 'grund = t["stufe"].format(stufe=stufe)'),
+ ('t["gruende"]["modus"].format(\n                    modus=helferwert(modus, self.e.sprache))', 't["gruende"]["modus"].format(modus=modus)'),
+ ('t["gruende"].get(grund, "").format(modus=helferwert(modus, self.e.sprache))', 't["gruende"].get(grund, "").format(modus=modus)'),
  ('elif halten == "on" and m_e + 600 <= jetzt < m_e + 660 and zahl(bis_attr, 0) <= jetzt:', 'elif halten == "on" and m_e + 600 <= jetzt and zahl(bis_attr, 0) <= jetzt:'),
  ('elif halten == "on" and m_e + 600 <= jetzt < m_e + 660 and zahl(bis_attr, 0) <= jetzt:', 'elif halten == "on" and m_e + 540 <= jetzt < m_e + 600 and zahl(bis_attr, 0) <= jetzt:'),
  ('            return\n\n        # ---------- 2)', '\n        # ---------- 2)'),

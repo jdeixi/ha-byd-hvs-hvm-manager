@@ -6,7 +6,7 @@ Der Knopf der Karte lief im Browser und nur, solange die Seite offen war. Hier l
 2. „Handbetrieb bis“ auf jetzt (sonst stellt die Akku-Steuerung nicht zurück)
 3. Stufen-Helfer „Aktiv“ → „Aus“ (``zuruecksetzen_kern.STUFEN``). Nie die Optionen: ein Options-Wechsel hängt den Treiber
    neu ein und bricht dessen Lauf ab – dann räumt niemand auf.
-4. Laden & Halten aus – als Person (Context mit Benutzer, ohne parent_id), sonst zählt „aus“ bei der Notstromreserve nicht
+4. Laden & Halten aus – als Person (Context mit Benutzer, ohne parent_id): Das zählt immer, auch wenn gerade ein Ende läuft
 5. Akku-Modus „Automatik“
 6. Eigenverbrauch zurück auf „auto“ (vorher 20 W), wenn er ohne Grund auf „manual“ steht
 7. Endkontrolle alle 3 s bis 5 min, 60 s Karenz, einmal nachhelfen, 60 s danach „nicht alles“
@@ -208,10 +208,10 @@ class Zuruecksetzen:
         lief = ZK.laeuft(self._z, r)
         stufen = ZK.zu_stellen(self._z, self._a, r)
         preis_aktiv = self.entry.options.get(CONF_PREISLADEN_STUFE) == STUFE_AKTIV
-        vorher = [self._t("stufe", name=ZK.name(k, sp), stufe=self._z(eid))
+        vorher = [self._t("stufe", name=ZK.name(k, sp), stufe=ZK.wert(self._z(eid), sp))
                   for k, eid in {**r.stufen, **r.bleiben}.items() if eid and self._z(eid) not in (None, "unavailable")]
         if preis_aktiv:
-            vorher.append(self._t("stufe", name=ZK.name("preis", sp), stufe=STUFE_AKTIV))
+            vorher.append(self._t("stufe", name=ZK.name("preis", sp), stufe=ZK.wert(ZK.AKTIV, sp)))
         sperre = ZK.sperre(self._z, r)
         was = [ZK.name(k, sp, modus) for k in lief] + ([ZK.name("lock", sp)] if sperre and "hold" not in lief else [])
         if ZK.wr_weicht_ab(self._z, r):
@@ -264,7 +264,7 @@ class Zuruecksetzen:
                 self._ende("nachgeholfen" if self.stand.nachgeholfen else "fertig", [])
                 return
             if schritt == "fehlgeschlagen":
-                self._ende("fehlgeschlagen", f + i)
+                self._ende("fehlgeschlagen", f + i, self._z(r.modus) if r.modus else None)
                 return
             if schritt == "nachhelfen":
                 self.stand.nachgeholfen = await self._nachhelfen(r)
@@ -300,7 +300,7 @@ class Zuruecksetzen:
         return erledigt
 
     @callback
-    def _ende(self, phase: str, offen: list[str]) -> None:
+    def _ende(self, phase: str, offen: list[str], modus: str | None = None) -> None:
         sp = self._sprache()
         self.stand.phase, self.stand.ende = phase, dt_util.now().isoformat(timespec="seconds")
         self.stand.offen = list(offen)
@@ -311,5 +311,5 @@ class Zuruecksetzen:
         elif phase == "notstrom":
             self._log(self._t("notstrom"))
         else:
-            self._log(self._t("fehlgeschlagen", liste=ZK.liste(offen, sp)))
+            self._log(self._t("fehlgeschlagen", liste=ZK.liste(offen, sp, modus)))
         self._melden()

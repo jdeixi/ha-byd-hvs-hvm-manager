@@ -21,7 +21,7 @@ M = [
  ('return ist_zahl(s) and float(s) < g', 'return ist_zahl(s) and float(s) <= g'),
  ('return w.zustand(self.r.eingriff) == "on" and _nummer(g) and zahl(w.zustand(self.r.soc), 0) >= g + 3',
   'return w.zustand(self.r.eingriff) == "on" and _nummer(g) and zahl(w.zustand(self.r.soc), 0) >= g + 2'),
- ('return x is not None and x > 200', 'return x is not None and x > 100'),
+ ('return watt(w, self.r.leistung) > 200', 'return watt(w, self.r.leistung) > 100'),
  ('max_soc = _grenze(werte.get("s"), 5, 50, e.max_soc)', 'max_soc = e.max_soc'),
  ('tage = _grenze(werte.get("l"), 0, 90, e.ausnahme_tage)', 'tage = e.ausnahme_tage'),
  ('raise _Fehler from err\n        m_vorher', 'merker = {}\n        m_vorher'),
@@ -36,7 +36,13 @@ M = [
   'if s.eingriff and (s.stufe == "Aus" or not s.automatik or s.halten or s.notstrom'),
  ('or (soc_num and s.soc > zahl(s.max_soc, 25) + 5)):', '):'),
  ('if s.notstrom:\n                grund = t["g_notstrom"]\n            elif s.halten:', 'if s.halten:\n                grund = t["g_halten"]\n            elif s.notstrom:'),
- ('grund = t["g_modus"].format(modus=w.zustand(r.modus))', 'grund = t["g_modus"].format(modus=AUTOMATIK)'),
+ ('grund = t["g_modus"].format(modus=helferwert(w.zustand(r.modus), logsprache(self.e.sprache)))', 'grund = t["g_modus"].format(modus=AUTOMATIK)'),
+ # 1.x B-208: Akku-Modus und Stufe auf Englisch
+ ('grund = t["g_modus"].format(modus=helferwert(w.zustand(r.modus), logsprache(self.e.sprache)))', 'grund = t["g_modus"].format(modus=w.zustand(r.modus))'),
+ ('grund = t["g_stufe"].format(stufe=helferwert(s.stufe, logsprache(self.e.sprache)))', 'grund = t["g_stufe"].format(stufe=s.stufe)'),
+ # 1.x B-196: Leistungssensor in kW oder MW
+ ('return watt(w, self.r.leistung) > 200', 'return zahl(w.zustand(self.r.leistung), 0) > 200'),
+ ('leistung=watt(w, r.leistung), soc=soc,', 'leistung=zahl(w.zustand(r.leistung), 0), soc=soc,'),
  ('if (not s.halten and _nummer(s.m_vorher) and _nummer(s.reserve)\n                    and ganz(s.reserve) == ganz(s.m_gesetzt, -1)):',
   'if (_nummer(s.m_vorher) and _nummer(s.reserve)\n                    and ganz(s.reserve) == ganz(s.m_gesetzt, -1)):'),
  ('if (not s.halten and _nummer(s.m_vorher) and _nummer(s.reserve)\n                    and ganz(s.reserve) == ganz(s.m_gesetzt, -1)):',
@@ -75,6 +81,12 @@ M = [
  ('return round(float(leistung) / 1000, 1)', 'return round(float(leistung) / 1000, 2)'),
  ('"z_halten": " · Reserve bleibt bei Laden & Halten",', '"z_halten": " · Reserve bleibt bei Laden und Halten",'),
  ('"g_stufe": "stage “{stufe}”",', '"g_stufe": "level “{stufe}”",'),
+ # wann die Bremse die Reserve nicht anfasst
+ ('and s.automatik and not s.halten and not s.notstrom\n', 'and s.automatik and not s.halten\n'),
+ ('and s.automatik and not s.halten and not s.notstrom\n', 'and s.automatik and not s.notstrom\n'),
+ ('if (not s.eingriff and s.stufe in (AKTIV, BEOBACHTEN) and', 'if (not s.eingriff and'),
+ ('if (not s.eingriff and s.stufe in (AKTIV, BEOBACHTEN) and', 'if (s.stufe in (AKTIV, BEOBACHTEN) and'),
+ ('if (not s.eingriff and not s.halten and a.id in ("takt", "start", "einstellung")', 'if (not s.eingriff and a.id in ("takt", "start", "einstellung")'),
 ]
 
 # Steht die Reserve auf dem gesetzten Wert, greift vorher immer das Aufräumen (gleiche Bedingungen, gleiche Auslöser):

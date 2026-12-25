@@ -3,10 +3,9 @@
   python3 dev/s1/halten_fehlerprobe.py
 
 Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
-Stand 11.12. (mit B-088, 1.47.1): 72 von 76 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``). Stand 10.12. (mit
-B-085, 1.45.1): 62 von 64. Die zwei übrigen ändern nichts Sichtbares: „minute % 30 < 4“ statt „< 5“ (der
-Abgleich läuft nur zu vollen 5 Minuten) und „geladen“ ohne ``not_to`` (ein Lauf bei „unavailable“ tut nichts).
+Stand 25.12. (1.x 0633b8d, Paket 1.75.1): 133 von 137 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``).
 """
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import shutil
@@ -16,30 +15,33 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "custom_components" / "byd_hvs_manager"
-GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                def ende(",
-                'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
-                # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
-                # spiegelt nur den Blueprint (t_brake not in ['', none])
-                'lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off"',
-                # B-088: ohne Merker der Sperre nimmt kein Zweig „bremse_frei“ (die Zweige der Notstromreserve nennen nur
-                # ihre eigenen Auslöser) – anders nur, wenn der Merker zwischen Auslösen und Lauf angeht
-                '"entladen", "bremse_frei") and not s.merker_an:'}
+GLEICHWERTIG = {
+    # ein Lauf bei „unavailable“ tut nichts
+    'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
+    # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
+    # spiegelt nur den Blueprint (t_brake not in ['', none])
+    'lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off"',
+    # B-088: ohne Merker der Sperre nimmt kein Zweig „bremse_frei“ (die Zweige der Notstromreserve nennen nur
+    # ihre eigenen Auslöser) – anders nur, wenn der Merker zwischen Auslösen und Lauf angeht
+    '"entladen", "bremse_frei") and not s.merker_an:',
+    # B-184: das Warten danach hört bei „aus“ oder anderem Akku-Modus sofort auf
+    ('and i < 5 and w.zustand(r.halten) == "on" and w.zustand(r.modus) == AUTOMATIK:', 'and i < 5:'),
+}
 M = [
  ('m_bis <= jetzt + 60)', 'm_bis <= jetzt + 30)'),
  ('fall = "laden"', 'fall = "abgleich"'),
  ('if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:', 'if w.zustand(r.steuermodus) == e.opt_sperren and i < 4:'),
  ('yield Pause(i * 10)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5', 'yield Pause(i * 5)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5'),
- ('w.jetzt().minute % 30 < 5:\n                def ende(', 'w.jetzt().minute % 30 < 4:\n                def ende('),
+ ('(s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 5', '(s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 4'),
  ('if m_bis <= w.jetzt().timestamp() + 300:', 'if m_bis <= w.jetzt().timestamp() + 200:'),
  ('yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 20)', 'yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 15)'),
  ('(w.jetzt() - seit).total_seconds() > 120', '(w.jetzt() - seit).total_seconds() > 100'),
- ('(a.id == "aus" and s.vorher >= 5 and a.eltern is None\n', '(a.id == "aus" and s.vorher >= 5\n'),
  # ab 1.44.6 (B-079)
- ('             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))', '             and True)'),
- ('             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))', '             and (a.user_id is not None))'),
- ('             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))', '             and (a.user_id is None or s.ausgeloest_ts < s.bis_ts))'),
- ('             and (a.user_id is not None or s.ausgeloest_ts < s.bis_ts))', '             and (a.user_id is not None or s.ausgeloest_ts > s.bis_ts))'),
- ('ausgeloest_ts=w.jetzt().timestamp())', 'ausgeloest_ts=0.0)'),
+ ('return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)', 'return True'),
+ ('return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)', 'return a.user_id is not None'),
+ ('return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)', 'return a.user_id is None or (s.ausgeloest_ts < bis_ts and not s.eigen)'),
+ ('return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)', 'return a.user_id is not None or (s.ausgeloest_ts > bis_ts and not s.eigen)'),
+ ('ausgeloest_ts=ausgeloest.timestamp()', 'ausgeloest_ts=0.0'),
  ('or (a.id == "ausfall" and s.an)', 'or (a.id == "ausfall" and s.an and False)'),
  ('yield Pause(20)\n        # Während des Wartens', 'yield Pause(25)\n        # Während des Wartens'),
  ('yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)', 'yield Warte(lambda: self._reserve_gleich(w, s.vorher), 60)'),
@@ -88,14 +90,15 @@ M = [
  ('if m_an and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
  ('AufZustand("ziel", (r.ziel,), nicht_nach=FEHLT)', 'AufZustand("ziel", (r.ziel,))'),
  ('AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)', 'AufZustand("geladen", (r.modus,), von=LADEN)'),
- ('(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) == e.opt_auto', '(m_merker and m_wr_da and not sperre_steht and w.zustand(r.steuermodus) != e.opt_sperren'),
+ ('(m_merker and m_wr_da and not sperre_steht and not laedt_noch and w.zustand(r.steuermodus) == e.opt_auto',
+  '(m_merker and m_wr_da and not sperre_steht and not laedt_noch and w.zustand(r.steuermodus) != e.opt_sperren'),
  # ab 1.45.1 (B-085): aus und gleich wieder ein
- ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if False:\n            return'),
- ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if w.zustand(r.halten) == "on":\n            return'),
- ('if a.id == "aus" and w.zustand(r.halten) == "on":\n            return', 'if a.id == "aus" and w.zustand(r.halten) == "off":\n            return'),
- ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
- ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if a.id != "aus":'),
- ('if a.id != "aus" and w.zustand(r.halten) == "on":', 'if a.id not in ("aus", "ende") and w.zustand(r.halten) == "on":'),
+ ('if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "on":\n            return', 'if False:\n            return'),
+ ('if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "on":\n            return', 'if w.zustand(r.halten) == "on":\n            return'),
+ ('if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "on":\n            return', 'if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "off":\n            return'),
+ ('if a.id != "aus" and s.an and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
+ ('if a.id != "aus" and s.an and w.zustand(r.halten) == "on":', 'if a.id != "aus":'),
+ ('if a.id != "aus" and s.an and w.zustand(r.halten) == "on":', 'if a.id not in ("aus", "ende") and s.an and w.zustand(r.halten) == "on":'),
  ('if w.zustand(r.halten) != "on":\n            return\n        s = replace', 'if False:\n            return\n        s = replace'),
  ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = s'),
  ('s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))', 's = replace(s, vorher=max(s.vorher, zahl(w.zustand(r.vorher), 0)))'),
@@ -108,38 +111,141 @@ M = [
  ('AufVorlage("bremse_frei", lambda w:', 'AufVorlage("abgleich", lambda w:'),
  ('lambda w: r.bremse not in ("", None) and w.zustand(r.bremse) == "off"', 'lambda w: w.zustand(r.bremse) == "off"'),
  ('"entladen", "bremse_frei") and not s.merker_an:', '"entladen") and not s.merker_an:'),
- ('if frei or a.id not in ("abgleich", "bremse_frei") or', 'if frei or a.id != "abgleich" or'),
+ ('or (a.id in ("abgleich", "bremse_frei") and (s.minute', 'or (a.id == "abgleich" and (s.minute'),
  ('elif ok and a.id == "bremse_frei":', 'elif ok and a.id == "frei":'),
  ('or a.id not in ("abgleich", "bremse_frei")\n', 'or a.id != "abgleich"\n'),
  ('and not (ok and a.id == "bremse_frei"))', ')'),
  ('and not (ok and a.id == "bremse_frei"))', 'and not ok)'),
  ('(w.jetzt().minute % 30 < 5 and not (ok', '(w.jetzt().minute % 30 < 59 and not (ok'),
+ # ab 1.74.0 (B-187): wer schaltet aus?
+ ('return a.user_id is not None or (s.ausgeloest_ts < bis_ts and not s.eigen)',
+  'return a.user_id is not None or s.ausgeloest_ts < bis_ts'),
+ ('and (a.user_id is not None or not erledigt)', 'and True'),
+ ('and (a.user_id is not None or not erledigt)', 'and not erledigt'),
+ ('erledigt = s.laeuft and (', 'erledigt = ('),
+ ('(modus == ENTLADEN or (self._ausfall(w) and modus != LADEN))', '(self._ausfall(w) and modus != LADEN)'),
+ ('(modus == ENTLADEN or (self._ausfall(w) and modus != LADEN))', '(modus == ENTLADEN)'),
+ ('(modus == ENTLADEN or (self._ausfall(w) and modus != LADEN))', '(modus == ENTLADEN or self._ausfall(w))'),
+ ('spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 5', 'spielraum = 5'),
+ ('spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 5', 'spielraum = 0'),
+ ('spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 5',
+  'spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 15'),
+ ('and w.zustand(r.modus) == LADEN and (a.id != "aus" or self._lief_schon(w, s))', 'and w.zustand(r.modus) == LADEN'),
+ ('and w.zustand(r.modus) == LADEN and (a.id != "aus" or self._lief_schon(w, s))',
+  'and w.zustand(r.modus) == LADEN and a.id != "aus"'),
+ ('m_modus == LADEN and (m_an or (a.id == "aus" and self._lief_schon(w, s)))',
+  'm_modus == LADEN and (m_an or a.id == "aus")'),
+ ('m_modus == LADEN and (m_an or (a.id == "aus" and self._lief_schon(w, s)))', 'm_modus == LADEN and m_an'),
+ # ab 1.74.0 (B-179): Läufe, die gewartet haben
+ ('if a.id != "aus" and s.an and w.zustand(r.halten) == "on":', 'if a.id != "aus" and w.zustand(r.halten) == "on":'),
+ ('if (a.id == "aus" or not s.an) and w.zustand(r.halten) == "on":',
+  'if a.id == "aus" and w.zustand(r.halten) == "on":'),
+ ('        if self._vorbei(w):\n            return\n        if a.id == "ziel"', '        if a.id == "ziel"'),
+ ('            if self._vorbei(w):\n                return\n',
+  '            if w.zustand(r.halten) != "on":\n                return\n'),
+ ('or zahl(w.zustand(r.vorher), 0) < 5 or w.zustand(r.modus) != AUTOMATIK\n', 'or w.zustand(r.modus) != AUTOMATIK\n'),
+ ('elif a.id == "nachholen" or (a.id == "start" and not s.an):', 'elif a.id == "nachholen":'),
+ ('            if not ok:\n                text = "r_nein"\n            elif a.id == "nachholen" or (a.id == "start" and not s.an):\n                text = "r_nachgeholt"',
+  '            if a.id == "nachholen" or (a.id == "start" and not s.an):\n                text = "r_nachgeholt"\n            elif not ok:\n                text = "r_nein"'),
+ # ab 1.74.0 (B-183): Ende, während die Akku-Steuerung noch umstellt
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))', 'erstes = True'),
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+  'erstes = m_an or (a.id == "aus" and self._von_anderen(a, s, m_bis))'),
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+  'erstes = m_an or a.id == "start"'),
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+  'erstes = m_an or a.id in ("start", "aus")'),
+ ('if m_wr_da and (erstes or a.id == "abgleich") and w.zustand(r.steuermodus) in FEHLT:\n                yield Warte',
+  'if False:\n                yield Warte'),
+ ('laedt_noch = (m_wr_da and', 'laedt_noch = (False and'),
+ ('w.zustand(r.steuermodus) == "charge_from_grid"\n                          and self._seit_modus(w) < 900)',
+  'w.zustand(r.steuermodus) == "charge_from_grid")'),
+ ('w.zustand(r.steuermodus) == "charge_from_grid"\n                          and self._seit_modus(w) < 900)',
+  'w.zustand(r.steuermodus) == "charge_from_grid"\n                          and self._seit_modus(w) < 600)'),
+ ('and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 900))',
+  'and w.zustand(r.modus) == AUTOMATIK))'),
+ ('and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 900))',
+  'and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 600))'),
+ ('and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK',
+  'and not (False and w.zustand(r.modus) == AUTOMATIK'),
+ ('                if m_an and w.zustand(r.halten) == "on":\n                    yield Aufruf("input_boolean.turn_off", r.halten)\n                yield Warte',
+  '                yield Warte'),
+ ('yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     or w.zustand(r.modus) != AUTOMATIK), 60)',
+  'yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     or w.zustand(r.modus) != AUTOMATIK), 30)'),
+ ('yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     or w.zustand(r.modus) != AUTOMATIK), 60)',
+  'yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid",)\n                                     or w.zustand(r.modus) != AUTOMATIK), 60)'),
+ ('yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     or w.zustand(r.modus) != AUTOMATIK), 60)',
+  'yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     ), 60)'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 15)', 'yield Pause(0)'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 15)',
+  'yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 5)'),
+ ('yield Warte(lambda: w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT), 10)',
+  'yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 10)'),
+ ('and not sperre_steht and not laedt_noch and', 'and not sperre_steht and'),
+ ('w.zustand(r.steuermodus) == e.opt_auto\n                    and w.zustand(r.modus) == AUTOMATIK):',
+  'w.zustand(r.steuermodus) == e.opt_auto):'),
+ ('            if m_wr_da and w.zustand(r.steuermodus) in FEHLT:\n                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 15)\n            frei',
+  '            frei'),
+ ('frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)',
+  'frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren,)'),
+ ('if m_an and not laedt_noch and w.zustand(r.halten) == "on":', 'if m_an and w.zustand(r.halten) == "on":'),
+ ('if m_an and not laedt_noch and w.zustand(r.halten) == "on":', 'if not laedt_noch and w.zustand(r.halten) == "on":'),
+ ('(w.jetzt() - seit).total_seconds() > 600)', '(w.jetzt() - seit).total_seconds() > 60)'),
+ ('(s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 5', 'w.jetzt().minute % 30 < 5'),
+ ('text = "s_laedt" if ist == "charge_from_grid" else "s_nicht_frei" if ist == e.opt_sperren else "s_vielleicht"',
+  'text = "s_nicht_frei" if ist == e.opt_sperren else "s_vielleicht"'),
+ ('text = "s_laedt" if ist == "charge_from_grid" else "s_nicht_frei" if ist == e.opt_sperren else "s_vielleicht"',
+  'text = "s_laedt" if ist == "charge_from_grid" else "s_nicht_frei"'),
+ ('text = "s_nachgeholt" if sperre_steht else "s_auto" if ist == e.opt_auto else "s_weg"', 'text = "s_nachgeholt"'),
+ ('text = "s_nachgeholt" if sperre_steht else "s_auto" if ist == e.opt_auto else "s_weg"',
+  'text = "s_nachgeholt" if sperre_steht else "s_auto"'),
+ ('text = "s_nachgeholt" if sperre_steht else "s_auto" if ist == e.opt_auto else "s_weg"',
+  'text = "s_nachgeholt" if sperre_steht else "s_weg"'),
+ ('t["modi"].get(w.zustand(r.modus), w.zustand(r.modus))', 'w.zustand(r.modus)'),
+ # ab 1.74.0 (B-184): Akku-Modus gewechselt oder ausgeschaltet, während die Sperre noch versucht wird
+ ('yield Warte(lambda: w.zustand(r.steuermodus) == e.opt_sperren or w.zustand(r.modus) != AUTOMATIK, 10)',
+  'yield Warte(lambda: w.zustand(r.steuermodus) == e.opt_sperren, 10)'),
+ ('and i < 5 and w.zustand(r.halten) == "on" and w.zustand(r.modus) == AUTOMATIK:', 'and i < 5:'),
+ ('yield Warte(lambda: w.zustand(r.halten) != "on" or w.zustand(r.modus) != AUTOMATIK, i * 10)', 'yield Pause(i * 10)'),
+ ('yield Warte(lambda: w.zustand(r.halten) != "on" or w.zustand(r.modus) != AUTOMATIK, i * 10)',
+  'yield Warte(lambda: w.zustand(r.halten) != "on" or w.zustand(r.modus) != AUTOMATIK, i * 5)'),
+ ('or i >= 5 or w.zustand(r.halten) != "on"\n                    or w.zustand(r.modus) != AUTOMATIK):', 'or i >= 5):'),
+ ('        if w.zustand(r.modus) != AUTOMATIK or w.zustand(r.halten) != "on":\n            return\n        ok = w',
+  '        ok = w'),
+ # ab 1.74.0 (B-196): Akku-Leistung in kW
+ ('p = watt(w, r.leistung, 0) if', 'p = zahl(w.zustand(r.leistung), 0) if'),
+ ('"einheit": w.attribut(r.leistung, "unit_of_measurement") or "W"', '"einheit": "W"'),
+ ('"einheit": w.attribut(r.leistung, "unit_of_measurement") or "W"',
+  '"einheit": w.attribut(r.leistung, "unit_of_measurement") or "kW"'),
 ]
 
 
+def probe(i, a, b):
+    d = tempfile.mkdtemp()
+    try:
+        shutil.copytree(SRC, d + "/k")
+        p = Path(d) / "k" / "laden_halten_kern.py"
+        t = p.read_text(encoding="utf-8")
+        if t.count(a) != 1:
+            return False, f"{i:3d} PASST NICHT ({t.count(a)}×): {a[:60]!r}"
+        p.write_text(t.replace(a, b), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / "halten_s1.py"), "pruefen"],
+                           env=dict(os.environ, FBM_KOMPONENTE=d + "/k"), capture_output=True, text=True)
+        gefangen, gleich = r.returncode != 0, bool({a, (a, b)} & GLEICHWERTIG)
+        wort = "gefangen" if gefangen else "ÜBERLEBT" + (" (gleichwertig)" if gleich else "")
+        return gefangen or gleich, f"{i:3d} {wort}  ← {a[:60]!r} → {b[:60]!r}"
+    finally:
+        shutil.rmtree(d)
+
+
 def main():
-    ueberlebt = []
-    for i, (a, b) in enumerate(M):
-        d = tempfile.mkdtemp()
-        try:
-            shutil.copytree(SRC, d + "/k")
-            p = Path(d) / "k" / "laden_halten_kern.py"
-            t = p.read_text(encoding="utf-8")
-            if t.count(a) != 1:
-                print(f"{i:2d} PASST NICHT ({t.count(a)}×): {a[:60]!r}")
-                ueberlebt.append(a)
-                continue
-            p.write_text(t.replace(a, b), encoding="utf-8")
-            r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / "halten_s1.py"), "pruefen"],
-                               env=dict(os.environ, FBM_KOMPONENTE=d + "/k"), capture_output=True, text=True)
-            gefangen = r.returncode != 0
-            if not gefangen and a not in GLEICHWERTIG:
-                ueberlebt.append(a)
-            print(f"{i:2d} {'gefangen' if gefangen else 'ÜBERLEBT' + (' (gleichwertig)' if a in GLEICHWERTIG else '')}  ← {a[:60]!r}")
-        finally:
-            shutil.rmtree(d)
-    print(f"\n{len(M) - len(ueberlebt)}/{len(M)} gefangen oder gleichwertig")
-    return not ueberlebt
+    with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
+        gut = 0
+        for ok, text in pool.map(lambda x: probe(x[0], *x[1]), enumerate(M)):
+            print(text, flush=True)
+            gut += ok
+    print(f"\n{gut}/{len(M)} gefangen oder gleichwertig")
+    return gut == len(M)
 
 
 if __name__ == "__main__":

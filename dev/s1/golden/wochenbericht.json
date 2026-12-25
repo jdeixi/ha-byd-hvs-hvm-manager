@@ -4035,6 +4035,460 @@
    }
   },
   {
+   "name": "54b Tag, PV 1.2 kW: nichts",
+   "minuten": 1,
+   "welt": {
+    "pv": "1.2",
+    "pv_einheit": "kW",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1.2",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1.2",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "54c Tag, PV genau 0.05 kW: nichts",
+   "minuten": 1,
+   "welt": {
+    "pv": "0.05",
+    "pv_einheit": "kW",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.05",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.05",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "54d Tag, PV 0.049 kW: wie Nacht",
+   "minuten": 1,
+   "welt": {
+    "pv": "0.049",
+    "pv_einheit": "kW",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.049",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.049",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "54e Tag, PV 0.0012 MW: nichts",
+   "minuten": 1,
+   "welt": {
+    "pv": "0.0012",
+    "pv_einheit": "MW",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.0012",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "0.0012",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "54f Tag, PV 49 W mit Einheit: wie Nacht",
+   "minuten": 1,
+   "welt": {
+    "pv": "49",
+    "pv_einheit": "W",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "49",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"n\":1,\"nk\":128,\"c\":0,\"t\":1796830210}",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "49",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "54g Tag, PV in kW nicht lesbar: nichts",
+   "minuten": 1,
+   "welt": {
+    "pv": "unavailable",
+    "pv_einheit": "kW",
+    "eingaben": {
+     "pv_entities": [
+      "sensor.pv"
+     ]
+    },
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "51.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "unavailable",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "51.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "unavailable",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
    "name": "55 Laden aus Netz, +2.5: lk 320, ohne Preis c 0",
    "minuten": 1,
    "welt": {
@@ -10355,6 +10809,512 @@
      "input_select.akku_winter_schonung": "Aktiv",
      "input_select.akku_zeitplan": "Aktiv",
      "input_text.akku_wochenbericht_merker": "{\"s\":1796830230}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "98 Lastspitzen „begrenzt nicht mehr“: nichts",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt nicht mehr · Netz-Ladeleistung wieder 5000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "98b Lastspitzen begrenzt, dann nicht mehr: ein Eingriff",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt das Netzladen auf 2000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ],
+     [
+      20,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt nicht mehr · Netz-Ladeleistung wieder 5000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":4}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":4}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":4}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":4}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "98c „begrenzt nicht mehr … ließ sich nicht“: bleibt eine Warnung",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt nicht mehr · Netz-Ladeleistung ließ sich nicht zurückstellen",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":65536}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":65536}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":65536}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":65536}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "98d Englisch: limits zählt, no longer limiting nicht",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "limits grid charging to 2000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ],
+     [
+      20,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "no longer limiting · grid charging power back to 5000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen"
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":4}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":4}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":4}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":4}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "99 2.0 beobachtet: „begrenzt nicht mehr“: nichts",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt nicht mehr · Netz-Ladeleistung wieder 5000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen",
+       "beobachtet": true
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   }
+  },
+  {
+   "name": "99b 2.0 beobachtet: „begrenzt …“ → würde",
+   "minuten": 1,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "logbook_entry",
+      {
+       "name": "Akku",
+       "message": "begrenzt das Netzladen auf 2000 W",
+       "domain": "automation",
+       "entity_id": "input_select.akku_lastspitzen",
+       "beobachtet": true
+      },
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":512}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":512}}",
+     "sensor.byd_soc": "50.0",
+     "sensor.kal": "2026-12-01T10:00:00+00:00",
+     "sensor.preis": "0.30",
+     "sensor.pv": "1200.0",
+     "sun.sun": "above_horizon"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_wochenbericht_merker",
+      {
+       "value": "{\"s\":1796830210,\"f\":{\"7\":512}}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_entlade_bremse": "Aktiv",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_lade_bremse": "Aktiv",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aktiv",
+     "input_select.akku_reserve_nachfuhren": "Aktiv",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_select.akku_winter_schonung": "Aktiv",
+     "input_select.akku_zeitplan": "Aktiv",
+     "input_text.akku_wochenbericht_merker": "{\"s\":1796830210,\"f\":{\"7\":512}}",
      "sensor.byd_soc": "50.0",
      "sensor.kal": "2026-12-01T10:00:00+00:00",
      "sensor.preis": "0.30",

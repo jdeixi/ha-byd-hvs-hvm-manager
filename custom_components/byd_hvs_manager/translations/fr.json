@@ -225,7 +225,7 @@
               "lh_vorher": "Réserve de secours mémorisée",
               "lh_ladesperre": "Interrupteur « Blocage de charge »",
               "lh_werte": "Réglages fins (texte)",
-              "lh_leistung": "Puissance de la batterie (W)"
+              "lh_leistung": "Puissance de la batterie (W ou kW)"
             },
             "data_description": {
               "lh_reserve": "Entité de type nombre « Backup reserve » de fronius_modbus (accès web) – pas « Modbus storage reserve » ni « SoC Minimum (Web API) ».",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Freins",
-        "description": "Trois fonctions, chacune avec son propre niveau :\n\n**Frein de charge :** si la cellule la plus haute dépasse la valeur de départ pendant la charge, il réduit la puissance de charge PV à 80 %, puis encore toutes les 30 secondes, jamais en dessous de la puissance minimale. Il libère la charge quand la cellule passe sous la valeur de libération, quand la batterie est pleine ou quand elle ne se charge plus.\n\n**Frein de décharge :** si la cellule la plus basse reste une minute sous le seuil pendant la décharge, il relève la réserve de secours à l’état de charge actuel. La batterie cesse ainsi de se décharger. Dès que l’état de charge dépasse cette réserve de 3 points, ou en cas de coupure de courant, l’ancienne réserve est rétablie. À quelques jours d’intervalle, la batterie a le droit de se vider complètement une fois, pour que le BMS puisse s’étalonner.\n\n**Limite de charge :** la batterie se charge depuis le PV au plus à la puissance réglée dans la carte, à partir d’un état de charge ou toujours (par défaut 5 kW dès 80 %). Le frein de charge est prioritaire.\n\n**À configurer avant :** « Pilotage batterie ». Les trois fonctions cessent aussi d’intervenir quand le mode batterie n’est pas sur « Automatique ».\n\n**Deux interrupteurs :** ici, vous autorisez l’intégration à exécuter la fonction ; le mieux est de choisir tout de suite « Actif ». Au quotidien, le réglage se fait dans la carte (Désactivé / Observation / Actif). La fonction n’intervient que si les deux sont sur « Actif ». Si l’un des deux est sur « Observation », le journal montre ce que la fonction aurait fait.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation (ou une automatisation écrite par vous avec les mêmes entrées) désactivée. Encore en marche : frein de charge {alte_lb} · frein de décharge {alte_eb} · limite de charge {alte_lg}.",
+        "description": "Trois fonctions, chacune avec son propre niveau :\n\n**Frein de charge :** si la cellule la plus haute dépasse la valeur de départ pendant la charge, il réduit la puissance de charge PV à 80 %, puis encore toutes les 30 secondes, jamais en dessous de la puissance minimale. Il libère la charge quand la cellule passe sous la valeur de libération ou quand la batterie ne s’est pas chargée depuis 10 minutes. Un nuage de passage ne le libère pas.\n\n**Frein de décharge :** si la cellule la plus basse reste une minute sous le seuil pendant la décharge, il relève la réserve de secours à l’état de charge actuel. La batterie cesse ainsi de se décharger. Dès que l’état de charge dépasse cette réserve de 3 points, ou en cas de coupure de courant, l’ancienne réserve est rétablie. À quelques jours d’intervalle, la batterie a le droit de se vider complètement une fois, pour que le BMS puisse s’étalonner.\n\n**Limite de charge :** la batterie se charge depuis le PV au plus à la puissance réglée dans la carte, à partir d’un état de charge ou toujours (par défaut 5 kW dès 80 %). Le frein de charge est prioritaire.\n\n**À configurer avant :** « Pilotage batterie ». Les trois fonctions cessent aussi d’intervenir quand le mode batterie n’est pas sur « Automatique ».\n\n**Deux interrupteurs :** ici, vous autorisez l’intégration à exécuter la fonction ; le mieux est de choisir tout de suite « Actif ». Au quotidien, le réglage se fait dans la carte (Désactivé / Observation / Actif). La fonction n’intervient que si les deux sont sur « Actif ». Si l’un des deux est sur « Observation », le journal montre ce que la fonction aurait fait.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation (ou une automatisation écrite par vous avec les mêmes entrées) désactivée. Encore en marche : frein de charge {alte_lb} · frein de décharge {alte_eb} · limite de charge {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Frein de charge",
@@ -588,7 +588,7 @@
             "name": "Réseau",
             "data": {
               "sp_zaehler": "Compteur de soutirage réseau",
-              "sp_netzleistung": "Puissance réseau actuelle (W)"
+              "sp_netzleistung": "Puissance réseau actuelle (W ou kW)"
             },
             "data_description": {
               "sp_zaehler": "Sa valeur ne fait qu’augmenter (kWh, MWh ou Wh), par exemple celui du Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Batterie, onduleur et entrées",
             "data": {
-              "kh_leistung": "Puissance de la batterie (W)",
+              "kh_leistung": "Puissance de la batterie (W ou kW)",
               "kh_zelle_min": "Tension de cellule la plus basse (V)",
               "kh_spannung": "Tension de la batterie (V)",
               "kh_tuerme": "Nombre de tours",
@@ -870,7 +870,7 @@
               "wb_merker": "Marqueur « Rapport hebdomadaire » (interne)",
               "wb_kal": "Dernier étalonnage du BMS (facultatif)",
               "wb_stufen": "Niveaux des automatismes",
-              "wb_pv": "Puissance PV (W, facultatif)",
+              "wb_pv": "Puissance PV (W ou kW, facultatif)",
               "wb_preis": "Prix d’achat de l’électricité (facultatif)"
             },
             "data_description": {

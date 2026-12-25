@@ -7,7 +7,8 @@
 
 1.x hat für die Ladesperre keinen Ablauf-Test. Die Szenarien hier decken jeden Zweig des Blueprints ab (sperren, erneut
 sperren, lösen bei Ende, lösen bei Schalter aus / anderem Modus, „lädt trotz Sperre“), dazu Fehler am Wechselrichter,
-Neustart, liegengebliebene Schalter, eine volle Schlange und das Ende, während geladen oder entladen wird (ab 34).
+Neustart, liegengebliebene Schalter, eine volle Schlange, das Ende, während geladen oder entladen wird (ab 34), und die
+Akku-Leistung in kW (ab 52; ``einheit``, ohne Angabe hat der Sensor keine).
 """
 from __future__ import annotations
 
@@ -42,6 +43,8 @@ class Welt(B.Welt):
                      ZV: str(float(k.get("vorher", 0))), STM: k.get("wr", "auto"), POWER: "0"}.items():
             self.set(e, v, None, init=True)
         self.attrs[STM] = {"options": list(k.get("optionen") or OPTIONEN)}
+        if "einheit" in k:
+            self.attrs[POWER] = {"unit_of_measurement": k["einheit"]}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self.haengt = [(B.zeit(a), B.zeit(b)) for a, b in k.get("haengt", ())]
 
@@ -128,7 +131,8 @@ def szenarien():
     add("4 Ladesperre aus, Halten läuft weiter", 10, c4, **GESPERRT, ereignisse=[(120, FLAG, "off", U)])
 
     def c5(s):
-        return (s.st[STM] == "discharge_to_grid" and s.st[MARKER] == "off" and bool(log_mit(s, "Entladen"))), f"Logbuch {s.logbuch}"
+        return (s.st[STM] == "discharge_to_grid" and s.st[MARKER] == "off" and bool(log_mit(s, "Akku-Modus „Entladen“") or log_mit(s, "battery mode “Discharge”"))), \
+            f"Logbuch {s.logbuch}"
     add("5 Akku-Modus Entladen", 10, c5, **GESPERRT, ereignisse=[(120, MODUS, "Entladen", U)])
 
     def c6(s):
@@ -193,7 +197,9 @@ def szenarien():
         ereignisse=[(10, FLAG, "on", U), (12, HOLD, "on", U), (17, HOLD, "off", U)])
 
     def c18(s):
-        return (anlaesse(s) == ["sperre"] and s.st[STM] == BLOCK and bool(log_mit(s, "Laden aus Netz"))), f"Logbuch {s.logbuch}"
+        return (anlaesse(s) == ["sperre"] and s.st[STM] == BLOCK and bool(log_mit(s, "Akku-Modus „Laden aus Netz“")
+                                                                              or log_mit(s, "battery mode “Charge from grid”"))), \
+            f"Logbuch {s.logbuch}"
     add("18 Laden aus Netz bei laufender Sperre, danach wieder sperren", 15, c18, **GESPERRT,
         ereignisse=[(60, MODUS, "Laden aus Netz", LH), (600, MODUS, "Automatik", LH)])
 
@@ -307,7 +313,8 @@ def szenarien():
     add("39 kurz: Laden zu Ende, bevor es eine Minute ruhig ist – erst der Takt holt das Ziel nach", 12, c_spaeter(300), **ENDE, ereignisse=voll(235))
 
     def c40(s):
-        return (not s.notes and ziel_auf(s) == [915] and len(nachgeholt(s)) == 1 and bool(log_mit(s, "Entladen")) and s.st[FLAG] == "off"
+        return (not s.notes and ziel_auf(s) == [915] and len(nachgeholt(s)) == 1 and s.st[FLAG] == "off"
+                and bool(log_mit(s, "Akku-Modus „Entladen“") or log_mit(s, "battery mode “Discharge”"))
                 and s.st[ZV] == "0.0"), f"Ziel bei {ziel_auf(s)}, Meldungen {anlaesse(s)}, Logbuch {s.logbuch}"
     add("40 „Entladen“ schon vor dem Ende: keine Meldung, Ziel danach", 20, c40, **ENDE,
         ereignisse=[(60, MODUS, "Entladen", U), (200, HOLD, "off", U), (900, MODUS, "Automatik", None)])
@@ -358,6 +365,17 @@ def szenarien():
         return (anlaesse(s) == ["ende"] and ziel_auf(s) == [91] and not nachgeholt(s)), f"Ziel bei {ziel_auf(s)}, Logbuch {s.logbuch}"
     add("51 erst Ladesperre aus, gleich danach Halten aus: Ziel mit der Meldung zurück, kein Nachholen", 3, c51, **ENDE,
         ereignisse=[(60, FLAG, "off", U), (62, HOLD, "off", U)])
+
+    # ---- Akku-Leistung in kW oder MW (1.x B-196, 1.74.0): Schwelle in W, der Text nennt Wert und Einheit des Sensors ----
+    def c_laedt(leistung):
+        return lambda s: (anlaesse(s) == ["laedt"] and f"({leistung})" in s.notes[0][2], f"Meldungen {s.notes}")
+    add("52 Akku-Leistung in kW: lädt trotz Sperre", 12, c_laedt("-0.5 kW"), **GESPERRT, einheit="kW", ereignisse=[(300, POWER, "-0.5", None)])
+    add("53 Akku-Leistung in kW: lädt knapp unter der Schwelle", 10, c27, **GESPERRT, einheit="kW", ereignisse=[(60, POWER, "-0.15", None)])
+    add("54 Akku-Leistung in kW, + = Laden", 10, c_laedt("0.151 kW"), **GESPERRT, einheit="kW", eingaben={"power_positive": "charge"},
+        ereignisse=[(60, POWER, "0.151", None)])
+    add("55 Akku-Leistung in MW", 10, c_laedt("-0.0005 MW"), **GESPERRT, einheit="MW", ereignisse=[(60, POWER, "-0.0005", None)])
+    add("56 Akku-Leistung mit Einheit W", 10, c_laedt("-500.0 W"), **GESPERRT, einheit="W", ereignisse=[(60, POWER, "-500.0", None)])
+    add("57 Akku-Leistung ohne Einheit gilt als W", 10, c_laedt("-500.0 W"), **GESPERRT, ereignisse=[(60, POWER, "-500.0", None)])
     return R
 
 

@@ -225,7 +225,7 @@
               "lh_vorher": "Reserva de emergencia guardada",
               "lh_ladesperre": "Interruptor «Bloqueo de carga»",
               "lh_werte": "Ajustes finos (texto)",
-              "lh_leistung": "Potencia de la batería (W)"
+              "lh_leistung": "Potencia de la batería (W o kW)"
             },
             "data_description": {
               "lh_reserve": "Entidad numérica «Backup reserve» de fronius_modbus (acceso web); no es «Modbus storage reserve» ni «SoC Minimum (Web API)».",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Frenos",
-        "description": "Tres funciones, cada una con su propio nivel:\n\n**Freno de carga:** si, durante la carga, la celda más alta sube por encima del valor inicial, el freno baja la potencia de carga FV al 80 % y la sigue bajando cada 30 segundos, nunca por debajo de la potencia mínima. Se libera cuando la celda cae por debajo del valor de liberación, cuando la batería está llena o cuando deja de cargarse.\n\n**Freno de descarga:** si, durante la descarga, la celda más baja está un minuto por debajo del umbral, el freno sube la reserva de emergencia al estado de carga actual. Así la batería no se descarga más. Si el estado de carga sube 3 puntos por encima de esa reserva o hay un apagón, vuelve la reserva anterior. Cada pocos días, la batería puede vaciarse del todo una vez para que el BMS pueda calibrarse.\n\n**Límite de carga:** la batería se carga de la FV como máximo con la potencia indicada en la tarjeta, a partir de un estado de carga o siempre (por defecto, 5 kW a partir del 80 %). El freno de carga tiene prioridad.\n\n**Configura antes:** «Control de batería». Las tres funciones también dejan de actuar cuando el modo de batería no está en «Automático».\n\n**Dos interruptores:** aquí permites que la integración use la función; lo mejor es elegir «Activo» desde el principio. En el día a día, el nivel se cambia en la tarjeta (Apagado / Observar / Activo). La función solo actúa si los dos interruptores están en «Activo». Si uno está en «Observar», el registro muestra lo que la función habría hecho.\n\n**Solo al migrar desde 1.x:** «Activo» no tiene efecto hasta que la automatización antigua (o una escrita por ti con los mismos ayudantes) esté desactivada. Aún sin desactivar: Freno de carga {alte_lb} · Freno de descarga {alte_eb} · Límite de carga {alte_lg}.",
+        "description": "Tres funciones, cada una con su propio nivel:\n\n**Freno de carga:** si, durante la carga, la celda más alta sube por encima del valor inicial, el freno baja la potencia de carga FV al 80 % y la sigue bajando cada 30 segundos, nunca por debajo de la potencia mínima. Se libera cuando la celda cae por debajo del valor de liberación o cuando la batería lleva 10 minutos sin cargarse. Una nube pasajera no lo libera.\n\n**Freno de descarga:** si, durante la descarga, la celda más baja está un minuto por debajo del umbral, el freno sube la reserva de emergencia al estado de carga actual. Así la batería no se descarga más. Si el estado de carga sube 3 puntos por encima de esa reserva o hay un apagón, vuelve la reserva anterior. Cada pocos días, la batería puede vaciarse del todo una vez para que el BMS pueda calibrarse.\n\n**Límite de carga:** la batería se carga de la FV como máximo con la potencia indicada en la tarjeta, a partir de un estado de carga o siempre (por defecto, 5 kW a partir del 80 %). El freno de carga tiene prioridad.\n\n**Configura antes:** «Control de batería». Las tres funciones también dejan de actuar cuando el modo de batería no está en «Automático».\n\n**Dos interruptores:** aquí permites que la integración use la función; lo mejor es elegir «Activo» desde el principio. En el día a día, el nivel se cambia en la tarjeta (Apagado / Observar / Activo). La función solo actúa si los dos interruptores están en «Activo». Si uno está en «Observar», el registro muestra lo que la función habría hecho.\n\n**Solo al migrar desde 1.x:** «Activo» no tiene efecto hasta que la automatización antigua (o una escrita por ti con los mismos ayudantes) esté desactivada. Aún sin desactivar: Freno de carga {alte_lb} · Freno de descarga {alte_eb} · Límite de carga {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Freno de carga",
@@ -588,7 +588,7 @@
             "name": "Red",
             "data": {
               "sp_zaehler": "Contador de importación de red",
-              "sp_netzleistung": "Potencia de red ahora (W)"
+              "sp_netzleistung": "Potencia de red ahora (W o kW)"
             },
             "data_description": {
               "sp_zaehler": "Cuenta siempre hacia arriba (kWh, MWh o Wh), p. ej. el del Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Batería, inversor y ayudantes",
             "data": {
-              "kh_leistung": "Potencia de la batería (W)",
+              "kh_leistung": "Potencia de la batería (W o kW)",
               "kh_zelle_min": "Tensión de celda más baja (V)",
               "kh_spannung": "Tensión de la batería (V)",
               "kh_tuerme": "Número de torres",
@@ -870,7 +870,7 @@
               "wb_merker": "Marcador «Informe semanal» (interno)",
               "wb_kal": "Última calibración del BMS (opcional)",
               "wb_stufen": "Niveles de las funciones",
-              "wb_pv": "Potencia FV (W, opcional)",
+              "wb_pv": "Potencia FV (W o kW, opcional)",
               "wb_preis": "Precio de compra de la electricidad (opcional)"
             },
             "data_description": {

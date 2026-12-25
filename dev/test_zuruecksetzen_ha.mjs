@@ -130,8 +130,10 @@ check("Lade-Bremse, Lade-Grenze, Entlade-Bremse bleiben „Aktiv“", [l1.lb, l1
 check("Stand: lief „hold“, Notstrom-Quelle die Suche", (s1.lief || []).includes("hold") && s1.notstrom_quelle === "binary_sensor.test_backup_mode", J(s1));
 const lb1 = await logbuchMit(t0, /: (Zurückgesetzt|Reset done)/);
 check("Logbuch: gestartet (lief, Stufen vorher) und zurückgesetzt",
-  lb1.some((x) => /(Zurücksetzen gestartet|Reset started).*(Laden & Halten|Charge & hold)/.test(x) && /(Zeitplan|Schedule) Aktiv/.test(x))
+  lb1.some((x) => /(Zurücksetzen gestartet|Reset started).*(Laden & Halten|Charge & hold)/.test(x) && /Zeitplan Aktiv|Schedule Active/.test(x))
   && lb1.some((x) => /: (Zurückgesetzt|Reset done)/.test(x)), lb1.filter((x) => /zurück|Reset/i.test(x)).join(" | "));
+check("Logbuch englisch: Stufen englisch (Active, Observe), kein deutscher Wert", !lb1.some((x) => /Reset started/.test(x)
+  && (/ (Aus|Nur beobachten|Nur erinnern|Aktiv)(,|$)/.test(x) || !/Winter care Observe/.test(x))), lb1.filter((x) => /Reset started/.test(x)).join(" | "));
 for (const e of [E.lb, E.lg, E.eb]) await waehle(e, "Aus");
 
 // ---- 3) Akku-Steuerung „Nur beobachten“, Wechselrichter von außen gesperrt: nichts schreiben ----

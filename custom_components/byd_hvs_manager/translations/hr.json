@@ -225,7 +225,7 @@
               "lh_vorher": "Zapamćena rezerva za nestanak struje",
               "lh_ladesperre": "Prekidač „Blokada punjenja”",
               "lh_werte": "Fine postavke (tekst)",
-              "lh_leistung": "Snaga baterije (W)"
+              "lh_leistung": "Snaga baterije (W ili kW)"
             },
             "data_description": {
               "lh_reserve": "Brojčani entitet „Backup reserve” iz fronius_modbus (web pristup) – ne „Modbus storage reserve” i ne „SoC Minimum (Web API)”.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Kočnice",
-        "description": "Tri funkcije, svaka s vlastitom razinom:\n\n**Kočnica punjenja:** Kad najviša ćelija pri punjenju prijeđe početnu vrijednost, kočnica smanjuje snagu punjenja iz FN na 80 %, a zatim svakih 30 sekundi još više, ali nikad ispod minimalne snage. Otpušta kad ćelija padne ispod vrijednosti za otpuštanje, kad je baterija puna ili kad se više ne puni.\n\n**Kočnica pražnjenja:** Kad je najniža ćelija pri pražnjenju jednu minutu ispod praga, kočnica podiže rezervu za nestanak struje na trenutačno stanje napunjenosti. Tako se baterija više ne prazni. Kad stanje napunjenosti naraste 3 boda iznad te rezerve ili kad nestane struje, vraća se stara rezerva. Svakih nekoliko dana baterija se smije jednom potpuno isprazniti kako bi BMS mogao kalibrirati.\n\n**Granica punjenja:** Baterija se iz FN puni najviše onom snagom koja je postavljena u kartici, od određenog stanja napunjenosti ili uvijek (zadano 5 kW od 80 % napunjenosti). Kočnica punjenja ima prednost.\n\n**Najprije postavite:** „Upravljanje baterijom”. Sve tri otpuštaju i kad način baterije nije „Automatski”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici je uključujete i isključujete u kartici (Isključeno / Promatraj / Aktivno). Funkcija djeluje samo ako je na oba mjesta odabrano „Aktivno”. Ako je na jednom mjestu odabrano „Promatraj”, dnevnik pokazuje što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: kočnica punjenja {alte_lb} · kočnica pražnjenja {alte_eb} · granica punjenja {alte_lg}.",
+        "description": "Tri funkcije, svaka s vlastitom razinom:\n\n**Kočnica punjenja:** Kad najviša ćelija pri punjenju prijeđe početnu vrijednost, kočnica smanjuje snagu punjenja iz FN na 80 %, a zatim svakih 30 sekundi još više, ali nikad ispod minimalne snage. Otpušta kad ćelija padne ispod vrijednosti za otpuštanje ili kad se baterija 10 minuta nije punila. Kratak oblak je ne otpušta.\n\n**Kočnica pražnjenja:** Kad je najniža ćelija pri pražnjenju jednu minutu ispod praga, kočnica podiže rezervu za nestanak struje na trenutačno stanje napunjenosti. Tako se baterija više ne prazni. Kad stanje napunjenosti naraste 3 boda iznad te rezerve ili kad nestane struje, vraća se stara rezerva. Svakih nekoliko dana baterija se smije jednom potpuno isprazniti kako bi BMS mogao kalibrirati.\n\n**Granica punjenja:** Baterija se iz FN puni najviše onom snagom koja je postavljena u kartici, od određenog stanja napunjenosti ili uvijek (zadano 5 kW od 80 % napunjenosti). Kočnica punjenja ima prednost.\n\n**Najprije postavite:** „Upravljanje baterijom”. Sve tri otpuštaju i kad način baterije nije „Automatski”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici je uključujete i isključujete u kartici (Isključeno / Promatraj / Aktivno). Funkcija djeluje samo ako je na oba mjesta odabrano „Aktivno”. Ako je na jednom mjestu odabrano „Promatraj”, dnevnik pokazuje što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: kočnica punjenja {alte_lb} · kočnica pražnjenja {alte_eb} · granica punjenja {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Kočnica punjenja",
@@ -588,7 +588,7 @@
             "name": "Mreža",
             "data": {
               "sp_zaehler": "Brojilo preuzimanja iz mreže",
-              "sp_netzleistung": "Snaga mreže sada (W)"
+              "sp_netzleistung": "Snaga mreže sada (W ili kW)"
             },
             "data_description": {
               "sp_zaehler": "Broji samo prema gore (kWh, MWh ili Wh), npr. iz uređaja Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Baterija, izmjenjivač i pomoćnici",
             "data": {
-              "kh_leistung": "Snaga baterije (W)",
+              "kh_leistung": "Snaga baterije (W ili kW)",
               "kh_zelle_min": "Najniži napon ćelije (V)",
               "kh_spannung": "Napon baterije (V)",
               "kh_tuerme": "Broj tornjeva",
@@ -870,7 +870,7 @@
               "wb_merker": "Oznaka „Tjedno izvješće” (interna)",
               "wb_kal": "Zadnja kalibracija BMS-a (neobavezno)",
               "wb_stufen": "Razine automatika",
-              "wb_pv": "Snaga FN (W, neobavezno)",
+              "wb_pv": "Snaga FN (W ili kW, neobavezno)",
               "wb_preis": "Cijena struje iz mreže (neobavezno)"
             },
             "data_description": {

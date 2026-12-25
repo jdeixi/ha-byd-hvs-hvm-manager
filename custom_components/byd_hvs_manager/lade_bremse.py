@@ -11,7 +11,12 @@ PV-Ladebegrenzung des Wechselrichters, Freigabeleistung, Option „PV-Ladebegren
 Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Lade-Bremse an ist
 (Z-031) – auch keine handgeschriebene, die die Grenze oder die Stufe der Bremse nennt.
 
-**Wie Home Assistant (mode: single):** Läuft ein Lauf (Lösen dauert gut 6 s), verfallen weitere Auslöser still.
+**Wie Home Assistant (mode: queued, max: 3, seit Paket 1.74.0):** Läuft ein Lauf (Lösen dauert gut 6 s), warten bis zu zwei
+weitere.
+
+**Grenze und Merker im Probelauf** liegen im Schatten: Nur beobachtende Funktionen sehen sie, auch die Lade-Grenze. Eine
+aktive liest immer die echten Helfer. Ein Rest im Helfer „Grenze“ (Stufe in der Karte „Aktiv“) verschwindet darum erst,
+wenn die Lade-Bremse auch hier auf „Aktiv“ steht.
 """
 
 from __future__ import annotations

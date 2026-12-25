@@ -6,7 +6,7 @@
 Die Welt: Der Akku entlädt mit ``last`` Watt, solange der Ladestand über der Notstromreserve liegt (sonst 0 W – die
 Reserve hält; mit ``leckt`` entlädt er trotzdem weiter). Tiefste Zelle, Ladestand und Schalter setzen die Szenarien.
 Der Wechselrichter übernimmt die Reserve nach 1 s; in ``modbus_verloren`` scheitert das Schreiben, in ``haengt`` geht es
-still verloren.
+still verloren. Mit ``einheit`` (kW, MW) liefert der Leistungssensor seine Werte in dieser Einheit.
 """
 from __future__ import annotations
 
@@ -46,6 +46,8 @@ class Welt(B.Welt):
                      LEER: "0", POWER: "0"}.items():
             self.set(e, v, None, init=True)
         self.attrs[LEER] = {"zeit": k.get("leer", tage_her(3))}
+        if "einheit" in k:
+            self.attrs[POWER] = {"unit_of_measurement": k["einheit"]}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self.haengt = [(B.zeit(a), B.zeit(b)) for a, b in k.get("haengt", ())]
         self._leistung()
@@ -62,7 +64,7 @@ class Welt(B.Welt):
         soc, res = B._flt(self.st[SOC], None), B._flt(self.st[RES], None)
         if p > 0 and not self.kw.get("leckt") and soc is not None and res is not None and soc <= res:
             p = 0.0  # die Reserve hält
-        neu = str(float(p))
+        neu = str(float(p) / {"kW": 1000, "MW": 1000000}.get(self.kw.get("einheit"), 1))
         if self.st.get(POWER) != neu and self.aus is not None:
             self.set(POWER, neu, None)
         else:
@@ -169,15 +171,15 @@ def szenarien():
     add("8 Stromausfall (Netzstatus off_grid)", 6, c8, ereignisse=TIEF + [(200, NETZ, "off_grid", None)])
 
     def c9(s):
-        return (reserven(s) == [12, 5] and bool(logs(s, "Akku-Modus „Laden aus Netz“", "battery mode “Laden aus Netz”"))), f"Logbuch {s.logbuch}"
+        return (reserven(s) == [12, 5] and bool(logs(s, "Akku-Modus „Laden aus Netz“", "battery mode “Charge from grid”"))), f"Logbuch {s.logbuch}"
     add("9 anderer Akku-Modus", 6, c9, ereignisse=TIEF + [(200, MODUS, "Laden aus Netz", U)])
 
     def c10(s):
-        return (reserven(s) == [12, 5] and bool(logs(s, "Stufe „Aus“", "stage “Aus”"))), f"Logbuch {s.logbuch}"
+        return (reserven(s) == [12, 5] and bool(logs(s, "Stufe „Aus“", "stage “Off”"))), f"Logbuch {s.logbuch}"
     add("10 Stufe auf Aus", 6, c10, ereignisse=TIEF + [(200, STUFE, "Aus", U)])
 
     def c11(s):
-        return (reserven(s) == [12, 5] and bool(logs(s, "Stufe „Nur beobachten“", "stage “Nur beobachten”"))), f"Logbuch {s.logbuch}"
+        return (reserven(s) == [12, 5] and bool(logs(s, "Stufe „Nur beobachten“", "stage “Observe”"))), f"Logbuch {s.logbuch}"
     add("11 Stufe auf Nur beobachten während des Eingriffs", 6, c11, ereignisse=TIEF + [(200, STUFE, "Nur beobachten", U)])
 
     def c12(s):
@@ -318,6 +320,51 @@ def szenarien():
     def c40(s):
         return (not reserven(s) and bool(logs(s, "vor 14 Tagen", "14 days ago"))), f"Logbuch {s.logbuch}"
     add("40 Leer-Kalibrierung genau vor 14 Tagen: Ausnahme", 4, c40, leer=tage_her(14), ereignisse=TIEF)
+
+    # ---- 1.x B-196 (1.74.0): Leistungssensor in kW oder MW ----
+    def c41(s):
+        return (reserven(s) == [12, 5] and s.st[EINGRIFF] == "off"
+                and bool(logs(s, "Entladen 0.8 kW", "discharging 0.8 kW"))), f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
+    add("41 wie 1, Leistungssensor in kW", 12, c41, einheit="kW",
+        ereignisse=TIEF + [(300, SOC, "15", None), (300, ZMIN, "3.10", None)], last_ab=[(300, -500)])
+
+    def c42(s):
+        a = [x[0] for x in s.spur if x[1] == "logbuch" and ("Achtung" in x[3] or "Warning" in x[3])]
+        return (a == [301] and bool(logs(s, "(0.8 kW, Reserve 12 %", "(0.8 kW, reserve 12 %"))), f"Achtung bei {a}, Logbuch {s.logbuch}"
+    add("42 wie 12, Leistungssensor in kW: Warnung im Logbuch", 8, c42, einheit="kW", leckt=True, ereignisse=TIEF)
+
+    def c43(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("43 Leistungssensor in kW, Entladen nur 0,08 kW: keine Bremse", 4, c43, einheit="kW", last=80, ereignisse=TIEF)
+
+    def c44(s):
+        return len(logs(s, "Achtung", "Warning")) == 1 and reserven(s)[:1] == [12], f"Logbuch {s.logbuch}"
+    add("44 Leistungssensor in MW: Leck erst über 200 W", 13, c44, einheit="MW", leckt=True, last=150, ereignisse=TIEF,
+        last_ab=[(400, 250)])
+
+    def c45(s):
+        return (reserven(s) == [12, 5] and bool(logs(s, "Akku-Modus „Entladen“", "battery mode “Discharge”"))), f"Logbuch {s.logbuch}"
+    add("45 Akku-Modus Entladen", 6, c45, ereignisse=TIEF + [(200, MODUS, "Entladen", U)])
+
+    def c46(s):
+        return (reserven(s) == [12, 5] and bool(logs(s, "Akku-Modus „unavailable“", "battery mode “unavailable”"))), f"Logbuch {s.logbuch}"
+    add("46 Akku-Modus nicht verfügbar: der Text nennt ihn unverändert", 6, c46, ereignisse=TIEF + [(200, MODUS, "unavailable", None)])
+
+    # ---- Wann die Bremse die Reserve nicht anfasst (über den Takt nach 10 Minuten hinaus) ----
+    def nichts(s):
+        return not s.spur, f"Spur {s.spur[:3]}"
+    add("47 Zelle tief bei Stromausfall: greift nicht ein", 12, nichts, ereignisse=[(10, BACKUP, "on", None)] + TIEF)
+    add("48 Zelle tief bei Laden & Halten: greift nicht ein", 12, nichts, halten="on", ereignisse=TIEF)
+    add("49 Zelle tief, Stufe Aus: nichts", 12, nichts, stufe="Aus", ereignisse=TIEF)
+
+    def c50(s):
+        return reserven(s) == [12] and s.st[RES] == "5.0" and s.st[EINGRIFF] == "on", f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
+    add("50 jemand senkt die Reserve während des Eingriffs: die Bremse hebt sie nicht noch einmal an", 12, c50,
+        ereignisse=TIEF + [(200, RES, "5.0", U)])
+
+    def c51(s):
+        return reserven(s) == [12] and s.st[RES] == "12.0" and merker(s) != "", f"Reserven {reserven(s)}, Merker {merker(s)!r}"
+    add("51 Laden & Halten übernimmt und läuft weiter: der Takt räumt noch nicht auf", 12, c51, ereignisse=TIEF + [(200, HALTEN, "on", U)])
     return R
 
 

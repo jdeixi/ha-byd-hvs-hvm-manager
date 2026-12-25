@@ -1,8 +1,8 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.5 (mit dem
-frischen Merker aus 1.44.3). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
-und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zur Startzeit (17:00) lädt sie über „Laden & Halten“ aus dem Netz bis zum oberen Ziel (80 %), senkt dort das Ziel aufs
 Fenster (70 %) – das Haus entlädt den Akku hinein – und hält bis zur Endzeit (12:00, mindestens 6 Stunden später). Im
@@ -13,7 +13,8 @@ vorher und die Stufe auf „Nur beobachten“; wird gerade aus dem Netz geladen 
 erst danach. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
-``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
+``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
+``helferwert``, 1.x B-208). Die Stufe der Integration sagt nur, wer ausführt.
 
 **Wie Home Assistant (mode: queued, max: 5, still verworfen):** Zur Startzeit und jede Minute (Sekunde 0). Alle obersten
 Variablen – auch „was ist zu tun“ – gelten beim Auslösen (Schnappschuss); ist nichts zu tun, läuft nichts. Die Variablen
@@ -32,7 +33,7 @@ from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Wel
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Ausgleichs-Halten“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -100,12 +101,12 @@ TEXTE = {
                       "oben_nicht": "after {h} hours still not at {oben} %"},
         "beendet": "ended",
         "zurueck": " · target back to {z} %",
-        "stufe_zurueck": " · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run)",
-        "schalter_aus": "charge & hold has not ended 10 min after “hold until” – is the “charge & hold” automation running? "
+        "stufe_zurueck": " · stage back to “Observe” (choose “Active” again for a new run)",
+        "schalter_aus": "charge & hold has not ended 10 min after “Hold until” – is the “Charge & hold” automation running? "
                         "Switch off · {lage}",
         "hand": "stays out: {was} changed by hand – charge & hold keeps running like this, nothing is restored",
         "hand_ziel": "target",
-        "hand_bis": "“hold until”",
+        "hand_bis": "“Hold until”",
         "w_stufe": "stage “{stufe}”",
         "w_verfehlt": "window missed: after {m} min lowest cell not above {u} V or spread below {s} mV – the BMS probably "
                       "does not balance here",
@@ -378,7 +379,7 @@ class Ausgleich:
                                 umax=_f3(s["umax"]) if s["umax_ok"] else "–",
                                 spread=int(_rund0(s["spread"])) if s["spread_ok"] else "–")
         vorhaben = t["vorhaben"].format(oben=s["oben"], fenster=s["fenster"], bis=zeit_text(w, s["bis_ts"], t["zeit"]))
-        modus = self._st(w, r.modus)
+        modus = helferwert(self._st(w, r.modus), e.sprache)
         grund_txt = t["gruende"].get(s["grund"], "").format(modus=modus, max=ganz(e.start_soc_max))
         abbruch_txt = t["abbrueche"].get(s["abbruch"], "").format(
             u=_f2(zahl(e.zelle_abbruch, 3.65)) if s["abbruch"] == "zelle_hoch" else _f2(zahl(e.halte_zelle, 3.2)),
@@ -415,7 +416,7 @@ class Ausgleich:
         elif aufgabe in ("stufe", "abbruch", "verfehlt", "ausgeglichen"):
             warum = "stufe" if aufgabe == "stufe" else s["abbruch"] if aufgabe == "abbruch" else aufgabe
             if aufgabe == "stufe":
-                warum_txt = t["w_stufe"].format(stufe=s["stufe"])
+                warum_txt = t["w_stufe"].format(stufe=helferwert(s["stufe"], e.sprache))
             elif aufgabe == "abbruch":
                 warum_txt = abbruch_txt
             elif aufgabe == "verfehlt":

@@ -11,6 +11,7 @@ gleich an, überschrieb er später einen neuen Modus, und eine Änderung im Dial
 Dazu: Der Meldedienst hängt, der Dialog wird mitten in einem Lauf gespeichert, ein Dienst reicht einen Abbruch durch oder
 verschluckt ihn, die Verbindung zum Wechselrichter bricht mehrmals ab. Ab Z-126: Wechselrichter oder Skript antworten nie, der
 Dialog wird gespeichert oder der Eintrag neu geladen, während ein neuer Akku-Modus oder eine neue Leistung noch wartet.
+Ab b21 (B-178, B-180): Am Ende laufen Zusatz-Aktionen und Meldung nebeneinander, eines hält das andere nicht auf.
 """
 import asyncio
 import dataclasses
@@ -23,7 +24,7 @@ from homeassistant.core import Context, CoreState, HomeAssistant  # noqa: E402
 from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from custom_components.byd_hvs_manager import steuerung as S  # noqa: E402
+from custom_components.byd_hvs_manager import steuerung as S, steuerung_kern as SK  # noqa: E402
 from custom_components.byd_hvs_manager.ablauf import Pause, Warte  # noqa: E402
 from custom_components.byd_hvs_manager.const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE,  # noqa: E402
                                                      CONF_STEUER_ZIEL, STEUER_ROLLEN)
@@ -56,6 +57,7 @@ class Aufbau:
         self.abbruch = self.verschluckt = self.stumm = False
         self.modbus = 0.005
         self.skripte = 0
+        self.skript_scheitert = False
         self.in_ha = []  # Meldungen in Home Assistant
         self.gepusht = 0  # fertig zugestellt
         self.langsam_zahl = False
@@ -118,6 +120,8 @@ class Aufbau:
                 s = Pause(s.sekunden * ZEIT)
             elif isinstance(s, Warte):
                 s = Warte(s.bedingung, s.timeout * ZEIT)
+            elif isinstance(s, SK.Zugleich):
+                s = dataclasses.replace(s, zweige=tuple(Aufbau.raffen(z) for z in s.zweige))
             wert = yield s
 
     def dienste(self):
@@ -148,6 +152,8 @@ class Aufbau:
 
         async def skript(_call):
             self.skripte += 1
+            if self.skript_scheitert:
+                raise HomeAssistantError("Skript gescheitert")
             await asyncio.sleep(3600)
 
         self.hass.services.async_register("script", "anders", skript)
@@ -437,6 +443,28 @@ async def skript_haengt(a):
     check("trotzdem kommt „Laden aus Netz“ an", a.wert(a.r.steuermodus) == "charge_from_grid", a.geschrieben)
 
 
+async def ende_nebeneinander(a, skript, meldung):
+    """Höchstdauer um: Zusatz-Aktionen und Meldung laufen nebeneinander; was hängt oder scheitert, hält das andere nicht auf."""
+    a.skript_scheitert = skript == "scheitert"
+    a.frist()
+    await asyncio.sleep(0.12)
+    check("„auto“ steht, das Skript läuft schon", (a.wert(a.r.steuermodus), a.skripte) == ("auto", 1), (a.geschrieben, a.skripte))
+    if meldung == "kommt":
+        check("die Meldung ist da, ohne auf das Skript zu warten", a.gepusht == 1 and a.in_ha == [], (a.gepusht, a.in_ha))
+    await asyncio.sleep(0.6)
+    if meldung == "hängt":
+        check("die hängende Meldung steht dann in Home Assistant", len(a.in_ha) == 1, a.in_ha)
+    check("Skript und „auto“ genau einmal", (a.skripte, a.geschrieben) == (1, ["auto"]), (a.skripte, a.geschrieben))
+    check("danach nichts mehr offen", not a.t.beschaeftigt and a.laeufe == 0, a.laeufe)
+    a.modus("Laden aus Netz")
+    await asyncio.sleep(0.2)
+    check("der nächste Moduswechsel geht", a.wert(a.r.steuermodus) == "charge_from_grid", a.geschrieben)
+
+
+async def sofort():
+    pass
+
+
 def speichern(a, wie):
     """Dialog gespeichert, oder der Eintrag neu geladen (neue Steuerung, wie nach „Wechselrichter“ oder „Neu laden“)."""
     if wie == "dialog":
@@ -723,6 +751,10 @@ async def main():
     await fall("Die Verbindung zum Wechselrichter bricht mehrmals ab", verbindung)
     await fall("Der Wechselrichter antwortet nie", wechselrichter_stumm)
     await fall("Das Skript nach „Automatik“ endet nie", skript_haengt, **{CONF_STEUER_SKRIPT: "script.anders"})
+    mit = {CONF_STEUER_SKRIPT: "script.anders"}
+    await fall("Höchstdauer: das Skript endet nie", partial(ende_nebeneinander, skript="hängt", meldung="kommt"), push_dienst=sofort, **mit)
+    await fall("Höchstdauer: das Skript scheitert", partial(ende_nebeneinander, skript="scheitert", meldung="kommt"), push_dienst=sofort, **mit)
+    await fall("Höchstdauer: der Meldedienst hängt", partial(ende_nebeneinander, skript="scheitert", meldung="hängt"), push_dienst=nie, **mit)
     for wie in ("dialog", "neu laden"):
         for modus, soll in (("Laden aus Netz", "charge_from_grid"), ("Entladen", "discharge_to_grid")):
             await fall(f"„{modus}“ wartet noch, gespeichert ({wie})", partial(gespeichert_wartend, wie=wie, modus=modus, soll=soll))

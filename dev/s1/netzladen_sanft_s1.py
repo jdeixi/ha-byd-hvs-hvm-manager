@@ -454,6 +454,17 @@ def szenarien():  # noqa: C901
         return (netz(s) == [1200.0, 2000.0] and s.st[MERKER] == ""), f"Netz {netz(s)}, Merker {s.st[MERKER]!r}"
     add("68 Aktiv → Aus, Höchstwert der Zahl 5000 W über den 2000 W: 2000 W zurück", 4, c68,
         netz_max=5000, ereignisse=[(20, ZMAX, "3.400", None), (120, STUFE, "Aus", U)])
+
+    # 1.x 1.75.0 (B-208): Der englische Text nennt die Stufe englisch, wie die Karte
+    def c_stufe(de, en):
+        def c(s):
+            return (netz(s) == [1200.0, 2000.0] and len(logs(s, f"Stufe „{de}“ · Netz-Ladeleistung wieder 2000 W (Akku-Steuerung)",
+                                                             f"Stage “{en}” · grid charge power back to 2000 W (battery control)")) == 1), \
+                f"Netz {netz(s)}, Logbuch {logs(s)}"
+        return c
+    for nr, de, en in (("69", "Aus", "Off"), ("70", "Nur beobachten", "Observe"), ("71", "unavailable", "unavailable")):
+        add(f"{nr} Aktiv → {de} während der Ladung: englisch “{en}”", 4, c_stufe(de, en),
+            ereignisse=[(20, ZMAX, "3.400", None), (120, STUFE, de, U)])
     return R
 
 

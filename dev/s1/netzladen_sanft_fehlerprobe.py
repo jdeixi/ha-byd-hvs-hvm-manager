@@ -65,7 +65,10 @@ M = [
  # 1.x B-151 (1.68.0): Höchstwert der Zahl
  ('round(min(p_st, m) if m > 0 else p_st, 0)', 'round(p_st, 0)'),
  ('round(min(p_st, m) if m > 0 else p_st, 0)', 'round(min(p_st, m) if m >= 0 else p_st, 0)'),
- ('yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=runden(p_st)), r.stufe)', 'yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=p_st), r.stufe)'),
+ ('t["zurueck"].format(stufe=helferwert(stufe, self.e.sprache), p=runden(p_st))',
+  't["zurueck"].format(stufe=helferwert(stufe, self.e.sprache), p=p_st)'),
+ # 1.x 1.75.0 (B-208): Stufe im englischen Text englisch
+ ('t["zurueck"].format(stufe=helferwert(stufe, self.e.sprache), p=runden(p_st))', 't["zurueck"].format(stufe=stufe, p=runden(p_st))'),
  ('if stufe != BEOBACHTEN:  #', 'if True:  #'),
  ('if not (netz and stufe in (AKTIV, BEOBACHTEN) and neu_s > 0):', 'if not (netz and stufe != "Aus" and neu_s > 0):'),
  ('if neu_s > m_s:  #', 'if neu_s >= m_s:  #'),

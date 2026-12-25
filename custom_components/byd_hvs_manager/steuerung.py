@@ -1,7 +1,8 @@
 """Akku-Steuerung in Home Assistant (Baustein 1, Z-030/Z-031/Z-032 im Backlog 2.0).
 
 Hängt den Ablauf aus steuerung_kern.py an Home Assistant: dieselben Auslöser wie der Blueprint (Zustände, Vorlagen,
-Uhrzeit des Endes, Start, alle 5 Minuten). Schlange, Schreiben, Stufen und Schatten: treiber.py.
+Uhrzeit des Endes, Start, alle 5 Minuten). Schlange, Schreiben, Stufen und Schatten: treiber.py. Was nebeneinander läuft
+(``Zugleich``: Zusatz-Aktionen und Meldung, B-178/B-180), treibt dieser Treiber selbst.
 
 **Aktiv** gilt nur, solange keine alte Automation „Akku-Steuerung“ an ist (Z-031) – sonst bleibt es bei „Nur
 beobachten“, und ein Hinweis unter „Reparaturen“ nennt sie (pruefung.py, hinweise.py).
@@ -9,6 +10,7 @@ beobachten“, und ein Hinweis unter „Reparaturen“ nennt sie (pruefung.py, h
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace
 from datetime import datetime
 import logging
@@ -21,7 +23,7 @@ from homeassistant.util import dt as dt_util
 
 from . import altbestand
 from . import steuerung_kern as SK
-from .ablauf import Aufruf, Ausloeser, Meldung, sprache
+from .ablauf import Aufruf, Ausloeser, Lauf, Logbuch, Meldung, Pause, Warte, sprache
 from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, DOMAIN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
 from .treiber import Treiber, Verbund
@@ -91,7 +93,8 @@ class Steuerung(Treiber):
         da = self._aktuell is not None and self._aktuell is self._erreicht  # der Steuermodus stand schon richtig
         for a in alle:
             if a.id == "modus" and not (da and a is self._aktuell):
-                return [a]
+                # hat der abgebrochene Lauf den Modus beendet, fehlen vielleicht „auto“ oder die Zusatz-Aktionen (B-178)
+                return [replace(a, daten=SK.NACHHOLEN)]
         if (a := next((a for a in alle if a.id == "leistung"), None)) is not None:
             return [a]
         if da and not self._aktuell.gedacht:  # die Leistung kommt im selben Lauf erst nach dem Steuermodus
@@ -121,10 +124,47 @@ class Steuerung(Treiber):
             self._erreicht = a
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
+        if isinstance(s, SK.Zugleich):
+            return await self._zugleich(s, ctx)
         self.abgelehnt = False
         ok = await super()._aufruf(s, ctx)
         self._steht()
         return ok
+
+    async def _zugleich(self, s: SK.Zugleich, ctx: Context) -> bool:
+        """``parallel:`` (B-178, B-180) wie Home Assistant: alle Zweige zugleich, und erst, wenn alle fertig sind, beendet der erste
+        Fehler den Lauf. So hält eine hängende Meldung die Zusatz-Aktionen nicht auf und umgekehrt. Wird der Lauf angehalten,
+        enden auch die Zweige."""
+        kern = self.kern
+        for err in await asyncio.gather(*(self._zweig(z, kern, ctx) for z in s.zweige), return_exceptions=True):
+            if isinstance(err, BaseException):
+                raise err
+        return True
+
+    async def _zweig(self, gen: Lauf, kern: SK.Grundsteuerung | None, ctx: Context) -> None:
+        """Einen Zweig treiben wie ``Treiber._lauf`` den ganzen Lauf."""
+        wert: Any = None
+        try:
+            while self.kern is kern:  # sonst angehalten
+                try:
+                    schritt = gen.send(wert)
+                except StopIteration:
+                    return
+                wert = None
+                if isinstance(schritt, Aufruf):
+                    wert = await self._aufruf(schritt, ctx)
+                elif isinstance(schritt, Pause):
+                    await asyncio.sleep(schritt.sekunden)
+                elif isinstance(schritt, Warte):
+                    wert = await self._warte(schritt.bedingung, schritt.timeout)
+                elif isinstance(schritt, Meldung):
+                    await self._melde(schritt)
+                elif isinstance(schritt, Logbuch):
+                    self._log(schritt.name, schritt.text, schritt.entity_id)
+                else:
+                    raise TypeError(f"unbekannter Schritt {type(schritt).__name__}")
+        finally:
+            gen.close()
 
     async def _melde(self, m: Meldung) -> None:
         """Nach einer Ablehnung durch 2.0 steht der Akku-Modus wieder auf „Automatik“: „versucht es alle 5 Minuten wieder“

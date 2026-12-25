@@ -213,7 +213,7 @@ def szenarien():  # noqa: C901, PLR0915
                 f"Merker {m}, Logbuch {logs(s)}"
         return c
     add_s("3 Nur beobachten, Akku-Modus „Entladen“: würde aussetzen", 2,
-        c_beob_aus("Akku-Modus ist „Entladen“", "battery mode is “Entladen”", "modus"), stufe="Nur beobachten", modus="Entladen")
+        c_beob_aus("Akku-Modus ist „Entladen“", "battery mode is “Discharge”", "modus"), stufe="Nur beobachten", modus="Entladen")
 
     def c_aus(de, en, w):
         def c(s):
@@ -303,7 +303,7 @@ def szenarien():  # noqa: C901, PLR0915
         return (len(ls) == 7 and m == {"s": "fertig", "t": JETZT, "w": "ausgeglichen"} and s.st[ZIEL] == "50.0"
                 and s.st[STUFE] == "Nur beobachten" and s.st[HALTEN] == "off"
                 and (txt[-1].startswith("beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“")
-                     or txt[-1].startswith("ended · target back to 50 % · stage back to “Nur beobachten”"))), \
+                     or txt[-1].startswith("ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · "))), \
             f"Merker {m}, Logbuch {txt}"
     add_s("41 ganzer Durchgang: laden, senken, Fenster, geprüft, ausgeglichen, Ende", 130, c41,
           ereignisse=[(80 * MIN, SPREAD, "15.0", None)])
@@ -387,8 +387,8 @@ def szenarien():  # noqa: C901, PLR0915
     # ---- Abbrüche, Stufe, von Hand ----
     L = dict(merker=lauf_merker(), ziel="80.0", halten="on", bis=MORGEN_12, lh=False)
     add("62 Stufe auf Nur beobachten beim Laden: endet über „Halten bis“", 2,
-        c_ende("endet", "ends", "Stufe „Nur beobachten“", "stage “Nur beobachten”", "stufe"), **L, stufe="Nur beobachten")
-    add("63 Stufe Aus beim Laden: endet", 2, c_ende("endet", "ends", "Stufe „Aus“", "stage “Aus”", "stufe"), **L, stufe="Aus")
+        c_ende("endet", "ends", "Stufe „Nur beobachten“", "stage “Observe”", "stufe"), **L, stufe="Nur beobachten")
+    add("63 Stufe Aus beim Laden: endet", 2, c_ende("endet", "ends", "Stufe „Aus“", "stage “Off”", "stufe"), **L, stufe="Aus")
     add("64 Zelle über 3,65 V: bricht ab", 2, c_ende("bricht ab", "aborts", "eine Zelle über 3.65 V", "a cell above 3.65 V", "zelle_hoch"),
         **L, zmax="3.66")
     add("65 Eingabe Abbruch 3,5 V: bricht ab bei 3,51 V", 2,
@@ -402,7 +402,7 @@ def szenarien():  # noqa: C901, PLR0915
         c_ende("bricht ab", "aborts", "Laden & Halten hält über die Entladesperre", "charge & hold holds via the discharge block", "sperre"),
         **L, sperre="on")
     add("69 Akku-Modus anders beim Senken: bricht ab", 2,
-        c_ende("bricht ab", "aborts", "Akku-Modus ist „Entladen“", "battery mode is “Entladen”", "modus"),
+        c_ende("bricht ab", "aborts", "Akku-Modus ist „Entladen“", "battery mode is “Discharge”", "modus"),
         merker=lauf_merker("senken", g=70), ziel="70.0", halten="on", soc="75.0", reserve="70.0", bis=MORGEN_12, lh=False, modus="Entladen")
     add("70 Akku-Modus anders beim Laden: kein Abbruch", 2, c_nichts, **L, modus="Entladen")
     add("71 tiefste Zelle 3,19 V im Fenster: bricht ab", 2,
@@ -426,7 +426,7 @@ def szenarien():  # noqa: C901, PLR0915
                 f"Merker {m}, Logbuch {logs(s)}"
         return c
     add("76 Ziel von Hand geändert: hält sich heraus", 2, c_hand("Ziel", "target"), **{**L, "ziel": "60.0"})
-    add("77 „Halten bis“ von Hand geändert: hält sich heraus", 2, c_hand("„Halten bis“", "“hold until”"), **{**L, "bis": MORGEN_12 + STD})
+    add("77 „Halten bis“ von Hand geändert: hält sich heraus", 2, c_hand("„Halten bis“", "“Hold until”"), **{**L, "bis": MORGEN_12 + STD})
 
     def c78(s):
         m = merker(s)
@@ -528,7 +528,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("111 laden, höchste Zelle nicht lesbar: kein Abbruch", 2, c_nichts, **L, zmax="unavailable")
     add("112 laden, Ladestand genau 85 %: kein Abbruch", 2, c_nichts, **L, soc="85.0")
     add("113 Akku-Modus anders im Fenster: bricht ab", 2,
-        c_ende("bricht ab", "aborts", "Akku-Modus ist „Entladen“", "battery mode is “Entladen”", "modus"), merker=fenster_merker(c=1),
+        c_ende("bricht ab", "aborts", "Akku-Modus ist „Entladen“", "battery mode is “Discharge”", "modus"), merker=fenster_merker(c=1),
         **{**F, "modus": "Entladen"})
     add("114 Fenster, tiefste Zelle genau 3,2 V: kein Abbruch", 2, c_nichts, merker=fenster_merker(c=1), **{**F, "zmin": "3.2"})
     add("115 Fenster, tiefste Zelle nicht lesbar: kein Abbruch", 2, c_nichts, merker=fenster_merker(c=1), **{**F, "zmin": "unavailable"})
@@ -546,7 +546,7 @@ def szenarien():  # noqa: C901, PLR0915
 
     def c121(s):
         return (len(logs(s, "endet: Stufe „Nur beobachten“ · Ladestand – % · tiefste Zelle – V · höchste – V · Spreizung – mV",
-                         "ends: stage “Nur beobachten” · state of charge – % · lowest cell – V · highest – V · spread – mV")) == 1), \
+                         "ends: stage “Observe” · state of charge – % · lowest cell – V · highest – V · spread – mV")) == 1), \
             f"Logbuch {logs(s)}"
     add("121 Stufe Nur beobachten, nichts lesbar: endet, Lage mit Strichen", 2, c121, **L, stufe="Nur beobachten", soc="unavailable",
         zmin="unavailable", zmax="unavailable", spread="unavailable")
@@ -681,6 +681,24 @@ def szenarien():  # noqa: C901, PLR0915
           **fehl(4 * TAG, eingaben={"full_retry_days": 5}, lh=False))
     add_s("167 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 2, startet,
           **fehl(2 * TAG, 3, eingaben={"full_retry_days": 1}, lh=False))
+
+    # 1.x 1.75.0 (B-208): Der englische Text nennt Akku-Modus und Stufe englisch, wie die Karte
+    add_s("168 Akku-Modus „Laden aus Netz“: setzt aus, englisch “Charge from grid”", 2,
+          c_aus("Akku-Modus ist „Laden aus Netz“ · Ladestand", "battery mode is “Charge from grid” · state of charge", "modus"),
+          modus="Laden aus Netz")
+    add_s("169 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist", 2,
+          c_aus("Akku-Modus ist „Pause“", "battery mode is “Pause”", "modus"), modus="Pause")
+    add("170 Akku-Modus „Laden aus Netz“ im Fenster: bricht ab", 2,
+        c_ende("bricht ab", "aborts", "Akku-Modus ist „Laden aus Netz“", "battery mode is “Charge from grid”", "modus"),
+        merker=fenster_merker(c=1), **{**F, "modus": "Laden aus Netz"})
+
+    def c171(s):
+        return (len(logs(s, "läuft die Automation „Laden & Halten“? Schalter aus · ",
+                         "charge & hold has not ended 10 min after “Hold until” – is the “Charge & hold” automation running? Switch off · "))
+                == 1 and len(logs(s, "· Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · ",
+                                  "· stage back to “Observe” (choose “Active” again for a new run) · ")) == 1), f"Logbuch {logs(s)}"
+    add("171 Laden & Halten endet nicht, dann Ende: beide Zeilen im Wortlaut", 3, c171, merker=lauf_merker(e=T0S - 540),
+        ziel="80.0", halten="on", bis=T0S - 540, lh=False)
     return R
 
 

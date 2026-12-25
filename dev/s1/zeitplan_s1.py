@@ -181,7 +181,7 @@ def szenarien():  # noqa: C901
     def c7(s):
         m = merker(s)
         return (an(s) == 0 and m["s"] == "aus" and m["w"] == "modus" and len(logs(s, "Akku-Modus ist „Laden aus Netz“",
-                                                                                     "battery mode is “Laden aus Netz”")) == 1), f"Merker {m}, Logbuch {logs(s)}"
+                                                                                     "battery mode is “Charge from grid”")) == 1), f"Merker {m}, Logbuch {logs(s)}"
     add("7 Akku-Modus nicht Automatik: setzt aus", 8, c7, plan=F1, modus="Laden aus Netz")
 
     def c8(s):
@@ -257,12 +257,12 @@ def szenarien():  # noqa: C901
     add("22 zweites Zeitfenster beginnt im ersten: danach startet es", 35, c22, plan=f"15:32-16:00 60 {ALLE};15:40-17:00 70 {ALLE}")
 
     def c23(s):
-        return (bool(logs(s, "vorzeitig (Stufe Nur beobachten)", "early (stage Nur beobachten)")) and merker(s)["s"] == "fertig"
+        return (bool(logs(s, "vorzeitig (Stufe Nur beobachten)", "early (stage Observe)")) and merker(s)["s"] == "fertig"
                 and s.st[ZIEL] == "80.0" and an(s) == 1), f"Logbuch {logs(s)}"
     add("23 Stufe „Nur beobachten“ im Zeitfenster: beendet vorzeitig", 12, c23, plan=F1, ereignisse=[(330, STUFE, "Nur beobachten", U)])
 
     def c24(s):
-        return (bool(logs(s, "vorzeitig (Stufe Aus)", "early (stage Aus)")) and merker(s)["s"] == "fertig"), f"Logbuch {logs(s)}"
+        return (bool(logs(s, "vorzeitig (Stufe Aus)", "early (stage Off)")) and merker(s)["s"] == "fertig"), f"Logbuch {logs(s)}"
     add("24 Stufe „Aus“ im Zeitfenster: beendet vorzeitig, räumt auf", 12, c24, plan=F1, ereignisse=[(330, STUFE, "Aus", U)])
 
     def c25(s):
@@ -328,7 +328,7 @@ def szenarien():  # noqa: C901
     add("39 Home Assistant aus beim Beginn: entscheidet danach", 13, c39, plan=F1, ha_aus=[(60, 600)])
 
     def c40(s):
-        return (bool(logs(s, "würde aussetzen: Akku-Modus ist „Entladen“", "would skip: battery mode is “Entladen”"))
+        return (bool(logs(s, "würde aussetzen: Akku-Modus ist „Entladen“", "would skip: battery mode is “Discharge”"))
                 and merker(s)["w"] == "modus"), f"Logbuch {logs(s)}"
     add("40 beobachtet mit Grund: „würde aussetzen“", 5, c40, plan=F1, stufe="Nur beobachten", modus="Entladen")
 
@@ -592,6 +592,18 @@ def szenarien():  # noqa: C901
         **fehl(4 * TAG, eingaben={**PZE, "full_retry_days": 5}))
     add("102 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 5, c_startet,
         **fehl(2 * TAG, 3, eingaben={**PZE, "full_retry_days": 1}))
+
+    # 1.x 1.75.0 (B-208): Der englische Text nennt Akku-Modus und Stufe englisch, wie die Karte
+    def c103(s):
+        return (setzt_aus(s) == logs(s, "setzt aus: Akku-Modus ist „Entladen“", "skips: battery mode is “Discharge”")
+                and len(setzt_aus(s)) == 1 and merker(s)["w"] == "modus" and an(s) == 1), f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("103 nächstes Zeitfenster beginnt beim „Entladen“ von Hand: setzt aus, englisch “Discharge”", 45, c103,
+        plan=f"15:32-16:00 60 {ALLE};16:10-17:30 70 {ALLE}", ereignisse=[(1805, MODUS, "Entladen", U)])
+
+    def c104(s):
+        return (an(s) == 0 and len(logs(s)) == 1
+                and len(logs(s, "setzt aus: Akku-Modus ist „Pause“", "skips: battery mode is “Pause”")) == 1), f"Logbuch {logs(s)}"
+    add("104 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist", 5, c104, plan=F1, modus="Pause")
     return R
 
 

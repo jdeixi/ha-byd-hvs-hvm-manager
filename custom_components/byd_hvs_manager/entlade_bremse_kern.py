@@ -1,8 +1,8 @@
 """Entlade-Bremse (Schutz der schwächsten Zelle) ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5. Ziel
-ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Sinkt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang), hebt die Bremse die Notstromreserve auf den
 aufgerundeten Ladestand (mindestens 5 %) und merkt sich die alte Reserve in einem Text-Helfer (``{"v": vorher, "g":
@@ -41,10 +41,11 @@ from .ablauf import (
     ganz,
     ist_zahl,
     runden,
+    watt,
     zahl,
 )
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AUTOMATIK = "Automatik"
 AKTIV, BEOBACHTEN = "Aktiv", "Nur beobachten"  # Werte des Helfers „Stufe der Entlade-Bremse“ (auch englisch)
@@ -102,7 +103,7 @@ class EntladeBremseRollen:
     """Entitäten (im Übergang die Helfer von 1.x)."""
 
     zelle_min: str  # tiefste Zellspannung (V)
-    leistung: str  # Akku-Leistung (W, + = Entladen)
+    leistung: str  # Akku-Leistung (W, kW oder MW, + = Entladen)
     soc: str  # Ladestand (%)
     stufe: str  # Helfer „Stufe der Entlade-Bremse“ (Aus / Nur beobachten / Aktiv)
     eingriff: str  # Merker „Entlade-Bremse Eingriff“
@@ -214,7 +215,7 @@ class EntladeBremse:
             AufVorlage("erholt", self._erholt, 120),
             AufZustand("einstellung", (r.stufe, r.modus, r.halten)),
             AufVorlage("notstrom", self._notstrom, 30),
-            AufVorlage("leck", self._leck, 300),  # numeric_state: über 200 W, 5 min
+            AufVorlage("leck", self._leck, 300),  # numeric_state mit Umrechnung in W: über 200 W, 5 min
             AufStart("start"),
             AufTakt("takt", 10),
         ]
@@ -253,8 +254,7 @@ class EntladeBremse:
                 or any(w.zustand(e) in NETZ_AUS for e in self.r.netzstatus))
 
     def _leck(self, w: Welt) -> bool:
-        x = zahl(w.zustand(self.r.leistung))
-        return x is not None and x > 200
+        return watt(w, self.r.leistung) > 200  # in W, auch wenn der Sensor kW liefert (1.x B-196)
 
     # ---- Schnappschuss beim Auslösen (die Variablen des Blueprints) -------------------------------------------------
 
@@ -297,7 +297,7 @@ class EntladeBremse:
         ausnahme = ganz(tage, 0) > 0 and _nummer(leer_tage) and leer_tage >= ganz(tage, 0)
         return Schnappschuss(
             schwelle=schwelle, max_soc=max_soc, stufe=w.zustand(r.stufe), umin=umin,
-            umin_ok=umin is not None and 2.5 < umin < 3.6, leistung=zahl(w.zustand(r.leistung), 0), soc=soc,
+            umin_ok=umin is not None and 2.5 < umin < 3.6, leistung=watt(w, r.leistung), soc=soc,
             reserve=zahl(w.zustand(r.reserve)), eingriff=w.zustand(r.eingriff) == "on", automatik=w.zustand(r.modus) == AUTOMATIK,
             halten=w.zustand(r.halten) == "on", kalib=w.zustand(r.kalib) == "on", notstrom=self._notstrom(w),
             merker=merker if isinstance(merker, dict) else {}, m_vorher=m_vorher, m_gesetzt=m_gesetzt, zelle=zelle,
@@ -324,9 +324,9 @@ class EntladeBremse:
             elif s.halten:
                 grund = t["g_halten"]
             elif not s.automatik:
-                grund = t["g_modus"].format(modus=w.zustand(r.modus))
+                grund = t["g_modus"].format(modus=helferwert(w.zustand(r.modus), logsprache(self.e.sprache)))
             elif s.stufe != AKTIV:
-                grund = t["g_stufe"].format(stufe=s.stufe)
+                grund = t["g_stufe"].format(stufe=helferwert(s.stufe, logsprache(self.e.sprache)))
             else:
                 grund = t["g_soc"].format(soc=runden(s.soc))
             if (not s.halten and _nummer(s.m_vorher) and _nummer(s.reserve)

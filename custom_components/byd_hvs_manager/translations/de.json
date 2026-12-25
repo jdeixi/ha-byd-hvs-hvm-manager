@@ -225,7 +225,7 @@
               "lh_vorher": "Gemerkte Notstromreserve",
               "lh_ladesperre": "Schalter „Ladesperre“",
               "lh_werte": "Feineinstellungen (Text)",
-              "lh_leistung": "Akku-Leistung (W)"
+              "lh_leistung": "Akku-Leistung (W oder kW)"
             },
             "data_description": {
               "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus-Speicherreserve“ und nicht „SoC-Minimum (Web-API)“.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Bremsen",
-        "description": "Drei Funktionen, jede mit eigener Stufe:\n\n**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, senkt sie die PV-Ladeleistung auf 80 % und alle 30 Sekunden weiter, nie unter die Mindestleistung. Sie löst, wenn die Zelle unter den Freigabewert fällt, der Akku voll ist oder nicht mehr lädt.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen eine Minute lang unter die Schwelle, hebt sie die Notstromreserve auf den aktuellen Ladestand. So entlädt der Akku nicht weiter. Steigt der Ladestand 3 Punkte über diese Reserve oder fällt der Strom aus, kommt die alte Reserve zurück. Alle paar Tage darf der Akku einmal leer laufen, damit das BMS kalibrieren kann.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der Leistung aus der Karte, ab einem Ladestand oder immer (Vorgabe 5 kW ab 80 %). Die Lade-Bremse hat Vorrang.\n\n**Vorher einrichten:** „Akku-Steuerung“. Alle drei lösen auch, wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: Lade-Bremse {alte_lb} · Entlade-Bremse {alte_eb} · Lade-Grenze {alte_lg}.",
+        "description": "Drei Funktionen, jede mit eigener Stufe:\n\n**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, senkt sie die PV-Ladeleistung auf 80 % und alle 30 Sekunden weiter, nie unter die Mindestleistung. Sie löst, wenn die Zelle unter den Freigabewert fällt oder der Akku 10 Minuten nicht geladen hat. Eine kurze Wolke löst sie nicht.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen eine Minute lang unter die Schwelle, hebt sie die Notstromreserve auf den aktuellen Ladestand. So entlädt der Akku nicht weiter. Steigt der Ladestand 3 Punkte über diese Reserve oder fällt der Strom aus, kommt die alte Reserve zurück. Alle paar Tage darf der Akku einmal leer laufen, damit das BMS kalibrieren kann.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der Leistung aus der Karte, ab einem Ladestand oder immer (Vorgabe 5 kW ab 80 %). Die Lade-Bremse hat Vorrang.\n\n**Vorher einrichten:** „Akku-Steuerung“. Alle drei lösen auch, wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: Lade-Bremse {alte_lb} · Entlade-Bremse {alte_eb} · Lade-Grenze {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Lade-Bremse",
@@ -588,7 +588,7 @@
             "name": "Netz",
             "data": {
               "sp_zaehler": "Zähler Netzbezug",
-              "sp_netzleistung": "Netzleistung jetzt (W)"
+              "sp_netzleistung": "Netzleistung jetzt (W oder kW)"
             },
             "data_description": {
               "sp_zaehler": "Zählt immer weiter hoch (kWh, MWh oder Wh), z. B. vom Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Akku, Wechselrichter und Helfer",
             "data": {
-              "kh_leistung": "Akku-Leistung (W)",
+              "kh_leistung": "Akku-Leistung (W oder kW)",
               "kh_zelle_min": "Tiefste Zellspannung (V)",
               "kh_spannung": "Akkuspannung (V)",
               "kh_tuerme": "Anzahl Türme",
@@ -870,7 +870,7 @@
               "wb_merker": "Merker „Wochenbericht“ (intern)",
               "wb_kal": "Letzte Kalibrierung des BMS (freiwillig)",
               "wb_stufen": "Stufen der Automatiken",
-              "wb_pv": "PV-Leistung (W, freiwillig)",
+              "wb_pv": "PV-Leistung (W oder kW, freiwillig)",
               "wb_preis": "Strompreis Bezug (freiwillig)"
             },
             "data_description": {

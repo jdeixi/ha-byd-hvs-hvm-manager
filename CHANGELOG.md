@@ -6,8 +6,48 @@ Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden.
 
 Neu:
 
-- **Neo 3, Akku** (Karte 0.5.1): „Zellen heute“ zeigt je Modul auch die aktuelle Spannung, rechts neben „unauffällig“. Sie
-  ist die Summe der Zellen, wie im Fenster des Moduls. Spielst du einen Tag ab, gilt sie für den gezeigten Zeitpunkt.
+- **Neo 3, Akku** (Karte 0.5.4): „Zellen heute“ zeigt je Modul auch die aktuelle Spannung, rechts neben „unauffällig“. Sie
+  ist die Summe der Zellen mit zwei Kommastellen, wie im Fenster des Moduls. Spielst du einen Tag ab, gilt sie für den gezeigten Zeitpunkt.
+- **Neo 3 am schmalen Handy:** Unter der Tageskurve des Akkus stießen Uhrzeit, Höchstwert und „Jetzt“ zusammen, je nach Breite
+  in bis zu zwölf Sprachen. Der Höchstwert steht dort jetzt in einer eigenen Zeile.
+- **Neo 3, Steuerung:** Am Tablet und am PC blieb unter „Automatiken“ viel Platz leer, vor allem „nach Thema“. Die Gruppen verteilen
+  sich jetzt so auf die Spalten, dass die Liste deutlich kürzer wird. Am Handy bleibt alles, wie es war.
+- **Karten auf dem Stand des 1.x-Pakets 1.75.1:**
+  - Hinter jeder Lade- und Entladeleistung des Akkus steht die C-Rate, z. B. „2,5 kW (0,20 C)“. Ausblenden mit
+    `c_rate: false`.
+  - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.
+  - Leistungssensoren in kW oder MW zeigen die Karten richtig an. Bisher stand dort „Ruhe“, obwohl der Akku lud.
+  - Den Daten-Import gibt es jetzt in allen zwölf Sprachen. Am Handy ragt die Spaltenauswahl nicht mehr aus der Karte.
+  - Die Menüs heißen in allen Sprachen wie in Home Assistant 2026.12, und je Sache gibt es nur noch ein Wort.
+  - „Modul nachrüsten“ sagt, woran du nach dem Einbau erkennst, ob das neue Modul zu den alten passt (Anleitung: „Nach dem
+    Einbau“).
+
+Die Steuerung verhält sich in ein paar Fällen anders (gleich wie das 1.x-Paket ab 1.74.0). Das gilt für alle, die eine
+dieser Funktionen in 2.0 auf „Aktiv“ haben:
+
+- **Lade-Bremse löst nicht mehr zu früh.** Bisher genügte eine Wolke oder ein Ladestand von 99,5 %. Jetzt löst sie erst
+  unter dem Freigabewert oder wenn der Akku 10 Minuten nicht geladen hat. Bei vollem Akku senkt sie weiter, wenn die Zelle
+  steigt. Sie bleibt dadurch länger im Eingriff, und so lange warten Lade-Grenze, Kalibrierhilfe und das Halten über
+  Entladesperre. Fällt die höchste Zellspannung kurz aus, wartet sie ab, statt zu lösen.
+- **Akku-Steuerung:** Am Ende eines Modus stellt ein Lauf den Wechselrichter einmal um, statt nach der Meldung noch einmal zu
+  schreiben. Ein gerade gewählter neuer Modus wird nicht mehr vom alten Ende beendet. Die 5-Minuten-Prüfung stellt auch den
+  entgegengesetzten Modus und eine liegen gebliebene Entladesperre richtig. Lässt sich der Wechselrichter nicht stellen,
+  sagt die Meldung ehrlich, ob es von selbst weitergeht. Zusätzliche Aktionen nach einer Korrektur laufen auch, wenn der
+  Meldedienst hängt.
+- **Laden & Halten:** Kommt die Entladesperre erst nach dem Ende am Wechselrichter an, wird sie trotzdem gelöst. Ist er kurz
+  nicht erreichbar, kommt nicht mehr gleich eine Warnung, und bei einem Fehler höchstens eine je halbe Stunde. „Jetzt
+  beenden“ am Handy und jede andere Automation, die den Schalter ausschaltet, beenden auch ein laufendes Netzladen sofort.
+  Bisher lud der Akku dann bis zum Ziel weiter.
+- **Vollladen** wartet bis zu 5 Minuten, wenn Laden & Halten genau zur Prüfzeit endet. Bisher fiel es für diesen Tag aus.
+- **Kalibrierhilfe:** Unmögliche Zellspannungen und eine kurz fehlende Akku-Leistung zählen nicht mehr als fertiger
+  Durchgang.
+- **Leistungssensor in kW:** Hast du beim Akku-, Netz- oder PV-Sensor die Einheit auf kW umgestellt, griffen die Bremsen, die
+  Lade-Grenze, die Kalibrierhilfe und „Lastspitzen“ nie ein. Jetzt rechnen sie um. byd_hvs liefert Watt, da ändert sich nichts.
+- **Wochenbericht:** Das Ende einer Begrenzung durch „Lastspitzen“ zählt nicht mehr als Eingriff.
+- **BMS-Log einlesen:** Ist die Datei die übersetzte Fassung aus Be Connect („Historical Info“), sagt 2.0 das jetzt. Bisher las
+  es still nichts ein. Gebraucht wird die rohe Datei („Historical Data“).
+- **Meldungen in allen Sprachen** nennen Modus und Stufe wie die Karte, z. B. auf Englisch “Charge from grid” statt “Laden aus
+  Netz”. Nach „Alles zurücksetzen“ steht „zusätzlich gestellt“ statt „nachgeholfen“.
 
 ## 2.0.0b20 (Vorabversion, nicht an einer Anlage getestet)
 

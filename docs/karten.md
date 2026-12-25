@@ -114,6 +114,8 @@ anderes: Sie ändert Akku, Steuerung und Einstrahlung, nicht den Energiefluss.
   kann um ein Zehntel abweichen.
 - **Modulkopf:** Durchschnitt, Abstand zum Median, Modulspannung und der Ladestand laut BMS. Ein „≈ %“ dahinter ist eine
   Schätzung für dieses Modul. Die geht nur in Ruhe und nur unter 10 % oder über 95 %.
+- **Uhrzeiten** stehen mit 12 oder 24 Stunden da, wie in deinem Profil unter „Uhrzeitformat“ eingestellt. Eingetippt wird
+  immer mit 24 Stunden. Das gilt auch für die Akku-Steuerung.
 - **Trend:** die schwächste Zelle je Tag. Gelbe und rote Punkte sind Tage über den Warnschwellen. Ein Tipp auf einen
   Punkt öffnet diesen Tag.
 
@@ -454,7 +456,33 @@ verlangt **25 bis 35 %** und höchstens 5 % Abstand zwischen den Modulen eines T
 3. **Anfahren und halten** (nur mit Fronius, nur Admins): „Halten bis“ wählen → **Starten**. Der Akku fährt aufs Ziel
    und bleibt dort, auch wenn die Sonne scheint. Dafür müssen Laden & Halten und die Ladesperre eingerichtet sein: [so
    geht es](steuerung.md#ladesperre-modul-nachrüsten).
-4. Den Einbau macht der Installateur. Danach zeigt die Karte das neue Modul von selbst. Den Akku einmal voll laden.
+4. Den Einbau macht der Installateur (Fachbetrieb), denn an den Modulen liegt lebensgefährliche Spannung an. Danach zeigt
+   die Karte das neue Modul von selbst. Den Akku einmal voll laden.
+
+### Nach dem Einbau
+
+Passt das neue Modul zu den alten? Das siehst du, wenn der Akku nach dem ersten Vollladen das nächste Mal fast leer ist,
+unter etwa 10 %. Sieh in die Modulkästen und unter [Verlauf & Bericht](#verlauf--bericht). Hatte es beim Einbau weniger
+Ladung als die anderen, sieht das so aus:
+
+- Fast leer stehen seine Zellen **deutlich tiefer** als die der alten Module, liegen untereinander aber eng beisammen. In
+  der Mitte sieht man davon wenig.
+- Der Ladestand **springt**: beim Laden oben auf 100 %, beim Entladen nach unten.
+- Es kommt **weniger Energie** heraus. Leer ist der Akku, sobald das Modul mit der wenigsten Ladung leer ist.
+
+**Was hilft:** Das BMS gleicht die Module von selbst an, aber mit wenig Strom. Ein großer Unterschied braucht **Wochen**.
+Den Akku normal benutzen und regelmäßig voll laden. Steht er meist fast leer, gleicht das BMS kaum aus. Es geht voran,
+wenn der Abstand bei fast leerem Akku über die Wochen kleiner wird.
+
+**Messen:** Zwei [experimentelle Sensoren](anleitung.md#experimentelle-sensoren) helfen dabei. Nach einem **zusätzlichen**
+Modul fängt „Rückstand je Modul“ neu an zu lernen, und „Ausgleich aufgeholt“ zählt nur Tage mit der neuen Modulzahl. Einen
+**Tausch** bei gleicher Zahl merken beide nicht: Vertraue dann „Ausgleich aufgeholt“ 30 Tage lang nicht und „Rückstand je
+Modul“ einige Monate nicht.
+
+**Wird es nach einigen Wochen nicht besser** oder meldet der Akku Fehler: den Installateur oder BYD fragen. Module wieder
+ausbauen und einzeln angleichen ist Arbeit für den Fachbetrieb.
+
+Wie schnell das BMS ausgleicht, ist nur an einer einzigen HVS beobachtet und keine Angabe von BYD.
 
 ## Knopf „Paket“
 

@@ -1,11 +1,12 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.73.2 (zuletzt
-geändert: am Ende erst der Wechselrichter, dann die Meldung, B-175, und Bedingung vor dem Einreihen, B-176; davor
-``ef3ce93``: Handbetrieb, B-118; ``b85b385``: Hinweis, wenn der Steuermodus gleich nach einer Korrektur
-zurückfällt, B-073; ``4f8ae10``: Netz-Lade-/Entladeleistung mit Kontrolle, B-083). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/``
-fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet
-wird, sekundengenau (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Zuletzt geändert mit 1.74.0: Der Lauf, der einen Modus beendet, stellt den Steuermodus einmal um und führt die
+Zusatz-Aktionen gleich aus (B-178), Zusatz-Aktionen und Meldung laufen nebeneinander (B-180), Ziel und Ende werden erst im Lauf
+gelesen (B-182), bei laufendem Modus gilt auch die Entladesperre als liegen geblieben (B-183), vor jedem Versuch wird noch einmal
+gelesen (B-184); mit 1.75.0 der Akku-Modus im englischen Text auf Englisch (B-208). Ziel ist dasselbe Verhalten, nicht ein
+besseres. Der Prüfstand ``dev/s1/`` fährt den Blueprint und diesen Ablauf durch dieselben Szenarien und vergleicht alles, was
+geschrieben und gemeldet wird, sekundengenau (S-1).
 
 **Helfer statt eigener Entitäten (Übergang):** Den Akku-Modus und die anderen Helfer lesen und schreiben 15 weitere
 Blueprints von 1.x (Vollladen, Zeitplan, Netzziel … starten das Laden über „Laden aus Netz“). Solange die nicht in 2.0
@@ -15,25 +16,32 @@ sind, arbeitet dieser Ablauf auf denselben Helfern wie die alte Automation – w
 (jede Änderung, auch nur von Attributen), zwei Vorlagen (Ziel beim Laden/Entladen, nur beim Wechsel von falsch auf
 wahr), die Uhrzeit des Endes, der Start und alle 5 Minuten. Läufe nacheinander („queued“, höchstens 10 in der Schlange).
 
+**Nebeneinander (``parallel:``):** ``Zugleich`` – der Treiber treibt alle Zweige zugleich, weiter geht es, wenn alle fertig sind.
+
 **Bewusste Abweichungen:**
-- Ein Aufruf ohne ``continue_on_error``, der scheitert, beendet den ganzen Lauf (wie Home Assistant). Der alte Prüfstand
-  beendete nur den inneren Block – in keinem Szenario sichtbar.
-- Die Vorlagen-Auslöser übernehmen beim Start ihren Wert, ohne auszulösen (wie Home Assistant). Der alte Prüfstand
-  begann mit „falsch“.
+- Ob der eigene Lauf den Modus beendet hat (``ende_fertig``, B-178), merkt sich der Ablauf selbst (``_beendet``). Der Blueprint
+  schließt es aus den Kontexten; kam seit dem Beginn des Endes noch ein Auslöser dazu oder dauerte es über 5 s, weiß er es nicht
+  mehr und schreibt „auto“ samt Zusatz-Aktionen sicherheitshalber ein zweites Mal. Hier entfällt das zweite Mal auch dann.
+- Wird der Dialog gespeichert oder der Eintrag neu geladen, bringt der Treiber einen offenen Moduswechsel gleich noch einmal
+  (``NACHHOLEN``, Z-126), und der gleicht immer ganz ab. Eine Automation holt nach dem Neuladen nichts nach, erst
+  ihre Prüfung alle 5 Minuten gleicht wieder ab.
 - Was mit Meldungen passiert, die nicht ankommen, entscheidet der Treiber (siehe steuerung.py), nicht dieser Ablauf.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 import numbers
+from typing import Any
 
 from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
-from .sprachen import IM_CODE, logsprache, sprache, texte
+from .sprachen import IM_CODE, helferwert, logsprache, sprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
+# ``Ausloeser.daten`` eines Moduswechsels, den der Treiber nach dem Neuladen noch einmal bringt: Der Lauf davor kam nicht zu Ende
+NACHHOLEN = "nachholen"
 
 TEXTE = {
     "de": {
@@ -60,11 +68,22 @@ TEXTE = {
         "fehler_titel": "Akku-Steuerung – Achtung",
         "fehler": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
                   "„{modus}“). Die Automation versucht es alle 5 Minuten wieder.",
+        "fehler_hand": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
+                       "„{modus}“). Der Handbetrieb läuft noch: Erst danach versucht es die Automation wieder. Bitte den "
+                       "Steuermodus in fronius_modbus selbst auf „{soll}“ stellen.",
+        "fehler_weg": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
+                      "„{modus}“). Der Wechselrichter ist gerade nicht erreichbar. Bitte danach nachsehen, ob er auf „{soll}“ "
+                      "steht.",
+        "fehler_sonst": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{soll}“ stellen (steht auf „{ist}“, Akku-Modus "
+                        "„{modus}“). Das kann auch eine Sperre oder Begrenzung sein, darum ändert die Prüfung es nicht. Bitte "
+                        "den Steuermodus in fronius_modbus selbst auf „{soll}“ stellen.",
         "art_laden": "Netz-Ladeleistung",
         "art_entladen": "Netz-Entladeleistung",
         "l_korrektur": "Die {art} stand auf {ist} W, eingestellt sind {soll} W – neu geschrieben.",
         "l_fehler": "Achtung: Die {art} ließ sich nicht auf {soll} W stellen (steht auf {jetzt} W, Akku-Modus „{modus}“). "
                     "Die Automation versucht es alle 5 Minuten wieder.",
+        "l_fehler_hand": "Achtung: Die {art} ließ sich nicht auf {soll} W stellen (steht auf {jetzt} W, Akku-Modus „{modus}“). "
+                         "Der Handbetrieb läuft noch: Erst danach versucht es die Automation wieder.",
         "rueckfall": "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „{vorher}“ (gesetzt war "
                      "„{soll}“, Akku-Modus „{modus}“). Meist schreibt dann ein zweites Programm über Modbus in den "
                      "Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher "
@@ -94,11 +113,21 @@ TEXTE = {
         "fehler_titel": "Battery control – warning",
         "fehler": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
                   "The automation retries every 5 minutes.",
+        "fehler_hand": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
+                       "Manual mode is still on: the automation retries only after that. Please set the control mode in "
+                       "fronius_modbus to “{soll}” yourself.",
+        "fehler_weg": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode “{modus}”). "
+                      "The inverter cannot be reached right now. Please check afterwards whether it is on “{soll}”.",
+        "fehler_sonst": "Warning: the storage control mode could not be set to “{soll}” (it is “{ist}”, battery mode "
+                        "“{modus}”). This can also be a block or a limit, so the check does not change it. Please set the "
+                        "control mode in fronius_modbus to “{soll}” yourself.",
         "art_laden": "grid charge power",
         "art_entladen": "grid discharge power",
         "l_korrektur": "The {art} was {ist} W, the setting is {soll} W – written again.",
         "l_fehler": "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The "
                     "automation retries every 5 minutes.",
+        "l_fehler_hand": "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual "
+                         "mode is still on: the automation retries only after that.",
         "rueckfall": "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been "
                      "set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter "
                      "via Modbus – another Modbus tool, a second integration or an automation. Only one of them may "
@@ -106,6 +135,16 @@ TEXTE = {
                      "sets it right again at every check (every 5 minutes).",
     },
 }
+
+
+@dataclass(frozen=True)
+class Zugleich(Aufruf):
+    """``parallel:`` – mehrere Abläufe nebeneinander (B-178, B-180): Hängt oder scheitert einer, läuft der andere doch. Weiter
+    geht es, wenn alle fertig sind; ist einer gescheitert, endet dann der Lauf. Ein ``Aufruf`` nur, damit ihn der gemeinsame
+    Treiber an ``Steuerung._aufruf`` weitergibt."""
+
+    dienst: str = "parallel"
+    zweige: tuple[Lauf, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -155,7 +194,8 @@ def erlaubte(text: str | None) -> tuple[str, ...]:
 
 
 class Grundsteuerung:
-    """Ein Ablauf je Auslöser, dazu die Auslöser selbst. Kein Zustand außer den Vorlagen-Auslösern."""
+    """Ein Ablauf je Auslöser, dazu die Auslöser selbst. Zustand: die Vorlagen-Auslöser und wann der eigene Lauf zuletzt einen
+    Modus beendet hat."""
 
     def __init__(self, rollen: SteuerRollen, optionen: SteuerOptionen | None = None,
                  einstellungen: SteuerEinstellungen | None = None) -> None:
@@ -164,13 +204,15 @@ class Grundsteuerung:
         self.e = einstellungen or SteuerEinstellungen()
         self.t = texte(TEXTE, __name__, self.e.sprache)
         self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
-        # Der Helfer kennt den Modus nur auf Deutsch. Deutsch und Englisch nennen ihn wie 1.x, die übrigen Sprachen übersetzt.
+        # Der Helfer kennt den Modus nur auf Deutsch. Deutsch und Englisch nennen ihn wie 1.x (``helferwert``, B-208), die übrigen
+        # Sprachen übersetzt; ihre Logbuch-Zeile ist englisch.
         self.modi = {} if sprache(self.e.sprache) in IM_CODE else self.t["modi"]
         self._vorlagen = [False, False]
+        self._beendet: datetime | None = None  # seither steht der Akku-Modus durch den eigenen Lauf auf „Automatik“ (B-178)
 
     def _modus(self, x: dict, modus: str | None) -> str | None:
-        """So heißt der Akku-Modus im Text ``x`` (die Logbuch-Zeile nennt den Wert des Helfers)."""
-        return self.modi.get(modus, modus) if x is self.t else modus
+        """So heißt der Akku-Modus im Text ``x`` (Meldung oder Logbuch)."""
+        return self.modi.get(modus, modus) if x is self.t and self.modi else helferwert(modus, self.e.sprache)
 
     # ---- Auslöser ---------------------------------------------------------------------------------------------------
 
@@ -219,8 +261,25 @@ class Grundsteuerung:
     def _an(self, w: Welt, entity_id: str | None) -> bool:
         return entity_id not in ("", None) and w.zustand(entity_id) == "on"
 
+    def _haelt(self, w: Welt) -> bool:
+        """„Laden & Halten“ hält gerade über die Entladesperre (Schalter und Merker an)."""
+        return self._an(w, self.r.halten) and self._an(w, self.r.merker)
+
     def _ziel_erreicht(self, w: Welt) -> bool:
         return any(self._vorlagen_werte(w))
+
+    def _altes_ende(self, w: Welt, a: Ausloeser) -> bool:
+        """B-182: Hat dieser Lauf gewartet und inzwischen jemand einen anderen Modus gestartet, steht in „Ende“ noch das alte Ende
+        (das neue setzt erst der Lauf nach dem Moduswechsel). Höchstens 10 Minuten, falls es sich gar nicht setzen lässt; nach
+        einem Neustart sind beide gleich alt."""
+        m, e = w.geaendert(self.r.modus), w.geaendert(self.r.ende)
+        return (a.id != "start" and w.gibt_es(self.r.modus) and w.gibt_es(self.r.ende) and m is not None and e is not None
+                and (m - e).total_seconds() > 5 and (w.jetzt() - m).total_seconds() < 600)
+
+    def _umgestellt_nach(self, w: Welt) -> float | None:
+        """So viele Sekunden nach dem Akku-Modus wechselte der Steuermodus zuletzt (negativ: davor)."""
+        m, s = w.geaendert(self.r.modus), w.geaendert(self.r.steuermodus)
+        return None if m is None or s is None else (s - m).total_seconds()
 
     def passt(self, w: Welt) -> bool:
         """Steht der Steuermodus so, wie es der Akku-Modus verlangt?"""
@@ -253,7 +312,7 @@ class Grundsteuerung:
             eid = a.entity_id or ""
             alt_ok = a.alt is not None and a.alt not in FEHLT
             if eid.startswith("input_select."):
-                yield Aufruf("input_select.select_option", eid, {"option": AUTOMATIK})
+                yield from self._automatik(w, eid)
             elif eid.startswith("input_number.") and alt_ok:
                 yield Aufruf("input_number.set_value", eid, {"value": float(a.alt)})
             elif eid.startswith("select.") and alt_ok:
@@ -268,16 +327,17 @@ class Grundsteuerung:
             yield Aufruf("input_datetime.set_datetime", r.ende, {"timestamp": int(ende.timestamp())})
         # 2.0 (Fund am Nachbau 19.12.): ohne Modus-Helfer (noch nicht angelegt → „unknown“) läuft nichts, das enden
         # könnte – sonst meldete die Prüfung „unknown beendet: Höchstdauer abgelaufen“. Im Blueprint ab 1.73.0 (B-154) ebenso.
+        # ab 1.74.0 (B-182) gilt „Ziel oder Höchstdauer“ für jeden dieser Auslöser und wird hier frisch gelesen: Der Lauf kann
+        # gewartet haben, und inzwischen hat jemand einen anderen Modus gestartet.
         elif (a.id in ("ziel", "ende", "start", "pruefung") and modus != AUTOMATIK and modus not in FEHLT
-              and (a.id not in ("start", "pruefung") or w.jetzt().timestamp() >= zahl(w.attribut(r.ende, "timestamp"), 0)
+              and ((w.jetzt().timestamp() >= zahl(w.attribut(r.ende, "timestamp"), 0) - 2 and not self._altes_ende(w, a))
                    or self._ziel_erreicht(w))):
             # Ziel erreicht, Höchstdauer abgelaufen oder (Neustart, Prüfung) inzwischen abgelaufen → Automatik
-            ziel_erreicht = self._ziel_erreicht(w)
-            grund = "grund_ziel" if a.id == "ziel" or (a.id != "ende" and ziel_erreicht) else "grund_dauer"
+            grund = "grund_ziel" if a.id != "ende" and self._ziel_erreicht(w) else "grund_dauer"
             war = w.zustand(r.modus)
+            beendet = o.laden if war == LADEN else o.entladen
             # ab 1.38.0 (B-038): Hält „Laden & Halten“ über die Entladesperre, gleich auf „Entladen sperren“
-            sperre_direkt = (war == LADEN and self._an(w, r.halten) and self._an(w, r.merker) and not self._an(w, r.bremse)
-                             and w.zustand(r.steuermodus) not in FEHLT
+            sperre_direkt = (war == LADEN and self._haelt(w) and not self._an(w, r.bremse) and w.zustand(r.steuermodus) not in FEHLT
                              and o.sperren in (w.attribut(r.steuermodus, "options") or []))
             if sperre_direkt:
                 yield from self._sperre_setzen(w)
@@ -285,34 +345,52 @@ class Grundsteuerung:
                     yield self._log(tl["direkt_ok"].format(opt=o.sperren))
                 else:
                     yield self._log(tl["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
-            yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
+            yield from self._automatik(w, r.modus)
+            # ab 1.74.0 (B-178): Ist der Wechselrichter gerade nicht erreichbar, bis 15 s warten – ein Befehl jetzt ginge verloren
+            if w.zustand(r.steuermodus) in FEHLT:
+                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)
             # ab 1.73.2 (B-175): den Steuermodus gleich hier auf „auto“, vor der Meldung. Der Abgleich nach dem Wechsel auf
             # „Automatik“ ist ein eigener Lauf und wartet, bis dieser fertig ist – so lange lüde oder entlüde der Akku weiter.
-            # Nur, solange noch der beendete Modus eingestellt ist. Kontrolle, Wiederholung und Skript macht der Abgleich.
+            # Nur, solange noch der beendete Modus eingestellt ist. Kontrolle und Wiederholung macht weiter der Abgleich.
             # Oder die eigene Entladesperre, wenn „Laden & Halten“ endete, während der Wechselrichter sie gerade annahm.
-            haelt = lambda: self._an(w, r.halten) and self._an(w, r.merker)  # noqa: E731
+            # Steht er schon auf „auto“ (von selbst zurückgefallen), einmal nachschreiben: Das richtet auch die Raten (ab 1.74.0).
             if w.zustand(r.modus) == AUTOMATIK and (
-                    w.zustand(r.steuermodus) == (o.laden if war == LADEN else o.entladen)
-                    or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not haelt())):
+                    w.zustand(r.steuermodus) == beendet
+                    or (w.zustand(r.steuermodus) == o.auto and not self._haelt(w))
+                    or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not self._haelt(w))):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)
-            direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren and haelt()
-            yield self._melde("ende", "ende_titel", *(
+            # bis 16 s nach dem Wechsel auf „Automatik“ warten, ob „auto“ ankommt
+            if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) in (beendet, *FEHLT):
+                rest = 16 - (w.jetzt() - (w.geaendert(r.modus) or w.jetzt())).total_seconds()
+                yield Warte(lambda: w.zustand(r.steuermodus) == o.auto or w.zustand(r.modus) != AUTOMATIK, int(round(max(rest, 1))))
+            # B-178: Steht „auto“ dann (spätestens 15 s nach dem Wechsel), laufen auch die Zusatz-Aktionen hier, und der Abgleich
+            # danach schreibt nichts mehr („ende_fertig“, dieselbe Bedingung). Sonst käme sein Schreiben nach einer langsamen
+            # Meldung mit der Notstromreserve von Laden & Halten zusammen – beides zugleich stört den Wechselrichter.
+            nach = self._umgestellt_nach(w)
+            ende_auto = (w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) == o.auto and nach is not None and nach <= 15
+                         and not self._haelt(w))
+            direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren and self._haelt(w)
+            meldung = self._melde("ende", "ende_titel", *(
                 x["ende"].format(war=self._modus(x, war), grund=x[grund], soc=runden(w.zustand(r.soc), "?"),
                                  rest=x["ende_gesperrt"] if direkt_gesperrt else x["ende_auto"]) for x in (t, tl)))
+            yield Zugleich(zweige=((self._skript(w, sperre_gilt=True),) if ende_auto else ()) + (self._nur(meldung),))
 
         # ---- ab 1.47.0 (B-073): Stand vor dem Abgleich, für den Rückfall-Hinweis am Ende ----
         # rf_korrektur ist dieselbe Bedingung wie „korrektur“ im Abgleich (dort zusätzlich „ist“ verfügbar – das folgt hier
-        # aus den Werten auto/charge/discharge)
+        # aus den Werten in rf_abw)
         rf_modus = w.zustand(r.modus)
         rf_vorher = w.zustand(r.steuermodus)
         rf_soll = {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(rf_modus, "")
         rf_start = w.jetzt().timestamp()
+        # Was Prüfung und Neustart richtigstellen. Bei „Automatik“ nur „Laden“ und „Entladen“ – alles andere kann von einer anderen
+        # Funktion oder von Hand sein. Läuft ein Modus, ab 1.74.0 auch der entgegengesetzte (B-182) und die Entladesperre (B-183):
+        # Beide heißen, dass der Befehl nach dem Moduswechsel nicht ankam. Danach richtet sich auch die Warnung unten.
+        rf_abw = {AUTOMATIK: (o.laden, o.entladen), LADEN: (o.auto, o.entladen, o.sperren),
+                  ENTLADEN: (o.auto, o.laden, o.sperren)}.get(rf_modus, ())
         rf_melden = a.id != "pruefung" or w.jetzt().minute % 30 < 5
         rf_seit = w.geaendert(r.modus)
         rf_korrektur = (a.id in ("pruefung", "start") and not gesperrt and not hand and rf_soll != "" and w.gibt_es(r.modus)
-                        and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120
-                        and ((rf_modus == AUTOMATIK and rf_vorher in (o.laden, o.entladen))
-                             or (rf_modus in (LADEN, ENTLADEN) and rf_vorher == o.auto)))
+                        and rf_seit is not None and (w.jetzt() - rf_seit).total_seconds() > 120 and rf_vorher in rf_abw)
 
         # ---- Abgleich: Steuermodus passend zum Akku-Modus setzen, mit Kontrolle und Wiederholung ----
         if a.id in ("modus", "pruefung", "start") and not gesperrt:
@@ -322,12 +400,12 @@ class Grundsteuerung:
             seit = w.geaendert(r.modus)
             ruhig = w.gibt_es(r.modus) and seit is not None and (w.jetzt() - seit).total_seconds() > 120
             abweichung = (a.id in ("pruefung", "start") and ruhig and ist not in ("unavailable", "unknown", "")
-                          and ((modus == AUTOMATIK and ist in (o.laden, o.entladen)) or (modus in (LADEN, ENTLADEN) and ist == o.auto)))
+                          and modus == rf_modus and ist in rf_abw)
             korrektur = abweichung and not hand
             # ab 1.38.0: Steht nach dem Ende von „Laden aus Netz“ schon „Entladen sperren“ für Laden & Halten, nicht
             # mit „auto“ überschreiben. ab 1.73.2 auch nicht, wenn schon „auto“ steht: Dann wurde Laden & Halten gleich wieder
             # eingeschaltet und setzt die Sperre selbst – ein zweites „auto“ käme danach an und höbe sie auf.
-            sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and self._an(w, r.halten) and self._an(w, r.merker)
+            sperre_bleibt = (a.id == "modus" and modus == AUTOMATIK and self._haelt(w)
                              and (ist == o.sperren
                                   or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)
                                       and o.sperren in (w.attribut(r.steuermodus, "options") or []))))
@@ -339,33 +417,44 @@ class Grundsteuerung:
             seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN
                                 and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")
                                 and seit is not None and gestellt is not None and gestellt > seit)
+            # ab 1.74.0 (B-178): Der Lauf, der den Modus beendet hat, hat „auto“ gestellt und die Zusatz-Aktionen ausgeführt
+            # („ende_auto“ oben) – nicht noch einmal schreiben. Wählt jemand „Automatik“ selbst, gilt das nicht: Noch einmal „auto“
+            # richtet auch die Raten. Stand „auto“ schon vor dem Wechsel, gilt es nur, wenn wirklich der eigene Lauf beendet hat und
+            # nicht eine andere Funktion. Nach dem Neuladen (NACHHOLEN) nie: Der Lauf davor kam nicht zu Ende.
+            nach = self._umgestellt_nach(w)
+            ende_fertig = (a.id == "modus" and a.daten != NACHHOLEN and modus == AUTOMATIK and ist == o.auto and a.neu is not None
+                           and a.user_id is None and a.alt in (LADEN, ENTLADEN) and nach is not None
+                           and (nach >= 0 or self._beendet == seit) and nach <= 15 and not self._haelt(w))
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
             if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
-                yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=ist, modus=modus))
-            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt:
+                yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=ist, modus=self._modus(tl, modus)))
+            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt and not ende_fertig:
                 # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
+                # ab 1.74.0 (B-184): vor jedem Versuch noch einmal lesen. War der Wechselrichter gerade nicht verfügbar, stand die
+                # Entladesperre von Laden & Halten vielleicht schon – dann nicht mit „auto“ aufheben.
+                sperre_da = lambda: soll == o.auto and w.zustand(r.steuermodus) == o.sperren and self._haelt(w)  # noqa: E731
                 i = 0
                 while True:
                     i += 1
-                    yield Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
-                    yield Warte(lambda: w.zustand(r.steuermodus) == soll, 10)
-                    if w.zustand(r.steuermodus) != soll and i < 5:
-                        yield Pause(i * 10)
-                    if w.zustand(r.steuermodus) == soll or i >= 5:
+                    if not sperre_da():
+                        yield Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
+                        yield Warte(lambda: w.zustand(r.steuermodus) == soll, 10)
+                        if w.zustand(r.steuermodus) != soll and i < 5:
+                            yield Pause(i * 10)
+                    if w.zustand(r.steuermodus) == soll or i >= 5 or sperre_da():
                         break
+                # Hier festhalten, ob es geklappt hat: Stellt eine andere Funktion den Steuermodus um, während unten die
+                # Zusatz-Aktionen oder die Meldung laufen, ist das kein Fehler dieses Laufs.
                 if w.zustand(r.steuermodus) == soll:
                     # die Leistung schreibt ab 1.44.6 der Block „Leistung“ unten (mit Kontrolle und Wiederholung)
-                    if korrektur:
-                        text, log_text = (x["korrektur"].format(ist=ist, modus=self._modus(x, modus), soll=soll) for x in (t, tl))
-                        yield self._log(log_text)
-                        yield self._melde("korrektur", "korrektur_titel", text, log_text)
-                    if modus == AUTOMATIK:
-                        yield Pause(3)
-                        if self.e.skript:
-                            yield Aufruf(self.e.skript)
-                else:
-                    text, log_text = (x["fehler"].format(soll=soll, ist=w.zustand(r.steuermodus), modus=self._modus(x, modus))
-                                      for x in (t, tl))
+                    yield Zugleich(zweige=((self._skript(w),) if modus == AUTOMATIK else ())
+                                   + ((self._korrigiert(ist, modus, soll),) if korrektur else ()))
+                elif not sperre_da():
+                    # B-183: „versucht es wieder“ nur, wenn die Prüfung diesen Steuermodus auch richtigstellt (rf_abw)
+                    jetzt_auf = w.zustand(r.steuermodus)
+                    art = (("fehler_hand" if hand else "fehler") if jetzt_auf in rf_abw
+                           else "fehler_weg" if jetzt_auf in FEHLT else "fehler_sonst")
+                    text, log_text = (x[art].format(soll=soll, ist=jetzt_auf, modus=self._modus(x, modus)) for x in (t, tl))
                     yield self._log(log_text)
                     # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
                     if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
@@ -435,25 +524,49 @@ class Grundsteuerung:
             yield self._log(log_text)
             yield self._melde("korrektur", "korrektur_titel", text, log_text)
         if not l_ok:
-            text, log_text = (x["l_fehler"].format(art=x[art], soll=l_soll, jetzt=w.zustand(l_ent),
-                                                   modus=self._modus(x, l_modus))
+            text, log_text = (x["l_fehler_hand" if hand else "l_fehler"].format(art=x[art], soll=l_soll, jetzt=w.zustand(l_ent),
+                                                                                modus=self._modus(x, l_modus))
                               for x in (t, tl))
             yield self._log(log_text)
             # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
             if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
                 yield self._melde("fehler", "fehler_titel", text, log_text)
 
+    def _automatik(self, w: Welt, eid: str) -> Lauf:
+        """Den Akku-Modus selbst auf „Automatik“ stellen und merken, seit wann das gilt (B-178)."""
+        lief = w.zustand(self.r.modus) != AUTOMATIK
+        yield Aufruf("input_select.select_option", eid, {"option": AUTOMATIK})
+        if lief and w.zustand(self.r.modus) == AUTOMATIK:
+            self._beendet = w.geaendert(self.r.modus)
+
+    # ---- Zweige für ``Zugleich`` ----
+
+    def _skript(self, w: Welt, sperre_gilt: bool = False) -> Lauf:
+        """Zusatz-Aktionen 3 s nach „auto“ – nur, wenn es dann noch gilt: Hat in den 3 s jemand gesperrt oder begrenzt, höben sie
+        das wieder auf. ``sperre_gilt``: auch nicht, wenn „Laden & Halten“ inzwischen hält (am Ende eines Modus, B-178)."""
+        yield Pause(3)
+        if w.zustand(self.r.steuermodus) in (self.o.auto, *FEHLT) and not (sperre_gilt and self._haelt(w)) and self.e.skript:
+            yield Aufruf(self.e.skript)
+
+    def _korrigiert(self, ist: str, modus: str, soll: str) -> Lauf:
+        text, log_text = (x["korrektur"].format(ist=ist, modus=self._modus(x, modus), soll=soll) for x in (self.t, self.tl))
+        yield self._log(log_text)
+        yield self._melde("korrektur", "korrektur_titel", text, log_text)
+
+    @staticmethod
+    def _nur(schritt: Any) -> Lauf:
+        yield schritt
+
     def _sperre_setzen(self, w: Welt) -> Lauf:
         """Bis zu 3 Versuche „Entladen sperren“; Schluss, sobald Laden & Halten endet."""
         r, o = self.r, self.o
-        halten = lambda: self._an(w, r.halten) and self._an(w, r.merker)  # noqa: E731
         i = 0
         while True:
             i += 1
             yield Aufruf("select.select_option", r.steuermodus, {"option": o.sperren}, weiter=True)
             yield Warte(lambda: w.zustand(r.steuermodus) == o.sperren or not w.zustand(r.halten) == "on"
                         or not w.zustand(r.merker) == "on", 10)
-            if w.zustand(r.steuermodus) != o.sperren and i < 3 and halten():
+            if w.zustand(r.steuermodus) != o.sperren and i < 3 and self._haelt(w):
                 yield Pause(i * 10)
-            if w.zustand(r.steuermodus) == o.sperren or i >= 3 or not halten():
+            if w.zustand(r.steuermodus) == o.sperren or i >= 3 or not self._haelt(w):
                 break

@@ -1,8 +1,8 @@
 """Sanftes Netzladen ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_netzladen_sanft(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5.
-Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_netzladen_sanft(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
+``0633b8d`` (Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Senkt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Steuermodus ``charge_from_grid``) die Netz-Ladeleistung
 des Wechselrichters in zwei Stufen, wenn die höchste Zelle 30 s über der Spannung der Stufe liegt (Vorgabe 3,40 V →
@@ -11,8 +11,8 @@ die Leistung wieder höher, wird sie wieder gesenkt. Stufe auf „Aus“/„Nur 
 der Akku-Steuerung zurück. Endet die Netzladung, wird nur der Merker geleert.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
-``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder
-2.0) und ob 2.0 schreibt.
+``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen die Stufe englisch – ``helferwert``, 1.x
+B-208). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
 
 **Wie Home Assistant (mode: queued, max: 10):** Die Einstellungen (mit den Feineinstellungen der Karte) gelten ab dem
 Auslösen (Schnappschuss), alle Zustände liest der Lauf bei seinem Start. Ein Merker, der mit „{“ beginnt, aber kein
@@ -43,7 +43,7 @@ from .ablauf import (
     zahl,
 )
 from .laden_halten_kern import WERTE_MUSTER
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 LADEN = "Laden aus Netz"  # Option des Akku-Modus (Helfer von 1.x, auch englisch)
 AKTIV, BEOBACHTEN = "Aktiv", "Nur beobachten"  # Werte des Helfers „Stufe Sanftes Netzladen“ (auch englisch)
@@ -248,7 +248,7 @@ class NetzladenSanft:
                 m = zahl(w.attribut(r.netz_leistung, "max"), 0.0) or 0.0
                 yield Aufruf("number.set_value", r.netz_leistung, {"value": round(min(p_st, m) if m > 0 else p_st, 0)},
                              weiter=True)
-                yield Logbuch(t["log"], t["zurueck"].format(stufe=stufe, p=runden(p_st)), r.stufe)
+                yield Logbuch(t["log"], t["zurueck"].format(stufe=helferwert(stufe, self.e.sprache), p=runden(p_st)), r.stufe)
             if stufe != BEOBACHTEN:  # „Nur beobachten“ behält den Merker (sonst stünde dieselbe Stufe noch einmal im Logbuch)
                 yield Aufruf("input_text.set_value", r.merker, {"value": ""})
             return

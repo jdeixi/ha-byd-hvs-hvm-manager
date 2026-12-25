@@ -1,6 +1,6 @@
 {
- "blueprint_de": "ausgleich.yaml",
- "blueprint_en": "ausgleich_en.yaml",
+ "blueprint_de": "fronius_akku_ausgleich.yaml",
+ "blueprint_en": "fronius_akku_ausgleich_en.yaml",
  "szenarien": [
   {
    "name": "1 Startzeit, Aktiv: startet (80 %, Fenster 70 %, bis morgen 12:00)",
@@ -322,7 +322,7 @@
       90,
       "logbuch",
       "Battery balancing hold",
-      "would skip: battery mode is “Entladen” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "would skip: battery mode is “Discharge” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -4930,7 +4930,7 @@
       7560,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 15 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 15 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -6971,7 +6971,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ends: stage “Nur beobachten” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ends: stage “Observe” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -7091,7 +7091,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ends: stage “Aus” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ends: stage “Off” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -7816,7 +7816,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "aborts: battery mode is “Entladen” · state of charge 75 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "aborts: battery mode is “Discharge” · state of charge 75 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -8585,7 +8585,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "stays out: “hold until” changed by hand – charge & hold keeps running like this, nothing is restored",
+      "stays out: “Hold until” changed by hand – charge & hold keeps running like this, nothing is restored",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -8734,7 +8734,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "charge & hold has not ended 10 min after “hold until” – is the “charge & hold” automation running? Switch off · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "charge & hold has not ended 10 min after “Hold until” – is the “Charge & hold” automation running? Switch off · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ],
      [
@@ -8768,7 +8768,7 @@
       120,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -8984,7 +8984,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "charge & hold has not ended 10 min after “hold until” – is the “charge & hold” automation running? Switch off · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "charge & hold has not ended 10 min after “Hold until” – is the “Charge & hold” automation running? Switch off · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ],
      [
@@ -9018,7 +9018,7 @@
       120,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -9225,7 +9225,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -9470,7 +9470,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -9592,7 +9592,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -9732,7 +9732,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 62 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 62 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -9942,7 +9942,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -10082,7 +10082,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -12905,7 +12905,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "aborts: battery mode is “Entladen” · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "aborts: battery mode is “Discharge” · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -13649,7 +13649,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ends: stage “Nur beobachten” · state of charge – % · lowest cell – V · highest – V · spread – mV",
+      "ends: stage “Observe” · state of charge – % · lowest cell – V · highest – V · spread – mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -13789,7 +13789,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 10 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 10 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -14592,7 +14592,7 @@
       480,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -14932,7 +14932,7 @@
       420,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15108,7 +15108,7 @@
       480,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15348,7 +15348,7 @@
       480,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15488,7 +15488,7 @@
       480,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15638,7 +15638,7 @@
       360,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15762,7 +15762,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -15886,7 +15886,7 @@
       120,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16028,7 +16028,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16170,7 +16170,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16373,7 +16373,7 @@
       180,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16497,7 +16497,7 @@
       60,
       "logbuch",
       "Battery balancing hold",
-      "ended · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16647,7 +16647,7 @@
       180,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 10 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 10 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -16833,7 +16833,7 @@
       540,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -17001,7 +17001,7 @@
       120,
       "logbuch",
       "Battery balancing hold",
-      "aborts: battery mode is “Entladen” · state of charge 73 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "aborts: battery mode is “Discharge” · state of charge 73 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ],
      [
@@ -17035,7 +17035,7 @@
       660,
       "logbuch",
       "Battery balancing hold",
-      "ended · target back to 50 % · stage back to “Nur beobachten” (observe only; choose “Aktiv” again for a new run) · state of charge 73 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 73 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
       "input_select.akku_ausgleich"
      ]
     ],
@@ -19698,6 +19698,511 @@
      "input_text.akku_halten_werte": "",
      "input_text.akku_vollladen_merker": "{\"t\":1796691600}",
      "input_text.akku_vollladen_werte": "{\"n\":3}",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "168 Akku-Modus „Laden aus Netz“: setzt aus, englisch “Charge from grid”",
+   "minuten": 2,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingaben": {
+     "start_time": "15:31:30"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}"
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "setzt heute aus: Akku-Modus ist „Laden aus Netz“ · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}"
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery balancing hold",
+      "skips today: battery mode is “Charge from grid” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "169 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist",
+   "minuten": 2,
+   "welt": {
+    "modus": "Pause",
+    "eingaben": {
+     "start_time": "15:31:30"
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}"
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "setzt heute aus: Akku-Modus ist „Pause“ · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Pause",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}"
+      }
+     ],
+     [
+      90,
+      "logbuch",
+      "Battery balancing hold",
+      "skips today: battery mode is “Pause” · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Pause",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"aus\",\"w\":\"modus\",\"d\":\"2026-12-09\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "170 Akku-Modus „Laden aus Netz“ im Fenster: bricht ab",
+   "minuten": 2,
+   "welt": {
+    "merker": "{\"s\":\"fenster\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"f\":1796829060,\"c\":1}",
+    "ziel": "70.0",
+    "halten": "on",
+    "soc": "70.0",
+    "reserve": "70.0",
+    "bis": 1796904000,
+    "lh": false,
+    "modus": "Laden aus Netz"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"f\":1796829060,\"c\":1,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796830260
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "bricht ab: Akku-Modus ist „Laden aus Netz“ · Ladestand 70 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "70.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"f\":1796829060,\"c\":1,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "70.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"f\":1796829060,\"c\":1,\"w\":\"modus\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_halten_bis",
+      {
+       "timestamp": 1796830260
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "aborts: battery mode is “Charge from grid” · state of charge 70 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:31:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "70.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"f\":1796829060,\"c\":1,\"w\":\"modus\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "70.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "70.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "171 Laden & Halten endet nicht, dann Ende: beide Zeilen im Wortlaut",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"s\":\"laden\",\"t\":1796829600,\"e\":1796829660,\"z\":50.0,\"g\":80}",
+    "ziel": "80.0",
+    "halten": "on",
+    "bis": 1796829660,
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796829660,\"z\":50.0,\"g\":80,\"w\":\"lh\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "Laden & Halten hat 10 min nach „Halten bis“ nicht beendet – läuft die Automation „Laden & Halten“? Schalter aus · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"lh\"}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“ (für einen neuen Durchgang wieder „Aktiv“ wählen) · Ladestand 40 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:21:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"lh\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "40.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"ende\",\"t\":1796829600,\"e\":1796829660,\"z\":50.0,\"g\":80,\"w\":\"lh\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_laden_halten",
+      {}
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "charge & hold has not ended 10 min after “Hold until” – is the “Charge & hold” automation running? Switch off · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 50.0
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"lh\"}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_ausgleich",
+      {
+       "option": "Nur beobachten"
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery balancing hold",
+      "ended · target back to 50 % · stage back to “Observe” (choose “Active” again for a new run) · state of charge 40 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-09 15:21:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"fertig\",\"t\":1796829600,\"w\":\"lh\"}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
      "number.notstromreserve": "5.0",
      "sensor.hoechste_zelle": "3.34",
      "sensor.ladestand": "40.0",

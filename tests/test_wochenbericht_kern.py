@@ -1,5 +1,6 @@
 """Wochenbericht: der letzte Schritt eines Netzladens, das 2.0 selbst am Ziel beendet (Z-113). Der Prüfstand dev/s1 rechnet in
-ganzen Sekunden und kennt nur den Blueprint – hier zählt, was innerhalb derselben Millisekunden passiert.
+ganzen Sekunden und kennt nur den Blueprint – hier zählt, was innerhalb derselben Millisekunden passiert. Dazu: „begrenzt nicht
+mehr“ ist kein Eingriff (1.x B-204), alle anderen Zeilen der Abläufe von 2.0 zählen wie vorher.
 
     python3 -m unittest discover -s tests -v
 """
@@ -9,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -78,6 +80,30 @@ class LetzterSchritt(unittest.TestCase):
 
     def test_kaputte_zeit_im_merker(self):
         self.assertEqual(zaehle(Welt("Automatik", T0 - timedelta(hours=1), memo="unknown")).get("n"), 1)
+
+
+class EigeneZeilen(unittest.TestCase):
+    def zeilen(self):
+        """Alle Texte der Abläufe von 2.0: (Modul, Sprache, Schlüssel, Text)."""
+        for pfad in sorted(Path(WB.__file__).parent.glob("*_kern.py")):
+            texte = getattr(B.kern_laden(pfad.stem), "TEXTE", None)
+            for sprache in ("de", "en"):
+                for k, v in (texte or {}).get(sprache, {}).items():
+                    if isinstance(v, str):
+                        yield pfad.stem, sprache, k, v
+
+    def test_nur_das_ende_der_lastspitzen_zaehlt_nicht_mehr(self):
+        vorher = re.compile(WB.DID_RE.pattern.replace("begrenzt(?! nicht)", "begrenzt"))
+        self.assertNotEqual(vorher.pattern, WB.DID_RE.pattern)
+        weg = [x[:3] for x in self.zeilen() if vorher.search(x[3]) and not WB.DID_RE.search(x[3])]
+        self.assertEqual(weg, [("lastspitzen_kern", "de", "zurueck")])
+
+    def test_begrenzungen_zaehlen(self):
+        da = {x[:3] for x in self.zeilen() if x[3].startswith(("begrenzt ", "limits ")) and WB.DID_RE.search(x[3])}
+        for sprache in ("de", "en"):
+            for x in (("lastspitzen_kern", "los"), ("lade_grenze_kern", "begrenzt"), ("lade_grenze_kern", "halten"),
+                      ("lade_grenze_kern", "geaendert"), ("kalibrierhilfe_kern", "begrenzt")):
+                self.assertIn((x[0], sprache, x[1]), da)
 
 
 if __name__ == "__main__":

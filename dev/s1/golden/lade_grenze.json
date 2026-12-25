@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_lade_grenze.yaml",
  "blueprint_en": "fronius_akku_lade_grenze_en.yaml",
- "quelle": "1.x fa55ba9",
+ "quelle": "1.x 0633b8d",
  "szenarien": [
   {
    "name": "1 lädt 6 kW ab 85 %: begrenzen auf 5 kW, danach ruhig",
@@ -1144,7 +1144,7 @@
       104,
       "logbuch",
       "Battery charge limit",
-      "released (stage “Aus”) · charging 5 kW · state of charge 85 %",
+      "released (stage “Off”) · charging 5 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -1355,7 +1355,7 @@
       104,
       "logbuch",
       "Battery charge limit",
-      "released (stage “Nur beobachten”) · charging 5 kW · state of charge 85 %",
+      "released (stage “Observe”) · charging 5 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -13495,6 +13495,468 @@
      "number.pv_ladegrenze": "6000.0",
      "select.steuermodus": "pv_charge_limit",
      "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "86 Akku-Leistung in kW, wie 2: begrenzen, 2 min ohne Laden → lösen",
+   "minuten": 8,
+   "welt": {
+    "eingaben": {
+     "release_actions": [
+      {
+       "action": "script.raten_zuruecksetzen"
+      }
+     ]
+    },
+    "pv_ab": [
+     [
+      120,
+      20
+     ]
+    ],
+    "einheit": "kW"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      135,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830335}"
+      }
+     ],
+     [
+      255,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      258,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      259,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      259,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (lädt nicht mehr) · lädt 0 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      262,
+      "dienst",
+      "script.raten_zuruecksetzen",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-0.02",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      135,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830335}"
+      }
+     ],
+     [
+      255,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      258,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      259,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      259,
+      "logbuch",
+      "Battery charge limit",
+      "released (no longer charging) · charging 0 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      262,
+      "dienst",
+      "script.raten_zuruecksetzen",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-0.02",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "87 Akku-Leistung in kW, lädt genau 4 kW (80 %): begrenzen",
+   "minuten": 3,
+   "welt": {
+    "pv": 4000,
+    "einheit": "kW"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 4 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 4 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-4.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "88 Akku-Leistung in kW, Nur beobachten, wie 11",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "pv_ab": [
+     [
+      150,
+      3000
+     ]
+    ],
+    "einheit": "kW"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "würde die Ladeleistung auf 5 kW begrenzen (nur beobachtet) · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      165,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796830365}"
+      }
+     ],
+     [
+      165,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "würde lösen (nur beobachtet) · lädt 3 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796830365}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-3.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "logbuch",
+      "Battery charge limit",
+      "would limit charging power to 5 kW (observed only) · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      165,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796830365}"
+      }
+     ],
+     [
+      165,
+      "logbuch",
+      "Battery charge limit",
+      "would release (observed only) · charging 3 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796830365}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-3.0",
      "sensor.byd_soc": "85",
      "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"

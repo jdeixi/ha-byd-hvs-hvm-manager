@@ -57,15 +57,23 @@ NAMEN = {
            "charge_cap": "Charge limit", "dis": "Discharge brake", "lock": "Lock of charge & hold",
            "vorher": "Backup reserve of charge & hold", "inv": "Inverter"},
 }
+# Akku-Modus und Stufe im Text (die Helfer kennen sie nur auf Deutsch). Eigene Tabelle statt ``sprachen.helferwert``: Diese
+# Zeile kommt in der Sprache von Home Assistant, nicht nur auf Deutsch oder Englisch (``logsprache``).
+WERTE = {
+    "de": {"Automatik": "Automatik", "Laden aus Netz": "Laden aus Netz", "Entladen": "Entladen", "Aus": "Aus",
+           "Nur beobachten": "Nur beobachten", "Nur erinnern": "Nur erinnern", "Aktiv": "Aktiv"},
+    "en": {"Automatik": "Automatic", "Laden aus Netz": "Charge from grid", "Entladen": "Discharge", "Aus": "Off",
+           "Nur beobachten": "Observe", "Nur erinnern": "Remind", "Aktiv": "Active"},
+}
 TEXTE = {
     "de": {"titel": "Alles zurücksetzen", "start": "Zurücksetzen gestartet · lief: {lief} · Stufen vorher: {stufen}",
-           "fertig": "Zurückgesetzt", "nachgeholfen": "Zurückgesetzt · nachgeholfen: {liste}",
+           "fertig": "Zurückgesetzt", "nachgeholfen": "Zurückgesetzt · zusätzlich gestellt: {liste}",
            "fehlgeschlagen": "Nicht alles zurückgesetzt: {liste}. Bitte Wechselrichter und Automationen ansehen.",
            "notstrom": "Abgebrochen: Notstrom", "nichts": "nichts", "h_merker": "Merker {name} aus",
            "h_modus": "Steuermodus auf „auto“", "h_skript": "Skript {name}", "h_eig": "Eigenverbrauch auf Automatik",
            "stufe": "{name} {stufe}"},
     "en": {"titel": "Reset everything", "start": "Reset started · running: {lief} · stages before: {stufen}",
-           "fertig": "Reset done", "nachgeholfen": "Reset done · helped: {liste}",
+           "fertig": "Reset done", "nachgeholfen": "Reset done · also set: {liste}",
            "fehlgeschlagen": "Not everything reset: {liste}. Please check the inverter and automations.",
            "notstrom": "Cancelled: backup power", "nichts": "nothing", "h_merker": "marker {name} off",
            "h_modus": "storage control mode to “auto”", "h_skript": "script {name}",
@@ -213,9 +221,14 @@ def offen(z: Zustand, r: Rollen) -> tuple[list[str], list[str]]:
     return f, (["inv"] if wr_weicht_ab(z, r) else [])
 
 
+def wert(w: str | None, sprache: str) -> str:
+    """Akku-Modus oder Stufe, wie sie in der Sprache heißt; was die Tabelle nicht kennt, bleibt, wie es ist."""
+    return texte(WERTE, __name__, sprache).get(w, w or "")
+
+
 def name(k: str, sprache: str, modus: str | None = None) -> str:
     n = texte(NAMEN, __name__, sprache)
-    return n[k].format(modus=modus or "") if k in n else k
+    return n[k].format(modus=wert(modus, sprache)) if k in n else k
 
 
 def liste(keys: list[str], sprache: str, modus: str | None = None) -> str:

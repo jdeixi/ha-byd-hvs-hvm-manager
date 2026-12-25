@@ -210,14 +210,9 @@ def _katalog():
     return aus
 
 
-# Den Akku-Modus nennen Deutsch und Englisch wie der Helfer (und wie 1.x), die übrigen Sprachen übersetzt.
-MODI = {"⟦Automatic⟧": "Automatik", "⟦Charge from grid⟧": "Laden aus Netz", "⟦Discharge⟧": "Entladen"}
-
-
 def _ohne_klammern(o):
     """Ohne die Klammern und mit Punkt statt Komma in Zahlen (die Prüfsprache schreibt Komma wie die neuen Sprachen)."""
-    text = re.sub("|".join(MODI), lambda m: MODI[m[0]], json.dumps(o, ensure_ascii=False, default=str))
-    return re.sub(r"(\d),(\d)", r"\1.\2", re.sub("[⟦⟧]", "", text))
+    return re.sub(r"(\d),(\d)", r"\1.\2", re.sub("[⟦⟧]", "", json.dumps(o, ensure_ascii=False, default=str)))
 
 
 def _aussen(text):
@@ -237,12 +232,12 @@ class PruefspracheTest(unittest.TestCase):
     # Eingesetzt wird nur, was nie übersetzt wird: Steuermodi, IDs, Namen und Einheiten aus Home Assistant. „Dec“ kommt aus
     # dem Muster „%d %b“, das jede Sprachdatei durch ihr eigenes ersetzt.
     ERLAUBT = {
-        "halten_s1": {"# Dec #:#", "auto", "block_discharging", "charge_and_discharge_limit", "pv_charge_limit",
-                      "unavailable", "input_boolean.akku_halten_sperre_eingriff"},
+        "halten_s1": {"# Dec #:#", "auto", "block_discharging", "charge_and_discharge_limit", "charge_from_grid", "pv_charge_limit",
+                      "unavailable", "input_boolean.akku_halten_sperre_eingriff", "W", "kW"},
         "lade_grenze_s1": {"auto", "pv_charge_limit"},
-        "ladesperre_s1": {"auto", "block_charging"},
-        "steuerung_s1": {"auto", "block_discharging", "charge_from_grid", "discharge_to_grid", "unavailable", "unknown",
-                         "Gast", "input_select.akku_modus", "input_number.akku_ladeleistung", "select.steuermodus"},
+        "ladesperre_s1": {"auto", "block_charging", "W", "kW", "MW"},
+        "steuerung_s1": {"auto", "block_charging", "block_discharging", "charge_from_grid", "discharge_to_grid", "unavailable",
+                         "unknown", "Gast", "input_select.akku_modus", "input_number.akku_ladeleistung", "select.steuermodus"},
         "wochenbericht_s1": {"Kalibrierhilfe", "Ausgleich", "Entlade-Bremse", "Winter-Schonung", "Netzladen sanft",
                              "Lastspitzen", "Haus Akku Bremse", "Lade-Grenze", "input_select.akku_entlade_bremse",
                              "EUR", "ct"},
@@ -363,10 +358,12 @@ class PruefspracheTest(unittest.TestCase):
     def test_zuruecksetzen(self):
         K = B.kern_laden("zuruecksetzen_kern")
         self.assertGreater(len(K.NAMEN["en"]), 15)
-        for k in K.NAMEN["en"]:
-            self._nur(K.name(k, PRUEF, "Entladen"), K.name(k, "en", "Entladen"), {"Entladen"})
+        for k in K.NAMEN["en"]:  # auch Akku-Modus und Stufe sind übersetzt: außerhalb der Klammern steht kein deutscher Wert
+            self._nur(K.name(k, PRUEF, "Entladen"), K.name(k, "en", "Entladen"), set())
         for keys in ([], list(K.NAMEN["en"])):
-            self._nur(K.liste(keys, PRUEF, "Entladen"), K.liste(keys, "en", "Entladen"), {"Entladen", ",", ", Entladen"})
+            self._nur(K.liste(keys, PRUEF, "Entladen"), K.liste(keys, "en", "Entladen"), {","})
+        for w in K.WERTE["en"]:
+            self._nur(K.wert(w, PRUEF), K.wert(w, "en"), set())
 
     def test_aufraeumen(self):
         A = B.kern_laden("aufraeumen")

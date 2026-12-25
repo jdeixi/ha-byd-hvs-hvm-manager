@@ -171,7 +171,12 @@ M = [
  ('soc=_rund0(s.soc) if _zahl(s.soc) else "–")', 'soc=s.soc if _zahl(s.soc) else "–")'),
  ('vorhaben = t["vorhaben"].format(ziel=s.ziel, bis=zeit_text(w, s.bis_ts, t["zeit"]))',
   'vorhaben = t["vorhaben"].format(ziel=s.ziel, bis=zeit_text(w, s.jetzt, t["zeit"]))'),
- ('grund_txt = grund_txt.format(modus=self._st(w, r.modus))', 'grund_txt = grund_txt.format(modus="Laden aus Netz")'),
+ ('grund_txt = grund_txt.format(modus=helferwert(self._st(w, r.modus), self.e.sprache))',
+  'grund_txt = grund_txt.format(modus=helferwert("Laden aus Netz", self.e.sprache))'),
+ # 1.x 1.75.0 (B-208): Akku-Modus und Stufe im englischen Text englisch
+ ('grund_txt = grund_txt.format(modus=helferwert(self._st(w, r.modus), self.e.sprache))',
+  'grund_txt = grund_txt.format(modus=self._st(w, r.modus))'),
+ ('t["abbruch"].format(stufe=helferwert(s.stufe, self.e.sprache))', 't["abbruch"].format(stufe=s.stufe)'),
  ('"zeit": "%d %b %H:%M",', '"zeit": "%d.%m. %H:%M",'),
  ('"zeit": "%d.%m. %H:%M",\n        "lage": "tiefste', '"zeit": "%d.%m.%y %H:%M",\n        "lage": "tiefste'),
  ('"abbruch": "ends charge & hold early (stage {stufe})"', '"abbruch": "ends charge & hold early"'),

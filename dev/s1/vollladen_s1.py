@@ -27,6 +27,7 @@ EINGRIFF, MERKER, MODUS = "input_boolean.akku_vollladen_eingriff", "input_text.a
 ZIEL, LEISTUNG, DAUER = "input_number.akku_ziel_ladestand", "input_number.akku_ladeleistung", "input_number.akku_hochstdauer"
 SANFT, HALTEN, WERTE = "input_select.akku_netzladen_sanft", "input_boolean.akku_laden_halten", "input_text.akku_vollladen_werte"
 AUSSETZEN, SOC, ZMAX = "input_datetime.akku_vollladen_aussetzen", "sensor.byd_soc", "sensor.zelle_max"
+VORHER, SPERRE = "input_number.akku_halten_reserve_vorher", "input_boolean.akku_halten_sperre_eingriff"  # Laden & Halten (B-189)
 ST = (None, "steuerung")  # Änderung durch die Akku-Steuerung
 
 # Eingaben des Blueprints in den Szenarien (Prüfzeit kurz nach dem Start, keine Vorankündigung)
@@ -60,8 +61,9 @@ class Welt(B.Welt):
         self.attrs[ZIEL] = {"min": 0.0, "max": 100.0}
         self.attrs[LEISTUNG] = {"min": float(k.get("leistung_min", 0)), "max": float(k.get("leistung_max", 12800))}
         self.attrs[DAUER] = {"min": float(k.get("dauer_min", 0)), "max": float(k.get("dauer_max", 12))}
-        if "sanft" in k:
-            self.set(SANFT, k["sanft"], None, init=True)
+        for name, e in (("sanft", SANFT), ("vorher", VORHER), ("sperre", SPERRE)):
+            if name in k:
+                self.set(e, k[name], None, init=True)
         if "aussetzen" in k:
             a = B.T0.timestamp() + k["aussetzen"]
             self.set(AUSSETZEN, ts_text(a), None, init=True)
@@ -76,7 +78,7 @@ class Welt(B.Welt):
         return {"stage_entity": STUFE, "days_entity": TAGE, "last_entity": ZULETZT, "marker_entity": EINGRIFF, "memo_entity": MERKER,
                 "mode_entity": MODUS, "target_entity": ZIEL, "power_entity": LEISTUNG, "duration_entity": DAUER,
                 "gentle_entity": SANFT, "hold_entity": HALTEN, "values_entity": WERTE, "skip_entity": AUSSETZEN,
-                "soc_entity": SOC, "cell_max_entity": ZMAX, **VORGABE}
+                "before_entity": VORHER, "block_marker_entity": SPERRE, "soc_entity": SOC, "cell_max_entity": ZMAX, **VORGABE}
 
     def physik(self):
         if self.kw.get("soc") == "unknown":
@@ -117,7 +119,7 @@ def fabrik(e, sprache):
     e = {**VORGABE, **e}
     r = VL.VollladenRollen(stufe=STUFE, tage=TAGE, zuletzt=ZULETZT, eingriff=EINGRIFF, merker=MERKER, modus=MODUS, ziel=ZIEL,
                            leistung=LEISTUNG, dauer=DAUER, soc=SOC, zelle_max=ZMAX, sanft=SANFT, halten=HALTEN, werte=WERTE,
-                           aussetzen=AUSSETZEN)
+                           aussetzen=AUSSETZEN, halten_vorher=VORHER, halten_sperre=SPERRE)
     return VL.Vollladen(r, VL.VollladenEinstellungen(
         voll_soc=e["full_soc"], kapazitaet=e["capacity_kwh"], pruefzeit=e["check_time"], ladeleistung=e["charge_power"],
         end_spannung=e["taper_voltage"], endleistung=e["taper_power"], abbruch=e["cutoff_voltage"], hoechstdauer=e["max_hours"],
@@ -166,12 +168,12 @@ def szenarien():
     add("3 Nur erinnern", 3, c3, stufe="Nur erinnern")
 
     def c4(s):
-        return (not anlaesse(s) and any("Akku-Modus „Entladen“" in m or "battery mode “Entladen”" in m for m in logs(s))), f"Logbuch {logs(s)}"
+        return (not anlaesse(s) and any("Akku-Modus „Entladen“" in m or "battery mode “Discharge”" in m for m in logs(s))), f"Logbuch {logs(s)}"
     add("4 anderer Akku-Modus: heute nicht", 3, c4, modus="Entladen")
 
     def c5(s):
         return any("Laden & Halten läuft" in m or "charge & hold is running" in m for m in logs(s)), f"Logbuch {logs(s)}"
-    add("5 Laden & Halten läuft: heute nicht", 3, c5, halten="on")
+    add("5 Laden & Halten läuft: heute nicht", 8, c5, halten="on")
 
     def c6(s):
         return any("weniger als 3 Tagen" in m or "less than 3 days ago" in m for m in logs(s)), f"Logbuch {logs(s)}"
@@ -241,7 +243,7 @@ def szenarien():
     def c19(s):
         m = meldung(s, "start")
         return (anlaesse(s)[:1] == ["start"] and ("mit 2000 W, höchstens 8.0 h" in m or "with 2000 W, at most 8.0 h" in m)
-                and ("Ab 300 W Endleistung" in m or "300 W final power" in m)
+                and ("Nur noch 300 W, sobald" in m or "Only 300 W once" in m)
                 and [x[0] for x in s.spur if x[1] == "dienst"][0] == 180), f"{m!r} {s.spur[:2]}"
     add("19 Feinwerte der Karte: 15:33, 2000 W, 8 h, Endleistung 300 W", 4, c19, werte='{"u": "15:33", "p": 2000, "h": 8, "q": 300, "n": 2}')
 
@@ -481,6 +483,126 @@ def szenarien():
         m = meldung(s, "start")
         return anlaesse(s) == ["start"] and ("seit 2 Tagen" in m or "for 2 days" in m), f"{anlaesse(s)} {m!r}"
     add("63 alle 2 Tage, Sperre 3 Tage, voll beim letzten Versuch: startet", 3, c63, tage=2, **versuch(2 * 86400, 3 * 3600))
+
+    # ---- 1.x B-189 (1.74.0): Laden & Halten endet erst kurz nach der Prüfzeit (Sekunde 120) ----
+    def gestartet(sek, kwh=None):
+        """Startet zur Sekunde ``sek``; der Versuch im Merker zählt ab der Prüfzeit."""
+        def c(s):
+            m = meldung(s, "start")
+            memo = next((x for x in s.spur if x[1] == "dienst" and x[3] == MERKER), None)
+            ok = (anlaesse(s) == ["start"] and memo is not None and memo[0] == sek and json.loads(memo[4]["value"])["t"] == P
+                  and s.st[MODUS] == "Laden aus Netz" and not any("heute nicht" in x or "not started" in x for x in logs(s))
+                  and (kwh is None or f"etwa {kwh} kWh" in m or f"about {kwh} kWh" in m))
+            return ok, f"{memo} {m!r} {logs(s)}"
+        return c
+
+    def nicht(sek, de, en):
+        """Genau ein Eintrag „heute nicht gestartet“ zur Sekunde ``sek`` mit diesem Grund, kein Start."""
+        def c(s):
+            z = [(x[0], x[3]) for x in s.spur if x[1] == "logbuch"]
+            ok = len(z) == 1 and z[0][0] == sek and z[0][1].endswith((": " + de, ": " + en)) and not anlaesse(s) and not schreib(s, ZIEL)
+            return ok, f"{z} {anlaesse(s)}"
+        return c
+
+    H_AUS = (122, HALTEN, "off", ST)
+    add("64 Halten endet 2 s nach der Prüfzeit: startet 6 s danach, Versuch ab der Prüfzeit", 4, gestartet(128), halten="on", ereignisse=[H_AUS])
+    add("65 Halten endet 5 s vor der Prüfzeit: startet pünktlich", 4, gestartet(120), halten="on", ereignisse=[(115, HALTEN, "off", ST)])
+    add("66 Halten aus, gemerkte Reserve steht noch: wartet auf unter 5", 4, gestartet(156), vorher="20.0",
+        ereignisse=[(130, VORHER, "5.0", ST), (150, VORHER, "0.0", ST)])
+    add("67 gemerkte Reserve genau 5: wartet", 4, gestartet(136), vorher="5.0", ereignisse=[(130, VORHER, "0.0", ST)])
+    add("68 gemerkte Reserve 4.9: startet pünktlich", 4, gestartet(120), vorher="4.9")
+    add("69 Halten aus, Entladesperre noch nicht gelöst: wartet auf den Merker", 4, gestartet(146), sperre="on",
+        ereignisse=[(140, SPERRE, "off", ST)])
+    add("70 Halten endet, dann Reserve, dann Entladesperre: wartet auf alle", 4, gestartet(151), halten="on", vorher="10.0", sperre="on",
+        ereignisse=[H_AUS, (135, VORHER, "0.0", ST), (145, SPERRE, "off", ST)])
+    # beim Warten lädt Laden & Halten noch: Der Ladestand steigt um 9 Punkte, die Meldung nennt den Rest danach (4,0 statt 5,1 kWh)
+    add("71 Laden & Halten lädt noch aus dem Netz: wartet auch auf „Automatik“, Ladestand danach neu", 6, gestartet(196, "4.0"),
+        halten="on", modus="Laden aus Netz", soc=60, ereignisse=[(180, HALTEN, "off", ST), (190, MODUS, "Automatik", ST)])
+    add("72 Halten bleibt an: nach 5 Minuten und 6 s „läuft“", 8, nicht(426, "Laden & Halten läuft", "charge & hold is running"), halten="on")
+    add("73 gemerkte Reserve bleibt stehen: nach 5 Minuten trotzdem gestartet", 8, gestartet(426), vorher="20.0")
+    add("74 lädt nach 5 Minuten immer noch aus dem Netz: Akku-Modus", 8,
+        nicht(426, "Akku-Modus „Laden aus Netz“", "battery mode “Charge from grid”"), halten="on", modus="Laden aus Netz", soc=60, rate=0.01,
+        ereignisse=[H_AUS])
+    add("75 Halten in den 6 s wieder an: „läuft“", 4, nicht(128, "Laden & Halten läuft", "charge & hold is running"), halten="on",
+        ereignisse=[H_AUS, (126, HALTEN, "on", U)])
+    add("76 Stufe beim Warten auf „Aus“: nicht gestartet, Stufe „Aus“", 4, nicht(128, "Stufe „Aus“", "stage “Off”"), halten="on",
+        ereignisse=[(121, STUFE, "Aus", U), H_AUS])
+    add("77 Stufe beim Warten nicht mehr lesbar: Stufe „unavailable“", 4, nicht(128, "Stufe „unavailable“", "stage “unavailable”"),
+        halten="on", ereignisse=[(121, STUFE, "unavailable", None), H_AUS])
+
+    def c78(s):
+        return anlaesse(s) == ["erinnerung"] and not schreib(s, ZIEL) and s.spur[0][0] == 128, f"{s.spur}"
+    add("78 Stufe beim Warten auf „Nur erinnern“: erinnert danach", 4, c78, halten="on",
+        ereignisse=[(121, STUFE, "Nur erinnern", U), H_AUS])
+
+    def c79(s):
+        return (not anlaesse(s) and len(logs(s)) == 1 and s.spur[0][0] == 128
+                and ("ausgesetzt bis 09.12. 18:30" in logs(s)[0] or "skipped until 09 Dec 18:30" in logs(s)[0])), f"{s.spur}"
+    t79 = B.T0.timestamp() + 3 * 3600
+    add("79 beim Warten ausgesetzt: nur ins Logbuch", 4, c79, halten="on",
+        ereignisse=[(121, AUSSETZEN, {"state": ts_text(t79), "attrs": {"timestamp": t79}}, U), H_AUS])
+    add("80 beim Warten springt der Eingriff an: „läuft schon“", 4, nicht(128, "läuft schon", "already running"), halten="on",
+        ereignisse=[(121, EINGRIFF, "on", U), H_AUS])
+    add("81 beim Warten auf „Entladen“: nach 5 Minuten Akku-Modus", 8,
+        nicht(426, "Akku-Modus „Entladen“", "battery mode “Discharge”"), halten="on", ereignisse=[(121, MODUS, "Entladen", U), H_AUS])
+
+    # gerade voll: „zuletzt voll“ zur Sekunde 128 (nicht erst durch den Auslöser nach 2 min – der Ladestand fällt vorher wieder)
+    def c82(s):
+        z = [(x[0], x[3]) for x in s.spur if x[1] == "logbuch"]
+        zv = [(x[0], x[4]["timestamp"]) for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT]
+        return (not anlaesse(s) and not schreib(s, ZIEL) and zv == [(128, P + 8)] and s.spur[0][1] == "dienst" and len(z) == 1
+                and z[0][0] == 128 and z[0][1].endswith((": Akku ist gerade voll", ": the battery is full right now"))), f"{s.spur}"
+    add("82 nach dem Warten gerade voll: merken, nicht starten", 6, c82, halten="on",
+        ereignisse=[(100, SOC, "100", None), H_AUS, (190, SOC, "99", None)])
+
+    def c83(s):
+        return anlaesse(s)[:1] == ["start"] and s.spur[0][0] == 120, f"{s.spur[:2]}"
+    add("83 zur Prüfzeit voll, ohne Warten: startet wie bisher", 3, c83, ereignisse=[(60, SOC, "100", None)])
+
+    def c84(s):
+        zv = [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT]
+        return zv == [426] and any(m.endswith((": Laden & Halten läuft", ": charge & hold is running")) for m in logs(s)), f"{s.spur}"
+    add("84 Halten bleibt an und gerade voll: merken, Grund „Laden & Halten läuft“", 9, c84, halten="on",
+        ereignisse=[(400, SOC, "100", None), (450, SOC, "99", None)])
+
+    # kein Warten, wenn ohnehin nicht gestartet wird
+    add("85 anderer Akku-Modus und Halten an: sofort", 3, nicht(120, "Akku-Modus „Entladen“", "battery mode “Discharge”"), modus="Entladen",
+        halten="on")
+    add("86 „Laden aus Netz“ von Hand, ohne Halten: sofort", 3,
+        nicht(120, "Akku-Modus „Laden aus Netz“", "battery mode “Charge from grid”"), modus="Laden aus Netz", soc=60, rate=0.01)
+    add("87 läuft schon und Halten an: sofort", 3, nicht(120, "läuft schon", "already running"), eingriff="on", halten="on")
+    add("88 Sperre „Neuer Versuch“ und Halten an: sofort, Grund Halten", 3,
+        nicht(120, "Laden & Halten läuft", "charge & hold is running"), halten="on", merker='{"t":%d}' % int(vor_tagen(1)))
+    add("89 Sperre „Neuer Versuch“ und gemerkte Reserve: sofort, Grund Versuch", 3,
+        nicht(120, "letzter Versuch vor weniger als 3 Tagen", "last attempt less than 3 days ago"), vorher="20.0",
+        merker='{"t":%d}' % int(vor_tagen(1)))
+
+    def c90(s):
+        return len(s.spur) == 1 and s.spur[0][0] == 120 and s.spur[0][1] == "logbuch" and ("ausgesetzt" in logs(s)[0] or "skipped" in logs(s)[0]), \
+            f"{s.spur}"
+    add("90 ausgesetzt und Halten an: sofort", 3, c90, halten="on", aussetzen=84600)
+
+    def c91(s):
+        return anlaesse(s) == ["erinnerung"] and s.spur[0][0] == 120, f"{s.spur}"
+    add("91 Nur erinnern und Halten an: sofort", 3, c91, halten="on", stufe="Nur erinnern")
+
+    def c92(s):
+        return len(logs(s)) == 1 and s.spur[0][0] == 128 and ("(seit 20 Tagen" in logs(s)[0] or "for 20 days" in logs(s)[0]), f"{s.spur}"
+    add("92 schon voll, Halten endet: Tage wie zur Prüfzeit, Grund „gerade voll“, danach der Auslöser „voll“", 4, c92, halten="on", soc=100,
+        ereignisse=[H_AUS])
+
+    # ---- Was nicht der Wächter lädt, fasst er nicht an ----
+    def c93(s):
+        return ([x[3] for x in s.spur] == [ZULETZT] and s.st[MODUS] == "Laden aus Netz" and s.st[LEISTUNG] == "2000.0"), f"Spur {s.spur}"
+    add("93 Netzladen von Hand: Zelle hoch, über der Abbruchspannung, voll – nur merken", 8, c93, zuletzt=2, modus="Laden aus Netz",
+        steuerung=False, ereignisse=[(30, ZMAX, "3.72", None)])
+
+    def ohne_vorschau(s):
+        return not anlaesse(s), f"{anlaesse(s)}"
+    for nr, was, kw in ((94, "die Stufe auf „Nur erinnern“ steht", {"stufe": "Nur erinnern"}),
+                        (95, "ein anderer Akku-Modus gewählt ist", {"modus": "Entladen"}),
+                        (96, "der Eingriff noch an ist", {"eingriff": "on"})):
+        add(f"{nr} keine Vorankündigung, wenn {was}", 3, ohne_vorschau, **kw, eingaben={"check_time": "18:31:00", "announce_hours": 3})
     return R
 
 

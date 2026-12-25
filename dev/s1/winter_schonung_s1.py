@@ -180,7 +180,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("3 Nur beobachten: würde laden, einmal", 16, c3, merker=zaehlt(7), stufe="Nur beobachten")
 
     def c4(s):
-        return (an(s) == 0 and len(logs(s, "würde aussetzen: Akku-Modus ist „Laden aus Netz“", "would skip: battery mode is “Laden aus Netz”")) == 1), \
+        return (an(s) == 0 and len(logs(s, "würde aussetzen: Akku-Modus ist „Laden aus Netz“", "would skip: battery mode is “Charge from grid”")) == 1), \
             f"Logbuch {logs(s)}"
     add("4 Nur beobachten, Akku-Modus nicht Automatik: würde aussetzen", 11, c4, merker=zaehlt(7), stufe="Nur beobachten",
         modus="Laden aus Netz")
@@ -188,7 +188,7 @@ def szenarien():  # noqa: C901, PLR0915
     def c5(s):
         m = merker(s)
         return (an(s) == 0 and m["s"] == "aus" and m["w"] == "modus" and len(logs(s, "setzt aus: Akku-Modus ist „Entladen“",
-                                                                                     "skips: battery mode is “Entladen”")) == 1), \
+                                                                                     "skips: battery mode is “Discharge”")) == 1), \
             f"Merker {m}, Logbuch {logs(s)}"
     add("5 Akku-Modus „Entladen“: setzt aus, nur einmal", 16, c5, merker=zaehlt(7), modus="Entladen")
 
@@ -355,14 +355,14 @@ def szenarien():  # noqa: C901, PLR0915
 
     def c63(s):
         return (len(dienste(s, "input_datetime.set_datetime")) == 1 and len(logs(s, "beendet Laden & Halten vorzeitig (Stufe Aus)",
-                                                                                 "ends charge & hold early (stage Aus)")) == 1
+                                                                                 "ends charge & hold early (stage Off)")) == 1
                 and len(logs(s, "beendet · Ziel wieder 80 %", "ended · target back to 80 %")) == 1 and s.st[MERKER] == ""
                 and s.st[ZIEL] == "80.0"), f"Merker {merker(s)}, Logbuch {logs(s)}"
     add("63 Stufe Aus während des Haltens: über „Halten bis“ beenden, Ziel zurück, Merker leer", 16, c63,
         merker=an_merker(T0S - STD, T0S + 5 * STD), halten="on", vorher="7.0", ziel="10.0", bis=T0S + 5 * STD, stufe="Aus")
 
     def c64(s):
-        return len(logs(s, "(Stufe Nur beobachten)", "(stage Nur beobachten)")) == 1, f"Logbuch {logs(s)}"
+        return len(logs(s, "(Stufe Nur beobachten)", "(stage Observe)")) == 1, f"Logbuch {logs(s)}"
     add("64 Stufe „Nur beobachten“ während des Haltens: beendet", 16, c64, merker=an_merker(T0S - STD, T0S + 5 * STD), halten="on",
         vorher="7.0", ziel="10.0", bis=T0S + 5 * STD, stufe="Nur beobachten")
     add("65 „Halten bis“ von anderen geändert: Stufe Aus beendet nicht", 16, c_bleibt, merker=an_merker(T0S - STD, T0S + 5 * STD),
@@ -533,6 +533,19 @@ def szenarien():  # noqa: C901, PLR0915
         **fehl(4 * TAG, eingaben={"full_retry_days": 5}))
     add("124 Feinwert n = 3 geht vor der Eingabe 1, Fehlversuch vor 2 Tagen: startet", 11, c_start,
         **fehl(2 * TAG, 3, eingaben={"full_retry_days": 1}))
+
+    # 1.x 1.75.0 (B-208): Der englische Text nennt Akku-Modus und Stufe englisch, wie die Karte
+    def c_modus(de, en):
+        def c(s):
+            m = merker(s)
+            return (an(s) == 0 and m["s"] == "aus" and m["w"] == "modus" and logs(s) and len(logs(s)) == 1
+                    and len(logs(s, f"setzt aus: Akku-Modus ist „{de}“ · ", f"skips: battery mode is “{en}” · ")) == 1), \
+                f"Merker {m}, Logbuch {logs(s)}"
+        return c
+    add("125 Akku-Modus „Laden aus Netz“: setzt aus, englisch “Charge from grid”", 11, c_modus("Laden aus Netz", "Charge from grid"),
+        merker=zaehlt(7), modus="Laden aus Netz")
+    add("126 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist", 11, c_modus("Pause", "Pause"), merker=zaehlt(7),
+        modus="Pause")
     return R
 
 

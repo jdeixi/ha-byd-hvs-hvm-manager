@@ -1,7 +1,7 @@
 """Lade-Grenze (höchste Ladeleistung aus PV) ohne Home Assistant – 1.x B-102, Z-011 im Backlog 2.0.
 
-Übertragen aus dem Blueprint ``fronius_akku_lade_grenze(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``fa55ba9``
-(Paket 1.53.0; im Tag v1.53.0 = 81d1974 gleich). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
+Übertragen aus dem Blueprint ``fronius_akku_lade_grenze(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
 ``dev/s1/lade_grenze_s1.py`` fährt Blueprint und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben
 und gemeldet wird (S-1).
 
@@ -48,10 +48,11 @@ from .ablauf import (
     ganz,
     ist_zahl,
     runden,
+    watt,
     zahl,
 )
 from .lastspitzen_kern import _json, _nativ
-from .sprachen import komma, logsprache, texte
+from .sprachen import helferwert, komma, logsprache, texte
 
 AUTOMATIK = "Automatik"
 AUS, BEOBACHTEN, AKTIV = "Aus", "Nur beobachten", "Aktiv"  # Werte des Helfers „Stufe der Lade-Grenze“ (auch englisch)
@@ -121,7 +122,7 @@ class LadeGrenzeRollen:
     """Entitäten (im Übergang die Helfer von 1.x)."""
 
     soc: str  # Ladestand (%)
-    leistung: str  # Akku-Leistung (W, + = Entladen)
+    leistung: str  # Akku-Leistung (W oder kW, + = Entladen)
     stufe: str  # Helfer „Stufe der Lade-Grenze“ (Aus / Nur beobachten / Aktiv)
     merker: str  # Text-Helfer „Merker der Lade-Grenze“ (schreibt diese Funktion)
     modus: str  # Akku-Modus der Steuerung
@@ -228,7 +229,7 @@ class LadeGrenze:
         ab = _nativ(min([max([zahl(werte.get("s", 80), 80), 0]), 100]))
         immer = ganz(werte.get("a", 0), 0) == 1
         soc = _nativ(zahl(st(r.soc), -1))
-        laden = runden(max([0, 0 - zahl(st(r.leistung), 0)]))
+        laden = runden(max([0, 0 - watt(w, r.leistung, 0)]))  # in W, auch wenn der Sensor kW liefert (1.x B-196)
         automatik = st(r.modus) == AUTOMATIK
         notstrom = (len([x for x in r.backup if st(x) == "on"]) > 0
                     or len([x for x in r.netzstatus if st(x) in INSELNETZ]) > 0)
@@ -246,7 +247,7 @@ class LadeGrenze:
         p_txt = f"{self._kw(p)} kW"
         lage = t["lage"].format(kw=self._kw(laden), soc=ganz(runden(soc), 0))
         if stufe != AKTIV:
-            loesen = t["l_stufe"].format(stufe=stufe)
+            loesen = t["l_stufe"].format(stufe=helferwert(stufe, e.sprache))
         elif notstrom:
             loesen = t["l_notstrom"]
         elif not soc_ok:

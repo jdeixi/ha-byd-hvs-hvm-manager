@@ -2,19 +2,25 @@
 
   python3 dev/s1/halten_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
       fährt die Szenarien mit dem alten Blueprint, prüft sie mit den Erwartungen von 1.x und schreibt
-      dev/s1/golden/laden_halten.json (nur fehlende oder geänderte Szenarien neu)
+      dev/s1/golden/laden_halten.json (nur fehlende oder geänderte Szenarien neu, bei anderen Blueprints alle)
   python3 dev/s1/halten_s1.py pruefen [-v]
       fährt dieselben Szenarien mit laden_halten_kern.py, vergleicht jede Spur mit der eingefrorenen und prüft dazu die
       Erwartungen von 1.x
 
-Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (v1.44.2), dazu „n…“ für
+Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (Stand 0633b8d), dazu „n…“ für
 Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1;
-n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder „Automatik“;
-TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
+n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Ab v1.74.0: k… andere schalten aus (B-187), r… wartende Läufe über
+die Notstromreserve (B-179), s… Ende über die Entladesperre (B-183, B-184), w1 Akku-Leistung in kW (B-196) – viele davon nach den Fällen,
+die 1.x in einem echten Home Assistant prüft. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
+„Automatik“; TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
+
+„x…“ sind **bewusste Abweichungen** (Kopf von laden_halten_kern.py): Dort hat der Kern eine eigene Erwartung, und seine Spur muss sich
+von der des Blueprints unterscheiden – sonst gehört das Szenario zu den anderen.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -103,8 +109,9 @@ def szenarien(P):
     R = []
     TZ, TZD = P["TZ"], P["TZD"]
 
-    def add(name, minuten, check, **kw):
-        R.append({"name": name, "minuten": minuten, "welt": kw, "check": check})
+    def add(name, minuten, check, kern=None, **kw):
+        """``check``: Erwartung an beide. ``kern``: bewusste Abweichung – ``check`` gilt nur für den Blueprint, ``kern`` für den Kern."""
+        R.append({"name": name, "minuten": minuten, "welt": kw, "check": check, "kern": kern})
 
     def c1(s):
         d = nach_auto(s)
@@ -140,6 +147,15 @@ def szenarien(P):
         k = kollision(s)
         return (not k and not s.errors and s.st[RES] == "5" and s.st[HOLD] == "off" and s.st[STM] == "discharge_to_grid"), \
             f"Reserve {s.st[RES]} %, Steuermodus {s.st[STM]}, hängend {len(k)}"
+    # ab 1.74.0 (B-187): der Knopf „Jetzt beenden“ – das Laden endet gleich, die Reserve geht zurück, eine Meldung
+    def c6b(s):
+        k, laden = kollision(s), (s.changed[MODUS] - at(6)).total_seconds()
+        e = ende_msg(s)
+        ok = (not k and not s.errors and s.st[RES] == "5" and s.st[HOLD] == "off" and s.st[STM] == "auto" and s.st[MODUS] == "Automatik"
+              and laden <= 3 and len(e) == 1)
+        return ok, f"Laden endet nach {laden:.0f} s, Reserve {s.st[RES]} %, Meldungen „beendet“ {len(e)}"
+    add("6b aus beim Laden durch eine andere Automation (Knopf)", 14, c6b, soc=40, ziel=60,
+        user_events=start_halten() + [(at(6), HOLD, "off", (None, "knopf"))])
     add("7 Entladen beim Laden", 20, c7, soc=40, ziel=60, user_events=start_halten() + [(at(6), MODUS, "Entladen", U)])
 
     def c8(s):
@@ -292,7 +308,7 @@ def szenarien(P):
 
     def m5(s):
         f, e, a = fehler(s), ende_msg(s), im_wr(s, "auto")
-        ok = (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and 1 <= len(f) <= 3 and all(hat(m, ("steht noch auf", "is still on")) for m in f)
+        ok = (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and len(f) == 1 and hat(f[0], ("steht noch auf", "is still on"))
               and len(a) == 1 and at(28) <= a[0] <= at(30, 5) and len(e) == 1 and hat(e[0], ("nachträglich gelöst", "released afterwards"))
               and len(schrieb(s, "auto")) >= 11)
         return ok, f"{len(schrieb(s, 'auto'))} Versuche, Fehlermeldungen {len(f)}, gelöst um {a[0]:%H:%M:%S}" if a else f"nie gelöst; Meldungen {len(f)}"
@@ -306,11 +322,13 @@ def szenarien(P):
         return ok, f"auto {d:.0f} s nach dem Ausfall" if d is not None else "Sperre nicht gelöst"
     add("M6 Sperre: Stromausfall im Halten", 20, m6, soc=60, eingaben=MB, user_events=start_halten() + [(at(10), BACKUP, "on", None)])
 
-    def m6b(s):
-        aus = [t for t, a, m in s.notes if a == "ende"]
-        d = (aus[0] - (TZ + timedelta(seconds=40))).total_seconds() if aus else None
-        ok = (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and s.st[MARKER] == "off" and not schrieb(s) and d is not None and d <= 3)
-        return ok, f"beendet {d:.0f} s nach dem Ausfall, nie gesperrt" if d is not None else f"nicht beendet; Schalter {s.st[HOLD]}"
+    def m6b(s):  # ab 1.74.0 (B-183): Schalter gleich aus, fertig erst, wenn der Wechselrichter nicht mehr lädt
+        d = (s.changed[HOLD] - (TZ + timedelta(seconds=40))).total_seconds() if s.st[HOLD] == "off" else None
+        warn, ende = fehler(s), [t for t, a, m in s.notes if a == "ende"]
+        ok = (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and not schrieb(s, BLOCK) and d is not None and 0 <= d <= 3
+              and len(ende) == 1 and ende[0] >= s.changed[STM] and len(warn) == 1 and "charge_from_grid" in warn[0])
+        return ok, f"Schalter aus {d:.0f} s nach dem Ausfall, nie gesperrt, Warnungen {len(warn)}, beendet {[f'{t:%H:%M:%S}' for t in ende]}" \
+            if d is not None else f"nicht beendet; Schalter {s.st[HOLD]}"
     add("M6b Sperre: Stromausfall während der Wartezeit", 30, m6b, soc=46, eingaben=MB, modbus_tot=[(TZ, TZ + timedelta(minutes=5))],
         user_events=start_halten() + [(TZ + timedelta(seconds=40), BACKUP, "on", None)])
 
@@ -343,7 +361,7 @@ def szenarien(P):
     def m8(s):
         e = ende_msg(s)
         ok = (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and s.st[MARKER] == "off" and s.st[STM] == "discharge_to_grid" and not schrieb(s, "auto")
-              and len(e) == 1 and "Entladen" in e[0] and e and [t for t, a, m in s.notes if a == "ende"][0] <= at(10, 5))
+              and len(e) == 1 and hat(e[0], ("„Entladen“ gewählt", "“Discharge” selected")) and [t for t, a, m in s.notes if a == "ende"][0] <= at(10, 5))
         return ok, f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}" if e else f"nicht beendet; Schalter {s.st[HOLD]}"
     add("M8 Sperre: Entladen von Hand", 15, m8, soc=60, eingaben=MB, user_events=start_halten() + [(at(10), MODUS, "Entladen", U)])
 
@@ -516,6 +534,19 @@ def szenarien(P):
         modbus_tot=[(TZD - timedelta(seconds=1), TZD + timedelta(minutes=5))], user_events=start_halten())
 
     # ---- neu (nicht im Test von 1.x): Wege, die dort fehlen ----
+    def lage(s):
+        return s.st[HOLD], s.st[MODUS], s.st[RES], float(s.st[VORHER])
+
+    def k_ende(wann, sekunden, modus="Automatik", grund=("(ausgeschaltet)", "(switched off)")):
+        """Über die Notstromreserve: Reserve höchstens ``sekunden`` nach ``wann`` zurück, eine Meldung, am Ende alles aufgeräumt."""
+        def c(s):
+            e = [(t, m) for t, a, m in s.notes if a in ("ende", "fehler")]
+            zurueck = [t for t, v in s.web if v == 5]
+            d = (zurueck[0] - wann).total_seconds() if zurueck else None
+            ok = (not s.errors and lage(s) == ("off", modus, "5", 0) and d is not None and 0 <= d <= sekunden and len(e) == 1
+                  and hat(e[0][1], grund))
+            return ok, f"Lage {lage(s)}, Reserve zurück nach {d} s, Meldungen {[m[:90] for _, m in e]}"
+        return c
     def keine(s):
         return not s.errors, f"Abbrüche {s.errors}"
     add("n1 Ziel im Halten angehoben (Notstromreserve): lädt nach, hält neu", 60, keine, soc=60,
@@ -545,7 +576,7 @@ def szenarien(P):
         add(f"n15 Sperre: Abgleich {name} nach einem Moduswechsel", 20, keine, soc=60, eingaben=MB,
             user_events=start_halten(minuten_bis=240) + [(at(11), MODUS, "Laden aus Netz", U), (zeit - timedelta(seconds=1), STM, "auto", None),
                                                           (zeit, ZIEL, "55.0", U)])
-    add("n16 Notstromreserve: aus durch eine andere Automation (Knopf)", 20, keine, soc=60,
+    add("n16 Notstromreserve: aus durch eine andere Automation (Knopf)", 20, k_ende(at(3), 2), soc=60,
         user_events=start_halten() + [(at(3), HOLD, "off", (None, "knopf"))])
     add("n17 Notstromreserve: Zurückschreiben scheitert, Takt holt nach", 40, keine, soc=60, web_tot=[(at(4), at(30))],
         user_events=start_halten() + [(at(5), HOLD, "off", U)])
@@ -691,12 +722,27 @@ def szenarien(P):
         eingaben={"backup_entities": [BACKUP]}, bremse=[(at(10), at(20, 6))],
         user_events=start_halten(minuten_bis=240) + [(at(20), BACKUP, "on", None)])
 
-    def n41(s):  # der Takt „nachholen“ um :45 meldet ein misslungenes Lösen immer – bis dahin nichts
-        vor = [n for n in s.notes if n[0] < at(15)]
-        return (not s.errors and not vor), f"Meldungen vor 15:45: {len(vor)}"
-    add("n41 Sperre liegengeblieben, Modbus hängt, Bremse löst sich – Lösen scheitert, keine Meldung bis zum Takt um :45", 35, n41,
+    def n41(s):  # bis v1.73.2 meldete der Takt „nachholen“ um :45 ein misslungenes Lösen; ab 1.74.0 nur noch der Abgleich
+        vor = [n for n in s.notes if n[0] < at(30)]
+        return (not s.errors and not vor and len(ende_msg(s)) == 1), f"Meldungen vor 16:00: {len(vor)}"
+    add("n41 Sperre liegengeblieben, Modbus hängt, Bremse löst sich – Lösen scheitert, keine Meldung", 35, n41,
         soc=60, merker="on", eingaben=MB, modbus_tot=[(at(0, 30), at(30))],
         user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(7), BREMSE, "off", None)])
+
+    def n41b(s):  # fertig zur halben Stunde: Dann meldet auch der Lauf der Lade-Bremse, dass das Lösen misslang (dazwischen „nachholen“)
+        f = [t for t, a, m in s.notes if a == "fehler"]
+        return (not s.errors and len(f) == 2 and f[0] < at(33) <= f[1] <= at(37)), f"Warnungen {[f'{t:%H:%M:%S}' for t in f]}"
+    add("n41 Sperre … Bremse löst sich kurz vor der halben Stunde – beide Läufe melden", 40, n41b, soc=60, merker="on", eingaben=MB,
+        modbus_tot=[(at(0, 30), at(45))],
+        user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(29), BREMSE, "off", None)])
+
+    def n41c(s):  # Neustart um :30 (statt Abgleich und „nachholen“), dann nur der Lauf der Lade-Bremse, fertig in Minute 34
+        f = [t for t, a, m in s.notes if a == "fehler"]
+        return (not s.errors and len(f) == 2 and f[0] < at(31) and at(34) <= f[1] < at(35)), f"Warnungen {[f'{t:%H:%M:%S}' for t in f]}"
+    add("n41 Sperre … Bremse löst sich nach einem Neustart zur halben Stunde – ihr Lauf meldet bis Minute 34", 40, n41c, soc=60, merker="on",
+        eingaben=MB, modbus_tot=[(at(0, 30), at(45))], ha_aus=[(at(29, 50), at(30, 5))],
+        user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(29, 55), STM, "unavailable", None),
+                     (at(30, 45), STM, BLOCK, None), (at(31, 30), BREMSE, "off", None)])
 
     # um :00 läuft „nachholen“ vor dem Abgleich; scheitert er, setzt der Abgleich (Minute 2) neu und meldet das (wie bisher)
     def n42(s):
@@ -706,7 +752,317 @@ def szenarien(P):
             f"ab 16:00 „halten“ {len(h)}, „fehler“ {len(f)}"
     add("n42 Sperre: fällt vor :00 weg, Modbus hängt bis 16:02:45 – „nachholen“ scheitert, der Abgleich setzt und meldet", 36, n42,
         soc=60, eingaben=MB, rueckfall=(at(28), True), modbus_tot=[(at(29, 58), at(32, 45))], user_events=start_halten(minuten_bis=240))
+    neu_1_74(add, k_ende, lage, TZ, TZD)
     return R
+
+
+def neu_1_74(add, k_ende, lage, TZ, TZD):
+    """Ab v1.74.0: B-179, B-183, B-184, B-187, B-196."""
+    KNOPF = (None, "knopf", "knopf-1")  # eine andere Automation, immer derselbe Lauf
+
+    # ---- B-187: wer schaltet aus? ----
+    def bleibt(soll, meldungen=1):
+        def c(s):
+            e = [m for t, a, m in s.notes if a in ("ende", "fehler")]
+            return (not s.errors and lage(s) == soll and len(e) == meldungen), f"Lage {lage(s)}, Meldungen {[m[:90] for m in e]}"
+        return c
+    neues_laden = bleibt(("off", "Laden aus Netz", "5", 0))
+    add("k1 Reserve: andere Automation schaltet aus und wählt gleich „Laden aus Netz“ – das neue Laden bleibt", 5, neues_laden, soc=60, ziel=90,
+        eingaben={"grid_charge": False}, user_events=start_halten() + [(at(3), HOLD, "off", KNOPF), (at(3), MODUS, "Laden aus Netz", KNOPF)])
+    add("k2 Reserve: andere Automation wählt „Laden aus Netz“ und schaltet 10 s später aus – dieses Laden endet", 8, k_ende(at(3, 10), 30),
+        soc=60, ziel=90, eingaben={"grid_charge": False},
+        user_events=start_halten() + [(at(3), MODUS, "Laden aus Netz", KNOPF), (at(3, 10), HOLD, "off", KNOPF)])
+    add("k3 Reserve: ausgeschaltet, während der Start noch wartet; 10 s danach „Laden aus Netz“ gewählt – das bleibt", 5, neues_laden, soc=60,
+        ziel=90, eingaben={"grid_charge": False}, web_dauer=30,
+        user_events=start_halten() + [(at(1, 5), HOLD, "off", U), (at(1, 15), MODUS, "Laden aus Netz", U)])
+    add("k4 Reserve: ausgeschaltet, während der Start noch wartet; 3 s danach „Laden aus Netz“ (5 s Spielraum) – das endet", 5,
+        bleibt(("off", "Automatik", "5", 0)), soc=60, ziel=90, eingaben={"grid_charge": False}, web_dauer=30,
+        user_events=start_halten() + [(at(1, 5), HOLD, "off", U), (at(1, 8), MODUS, "Laden aus Netz", U)])
+
+    def k5(s):
+        return (not s.errors and lage(s) == ("on", "Automatik", "50", 5) and not fehler(s)), f"Lage {lage(s)}"
+    add("k5 Reserve: andere Automation schaltet aus und gleich wieder ein – hält weiter", 8, k5, soc=60,
+        user_events=start_halten() + [(at(3), HOLD, "off", KNOPF), (at(3), HOLD, "on", KNOPF)])
+    add("k6 Reserve: andere Automation schaltet aus, während der Start noch auf die Reserve wartet", 8, k_ende(at(1, 30), 35), soc=60,
+        web_dauer=30, user_events=start_halten() + [(at(1, 5), HOLD, "off", KNOPF)])
+    add("k7 Reserve: Stromausfall, der Start hängt an der Meldung, andere Automation schaltet aus – das Laden endet", 8,
+        k_ende(at(1, 20), 30), soc=40, ziel=90, eingaben={"backup_entities": [BACKUP]}, meldung_dauer=20,
+        user_events=start_halten() + [(at(1), BACKUP, "on", None), (at(1, 3), HOLD, "off", KNOPF)])
+
+    # das eigene Ausschalten zählt nicht, auch wenn ein Takt dahinter wartet – sonst käme die Meldung doppelt (B-079)
+    def eigenes(modus, grund):
+        def c(s):
+            m = [m for t, a, m in s.notes if a in ("ende", "fehler")]
+            ok = (not s.errors and s.st[HOLD] == "off" and s.st[MODUS] == modus and float(s.st[VORHER]) == 5 and len(m) == 1
+                  and hat(m[0], grund) and hat(m[0], ("steht noch", "is still")))
+            return ok, f"Lage {lage(s)}, Meldungen {[x[:120] for x in m]}"
+        return c
+    ausfall, entladen = ("Stromausfall", "power outage"), ("„Entladen“ gewählt", "“Discharge” selected")
+    for name, wann in (("ein Takt wartet dahinter", at(14, 20)), ("kein Takt wartet", at(5))):
+        add(f"k8 Reserve: Stromausfall, sie lässt sich nicht zurückstellen, {name} – eine Meldung", 20 if wann > at(10) else 9,
+            eigenes("Automatik", ausfall), soc=60, eingaben={"backup_entities": [BACKUP]}, web_tot=[(at(2), at(60))],
+            user_events=start_halten() + [(wann, BACKUP, "on", None)])
+        add(f"k9 Reserve: „Entladen“ gewählt, sie lässt sich nicht zurückstellen, {name} – eine Meldung", 20 if wann > at(10) else 9,
+            eigenes("Entladen", entladen), soc=40, ziel=90, reserve=5, web_tot=[(at(0), at(60))],
+            user_events=start_halten() + [(at(1, 10), RES, "50", None), (wann, MODUS, "Entladen", U)])
+    # jemand anderes schaltet aus, während das Ende noch auf die Reserve wartet: erledigt, keine zweite Meldung – eine Person zählt immer
+    def zwei(s):
+        m = [m for t, a, m in s.notes if a in ("ende", "fehler")]
+        return (not s.errors and lage(s)[0] == "off" and len(m) == 2 and hat(m[0], ausfall) and hat(m[1], ("(ausgeschaltet)", "(switched off)"))), \
+            f"Lage {lage(s)}, Meldungen {[x[:90] for x in m]}"
+    for name, wer, check in (("eine andere Automation", KNOPF, eigenes("Automatik", ausfall)), ("eine Person", U, zwei)):
+        add(f"k13 Reserve: Stromausfall, sie lässt sich nicht zurückstellen, {name} schaltet währenddessen aus", 10, check, soc=60,
+            eingaben={"backup_entities": [BACKUP]}, web_tot=[(at(2), at(60))],
+            user_events=start_halten() + [(at(5), BACKUP, "on", None), (at(5, 45), HOLD, "off", wer)])
+    add("k14 Reserve: „Entladen“ gewählt, sie lässt sich nicht zurückstellen, eine andere Automation schaltet währenddessen aus", 10,
+        eigenes("Entladen", entladen), soc=40, ziel=90, reserve=5, web_tot=[(at(0), at(60))],
+        user_events=start_halten() + [(at(1, 10), RES, "50", None), (at(5), MODUS, "Entladen", U), (at(5, 45), HOLD, "off", KNOPF)])
+    add("k15 Reserve: Stromausfall seit 10 s, eine andere Automation schaltet aus, kein Lauf unterwegs – zählt", 8, k_ende(at(5, 10), 2), soc=60,
+        eingaben={"backup_entities": [BACKUP]}, user_events=start_halten() + [(at(5), BACKUP, "on", None), (at(5, 10), HOLD, "off", KNOPF)])
+    # der Start lehnt ab und schaltet selbst wieder aus: Ein von Hand gewähltes Laden läuft weiter (alte Reserve noch gemerkt)
+    add("k10 Reserve: Start abgelehnt („Halten bis“ zu nah), von Hand gewähltes Laden läuft weiter", 4,
+        bleibt(("off", "Laden aus Netz", "50", 5)), soc=40, ziel=90, reserve=50, vorher=5, modus="Laden aus Netz",
+        user_events=start_halten(minuten_bis=4))
+
+    def k11(s):  # der Steuermodus steht danach auf „auto“ oder „Laden“, je nachdem, wer zuletzt schrieb: das richtet die Akku-Steuerung
+        e = ende_msg(s)
+        return (not s.errors and frei(s) and s.st[MODUS] == "Laden aus Netz" and len(e) == 1), \
+            f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Meldungen {len(e)}"
+    add("k11 Sperre: andere Automation schaltet aus und wählt gleich „Laden aus Netz“ – das neue Laden bleibt", 6, k11, soc=60, ziel=90,
+        eingaben={**MB, "grid_charge": False}, user_events=start_halten() + [(at(3), HOLD, "off", KNOPF), (at(3), MODUS, "Laden aus Netz", KNOPF)])
+
+    def k12(s):
+        e = ende_msg(s)
+        return (not s.errors and frei(s) and s.st[MODUS] == "Automatik" and s.st[STM] == "auto" and len(e) == 1), \
+            f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Meldungen {len(e)}"
+    add("k12 Sperre: andere Automation wählt „Laden aus Netz“ und schaltet 10 s später aus – dieses Laden endet", 8, k12, soc=60, ziel=90,
+        eingaben={**MB, "grid_charge": False},
+        user_events=start_halten() + [(at(3), MODUS, "Laden aus Netz", KNOPF), (at(3, 10), HOLD, "off", KNOPF)])
+
+    # ---- bewusste Abweichungen: Der Kern erkennt das eigene Ausschalten am Lauf, nicht am Kontext der Automation ----
+    def x1_alt(s):
+        zurueck = [t for t, v in s.web if v == 5]
+        return bool(zurueck) and zurueck[0] >= at(15), f"Reserve zurück um {zurueck[0]:%H:%M:%S} (Takt)" if zurueck else "nie zurück"
+    add("x1 Reserve: andere Automation ändert das Ziel und schaltet 2 s später aus", 20, x1_alt, kern=k_ende(at(4, 2), 2), soc=60,
+        user_events=start_halten() + [(at(4), ZIEL, "45.0", KNOPF), (at(4, 2), HOLD, "off", KNOPF)])
+
+    def x2(warnungen):
+        def c(s):
+            f = fehler(s)
+            return (not s.errors and frei(s) and len(f) == warnungen and len(ende_msg(s)) == 1), f"Warnungen {len(f)}: {[m[:60] for m in f]}"
+        return c
+    add("x2 Sperre: Stromausfall, sie lässt sich nicht lösen, der Abgleich wartet schon dahinter", 28, x2(2), kern=x2(1), soc=60, eingaben=MB,
+        modbus_verloren=[(at(3), at(20))], user_events=start_halten() + [(at(3, 30), BACKUP, "on", None)])
+
+    # ---- B-179: Läufe, die gewartet haben ----
+    def r1(s):
+        aus = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "input_boolean.turn_off" and x[3] == HOLD]
+        return (not s.errors and not aus and lage(s) == ("on", "Automatik", "50", 5)), f"Lage {lage(s)}, von Laden & Halten ausgeschaltet {aus}"
+    add("r1 Reserve: wieder eingeschaltet, während sie gerade nachgeholt wird – bleibt an", 20, r1, soc=60, web_dauer=30,
+        web_tot=[(at(4), at(14))], user_events=start_halten(minuten_bis=240) + [(at(5), HOLD, "off", U), (at(15, 10), HOLD, "on", U)])
+    add("r2 Reserve: das Nachholen wartet noch hinter dem Ende, da schaltet jemand wieder ein – der neue Start übernimmt", 20, r1, soc=60,
+        web_tot=[(at(4), at(15, 30))], user_events=start_halten(minuten_bis=240) + [(at(14), HOLD, "off", U), (at(15, 10), HOLD, "on", U)])
+
+    def r3(s):
+        oben = [t for t, v in s.web if v > 5 and t > at(10)]
+        return (not s.errors and not oben and lage(s) == ("off", "Automatik", "5", 0)), f"Lage {lage(s)}, danach angehoben {len(oben)}×"
+    add("r3 Reserve: ein Takt wartet hinter dem Ende bei Stromausfall – sie bleibt unten", 20, r3, soc=60, eingaben={"backup_entities": [BACKUP]},
+        web_tot=[(at(14), at(15, 20))], user_events=start_halten() + [(at(14, 20), BACKUP, "on", None), (at(15, 30), RES, "5", None)])
+    add("r4 Reserve: während der Wartezeit nach dem Laden ist der gemerkte Wert weg – kein Anheben", 20, r3, soc=46,
+        user_events=start_halten() + [(TZ + timedelta(seconds=8), VORHER, "0.0", U), (at(19), HOLD, "off", U)])
+
+    def r5(s):
+        m = [m for t, a, m in s.notes if a == "fehler"]
+        return (not s.errors and len(m) == 1 and hat(m[0], ("steht noch auf 50 % statt 5 %", "is still 50 % instead of 5 %"))
+                and not hat(m[0], ("nachträglich", "afterwards"))), f"Meldungen {[x[:120] for x in m]}"
+    add("r5 Reserve: Neustart, Schalter aus, sie lässt sich nicht zurückstellen – die Meldung behauptet nichts Falsches", 8, r5, soc=60,
+        reserve=50, vorher=5, web_tot=[(at(0), at(60))], neustart=[at(3)])
+
+    def r6(s):
+        m = [m for t, a, m in s.notes]
+        return (not s.errors and lage(s) == ("off", "Automatik", "5", 0) and len(m) == 1
+                and hat(m[0], ("nachträglich wieder auf 5 %", "back to 5 % afterwards"))), f"Lage {lage(s)}, Meldungen {m}"
+    add("r6 Reserve: Neustart, Schalter aus, sie lässt sich zurückstellen – „nachträglich“", 8, r6, soc=60, reserve=50, vorher=5,
+        neustart=[at(3)])
+
+    # ---- B-183: Ende, während die Akku-Steuerung noch umstellt ----
+    def s1(warnungen=0, spaetestens=None):
+        """Am Ende alles frei, ein Ende; solange die Sperre steht oder kommen kann, sagt keine Meldung, sie sei gelöst."""
+        def c(s):
+            e = [t for t, a, m in s.notes if a == "ende"]
+            f = fehler(s)
+            ok = (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and s.st[MODUS] == "Automatik" and len(e) == 1
+                  and e[0] >= s.changed[STM] and len(f) == warnungen and (spaetestens is None or e[0] <= spaetestens))
+            return ok, (f"Steuermodus {s.st[STM]} seit {s.changed[STM]:%H:%M:%S}, Merker {s.st[MARKER]}, Ende {[f'{t:%H:%M:%S}' for t in e]}, "
+                        f"Warnungen {[m[:110] for m in f]}")
+        return c
+    ziel_erreicht = TZD - timedelta(seconds=1)
+    for name, kw in (("der Schalter geht aus", {"user_events": start_halten() + [(ziel_erreicht + timedelta(seconds=2), HOLD, "off", U)]}),
+                     ("eine andere Automation schaltet aus", {"user_events": start_halten() + [(ziel_erreicht + timedelta(seconds=2), HOLD, "off", KNOPF)]}),
+                     ("Stromausfall", {"user_events": start_halten() + [(ziel_erreicht + timedelta(seconds=2), BACKUP, "on", None)]})):
+        add(f"s1 Sperre: die direkte Sperre am Ziel kommt erst nach 25 s an, inzwischen {name}", 25, s1(), soc=46, eingaben=MB, direkt=True,
+            direkt_dauer=25, **kw)
+        # … und „auto“ der Akku-Steuerung geht verloren: Laden & Halten löst sie selbst
+        add(f"s2 Sperre: … inzwischen {name}, die Akku-Steuerung löst sie nicht", 25, s1(), soc=46, eingaben=MB, direkt=True, direkt_dauer=25,
+            steuerung_verloren=[(ziel_erreicht + timedelta(seconds=26), at(60))], **kw)
+        add(f"s3 Sperre: … inzwischen {name}, danach nimmt der Wechselrichter 5 min nichts an", 30, s1(1), soc=46, eingaben=MB, direkt=True,
+            direkt_dauer=25, steuerung_verloren=[(ziel_erreicht + timedelta(seconds=26), at(60))],
+            modbus_verloren=[(ziel_erreicht + timedelta(seconds=20), ziel_erreicht + timedelta(minutes=5))], **kw)
+
+    add("s1 Sperre: … der Schalter geht aus, der Steuermodus ist vor jedem neuen Wert kurz nicht verfügbar", 25, s1(), soc=46, eingaben=MB,
+        direkt=True, direkt_dauer=25, flackert=("vorher", 4),  # lädt dadurch 4 s später
+        user_events=start_halten() + [(ziel_erreicht + timedelta(seconds=6), HOLD, "off", U)])
+
+    # … und gleich wieder ein: Am Ende steht die neue Sperre, der neue Start bleibt an (Wechselrichter mit 4 s, test_sperre_langsam_ha.mjs)
+    def s1c(s):
+        g = [t for t, a, m in s.notes if a == "halten"]
+        return (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "on" and s.st[MARKER] == "on" and s.st[STM] == BLOCK
+                and s.st[MODUS] == "Automatik" and len(g) == 1 and not fehler(s)), \
+            f"Steuermodus {s.st[STM]} seit {s.changed[STM]:%H:%M:%S}, Merker {s.st[MARKER]}, Meldungen {len(s.notes)}"
+    for nach in (2, 4, 6):
+        add(f"s1 Sperre: … nach 4 s, der Schalter geht aus und {nach} s später wieder ein – die neue Sperre bleibt", 17, s1c, soc=46, eingaben=MB,
+            direkt=True, direkt_dauer=4, user_events=start_halten() + [(ziel_erreicht + timedelta(seconds=2), HOLD, "off", U),
+                                                                       (ziel_erreicht + timedelta(seconds=2 + nach), HOLD, "on", U)])
+
+    def s4(s):
+        f, e = fehler(s), [(t, m) for t, a, m in s.notes if a == "ende"]
+        ok = (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and s.st[MARKER] == "off" and not schrieb(s) and len(f) == 1
+              and "charge_from_grid" in f[0] and len(e) == 1 and e[0][0] >= at(21)
+              and hat(e[0][1], ("nicht mehr gesetzt (Speicher-Steuermodus „charge_from_grid“, Akku-Modus „Automatik“)",
+                                "no longer set (storage control mode “charge_from_grid”, battery mode “Automatic”)")))
+        return ok, f"Warnungen {len(f)}, Ende {[(f'{t:%H:%M:%S}', m[:110]) for t, m in e]}"
+    for name, kw in (("Schalter aus", {"user_events": start_halten() + [(at(6), HOLD, "off", U)]}),
+                     ("Zeit um", {"user_events": start_halten(minuten_bis=6, t=at(0, 5))}),
+                     ("Schalter aus durch eine andere Automation", {"user_events": start_halten() + [(at(6), HOLD, "off", KNOPF)]})):
+        add(f"s4 Sperre: Ende beim Laden ({name}), der Wechselrichter lädt einfach weiter – eine Warnung, nach 15 min aufgeräumt", 30, s4,
+            soc=40, ziel=90, eingaben=MB, modbus_tot=[(at(5, 50), at(60))], **kw)
+
+    def s5(s):
+        return (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "on" and s.st[MARKER] == "on" and s.st[STM] == BLOCK
+                and s.st[MODUS] == "Automatik" and len(gehalten(s)) == 1 and not fehler(s)), \
+            f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}"
+    add("s5 Sperre: kurzer Stromausfall beim Laden, sofort wieder eingeschaltet – das Ende schaltet den neuen Start nicht aus", 10, s5, soc=60,
+        ziel=90, eingaben=MB, modbus_tot=[(at(5, 55), at(6, 30))],
+        user_events=start_halten(minuten_bis=240) + [(at(6), BACKUP, "on", None), (at(6, 5), BACKUP, "off", None), (at(6, 8), ZIEL, "50.0", U),
+                                                      (at(6, 10), HOLD, "on", U)])
+
+    def s5b(s):
+        return (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "on" and s.st[MARKER] == "on" and s.st[STM] == BLOCK), \
+            f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}"
+    add("s5 Sperre: Schalter aus beim Laden, Steuermodus 5 s nicht verfügbar, dabei wieder ein – der neue Start bleibt an", 10, s5b, soc=60,
+        ziel=90, eingaben=MB, modbus_tot=[(at(5, 50), at(6, 40))],
+        user_events=start_halten(minuten_bis=240) + [(at(5, 58), STM, "unavailable", None), (at(6), HOLD, "off", U), (at(6, 2), ZIEL, "50.0", U),
+                                                      (at(6, 3), HOLD, "on", U), (at(6, 5), STM, "charge_from_grid", None)])
+
+    # „Laden aus Netz“ steht am Wechselrichter, ohne dass die Akku-Steuerung gerade umstellt: nur 15 min nach dem Moduswechsel ein Fall
+    def s14(warnungen, ab, bis):
+        def c(s):
+            f, e = fehler(s), [t for t, a, m in s.notes if a == "ende"]
+            return (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and s.st[MARKER] == "off" and len(f) == warnungen and len(e) == 1
+                    and ab <= e[0] <= bis), f"Warnungen {len(f)}, Ende {[f'{t:%H:%M:%S}' for t in e]}"
+        return c
+    for wann, check in ((12, s14(1, at(15), at(16))), (25, s14(0, at(25), at(25, 2)))):
+        add(f"s14 Sperre: der Wechselrichter lädt im Halten von selbst, Schalter aus {wann} min nach dem Moduswechsel", 32, check, soc=60,
+            eingaben=MB, user_events=start_halten() + [(at(wann - 4), STM, "charge_from_grid", None), (at(wann), HOLD, "off", U)])
+
+    def s15(s):
+        e = [t for t, a, m in s.notes if a == "ende"]
+        return (not s.errors and NIE_RESERVE(s) and s.st[MODUS] == "Laden aus Netz" and frei(s) and not fehler(s) and len(e) == 1
+                and at(6, 20) <= e[0] <= at(6, 22)), f"Lage {lage(s)}, Merker {s.st[MARKER]}, Ende {[f'{t:%H:%M:%S}' for t in e]}"
+    add("s15 Sperre: Schalter aus beim Laden, 20 s später wieder „Laden aus Netz“ gewählt – wartet nicht weiter", 10, s15, soc=40, ziel=90,
+        eingaben=MB, modbus_tot=[(at(5, 50), at(60))],
+        user_events=start_halten() + [(at(6), HOLD, "off", U), (at(6, 20), MODUS, "Laden aus Netz", U)])
+
+    def s16(s):
+        return (not s.errors and not schrieb(s, "auto") and s.st[MARKER] == "off" and s.st[MODUS] == "Laden aus Netz"), \
+            f"Lage {lage(s)}, Merker {s.st[MARKER]}, „auto“ geschrieben {len(schrieb(s, 'auto'))}×"
+    add("s16 Sperre: Merker liegengeblieben, „Laden aus Netz“ gewählt, Steuermodus auf „auto“ – schreibt nicht „auto“ nach", 8, s16, soc=40,
+        ziel=90, eingaben=MB, merker="on", modus="Laden aus Netz", user_events=[(at(3), STM, "auto", None)])
+
+    # der Steuermodus ist beim Schreiben kurz nicht verfügbar (wie bei fronius_modbus): kein Fehlalarm
+    def s6(s):
+        e = ende_msg(s)
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and not fehler(s) and len(e) == 1
+                and hat(e[0], ("Beendet (", "Ended ("))), f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Meldungen {[m[:90] for m in e + fehler(s)]}"
+    for wo in ("vorher", "nachher"):
+        for name, sz in (("Schalter aus beim Laden", {"soc": 40, "ziel": 90, "user_events": start_halten() + [(at(6), HOLD, "off", U)]}),
+                         ("Schalter aus im Halten", {"soc": 60, "user_events": start_halten() + [(at(6), HOLD, "off", U)]}),
+                         ("Stromausfall beim Laden", {"soc": 40, "ziel": 90, "user_events": start_halten() + [(at(6), BACKUP, "on", None)]}),
+                         ("Zeit abgelaufen", {"soc": 60, "user_events": start_halten(minuten_bis=8)})):
+            add(f"s6 Sperre: Steuermodus kurz {wo} nicht verfügbar, {name} – eine Meldung, kein Fehlalarm", 14, s6, eingaben=MB,
+                flackert=(wo, 4), **sz)
+
+    def s7(s):
+        f, e = [m for t, a, m in s.notes if a == "fehler"], ende_msg(s)
+        ok = (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and s.st[MARKER] == "off" and len(f) == 1
+              and hat(f[0], ("„unavailable“ – das Entladen ist vielleicht noch gesperrt", "“unavailable” – discharging is possibly still blocked"))
+              and len(e) == 1 and hat(e[0], ("steht wieder auf „auto“ – der Akku darf", "is back on “auto” – the battery may")))
+        return ok, f"Merker {s.st[MARKER]}, Meldungen {[m[:150] for m in f + e]}"
+    add("s7 Sperre: Steuermodus minutenlang nicht verfügbar, Schalter aus – „vielleicht noch gesperrt“, dann wieder „auto“", 25, s7, soc=60,
+        eingaben=MB, user_events=start_halten() + [(at(5), STM, "unavailable", None), (at(6), HOLD, "off", U), (at(18), STM, "auto", None)])
+    add("s8 Sperre: Steuermodus 10 s nicht verfügbar, dabei Schalter aus – wartet und löst dann", 12, s6, soc=60, eingaben=MB,
+        user_events=start_halten() + [(at(5, 58), STM, "unavailable", None), (at(6), HOLD, "off", U), (at(6, 8), STM, BLOCK, None)])
+
+    def s9(s):  # neu gewähltes „Laden aus Netz“ bleibt, und niemand sagt, der Akku dürfe entladen
+        e = ende_msg(s)
+        ok = (not s.errors and NIE_RESERVE(s) and s.st[MODUS] == "Laden aus Netz" and s.st[STM] == "charge_from_grid" and s.st[MARKER] == "off"
+              and len(fehler(s)) == 1 and len(e) == 1 and not hat(e[0], ("darf wieder entladen", "may discharge again"))
+              and hat(e[0], ("Akku-Modus „Laden aus Netz“", "battery mode “Charge from grid”")))
+        return ok, f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Meldungen {[m[:110] for m in e]}"
+    add("s9 Sperre: lässt sich nicht lösen, jemand wählt „Laden aus Netz“ – beim Aufräumen kein „darf wieder entladen“", 25, s9, soc=60,
+        ziel=90, eingaben={**MB, "grid_charge": False}, modbus_verloren=[(at(5), at(60))],
+        user_events=start_halten() + [(at(6), HOLD, "off", U), (at(9), MODUS, "Laden aus Netz", U)])
+
+    def s10(s):
+        f = [t for t, a, m in s.notes if a == "fehler"]
+        return (not s.errors and len(f) == 3 and at(26) <= f[0] <= at(27) and at(60) <= f[1] <= at(66) and at(90) <= f[2] <= at(96)), \
+            f"Warnungen um {[f'{t:%H:%M:%S}' for t in f]}"
+    add("s10 Sperre: lässt sich lange nicht lösen – sofort gemeldet, dann nur zur halben Stunde und frühestens 10 min danach", 100, s10, soc=60,
+        eingaben=MB, modbus_verloren=[(at(23, 30), at(200))], user_events=start_halten(minuten_bis=24))
+
+    def s11(s):
+        f = [(t, m) for t, a, m in s.notes if a == "fehler"]
+        return (not s.errors and len(f) == 2 and f[1][0] >= at(12)), f"Warnungen {[(f'{t:%H:%M:%S}', m[:80]) for t, m in f]}"
+    add("s11 Sperre: lässt sich nicht lösen, Neustart – die Warnung kommt noch einmal", 16, s11, soc=60, eingaben=MB,
+        modbus_verloren=[(at(5), at(60))], ha_aus=[(at(10), at(12))], user_events=start_halten() + [(at(6), HOLD, "off", U)])
+
+    # ---- B-184: das Setzen der Sperre misslingt gerade ----
+    def s12(s):
+        b, m = [t for t in schrieb(s, BLOCK) if at(1, 12) <= t <= at(6)], [x for x in s.notes if x[0] <= at(6)]
+        return (not s.errors and NIE_RESERVE(s) and len(schrieb(s, BLOCK)) >= 1 and not b and not m and s.st[MODUS] == "Laden aus Netz"
+                and s.st[STM] == "charge_from_grid" and s.st[HOLD] == "on" and s.st[MARKER] == "on"), \
+            f"Lage {lage(s)}, Steuermodus {s.st[STM]}, Sperr-Befehle danach {len(b)}, Meldungen {len(m)}"
+    for sek in (4, 15):
+        add(f"s12 Sperre: „Laden aus Netz“ gewählt, {sek} s nachdem der erste Sperr-Befehl verloren ging – kein weiterer, keine Meldung", 6, s12,
+            soc=60, ziel=90, eingaben={**MB, "grid_charge": False}, modbus_verloren=[(at(0), at(1, 12))],
+            user_events=start_halten() + [(at(1, sek), MODUS, "Laden aus Netz", U)])
+
+    def s12b(s):
+        e = [t for t, a, m in s.notes if a == "ende"]
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[MODUS] == "Automatik" and not fehler(s) and len(e) == 1 and e[0] <= at(1, 9)), \
+            f"Lage {lage(s)}, Merker {s.st[MARKER]}, Ende {[f'{t:%H:%M:%S}' for t in e]}"
+    add("s12 Sperre: … und gleich danach ausgeschaltet – das Ende kommt sofort dran", 6, s12b, soc=60, ziel=90,
+        eingaben={**MB, "grid_charge": False}, modbus_verloren=[(at(0), at(1, 12))],
+        user_events=start_halten() + [(at(1, 3), MODUS, "Laden aus Netz", U), (at(1, 5), HOLD, "off", U)])
+
+    def s13(s):
+        m = [x for x in s.notes if hat(x[2], ("neuer Versuch", "retrying"))]
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and not m and not gehalten(s) and len(ende_msg(s)) == 1
+                and [t for t, a, _ in s.notes if a == "ende"][0] <= at(1, 24)), \
+            f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Meldungen {[x[2][:80] for x in s.notes]}"
+    add("s13 Sperre: ausgeschaltet, während sie noch versucht wird – hört gleich auf, keine Meldung „neuer Versuch“", 6, s13, soc=60, eingaben=MB,
+        modbus_verloren=[(at(0), at(1, 12))], user_events=start_halten() + [(at(1, 14), HOLD, "off", U)])
+
+    # ---- B-196: Akku-Leistung in kW ----
+    def w1(s):
+        f, b = fehler(s), schrieb(s, BLOCK)
+        log = [m for t, m in s.logbuch if hat(m, ("(0.4 kW)",))]
+        ok = (not s.errors and NIE_RESERVE(s) and haelt(s) and len(b) == 2 and len(f) == 1 and hat(f[0], ("(0.4 kW)",)) and len(log) == 1
+              and 300 <= (b[1] - s.rueckfall[0]).total_seconds() <= 310)
+        return ok, f"neu geschrieben {(b[1] - s.rueckfall[0]).total_seconds():.0f} s nach dem Rückfall, Warnung „{f[0][:110] if f else ''}“" \
+            if len(b) > 1 else "nicht neu geschrieben"
+    add("w1 Sperre: wirkt nicht mehr, Akku-Leistung in kW – gleicher Ablauf wie M3c", 90, w1, soc=60, eingaben=MB, rueckfall=(at(61), False),
+        einheit="kW", user_events=start_halten(minuten_bis=240))
 
 
 # ---- Ablauf, Einfrieren, Vergleich ----
@@ -740,8 +1096,8 @@ def lauf(aus, sz, bis=None):
     return w
 
 
-def bewerten(sz, w):
-    ok, msg = sz["check"](w)
+def bewerten(sz, w, kern=False):
+    ok, msg = (sz["kern"] if kern and sz["kern"] else sz["check"])(w)
     kw = sz["welt"]
     gewollt = (kw.get("eingaben") or {}).get("hold_block") or '"s": 1' in (kw.get("werte") or "") or kw.get("merker") == "on" \
         or any(e == WERTE for _, e, _, _ in kw.get("user_events") or ())
@@ -769,7 +1125,10 @@ def _def(sz):
 def golden(de, en):
     alt = json.loads(GOLDEN.read_text(encoding="utf-8")) if GOLDEN.exists() else {"szenarien": []}
     P = proben(de)
-    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "proben": _kodieren(P), "szenarien": []}
+    stand = hashlib.sha256(Path(de).read_bytes() + Path(en).read_bytes() + Path(W.__file__).read_bytes()).hexdigest()[:16]
+    if alt.get("stand") != stand:  # andere Blueprints oder andere Welt: jede Spur neu
+        alt = {"szenarien": []}
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "stand": stand, "proben": _kodieren(P), "szenarien": []}
     namen = set()
     fehlt = 0
     for sz in szenarien(P):
@@ -798,7 +1157,7 @@ def pruefen(laut=False):
     g = json.loads(GOLDEN.read_text(encoding="utf-8"))
     P = _dekodieren(g["proben"])
     liste = {sz["name"]: sz for sz in szenarien(P)}
-    ok = gesamt = erwartung = 0
+    ok = gesamt = erwartung = anders = abweichungen = 0
     for eintrag in g["szenarien"]:
         sz = liste.get(eintrag["name"])
         if sz is None or _def(sz) != {k: eintrag[k] for k in ("name", "minuten", "welt")}:
@@ -809,10 +1168,18 @@ def pruefen(laut=False):
         for sprache in ("de", "en"):
             gesamt += 1
             w = lauf(W.KernAusfuehrer(sprache), sz)
-            e_ok, msg = bewerten(sz, w)
+            e_ok, msg = bewerten(sz, w, kern=True)
             erwartung += not e_ok
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
             soll = eintrag[sprache]
+            if sz["kern"]:  # bewusste Abweichung: eigene Erwartung, und die Spur muss sich unterscheiden
+                gesamt -= 1
+                anders += e_ok and ist != soll
+                fertig = "ok " if e_ok and ist != soll else "FEHLER"
+                if laut or fertig == "FEHLER":
+                    print(f"{fertig} {sz['name']} [{sprache}], bewusst anders: {msg}" + ("" if ist != soll else " – Spur gleich, keine Abweichung"))
+                abweichungen += 1
+                continue
             if ist == soll and e_ok:
                 ok += 1
                 if laut:
@@ -833,8 +1200,9 @@ def pruefen(laut=False):
     w = W.Welt(W.KernAusfuehrer("de"), soc=60)
     still = all(w.aus.kern.schnappschuss(w.aus.kw, W.A.Ausloeser(i)) is None for i in ("abgleich", "entlaedt", "ausfall_sofort", "entladen"))
     print(f"{'ok ' if still else 'FEHLER'} ohne Merker: die vier Auslöser der Sperre starten keinen Lauf")
-    print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch), Erwartungen von 1.x verfehlt: {erwartung}")
-    return ok == gesamt and still
+    print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch), Erwartungen von 1.x verfehlt: {erwartung}, "
+          f"bewusste Abweichungen belegt: {anders}/{abweichungen}")
+    return ok == gesamt and still and anders == abweichungen
 
 
 if __name__ == "__main__":

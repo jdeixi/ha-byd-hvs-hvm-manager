@@ -205,6 +205,8 @@ fronius_modbus. Not the grid connection: it also says "disconnected" at night wh
 - **Fine settings** (admins only): in 2.0 you set more values per function, e.g. voltages and times, in the menu. The card
   only shows the way there. If values from 1.x are still in the helper of the function, they take precedence. The card then
   names the helper and the values. Delete them in the helper if the menu should apply.
+- **C-rate:** it follows every charging and discharging power of the battery in brackets, e.g. "2.5 kW (0.20 C)". If a
+  power applies per tower, it is for one tower. Hide it with `c_rate: false`.
 - **Check-up:** what each function did in the last few days. Green = stepped in, orange = would have stepped in, red =
   warning. "decide" means: observed long enough, now choose "Active" or "Off".
 
@@ -269,7 +271,8 @@ Only administrators see these three. Other users still read "The battery is char
 3. At the target or after the maximum duration it returns to **Automatic** by itself. "Stop now" cancels.
 
 Every 5 minutes the control checks whether the inverter really does what it should. If it is stuck, the control corrects
-it and tells you.
+it and tells you. If the inverter cannot be set, the message says whether the control tries again or whether you have to
+change it yourself.
 
 **Discharge** feeds from the battery to the grid until the target is reached. Set the target below the state of charge
 first. Some inverters do not accept this. Then hide the button with `modes: [Automatik, Laden aus Netz]`.
@@ -300,6 +303,8 @@ Good to know:
 - **3 days at most.** You can change this in the dialog.
 - **Full charge at the end:** if the full charge starts right then, it finishes first. Only then is the old target back.
 - **Manual "Discharge"** afterwards discharges down to the target of the hold. Only then does the old target return.
+- **"Stop now" on the phone** and an automation of your own that turns the switch off also end grid charging that is still
+  running. If you then pick "Charge from grid" again, that charge keeps running.
 
 ### Hold via discharge block
 
@@ -342,6 +347,8 @@ in winter often not for weeks.
 - An announcement comes 3 hours before. **Skip next charge** postpones it by one day.
 - **At night / During the day:** "During the day" charges only after the calibration aid, from 10:30. This has not been
   tested on any system yet. Be there the first time.
+- If charge & hold is still running at the check time, for example a time slot of the schedule, it waits up to 5 minutes
+  for it to end.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging
@@ -385,9 +392,13 @@ few nights on **Observe only**.
 ## Charge brake
 
 Cell protection when charging from PV. When the highest cell reaches **3.45 V**, it lowers the PV charging power in
-steps, never below 1.8 kW. Below 3.37 V it releases again.
+steps, never below 1.8 kW. Below 3.37 V it releases again, otherwise only after the battery has not charged for 10
+minutes. A cloud or a full battery alone does not release it: if the cell keeps rising at a full battery, it keeps
+lowering.
 
-It only works in the battery mode "Automatic".
+It only works in the battery mode "Automatic". While it is active, charge limit, calibration aid and holding via the
+discharge block wait. With a full battery and sunshine this can take hours. If the highest cell voltage is briefly missing,
+it waits and only releases after 10 minutes without a value.
 
 ## Charge limit
 
@@ -416,8 +427,8 @@ The BMS corrects its state of charge when the lowest cell passes slowly through 
 the house usually draws too much. So between 02:00 and 10:00 and below 30 % state of charge the calibration aid limits
 the discharging power to a few hundred watts. The house takes the rest from the grid.
 
-After a complete pass it pauses for 3 days. It **only helps**; the calibration cannot be forced. The BMS log shows
-whether it worked. The default of 3.14 V for "Run complete below" is for HVS. For **HVM enter 3.17 V**.
+After a complete pass it pauses for 3 days. It **only helps**; the calibration cannot be forced. Cell voltages outside
+2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" is for HVS. For **HVM enter 3.17 V**.
 
 Do you have a cell that already drops below 2.9 V? Then leave it off.
 

@@ -2,7 +2,7 @@
 
   python3 dev/s1/ladesperre_fehlerprobe.py
 
-Stand 16.12.: 64 von 68 gefangen, die übrigen vier sind gleichwertig (siehe ``GLEICHWERTIG``).
+Stand 25.12.: 71 von 75 gefangen, die übrigen vier sind gleichwertig (siehe ``GLEICHWERTIG``).
 """
 from pathlib import Path
 import sys
@@ -23,6 +23,14 @@ M = [
  ('AufVorlage("laedt", self._laedt, 300)', 'AufVorlage("laedt", self._laedt, 240)'),
  ('(0 - p if e.vorzeichen == "discharge" else p) > 150', '(p if e.vorzeichen == "discharge" else p) > 150'),
  ('(0 - p if e.vorzeichen == "discharge" else p) > 150', '(0 - p if e.vorzeichen == "discharge" else p) > 100'),
+ ('(0 - p if e.vorzeichen == "discharge" else p) > 150', '(0 - p if e.vorzeichen == "discharge" else p) >= 150'),
+ # Akku-Leistung in kW oder MW, Akku-Modus im englischen Text (1.x B-196, B-208)
+ ('p = watt(w, r.leistung, 0) if', 'p = zahl(w.zustand(r.leistung), 0) if'),
+ ('einheit = w.attribut(r.leistung, "unit_of_measurement") or "W"', 'einheit = "W"'),
+ ('einheit = w.attribut(r.leistung, "unit_of_measurement") or "W"', 'einheit = w.attribut(r.leistung, "unit_of_measurement")'),
+ ('p: Any = w.zustand(r.leistung) if', 'p: Any = watt(w, r.leistung) if'),
+ ('modus=helferwert(w.zustand(r.modus), e.sprache)', 'modus=w.zustand(r.modus)'),
+ ('modus=helferwert(w.zustand(r.modus), e.sprache)', 'modus=helferwert(w.zustand(r.modus), "en")'),
  ('return len(lc) > 0 and (w.jetzt() - max(lc)).total_seconds() > 60', 'return len(lc) > 0 and (w.jetzt() - max(lc)).total_seconds() > 30'),
  ('return len(lc) > 0 and (w.jetzt() - max(lc)).total_seconds() > 60', 'return len(lc) > 0 and (w.jetzt() - min(lc)).total_seconds() > 60'),
  ('for e in (self.r.halten, self.r.sperre, self.r.ziel_vorher) if e)', 'for e in (self.r.halten, self.r.sperre) if e)'),

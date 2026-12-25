@@ -225,7 +225,7 @@
               "lh_vorher": "Riserva di emergenza memorizzata",
               "lh_ladesperre": "Interruttore «Blocco di carica»",
               "lh_werte": "Impostazioni di dettaglio (testo)",
-              "lh_leistung": "Potenza della batteria (W)"
+              "lh_leistung": "Potenza della batteria (W o kW)"
             },
             "data_description": {
               "lh_reserve": "Entità numerica «Backup reserve» di fronius_modbus (accesso web) – non «Modbus storage reserve» e non «SoC Minimum (Web API)».",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Freni",
-        "description": "Tre funzioni, ognuna con il proprio livello:\n\n**Freno di carica:** se durante la carica la cella più alta supera il valore iniziale, il freno riduce la potenza di carica FV all’80 % e poi ancora ogni 30 secondi, mai sotto la potenza minima. Il freno si rilascia quando la cella scende sotto il valore di rilascio, la batteria è piena o non si carica più.\n\n**Freno di scarica:** se durante la scarica la cella più bassa resta per un minuto sotto la soglia, il freno alza la riserva di emergenza allo stato di carica attuale. Così la batteria non si scarica oltre. Se lo stato di carica sale 3 punti sopra questa riserva o se c’è un blackout, torna la vecchia riserva. Ogni pochi giorni la batteria può scaricarsi una volta del tutto, così il BMS può calibrarsi.\n\n**Limite di carica:** la batteria si carica dal fotovoltaico al massimo con la potenza impostata nella scheda, a partire da uno stato di carica o sempre (predefinito 5 kW dall’80 %). Il freno di carica ha la precedenza.\n\n**Da configurare prima:** «Controllo batteria». Tutti e tre vengono rilasciati anche quando la modalità batteria non è su «Automatico».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: freno di carica {alte_lb} · freno di scarica {alte_eb} · limite di carica {alte_lg}.",
+        "description": "Tre funzioni, ognuna con il proprio livello:\n\n**Freno di carica:** se durante la carica la cella più alta supera il valore iniziale, il freno riduce la potenza di carica FV all’80 % e poi ancora ogni 30 secondi, mai sotto la potenza minima. Il freno si rilascia quando la cella scende sotto il valore di rilascio o quando la batteria non si carica da 10 minuti. Una nuvola passeggera non lo rilascia.\n\n**Freno di scarica:** se durante la scarica la cella più bassa resta per un minuto sotto la soglia, il freno alza la riserva di emergenza allo stato di carica attuale. Così la batteria non si scarica oltre. Se lo stato di carica sale 3 punti sopra questa riserva o se c’è un blackout, torna la vecchia riserva. Ogni pochi giorni la batteria può scaricarsi una volta del tutto, così il BMS può calibrarsi.\n\n**Limite di carica:** la batteria si carica dal fotovoltaico al massimo con la potenza impostata nella scheda, a partire da uno stato di carica o sempre (predefinito 5 kW dall’80 %). Il freno di carica ha la precedenza.\n\n**Da configurare prima:** «Controllo batteria». Tutti e tre vengono rilasciati anche quando la modalità batteria non è su «Automatico».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: freno di carica {alte_lb} · freno di scarica {alte_eb} · limite di carica {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Freno di carica",
@@ -588,7 +588,7 @@
             "name": "Rete",
             "data": {
               "sp_zaehler": "Contatore prelievo rete",
-              "sp_netzleistung": "Potenza di rete ora (W)"
+              "sp_netzleistung": "Potenza di rete ora (W o kW)"
             },
             "data_description": {
               "sp_zaehler": "Un contatore che aumenta sempre (kWh, MWh o Wh), ad esempio quello del Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Batteria, inverter e helper",
             "data": {
-              "kh_leistung": "Potenza della batteria (W)",
+              "kh_leistung": "Potenza della batteria (W o kW)",
               "kh_zelle_min": "Tensione di cella più bassa (V)",
               "kh_spannung": "Tensione della batteria (V)",
               "kh_tuerme": "Numero di torri",
@@ -870,7 +870,7 @@
               "wb_merker": "Marcatore «Rapporto settimanale» (interno)",
               "wb_kal": "Ultima calibrazione del BMS (facoltativo)",
               "wb_stufen": "Livelli delle funzioni",
-              "wb_pv": "Potenza FV (W, facoltativo)",
+              "wb_pv": "Potenza FV (W o kW, facoltativo)",
               "wb_preis": "Prezzo dell’energia prelevata (facoltativo)"
             },
             "data_description": {

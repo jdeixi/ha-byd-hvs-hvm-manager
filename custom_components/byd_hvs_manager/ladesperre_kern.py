@@ -1,8 +1,8 @@
 """Ladesperre beim Halten ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.5. Ziel ist
-dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
-und vergleicht alles, was geschrieben und gemeldet wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Ergänzt Laden & Halten: Solange es läuft und der Schalter „Ladesperre“ an ist, steht der Speicher-Steuermodus auf
 „Laden sperren“ (block_charging). Endet Laden & Halten, wird die Sperre gelöst, der Schalter aus- und der Ziel-Ladestand
@@ -35,9 +35,10 @@ from .ablauf import (
     Warte,
     Welt,
     ganz,
+    watt,
     zahl,
 )
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"  # Optionen des Akku-Modus (auch englisch)
 NICHT_DA = ("unavailable", "unknown", "none", "")
@@ -66,8 +67,8 @@ TEXTE = {
         "geloest": "gelöst ({grund}), Laden & Halten läuft weiter",
         "grund_aus": "Ladesperre ausgeschaltet",
         "grund_modus": "Akku-Modus „{modus}“",
-        "laedt": "Der Steuermodus steht auf „{opt}“, aber der Akku lädt seit 5 Minuten ({p} W). Die Sperre wirkt an diesem "
-                 "Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder "
+        "laedt": "Der Steuermodus steht auf „{opt}“, aber der Akku lädt seit 5 Minuten ({p} {einheit}). Die Sperre wirkt an "
+                 "diesem Wechselrichter offenbar nicht – der Ladestand kann über das Ziel steigen. Laden & Halten beenden oder "
                  "den Wechselrichter prüfen.",
     },
     "en": {
@@ -93,7 +94,7 @@ TEXTE = {
         "geloest": "released ({grund}), charge & hold keeps running",
         "grund_aus": "charge block switched off",
         "grund_modus": "battery mode “{modus}”",
-        "laedt": "The control mode is “{opt}”, but the battery has been charging for 5 minutes ({p} W). The block "
+        "laedt": "The control mode is “{opt}”, but the battery has been charging for 5 minutes ({p} {einheit}). The block "
                  "apparently has no effect on this inverter – the state of charge can rise above the target. End charge "
                  "& hold or check the inverter.",
     },
@@ -112,7 +113,7 @@ class LadesperreRollen:
     ziel_vorher: str  # Ziel-Ladestand vor dem Start (0 = nichts zurückzustellen)
     steuermodus: str  # select „Speicher-Steuermodus“ von fronius_modbus
     halten_merker: str | None = None  # Merker „Laden & Halten hält über Entladesperre“
-    leistung: str | None = None  # Akku-Leistung (W)
+    leistung: str | None = None  # Akku-Leistung (W oder kW)
 
 
 @dataclass(frozen=True)
@@ -155,9 +156,9 @@ class Ladesperre:
         return [e for e in ids if e]
 
     def _laedt(self, w: Welt) -> bool:
-        """lädt trotz Sperre (> 150 W)"""
+        """lädt trotz Sperre (> 150 W, auch wenn der Sensor kW liefert – 1.x B-196)"""
         r, e = self.r, self.e
-        p = zahl(w.zustand(r.leistung), 0) if r.leistung not in ("", None) else 0
+        p = watt(w, r.leistung, 0) if r.leistung not in ("", None) else 0
         return (w.zustand(r.merker) == "on" and w.zustand(r.steuermodus) == e.opt_sperren
                 and (0 - p if e.vorzeichen == "discharge" else p) > 150)
 
@@ -247,11 +248,12 @@ class Ladesperre:
                 yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)
             if w.zustand(r.steuermodus) != e.opt_sperren:
                 yield Aufruf("input_boolean.turn_off", r.merker)
-                grund = tl["grund_aus"] if not sperre else tl["grund_modus"].format(modus=w.zustand(r.modus))
+                grund = tl["grund_aus"] if not sperre else tl["grund_modus"].format(modus=helferwert(w.zustand(r.modus), e.sprache))
                 yield Logbuch(tl["log"], tl["geloest"].format(grund=grund), r.sperre)
             return
 
         # ---------- lädt trotz Sperre ----------
         if a.id == "laedt":
             p: Any = w.zustand(r.leistung) if r.leistung else "unknown"
-            yield self._melde("laedt", "titel_laedt", lambda t: t["laedt"].format(opt=e.opt_sperren, p=p))
+            einheit = w.attribut(r.leistung, "unit_of_measurement") or "W"  # der Text nennt den Wert, wie der Sensor ihn zeigt
+            yield self._melde("laedt", "titel_laedt", lambda t: t["laedt"].format(opt=e.opt_sperren, p=p, einheit=einheit))

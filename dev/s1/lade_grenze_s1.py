@@ -3,7 +3,7 @@
   python3 dev/s1/lade_grenze_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
   python3 dev/s1/lade_grenze_s1.py pruefen [-v]
 
-Blueprint aus 1.x ``fa55ba9`` (Paket 1.53.0; im Tag v1.53.0 = 81d1974 gleich): ``git show fa55ba9:blueprints/automation/fronius_akku_lade_grenze.yaml``.
+Blueprint aus 1.x ``0633b8d`` (Paket 1.75.1): ``git show 0633b8d:blueprints/automation/fronius_akku_lade_grenze.yaml``.
 
 Die Welt: PV liefert ``pv`` Watt zum Laden; steht der Steuermodus auf „PV-Ladebegrenzung“ oder „Entladen sperren“ und
 ist die Zahl „PV-Ladebegrenzung“ lesbar, lädt der Akku höchstens damit. Der Wechselrichter übernimmt Steuermodus und Zahl
@@ -11,7 +11,7 @@ nach 1 s. Die Zahl wie fronius_modbus laut Blueprint (``zahl_modell="nur_pv"``, 
 „Entladen sperren“ lesbar, sonst „unavailable“; beim Wählen von „PV-Ladebegrenzung“ steht sie erst auf dem Maximum (mit
 ``block_max`` auch beim Wechsel auf „Entladen sperren“). ``zahl_modell="immer"``: immer lesbar, behält ihren Wert (wie der
 Nachbau im Wegwerf-HA). Nicht verfügbare Entitäten überspringt HA ohne Fehler. ``verloren``: Schreiben scheitert
-(Modbus); ``stumm``: Schreiben „gelingt“, ändert aber nichts (je Entität oder alle).
+(Modbus); ``stumm``: Schreiben „gelingt“, ändert aber nichts (je Entität oder alle). ``einheit="kW"``: Akku-Leistung in kW.
 """
 from __future__ import annotations
 
@@ -55,6 +55,7 @@ class Welt(B.Welt):
                      PVL: str(float(pvl)) if pvl != "unavailable" else pvl, BACKUP: k.get("backup", "off"),
                      NETZ: k.get("netz", "on_grid"), TUERME: k.get("tuerme", "2")}.items():
             self.set(e, v, None, init=True)
+        self.attrs[POWER] = {"unit_of_measurement": k.get("einheit", "W")}
         self.attrs[STM] = {"options": list(OPTIONEN)}
         self.attrs[PVL] = {"min": 0.0, "max": self.maxw, "step": 100.0}
         self.verloren = [(B.zeit(a), B.zeit(b), x) for a, b, *x in k.get("verloren", ())]
@@ -71,7 +72,7 @@ class Welt(B.Welt):
         laden = self.pv
         if self.st[STM] in (PV, BLOCK) and B._is_number(self.st[PVL]):
             laden = min(laden, float(self.st[PVL]))
-        neu = str(float(-round(laden)))
+        neu = str(-round(laden) / 1000 if self.kw.get("einheit") == "kW" else float(-round(laden)))
         if self.st.get(POWER) != neu and self.aus is not None:
             self.set(POWER, neu, None)
         else:
@@ -207,12 +208,12 @@ def szenarien():  # noqa: C901, PLR0915
 
     # ---- Stufen ----
     def c9(s):
-        return (s.st[STM] == AUTO and s.st[MERKER] == "" and bool(logs(s, "Stufe „Aus“", "stage “Aus”"))), f"Logbuch {s.logbuch}"
+        return (s.st[STM] == AUTO and s.st[MERKER] == "" and bool(logs(s, "Stufe „Aus“", "stage “Off”"))), f"Logbuch {s.logbuch}"
     add("9 Stufe auf Aus während der Grenze: sofort lösen", 4, c9, ereignisse=[(100, STUFE, "Aus", U)])
 
     def c10(s):
         m = merker(s)
-        return (s.st[STM] == AUTO and m.get("s") == "beob" and bool(logs(s, "Stufe „Nur beobachten“", "stage “Nur beobachten”"))
+        return (s.st[STM] == AUTO and m.get("s") == "beob" and bool(logs(s, "Stufe „Nur beobachten“", "stage “Observe”"))
                 and bool(logs(s, "nur beobachtet", "observed only"))), f"Merker {s.st[MERKER]}, Logbuch {s.logbuch}"
     add("10 Aktiv → Nur beobachten: lösen, dann beobachten", 5, c10, ereignisse=[(100, STUFE, "Nur beobachten", U)])
 
@@ -569,6 +570,17 @@ def szenarien():  # noqa: C901, PLR0915
         return zahlen(s)[-1:] == [6000] and bool(logs(s, "jetzt auf 6 kW (geändert)", "to 6 kW now")), f"Logbuch {s.logbuch}"
     add("85 je Turm in der Karte eingeschaltet: sofort nachstellen", 4, c85, pv=13000, werte='{"p":3000,"t":0}',
         ereignisse=[(100, WERTE, '{"p":3000,"s":80,"a":0,"t":1}', U)])
+
+    # ---- Akku-Leistung in kW (1.x B-196, 1.74.0) ----
+    def c86(s):
+        return (c2(s)[0] and s.st[POWER] == "-0.02" and modi(s) == [PV, AUTO]
+                and bool(logs(s, "auf 5 kW · lädt 6 kW", "to 5 kW · charging 6 kW"))), f"Leistung {s.st[POWER]}, Logbuch {s.logbuch}"
+    add("86 Akku-Leistung in kW, wie 2: begrenzen, 2 min ohne Laden → lösen", 8, c86, **SKRIPT, pv_ab=[(120, 20)], einheit="kW")
+
+    def c87(s):
+        return zahlen(s) == [5000] and s.st[POWER] == "-4.0", f"Zahlen {zahlen(s)}"
+    add("87 Akku-Leistung in kW, lädt genau 4 kW (80 %): begrenzen", 3, c87, pv=4000, einheit="kW")
+    add("88 Akku-Leistung in kW, Nur beobachten, wie 11", 5, c11, stufe="Nur beobachten", pv_ab=[(150, 3000)], einheit="kW")
     return R
 
 
@@ -585,7 +597,7 @@ def spur(w):
 
 
 def golden(de, en):
-    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "quelle": "1.x fa55ba9", "szenarien": []}
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "quelle": "1.x 0633b8d", "szenarien": []}
     fehlt = 0
     for sz in szenarien():
         eintrag = {"name": sz["name"], "minuten": sz["minuten"], "welt": json.loads(json.dumps(sz["welt"]))}

@@ -225,7 +225,7 @@
               "lh_vorher": "Zapamiętana rezerwa awaryjna",
               "lh_ladesperre": "Przełącznik „Blokada ładowania”",
               "lh_werte": "Ustawienia szczegółowe (tekst)",
-              "lh_leistung": "Moc baterii (W)"
+              "lh_leistung": "Moc baterii (W lub kW)"
             },
             "data_description": {
               "lh_reserve": "Encja liczbowa „Backup reserve” z fronius_modbus (dostęp przez WWW) – nie „Modbus storage reserve” i nie „SoC Minimum (Web API)”.",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Hamulce",
-        "description": "Trzy funkcje, każda z własnym poziomem:\n\n**Hamulec ładowania:** Gdy podczas ładowania najwyższe ogniwo przekroczy wartość startową, hamulec obniża moc ładowania z PV do 80 %, a potem co 30 sekund dalej, nigdy poniżej mocy minimalnej. Hamulec zostaje zwolniony, gdy ogniwo spadnie poniżej wartości zwolnienia, bateria jest pełna albo już się nie ładuje.\n\n**Hamulec rozładowania:** Gdy podczas rozładowania najniższe ogniwo przez minutę jest poniżej progu, hamulec podnosi rezerwę awaryjną do aktualnego stanu naładowania. Dzięki temu bateria nie rozładowuje się dalej. Gdy stan naładowania wzrośnie o 3 punkty powyżej tej rezerwy albo nastąpi awaria zasilania, wraca poprzednia rezerwa. Co kilka dni bateria może raz rozładować się całkowicie, aby BMS mógł wykonać kalibrację.\n\n**Limit ładowania:** Bateria ładuje się z PV najwyżej z mocą ustawioną w karcie, od wybranego stanu naładowania albo zawsze (domyślnie 5 kW od 80 %). Hamulec ładowania ma pierwszeństwo.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią”. Wszystkie trzy przestają też ingerować, gdy tryb baterii nie jest ustawiony na „Automatyczny”.\n\n**Dwa przełączniki:** Tutaj zezwalasz integracji na tę funkcję, najlepiej od razu „Aktywny”. Na co dzień przełączasz w karcie (Wyłączony / Obserwuj / Aktywny). Funkcja ingeruje tylko wtedy, gdy oba są ustawione na „Aktywny”. Jeśli jeden jest ustawiony na „Obserwuj”, dziennik pokazuje, co funkcja by zrobiła.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja (albo własna z tymi samymi pomocnikami) jest wyłączona. Nadal włączone – hamulec ładowania: {alte_lb} · hamulec rozładowania: {alte_eb} · limit ładowania: {alte_lg}.",
+        "description": "Trzy funkcje, każda z własnym poziomem:\n\n**Hamulec ładowania:** Gdy podczas ładowania najwyższe ogniwo przekroczy wartość startową, hamulec obniża moc ładowania z PV do 80 %, a potem co 30 sekund dalej, nigdy poniżej mocy minimalnej. Hamulec zostaje zwolniony, gdy ogniwo spadnie poniżej wartości zwolnienia albo bateria nie ładuje się od 10 minut. Przelotna chmura go nie zwalnia.\n\n**Hamulec rozładowania:** Gdy podczas rozładowania najniższe ogniwo przez minutę jest poniżej progu, hamulec podnosi rezerwę awaryjną do aktualnego stanu naładowania. Dzięki temu bateria nie rozładowuje się dalej. Gdy stan naładowania wzrośnie o 3 punkty powyżej tej rezerwy albo nastąpi awaria zasilania, wraca poprzednia rezerwa. Co kilka dni bateria może raz rozładować się całkowicie, aby BMS mógł wykonać kalibrację.\n\n**Limit ładowania:** Bateria ładuje się z PV najwyżej z mocą ustawioną w karcie, od wybranego stanu naładowania albo zawsze (domyślnie 5 kW od 80 %). Hamulec ładowania ma pierwszeństwo.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią”. Wszystkie trzy przestają też ingerować, gdy tryb baterii nie jest ustawiony na „Automatyczny”.\n\n**Dwa przełączniki:** Tutaj zezwalasz integracji na tę funkcję, najlepiej od razu „Aktywny”. Na co dzień przełączasz w karcie (Wyłączony / Obserwuj / Aktywny). Funkcja ingeruje tylko wtedy, gdy oba są ustawione na „Aktywny”. Jeśli jeden jest ustawiony na „Obserwuj”, dziennik pokazuje, co funkcja by zrobiła.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja (albo własna z tymi samymi pomocnikami) jest wyłączona. Nadal włączone – hamulec ładowania: {alte_lb} · hamulec rozładowania: {alte_eb} · limit ładowania: {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Hamulec ładowania",
@@ -588,7 +588,7 @@
             "name": "Sieć",
             "data": {
               "sp_zaehler": "Licznik poboru z sieci",
-              "sp_netzleistung": "Moc sieci teraz (W)"
+              "sp_netzleistung": "Moc sieci teraz (W lub kW)"
             },
             "data_description": {
               "sp_zaehler": "Licznik, który stale rośnie (kWh, MWh lub Wh), np. z Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Bateria, falownik i pomocnicy",
             "data": {
-              "kh_leistung": "Moc baterii (W)",
+              "kh_leistung": "Moc baterii (W lub kW)",
               "kh_zelle_min": "Najniższe napięcie ogniwa (V)",
               "kh_spannung": "Napięcie baterii (V)",
               "kh_tuerme": "Liczba wież",
@@ -870,7 +870,7 @@
               "wb_merker": "Znacznik „Raport tygodniowy” (wewnętrzny)",
               "wb_kal": "Ostatnia kalibracja BMS (opcjonalnie)",
               "wb_stufen": "Poziomy automatyk",
-              "wb_pv": "Moc PV (W, opcjonalnie)",
+              "wb_pv": "Moc PV (W lub kW, opcjonalnie)",
               "wb_preis": "Cena prądu z sieci (opcjonalnie)"
             },
             "data_description": {

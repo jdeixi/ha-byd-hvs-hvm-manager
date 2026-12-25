@@ -660,6 +660,15 @@ def szenarien():  # noqa: C901 – eine lange Liste
     add("135 Fehlerserie beim Anheben, dann Mindestwert der Reserve über dem Ladestand: nichts mehr zu schreiben, Serie endet", 22,
         c, soc="33.4", res="15.0", werte=M0, merker=mk(v=15, g=15, i=1), haengt=IMMER,
         ereignisse=[(1000, RES, {"state": "15.0", "attrs": {"min": 35.0, "max": 100.0, "step": 1.0}}, None)])
+
+    # 1.x 1.75.0 (B-208): Logbuch und Meldung nennen das Feld im Englischen, wie es heißt: “State of charge”
+    def c(s):
+        return (len(logs(s, "Steht als „Ladestand“ der Sensor, mit dem er rechnet?", "Is the “State of charge” sensor the one it uses?")) == 1
+                and len(pushs(s)) == 1
+                and any(x in pushs(s)[0][4] for x in ("Ist als „Ladestand“ der Sensor eingetragen, mit dem",
+                                                      "Is the sensor entered as “State of charge” the one"))), f"{info(s)}, Meldungen {pushs(s)}"
+    add("136 Entlädt trotz Reserve: Logbuch und Meldung nennen den Sensor „Ladestand“ (“State of charge”)", 7, c, soc="35.5",
+        res="39.0", werte=M0, merker=mk(g=39, s=T0S + 300 - 90 * 60, q=38.5, w=[30, 36.5, 1]))
     return R
 
 

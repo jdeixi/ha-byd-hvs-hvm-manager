@@ -213,6 +213,8 @@ fronius_modbus. Nicht „Netzverbindung“: Die meldet auch nachts „getrennt�
 - **Feineinstellungen** (nur Admins): weitere Werte je Funktion, z. B. Spannungen und Uhrzeiten, stellst du in 2.0 im
   Menü ein. Die Karte nennt nur den Weg dorthin. Stehen aus 1.x noch Werte im Helfer der Funktion, gehen sie vor. Dann
   nennt die Karte Helfer und Werte. Lösche sie im Helfer, wenn das Menü gelten soll.
+- **C-Rate:** Hinter jeder Lade- und Entladeleistung des Akkus steht sie in Klammern, z. B. „2,5 kW (0,20 C)“. Gilt eine
+  Leistung je Turm, gilt sie für einen Turm. Ausblenden mit `c_rate: false`.
 - **Prüfstand:** was jede Funktion in den letzten Tagen getan hat. Grün = eingegriffen, orange = hätte eingegriffen,
   rot = Warnung. Steht dort „entscheiden“: lange genug beobachtet, jetzt „Aktiv“ oder „Aus“ wählen.
 
@@ -278,7 +280,8 @@ Diese drei Anzeigen sehen nur Administratoren. Andere Nutzer lesen weiter „Der
 3. Am Ziel oder nach der Höchstdauer geht es von selbst zurück auf **Automatik**. „Jetzt beenden“ bricht ab.
 
 Alle 5 Minuten prüft die Steuerung, ob der Wechselrichter wirklich tut, was er soll. Hängt er, stellt sie ihn richtig
-und meldet das.
+und meldet das. Lässt er sich nicht stellen, sagt die Meldung, ob sie es wieder versucht oder ob du ihn selbst umstellen
+musst.
 
 **Entladen** speist aus dem Akku ins Netz, bis das Ziel erreicht ist. Stelle das Ziel vorher unter den Ladestand. Manche
 Wechselrichter nehmen das nicht an. Dann den Knopf mit `modes: [Automatik, Laden aus Netz]` ausblenden.
@@ -310,6 +313,8 @@ Gut zu wissen:
 - **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
   wieder da.
 - **„Entladen“ von Hand** danach entlädt bis zum Ziel des Haltens. Erst dann kommt das alte Ziel zurück.
+- **„Jetzt beenden“ am Handy** und eine eigene Automation, die den Schalter ausschaltet, beenden auch ein laufendes
+  Netzladen. Wählst du danach „Laden aus Netz“ neu, läuft dieses Laden weiter.
 
 ### Halten über Entladesperre
 
@@ -352,6 +357,7 @@ oft wochenlang nicht.
 - 3 Stunden vorher kommt eine Ankündigung. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
   Beim ersten Mal dabei sein.
+- Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
@@ -396,9 +402,12 @@ ein paar Nächte **Nur beobachten**.
 ## Lade-Bremse
 
 Zellschutz beim Laden aus PV. Erreicht die höchste Zelle **3,45 V**, senkt sie die PV-Ladeleistung in Schritten, nie
-unter 1,8 kW. Unter 3,37 V gibt sie wieder frei.
+unter 1,8 kW. Unter 3,37 V gibt sie wieder frei, sonst erst, wenn der Akku 10 Minuten nicht geladen hat. Eine Wolke oder
+ein voller Akku allein lösen sie nicht: Steigt die Zelle bei vollem Akku weiter, senkt sie weiter.
 
-Sie arbeitet nur im Akku-Modus „Automatik“.
+Sie arbeitet nur im Akku-Modus „Automatik“. Solange sie eingreift, warten Lade-Grenze, Kalibrierhilfe und das Halten über
+Entladesperre. Bei vollem Akku und Sonne kann das Stunden dauern. Fällt die höchste Zellspannung kurz aus, wartet sie ab
+und löst erst nach 10 Minuten ohne Wert.
 
 ## Lade-Grenze
 
@@ -427,7 +436,7 @@ läuft. Nachts zieht das Haus meist zu viel. Die Kalibrierhilfe begrenzt deshalb
 Ladestand die Entladeleistung auf wenige hundert Watt. Den Rest nimmt das Haus aus dem Netz.
 
 Nach einem vollständigen Durchgang macht sie 3 Tage Pause. Sie **hilft nur**, erzwingen lässt sich die Kalibrierung
-nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe „Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17
+nicht. Zellspannungen außerhalb von 2,5 bis 4,0 V zählen nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe „Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17
 V** eintragen.
 
 Hast du eine Zelle, die schon unter 2,9 V fällt? Dann lass sie aus.

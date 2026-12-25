@@ -2,7 +2,7 @@
 
   python3 dev/s1/lade_bremse_fehlerprobe.py
 
-Stand 12.12. (mit B-102 aus 1.53.0): alle gefangen oder gleichwertig (siehe ``GLEICHWERTIG``).
+Stand 25.12. (Paket 1.75.1, mit B-190 und B-196): alle gefangen oder gleichwertig (siehe ``GLEICHWERTIG``).
 """
 from pathlib import Path
 import sys
@@ -11,24 +11,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fehlerprobe import probe  # noqa: E402
 
 M = [
- ('MODUS, MAX = "single", 1', 'MODUS, MAX = "queued", 10'),
+ ('MODUS, MAX = "queued", 3', 'MODUS, MAX = "single", 1'),
+ ('MODUS, MAX = "queued", 3', 'MODUS, MAX = "queued", 2'),
+ ('MODUS, MAX = "queued", 3', 'MODUS, MAX = "queued", 4'),
  ('AufTakt("takt", 0, sekunden=30)', 'AufTakt("takt", 0, sekunden=20)'),
  ('AufZustand("einstellung", (r.stufe, r.modus)),', 'AufZustand("einstellung", (r.stufe,)),'),
  ('AufStart("start"),', ''),
- ('if (a.id != "takt" or zahl(w.zustand(r.zelle_max), 0) >= zahl(w.zustand(r.start), 3.45)', 'if (zahl(w.zustand(r.zelle_max), 0) >= zahl(w.zustand(r.start), 3.45)'),
- ('or zahl(w.zustand(r.grenze), 0) > 0 or w.zustand(r.eingriff) == "on"):', 'or w.zustand(r.eingriff) == "on"):'),
- ('or zahl(w.zustand(r.grenze), 0) > 0 or w.zustand(r.eingriff) == "on"):', 'or zahl(w.zustand(r.grenze), 0) > 0):'),
+ ('if (a.id not in ("takt", "ruhe") or zahl(w.zustand(r.grenze), 0) > 0', 'if (zahl(w.zustand(r.grenze), 0) > 0'),
+ ('if (a.id not in ("takt", "ruhe") or zahl(w.zustand(r.grenze), 0) > 0', 'if (a.id not in ("takt", "ruhe")'),
+ ('> 0 or w.zustand(r.eingriff) == "on"\n                or (a.id', '> 0\n                or (a.id'),
+ ('or (a.id == "takt" and zahl(w.zustand(r.zelle_max), 0) >= zahl(w.zustand(r.start), 3.45))):', '):'),
  ('frei_v = zahl(w.zustand(r.frei), 3.37)', 'frei_v = zahl(w.zustand(r.frei), 3.37) + 0.01'),
- ('laden = max([0, 0 - zahl(w.zustand(r.leistung), 0)])', 'laden = max([0, zahl(w.zustand(r.leistung), 0)])'),
+ ('laden = max([0, 0 - watt(w, r.leistung)])', 'laden = max([0, watt(w, r.leistung)])'),
  ('c = zellen if zellen > 0 else 32', 'c = zellen if zellen > 0 else 16'),
  ('zelle = f"M{(nr - 1) // c + 1}.{(nr - 1) % c + 1}" if nr > 0 else "?"', 'zelle = f"M{nr // c + 1}.{nr % c + 1}" if nr > 0 else "?"'),
- ('neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.75) / 100) * 100])'),
- ('neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([minp, runden((laden * 0.8) / 100) * 100])'),
- ('neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100, minp])'),
+ ('neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.75) / 100) * 100])'),
+ ('neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([minp, runden((laden * 0.8) / 100) * 100])'),
+ ('neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100])', 'neu = max([runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100, minp])'),
  ('if grenze > 0 and wr_da and (stufe == AUS or', 'if grenze > 0 and (stufe == AUS or'),
- ('(stufe == BEOBACHTEN and eingriff) or not automatik or umax < frei_v', '(stufe == BEOBACHTEN) or not automatik or umax < frei_v'),
- ('or soc >= 99.5 or laden < 50):', 'or soc >= 99 or laden < 50):'),
- ('or soc >= 99.5 or laden < 50):', 'or soc >= 99.5 or laden < 20):'),
+ ('(stufe == AUS or (stufe == BEOBACHTEN and eingriff) or not automatik\n', '(stufe == AUS or (stufe == BEOBACHTEN) or not automatik\n'),
  ('elif stufe == BEOBACHTEN and eingriff:\n                grund', 'elif stufe == BEOBACHTEN:\n                grund'),
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if eingriff and wr == e.opt_pv_grenze:'),
  ('if eingriff and automatik and wr == e.opt_pv_grenze:', 'if automatik and wr == e.opt_pv_grenze:'),
@@ -42,17 +43,18 @@ M = [
  ('yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto})\n                    yield Pause(3)', 'yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)\n                    yield Pause(3)'),
  ('if e.skript:\n                        yield Aufruf(e.skript)', 'if False:\n                        yield Aufruf(e.skript)'),
  ('t["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.3f}", soc=runden(soc))', 't["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.2f}", soc=runden(soc))'),
- ('if (stufe != AUS and automatik and umax >= start_v and laden > minp', 'if (stufe != AUS and umax >= start_v and laden > minp'),
- ('if (stufe != AUS and automatik and umax >= start_v and laden > minp', 'if (stufe != AUS and automatik and umax > start_v and laden > minp'),
- ('if (stufe != AUS and automatik and umax >= start_v and laden > minp', 'if (stufe != AUS and automatik and umax >= start_v and laden >= minp'),
- ('and neu < (grenze if grenze > 0 else 99999) - 50):', 'and neu < (grenze if grenze > 0 else 99999)):'),
+ ('if (stufe != AUS and automatik and zelle_ok and umax >= start_v and laden > minp', 'if (stufe != AUS and zelle_ok and umax >= start_v and laden > minp'),
+ ('if (stufe != AUS and automatik and zelle_ok and umax >= start_v and laden > minp', 'if (stufe != AUS and automatik and zelle_ok and umax > start_v and laden > minp'),
+ ('if (stufe != AUS and automatik and zelle_ok and umax >= start_v and laden > minp', 'if (stufe != AUS and automatik and zelle_ok and umax >= start_v and laden >= minp'),
+ ('and (neu < (grenze_an if grenze_an > 0 else 99999) - 50 or offen)', 'and (neu < (grenze_an if grenze_an > 0 else 99999) or offen)'),
  ('if wr != e.opt_pv_grenze:\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_pv_grenze})', 'if True:\n                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_pv_grenze})'),
  ('yield Aufruf("input_boolean.turn_on", r.eingriff)\n                    yield Pause(2)', 'yield Aufruf("input_boolean.turn_on", r.eingriff)\n                    yield Pause(1)'),
  ('kw=_runden1(neu / 1000)', 'kw=runden(neu / 1000)'),
  ('laden=_runden1(laden / 1000), soc=runden(soc)), r.stufe)', 'laden=_runden1(laden / 1000), soc=runden(soc)), r.steuermodus)'),
  ('if eingriff and wr_da and (wr != e.opt_pv_grenze or not automatik):', 'if eingriff and (wr != e.opt_pv_grenze or not automatik):'),
  ('if eingriff and wr_da and (wr != e.opt_pv_grenze or not automatik):', 'if eingriff and wr_da and wr != e.opt_pv_grenze:'),
- ('"g_laedt": "no longer charging"', '"g_laedt": "not charging any more"'),
+ ('"g_ruht": "not charging for 10 minutes"', '"g_ruht": "no longer charging"'),
+ ('"g_zelle_weg": "höchste Zellspannung fehlt seit 10 Minuten"', '"g_zelle_weg": "höchste Zellspannung fehlt"'),
  ('"wuerde": "würde bremsen (nur beobachtet)"', '"wuerde": "würde bremsen (beobachtet)"'),
  ('"aussen": "Inverter was changed by something else ({wr}) – brake reset"', '"aussen": "Inverter was changed elsewhere ({wr}) – brake reset"'),
  # ab 1.53.0 (B-102): zurück an die Lade-Grenze
@@ -72,14 +74,64 @@ M = [
  ('else kw.replace(".0", ""))', 'else kw)'),
  ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if False:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),
  ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if wr == e.opt_pv_grenze:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),
+ # ab 1.74.0 (B-190): nicht zu früh lösen
+ ('AufVorlage("ruhe", self._ruhe, RUHE_S),', ''),
+ ('RUHE_S = 600', 'RUHE_S = 570'),
+ ('RUHE_S = 600', 'RUHE_S = 660'),
+ ('return ist_zahl(w.zustand(self.r.leistung)) and watt(w, self.r.leistung) > -50', 'return ist_zahl(w.zustand(self.r.leistung)) and watt(w, self.r.leistung) > -20'),
+ ('return ist_zahl(w.zustand(self.r.leistung)) and watt(w, self.r.leistung) > -50', 'return watt(w, self.r.leistung) > -50'),
+ ('zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 < umax < 4.0', 'zelle_ok = True'),
+ ('zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 < umax < 4.0', 'zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 <= umax < 4.0'),
+ ('zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 < umax < 4.0', 'zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 < umax <= 4.0'),
+ ('zelle_weg = not zelle_ok and (zelle_s is None or zelle_s >= RUHE_S)', 'zelle_weg = not zelle_ok'),
+ ('zelle_weg = not zelle_ok and (zelle_s is None or zelle_s >= RUHE_S)', 'zelle_weg = not zelle_ok and zelle_s is not None and zelle_s >= RUHE_S'),
+ ('zelle_weg = not zelle_ok and (zelle_s is None or zelle_s >= RUHE_S)', 'zelle_weg = zelle_s is None or zelle_s >= RUHE_S'),
+ ('ist_zahl(w.zustand(r.leistung)) and laden < 50', 'laden < 50'),
+ ('ist_zahl(w.zustand(r.leistung)) and laden < 50', 'ist_zahl(w.zustand(r.leistung)) and laden <= 50'),
+ ('and (a.id == "ruhe" or leistung_s >= RUHE_S))', ')'),
+ ('and (a.id == "ruhe" or leistung_s >= RUHE_S))', 'and a.id == "ruhe")'),
+ ('and (a.id == "ruhe" or leistung_s >= RUHE_S))', 'and leistung_s >= RUHE_S)'),
+ ('or (zelle_ok and umax < frei_v) or ruht or zelle_weg):', 'or (zelle_ok and umax < frei_v) or ruht):'),
+ ('or (zelle_ok and umax < frei_v) or ruht or zelle_weg):', 'or (zelle_ok and umax < frei_v) or zelle_weg):'),
+ ('or (zelle_ok and umax < frei_v) or ruht or zelle_weg):', 'or umax < frei_v or ruht or zelle_weg):'),
+ ('or (zelle_ok and umax < frei_v) or ruht or zelle_weg):', 'or (zelle_ok and umax < frei_v) or ruht or zelle_weg or soc >= 99.5):'),
+ ('            elif zelle_ok and umax < frei_v:\n                grund = t["g_zelle"].format(v=frei_v)\n            elif ruht:\n                grund = t["g_ruht"]\n',
+  '            elif ruht:\n                grund = t["g_ruht"]\n            elif zelle_ok and umax < frei_v:\n                grund = t["g_zelle"].format(v=frei_v)\n'),
+ ('            elif ruht:\n                grund = t["g_ruht"]\n            else:\n                grund = t["g_zelle_weg"]\n',
+  '            elif zelle_weg:\n                grund = t["g_zelle_weg"]\n            else:\n                grund = t["g_ruht"]\n'),
+ ('soc=runden(soc)) if zelle_ok\n', 'soc=runden(soc)) if True\n'),
+ ('if (stufe != AUS and automatik and zelle_ok and umax >= start_v', 'if (stufe != AUS and automatik and umax >= start_v'),
+ ('and (soc < 99.5 or grenze_an > 0)', 'and soc < 99.5'),
+ ('and (soc < 99.5 or grenze_an > 0)', 'and (soc <= 99.5 or grenze_an > 0)'),
+ ('and (soc < 99.5 or grenze_an > 0)', 'and (soc < 99.5 or grenze > 0)'),
+ # Rest in der gemerkten Grenze, noch einmal schreiben, Abstand der Schritte
+ ('grenze_an = grenze if eingriff or stufe != AKTIV else 0', 'grenze_an = grenze'),
+ ('grenze_an = grenze if eingriff or stufe != AKTIV else 0', 'grenze_an = grenze if eingriff else 0'),
+ ('(_seit(w, r.grenze), _seit(w, r.eingriff))', '(_seit(w, r.grenze),)'),
+ ('(_seit(w, r.grenze), _seit(w, r.eingriff))', '(_seit(w, r.eingriff),)'),
+ ('and (grenze_an == 0 or schritt_s >= 25)):', '):'),
+ ('and (grenze_an == 0 or schritt_s >= 25)):', 'and (grenze_an == 0 or schritt_s > 25)):'),
+ ('and (grenze_an == 0 or schritt_s >= 25)):', 'and schritt_s >= 25):'),
+ ('else 99999) - 50 or offen)', 'else 99999) - 50)'),
+ ('offen = (eingriff and wr == e.opt_pv_grenze and', 'offen = (wr == e.opt_pv_grenze and'),
+ ('offen = (eingriff and wr == e.opt_pv_grenze and', 'offen = (eingriff and'),
+ ('and zahl(w.zustand(r.pv_grenze), 0) > grenze + 200)', 'and zahl(w.zustand(r.pv_grenze), 0) >= grenze + 200)'),
+ ('and zahl(w.zustand(r.pv_grenze), 0) > grenze + 200)', 'and zahl(w.zustand(r.pv_grenze), 0) > grenze + 400)'),
+ ('if stufe == AKTIV and not eingriff and grenze > 0:', 'if False:'),
+ ('if stufe == AKTIV and not eingriff and grenze > 0:', 'if not eingriff and grenze > 0:'),
+ ('if stufe == AKTIV and not eingriff and grenze > 0:', 'if stufe == AKTIV and grenze > 0:'),
+ # ab 1.74.0 (B-196): Leistungssensor in kW oder MW
+ ('laden = max([0, 0 - watt(w, r.leistung)])', 'laden = max([0, 0 - zahl(w.zustand(r.leistung), 0)])'),
+ ('and watt(w, self.r.leistung) > -50', 'and zahl(w.zustand(self.r.leistung), 0) > -50'),
+ # Lösen, wenn die Bremse am Wechselrichter nicht (mehr) eingestellt ist
+ ('            if eingriff and automatik and wr == e.opt_pv_grenze:', '            if eingriff and automatik:'),
+ ('zurueck = grenze_lg > 0 and eingriff and automatik and wr == e.opt_pv_grenze', 'zurueck = grenze_lg > 0 and eingriff and automatik'),
+ ('zurueck = grenze_lg > 0 and eingriff and automatik and wr', 'zurueck = grenze_lg > 0 and automatik and wr'),
 ]
 
-# Die Bedingung gilt für alle Auslöser: Ohne hohe Zelle, Grenze oder Merker greift ohnehin kein Zweig des Ablaufs, und der
-# leere Lauf dauert keine Sekunde (belegt „single“ also nicht).
 # Bei Gleichstand liefert max() einmal 1800.0, einmal 1800 – in Helfer, Wechselrichter und Logbuch dasselbe.
-GLEICHWERTIG = {'if (a.id != "takt" or zahl(w.zustand(r.zelle_max), 0) >= zahl(w.zustand(r.start), 3.45)',
-                ('neu = max([minp, runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100])',
-                 'neu = max([runden(((grenze if grenze > 0 else laden) * 0.8) / 100) * 100, minp])')}
+GLEICHWERTIG = {('neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100])',
+                 'neu = max([runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100, minp])')}
 
 if __name__ == "__main__":
     sys.exit(0 if probe("lade_bremse_kern.py", "lade_bremse_s1.py", M, GLEICHWERTIG) else 1)

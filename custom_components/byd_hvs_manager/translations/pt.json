@@ -151,7 +151,7 @@
       },
       "steuerung": {
         "title": "Gestão da bateria",
-        "description": "A base da gestão: **Automático**, **Carregar da rede** e **Descarregar** através da integração fronius_modbus. Ao atingir o alvo ou após a duração máxima, a gestão volta sozinha a Automático. A cada 5 minutos, verifica se o inversor faz o que deve.\n\n**Primeira vez aqui?** Crie primeiro os auxiliares: painel «Bateria BYD» → separador «Controlo» → **Ver** → **Criar**. Depois selecione aqui o modo de controlo do armazenamento, a potência de carga da rede e a potência de descarga para a rede e coloque o nível em **Ativo**.\n\n**Kostal ou SMA (teste):** os três campos já vêm preenchidos com as entidades da 2.0. Com **Observar**, o registo mostra o que a 2.0 escreveria. **Ativo** é novo e só funciona depois do teste do dispositivo e com as opções marcadas na caixa de diálogo «Controlar Kostal» ou «Controlar SMA».\n\n**Observar** não altera nada. O registo mostra o que a gestão teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga «Battery control» estiver desligada. Ainda por desligar: {alte}. As suas definições antigas já estão preenchidas.",
+        "description": "A base da gestão: **Automático**, **Carregar da rede** e **Descarregar** através da integração fronius_modbus. Ao atingir o alvo ou após a duração máxima, a gestão volta sozinha a Automático. A cada 5 minutos, verifica se o inversor faz o que deve.\n\n**Primeira vez aqui?** Crie primeiro os auxiliares: painel «Bateria BYD» → separador «Gestão» → **Ver** → **Criar**. Depois selecione aqui o modo de controlo do armazenamento, a potência de carga da rede e a potência de descarga para a rede e coloque o nível em **Ativo**.\n\n**Kostal ou SMA (teste):** os três campos já vêm preenchidos com as entidades da 2.0. Com **Observar**, o registo mostra o que a 2.0 escreveria. **Ativo** é novo e só funciona depois do teste do dispositivo e com as opções marcadas na caixa de diálogo «Controlar Kostal» ou «Controlar SMA».\n\n**Observar** não altera nada. O registo mostra o que a gestão teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga «Battery control» estiver desligada. Ainda por desligar: {alte}. As suas definições antigas já estão preenchidas.",
         "data": {
           "steuerung_stufe": "Nível",
           "steuerung_ziel": "Enviar notificação para"
@@ -225,7 +225,7 @@
               "lh_vorher": "Reserva de emergência memorizada",
               "lh_ladesperre": "Interruptor «Bloqueio de carga»",
               "lh_werte": "Ajustes finos (texto)",
-              "lh_leistung": "Potência da bateria (W)"
+              "lh_leistung": "Potência da bateria (W ou kW)"
             },
             "data_description": {
               "lh_reserve": "Entidade numérica «Backup reserve» do fronius_modbus (acesso web) – não «Modbus storage reserve» nem «SoC Minimum (Web API)».",
@@ -276,7 +276,7 @@
       },
       "bremsen": {
         "title": "Travões",
-        "description": "Três funções, cada uma com o seu próprio nível:\n\n**Travão de carga:** se, durante a carga, a célula mais alta subir acima do valor inicial, o travão reduz a potência de carga FV para 80 % e continua a reduzi-la a cada 30 segundos, nunca abaixo da potência mínima. Deixa de travar quando a célula desce abaixo do valor de libertação, quando a bateria está cheia ou quando a bateria deixa de carregar.\n\n**Travão de descarga:** se, durante a descarga, a célula mais baixa ficar durante um minuto abaixo do limiar, o travão sobe a reserva de emergência para o estado de carga atual. Assim, a bateria não descarrega mais. Se o estado de carga subir 3 pontos acima dessa reserva ou se houver uma falha de energia, é reposta a reserva antiga. De tantos em tantos dias, a bateria pode esvaziar-se uma vez por completo, para que o BMS possa calibrar.\n\n**Limite de carga:** com energia FV, a bateria carrega no máximo com a potência definida no cartão, a partir de um certo estado de carga ou sempre (predefinição: 5 kW a partir de 80 %). O travão de carga tem prioridade.\n\n**Configurar antes:** «Gestão da bateria». As três funções também deixam de atuar quando o modo da bateria não está em «Automático».\n\n**Dois interruptores:** aqui permite que a integração use a função; o melhor é escolher logo «Ativo». No dia a dia, o nível muda-se no cartão (Desligado / Observar / Ativo). A função só atua se ambos estiverem em «Ativo». Se um deles estiver em «Observar», o registo mostra o que a função teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga (ou uma escrita por si com os mesmos auxiliares) estiver desligada. Ainda por desligar: travão de carga {alte_lb} · travão de descarga {alte_eb} · limite de carga {alte_lg}.",
+        "description": "Três funções, cada uma com o seu próprio nível:\n\n**Travão de carga:** se, durante a carga, a célula mais alta subir acima do valor inicial, o travão reduz a potência de carga FV para 80 % e continua a reduzi-la a cada 30 segundos, nunca abaixo da potência mínima. Deixa de travar quando a célula desce abaixo do valor de libertação ou quando a bateria não carrega há 10 minutos. Uma nuvem passageira não basta para isso.\n\n**Travão de descarga:** se, durante a descarga, a célula mais baixa ficar durante um minuto abaixo do limiar, o travão sobe a reserva de emergência para o estado de carga atual. Assim, a bateria não descarrega mais. Se o estado de carga subir 3 pontos acima dessa reserva ou se houver uma falha de energia, é reposta a reserva antiga. De tantos em tantos dias, a bateria pode esvaziar-se uma vez por completo, para que o BMS possa calibrar.\n\n**Limite de carga:** com energia FV, a bateria carrega no máximo com a potência definida no cartão, a partir de um certo estado de carga ou sempre (predefinição: 5 kW a partir de 80 %). O travão de carga tem prioridade.\n\n**Configurar antes:** «Gestão da bateria». As três funções também deixam de atuar quando o modo da bateria não está em «Automático».\n\n**Dois interruptores:** aqui permite que a integração use a função; o melhor é escolher logo «Ativo». No dia a dia, o nível muda-se no cartão (Desligado / Observar / Ativo). A função só atua se ambos estiverem em «Ativo». Se um deles estiver em «Observar», o registo mostra o que a função teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga (ou uma escrita por si com os mesmos auxiliares) estiver desligada. Ainda por desligar: travão de carga {alte_lb} · travão de descarga {alte_eb} · limite de carga {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Travão de carga",
@@ -588,7 +588,7 @@
             "name": "Rede",
             "data": {
               "sp_zaehler": "Contador da importação da rede",
-              "sp_netzleistung": "Potência na rede agora (W)"
+              "sp_netzleistung": "Potência na rede agora (W ou kW)"
             },
             "data_description": {
               "sp_zaehler": "Contador que só aumenta (kWh, MWh ou Wh), por exemplo do Fronius Smart Meter.",
@@ -732,7 +732,7 @@
           "entitaeten": {
             "name": "Bateria, inversor e auxiliares",
             "data": {
-              "kh_leistung": "Potência da bateria (W)",
+              "kh_leistung": "Potência da bateria (W ou kW)",
               "kh_zelle_min": "Tensão de célula mais baixa (V)",
               "kh_spannung": "Tensão da bateria (V)",
               "kh_tuerme": "Número de torres",
@@ -870,7 +870,7 @@
               "wb_merker": "Marcador «Relatório semanal» (interno)",
               "wb_kal": "Última calibração do BMS (opcional)",
               "wb_stufen": "Níveis das funções",
-              "wb_pv": "Potência FV (W, opcional)",
+              "wb_pv": "Potência FV (W ou kW, opcional)",
               "wb_preis": "Preço de compra da eletricidade (opcional)"
             },
             "data_description": {

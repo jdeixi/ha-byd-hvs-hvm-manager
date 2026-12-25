@@ -1,9 +1,8 @@
 """Zeitplan (Laden & Halten nach Uhrzeit) ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
-v1.61.2 (B-130).
-Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Startet „Laden & Halten“ zu festen Uhrzeiten (Text-Helfer der Karte, je Zeitfenster „23:00-05:00 60 1234567“: Beginn
 und Ende, Ziel in % oder „-“ = nur halten, Wochentage des Beginns). Am Beginn jedes Zeitfensters entscheidet er genau
@@ -16,7 +15,8 @@ bleibt „an“, dazu ``w``). Stufe während des Zeitfensters umgestellt oder Ze
 über „Halten bis“. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
-``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
+``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
+``helferwert``, 1.x B-208). Die Stufe der Integration sagt nur, wer ausführt.
 
 **Wie Home Assistant (mode: queued, max: 10):** Jede Minute (Sekunde 0). Die Prüfzeit des Vollladen-Wächters (mit der
 Feineinstellung der Karte) und die Bedingung gelten beim Auslösen (Schnappschuss), alle Zustände liest der Lauf bei
@@ -35,7 +35,7 @@ from typing import Any
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, runden, zahl, zeit_text
 from .laden_halten_kern import WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Stufe Zeitplan“ (auch englisch)
 AUTOMATIK = "Automatik"
@@ -256,12 +256,13 @@ class Zeitplan:
                 neu_e = next(f[1] for f in fenster if f[0] == von_ts)
                 yield Aufruf("input_text.set_value", r.merker, {"value": _json(
                     {"t": von_ts, "e": neu_e, "s": "an", "z": m_z, "g": m_g, "w": "modus"})})
-                yield Logbuch(t["log"], t["aussetzen"].format(grund=t["gruende"]["modus"].format(modus=modus)), r.stufe)
+                yield Logbuch(t["log"], t["aussetzen"].format(grund=t["gruende"]["modus"].format(
+                    modus=helferwert(modus, self.e.sprache))), r.stufe)
             elif (halten == "on" and (stufe != AKTIV or m_t not in [f[0] for f in fenster]) and jetzt < m_e - 60
                   and ganz(bis_attr, 0) == m_e):
                 # ausgeschaltet oder Zeitfenster gelöscht: über „Halten bis“ beenden, dann räumt Laden & Halten auf
                 yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": jetzt})
-                grund = t["stufe"].format(stufe=stufe) if stufe != AKTIV else t["geaendert"]
+                grund = t["stufe"].format(stufe=helferwert(stufe, self.e.sprache)) if stufe != AKTIV else t["geaendert"]
                 yield Logbuch(t["log"], t["vorzeitig"].format(grund=grund), r.stufe)
             elif halten == "on" and m_e + 600 <= jetzt < m_e + 660 and zahl(bis_attr, 0) <= jetzt:
                 yield Logbuch(t["log"], t["nicht_beendet"], r.stufe)
@@ -284,7 +285,7 @@ class Zeitplan:
         modus = w.zustand(r.modus)
         grund = ("halten" if halten == "on" else "modus" if modus != AUTOMATIK else "voll" if voll
                  else "leer" if nur_halten and soc < 10 else "kurz" if bis_ts - jetzt < 900 else "")
-        grund_txt = t["gruende"].get(grund, "").format(modus=modus)
+        grund_txt = t["gruende"].get(grund, "").format(modus=helferwert(modus, self.e.sprache))
         if nur_halten:
             vorhaben = t["haelt"]
         elif soc >= ziel - 0.5:

@@ -1,8 +1,8 @@
 """Lastspitzen (Monatsspitze zählen, Netzladen begrenzen) ohne Home Assistant – Baustein 4 (Z-035 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_lastspitzen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5.
-Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_lastspitzen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zwei Aufgaben:
 
@@ -31,7 +31,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
+from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, watt, zahl, zeit_text
 from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Stufen-Helfers (auch englisch)
@@ -61,7 +61,7 @@ class LastspitzenRollen:
     """Entitäten (im Übergang die Helfer von 1.x)."""
 
     zaehler: str  # Zähler Netzbezug (kWh, MWh oder Wh; zählt immer weiter hoch)
-    netzleistung: str  # Netzleistung jetzt (W)
+    netzleistung: str  # Netzleistung jetzt (W oder kW)
     steuermodus: str  # select „Speicher-Steuermodus“ (nur gelesen)
     netz_laden: str  # number „Netz-Ladeleistung“ von fronius_modbus
     stufe: str  # Helfer „Stufe Lastspitzen“ (auch von Netzziel gelesen)
@@ -192,7 +192,7 @@ class Lastspitzen:
         an = stufe in (AKTIV, BEOBACHTEN) and ganz(werte.get("la", 1), 1) == 1
         grenze = _nativ(max([zahl(werte.get("l", 2000), 2000), 500]))
         ist = _nativ(zahl(w.zustand(r.netz_laden), None))
-        bezug = _nativ(zahl(w.zustand(r.netzleistung), None))
+        bezug = _nativ(watt(w, r.netzleistung, None))  # in W, auch wenn der Sensor kW liefert (1.x B-196)
         st = w.zustand(r.sanft_merker)
         sanft = _nativ(_objekt(st) if w.zustand(r.sanft_stufe) == AKTIV and st.startswith("{") else {})
         # höchstens so viel wie die Akku-Steuerung und die erreichte Stufe von „Sanftes Netzladen“

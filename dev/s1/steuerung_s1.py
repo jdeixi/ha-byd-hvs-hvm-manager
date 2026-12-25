@@ -8,12 +8,16 @@
 Die Szenarien sind die aus ``dev/akku-steuerung/test_blueprint.py`` von 1.x (v1.44.2), dazu „neu“ markierte für Wege,
 die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r16: Rückfall-Hinweis, ab v1.47.0;
 h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w19: erst Wechselrichter, dann Meldung, und
-Verbindungsabbrüche in der Schlange, ab v1.73.2). Zeitpunkte, die der alte Test aus einem Probelauf nahm (wann ist das Ziel erreicht?), stehen nach dem
-Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau dieselben Fehler-Fenster.
+Verbindungsabbrüche in der Schlange, ab v1.73.2; ab v1.74.0 e1–e26: das Ende stellt einmal um, B-178, p1–p7: Zusatz-Aktionen und
+Meldung nebeneinander, B-180, z1–z9: Ziel und Ende erst im Lauf gelesen, B-182, b1–b13: was als liegen geblieben gilt und was die
+Warnung dann sagt, B-182/B-183, v1–v4: vor jedem Versuch neu lesen, B-184). Zeitpunkte, die der alte Test aus einem Probelauf nahm
+(wann ist das Ziel erreicht?), stehen nach dem Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau
+dieselben Fehler-Fenster. Die Kennung „stand“ hält fest, mit welchen Blueprints und welcher Welt eingefroren wurde.
 """
 from __future__ import annotations
 
 from datetime import timedelta
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -40,9 +44,9 @@ def lauf(ausfuehrer, sz, bis=None):
     p = dict(sz["welt"])
     w = W.Welt(ausfuehrer, **p)
     if sz.get("start", True):
-        w.queue.append({"id": "start"})
+        w.queue.append(ausfuehrer.ausloesen({"id": "start"}))
     for t in sz.get("queue", []):
-        w.queue.append(dict(t))
+        w.queue.append(ausfuehrer.ausloesen(dict(t)))
     for _ in range(sz["minuten"] * 60):
         w.step()
         if bis and bis(w):
@@ -266,7 +270,130 @@ def szenarien(probe):
     ziel = probe({"minuten": 60, "welt": {"user_events": START, "halten": HAELT}}, lambda w: w.st[SM] == "block_discharging").zeit()
     add("w19 Laden & Halten hält: Sperre dreimal nicht angenommen, „auto“ schon", 60, user_events=START, halten=HAELT,
         fail=[(ziel - 1, ziel + 55)])
+    _ab_1_74(add, zd, DAUER_ZIEL + START, hand)
     return s
+
+
+def _ab_1_74(add, zd, E30, hand):
+    """Szenarien für 1.74.0 (B-178, B-180, B-182, B-183, B-184). ``E30``: „Laden aus Netz“ endet nach 30 min, ``zd`` 1 s danach."""
+    SM, NL, ENDE = W.E["steuermodus"], W.E["netz_laden"], W.E["ende"]
+    ZIEL = W.E["ziel"]
+    EL = [(at(0, 30), W.E["dauer"], "0.5", ADMIN), (at(1), M, "Entladen", ADMIN)]
+    # ---- B-178: Der Lauf, der den Modus beendet, stellt einmal um; Zusatz-Aktionen und Meldung nebeneinander ----
+    add("e1 Ende: die Zusatz-Aktionen hängen 40 s, die Meldung kommt gleich", 34, user_events=E30, skript_s=40)
+    add("e2 Ende: die Zusatz-Aktionen scheitern, die Meldung dauert 40 s, danach gilt der neue Modus", 34, meldung_s=40,
+        user_events=E30 + [(zd + 10, M, "Laden aus Netz", ADMIN)], skript_fehler=[(zd - 5, zd + 60)])
+    add("e3 Ende: neuer Modus, während die Zusatz-Aktionen hängen", 34, skript_s=40,
+        user_events=E30 + [(zd + 10, M, "Laden aus Netz", ADMIN)])
+    for n in (8, 15, 16, 20):
+        add(f"e4 „auto“ steht erst {n} s nach dem Befehl", 34, user_events=E30, spaet_s=n, meldung_s=5)
+    for n in (8, 14, 15, 16, 30):
+        add(f"e5 Wechselrichter am Ende nicht erreichbar, nach {n} s wieder da", 34, user_events=E30, unavail=[(zd - 10, zd - 1 + n)])
+    add("e6 Wechselrichter am Ende nicht erreichbar, inzwischen neuer Modus", 34, unavail=[(zd - 10, zd + 12)],
+        user_events=E30 + [(zd + 5, M, "Laden aus Netz", ADMIN)])
+    add("e7 „auto“ scheitert am Ende, inzwischen neuer Modus", 34, fail=[(zd - 5, zd + 12)],
+        user_events=E30 + [(zd + 5, M, "Laden aus Netz", ADMIN)])
+    add("e8 der Befehl am Ende scheitert erst nach 8 s: die Meldung wartet nicht länger als 16 s", 34, antwort_s=8, user_events=E30,
+        fail=[(zd - 5, zd + 40)])
+    von_selbst = [(at(30, 30), SM, "auto", None)]
+    add("e9 „auto“ stand schon vor dem eigenen Ende: einmal nachschreiben", 34, user_events=E30, extern=von_selbst)
+    for wer, name in ((None, "eine Automation"), (ADMIN, "ein Mensch")):
+        add(f"e10 „auto“ stand schon, {name} stellt „Automatik“: noch einmal schreiben", 34, extern=von_selbst,
+            user_events=E30 + [(at(30, 45), M, "Automatik", wer)])
+        add(f"e11 „Automatik“ durch {name}, während eine Meldung dauert, dann steht „auto“", 12, meldung_s=60,
+            user_events=START + [(at(5, 20), M, "Automatik", wer)], extern=[(at(3), SM, "auto", None), (at(5, 25), SM, "auto", None)])
+    add("e12 Sperre in den 3 s nach „auto“: keine Zusatz-Aktionen", 34, user_events=E30, extern=[(zd + 1, SM, "block_charging", None)])
+    add("e13 Laden & Halten in den 3 s nach „auto“ wieder an: keine Zusatz-Aktionen", 34, user_events=E30,
+        halten={HOLD: "off", MERKER: "off", BREMSE: "off"}, extern=[(zd + 1, HOLD, "on", None), (zd + 1, MERKER, "on", None)])
+    add("e14 Wechselrichter 3 s nach „auto“ nicht verfügbar: Zusatz-Aktionen trotzdem", 34, user_events=E30,
+        extern=[(zd + 2, SM, "unavailable", None)])
+    add("e15 Akku-Modus kommt nach einem Ausfall auf „Automatik“ zurück: noch einmal schreiben", 12, user_events=START,
+        extern=[(at(6), M, "unavailable", None), (at(6, 30), M, "Automatik", None), (at(6, 30), SM, "auto", None)])
+    add("e16 Entladen endet: „auto“ und Zusatz-Aktionen einmal", 34, soc=60, user_events=EL, meldung_s=40)
+    add("e17 andere Funktion lädt am Ende von „Entladen“: bleibt bis zum Abgleich", 34, soc=60, user_events=EL, meldung_s=40,
+        extern=[(at(30, 30), SM, "charge_from_grid", None)])
+    add("e18 Laden & Halten hält und „auto“ steht schon vor dem Ende von „Entladen“", 34, soc=60, halten=HAELT, user_events=EL,
+        extern=von_selbst, meldung_s=20)
+    add("e19 Sperre (Gast), die Meldung dauert 40 s", 5, user_events=[(at(1), M, "Laden aus Netz", GAST)], meldung_s=40)
+    add("e20 der Wechselrichter nimmt „auto“ am Ende an, fällt aber während der Meldung zurück", 34, user_events=E30, meldung_s=40,
+        rueckfall=[(zd - 5, zd + 5, 9, "charge_from_grid")])
+    add("e21 Prüfung sieht den abgelaufenen Modus: ein Befehl, eine Meldung", 12, start=False, st={M: "Laden aus Netz", SM: "charge_from_grid"},
+        changed={M: -3600, ENDE: -3600})
+    add("e22 „auto“ stand schon vor dem eigenen Ende, der Befehl scheitert: die Zusatz-Aktionen laufen", 34, user_events=E30,
+        extern=von_selbst, fail=[(zd - 5, zd + 1)])
+    # aus der Fehlerprobe
+    add("e23 Abgleich nach „Automatik“, nur der Merker von Laden & Halten ist an", 2, soc=60, start=False,
+        halten={HOLD: "off", MERKER: "on", BREMSE: "off"}, st={SM: "block_discharging"},
+        queue=[{"id": "modus", "entity_id": M, "from": "Laden aus Netz", "to": "Automatik", "user": None}])
+    add("e24 neuer Modus, während der Befehl „auto“ läuft: keine Zusatz-Aktionen", 34, antwort_s=8,
+        user_events=E30 + [(zd + 3, M, "Laden aus Netz", ADMIN)])
+    add("e25 fremde Entladesperre am Ende: erst der Abgleich stellt um", 34, user_events=E30, meldung_s=40,
+        extern=[(at(30, 30), SM, "block_discharging", None)])
+    add("e26 Wechselrichter wieder da und neuer Modus in derselben Sekunde: kein „auto“", 34, unavail=[(zd - 10, zd + 5)],
+        user_events=E30 + [(zd + 5, M, "Laden aus Netz", ADMIN)])
+    # ---- B-180: Korrektur – Zusatz-Aktionen und Meldung nebeneinander ----
+    haengt = [(at(3), SM, "charge_from_grid", None)]
+    add("p1 Korrektur auf „auto“: die Meldung dauert 40 s, die Zusatz-Aktionen warten nicht", 8, soc=50, extern=haengt, meldung_s=40)
+    add("p2 Korrektur auf „auto“: die Zusatz-Aktionen hängen 40 s", 8, soc=50, extern=haengt, skript_s=40)
+    add("p3 Korrektur auf „auto“: die Zusatz-Aktionen scheitern", 8, soc=50, extern=haengt, skript_fehler=[(at(4), at(6))], meldung_s=20)
+    add("p4 während der Meldung stellt eine andere Funktion um: keine Warnung", 8, soc=50, meldung_s=40,
+        extern=haengt + [(at(5, 10), SM, "block_charging", None)])
+    add("p5 Sperre in den 3 s nach der Korrektur: keine Zusatz-Aktionen", 8, soc=50,
+        extern=haengt + [(at(5, 1), SM, "block_charging", None)])
+    add("p6 Korrektur, während Laden & Halten hält: die Zusatz-Aktionen laufen", 8, soc=50, extern=haengt, halten=HAELT)
+    add("p7 „Automatik“ von Hand: die Zusatz-Aktionen hängen, die Leistung wartet", 8, skript_s=40,
+        user_events=START + [(at(3), M, "Automatik", ADMIN), (at(3, 10), M, "Laden aus Netz", ADMIN)])
+    # ---- B-182: Ziel und Ende erst im Lauf gelesen ----
+    lang = [(at(28), SM, "auto", None)]  # Korrektur um 30:00, deren Meldung dauert: Die Läufe danach warten
+    add("z1 „Ziel“ wartet, inzwischen „Entladen“: läuft weiter", 12, soc=12, meldung_s=60, extern=[(at(3), SM, "auto", None)],
+        user_events=START + [(at(5, 10), ZIEL, "11", ADMIN), (at(5, 20), M, "Entladen", ADMIN)])
+    add("z2 „Höchstdauer“ wartet, inzwischen neu gestartet: das alte Ende zählt nicht", 40, meldung_s=90, extern=lang,
+        user_events=E30 + [(at(31, 5), M, "Automatik", ADMIN), (at(31, 10), M, "Laden aus Netz", ADMIN)])
+    add("z3 „Ziel“ wartet, Ziel wieder höher, Höchstdauer vorbei: der Grund stimmt", 34, meldung_s=90, extern=lang,
+        user_events=E30 + [(at(30, 10), ZIEL, "12", ADMIN), (at(30, 20), ZIEL, "100", ADMIN)])
+    add("z4 „Höchstdauer“ wartet, inzwischen ist das Ziel erreicht: Grund bleibt die Höchstdauer", 34, meldung_s=90, extern=lang,
+        user_events=E30 + [(at(31, 10), ZIEL, "12", ADMIN)])
+    alt = {"st": {M: "Laden aus Netz", SM: "charge_from_grid"}, "attrs": {ENDE: {"timestamp": (W.T0 - timedelta(hours=2)).timestamp()}}}
+    add("z5 „Ende“ lässt sich nicht setzen: das alte gilt erst nach 10 Minuten", 12, start=False, changed={M: -200, ENDE: -7200}, **alt)
+    add("z6 Neustart: das alte „Ende“ gilt gleich", 3, changed={M: -200, ENDE: -7200}, **alt)
+    for d in (4, 5, 6):  # Entladen mit Ziel weit unten: nur das Ende zählt
+        add(f"z7 „Ende“ {d} s vor dem Akku-Modus gesetzt", 7, start=False, soc=60, st={M: "Entladen", SM: "discharge_to_grid"},
+            attrs=alt["attrs"], changed={M: -200, ENDE: -200 - d})
+    for n in (300, 302, 303):
+        add(f"z8 Prüfung um 5:00, Ende {n - 300} s danach", 7, start=False, st=alt["st"], changed={M: -600, ENDE: -600},
+            attrs={ENDE: {"timestamp": (W.T0 + timedelta(seconds=n)).timestamp()}})
+    for d in (299, 300):
+        add(f"z9 Prüfung {d + 300} s nach dem Wechsel mit altem „Ende“", 7, start=False, changed={M: -d, ENDE: -7200}, **alt)
+    # ---- B-182/B-183: was Prüfung und Neustart richtigstellen, und was die Warnung verspricht ----
+    ENT = [(at(1), M, "Entladen", ADMIN)]
+    add("b1 Laden aus Netz, Steuermodus entlädt: korrigiert", 8, user_events=START, extern=[(at(3), SM, "discharge_to_grid", None)])
+    add("b2 Entladen, Steuermodus lädt: korrigiert", 8, soc=60, user_events=ENT, extern=[(at(3), SM, "charge_from_grid", None)])
+    add("b3 Laden aus Netz, Entladesperre steht: korrigiert", 8, user_events=START, extern=[(at(3), SM, "block_discharging", None)])
+    add("b4 Entladen, Entladesperre steht: korrigiert", 8, soc=60, user_events=ENT, extern=[(at(3), SM, "block_discharging", None)])
+    add("b5 Entladen, andere Sperre bleibt", 8, soc=60, user_events=ENT, extern=[(at(3), SM, "block_charging", None)])
+    add("b6 Handbetrieb: Laden aus Netz, Entladesperre steht: nur ins Logbuch", 32, user_events=START,
+        extern=[(at(3), SM, "block_discharging", None)], **hand(120))
+    add("b7 Handbetrieb: Start scheitert, die Warnung nennt den Handbetrieb", 8, user_events=START, fail=[(at(1), at(4))], **hand(120))
+    add("b8 Handbetrieb: „Automatik“ scheitert, es lädt weiter", 8, soc=50, st={M: "Laden aus Netz", SM: "charge_from_grid",
+        **hand(120)["st"]}, changed={M: -300}, start=False, user_events=[(at(1), M, "Automatik", ADMIN)], fail=[(at(1), at(4))],
+        attrs={**hand(120)["attrs"], ENDE: {"timestamp": (W.T0 + timedelta(hours=3)).timestamp()}})
+    add("b9 Start scheitert, der Wechselrichter ist nicht erreichbar", 8, user_events=START, unavail=[(at(0, 50), at(4))])
+    add("b10 Start scheitert, eine andere Sperre steht", 8, user_events=START, st={SM: "block_charging"}, fail=[(at(1), at(4))])
+    add("b11 Start scheitert, die Entladesperre steht: es wird wieder versucht", 8, user_events=START, st={SM: "block_discharging"},
+        fail=[(at(1), at(4))])
+    add("b12 „Automatik“ scheitert, die Entladesperre steht", 8, user_events=START + [(at(3), M, "Automatik", ADMIN)],
+        extern=[(at(2), SM, "block_discharging", None)], fail=[(at(3), at(7))])
+    add("b13 Handbetrieb: Leistung lässt sich nicht schreiben", 8, user_events=START, fail_zahl=[(at(1), at(3))], **hand(120))
+    # ---- B-184: vor jedem Versuch neu lesen ----
+    aus = START + [(at(5, 10), M, "Automatik", ADMIN)]
+    add("v1 Wechselrichter bei „Automatik“ nicht erreichbar, danach steht die Entladesperre von Laden & Halten: sie bleibt", 8,
+        user_events=aus, halten=HAELT, unavail=[(at(5, 5), at(5, 25))], extern=[(at(5, 25), SM, "block_discharging", None)])
+    add("v2 … und Laden & Halten hält nicht: weiter mit „auto“", 8, user_events=aus, halten={HOLD: "on", MERKER: "off", BREMSE: "off"},
+        unavail=[(at(5, 5), at(5, 25))], extern=[(at(5, 25), SM, "block_discharging", None)])
+    add("v3 Entladesperre von Laden & Halten kommt im Warten auf „auto“", 8, user_events=aus, halten=HAELT,
+        unavail=[(at(5, 5), at(5, 15))], extern=[(at(5, 15), SM, "block_discharging", None)])
+    add("v4 Laden aus Netz beginnt, während Laden & Halten hält: die Entladesperre weicht", 8, user_events=START, halten=HAELT,
+        st={SM: "block_discharging"})
 
 
 def spur(w):
@@ -278,14 +405,17 @@ def _gleich(a, b):
 
 
 def golden(de, en):
-    """Nur Szenarien neu fahren, die noch fehlen oder sich geändert haben (der Blueprint braucht Minuten)."""
-    alt = json.loads(GOLDEN.read_text(encoding="utf-8"))["szenarien"] if GOLDEN.exists() else []
-    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "szenarien": []}
+    """Nur Szenarien neu fahren, die noch fehlen oder sich geändert haben – mit anderen Blueprints oder anderer Welt alle."""
+    alt = json.loads(GOLDEN.read_text(encoding="utf-8")) if GOLDEN.exists() else {}
+    stand = hashlib.sha256(Path(de).read_bytes() + Path(en).read_bytes() + Path(W.__file__).read_bytes()).hexdigest()[:16]
+    alt = alt["szenarien"] if alt.get("stand") == stand else []
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "stand": stand, "szenarien": []}
 
     def probe(sz, bis):
         return lauf(W.BlueprintAusfuehrer(de), sz, bis)
 
     liste = szenarien(probe)
+    assert len({sz["name"] for sz in liste}) == len(liste), "doppelter Name"
     for sz in liste:
         roh = json.loads(json.dumps(sz, ensure_ascii=False, default=str))
         frueher = next((g for g in alt if _gleich(g, roh)), None)

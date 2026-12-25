@@ -1,9 +1,8 @@
 """Wochenbericht ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``akku_wochenbericht(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.5, mit der
-Lade-Grenze aus Paket 1.53.0 (``fa55ba9``: ihre Stufe hinten in der Liste) und dem letzten Schritt eines Netzladens aus
-Paket 1.73.0 (B-169, ``5a7190c``). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben Szenarien
-und vergleicht alles, was geschrieben und gemeldet wird (S-1).
+Übertragen aus dem Blueprint ``akku_wochenbericht(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zählt laufend in einem Merker (Text-Helfer, 255 Zeichen, JSON): je Automatik und Wochentag, ob sie eingegriffen hat, auf
 „Nur beobachten“ eingegriffen hätte oder gewarnt hat (Logbuch-Einträge zu ihrer Stufe), wie oft das BMS selbst
@@ -33,7 +32,7 @@ import re
 from typing import Any
 
 from .ablauf import (FEHLT, AufEreignis, AufTageszeit, AufZustand, Aufruf, Ausloeser, Lauf, Meldung, Welt, ganz,
-                     ist_zahl, runden, zahl)
+                     ist_zahl, runden, watt_faktor, zahl)
 from .knoepfe_kern import adresse
 from .sprachen import komma, logsprache, texte
 
@@ -41,10 +40,11 @@ EREIGNIS = "logbook_entry"
 MODUS_NETZ, MODUS_AUTO = "Laden aus Netz", "Automatik"
 NACHLAUF = 120  # Sekunden nach dem Ende des Netzladens, in denen ein Anstieg noch dazu zählt (B-169)
 ENDE_RE = re.compile(r'"e": *([0-9]{9,11})')  # wörtlich aus dem Blueprint
-# wie der Prüfstand der Karte: Warnung, „würde“ (Nur beobachten) oder Eingriff; sonst zählt der Eintrag nicht
+# wie der Prüfstand der Karte: Warnung, „würde“ (Nur beobachten) oder Eingriff; sonst zählt der Eintrag nicht. „begrenzt nicht
+# mehr“ (Lastspitzen, ausgeschaltet während einer Begrenzung) ist ein Ende, kein Eingriff (1.x B-204)
 WARN_RE = re.compile(r"ließ sich nicht|^Achtung|could not be set|^Warning", re.I)
 WOULD_RE = re.compile(r"nur beobachtet|observed only", re.I)
-DID_RE = re.compile(r"^(senkt|hält ab jetzt|Reserve (wieder )?auf den Startwert|bremst|begrenzt|startet:|holt|speist|"
+DID_RE = re.compile(r"^(senkt|hält ab jetzt|Reserve (wieder )?auf den Startwert|bremst|begrenzt(?! nicht)|startet:|holt|speist|"
                     r"beendet:|lowers|holding from now on|Reserve (back )?to the start value|brakes|limits|starts:|draws|"
                     r"feeds|ended:)|Ladeleistung auf \d+ W gesenkt|charging power lowered to \d+ W")
 # nur ein Merker dieser Form gilt (sonst neu anfangen) – wörtlich aus dem Blueprint
@@ -87,7 +87,7 @@ class WochenberichtRollen:
     soc: str  # Ladestand des BMS (%)
     kalibrierung: str | None = None  # letzte Kalibrierung des BMS (jede Änderung = eine Kalibrierung)
     stufen: tuple[str, ...] = STUFEN_1X  # Stufen der Automatiken (Logbuch-Einträge zu ihnen zählen)
-    pv: tuple[str, ...] = ()  # PV-Leistung (W): unter 50 W wie Nacht
+    pv: tuple[str, ...] = ()  # PV-Leistung (W oder kW): unter 50 W wie Nacht
     preis: tuple[str, ...] = ()  # Strompreis Bezug (…/kWh oder …/MWh)
 
 
@@ -186,8 +186,9 @@ class Wochenbericht:
             if ist_zahl(x) and ist_zahl(y) and 0 < float(y) - float(x) < 10:
                 anstieg = float(y) - float(x)
         netzmodus = self._netzmodus(w, a)
+        # PV-Leistung in W, auch wenn der Sensor kW liefert (1.x B-196)
         nacht = w.zustand("sun.sun") == "below_horizon" or (
-            len(r.pv) > 0 and ist_zahl(w.zustand(r.pv[0])) and float(w.zustand(r.pv[0])) < 50)
+            len(r.pv) > 0 and ist_zahl(w.zustand(r.pv[0])) and float(w.zustand(r.pv[0])) * watt_faktor(w, r.pv[0]) < 50)
         if not ((a.id == "bericht" and str(w.jetzt().weekday()) == str(self.e.tag)) or klasse >= 0
                 or (anstieg > 0 and (netzmodus or nacht))
                 or (a.id == "kal" and a.alt is not None and a.neu is not None and a.alt not in FEHLT and a.neu not in FEHLT)

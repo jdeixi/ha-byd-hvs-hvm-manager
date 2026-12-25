@@ -23,6 +23,7 @@ if "fbm" not in sys.modules:  # die Integration ohne ihr __init__ (das Home Assi
     _pkg.__path__ = [str(_ORDNER)]
     sys.modules["fbm"] = _pkg
 ZK = importlib.import_module("fbm.zuruecksetzen_kern")
+S = importlib.import_module("fbm.sprachen")
 _spec_c = importlib.util.spec_from_file_location("fbm_const_z", _ORDNER / "const.py")  # ohne Home Assistant
 C = importlib.util.module_from_spec(_spec_c)
 _spec_c.loader.exec_module(C)
@@ -209,6 +210,41 @@ class Texte(unittest.TestCase):
     def test_liste(self) -> None:
         self.assertEqual(ZK.liste(["charge", "hold"], "de", "Entladen"), "Akku-Modus „Entladen“, Laden & Halten")
         self.assertEqual(ZK.liste([], "en"), "nothing")
+        self.assertEqual(ZK.liste(["charge", "hold"], "en", "Entladen"), "Battery mode “Discharge”, Charge & hold")
+        self.assertEqual(ZK.liste(["charge"], "en", "Laden aus Netz"), "Battery mode “Charge from grid”")
+
+    def test_werte_heissen_wie_in_den_automatiken(self) -> None:
+        """Akku-Modus und Stufe: Deutsch wie der Helfer, Englisch wie ``helferwert`` (Karte und 1.x); Fremdes bleibt."""
+        self.assertEqual(ZK.WERTE["de"], {w: w for w in S._HELFER_EN})
+        for w in S._HELFER_EN:
+            self.assertEqual(ZK.wert(w, "de"), w)
+            self.assertEqual(ZK.wert(w, "en"), S.helferwert(w, "en"))
+        for sp in ("de", "en"):
+            self.assertEqual((ZK.wert("Pause", sp), ZK.wert(None, sp)), ("Pause", ""))
+        for w in (*ZK.MODI_LAUFEN, ZK.AUTOMATIK, ZK.AKTIV, ZK.AUS):
+            self.assertIn(w, ZK.WERTE["en"])
+
+    def test_werte_in_weiteren_sprachen(self) -> None:
+        """Die Zeile kommt in der Sprache von Home Assistant: Modus und Stufe aus deren Datei (Schlüssel: der englische Name)."""
+        vorher = S._GELADEN.get("it")
+        S._GELADEN["it"] = {"zuruecksetzen_kern": {"Discharge": "Scarica", "Active": "Attivo", "Schedule": "Programma",
+                                                   "Battery mode “{modus}”": "Modalità batteria «{modus}»"}}
+        try:
+            self.assertEqual(ZK.name("charge", "it", "Entladen"), "Modalità batteria «Scarica»")
+            self.assertEqual(ZK.name("charge", "it", "Laden aus Netz"), "Modalità batteria «Charge from grid»")  # fehlt: englisch
+            self.assertEqual(ZK.texte(ZK.TEXTE, ZK.__name__, "it")["stufe"].format(
+                name=ZK.name("zp", "it"), stufe=ZK.wert("Aktiv", "it")), "Programma Attivo")
+        finally:
+            if vorher is None:
+                del S._GELADEN["it"]
+            else:
+                S._GELADEN["it"] = vorher
+
+    def test_nachgeholfen(self) -> None:
+        """Wortlaut wie in der Karte (1.x B-208); der Schlüssel in den Daten bleibt „nachgeholfen“."""
+        self.assertEqual((ZK.TEXTE["de"]["nachgeholfen"], ZK.TEXTE["en"]["nachgeholfen"]),
+                         ("Zurückgesetzt · zusätzlich gestellt: {liste}", "Reset done · also set: {liste}"))
+        self.assertIn("nachgeholfen", ZK.Stand().als_dict())
 
 
 if __name__ == "__main__":

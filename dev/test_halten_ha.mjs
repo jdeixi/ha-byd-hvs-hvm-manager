@@ -3,19 +3,21 @@
 // Prüft: Stufe aus tut nichts, Dialog (Pflichtfeld Notstromreserve), Probelauf mit beiden Teilen auf „Nur beobachten“
 // (Laden & Halten → Steuerung → Laden & Halten nur im Schatten), Mischung „Laden & Halten beobachtet, Steuerung aktiv“
 // schreibt nie, ganzer Ablauf aktiv (laden, halten, ausschalten), Ende über die Uhrzeit mit misslungenem Zurückschreiben
-// gibt genau eine Fehlermeldung (parent_id), umgekehrte Mischung mit der alten Automation „Akku-Steuerung“, alte
+// gibt genau eine Fehlermeldung (das eigene Ausschalten zählt nicht), umgekehrte Mischung mit der alten Automation „Akku-Steuerung“, alte
 // Automation „Laden & Halten“ an (nur beobachten, Hinweise unter „Reparaturen“), Halten über die Entladesperre mit beiden
 // Teilen aktiv, Stromausfall als Vorlage mit 30 s (und: steht er beim Einhängen schon an, löst er nicht aus). Zum Schluss
 // der Vergleich mit dem Blueprint von 1.x. Ab 1.44.6 (B-079): eine fremde Automation schaltet nach „Halten bis“ aus, während
 // das Ende noch läuft – zählt nicht, genau eine Fehlermeldung. Ab 1.45.1 (B-085): aus und gleich wieder ein (vier Fälle, in
-// 2.0 und mit dem Blueprint von 1.x gleich). Ab 1.47.1 (B-088): Lade-Bremse löst sich → Sperre nach 10 s, nur Logbuch. Räumt
-// alte Automationen und Blueprints wieder weg. Dauert etwa 55 Minuten.
+// 2.0 und mit dem Blueprint von 1.x gleich). Ab 1.47.1 (B-088): Lade-Bremse löst sich → Sperre nach 10 s, nur Logbuch. Ab
+// 1.74.0 (B-187): der Knopf „Jetzt beenden“ und eine fremde Automation beenden auch das Halten über die Notstromreserve, beim
+// Laden und beim Halten (die Automation in 2.0 und mit dem Blueprint von 1.x gleich). Räumt alte Automationen und Blueprints
+// wieder weg. Dauert etwa 60 Minuten.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "8dc9d1f"; // v1.45.1
+const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -234,7 +236,7 @@ check("Aus: Push ohne Knöpfe, mit Link", J(p5c?.data) === J({ url: "/lovelace/a
 check("Knöpfe aus, Link bleibt", (await optionen("knoepfe", { knoepfe_stufe: "aus", kn_personen: [ICH], kn_link: "/lovelace/akku" })).type === "create_entry");
 await ruhe();
 
-// ---- 6) Ende über die Uhrzeit, Zurückschreiben scheitert: genau eine Fehlermeldung (eigenes Ausschalten hat parent_id) ----
+// ---- 6) Ende über die Uhrzeit, Zurückschreiben scheitert: genau eine Fehlermeldung (das eigene Ausschalten zählt nicht) ----
 await nachbau({ soc: 70 });  // über dem Ziel: hält sofort
 await bisIn(7200);
 await svc("input_boolean", "turn_on", { entity_id: HALTEN });
@@ -361,6 +363,53 @@ check("6f fv: danach aus → Reserve 5, „vorher“ 0; Reserve geschrieben 5, 6
       `${J(b6f.fv_2)} ${J(b6f.fv_res)}`);
 check("6f qa: ein, aus, ein, aus → der zweite Start beginnt nicht (Reserve geschrieben 60, 5, 5), Ende 5 %", J(b6f.qa) === L("off", 5, 0)
       && J(b6f.qa_res) === J([60, 5, 5]), `${J(b6f.qa)} ${J(b6f.qa_res)}`);
+
+// ---- 6h) ab 1.74.0 (B-187): „aus“ durch andere – der Knopf „Jetzt beenden“ (in 2.0 dieselbe parent_id) oder eine Automation.
+//          Bis 1.73.2 lief das Laden weiter, und die Reserve blieb bis zum Nachholen (bis zu 15 min) oben.
+//          b187() schaltet einmal beim Laden und einmal beim Halten aus – unten (9) dasselbe mit dem Blueprint von 1.x.
+const FREMD = { alias: "Test fremd aus", mode: "single", trigger: [{ platform: "event", event_type: "test_fremd_aus" }],
+  action: [{ service: "input_boolean.turn_off", target: { entity_id: HALTEN } }] };
+const fremdAus = () => ha.callWS({ type: "fire_event", event_type: "test_fremd_aus", event_data: {} });
+const knopfAus = async () => ha.callWS({ type: "fire_event", event_type: "mobile_app_notification_action",
+  event_data: { action: `AKKU_HALTEN_BEENDEN_${Math.floor(Date.parse(await haJetzt()) / 1000)}` } });
+// nur die Meldungen zum Ende – aufs selbe Handy meldet auch die Akku-Steuerung
+const endeTexte = async () => (await pushes()).filter((m) => m.title === "Akku – Laden & Halten beendet").map((m) => m.message || "");
+async function b187(ausschalten) {
+  const o = {};
+  for (const [k, soc] of [["laden", 40], ["halten", 70]]) {
+    await ohneNachholen(150);
+    await nachbau({ soc }); await bisIn(7200); await halten_an(true);
+    o[`${k}_an`] = !!(await bis(async () => (k === "laden" ? (await wert(SM)) === "charge_from_grid" : Number(await wert(RES)) === 60)
+      && Number(await wert(VORHER)) === 5, 30000));
+    await sleep(8000);  // der Start ist fertig, und „Laden aus Netz“ gilt länger als die 5 s Spielraum
+    await nachbau({ liste_leeren: true }); await svc("nachbau_handy", "leeren");
+    await ausschalten();
+    o[`${k}_modus`] = !!(await bis(async () => (await wert(HALTEN)) === "off" && (await wert(MODUS)) === "Automatik", 10000));
+    o[`${k}_reserve`] = !!(await bis(async () => Number(await wert(RES)) === 5 && Number(await wert(VORHER)) === 0, 45000));
+    await sleep(5000);
+    o[`${k}_lage`] = await lage(); o[`${k}_wr`] = await wert(SM); o[`${k}_m`] = await endeTexte();
+    await ruhe();
+  }
+  return o;
+}
+const pruefe187 = (wer, o) => {
+  for (const k of ["laden", "halten"]) {
+    check(`6h ${wer} beim ${k === "laden" ? "Laden" : "Halten"}: endet gleich, Reserve 5, „vorher“ 0, Steuermodus auto`, o[`${k}_an`] && o[`${k}_modus`]
+      && o[`${k}_reserve`] && J(o[`${k}_lage`]) === L("off", 5, 0) && o[`${k}_wr`] === "auto", J(o));
+    check(`6h ${wer} beim ${k === "laden" ? "Laden" : "Halten"}: genau eine Meldung „Beendet (ausgeschaltet) …“`, o[`${k}_m`].length === 1
+      && o[`${k}_m`][0].startsWith("Beendet (ausgeschaltet). Notstromreserve wieder 5 %"), J(o[`${k}_m`]));
+  }
+};
+check("6h: Knöpfe aktiv", (await optionen("knoepfe", { knoepfe_stufe: "aktiv", kn_personen: [ICH], kn_link: "/lovelace/akku" })).type === "create_entry");
+await sleep(1500);
+pruefe187("Knopf „Jetzt beenden“", await b187(knopfAus));
+check("6h: Knöpfe wieder aus", (await optionen("knoepfe", { knoepfe_stufe: "aus", kn_personen: [ICH], kn_link: "/lovelace/akku" })).type === "create_entry");
+await sleep(1500);
+check("6h: fremde Automation angelegt", (await automation("test_fremd_aus", FREMD)) === 200);
+await sleep(1500);
+const b6h = await b187(fremdAus);
+pruefe187("fremde Automation", b6h);
+await ha.fetchWithAuth("/api/config/automation/config/test_fremd_aus", { method: "DELETE" });
 
 // ---- 6b) Stromausfall (Vorlage, 30 s): löst erst nach 30 s aus ----
 await notstrom("off");
@@ -540,8 +589,14 @@ if (await bis(async () => Number(await wert(RES)) === 60, 45000)) {
 check("alte Steuerung wieder an", (await automationAn(ALT_ST, "test_alte_steuerung")) !== null);
 await ruhe();
 const b9 = await b085();
-await svc("automation", "turn_off", { entity_id: ALT_ST });
 for (const k of Object.keys(b6f)) check(`1.x: B-085 ${k} wie 2.0`, J(b9[k]) === J(b6f[k]), `1.x ${J(b9[k])} / 2.0 ${J(b6f[k])}`);
+// ab 1.74.0 (B-187): die fremde Automation wie 6h
+check("fremde Automation wieder angelegt", (await automation("test_fremd_aus", FREMD)) === 200);
+await sleep(1500);
+const b9h = await b187(fremdAus);
+await ha.fetchWithAuth("/api/config/automation/config/test_fremd_aus", { method: "DELETE" });
+await svc("automation", "turn_off", { entity_id: ALT_ST });
+for (const k of Object.keys(b6h)) check(`1.x: B-187 ${k} wie 2.0`, J(b9h[k]) === J(b6h[k]), `1.x ${J(b9h[k])} / 2.0 ${J(b6h[k])}`);
 await svc("automation", "turn_off", { entity_id: ALT_LH });
 await nachbau({ soc: 40 });
 await ruhe();

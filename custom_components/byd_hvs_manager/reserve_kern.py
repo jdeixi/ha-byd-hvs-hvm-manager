@@ -1,8 +1,8 @@
 """Reserve nachführen (Mindest-Ladestand folgt der Selbstentladung) ohne Home Assistant – Baustein 4 (Z-035 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 1.62.1 (B-139). Ziel
-ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``akku_reserve_nachfuehren(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
+(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Für den Winter mit wenig PV: Der Akku hält eine Reserve (Startwert), ohne dass der Wechselrichter ihn aus dem Netz
 nachlädt. Sinkt der Ladestand durch den Eigenverbrauch des BMS mehr als den Abstand unter die Reserve, wird sie Schritt
@@ -115,11 +115,11 @@ TEXTE = {
         "titel": "Battery – follow-down reserve",
         "leck": "Warning: the battery keeps discharging although the reserve should hold it (state of charge {soc}, reserve "
                 "{res} %, start value {start} %). The BMS's own consumption does not lower it this fast. Please check: does "
-                "the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “state of charge” the one the inverter uses? Does "
+                "the inverter hold this reserve (Fronius: is backup power set up)? Is the sensor entered as “State of charge” the one the inverter uses? Does "
                 "another automation change the reserve or the storage control? The reserve is still lowered down "
                 "to the lower limit of {unter} %.",
         "leck_log": "Warning: the battery keeps discharging despite the reserve (state of charge {soc}, reserve {res} %) – "
-                    "does the inverter hold this reserve? Is the “state of charge” sensor the one it uses?",
+                    "does the inverter hold this reserve? Is the “State of charge” sensor the one it uses?",
     },
 }
 

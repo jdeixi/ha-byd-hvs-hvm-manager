@@ -1,8 +1,8 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) ohne Home Assistant – Baustein 4 (Z-035).
 
-Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.61.5.
-Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
-Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
+Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
+``0633b8d`` (Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Liegt der Akku fast leer (Ladestand höchstens 5 %) und die tiefste Zelle dabei viele Stunden unter der Schwelle (3,00 V,
 6 Stunden), startet sie „Laden & Halten“: aus dem Netz auf das Ziel laden (10 %) und dort halten (24 Stunden). Danach
@@ -13,7 +13,8 @@ umgestellt: beendet Laden & Halten über „Halten bis“. Wird nach dem Halten 
 von Hand entladen, stellt sie das Ziel erst danach zurück. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
-``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
+``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
+``helferwert``, 1.x B-208). Die Stufe der Integration sagt nur, wer ausführt.
 
 **Wie Home Assistant (mode: queued, max: 5, still verworfen):** Alle 5 Minuten (Sekunde 0). Alle obersten Variablen –
 auch „was ist zu tun“ – gelten beim Auslösen (Schnappschuss); ist nichts zu tun, läuft nichts. Die Variablen der
@@ -32,7 +33,7 @@ from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_z
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
-from .sprachen import logsprache, texte
+from .sprachen import helferwert, logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Winter-Schonung“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -307,7 +308,7 @@ class WinterSchonung:
         vorhaben = t["vorhaben"].format(ziel=s.ziel, bis=zeit_text(w, s.bis_ts, t["zeit"]))
         grund_txt = t["gruende"].get(s.grund, "")
         if s.grund == "modus":
-            grund_txt = grund_txt.format(modus=self._st(w, r.modus))
+            grund_txt = grund_txt.format(modus=helferwert(self._st(w, r.modus), self.e.sprache))
 
         def log(text: str) -> Logbuch:
             return Logbuch(t["log"], text, r.stufe)
@@ -326,7 +327,7 @@ class WinterSchonung:
         # ---------- Stufe umgestellt: über „Halten bis“ beenden ----------
         elif aufgabe == "abbruch":
             yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s.jetzt})
-            yield log(t["abbruch"].format(stufe=s.stufe))
+            yield log(t["abbruch"].format(stufe=helferwert(s.stufe, self.e.sprache)))
         elif aufgabe == "haengt":
             yield log(t["haengt"])
         # ---------- Stufe „Aus“ / Zelle oder Ladestand wieder höher: Merker leeren ----------

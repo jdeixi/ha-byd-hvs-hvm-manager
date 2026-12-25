@@ -8,6 +8,7 @@ Ladestand 25 %, tiefste Zelle 3,200 V, Akkuspannung 409,6 V, 2 Türme (→ Grenz
 Wechselrichter „auto“, letzter Durchgang vor 10 Tagen. Wechselrichter wie fronius_modbus: Modus und Grenze stehen eine
 Sekunde nach dem Schreiben; die Akku-Leistung folgt (Last, höchstens die Entladebegrenzung bei „discharge_limit“; 0 W,
 wenn der Akku die Reserve erreicht hat). ``seit``: wie lange eine Entität schon so steht (Sekunden vor dem Start).
+``p_einheit="kW"``: Akku-Leistung in kW; ``p_weg``: Zeiten, in denen sie nicht verfügbar ist.
 """
 from __future__ import annotations
 
@@ -58,6 +59,7 @@ class Welt(B.Welt):
                 tzinfo=timezone.utc).timestamp()})
         elif ZULETZT not in ohne:
             self._zeit(ZULETZT, zv, init=True)
+        self.attrs[POWER] = {"unit_of_measurement": k.get("p_einheit", "W")}
         self.attrs[STM] = {"options": ["auto", GRENZE, "charge_from_grid", "discharge_to_grid", "block_charging"]}
         if "egr_max" in k:  # 1.x B-151 (1.68.0): Höchstwert der Zahl „Entladebegrenzung“
             self.attrs[EGR] = {"min": 0.0, "max": float(k["egr_max"])}
@@ -76,13 +78,15 @@ class Welt(B.Welt):
         self.set(e, ts_text(ts), None, init=init, parent=parent, attrs={"timestamp": ts})
 
     def _p(self):
+        if any(B.zeit(a) <= self.now < B.zeit(b) for a, b in self.kw.get("p_weg", ())):
+            return "unavailable"
         if self.st.get(LEER) == "on":
             p = 0.0
         else:
             p = float(self.st[LAST])
             if p > 0 and self.st.get(STM) == GRENZE:
                 p = min(p, B._flt(self.st.get(EGR), p))
-        return str(float(round(p)))
+        return str(round(p) / 1000 if self.kw.get("p_einheit") == "kW" else float(round(p)))
 
     def physik(self):
         for p in sorted([p for p in self.pending if p[0] <= self.now], key=lambda p: p[0]):
@@ -316,9 +320,9 @@ def szenarien():  # noqa: C901, PLR0915
     add("64 Akku steht erst 9 min: nichts", 10, c_nichts, **LAEUFT, seit={EINGRIFF: STD}, ereignisse=[(5, LEER, "on", None)])
     add("65 Zeitfenster vorbei (bis 15:35): gelöst", 6, c_geloest("Zeitfenster vorbei", "time window over"), **LAEUFT,
         eingaben={"end_time": "15:35:00"})
-    add("66 Stufe auf Nur beobachten: gelöst sofort", 1, c_geloest("Stufe Nur beobachten", "stage Nur beobachten"), **LAEUFT,
+    add("66 Stufe auf Nur beobachten: gelöst sofort", 1, c_geloest("Stufe Nur beobachten", "stage Observe"), **LAEUFT,
         ereignisse=[(20, STUFE, "Nur beobachten", B.U)])
-    add("67 Stufe auf Aus: gelöst", 1, c_geloest("Stufe Aus", "stage Aus"), **LAEUFT, ereignisse=[(20, STUFE, "Aus", B.U)])
+    add("67 Stufe auf Aus: gelöst", 1, c_geloest("Stufe Aus", "stage Off"), **LAEUFT, ereignisse=[(20, STUFE, "Aus", B.U)])
     add("68 Akku lädt (−500 W): gelöst", 2, c_geloest("Akku lädt", "battery is charging"), **LAEUFT, ereignisse=[(20, LAST, "-500", None)])
     add("69 Akku lädt nur 100 W: nichts", 2, c_nichts, **LAEUFT, ereignisse=[(20, LAST, "-100", None)])
 
@@ -335,7 +339,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("74 Wechselrichter von außen auf auto: Merker aus, nichts geschrieben", 2,
         c_geloest("Wechselrichter anderweitig umgestellt (auto)", "inverter changed by something else (auto)", wr=False), **LAEUFT,
         ereignisse=[(20, STM, "auto", None)])
-    add("75 Wechselrichter nicht erreichbar: wartet, dann gelöst", 6, c_geloest("Stufe Aus", "stage Aus"), eingriff="on",
+    add("75 Wechselrichter nicht erreichbar: wartet, dann gelöst", 6, c_geloest("Stufe Aus", "stage Off"), eingriff="on",
         wr="unavailable", stufe="Aus", ereignisse=[(200, STM, GRENZE, None)])
     add("76 letzter Durchgang inzwischen gesetzt: gelöst (Pause)", 2, c_geloest("Pause nach einem Durchgang", "pause after a run"),
         **LAEUFT, ereignisse=[(20, ZULETZT, {"state": ts_text(T0S), "attrs": {"timestamp": T0S}}, B.U)])
@@ -379,7 +383,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("85 Ladestand nicht lesbar: begrenzt nicht (100 %)", 3, c_nichts, soc="unavailable")
 
     def c86(s):
-        return (c_geloest("Stufe Aus", "stage Aus")(s)[0] and len(logs(s, "Ladestand 26 % · tiefste Zelle 3.188 V",
+        return (c_geloest("Stufe Aus", "stage Off")(s)[0] and len(logs(s, "Ladestand 26 % · tiefste Zelle 3.188 V",
                                                                  "state of charge 26 % · lowest cell 3.188 V")) == 1), f"{logs(s)}"
     add("86 Lösen: Ladestand gerundet, Zelle mit 3 Stellen", 1, c86, **LAEUFT, soc="25.5", zmin="3.1875",
         ereignisse=[(20, STUFE, "Aus", B.U)])
@@ -443,6 +447,42 @@ def szenarien():  # noqa: C901, PLR0915
         return len(d) == 1 and d[0][3] == {"value": 12800.0}, f"Spur {s.spur}"
     add("107 Lösen, Höchstwert der Zahl 20000 W über der Freigabe: 12800 W", 1, c107, **LAEUFT, stufe="Aus", neustart=[3],
         egr_max=20000)
+
+    # 1.x B-196 (1.74.0): Akku-Leistung in kW
+    def c108(s):
+        return len(begrenzt(s)) == 1 and s.st[EINGRIFF] == "on" and s.st[POWER] == "1.3", f"Spur {s.spur[:6]}, Leistung {s.st[POWER]}"
+    add("108 Akku-Leistung in kW: begrenzt auf 1300 W", 3, c108, p_einheit="kW")
+    add("109 Akku-Leistung in kW, Eingriff seit 3 h, entlädt mit 1,3 kW: nichts", 3, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_einheit="kW")
+    add("110 Akku-Leistung in kW, Akku lädt (−0,5 kW): gelöst", 2, c_geloest("Akku lädt", "battery is charging"), **LAEUFT,
+        p_einheit="kW", ereignisse=[(20, LAST, "-500", None)])
+    add("111 Akku-Leistung in kW, Nur beobachten: Logbuch nennt W, wie 44", 35, c44, stufe="Nur beobachten", p_einheit="kW")
+
+    # 1.x B-191 (1.74.0): Zellspannung zählt nur zwischen 2,5 und 4,0 V, eine fehlende Leistung ist kein „entlädt nicht mehr“
+    add("112 tiefste Zelle 2,5 V (unmöglich) nach 3 h: kein Durchgang", 3, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="2.5")
+    add("113 tiefste Zelle 0,5 V (unmöglich) nach 1 h: kein Grund zu lösen", 3, c_nichts, **LAEUFT, seit={EINGRIFF: STD}, zmin="0.5")
+
+    def c114(s):
+        return (c_geloest("Durchgang vollständig", "run complete", fertig=True)(s)[0]
+                and "2.501 V" in [x for x in s.spur if x[1] == "meldung"][0][4]), f"Spur {s.spur}"
+    add("114 tiefste Zelle 2,501 V nach 3 h: Durchgang vollständig", 3, c114, **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="2.501")
+    add("115 tiefste Zelle 4,0 V (unmöglich): begrenzt nicht", 3, c_nichts, zmin="4.0")
+    add("116 tiefste Zelle 3,999 V: begrenzt", 3, c_begrenzt, zmin="3.999")
+    add("117 Nur beobachten, tiefste Zelle 4,1 V (unmöglich): nichts", 35, c_nichts, stufe="Nur beobachten", zmin="4.1")
+    add("118 Akku-Leistung fällt nach 3 h aus: kein Durchgang", 3, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_weg=[(30, 9999)])
+
+    def c_fehlt(s):
+        return (c_geloest("Akku-Leistung fehlt seit 10 Minuten", "battery power missing for 10 minutes")(s)[0]
+                and dienste(s)[0][0] == 660), f"Spur {s.spur}"
+    add("119 Akku-Leistung fehlt 10 min, Eingriff seit 3 h: gelöst, kein Durchgang", 13, c_fehlt, **LAEUFT, seit={EINGRIFF: 3 * STD},
+        p_weg=[(30, 9999)])
+    add("120 Akku-Leistung fehlt 10 min, Eingriff seit 1 h: gelöst", 13, c_fehlt, **LAEUFT, seit={EINGRIFF: STD}, p_weg=[(30, 9999)])
+    add("121 Akku-Leistung fehlt 5 min und kommt wieder: nichts", 13, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_weg=[(30, 330)])
+    add("122 Akku-Leistung fehlt, Zelle unter 3,14 V nach 3 h: Durchgang vollständig", 3,
+        c_geloest("Durchgang vollständig", "run complete", fertig=True), **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="3.13", p_weg=[(30, 9999)])
+
+    def c123(s):
+        return (c_geloest("Stufe Aus", "stage Off")(s)[0] and len(logs(s, "tiefste Zelle 0.000 V", "lowest cell 0.000 V")) == 1), f"{logs(s)}"
+    add("123 Lösen, tiefste Zelle nicht lesbar: Logbuch nennt 0.000 V", 1, c123, **LAEUFT, zmin="unavailable", ereignisse=[(20, STUFE, "Aus", B.U)])
     return R
 
 

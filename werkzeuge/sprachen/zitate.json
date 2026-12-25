@@ -31,6 +31,7 @@
    "zitat": 1
   },
   "auto": "wert",
+  "charge_from_grid": "wert",
   "Automatik": "dialog:entity/select/kostal_steuermodus/state/auto",
   "Automatik mit offenen Grenzen": "python:sma_geraetetest:Automatic with open limits",
   "Automationen & Szenen": "ha:Automationen & Szenen",
