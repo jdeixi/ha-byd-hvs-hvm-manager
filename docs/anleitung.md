@@ -1031,8 +1031,8 @@ Kroatisch, Slowakisch und Niederländisch. Es nimmt die Sprache von Home Assista
   falsch, [melde es](#hilfe-holen).
 - **Nach dem Umstellen** der Sprache Home Assistant neu starten. Meldungen und die Namen der Entitäten nehmen die Sprache
   des Systems, Karten und Dialoge die aus deinem Benutzerprofil.
-- **Nur Deutsch und Englisch** gibt es die Anleitungen und den Daten-Import. Auch die Logbuch-Zeilen der Automatiken und
-  das Protokoll des Gerätetests kommen in den anderen zehn Sprachen auf Englisch.
+- **Nur Deutsch und Englisch** gibt es die Anleitungen. Auch die Logbuch-Zeilen der Automatiken und das Protokoll des
+  Gerätetests kommen in den anderen zehn Sprachen auf Englisch.
 - **Entitäts-IDs:** Neue Entitäten bekommen auf einem deutschen System deutsche IDs, auf jedem anderen englische.
   Vorhandene behalten ihre. Überall gleich sind die IDs der vier Kennzahlen zu den Zellen (z. B.
   `sensor.akku_zellen_spreizung`) und bei Kostal und SMA die von Speicher-Steuermodus, Netz-Ladeleistung und

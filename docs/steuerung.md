@@ -148,7 +148,7 @@ Die Steuerung merkt sich alles in Helfern: Modus, Ziel, Leistung, Stufen. Die Ka
 
 1. Dashboard „BYD Akku“ → Reiter **Steuerung**. Er erscheint, sobald fronius_modbus eingerichtet ist, im Test auch
    mit Kostal oder SMA.
-2. Oben steht **„Helfer des Pakets fehlen: 62.“** → **Ansehen** → **Anlegen (62)**.
+2. Oben steht **„Helfer des Pakets fehlen“** mit der Anzahl → **Ansehen** → **Anlegen**.
 
 ![Helfer anlegen](bilder/de/54-helfer.png)
 

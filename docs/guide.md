@@ -1029,8 +1029,8 @@ It uses the language of Home Assistant, and English for any other.
   wrong, [report it](#get-help).
 - **After changing the language,** restart Home Assistant. Messages and the names of the entities use the language of
   the system, cards and dialogs the one in your user profile.
-- **Only in German and English:** the guides and the data import. The logbook lines of the automatic functions and the
-  log of the device test also come in English in the other ten languages.
+- **Only in German and English:** the guides. The logbook lines of the automatic functions and the log of the device test
+  also come in English in the other ten languages.
 - **Entity IDs:** new entities get German IDs on a German system and English ones on any other. Existing entities keep
   theirs. The same everywhere: the IDs of the four key figures of the cells (e.g. `sensor.akku_zellen_spreizung`) and,
   with Kostal and SMA, those of the storage control mode, grid charge power and grid discharge power.

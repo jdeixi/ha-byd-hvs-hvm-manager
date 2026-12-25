@@ -3,7 +3,9 @@
 ## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
-App Frontend-Cache zurücksetzen). Hast du in 2.0 eine Funktion auf „Aktiv“, lies unten, wo sich die Steuerung anders verhält.
+App Frontend-Cache zurücksetzen). Meldet die Akku-Steuerung dann „Helfer des Pakets fehlen“, wähle als Admin **Ansehen →
+Anlegen**: Zwei neue Helfer gehören zum Ausgleichs-Halten, ohne sie läuft alles weiter wie bisher. Hast du in 2.0 eine Funktion
+auf „Aktiv“, lies unten, wo sich die Steuerung anders verhält.
 
 Neu:
 
@@ -21,14 +23,15 @@ Neu:
   beim Entladen jede Minute die Module und hält dort an, wo eines deutlich unter den anderen liegt. Findet es bis 65 %
   nichts, endet der Durchgang. Lädt der Akku zwischendurch, wartet die Suche, bis er wieder so tief ist wie davor. Bleibt die
   Anzeige des Ladestands stehen, hält sie nicht an, sonst könnte der Wechselrichter aus dem Netz laden. Wie viel mehr das
-  bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht. Stell die Karte darum zuerst auf „Beobachten“: Im
-  Logbuch steht dann, wo 2.0 angehalten hätte.
+  bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht. Stell die Karte darum zuerst auf „Beobachten“:
+  Entlädt der Akku von selbst vom oberen Ziel (Vorgabe 80 %) bis 65 %, steht im Logbuch, wo 2.0 angehalten hätte.
 - **Karten auf dem Stand des 1.x-Pakets 1.77.0:**
-  - Die Karte „Akku-Steuerung“ und Neo 3 zeigen hinter jeder Lade- und Entladeleistung des Akkus die C-Rate, z. B.
-    „2,5 kW (0,20 C)“. Ausblenden mit `c_rate: false` in der Karte „Akku-Steuerung“.
+  - Die Karte „Akku-Steuerung“ und der Reiter „Steuerung“ von Neo 3 zeigen hinter den Lade- und Entladeleistungen des Akkus
+    die C-Rate, z. B. „2,5 kW (0,20 C)“. Ausblenden mit `c_rate: false` in der Karte „Akku-Steuerung“.
   - Kostal und SMA: Nimmt 2.0 „Laden aus Netz“ oder „Entladen“ gerade nicht an, sagt die Karte „Akku-Steuerung“ das schon vor
     dem Start und nennt den Grund. Geprüft nur mit einem nachgebauten SMA.
-  - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.
+  - In den Karten „Akku-Zellen“ und „Akku-Steuerung“ stehen Uhrzeiten mit 12 oder 24 Stunden da, wie in deinem Profil
+    eingestellt.
   - Leistungssensoren in kW oder MW zeigen die Karten richtig an. Bisher stand dort „Ruhe“, obwohl der Akku lud.
   - Den Daten-Import gibt es jetzt in allen zwölf Sprachen. Am Handy ragt die Spaltenauswahl nicht mehr aus der Karte.
   - Die Menüs heißen in allen Sprachen wie in Home Assistant 2026.12, und je Sache gibt es nur noch ein Wort.
@@ -43,10 +46,10 @@ dieser Funktionen in 2.0 auf „Aktiv“ haben:
   steigt. Sie bleibt dadurch länger im Eingriff, und so lange warten Lade-Grenze, Kalibrierhilfe und das Halten über
   Entladesperre. Fällt die höchste Zellspannung kurz aus, wartet sie ab, statt zu lösen.
 - **Akku-Steuerung:** Am Ende eines Modus stellt ein Lauf den Wechselrichter einmal um, statt nach der Meldung noch einmal zu
-  schreiben. Ein gerade gewählter neuer Modus wird nicht mehr vom alten Ende beendet. Die 5-Minuten-Prüfung stellt auch den
-  entgegengesetzten Modus und eine liegen gebliebene Entladesperre richtig. Lässt sich der Wechselrichter nicht stellen,
-  sagt die Meldung ehrlich, ob es von selbst weitergeht. Zusätzliche Aktionen nach einer Korrektur laufen auch, wenn der
-  Meldedienst hängt.
+  schreiben. Ein gerade gewählter neuer Modus wird nicht mehr vom alten Ende beendet. Läuft „Laden aus Netz“ oder
+  „Entladen“, stellt die 5-Minuten-Prüfung auch den entgegengesetzten Modus und eine liegen gebliebene Entladesperre
+  richtig. Lässt sich der Wechselrichter nicht stellen, sagt die Meldung ehrlich, ob es von selbst weitergeht. Zusätzliche
+  Aktionen nach einer Korrektur laufen auch, wenn der Meldedienst hängt.
 - **Laden & Halten:** Kommt die Entladesperre erst nach dem Ende am Wechselrichter an, wird sie trotzdem gelöst. Ist er kurz
   nicht erreichbar, kommt nicht mehr gleich eine Warnung, und bei einem Fehler höchstens eine je halbe Stunde. „Jetzt
   beenden“ am Handy und jede andere Automation, die den Schalter ausschaltet, beenden auch ein laufendes Netzladen sofort.

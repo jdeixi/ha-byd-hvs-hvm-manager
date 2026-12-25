@@ -3,7 +3,7 @@
 Teil der [Anleitung](anleitung.md) · English: [cards.md](cards.md)
 
 Alle Karten kommen mit der Integration. Sie sprechen [zwölf Sprachen](anleitung.md#sprachen) und nehmen die von Home
-Assistant. Der Daten-Import spricht nur Deutsch und Englisch.
+Assistant.
 
 **Inhalt**
 

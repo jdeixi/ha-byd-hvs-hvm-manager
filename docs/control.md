@@ -141,7 +141,7 @@ The control keeps everything in helpers: mode, target, power, stages. The card c
 
 1. "BYD battery" dashboard → **Control** tab. It appears as soon as fronius_modbus is set up, in the test also
    with Kostal or SMA.
-2. At the top it says **"Helpers of the package missing: 62."** → **Show** → **Create (62)**.
+2. At the top it says **"Helpers of the package missing"** with the number → **Show** → **Create**.
 
 ![Create helpers](bilder/en/54-helpers.png)
 

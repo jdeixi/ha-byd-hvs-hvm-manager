@@ -3,7 +3,7 @@
 Part of the [guide](guide.md) · Deutsch: [karten.md](karten.md)
 
 All cards come with the integration. They speak [twelve languages](guide.md#languages) and use the one set in Home
-Assistant. The data import only speaks German and English.
+Assistant.
 
 **Contents**
 
