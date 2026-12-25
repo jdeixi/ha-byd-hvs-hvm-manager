@@ -225,6 +225,7 @@ const suchend = async (werte) => {
   await lage(78, 65);
 };
 if (dran("blind")) {
+  check("Dialog: aktiv mit Suche", (await ausgleich("aktiv", { ag_start: "17:00:00" }, SUCHE)).type === "create_entry");
   await suchend();
   await module(null);
   await text(GELERNT, J({ o: 80, a: 74, at: (await epoch()) - 3600, b: 72, bt: (await epoch()) - 86400 }));
