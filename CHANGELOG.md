@@ -4,6 +4,11 @@
 
 Nach dem Update: Home Assistant neu starten.
 
+Neu:
+
+- **Neo 3 (0.5.5), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
+  Punkt über der Zelle oder als Balken darin.
+
 Behoben:
 
 - **Akku-Leistung bei anderen Namen von byd_hvs.** Heißt der Sensor nicht `sensor.byd_power`, etwa mit der Seriennummer im Namen,
@@ -16,6 +21,9 @@ Behoben:
   mehr als Eingriff.
 - **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus und ist einer davon abgeschaltet, stand die Nummer
   als Teil seiner ID in der Datei. Jetzt steht dort „<Kennung>“.
+- **Nach einem Gerätetest** standen am Sensor „Kostal-Steuerung“ oder „SMA-Steuerung“ und in den Diagnosedaten noch die alten
+  Gründe, warum 2.0 nicht steuern darf, solange „2.0 darf steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird
+  ohne das Häkchen weiterhin nichts.
 
 ## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 

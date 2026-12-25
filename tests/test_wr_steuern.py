@@ -2184,6 +2184,34 @@ class MitGeraetetest(Fall):
         self.assertEqual(await a.wr.geraetetest.async_starten(), [])
         await bis(lambda: len(a.nb.folge) > n, "der Gerätetest schreibt", a)
 
+    def test_ohne_haekchen_zeigt_es_den_neuen_stand(self):
+        """Z-168: Gleich nach dem Gerätetest gelten die neuen Belege auch in Attributen und Diagnose, nicht erst nach der
+        nächsten Lese-Probe. Gesteuert wird trotzdem nichts, und nach dem Entladen hört niemand mehr zu."""
+        async def los(typ):
+            async with Anlage(typ, frei=False, options={"wr_steuern_erlaubt": False}) as a:
+                gt, gemeldet = a.wr.geraetetest, []
+                a.steuern.add_listener(lambda: gemeldet.append(a.steuern.attribute()["gruende_codes"]))
+                await self._testen(a)
+                proben = a.steuern._probe_t  # noqa: SLF001
+                await gt.async_abbrechen()
+                await bis(lambda: not gt.laeuft, "der Gerätetest ist zu Ende", a)
+                await bis(lambda: self.neu(a), "die neuen Zeiten gelten", a)
+                self.assertEqual(a.steuern._probe_t, proben, "eine Lese-Probe kam dazwischen")  # noqa: SLF001
+                self.assertTrue(gemeldet)
+                self.assertEqual(gemeldet[-1], a.steuern.diagnose()["gruende"])
+                self.assertIn("haekchen_fehlt", gemeldet[-1])
+                self.assertFalse(a.steuern.frei or a.steuern.laeuft or a.steuern._task)  # noqa: SLF001
+                n = len(a.nb.folge)
+                await self.abgelehnt(a, KEIN_ENTLADEN)
+                await asyncio.sleep(0.5)
+                self.assertEqual((len(a.nb.folge), a.hass.meldungen), (n, []))
+                self.assertIn(a.steuern._test_gemeldet, gt._hoerer)  # noqa: SLF001
+                for ab in a.entladen:
+                    if asyncio.iscoroutine(r := ab()):
+                        r.close()
+                self.assertNotIn(a.steuern._test_gemeldet, gt._hoerer)  # noqa: SLF001
+        self.je(los, faelle(typ=TYPEN))
+
     def test_schliessen_sich_aus(self):
         async def los(typ):
             async with Anlage(typ) as a:

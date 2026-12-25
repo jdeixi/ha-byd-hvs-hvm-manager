@@ -332,10 +332,13 @@ class WrSteuern:
 
     @callback
     def async_start(self) -> None:
-        """Ohne das Häkchen hängt sich nichts an, außer es steht nach dem Neuladen noch ein Beenden aus."""
+        """Ohne das Häkchen läuft nichts, außer es steht nach dem Neuladen noch ein Beenden aus. Nur auf den Gerätetest hört
+        2.0 auch dann: Sonst zeigten Attribute und Diagnose bis zur nächsten Lese-Probe die Gründe von vorher (Z-168)."""
+        ab = self.wr.geraetetest.add_listener(self._test_gemeldet)
         if not self.erlaubt and not self.takt.beschaeftigt:
+            self.entry.async_on_unload(ab)  # ``async_beenden`` räumt ohne das Häkchen nichts weg
             return
-        self._ab.append(self.wr.geraetetest.add_listener(self._test_gemeldet))
+        self._ab.append(ab)
         self._helfer_verfolgen()
         self.entry.async_on_unload(self.hass.async_add_shutdown_job(HassJob(self.async_beenden), HERUNTERFAHREN))
         self.entry.async_on_unload(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._bei_stop))
