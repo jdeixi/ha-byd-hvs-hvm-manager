@@ -196,7 +196,7 @@ const merker3 = await wert(MERKER);
 await takt();
 const log3 = await logbuch(t3);
 check("Probelauf: „startet: lädt bis 10 % und hält bis …“ im Logbuch", wsZeilen(log3).length === 1
-  && /^startet: lädt bis 10 % und hält bis \d\d\.\d\d\. \d\d:\d\d · tiefste Zelle seit \d\d\.\d\d\. \d\d:\d\d unter 3\.00 V \(jetzt 2\.950 V\) · Ladestand 4 %$/.test(wsZeilen(log3)[0]),
+  && /^startet: lädt bis 10 % und hält bis \d\d\.\d\d\. \d\d:\d\d · tiefste Zelle seit \d\d\.\d\d\. \d\d:\d\d unter 3\.00 V \(jetzt 2\.950 V\) · Ladestand 4 % \(nur beobachtet\)$/.test(wsZeilen(log3)[0]),
   J(wsZeilen(log3)));
 check("Probelauf: „würde“ für Ziel (10), „Halten bis“ und „Laden & Halten“ (an)", wuerde(log3).includes(`Nur beobachten – würde ${nZIEL} auf „10“ stellen`)
   && wuerde(log3).some((m) => m.startsWith(`Nur beobachten – würde ${nBIS} auf „`)) && wuerde(log3).includes(`Nur beobachten – würde ${nHALTEN} auf „an“ stellen`),

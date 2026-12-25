@@ -163,7 +163,7 @@ const nZIEL = await nm(ZIEL), nHALTEN = await nm(HALTEN);
 await bis(async () => zpZeilen(await logbuch(t3)).length > 0, 140000);
 await sleep(3000);
 let log = await logbuch(t3);
-check("Probelauf: „startet: lädt bis 60 % …“ im Logbuch", J(zpZeilen(log)) === J([`startet: lädt bis 60 % und hält bis ${fe.ende} (Ladestand 40 %)`]),
+check("Probelauf: „startet: lädt bis 60 % …“ im Logbuch", J(zpZeilen(log)) === J([`startet: lädt bis 60 % und hält bis ${fe.ende} (Ladestand 40 %) (nur beobachtet)`]),
   J(zpZeilen(log)));
 check("Probelauf: „würde“ Ziel 60, Laden & Halten an", wuerde(log).some((m) => m.includes(`würde ${nZIEL} auf „60“`))
   && wuerde(log).some((m) => m.includes(`würde ${nHALTEN} auf „an“`)), J(wuerde(log)));

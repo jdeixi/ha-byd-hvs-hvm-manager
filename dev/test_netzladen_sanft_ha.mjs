@@ -178,9 +178,9 @@ check("Probelauf Stufe 2: „würde … auf 600.0“",
   (await bis(async () => wuerde(await logbuch(t3)).some((m) => m.includes(`würde ${nNL} auf „600.0“`)), 70000)) !== null,
   J(wuerde(await logbuch(t3))));
 const log3 = nsZeilen(await logbuch(t3));
-check("Probelauf: Logbuch wie aktiv (2000 → 1200, 1200 → 600)", J(log3) === J([
-  "senkt Netz-Ladeleistung 2000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V",
-  "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V"]), J(log3));
+check("Probelauf: Logbuch wie aktiv (2000 → 1200, 1200 → 600), mit Zusatz", J(log3) === J([
+  "senkt Netz-Ladeleistung 2000 → 1200 W (Stufe 1) · höchste Zelle M2.8 3.400 V (nur beobachtet)",
+  "senkt Netz-Ladeleistung 1200 → 600 W (Stufe 2) · höchste Zelle M2.8 3.410 V (nur beobachtet)"]), J(log3));
 check("Probelauf: Wechselrichter und Merker unberührt", (await nl()) === 2000 && (await wert(MERKER)) === ""
   && J(await schreiben()) === J(["steuermodus=charge_from_grid", "netz_ladeleistung=2000"]),
   J({ nl: await wert(NL), m: await wert(MERKER), w: await schreiben() }));

@@ -192,11 +192,11 @@ check("Probelauf: „eingeschaltet …“ im Logbuch", (await bis(async () => rn
 await stoss();
 check("Probelauf: „würde Notstromreserve auf „30““ und „hält ab jetzt: Reserve 20 → 30 %“",
   (await bis(async () => { const l = await logbuch(t3); return wuerde(l).some((m) => m === `Nur beobachten – würde ${nRES} auf „30“ stellen`)
-    && rnZeilen(l).includes("hält ab jetzt: Reserve 20 → 30 % · Ladestand 30,5 %"); }, 15000)) !== null, J(await logbuch(t3)));
+    && rnZeilen(l).includes("hält ab jetzt: Reserve 20 → 30 % · Ladestand 30,5 % (nur beobachtet)"); }, 15000)) !== null, J(await logbuch(t3)));
 await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
 check("Probelauf: Helfer „Aus“ → „würde … auf „20““ und „ausgeschaltet · Reserve wieder 20 %“",
   (await bis(async () => { const l = await logbuch(t3); return wuerde(l).some((m) => m === `Nur beobachten – würde ${nRES} auf „20“ stellen`)
-    && rnZeilen(l).includes("ausgeschaltet · Reserve wieder 20 % · Ladestand 30,5 %"); }, 15000)) !== null, J(await logbuch(t3)));
+    && rnZeilen(l).includes("ausgeschaltet · Reserve wieder 20 % · Ladestand 30,5 % (2.0 beobachtet)"); }, 15000)) !== null, J(await logbuch(t3)));
 const log3 = await logbuch(t3);
 check("Probelauf: kein „würde“ für den Merker", !wuerde(log3).some((m) => m.includes(nMERKER)), J(wuerde(log3)));
 check("Probelauf: Notstromreserve und Merker unberührt", (await res()) === 20 && (await wert(MERKER)) === "" && J(await reserveWerte()) === "[]",

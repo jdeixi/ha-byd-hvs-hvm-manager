@@ -207,7 +207,7 @@ await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" }
 await bisStart(start3);
 const log3 = await logbuch(t3);
 check("Probelauf: „startet: lädt bis 80 %, senkt dann auf 70 % …“ im Logbuch", agZeilen(log3).length === 1
-  && /^startet: lädt bis 80 %, senkt dann auf 70 % und hält bis \d\d\.\d\d\. \d\d:\d\d · Ladestand 30(\.0)? % · tiefste Zelle 3\.250 V · höchste 3\.400 V · Spreizung 30 mV$/.test(agZeilen(log3)[0]),
+  && /^startet: lädt bis 80 %, senkt dann auf 70 % und hält bis \d\d\.\d\d\. \d\d:\d\d · Ladestand 30(\.0)? % · tiefste Zelle 3\.250 V · höchste 3\.400 V · Spreizung 30 mV \(nur beobachtet\)$/.test(agZeilen(log3)[0]),
   J(agZeilen(log3)));
 check("Probelauf: „würde“ für Ziel (80), „Halten bis“ und „Laden & Halten“ (an)", wuerde(log3).includes(`Nur beobachten – würde ${nZIEL} auf „80“ stellen`)
   && wuerde(log3).some((m) => m.startsWith(`Nur beobachten – würde ${nBIS} auf „`)) && wuerde(log3).includes(`Nur beobachten – würde ${nHALTEN} auf „an“ stellen`),

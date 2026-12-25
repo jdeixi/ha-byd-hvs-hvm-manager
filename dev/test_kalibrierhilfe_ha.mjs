@@ -200,7 +200,7 @@ await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" }
 await takt();
 const log3 = await logbuch(t3);
 check("Probelauf: „begrenzt Entladen auf 1300 W …“ im Logbuch", khZeilen(log3).length >= 1
-  && khZeilen(log3)[0] === `begrenzt Entladen auf 1300 W (1.7 A je Turm) bis ${BIS_UHR.slice(0, 5)} Uhr · Ladestand 20 % · tiefste Zelle 3.250 V`,
+  && khZeilen(log3)[0] === `begrenzt Entladen auf 1300 W (1.7 A je Turm) bis ${BIS_UHR.slice(0, 5)} Uhr · Ladestand 20 % · tiefste Zelle 3.250 V (nur beobachtet)`,
   J(khZeilen(log3)));
 check("Probelauf: „würde“ für Steuermodus, Entladebegrenzung (1300) und Merker (an)", wuerde(log3).includes(`Nur beobachten – würde ${nSM} auf „discharge_limit“ stellen`)
   && wuerde(log3).includes(`Nur beobachten – würde ${nEG} auf „1300“ stellen`) && wuerde(log3).includes(`Nur beobachten – würde ${nKALIB} auf „an“ stellen`),

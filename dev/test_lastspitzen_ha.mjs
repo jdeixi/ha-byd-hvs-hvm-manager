@@ -212,7 +212,7 @@ const nm = async (id) => (await zustand(id)).attributes.friendly_name || id;
 const nNL = await nm(NL), nMERKER = await nm(MERKER), nMONATE = await nm(MONATE);
 const wuerde = (log) => log.filter((m) => m.startsWith("Nur beobachten – würde"));
 check("Probelauf: „würde Netz-Ladeleistung auf „1100“ stellen“ und „begrenzt … 2000 → 1100 W“",
-  (await bis(async () => { const l = await logbuch(t3); return wuerde(l).some((m) => m.includes(`würde ${nNL} auf „1100“`)) && lsZeilen(l).includes(LOS); }, 70000)) !== null,
+  (await bis(async () => { const l = await logbuch(t3); return wuerde(l).some((m) => m.includes(`würde ${nNL} auf „1100“`)) && lsZeilen(l).includes(`${LOS} (nur beobachtet)`); }, 70000)) !== null,
   J(await logbuch(t3)));
 await sleep(65000);  // der Schatten sinkt weiter (die echte Netzleistung antwortet nicht) – ohne neues „begrenzt“
 const log3 = await logbuch(t3);

@@ -170,7 +170,7 @@ const t3 = await haJetzt();
 const fw3 = await fwerte();
 await svc("input_text", "set_value", { entity_id: F_WERTE, value: J(fw3) });
 await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aktiv" });
-const f3 = `speist 1500 W ein, bis 45 % oder ${fw3.e} (Ladestand 60 %)`;
+const f3 = `speist 1500 W ein, bis 45 % oder ${fw3.e} (Ladestand 60 %) (nur beobachtet)`;
 await bis(async () => nzZeilen(await logbuch(t3)).includes(f3), 140000);
 await sleep(3000);
 let log = await logbuch(t3);
@@ -184,7 +184,7 @@ await svc("input_select", "select_option", { entity_id: F_STUFE, option: "Aus" }
 await bis(async () => nzZeilen(await logbuch(t3b)).length > 0, 140000);
 await sleep(3000);
 log = await logbuch(t3b);
-check("Probelauf Ende: „beendet“ im Logbuch", J(nzZeilen(log)) === J(["beendet, Eigenverbrauch wieder automatisch"]), J(nzZeilen(log)));
+check("Probelauf Ende: „beendet“ im Logbuch", J(nzZeilen(log)) === J(["beendet, Eigenverbrauch wieder automatisch (2.0 beobachtet)"]), J(nzZeilen(log)));
 check("Probelauf Ende: „würde“ 20 W, dann auto", wuerde(log).some((m) => m.includes(`würde ${nZE} auf „20“`))
   && wuerde(log).some((m) => m.includes(`würde ${nOPT} auf „auto“`)), J(wuerde(log)));
 check("Probelauf Ende: Wechselrichter weiter unberührt", (await liste()).length === 0 && (await wert(OPT)) === "auto", J(await liste()));
