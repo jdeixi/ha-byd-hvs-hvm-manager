@@ -1196,7 +1196,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         alte = altbestand.alte_halten(self.hass) or []
         alte_ls = altbestand.alte_ladesperre(self.hass) or []
         return self.async_show_form(
-            step_id="laden_halten", data_schema=_halten_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben),
+            step_id="laden_halten", data_schema=_halten_schema(
+                tuerme.gezeigt(self.hass, {**o, **_flach(user_input)} if user_input else o), tuerme.gezeigt(self.hass, vorgaben)),
             errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–",
                                                      "alte_ls": ", ".join(alte_ls) if alte_ls else "–"})
 
@@ -1255,8 +1256,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         alte_eb = altbestand.alte_entlade_bremse(self.hass, jetzt) or []
         alte_lg = altbestand.alte_lade_grenze(self.hass, jetzt) or []
         return self.async_show_form(
-            step_id="bremsen", data_schema=_bremsen_schema({**o, **_flach(user_input)} if user_input else dict(o), vorgaben,
-                                                           vorgaben_eb, vorgaben_lg),
+            step_id="bremsen", data_schema=_bremsen_schema(
+                tuerme.gezeigt(self.hass, {**o, **_flach(user_input)} if user_input else o), tuerme.gezeigt(self.hass, vorgaben),
+                tuerme.gezeigt(self.hass, vorgaben_eb), vorgaben_lg),
             errors=errors, description_placeholders={"alte_lb": ", ".join(alte) if alte else "–",
                                                      "alte_eb": ", ".join(alte_eb) if alte_eb else "–",
                                                      "alte_lg": ", ".join(alte_lg) if alte_lg else "–"})
@@ -1561,7 +1563,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         jetzt = {**o, **(_flach(user_input) if user_input else {})}
         alte = altbestand.alte_kalib(self.hass, jetzt) or []
         return self.async_show_form(
-            step_id="kalibrierhilfe", data_schema=_kalib_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
+            step_id="kalibrierhilfe", data_schema=_kalib_schema(
+                tuerme.gezeigt(self.hass, jetzt if user_input else o), tuerme.gezeigt(self.hass, vorgaben)), errors=errors,
             description_placeholders={"alte_kh": ", ".join(alte) if alte else "–"})
 
     async def async_step_ausgleich(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

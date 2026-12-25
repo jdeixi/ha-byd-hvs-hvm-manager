@@ -61,6 +61,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.start import async_at_started
 
+from . import tuerme
 from .const import BYD_DOMAIN, DOMAIN, KENNZAHL_IDS
 from .entity import IdMixin, device_info
 
@@ -271,7 +272,7 @@ class Kennzahlen:
     def _quellen(self) -> tuple[dict[str, list[str]], dict[tuple[int, int], list[str]], tuple[int, int]]:
         """Sensoren von byd_hvs nach Kennung: Türme, Module je Turm, Zellen je Modul und die Modul-Sensoren – dazu die
         höchste Turm- und Modulnummer der Modul-Sensoren im Register, auch der deaktivierten (ab 1.0.1)."""
-        eintrag = next((e.entry_id for e in self.hass.config_entries.async_entries(BYD_DOMAIN) if not e.disabled_by), None)
+        eintrag = tuerme.byd_eintrag(self.hass)
         kopf: dict[str, list[str]] = {}
         module: dict[tuple[int, int], list[str]] = {}
         tmax = mmax = 0

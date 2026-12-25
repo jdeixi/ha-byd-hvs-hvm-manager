@@ -128,11 +128,14 @@ class AusgleichKernTest(unittest.TestCase):
 
     def test_leistung_auch_bei_anderen_ids(self):
         """byd_hvs mit der Seriennummer in der ID: sensor.byd_power gibt es nicht, die Module findet 2.0 trotzdem."""
-        def eintrag(eid, uid="byd_TEST_power", platform="byd_hvs", aus=None):
-            return SimpleNamespace(entity_id=eid, unique_id=uid, platform=platform, domain="sensor", disabled_by=aus)
+        def eintrag(eid, uid="byd_TEST_power", platform="byd_hvs", aus=None, akku="A"):
+            return SimpleNamespace(entity_id=eid, unique_id=uid, platform=platform, domain="sensor", disabled_by=aus,
+                                   config_entry_id=akku)
 
-        def suche(eid, eintraege, zustaende=()):
-            hass = SimpleNamespace(states=SimpleNamespace(get=lambda e: SimpleNamespace(attributes={}) if e in zustaende else None))
+        def suche(eid, eintraege, zustaende=(), akkus=(("A", None),)):
+            hass = SimpleNamespace(
+                states=SimpleNamespace(get=lambda e: SimpleNamespace(attributes={}) if e in zustaende else None),
+                config_entries=SimpleNamespace(async_entries=lambda d: [SimpleNamespace(entry_id=i, disabled_by=a) for i, a in akkus]))
             with mock.patch.object(TU.er, "async_get", lambda _h: SimpleNamespace(entities={e.entity_id: e for e in eintraege}), create=True):
                 return TU.kopf(hass, eid)
         anders = "sensor.byd_battery_test_power"
@@ -145,6 +148,12 @@ class AusgleichKernTest(unittest.TestCase):
         zwei = [eintrag(anders), eintrag("sensor.byd_alt_power", uid="byd__power")]
         self.assertEqual(suche(TU.LEISTUNG, zwei), TU.LEISTUNG)  # mehrdeutig
         self.assertEqual(suche(TU.LEISTUNG, zwei, (anders,)), anders)  # nur einer ist in diesem Lauf da
+        # Zwei Akkus: nie die Leistung des anderen, auch wenn der eigene Sensor fehlt oder abgeschaltet ist
+        b, beide = eintrag("sensor.byd_battery_b_power", uid="byd_B_power", akku="B"), (("A", None), ("B", None))
+        self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders), b], (b.entity_id,), beide), anders)  # A startet später
+        self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders, aus="user"), b], (b.entity_id,), beide), TU.LEISTUNG)
+        self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders), b], (), (("A", "user"), ("B", None))), b.entity_id)  # A ist abgeschaltet
+        self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders)], (), ()), TU.LEISTUNG)  # byd_hvs ist weg, Rest im Register
 
 
 if __name__ == "__main__":

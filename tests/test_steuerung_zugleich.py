@@ -130,9 +130,19 @@ class ZugleichTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_logbuch(self):
         """Was ein Zweig ins Logbuch schreibt („korrigiert“), kommt dort an."""
+        self.t.wirksam = lambda: "aktiv"
         with TT.mock.patch.object(self.t, "_log", lambda *x: self.spur.append(x), create=True):
             self.assertTrue(await self._los(x for x in (ST.Logbuch("Name", "Text", M),)))
         self.assertEqual(self.spur.count(("Name", "Text", M)), 1)
+
+    async def test_logbuch_beim_beobachten(self):
+        """„… auf „auto“ gestellt.“ liest sich sonst wie ein Eingriff, obwohl 2.0 nur beobachtet (Z-166)."""
+        self.t.wirksam = lambda: "beobachten"
+        for sprache, zusatz in (("de", " (2.0 beobachtet)"), ("en", " (2.0 is observing)")):
+            self.t.hass = TT.types.SimpleNamespace(config=TT.types.SimpleNamespace(language=sprache))
+            with TT.mock.patch.object(self.t, "_log", lambda *x: self.spur.append(x), create=True):
+                self.assertTrue(await self._los(x for x in (ST.Logbuch("Name", "Text", M),)))
+            self.assertEqual(self.spur.count(("Name", "Text" + zusatz, M)), 1, self.spur)
 
     async def test_unbekannter_schritt(self):
         """Ein Schritt, den der Treiber nicht kennt, fällt auf und verschwindet nicht einfach."""

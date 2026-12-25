@@ -38,10 +38,12 @@ check("Entitäts-IDs bleiben", D._ohne_ziel("input_select.akku_modus / sensor.by
 
 # Seriennummer des Akkus als Teil einer ID (Z-167; erfundene Nummer). „Prüfung“ nennt abgeschaltete Sensoren mit ihrer ID
 befund = D._tief({"kopf_aus": ["sensor.byd_x01x234y5678901234_modules", "sensor.keller_x01x234y5678901234"],
-                  "balancing_aus": ["sensor.byd_X01X234Y5678901234_cells_balancing"], "text": "X01X234Y5678901234 fehlt"}, sauber)
+                  "balancing_aus": ["sensor.byd_X01X234Y5678901234_cells_balancing"], "text": "X01X234Y5678901234 fehlt",
+                  "warnungen": {"byd_quellen": ["sensor.byd_battery_x01x234y5678901234_soc"]}}, sauber)  # auch eingeschaltete
 check("Seriennummer in Entitäts-IDs ist weg", "5678901234" not in repr(befund), repr(befund))
 check("… welcher Sensor es ist, bleibt", befund["kopf_aus"][0] == "sensor.byd_<Kennung>_modules"
-      and befund["balancing_aus"][0] == "sensor.byd_<Kennung>_cells_balancing", repr(befund))
+      and befund["balancing_aus"][0] == "sensor.byd_<Kennung>_cells_balancing"
+      and befund["warnungen"]["byd_quellen"] == ["sensor.byd_battery_<Kennung>_soc"], repr(befund))
 for eid in ("sensor.byd_tower_1_module_1", "input_number.akku_ladegrenze_einschalten", "sensor.smart_meter_wirkenergiebezug_2026",
             "sensor.byd_battery_voltage", "automation.akku_ausgleichshalten12", "0x0327005200000000"):
     check(f"„{eid}“ bleibt", sauber(eid) == eid, sauber(eid))

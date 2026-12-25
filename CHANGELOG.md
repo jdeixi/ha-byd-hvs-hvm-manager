@@ -2,11 +2,12 @@
 
 ## 2.0.0b22 (in Arbeit)
 
-Nach dem Update: Home Assistant neu starten.
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der App
+Frontend-Cache zurücksetzen).
 
 Neu:
 
-- **Neo 3 (0.5.5), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
+- **Neo 3 (0.5.6), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
 
 Behoben:
@@ -14,16 +15,16 @@ Behoben:
 - **Akku-Leistung bei anderen Namen von byd_hvs.** Heißt der Sensor nicht `sensor.byd_power`, etwa mit der Seriennummer im Namen,
   fand ihn bisher nur das Ausgleichs-Halten. Lade-Bremse, Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und
   Kalibrierhilfe rechneten ohne ihn, die Kalibrierhilfe auch ohne die Akku-Spannung. Jetzt finden ihn alle, und die Dialoge
-  schlagen ihn vor. **Steht bei dir eine davon auf „Aktiv“ und fehlte ihr der Sensor, greift sie ab jetzt ein, wo sie vorher
-  nichts tat.** Einen selbst eingetragenen Sensor lässt 2.0, wie er ist.
+  zeigen ihn an. **Steht bei dir eine davon auf „Aktiv“ und fehlte ihr der Sensor, greift sie ab jetzt ein, wo sie vorher
+  nichts tat.** Einen selbst eingetragenen Sensor lässt 2.0, wie er ist. Hast du zwei Akkus in byd_hvs, gilt der, dessen Zellen 2.0
+  zeigt.
 - **Logbuch beim Beobachten:** Manche Zeilen lasen sich wie ein Eingriff („bremst: Notstromreserve 5 → 12 %“), obwohl 2.0 nur
   beobachtet. Jetzt steht „(nur beobachtet)“ oder „(2.0 beobachtet)“ dahinter. Auch der alte Wochenbericht von 1.x zählt sie nicht
   mehr als Eingriff.
-- **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus und ist einer davon abgeschaltet, stand die Nummer
-  als Teil seiner ID in der Datei. Jetzt steht dort „<Kennung>“.
-- **Nach einem Gerätetest** standen am Sensor „Kostal-Steuerung“ oder „SMA-Steuerung“ und in den Diagnosedaten noch die alten
-  Gründe, warum 2.0 nicht steuern darf, solange „2.0 darf steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird
-  ohne das Häkchen weiterhin nichts.
+- **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus, stand die Nummer als Teil ihrer IDs in der
+  Datei. Jetzt steht dort „<Kennung>“.
+- **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
+  „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
 
 ## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 

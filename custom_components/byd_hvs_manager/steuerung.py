@@ -160,7 +160,7 @@ class Steuerung(Treiber):
                 elif isinstance(schritt, Meldung):
                     await self._melde(schritt)
                 elif isinstance(schritt, Logbuch):
-                    self._log(schritt.name, schritt.text, schritt.entity_id)
+                    self._log(schritt.name, self._zeile(schritt.text), schritt.entity_id)
                 else:
                     raise TypeError(f"unbekannter Schritt {type(schritt).__name__}")
         finally:

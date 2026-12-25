@@ -148,7 +148,7 @@ t = await haJetzt();
 await beenden(await epoch());
 const l3 = await bis(async () => { const l = knZeilen(await logbuch(t)); return l.length >= 2 ? l : null; }, 10000);
 check("Beobachten: „würde … auf „aus“ stellen“ und Logbuch wie aktiv", l3 && l3.some((x) => x.startsWith("Nur beobachten – würde") && x.includes("„aus“"))
-  && l3.includes("ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)"), J(l3));
+  && l3.includes("ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung) (2.0 beobachtet)"), J(l3));
 check("Beobachten: Laden & Halten bleibt an", (await wert(HALTEN)) === "on");
 
 // ---- 4) Aktiv ----
@@ -222,10 +222,11 @@ await heuteNicht(pz);
 await bis(async () => (await aussetzenTs()) === pz + 60, 10000);
 await sleep(1500);
 const l5 = knZeilen(await logbuch(t));
-// 1.x und 2.0 (beobachtend) schreiben je dieselbe Zeile ins Logbuch, 2.0 dazu sein „würde“
+// 1.x und 2.0 (beobachtend) schreiben je dieselbe Zeile ins Logbuch, 2.0 mit dem Zusatz „(2.0 beobachtet)“ und dazu sein „würde“
 const alt5 = l5.filter((x) => !x.startsWith("Nur beobachten")).sort();
 const soll5 = ["ausgeschaltet (Knopf „Jetzt beenden“ in der Meldung)", `Vollladen um ${pzText} ausgesetzt (Knopf „Heute nicht“ in der Meldung)`];
-check("1.x: gleiches Logbuch wie 2.0 (je zweimal: 1.x und 2.0 beobachtend)", J(alt5) === J([soll5[0], soll5[0], soll5[1], soll5[1]].sort()), J(l5));
+check("1.x: gleiches Logbuch wie 2.0 (je zweimal: 1.x und 2.0 beobachtend)",
+  J(alt5) === J(soll5.flatMap((x) => [x, `${x} (2.0 beobachtet)`]).sort()), J(l5));
 check("1.x: 2.0 hat nur beobachtet („würde“ für beide)", l5.filter((x) => x.startsWith("Nur beobachten – würde")).length === 2, J(l5));
 check("1.x: gleiche Helferwerte wie 2.0", J({ halten: await wert(HALTEN), aussetzen: await aussetzenTs() }) === J({ ...ende4, aussetzen: pz + 60 }),
   J({ halten: await wert(HALTEN), aussetzen: await aussetzenTs(), ende4 }));
