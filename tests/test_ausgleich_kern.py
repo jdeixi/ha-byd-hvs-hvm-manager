@@ -154,6 +154,9 @@ class AusgleichKernTest(unittest.TestCase):
         self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders, aus="user"), b], (b.entity_id,), beide), TU.LEISTUNG)
         self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders), b], (), (("A", "user"), ("B", None))), b.entity_id)  # A ist abgeschaltet
         self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders)], (), ()), TU.LEISTUNG)  # byd_hvs ist weg, Rest im Register
+        b = eintrag(TU.LEISTUNG, uid="byd_B_power", akku="B")  # sensor.byd_power gibt es, er gehört aber zum anderen Akku
+        self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders), b], (TU.LEISTUNG, anders), beide), anders)
+        self.assertEqual(suche(TU.LEISTUNG, [b], (TU.LEISTUNG,), (("B", None),)), TU.LEISTUNG)
 
 
 if __name__ == "__main__":

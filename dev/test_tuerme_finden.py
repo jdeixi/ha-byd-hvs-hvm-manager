@@ -137,6 +137,9 @@ check("zwei Akkus, der erste kommt später: trotzdem der erste",
       T.kopf(hass({P: ("500", {"restored": True}), B.entity_id: "6000"}, [A, B], ZWEI), T.LEISTUNG) == P)
 check("zwei Akkus, Sensor des ersten abgeschaltet: Vorgabe, nicht der andere",
       T.kopf(hass({B.entity_id: "6000"}, [eintrag(P, "byd_TESTSERIAL123_power", disabled="user"), B], ZWEI), T.LEISTUNG) == T.LEISTUNG)
+B0 = eintrag(T.LEISTUNG, "byd_B2_power", akku="B")
+check("zwei Akkus, sensor.byd_power gehört zum zweiten: der Sensor des ersten",
+      T.kopf(hass({P: "500", T.LEISTUNG: "6000"}, [A, B0], ZWEI), T.LEISTUNG) == P)
 check("erster Akku abgeschaltet: der zweite", T.kopf(hass({B.entity_id: "6000"}, [A, B], (("A", "user"), ("B", None))), T.LEISTUNG) == B.entity_id)
 
 # ---- Dialoge: ein in b21 gespeicherter Vorschlag zeigt den Sensor, mit dem 2.0 rechnet ----

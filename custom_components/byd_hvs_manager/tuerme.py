@@ -48,10 +48,13 @@ def byd_eintrag(hass: HomeAssistant) -> str | None:
 @callback
 def finden(hass: HomeAssistant, vorgabe_id: str = VORGABE, uid: re.Pattern[str] = _UID, eintrag: str | None = None) -> str | None:
     """ID des Türme-Sensors von byd_hvs (oder eines anderen Kopf-Sensors), sonst None (keiner oder nicht eindeutig).
-    ``eintrag``: nur Sensoren dieses Eintrags."""
-    if hass.states.get(vorgabe_id) is not None:
+    ``eintrag``: nur Sensoren dieses Eintrags, auch die Vorgabe selbst darf keinem anderen Eintrag von byd_hvs gehören."""
+    alle = er.async_get(hass).entities
+    fremd = (eintrag is not None and (v := alle.get(vorgabe_id)) is not None and v.platform == BYD_DOMAIN
+             and v.config_entry_id != eintrag)
+    if hass.states.get(vorgabe_id) is not None and not fremd:
         return vorgabe_id
-    treffer = [e.entity_id for e in er.async_get(hass).entities.values()
+    treffer = [e.entity_id for e in alle.values()
                if e.platform == BYD_DOMAIN and e.domain == "sensor" and not e.disabled_by
                and uid.fullmatch(str(e.unique_id or "")) and (eintrag is None or e.config_entry_id == eintrag)]
     if len(treffer) > 1:
