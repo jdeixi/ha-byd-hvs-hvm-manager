@@ -44,6 +44,7 @@ from .ablauf import (
     zahl,
 )
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
+from .sprachen import logsprache, texte
 
 AUTOMATIK = "Automatik"
 AKTIV, BEOBACHTEN = "Aktiv", "Nur beobachten"  # Werte des Helfers „Stufe der Entlade-Bremse“ (auch englisch)
@@ -199,7 +200,8 @@ class EntladeBremse:
     def __init__(self, rollen: EntladeBremseRollen, einstellungen: EntladeBremseEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or EntladeBremseEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
         # nur 2.0: im Probelauf ist die Reserve nur gedacht – dann keine Zeile „entlädt trotz angehobener Reserve“
         self.haelt_echt: Callable[[], bool] = lambda: True
 
@@ -308,10 +310,10 @@ class EntladeBremse:
         return ganz(zahl(w.zustand(self.r.reserve), -1), -1)
 
     def _log(self, text: str) -> Logbuch:
-        return Logbuch(self.t["log"], text, self.r.stufe)
+        return Logbuch(self.tl["log"], text, self.r.stufe)
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, t, s = self.r, self.t, a.daten
+        r, t, s = self.r, self.tl, a.daten
         soc_num = _nummer(s.soc)
         # ---------- freigeben: Reserve zurückstellen (nie während Laden & Halten) ----------
         if s.eingriff and (s.stufe != AKTIV or not s.automatik or s.halten or s.notstrom

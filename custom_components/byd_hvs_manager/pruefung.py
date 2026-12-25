@@ -6,8 +6,8 @@ leben. Erkannt wird über Plattform und ``unique_id`` (``byd_<Seriennummer>_towe
 ``byd_<Seriennummer>_balancing_status_1``), nicht über den Namen der Entität: der lässt sich umbenennen.
 
 „Lebt“ heißt: byd_hvs hat die Entität in diesem Lauf wirklich angelegt. Ein Eintrag, den es nur noch im Register gibt
-(Zustand mit ``restored``), zählt nicht – so bleibt nach dem Ausschalten von „Module zusammenfassen“ kein falsches
-„gefunden“ stehen. Lebt noch gar kein Sensor von byd_hvs (Start, Akku nicht erreichbar), wird nichts beurteilt.
+(Zustand mit ``restored``), zählt nicht – so bleibt nach dem Ausschalten von „Zelldaten pro Modul aggregieren“ kein
+falsches „gefunden“ stehen. Lebt noch gar kein Sensor von byd_hvs (Start, Akku nicht erreichbar), wird nichts beurteilt.
 
 Ab 0.9.0 dazu aus den **eigenen** Einstellungen: Fehlt die Adresse des Akkus, obwohl die Integration das BMS-Log selbst
 lesen soll? (Liest das Skript des Pakets oder ist das Lesen aus, wird die Adresse nicht gebraucht und nicht beurteilt.)
@@ -33,7 +33,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from . import adresse as akku_adresse, altbestand
+from .meldetexte import Meldetext
 from .recorder_lesen import dialekt
+from .sprachen import logsprache
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
                     CONF_LADE_GRENZE_STUFE, LADE_GRENZE_ROLLEN,
@@ -198,7 +200,7 @@ def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
     PostgreSQL. Der Pfad ist nur noch ein Ort im Konfigurationsordner (archiv_core prüft daran, dass Tageslogs nicht
     unter /config/www landen); geöffnet wird er nie. Grund nur, wenn der Recorder nicht läuft."""
     if "recorder" not in hass.config.components:
-        return None, "Der Recorder von Home Assistant läuft nicht – ohne ihn gibt es keine Daten für das Tagesarchiv."
+        return None, Meldetext("recorder_aus")
     return hass.config.path("home-assistant_v2.db"), None
 
 
@@ -785,6 +787,5 @@ def zeichen(b: Befund) -> dict[str, str]:
 
 def links(hass: HomeAssistant) -> dict[str, str]:
     """Links für die Texte (Platzhalter l_…): Seite von byd_hvs, die eigene Seite und die Anleitung in der Sprache
-    von Home Assistant."""
-    sprache = "de" if str(hass.config.language or "").lower().startswith("de") else "en"
-    return {"l_byd": LINK_BYD, "l_eigen": LINK_EIGEN, **LINKS[sprache]}
+    von Home Assistant. Die Anleitung gibt es auf Deutsch und Englisch, wie die Zeilen im Logbuch."""
+    return {"l_byd": LINK_BYD, "l_eigen": LINK_EIGEN, **LINKS[logsprache(hass.config.language)]}

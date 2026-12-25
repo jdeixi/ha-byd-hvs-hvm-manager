@@ -3,7 +3,9 @@
 ``kostal_wr:`` in configuration.yaml startet ihn. Aktionen:
 - ``kostal_wr.setzen``: ``werte`` {Register: [Typ, Wert]}, ``weg`` [Register], ``abcd``, ``g1``, ``alte_fw``, ``geraet``,
   ``stumm``, ``still`` [Register ohne Antwort]; Stufe 4: ``schreiben_erlaubt``, ``wartezeit_s``, ``folgt_nicht``,
-  ``ausnahme_schreiben``, ``zeigt_grenze``, ``zeigt_sollwert``, ``stumm_nach``, ``kappt_nach``, ``kappt_noch``
+  ``ausnahme_schreiben``, ``zeigt_grenze``, ``zeigt_sollwert``, ``stumm_nach``, ``kappt_nach``, ``kappt_noch``; für Teil 2
+  des Gerätetests: ``sollwert_nach_sperre``, ``sofort_s``, ``wacht_auf``, ``nach_rueckfall_taub``, ``null_ist_frei``,
+  ``laden_hoechstens_w``
 - ``kostal_wr.zustand`` (mit Antwort): Anfragen je Funktion, Schreib-Anfragen, Lese-Anfragen auf Seriennummern,
   Verbindungen
 - ``kostal_wr.zuruecksetzen``: Vorgabewerte, Zähler auf 0
@@ -31,11 +33,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         for k in call.data.get("weg") or []:
             nb.werte.pop(int(k), None)
         for name in ("abcd", "g1", "alte_fw", "stumm", "schreiben_erlaubt", "folgt_nicht", "zeigt_grenze",
-                     "zeigt_sollwert"):
+                     "zeigt_sollwert", "wacht_auf", "nach_rueckfall_taub", "null_ist_frei"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
-        if "wartezeit_s" in call.data:
-            nb.wartezeit_s = float(call.data["wartezeit_s"])
+        for name in ("wartezeit_s", "sofort_s", "laden_hoechstens_w"):
+            if name in call.data:
+                setattr(nb, name, float(call.data[name]))
+        if "sollwert_nach_sperre" in call.data:
+            nb.sollwert_nach_sperre = str(call.data["sollwert_nach_sperre"])
         if "stumm_nach" in call.data:
             nb.stumm_nach = int(call.data["stumm_nach"] or 0)
         if "kappt_nach" in call.data:

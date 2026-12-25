@@ -19,9 +19,12 @@ Warnungen, Archiv und Steuerung in einem. Ohne YAML, ohne Blueprints, ohne eigen
 **Anderer Wechselrichter?** Den GEN24 Plus braucht nur die Steuerung. Zellen ansehen, Warnungen und Archiv lesen den Akku
 direkt. Ohne Fronius läuft 2.0 schon an zwei echten Anlagen, mit Kostal und mit SMA. Warnungen und Archiv sind dort noch
 nicht eigens geprüft. Ausnahme in der Steuerung: „Reserve nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei
-Sungrow, SMA und GoodWe ([mehr](docs/steuerung.md#reserve-nachführen)). Einen SMA, Kostal Plenticore oder Sungrow SH-RT kann 2.0
-testweise lesen, aber nicht steuern. Nur der Gerätetest für SMA und Kostal schreibt kurz etwas, und nur, wenn du ihn
-startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
+Sungrow, SMA und GoodWe ([mehr](docs/steuerung.md#reserve-nachführen)).
+
+**SMA, Kostal Plenticore oder Sungrow SH-RT (Test):** 2.0 kann sie lesen. SMA und Kostal kann es auf deinen Befehl auch
+steuern: aus dem Netz laden, entladen, Laden oder Entladen sperren. Ab Werk ist das aus. Es geht erst nach einem
+Gerätetest, der kurz etwas schreibt, und nur mit deinen Häkchen. Ausprobiert ist das Steuern bisher nur an nachgebauten
+Geräten ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 
 ![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
 
@@ -33,6 +36,7 @@ startest ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 - **Karten:** Energiefluss der ganzen Anlage, jede Zelle des Akkus, ein ganzer Tag zum Abspielen, Verlauf & Bericht,
   Akku-Bilanz, PV-Statistik, Heatmap, Sonnen-Vorschau, Stromverbrauch je Gerät, Grundlast und PV-Ertrag gegen
   Einstrahlung. Ein fertiges Dashboard ist dabei.
+- **Zwölf Sprachen:** Deutsch, Englisch und [zehn weitere](docs/anleitung.md#sprachen), diese maschinell übersetzt.
 - **Drei Ansichten:** Neu, Neo 3 und Klassisch. Neo 3 zeigt bei Akku, Steuerung und Einstrahlung zuerst das Ergebnis.
 - **Warnungen aufs Handy:** Zelle zu tief, Spreizung zu groß, BMS-Fehler, ein Modul wird schwächer.
 - **Archiv:** jeder Tag des Akkus bleibt gespeichert, dazu das Ereignislog des BMS.
@@ -150,11 +154,12 @@ Alle Karten passen sich dem Handy an. Wer es nüchterner mag, schaltet auf die k
 - BYD Battery-Box Premium HVS oder HVM, im Heimnetz erreichbar
 - die Integration [byd_hvs](https://github.com/bbr111/byd_hvs)
 - nur für die Steuerung: Fronius GEN24 Plus und die Integration
-  [fronius_modbus](https://github.com/callifo/fronius_modbus)
+  [fronius_modbus](https://github.com/callifo/fronius_modbus). Als Test, nur von Hand: Kostal Plenticore plus (G1) oder
+  SMA Sunny Tripower Smart Energy ([mehr](docs/anleitung.md#kostal-oder-sma-steuern-von-hand-test))
 
 ## Schnellstart
 
-1. [byd_hvs einrichten](docs/anleitung.md#byd_hvs-einrichten) und dort „Module zusammenfassen“ einschalten.
+1. [byd_hvs einrichten](docs/anleitung.md#byd_hvs-einrichten) und dort „Zelldaten pro Modul aggregieren“ einschalten.
 2. [BYD HVS/HVM Manager installieren](docs/anleitung.md#installieren-und-einrichten): im Marketplace zuerst ⋮ →
    „Vorabversionen einschließen“, dann installieren. Home Assistant neu starten, Integration hinzufügen.
 3. [Dashboard „BYD Akku“ anlegen](docs/anleitung.md#dashboard-anlegen).
@@ -178,6 +183,6 @@ Warnungen und Steuerung kommen danach, wenn du willst. Von selbst schaltet die I
   [Sicherheit](docs/steuerung.md#sicherheit).
 - **Datenschutz:** Die Integration spricht nur mit deinem Akku und deinem Home Assistant. Sie schickt nichts ins Netz.
 - **KI-Hinweis:** Code und Anleitung wurden mit Claude (KI von Anthropic) geschrieben. Ich entscheide, was gebaut wird.
-- Kein Produkt von Fronius oder BYD und nicht mit ihnen verbunden.
+- Kein Produkt von BYD, Fronius, Kostal, SMA oder Sungrow und nicht mit ihnen verbunden.
 
 Lizenz: MIT, siehe [LICENSE](LICENSE). Ohne Gewähr.

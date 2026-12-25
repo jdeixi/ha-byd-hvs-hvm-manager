@@ -299,6 +299,25 @@ def golden(de, en):
     return fehlt == 0
 
 
+def merker_kaputt():
+    """Merker ohne gültiges JSON: Der Kern verwirft den Auslöser selbst. Ein Fehler gäbe dieselbe leere Spur (Szenario 15),
+    stünde aber jede Minute mit Ablaufverfolgung im Protokoll; darum hier der Aufruf ohne Ausführer dazwischen."""
+    ok, faelle = 0, (("{x", None), ("{", None), ('{"t": 1', None), ("", "takt"), (js(t=0, e=0, g=0), "takt"))
+    for text, soll in faelle:
+        aus = B.KernAusfuehrer(fabrik)
+        Welt(aus, merker=text)  # 15:30, Beginn einer Viertelstunde: Mit lesbarem Merker löst der Takt aus
+        try:
+            a = aus.kern.schnappschuss(aus.kw, B.A.Ausloeser("takt"))
+            ist = a and a.id
+        except Exception as err:  # noqa: BLE001 – jeder Fehler ist hier der Fund
+            ist = repr(err)
+        ok += ist == soll
+        if ist != soll:
+            print(f"FEHLER Merker {text!r}: {ist}, erwartet {soll}")
+    print(f"{ok}/{len(faelle)} Merker mit und ohne gültiges JSON richtig")
+    return ok == len(faelle)
+
+
 def pruefen(laut=False):
     g = json.loads(GOLDEN.read_text(encoding="utf-8"))
     liste = {sz["name"]: sz for sz in szenarien()}
@@ -331,7 +350,7 @@ def pruefen(laut=False):
                     print(f"   erster Unterschied bei Eintrag {i}:\n     Kern      {x}\n     Blueprint {y}")
                     break
     print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch)")
-    return ok == gesamt
+    return merker_kaputt() and ok == gesamt
 
 
 if __name__ == "__main__":

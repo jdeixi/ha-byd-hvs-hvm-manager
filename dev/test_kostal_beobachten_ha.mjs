@@ -3,7 +3,8 @@
 // Kostal-Steuer-Entitäten eintragen, Stufe „Nur beobachten“, Akku-Modus „Laden aus Netz“, Logbuch lesen.
 //   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_kostal_beobachten_ha.mjs <Ordner>
 // Prüft: trockene Entitäten je Art (SMA hat eigene, beim Wechsel auf Kostal weg), Dialog schlägt sie vor, lehnt fremde Entitäten von 2.0 und „Aktiv“
-// ab; Logbuch „würde 1034 = −500 W schreiben“ samt Hinweis bei 1080 ≠ 2; von Hand gestellt dieselbe Zeile; Wechsel auf
+// ab; Logbuch „würde 1034 = −500 W, 1038 = 5227 W, 1040 = 5227 W schreiben“ (wie beim Steuern) samt Hinweis bei
+// 1080 ≠ 2; von Hand gestellt dieselbe Zeile; Wechsel auf
 // Fronius räumt die Verweise weg – und dass über den ganzen Test keine einzige Schreib-Anfrage am Nachbau ankam. Dazu:
 // Helfer genau wie die Karte (Liste AKS_HELPERS aus akku-steuerung-card.js), „Sanftes Netzladen“ auf „Aktiv“ bleibt
 // wirksam „beobachten“ (arbeitet mit dem trockenen Steuermodus), „Knöpfe“ auf „Aktiv“ bleibt „Aktiv“; keine Reparatur von
@@ -213,9 +214,12 @@ const steuerTexte = texte.filter((m) => m.includes("Nur beobachten"));
 check("Logbuch: würde Steuermodus auf „charge_from_grid“ – Kostal: würde 1034 = … schreiben",
   steuerTexte.some((m) => m.includes("„charge_from_grid“") && m.includes("Kostal: würde 1034 = ")), J(steuerTexte));
 const kostal = steuerTexte.filter((m) => m.includes("Kostal: "));
-check("zuletzt: Kostal: würde 1034 = −500 W schreiben, alle 10 s neu",
-  kostal.length > 0 && kostal[kostal.length - 1].includes("Kostal: würde 1034 = −500 W schreiben, alle 10 s neu"), J(kostal.slice(-1)));
-check("Logbuch: Hinweis „extern über Modbus“ (1080 = 0)", steuerTexte.some((m) => m.includes("1034 = −500 W") && m.includes("„extern über Modbus“")));
+check("zuletzt: Kostal: würde 1034 = −500 W, beide Grenzen offen schreiben, alle 15 s neu",
+  kostal.length > 0
+  && kostal[kostal.length - 1].includes(
+    "Kostal: würde 1034 = −500 W, 1038 = 5227 W, 1040 = 5227 W schreiben, alle 15 s neu"),
+  J(kostal.slice(-1)));
+check("Logbuch: Hinweis „Extern über Protokoll (Modbus TCP)“ (1080 = 0)", steuerTexte.some((m) => m.includes("1034 = −500 W") && m.includes("„Extern über Protokoll (Modbus TCP)“")));
 check("Logbuch: würde Netz-Ladeleistung auf „500…“", steuerTexte.some((m) => m.includes("Netz-Ladeleistung") && /„500(\.0)?“/.test(m)), J(steuerTexte));
 check("trockene Entitäten unberührt (auto, 0)", (await wert(SM)) === "auto" && Number(await wert(NL)) === 0, `${await wert(SM)} ${await wert(NL)}`);
 await dienst("byd_hvs", "nachbau_setzen", { werte: { soc: 61 } });
@@ -235,8 +239,9 @@ await dienst("number", "set_value", { entity_id: NE, value: 700 });
 await dienst("select", "select_option", { entity_id: SM, option: "discharge_to_grid" });
 await sleep(2000);
 texte = await logbuch(t2);
-check("von Hand: „Kostal: würde 1034 = 700 W schreiben … Stufe 3, nichts geschrieben“",
-  texte.some((m) => m.startsWith("Kostal: würde 1034 = 700 W schreiben, alle 10 s neu") && m.endsWith("Stufe 3, nichts geschrieben")), J(texte));
+check("von Hand: „Kostal: würde 1034 = 700 W … schreiben … Stufe 3, nichts geschrieben“",
+  texte.some((m) => m.startsWith("Kostal: würde 1034 = 700 W, 1038 = 5227 W, 1040 = 5227 W schreiben, alle 15 s neu")
+    && m.endsWith("Stufe 3, nichts geschrieben")), J(texte));
 check("von Hand: Zustand übernommen", (await wert(SM)) === "discharge_to_grid" && Number(await wert(NE)) === 700);
 await dienst("kostal_wr", "setzen", { werte: { 1080: ["u16", 2] } });
 await dienst("button", "press", { entity_id: await id("kostal_probe_knopf") });
@@ -245,8 +250,9 @@ t2 = await haJetzt();
 await dienst("select", "select_option", { entity_id: SM, option: "block_discharging" });
 await sleep(2000);
 texte = await logbuch(t2);
-check("1080 = 2: „Kostal: würde 1040 = 0 W schreiben“ ohne Hinweis",
-  texte.some((m) => m === "Kostal: würde 1040 = 0 W schreiben, alle 10 s neu – Stufe 3, nichts geschrieben"), J(texte));
+check("1080 = 2: „Kostal: würde 1038 = 5227 W, 1040 = 0 W schreiben“ ohne Hinweis",
+  texte.some((m) => m === "Kostal: würde 1038 = 5227 W, 1040 = 0 W schreiben, alle 15 s neu – Stufe 3, nichts geschrieben"),
+  J(texte));
 // „Alles zurücksetzen“, solange die Test-Auswahl von Hand auf „Entladen sperren“ steht: Am Wechselrichter weicht nichts ab
 await ha.callWS({ type: `${NEU}/zuruecksetzen`, starten: true });
 const zr = await bis(async () => { const z = await ha.callWS({ type: `${NEU}/zuruecksetzen` }); return z && z.phase !== "laeuft" ? z : null; }, 150000);

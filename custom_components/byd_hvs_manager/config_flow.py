@@ -26,11 +26,19 @@ from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, p
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from . import kostal_geraetetest as _KG
+from . import kostal_steuern as _KS
+from . import kostal_teil2 as _K2
 from . import sma_geraetetest as _SG
-from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_WARTEZEIT)
-from .const import (CONF_SMT_BESTAETIGT, CONF_SMT_ENTLADEN, CONF_SMT_ERLAUBT, CONF_SMT_NETZLADEN, CONF_SMT_RUECKFALL,
-                    CONF_SMT_SCHRITT)
-from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT, WR_PORT_DEFAULT,
+from . import sma_steuern as _MS
+from . import sprachen
+from . import steuern_kern as _SK
+from . import testergebnisse as _TE
+from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_HOCH, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_UI,
+                    CONF_KT_WARTEZEIT)
+from .const import (CONF_SMT_BESTAETIGT, CONF_SMT_ENTLADEN, CONF_SMT_ERLAUBT, CONF_SMT_HOCH, CONF_SMT_NETZLADEN,
+                    CONF_SMT_RUECKFALL, CONF_SMT_SCHRITT)
+from .const import (CONF_WR_ANLAGE, CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_GERAET_DEFAULT,
+                    WR_PORT_DEFAULT,
                     WR_LESEN_TYPEN, WR_TYP_FRONIUS, WR_TYP_KOSTAL, WR_TYP_SMA, WR_TYP_SUNGROW, WR_VORGABEN, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
                     PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
@@ -43,7 +51,7 @@ from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_
                     HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, LADESPERRE_OPTIONEN, LADESPERRE_PFLICHT_GEMEINSAM,
                     LADESPERRE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, LADE_BREMSE_PFLICHT_GEMEINSAM, LADE_BREMSE_ROLLEN,
                     NAME, POLL_DEFAULT, POLL_MAX, POLL_MIN, PORT_DEFAULT, SANFT_EINSTELLUNGEN, SANFT_PFLICHT_GEMEINSAM, SANFT_ROLLEN, CONF_NS_JE_TURM,
-                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AKTIV, STUFE_AUS,
+                    STEUER_OPTIONEN, STEUER_ROLLEN, STUFEN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN,
                     STUFE_DEFAULT, VOLLLADEN_EINSTELLUNGEN, VOLLLADEN_PFLICHT_GEMEINSAM, VOLLLADEN_PRUEFZEIT,
                     VOLLLADEN_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN, ZEITPLAN_PFLICHT_GEMEINSAM, ZEITPLAN_ROLLEN,
                     NETZZIEL_PFLICHT_GEMEINSAM, NETZZIEL_ROLLEN, NZ_PROGNOSE_MIN, LASTSPITZEN_PFLICHT_GEMEINSAM,
@@ -57,6 +65,11 @@ from .const import (CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, CONF_WR_TYP, WR_
                     WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
 
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
+_KT_UI_MAX = 40  # Zeichen
+_WR_STEUERN = {WR_TYP_KOSTAL: ("Kostal", _KS), WR_TYP_SMA: ("SMA", _MS)}  # Hersteller, die 2.0 steuern kann
+_WR_BEFEHLE = {_SK.LADEN: ("Laden aus Netz", "Charge from grid"), _SK.ENTLADEN: ("Entladen ins Netz", "Discharge to grid"),
+               _SK.ENTLADEN_SPERREN: ("Entladen sperren", "Block discharging"),
+               _SK.LADEN_SPERREN: ("Laden sperren", "Block charging")}  # wie die Auswahl „Speicher-Steuermodus“
 
 
 def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | None = None, archiv: str | None = None,
@@ -129,7 +142,7 @@ def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
 
 
 # Akku-Steuerung (Baustein 1): welche Entität in welchem Abschnitt, mit welchem Filter. Gibt es die trockenen Entitäten
-# eines Übersetzers von 2.0 (Kostal/SMA, Stufe 3 – schreiben nie; uebersetzer.py), bietet die Auswahl nur sie an.
+# eines Übersetzers von 2.0 (Kostal/SMA; uebersetzer.py), bietet die Auswahl nur sie an.
 _ST_WR = {"st_steuermodus": ("select", "fronius_modbus"), "st_netz_laden": ("number", "fronius_modbus"),
           "st_netz_entladen": ("number", "fronius_modbus"), "st_soc": ("sensor", None)}
 _ST_ROLLE = {opt: r for r, opt in wr_lesen.ROLLE_OPTION.items()}  # st_steuermodus → steuermodus …
@@ -157,6 +170,20 @@ def _steuer_eigene(hass, entry: ConfigEntry, neu: dict[str, Any]) -> tuple[str |
             return "steuer_fremd", trocken
         trocken = True
     return None, trocken
+
+
+def _alle_eigen(hass, entry: ConfigEntry, neu: dict[str, Any]) -> bool:
+    """Zeigen alle drei Steuer-Entitäten auf die von 2.0? Nur dann schreibt die Akku-Steuerung."""
+    eigene = _trockene(hass, entry)
+    return all(eigene.get(opt) and neu.get(opt) == eigene[opt] for opt in _ST_ROLLE)
+
+
+def _nur_beobachten(data: dict[str, Any]) -> None:
+    """Eine gespeicherte Stufe „Aktiv“ der Akku-Steuerung soll nicht von allein zu echtem Steuern werden."""
+    if data.get(CONF_STEUER_STUFE) == STUFE_AKTIV:
+        data[CONF_STEUER_STUFE] = STUFE_BEOBACHTEN
+
+
 _ST_HELFER = {"st_modus": "input_select", "st_leistung": "input_number", "st_ziel": "input_number", "st_dauer": "input_number",
               "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean",
               "st_handbetrieb": "input_datetime"}
@@ -786,6 +813,7 @@ class FroniusBatteryManagerConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_umzug2()
         if user_input is None and not self._ohne_umzug and umzug.alt_eintrag(self.hass) is not None:
             return await self.async_step_umzug()
+        await self.hass.async_add_executor_job(sprachen.laden, self.hass.config.language)  # lädt sonst erst der Eintrag
         errors: dict[str, str] = {}
         if user_input is not None:
             user_input = _bms_zahl(user_input)
@@ -865,14 +893,18 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return altbestand.vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        # Texte aus dem Code: Läuft der Eintrag nicht (Fehler beim Einrichten), hat sie noch niemand geladen
+        await self.hass.async_add_executor_job(sprachen.laden, self.hass.config.language)
         menue = ["allgemein", "warnungen", "steuerung", "laden_halten", "bremsen", "vollladen", "netzladen_sanft",
                  "zeitplan", "preisladen", "netzziel", "lastspitzen", "reserve", "winter", "kalibrierhilfe", "ausgleich",
                  "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
+        if self._wr_typ() in _WR_STEUERN:  # kommt nach dem Gerätetest: Ohne ihn darf 2.0 nichts
+            menue.insert(menue.index("wechselrichter") + 1, "wr_steuern")
         if self._kostal():  # Kostal-Gerätetest (Stufe 4, Z-079) nur mit Kostal und Adresse
             menue.insert(menue.index("wechselrichter") + 1, "kostal_geraetetest")
         elif self._wr_typ() == WR_TYP_SMA:  # SMA-Gerätetest (Stufe 4) nur mit SMA und Adresse
             menue.insert(menue.index("wechselrichter") + 1, "sma_geraetetest")
-        return self.async_show_menu(step_id="init", menu_options=menue)
+        return self.async_show_menu(step_id="init", menu_options=menue, description_placeholders={"wr": self._wr_name()})
 
     def _wr_typ(self) -> str | None:
         """Art des Wechselrichters, wenn eine Adresse eingetragen ist (SMA, Kostal, Sungrow), sonst None."""
@@ -882,45 +914,123 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
     def _kostal(self) -> bool:
         return self._wr_typ() == WR_TYP_KOSTAL
 
+    def _wr_name(self) -> str:
+        return _WR_STEUERN.get(self._wr_typ(), ("–",))[0]
+
+    def _steuer_freigabe(self, options: dict[str, Any]) -> _SK.Freigabe | None:
+        """Was 2.0 mit diesen Einstellungen am Wechselrichter dürfte; None ohne Kostal oder SMA mit Adresse."""
+        if (typ := self._wr_typ()) not in _WR_STEUERN:
+            return None
+        wr = getattr(getattr(self._entry, "runtime_data", None), "wr", None)
+        if wr is None or not wr.ist(typ):  # lädt gerade: wie ohne Lese-Probe
+            return _WR_STEUERN[typ][1].freigabe(options, None, {}, None)
+        return _WR_STEUERN[typ][1].freigabe(options, wr.probe, wr.speicher.daten if wr.speicher else {}, wr.rahmen())
+
+    def _steuern_stand(self) -> dict[str, str]:
+        """Platzhalter des Dialogs „{wr} steuern“. Gerechnet, als wären alle Häkchen gesetzt: Die sieht man dort selbst, und
+        ein fehlendes verdeckte, was der Gerätetest noch zeigen muss."""
+        sp = sprache(self.hass.config.language)
+        nichts = sprachen.satz(("nichts", "nothing"), __name__, sp)
+        frei = self._steuer_freigabe({**self._entry.options,
+                                      **dict.fromkeys((_SK.OPT_ERLAUBT, _SK.OPT_ALLEIN, _SK.OPT_NETZ), True)})
+        if frei is None:
+            return {"wr": self._wr_name(), "belegt": nichts, "hoechstens": "–", "fehlt": nichts}
+        kern = _WR_STEUERN[self._wr_typ()][1]
+        fehlt = [kern.text(g, sp) for g in frei.gruende if g != "kein_befehl"]  # der verweist nur hierher
+        if not {"modell", "test_fehlt"} & set(frei.gruende):  # sonst sagt der eine Grund alles
+            je_grund: dict[str, list[str]] = {}
+            for modus in _WR_BEFEHLE:
+                if modus in frei.gesperrt:
+                    je_grund.setdefault(frei.gesperrt[modus], []).append(sprachen.satz(_WR_BEFEHLE[modus], __name__, sp))
+            fehlt += [f"**{', '.join(namen)}:** {kern.text(g, sp)}" for g, namen in je_grund.items()]
+        erlaubt = [(sprachen.satz(_WR_BEFEHLE[m], __name__, sp), frei.befehle[m]) for m in _WR_BEFEHLE if m in frei.befehle]
+        return {"wr": self._wr_name(), "belegt": ", ".join(name for name, _ in erlaubt) or nichts,
+                "hoechstens": ", ".join(f"{name} {w} W" for name, w in erlaubt if w) or "–",
+                "fehlt": "\n".join(f"- {x}" for x in fehlt) or nichts}
+
+    async def async_step_wr_steuern(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Darf 2.0 diesen Kostal oder SMA steuern? Speichern geht auch, solange der Gerätetest fehlt; dann lehnt 2.0 jeden
+        Befehl ab, und der Sensor sagt, warum."""
+        o = self._entry.options
+        typ = self._wr_typ()
+        felder = (_SK.OPT_ERLAUBT, _SK.OPT_ALLEIN, *((_SK.OPT_NETZ,) if typ == WR_TYP_KOSTAL else ()))
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            neu = {k: bool(user_input.get(k)) for k in felder}
+            if typ not in _WR_STEUERN:
+                errors["base"] = "wr_steuern_nur"
+            elif neu[_SK.OPT_ERLAUBT] != neu[_SK.OPT_ALLEIN]:
+                errors["base"] = "beide_haekchen"
+            else:
+                data = {**o, **neu}
+                if neu[_SK.OPT_ERLAUBT] != (o.get(_SK.OPT_ERLAUBT) is True):
+                    _nur_beobachten(data)
+                return self.async_create_entry(data=data)
+        cur = user_input if user_input is not None else o
+        return self.async_show_form(
+            step_id="wr_steuern", errors=errors, description_placeholders=self._steuern_stand(),
+            data_schema=vol.Schema({vol.Required(k, default=bool(cur.get(k))): BooleanSelector() for k in felder}))
+
     async def async_step_kostal_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): erlauben, bestätigen, Wartezeit, Netzladen, Dauer je Schritt.
-        Erst mit beiden Häkchen und der Wartezeit legt 2.0 die Knöpfe „starten“/„abbrechen“ und den Sensor an. Geschrieben
-        wird nur, wenn jemand „starten“ drückt."""
+        """Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): erlauben, bestätigen, Version der Oberfläche, Wartezeit,
+        Netzladen, Dauer je Schritt. Erst mit beiden Häkchen und der Wartezeit legt 2.0 die Knöpfe „starten“/„abbrechen“ und
+        den Sensor an. Geschrieben wird nur, wenn jemand „starten“ drückt."""
         o = self._entry.options
         errors: dict[str, str] = {}
         if user_input is not None:
             erlaubt = bool(user_input.get(CONF_KT_ERLAUBT))
             warte = user_input.get(CONF_KT_WARTEZEIT)
+            ui = str(user_input.get(CONF_KT_UI) or "").strip()
             if not self._kostal():
                 errors["base"] = "kt_nicht_kostal"
             elif erlaubt and not user_input.get(CONF_KT_BESTAETIGT):
                 errors[CONF_KT_BESTAETIGT] = "kt_bestaetigen"
             elif erlaubt and warte in (None, ""):
                 errors[CONF_KT_WARTEZEIT] = "kt_wartezeit"
+            elif len(ui) > _KT_UI_MAX or (erlaubt and _TE.rahmen_kostal(None, ui, None).ui is None):  # keine Ziffer darin
+                errors[CONF_KT_UI] = "kt_ui"
             else:
                 data = {**o, CONF_KT_ERLAUBT: erlaubt, CONF_KT_BESTAETIGT: bool(user_input.get(CONF_KT_BESTAETIGT)),
                         CONF_KT_NETZLADEN: bool(user_input.get(CONF_KT_NETZLADEN)),
+                        CONF_KT_HOCH: bool(user_input.get(CONF_KT_HOCH)),
                         CONF_KT_SCHRITT: int(user_input.get(CONF_KT_SCHRITT) or _KG.SCHRITT_S)}
                 if warte in (None, ""):
                     data.pop(CONF_KT_WARTEZEIT, None)
                 else:
                     data[CONF_KT_WARTEZEIT] = int(warte)
+                if ui:
+                    data[CONF_KT_UI] = ui
+                else:
+                    data.pop(CONF_KT_UI, None)
                 return self.async_create_entry(data=data)
         cur = user_input if user_input is not None else o
         warte_vorschlag = cur.get(CONF_KT_WARTEZEIT)
         schema = vol.Schema({
             vol.Required(CONF_KT_ERLAUBT, default=bool(cur.get(CONF_KT_ERLAUBT))): BooleanSelector(),
             vol.Required(CONF_KT_BESTAETIGT, default=bool(cur.get(CONF_KT_BESTAETIGT))): BooleanSelector(),
+            vol.Optional(CONF_KT_UI, description={"suggested_value": str(cur.get(CONF_KT_UI) or "")}): TextSelector(),
             vol.Optional(CONF_KT_WARTEZEIT, description={"suggested_value": warte_vorschlag}
                          if warte_vorschlag not in (None, "") else {}): NumberSelector(NumberSelectorConfig(
                              min=_KG.WARTEZEIT_MIN_S, max=_KG.WARTEZEIT_MAX_S, step=1, unit_of_measurement="s",
                              mode=NumberSelectorMode.BOX)),
             vol.Required(CONF_KT_NETZLADEN, default=bool(cur.get(CONF_KT_NETZLADEN))): BooleanSelector(),
+            vol.Required(CONF_KT_HOCH, default=bool(cur.get(CONF_KT_HOCH))): BooleanSelector(),
             vol.Required(CONF_KT_SCHRITT, default=int(cur.get(CONF_KT_SCHRITT) or _KG.SCHRITT_S)): NumberSelector(
                 NumberSelectorConfig(min=_KG.SCHRITT_MIN_S, max=_KG.SCHRITT_MAX_S, step=10, unit_of_measurement="s",
                                      mode=NumberSelectorMode.BOX)),
         })
-        return self.async_show_form(step_id="kostal_geraetetest", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="kostal_geraetetest", data_schema=schema, errors=errors,
+                                    description_placeholders={"soc_min": self._kostal_soc_min()})
+
+    def _kostal_soc_min(self) -> str:
+        """Ladestand, den Teil 2 braucht: Mindest-Ladestand (1042) aus der letzten Lese-Probe + 10."""
+        wr = getattr(getattr(self._entry, "runtime_data", None), "wr", None)
+        if wr is not None and wr.probe and wr.ist(WR_TYP_KOSTAL):
+            min_soc = wr.art.sensoren(wr.probe["werte"]).get("min_soc")  # leer, solange die Wortfolge nicht bestätigt ist
+            if min_soc is not None:
+                return f"{min_soc + _K2.START_ABSTAND:g}"
+        return sprachen.satz(("Mindest-Ladestand + {abstand}", "minimum state of charge + {abstand}"), __name__,
+                             sprache(self.hass.config.language)).format(abstand=_K2.START_ABSTAND)
 
     async def async_step_sma_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """SMA-Gerätetest (Stufe 4 des Testplans): erlauben, bestätigen, Netzladen, Entladen ins Netz, Rückfallzeit, Dauer je
@@ -940,6 +1050,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     **o, CONF_SMT_ERLAUBT: erlaubt, CONF_SMT_BESTAETIGT: erlaubt,
                     CONF_SMT_NETZLADEN: bool(user_input.get(CONF_SMT_NETZLADEN)),
                     CONF_SMT_ENTLADEN: bool(user_input.get(CONF_SMT_ENTLADEN)),
+                    CONF_SMT_HOCH: bool(user_input.get(CONF_SMT_HOCH)),
                     CONF_SMT_RUECKFALL: int(user_input.get(CONF_SMT_RUECKFALL) or _SG.RUECKFALL_S),
                     CONF_SMT_SCHRITT: int(user_input.get(CONF_SMT_SCHRITT) or _SG.SCHRITT_S)})
         cur = user_input if user_input is not None else o
@@ -949,7 +1060,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                                                        mode=NumberSelectorMode.BOX))
         schema = vol.Schema({
             **{vol.Required(k, default=bool(cur.get(k))): BooleanSelector()
-               for k in (CONF_SMT_ERLAUBT, CONF_SMT_BESTAETIGT, CONF_SMT_NETZLADEN, CONF_SMT_ENTLADEN)},
+               for k in (CONF_SMT_ERLAUBT, CONF_SMT_BESTAETIGT, CONF_SMT_NETZLADEN, CONF_SMT_HOCH, CONF_SMT_ENTLADEN)},
             vol.Required(CONF_SMT_RUECKFALL, default=int(cur.get(CONF_SMT_RUECKFALL) or _SG.RUECKFALL_S)):
                 sekunden(_SG.RUECKFALL_MIN_S, _SG.RUECKFALL_MAX_S),
             vol.Required(CONF_SMT_SCHRITT, default=int(cur.get(CONF_SMT_SCHRITT) or _SG.SCHRITT_S)):
@@ -958,10 +1069,10 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="sma_geraetetest", data_schema=schema, errors=errors)
 
     async def async_step_wechselrichter(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Wechselrichter (Z-069, Z-071, Z-072): Fronius wie bisher, oder SMA, Kostal bzw. Sungrow nur lesen (Probe und Werte, nie
-        schreiben). Port und Gerät: steht in einem Feld der Standardwert eines anderen Herstellers (etwa 502 oder 3 nach der
-        Wahl „Kostal“), nimmt 2.0 den des gewählten (Kostal 1502 bzw. 71) – sonst stünde nach dem Speichern „keine
-        Verbindung“."""
+        """Wechselrichter (Z-069, Z-071, Z-072): Fronius wie bisher, oder SMA, Kostal bzw. Sungrow lesen (Probe und Werte).
+        Schreiben erlauben erst eigene Dialoge (Gerätetest, Steuern). Port und Gerät: steht in einem Feld der Standardwert
+        eines anderen Herstellers (etwa 502 oder 3 nach der Wahl „Kostal“), nimmt 2.0 den des gewählten (Kostal 1502 bzw.
+        71) – sonst stünde nach dem Speichern „keine Verbindung“."""
         o = self._entry.options
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -981,6 +1092,10 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 data = {**o, CONF_WR_TYP: typ, CONF_WR_HOST: host, CONF_WR_PORT: port, CONF_WR_GERAET: geraet}
                 if not host:
                     data.pop(CONF_WR_HOST, None)
+                if (anlage := wr_lesen.anlage(dict(o), data)) is None:
+                    data.pop(CONF_WR_ANLAGE, None)
+                else:
+                    data[CONF_WR_ANLAGE] = anlage
                 # Trockene Steuer-Entitäten einer anderen Art fallen beim Neustart weg: dann auch aus der Akku-Steuerung
                 neu_typ = typ if typ in WR_LESEN_TYPEN and host else None
                 if neu_typ != WR_TYP_KOSTAL:  # Gerätetest (Z-079) gilt nur für diesen Kostal: neu erlauben, wenn er wiederkommt
@@ -989,6 +1104,11 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 if neu_typ != WR_TYP_SMA:  # genauso beim SMA
                     data.pop(CONF_SMT_ERLAUBT, None)
                     data.pop(CONF_SMT_BESTAETIGT, None)
+                if wr_lesen.einstellungen(data) != wr_lesen.einstellungen(dict(o)):  # Steuern gilt nur für dieses Gerät
+                    if data.pop(_SK.OPT_ERLAUBT, None):
+                        _nur_beobachten(data)
+                    data.pop(_SK.OPT_ALLEIN, None)
+                    data.pop(_SK.OPT_NETZ, None)
                 bleiben = wr_lesen.unique_ids(self._entry.entry_id, neu_typ) if neu_typ else set()
                 reg = er.async_get(self.hass)
                 for opt in _ST_ROLLE:
@@ -1020,7 +1140,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         sp = sprache(self.hass.config.language)
         k1 = befehle.karten_1x(self.hass)  # Lader von 1.x im Browser gesehen (Z-007)
         if k1:
-            k1 = (k1["paket"], dt_util.as_local(k1["zeit"]).strftime("%d.%m.%Y %H:%M" if sp == "de" else "%Y-%m-%d %H:%M"))
+            k1 = (k1["paket"], dt_util.as_local(k1["zeit"]).strftime(
+                sprachen.satz(("%d.%m.%Y %H:%M", "%Y-%m-%d %H:%M"), __name__, sp)))
         kopie = await self.hass.async_add_executor_job(karten.version)
         text = aufraeumen.text(funktionen, liste, sp, k1, kopie)
         return self.async_show_menu(step_id="aufraeumen", menu_options=["init"], description_placeholders={"liste": text})
@@ -1542,18 +1663,22 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben = self._vorgaben("steuerung")
+        frei = self._steuer_freigabe(dict(o))
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
                 neu[opt] = str(neu.get(opt) or "").strip()
             fremd, trocken = _steuer_eigene(self.hass, self._entry, neu)
+            eigene_aktiv = trocken and neu.get(CONF_STEUER_STUFE) == STUFE_AKTIV
             if neu.get(CONF_STEUER_STUFE) != STUFE_AUS and any(  # wie steuerung.rollen(): leer = Vorgabe
                     pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in STEUER_ROLLEN.items()):
                 errors["base"] = "steuer_unvollstaendig"
             elif fremd:
                 errors["base"] = fremd
-            elif trocken and neu.get(CONF_STEUER_STUFE) == STUFE_AKTIV:
-                errors["base"] = "steuer_trocken_aktiv"  # Stufe 3: der Übersetzer schreibt nie
+            elif eigene_aktiv and not (frei and frei.frei):
+                errors["base"] = "steuer_trocken_aktiv"
+            elif eigene_aktiv and not _alle_eigen(self.hass, self._entry, neu):
+                errors["base"] = "steuer_gemischt"  # die Steuerung bliebe beim Beobachten
             else:
                 data = {**o, **neu}
                 for opt in (*STEUER_ROLLEN, CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT):
@@ -1564,7 +1689,14 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="steuerung", data_schema=_steuer_schema(self.hass, {**o, **_flach(user_input)} if user_input else dict(o),
                                                             vorgaben, _trockene(self.hass, self._entry)),
-            errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–"})
+            errors=errors, description_placeholders={
+                "alte": ", ".join(alte) if alte else "–", "gruende": self._steuer_gruende(frei)})
+
+    def _steuer_gruende(self, frei: _SK.Freigabe | None) -> str:
+        if frei is None or frei.frei:
+            return ""
+        sp = sprache(self.hass.config.language)
+        return " ".join(_WR_STEUERN[self._wr_typ()][1].text(g, sp) for g in frei.gruende)
 
     async def async_step_warnungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         o = self._entry.options
@@ -1603,7 +1735,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     if c.get("fehler"):
                         errors["base"], ph["fehler"] = "energy_error", c["fehler"]
                     elif not c.get("ok"):
-                        fmt = lambda x: "–" if x is None else f"{x:.2f}".replace(".", ",")  # noqa: E731
+                        punkt = "," if sprachen.komma(self.hass.config.language) else "."
+                        fmt = lambda x: "–" if x is None else f"{x:.2f}".replace(".", punkt)  # noqa: E731
                         errors["base"] = "energy_bad"
                         ph.update(ein=fmt(c["in"]), eout=fmt(c["out"]), tage=str(c["tage"]),
                                   falsch=" / ".join(fmt(x) for x in c["falsch"]))

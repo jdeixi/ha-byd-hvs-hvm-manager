@@ -12,6 +12,9 @@ nicht; ``tests/test_sma_lesen.py`` prüft das. Gelesen werden nur die Register a
 Leistungsvorgabe) nur aus der Recherche vom 16.12., 30059 (Firmware) ohne geprüfte Quelle – liefert das Gerät sie nicht,
 steht das als „nicht lesbar“ im Ergebnis, die Probe besteht trotzdem. Die Quellen widersprechen sich, ob 30845 und 30053
 mit 03 oder 04 zu lesen sind; darum versucht die Probe 04, wenn 03 abgelehnt wird.
+Zuletzt liest die Probe drei Register nur zur Ansicht (``ZUSATZ``): 40073 und 40723 (untere Entladegrenze und Notstromreserve
+in %, Einstellungen im Speicher des Wechselrichters, die 2.0 nie schreibt) und 30217 (laut Foren das Netzrelais,
+unbestätigt). Was dort schiefgeht, ändert das Ergebnis der Probe nie.
 
 **NaN:** SMA meldet „kein Wert“ mit festen Mustern (U32 ``0xFFFFFFFF``, Aufzählung ``0x00FFFFFD``, S32 ``0x80000000``).
 Die gelten als „nicht lesbar“, nie als 0.
@@ -32,7 +35,8 @@ ABSTAND_S = 0.5  # Pause nach jeder Anfrage
 ZEIT_S = 5.0  # Verbindung aufbauen, Antwort abwarten
 
 # Name: (Register, Typ, Faktor). Typ: "u32", "s32", "enum" (U32 mit eigenem NaN), "roh" (U32 unverändert, z. B. Firmware)
-# Reihenfolge = Reihenfolge der Probe: zuerst, was für „bestanden“ zählt, zuletzt die Register mit unsicherer Quelle
+# Reihenfolge = Reihenfolge der Probe: zuerst, was für „bestanden“ zählt, dann die Register mit unsicherer Quelle, ganz
+# hinten ``ZUSATZ``
 REGISTER: dict[str, tuple[int, str, float]] = {
     "soc": (30845, "u32", 1),
     "laden_w": (31393, "u32", 1),
@@ -46,7 +50,11 @@ REGISTER: dict[str, tuple[int, str, float]] = {
     "rueckfall_art": (41193, "enum", 1),
     "rueckfall_zeit_s": (41195, "u32", 1),
     "firmware": (30059, "roh", 1),
+    "untergrenze": (40073, "u32", 1),
+    "reserve": (40723, "u32", 1),
+    "netzrelais": (30217, "enum", 1),
 }
+ZUSATZ = ("untergrenze", "reserve", "netzrelais")  # nur zur Ansicht: Ein Fehler dabei ist nur „nicht lesbar“
 PROBE = tuple(REGISTER)  # alles, in dieser Reihenfolge
 MAX_STUMM = 3  # so viele Register ohne Antwort, solange noch nichts gelesen ist: das Gerät gilt als stumm
 MESSEN = ("soc", "laden_w", "entladen_w", "ac_w")  # laufend
@@ -139,21 +147,36 @@ class Leser:
         return dekodieren(await self.lesen(reg, funktion=funktion), typ, faktor)
 
 
+class Unlesbar(str):
+    """Ein Register ohne Wert, so wie es im Attribut „nicht_lesbar“ und in der Diagnose steht: „soc: Ausnahme 2“. Was daraus
+    folgt, hängt an ``name`` und ``stumm`` (es gab gar keine Antwort), nie am Text."""
+
+    name: str = ""
+    stumm: bool = False
+
+
+def _unlesbar(name: str, warum: str, stumm: bool = False) -> Unlesbar:
+    u = Unlesbar(f"{name}: {warum}")
+    u.name, u.stumm = name, stumm
+    return u
+
+
 async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], funktion_04: bool = False,
                     funktionen: dict[str, int] | None = None,
                     wert: Callable[[Leser, str, int], Awaitable[Any]] | None = None,
-                    **kw: Any) -> tuple[dict[str, Any], list[str], str | None, dict[str, int]]:
+                    **kw: Any) -> tuple[dict[str, Any], list[Unlesbar], str | None, dict[str, int]]:
     """``namen`` lesen, danach die Verbindung schließen. → (Werte, nicht lesbar, Fehler-Code oder None, Register mit 04).
 
     - ``funktionen``: Register, die mit 04 zu lesen sind (aus der Probe), sonst 03.
     - ``funktion_04``: lehnt das Gerät 03 für ein Register ab, einmal mit 04 versuchen (nur die Probe).
     - ``wert``: eigene Lese-Funktion (Leser, Name, Funktion) → Wert oder None, z. B. für Kostal (Z-071); ohne: SMA.
-    - Antwortet ein einzelnes Register nicht, steht es als „keine Antwort“ in der Liste; danach neu verbinden (eine
-      späte Antwort käme sonst bei der nächsten Anfrage an) und weiterlesen. Antworten die ersten ``MAX_STUMM`` Register
+    - Antwortet ein einzelnes Register nicht, steht es als ``stumm`` in der Liste; danach neu verbinden (eine späte
+      Antwort käme sonst bei der nächsten Anfrage an) und weiterlesen. Antworten die ersten ``MAX_STUMM`` Register
       gar nicht, gilt das Gerät als stumm.
+    - Bricht die Verbindung erst bei ``ZUSATZ`` ab (nur SMA), ist das kein Fehler: Der Rest gilt als nicht lesbar.
     Fehlertexte enthalten nie die Adresse (Diagnose)."""
     werte: dict[str, Any] = {}
-    fehlt: list[str] = []
+    fehlt: list[Unlesbar] = []
     mit_04: dict[str, int] = {}
     vorgabe = funktionen or {}
     offen = list(namen)
@@ -169,16 +192,16 @@ async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], f
                             v = await (wert(leser, name, fc) if wert else leser.wert(name, funktion=fc))
                         except Ausnahme as a:
                             if not (funktion_04 and fc == 3):
-                                fehlt.append(f"{name}: Ausnahme {a.code}")
+                                fehlt.append(_unlesbar(name, f"Ausnahme {a.code}"))
                                 continue
                             try:
                                 v = await (wert(leser, name, 4) if wert else leser.wert(name, funktion=4))
                             except Ausnahme as a4:
-                                fehlt.append(f"{name}: Ausnahme {a.code}/{a4.code}")
+                                fehlt.append(_unlesbar(name, f"Ausnahme {a.code}/{a4.code}"))
                                 continue
                             fc = 4
                     except asyncio.TimeoutError:
-                        fehlt.append(f"{name}: keine Antwort")
+                        fehlt.append(_unlesbar(name, "keine Antwort", stumm=True))
                         stumm += 1
                         if not werte and stumm >= MAX_STUMM:
                             return werte, fehlt, "zeitueberschreitung", mit_04
@@ -186,18 +209,22 @@ async def durchgang(host: str, port: int, geraet: int, namen: tuple[str, ...], f
                     if fc == 4:
                         mit_04[name] = 4
                     if v is None:
-                        fehlt.append(f"{name}: NaN")
+                        fehlt.append(_unlesbar(name, "NaN"))
                     else:
                         werte[name] = v
     except asyncio.TimeoutError:  # Verbindung kam nicht zustande
-        return werte, fehlt, "zeitueberschreitung", mit_04
+        fehler = "zeitueberschreitung"
     except ModbusFehler:
-        return werte, fehlt, "antwort_passt_nicht", mit_04
+        fehler = "antwort_passt_nicht"
     except (OSError, asyncio.IncompleteReadError):
-        return werte, fehlt, "keine_verbindung", mit_04
-    if not werte and stumm:
-        return werte, fehlt, "zeitueberschreitung", mit_04
-    return werte, fehlt, None, mit_04
+        fehler = "keine_verbindung"
+    else:
+        return werte, fehlt, "zeitueberschreitung" if not werte and stumm else None, mit_04
+    if wert is None and werte:
+        rest = [n for n in namen if n not in werte and n not in {f.name for f in fehlt}]
+        if rest and set(rest) <= set(ZUSATZ):
+            return werte, [*fehlt, *(_unlesbar(n, fehler) for n in rest)], None, mit_04
+    return werte, fehlt, fehler, mit_04
 
 
 def firmware_text(roh: int) -> str | None:

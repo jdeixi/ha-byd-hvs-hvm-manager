@@ -51,6 +51,7 @@ from .ablauf import (
     zahl,
 )
 from .lastspitzen_kern import _json, _nativ
+from .sprachen import komma, logsprache, texte
 
 AUTOMATIK = "Automatik"
 AUS, BEOBACHTEN, AKTIV = "Aus", "Nur beobachten", "Aktiv"  # Werte des Helfers „Stufe der Lade-Grenze“ (auch englisch)
@@ -158,8 +159,9 @@ class LadeGrenze:
     def __init__(self, rollen: LadeGrenzeRollen, einstellungen: LadeGrenzeEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or LadeGrenzeEinstellungen()
-        self.de = self.e.sprache == "de"
-        self.t = TEXTE["de" if self.de else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
+        self.komma = komma(logsprache(self.e.sprache))  # Leistungen stehen nur im Logbuch
 
     def ausloeser(self) -> list:
         r = self.r
@@ -200,12 +202,12 @@ class LadeGrenze:
     def _kw(self, watt: Any) -> str:
         """``((x / 1000) | round(1) | string)`` mit Komma (deutsch) bzw. ohne „.0“ (englisch)."""
         s = str(round(float(watt) / 1000, 1))
-        return s.replace(".", ",").replace(",0", "") if self.de else s.replace(".0", "")
+        return s.replace(".", ",").replace(",0", "") if self.komma else s.replace(".0", "")
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
-        r, e, t = self.r, self.e, self.t
+        r, e, t = self.r, self.e, self.tl
         stufe, merker = a.daten if a.daten is not None else (_nativ(self._st(w, r.stufe)), {})
         st = lambda x: self._st(w, x)  # noqa: E731
         zahl_jetzt = lambda: zahl(st(r.pv_grenze), -1)  # noqa: E731
@@ -280,13 +282,13 @@ class LadeGrenze:
                 if e.skript:
                     yield Aufruf(e.skript)
             else:
-                text = t["auto_nein"].format(opt=e.opt_auto, ist=w.zustand(r.steuermodus))
+                text, log_text = (x["auto_nein"].format(opt=e.opt_auto, ist=w.zustand(r.steuermodus)) for x in (self.t, t))
                 yield Aufruf("input_text.set_value", r.merker,
                              {"value": _json({**merker, "s": "an", "f": jetzt if warnen else m_f})})
                 # Logbuch und Meldung höchstens alle 30 Minuten (der nächste Takt versucht es still wieder)
                 if warnen:
-                    yield Logbuch(t["log"], text, r.stufe)
-                    yield Meldung("", t["titel"], text)
+                    yield Logbuch(t["log"], log_text, r.stufe)
+                    yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
             return
 
         # 3) Eigene Grenze steht: Leerlauf merken (für „lädt nicht mehr“) und die Zahl nachprüfen (± 60 W)
@@ -369,12 +371,13 @@ class LadeGrenze:
                 if w.zustand(r.steuermodus) == e.opt_pv_grenze or i >= 3:
                     break
             if w.zustand(r.steuermodus) != e.opt_pv_grenze:
-                text = t["pv_nein"].format(opt=e.opt_pv_grenze, ist=w.zustand(r.steuermodus))
+                text, log_text = (x["pv_nein"].format(opt=e.opt_pv_grenze, ist=w.zustand(r.steuermodus))
+                                  for x in (self.t, t))
                 wert = _json({"f": jetzt if warnen else m_f}) if (warnen or m_f > 0) else ""
                 yield Aufruf("input_text.set_value", r.merker, {"value": wert})
                 if warnen:
-                    yield Logbuch(t["log"], text, r.stufe)
-                    yield Meldung("", t["titel"], text)
+                    yield Logbuch(t["log"], log_text, r.stufe)
+                    yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
                 return  # Steuermodus ließ sich nicht stellen
             # fronius_modbus setzt beim Wählen die Begrenzung auf das Maximum und lässt die Zahl erst danach zu
             yield Warte(lambda: ist_zahl(w.zustand(r.pv_grenze)), 10)

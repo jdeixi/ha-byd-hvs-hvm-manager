@@ -35,6 +35,7 @@ from typing import Any
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, runden, zahl, zeit_text
 from .laden_halten_kern import WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Stufe Zeitplan“ (auch englisch)
 AUTOMATIK = "Automatik"
@@ -142,7 +143,8 @@ class Zeitplan:
     def __init__(self, rollen: ZeitplanRollen, einstellungen: ZeitplanEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or ZeitplanEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 1)]
@@ -209,7 +211,7 @@ class Zeitplan:
         return x and last > 0 and w.zustand(r.voll_stufe) == AKTIV
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         s = a.daten if isinstance(a.daten, Schnappschuss) else self.schnappschuss(w, a).daten
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         jetzt = int(w.jetzt().timestamp())

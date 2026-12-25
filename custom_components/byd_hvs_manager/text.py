@@ -19,7 +19,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import PREISLADEN_MERKER_ID
-from .entity import device_info
+from .entity import IdMixin, device_info
 from .preisladen_kern import merker_lesen
 
 
@@ -35,7 +35,7 @@ def _zeit(ts: Any) -> str | None:
     return datetime.fromtimestamp(x, timezone.utc).isoformat() if x > 0 else None
 
 
-class PreisladenMerker(TextEntity, RestoreEntity):
+class PreisladenMerker(IdMixin, TextEntity, RestoreEntity):
     """Stand von „Netzladen nach Strompreis“ als JSON (schreibt nur der Ablauf)."""
 
     _attr_has_entity_name = True

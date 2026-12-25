@@ -43,6 +43,7 @@ import copy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
+import json
 import logging
 import os
 from pathlib import Path
@@ -54,19 +55,21 @@ from aiohttp import web
 
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import EVENT_CORE_CONFIG_UPDATE, EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
-               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, umzug, wr_lesen)
+               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, sprachen, umzug, wr_lesen, wr_steuern)
 from . import tuerme
+from .meldetexte import Meldetext, als_json, aus_fehler, aus_json, in_sprache, mit_art, verbinden
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
                     BMS_DB_NEW, BMS_DB_OLD, BMS_DEFAULT, BMS_PAGES, BMS_RETRY_MIN, BMS_SERVICE, BMSLOG_FILE,
                     BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS, BYD_PREFIX, CONF_BMS_SOURCE, CONF_ENERGY_IN,
@@ -80,6 +83,7 @@ from .lade_bremse import LadeBremseTreiber
 from .lade_grenze import LadeGrenzeTreiber
 from .ladesperre import LadesperreTreiber
 from .steuerung import Steuerung
+from .testspeicher import async_testspeicher
 from .treiber import Verbund
 from .netzladen_sanft import SanftTreiber
 from .netzziel import NetzzielTreiber
@@ -102,6 +106,12 @@ PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SELECT, Platform.SENSOR,
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)  # nur über die Oberfläche; async_setup meldet die Befehle an
 _ARCHIV_NAME = re.compile(r"(index|\d{8})\.json")
 _VIEWS = f"{DOMAIN}_views"
+_IMPORT_FEHLER = {
+    "belegt": ("Das Tagesarchiv wird gerade geschrieben. Bitte gleich noch einmal versuchen.",
+               "The daily archive is being written right now. Please try again in a moment."),
+    "index": ("Die Datei index.json im Tagesarchiv ist nicht lesbar.",
+              "The file index.json in the daily archive cannot be read."),
+    "format": ("Die Daten haben nicht das erwartete Format.", "The data does not have the expected format.")}
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -141,6 +151,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(lambda: befehle.funktionen_geaendert(hass))
     data_dir = Path(hass.config.path(DATA_DIR))
     await hass.async_add_executor_job(_make_dirs, data_dir)
+    await _sprache_laden(hass)  # vor den Abläufen und Entitäten: Sie holen ihre Texte beim Anlegen
+    entry.async_on_unload(hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, partial(_sprache_laden, hass)))
     await umzug.async_ausfuehren(hass, entry)  # aus 1.x übernommen (Dialog): einmal, vor dem Zustand und den Plattformen
     await repairs.async_pruefen(hass)  # alter Name (Z-067): Hinweis „alte Fassung entfernen“, solange sie noch da ist
     if not hass.data.get(_VIEWS):  # Ansichten lassen sich nicht wieder abmelden – nur einmal registrieren
@@ -164,6 +176,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, ms.bei_stop))
     warnungen = Warnungen(hass, entry, kennzahlen, hl, bms)
     await warnungen.async_load()
+    testspeicher = await async_testspeicher(hass)  # Ergebnisse der Gerätetests (Kostal, SMA)
     verbund = Verbund(hass)  # Steuerung, Laden & Halten, Ladesperre, Bremsen, Vollladen: ein Zuhörer, gemeinsamer Schatten
     steuerung = Steuerung(hass, entry, verbund)
     halten = LadenHaltenTreiber(hass, entry, verbund)
@@ -189,8 +202,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
                                  woche=woche, lade_grenze=lade_grenze, modul_soc=ms, preisladen=preisladen,
-                                 wr=WrLesen(hass, entry))
+                                 wr=WrLesen(hass, entry, testspeicher))
     entry.runtime_data.zuruecksetzen = Zuruecksetzen(hass, entry)  # „Alles zurücksetzen“ (Z-046), Knopf am Gerät
+    # Kostal/SMA steuern (Stufe 5): vor den Entitäten, sie zeigen seinen Stand. Ohne das Häkchen schläft es
+    entry.runtime_data.wr.steuern = await wr_steuern.async_anlegen(hass, entry, entry.runtime_data.wr)
     entry.runtime_data.karten_url = await karten.async_an(hass)  # Karten aus der Integration (Nr. 14)
     poller.apply(entry.options.get(CONF_POLL, 0))
     entry.async_on_unload(poller.add_listener(ms.takt_geaendert))  # erst nach dem ersten apply: nur echte Änderungen
@@ -203,6 +218,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(nebeneinander.async_beobachten(hass, entry))
     kennzahlen.async_start()  # Kennzahl-Sensoren (ab 0.9.0): Quellen von byd_hvs verfolgen, vor den Plattformen
     warnungen.async_start()  # Zell- und Frühwarnung (2.0): beginnt, wenn Home Assistant fertig gestartet ist
+    await async_get_translations(hass, "en", "entity", {DOMAIN})  # neue Entitäts-IDs sind Englisch (entity.py, IdMixin)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Version von 2.0 am Gerät („Firmware“ auf der Geräteseite): sonst zeigt HA sie nirgends (Anleitung „Nach jedem Update“)
     dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)},
@@ -226,6 +242,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     knoepfe.async_start()  # Knöpfe in Meldungen (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
     preisladen.async_start()  # Netzladen nach Strompreis (2.0, Z-047, neu): eigene Stufe, Vorgabe „aus“
     woche.async_start()  # Wochenbericht (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
+    if entry.runtime_data.wr.steuern is not None:  # Kostal/SMA steuern (Stufe 5): frei erst nach der Lese-Probe
+        entry.runtime_data.wr.steuern.bei_freigabe = partial(befehle.funktionen_geaendert, hass)
+        entry.runtime_data.wr.steuern.async_start()
     entry.runtime_data.wr.async_start()  # SMA/Kostal nur lesen (Z-069, Z-071): nur mit Adresse im Dialog „Wechselrichter“
     befehle.funktionen_geaendert(hass)  # Abos der Akku-Steuerungs-Karte (Z-008)
     return True
@@ -234,6 +253,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Abfrage und Zeitplan beenden."""
     entry.runtime_data.entladen = True
+    if entry.runtime_data.wr is not None and entry.runtime_data.wr.steuern is not None:
+        # Zuerst, solange es noch alles gibt: den Befehl am Wechselrichter beenden (höchstens 20 s)
+        await entry.runtime_data.wr.steuern.async_beenden(wr_steuern.NEU_LADEN)
     karten.aus(hass, entry.runtime_data.karten_url)
     if entry.runtime_data.zuruecksetzen is not None:
         entry.runtime_data.zuruecksetzen.stop()
@@ -291,9 +313,20 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Die Integration wird gelöscht: ihre Hinweise unter „Reparaturen“ auch."""
+    """Die Integration wird gelöscht: ihre Hinweise unter „Reparaturen“, die Ergebnisse der Gerätetests und die Sperre beim
+    Steuern auch."""
     alle_entfernen(hass)
     ir.async_delete_issue(hass, DOMAIN, repairs.ISSUE)
+    await (await async_testspeicher(hass)).async_loeschen()  # auch, wenn sich die Datei nicht laden ließ
+    await wr_steuern.async_entfernen(hass, entry.entry_id)
+
+
+async def _sprache_laden(hass: HomeAssistant, _event: Event | None = None) -> None:
+    """Die Texte der eingestellten Sprache von der Platte holen – beim Einrichten und wenn jemand die Sprache umstellt.
+
+    Dann nicht neu laden: Das bräche einen laufenden Gerätetest ab. Die Abläufe behalten ihre Sprache bis zum nächsten Start
+    oder Speichern, alles andere nimmt gleich die neue."""
+    await hass.async_add_executor_job(sprachen.laden, hass.config.language)
 
 
 async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -312,6 +345,11 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # laufender Test bricht dabei ab (hört auf zu schreiben)
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return
+    if rt_wr is not None and rt_wr.steuern is not None:
+        if rt_wr.steuern.geaendert(dict(entry.options)):  # Dialog „Kostal/SMA steuern“: Entitäten und Namen hängen daran
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+            return
+        rt_wr.steuern.async_optionen()
     entry.runtime_data.poller.apply(entry.options.get(CONF_POLL, 0))
     entry.runtime_data.bms.apply(entry.options.get(CONF_BMS, BMS_DEFAULT))
     if entry.runtime_data.warnungen is not None:
@@ -407,8 +445,8 @@ class BmsScheduler(_Listeners):
         # nach einem Fehlschlag einmal früher erneut (B-051, ab 0.10.2): sonst kam der nächste Versuch erst nach dem
         # vollen Intervall (z. B. 3 h), weil `last` schon beim Start eines Laufs gespeichert wird
         self.retry_at: datetime | None = None
-        self.summary: dict | None = None  # Zusammenfassung wie `byd_bmslog.py ha` (Sensor „letzte Kalibrierung“)
-        self.result: str | None = None
+        self.stand: dict | None = None  # Zusammenfassung wie `byd_bmslog.py ha` (Sensor „letzte Kalibrierung“)
+        self.ergebnis: str | None = None  # des letzten Lesens, wie im Protokoll; zum Anzeigen: result
         self.db_path = ""
         self.json_path = str(data_dir / BMSLOG_FILE)
         self._store: Store = Store(hass, 1, f"{DOMAIN}.bmslog")
@@ -435,6 +473,16 @@ class BmsScheduler(_Listeners):
             return src
         return "skript" if self.hass.services.has_service(*BMS_SERVICE) else "intern"
 
+    @property
+    def result(self) -> str | None:
+        return in_sprache(self.ergebnis, self.hass.config.language)
+
+    @property
+    def summary(self) -> dict | None:
+        """Die Zusammenfassung zum Anzeigen: „letzter_lauf“ in der Sprache des Nutzers."""
+        s = self.stand
+        return s and {**s, "letzter_lauf": in_sprache(s.get("letzter_lauf"), self.hass.config.language)}
+
     def _bmu(self) -> tuple[str | None, int]:
         """Adresse des Akkus aus den eigenen Einstellungen (ab 0.9.0; bis 0.8.0 aus dem Eintrag von byd_hvs)."""
         return adresse.aus_optionen(self.entry.options)
@@ -449,13 +497,17 @@ class BmsScheduler(_Listeners):
 
     def cannot_run(self) -> str | None:
         """Grund, warum jetzt nicht gelesen werden kann (für den Knopf), sonst None."""
+        return in_sprache(self.kann_nicht(), self.hass.config.language)
+
+    def kann_nicht(self) -> str | None:
+        """Wie cannot_run, als Meldetext."""
         if self.source == "skript":
             return None if self.hass.services.has_service(*BMS_SERVICE) else (
-                f"Aktion {BMS_SERVICE[0]}.{BMS_SERVICE[1]} fehlt – Paketteil bmslog einbauen oder „BMS-Log lesen durch“ auf Integration stellen")
+                Meldetext("bms_aktion_fehlt", name=".".join(BMS_SERVICE)))
         if self.reading or self._run_lock.locked() or bmslog_reader.busy():
-            return "Das BMS-Log wird gerade gelesen."
+            return Meldetext("bms_belegt")
         if not self._bmu()[0]:
-            return "Adresse des Akkus fehlt – unter „Konfigurieren“ eintragen"
+            return Meldetext("bms_adresse")
         return None
 
     @property
@@ -509,7 +561,7 @@ class BmsScheduler(_Listeners):
             return
         s = await self.hass.async_add_executor_job(bmslog_reader.summary_only, self.db_path, str(self.hass.config.time_zone))
         if s is not None:
-            self.summary = s
+            self.stand = s
             self._notify()
 
     async def async_run(self) -> bool:
@@ -541,13 +593,13 @@ class BmsScheduler(_Listeners):
                     str(self.hass.config.time_zone), pages=BMS_PAGES))
             finally:
                 self.reading = False
-            self.result = res.get("result")
+            self.ergebnis = res.get("result")
             if res.get("summary") is not None:
-                self.summary = res["summary"]
+                self.stand = res["summary"]
             failed = not (res.get("ok") or res.get("skipped"))
             if failed and not was_retry and self.hours:  # nur einmal – ein Akku, der lange nicht antwortet, wird nicht dauernd gefragt
                 self.retry_at = dt_util.utcnow() + timedelta(minutes=BMS_RETRY_MIN)
-            (_LOGGER.info if not failed else _LOGGER.warning)("BMS-Log: %s%s", self.result,
+            (_LOGGER.info if not failed else _LOGGER.warning)("BMS-Log: %s%s", self.ergebnis,
                                                                f" – neuer Versuch in {BMS_RETRY_MIN} min" if self.retry_at else "")
             self._notify()
         return True
@@ -575,12 +627,12 @@ class ArchivScheduler(_Listeners):
         self.out_dir = str(data_dir / ARCHIV_DIR)
         self.last: datetime | None = None  # letzter Lauf (selbst oder über den Knopf)
         self.ok: bool | None = None
-        self.result: str | None = None
+        self.ergebnis: str | None = None  # des letzten Laufs, wie im Protokoll; zum Anzeigen: result
         self.writing = False
         self._published: str | None = None  # zuletzt im Sensor gemeldete Quelle (Attribut archiv_quelle)
         self._energy_seen = self.energy
         self._logs_seen = self.logs_dir
-        self.logs_today: str | None = None  # Ergebnis des letzten „Tageslogs von heute schreiben“
+        self.ergebnis_heute: str | None = None  # des letzten „Tageslogs von heute schreiben“; zum Anzeigen: logs_today
         self._store: Store = Store(hass, 1, f"{DOMAIN}.archiv")
         self._unsub = None
         self._run_lock = asyncio.Lock()
@@ -588,7 +640,7 @@ class ArchivScheduler(_Listeners):
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.last = dt_util.parse_datetime(data["last"]) if data.get("last") else None
-        self.ok, self.result = data.get("ok"), data.get("result")
+        self.ok, self.ergebnis = data.get("ok"), aus_json(data.get("result_code"), data.get("result"))
         self._unsub = async_track_time_interval(self.hass, self._check, timedelta(minutes=5))
 
     @property
@@ -598,6 +650,17 @@ class ArchivScheduler(_Listeners):
         if src in ARCHIV_SOURCES:
             return src
         return "skript" if self.hass.services.has_service(*ARCHIV_SERVICE) else "intern"
+
+    def _anzeigen(self, text: str | None) -> str | None:
+        return in_sprache(text, self.hass.config.language)
+
+    @property
+    def result(self) -> str | None:
+        return self._anzeigen(self.ergebnis)
+
+    @property
+    def logs_today(self) -> str | None:
+        return self._anzeigen(self.ergebnis_heute)
 
     @property
     def energy(self) -> tuple[str, str] | None:
@@ -637,12 +700,16 @@ class ArchivScheduler(_Listeners):
 
     def logs_cannot(self) -> str | None:
         """Grund, warum „Tageslogs von heute schreiben“ jetzt nicht geht, sonst None."""
+        return self._anzeigen(self.logs_kann_nicht())
+
+    def logs_kann_nicht(self) -> str | None:
+        """Wie logs_cannot, als Meldetext."""
         if not self.logs_dir:
-            return "Kein Ordner für die Tageslogs eingestellt (Einstellungen der Integration: „Tageslogs – Ordner“)."
+            return Meldetext("logs_kein_ordner")
         if self.source != "intern":
-            return "Tageslogs gibt es nur, wenn die Integration das Tagesarchiv schreibt („Tagesarchiv schreiben durch“)."
+            return Meldetext("logs_nur_intern")
         if self.writing or self._run_lock.locked() or archiv_reader.busy():
-            return "Das Tagesarchiv wird gerade geschrieben."
+            return Meldetext("archiv_belegt")
         return self._db_path()[1]
 
     @callback
@@ -660,11 +727,15 @@ class ArchivScheduler(_Listeners):
 
     def cannot_run(self) -> str | None:
         """Grund, warum jetzt nicht geschrieben werden kann (für den Knopf), sonst None."""
+        return self._anzeigen(self.kann_nicht())
+
+    def kann_nicht(self) -> str | None:
+        """Wie cannot_run, als Meldetext."""
         if self.source == "skript":
             return None if self.hass.services.has_service(*ARCHIV_SERVICE) else (
-                f"Aktion {ARCHIV_SERVICE[0]}.{ARCHIV_SERVICE[1]} fehlt – Paketteil archiv einbauen oder „Tagesarchiv schreiben durch“ auf Integration stellen")
+                Meldetext("archiv_aktion_fehlt", name=".".join(ARCHIV_SERVICE)))
         if self.writing or self._run_lock.locked() or archiv_reader.busy():
-            return "Das Tagesarchiv wird gerade geschrieben."
+            return Meldetext("archiv_belegt")
         return self._db_path()[1]
 
     @callback
@@ -702,8 +773,9 @@ class ArchivScheduler(_Listeners):
                 ok, result = await (self._run_script() if self.source == "skript" else self._run_intern())
             finally:
                 self.writing = False
-            self.last, self.ok, self.result = dt_util.utcnow(), ok, result
-            await self._store.async_save({"last": self.last.isoformat(), "ok": ok, "result": result})
+            self.last, self.ok, self.ergebnis = dt_util.utcnow(), ok, result
+            await self._store.async_save({"last": self.last.isoformat(), "ok": ok, "result": str(result),
+                                          "result_code": als_json(result)})
             (_LOGGER.info if ok else _LOGGER.warning)("Tagesarchiv: %s", result)
             await self._report(ok, result)
             await self.health.async_refresh()  # Frühwarnung gleich mit den neuen Kennzahlen
@@ -713,7 +785,7 @@ class ArchivScheduler(_Listeners):
     async def _run_intern(self) -> tuple[bool, str]:
         path, why = self._db_path()
         if why:
-            return False, f"Fehler: {why}"
+            return False, Meldetext("fehler", fehler=why)
         logs = self.logs_dir
         extra = (logs, self._live()) if logs else ()  # ohne Tageslogs der Aufruf wie bisher
         res = await self.hass.async_add_executor_job(
@@ -722,7 +794,8 @@ class ArchivScheduler(_Listeners):
         return res["ok"], res["result"]
 
     async def async_logs_today(self) -> tuple[bool, str]:
-        """Den laufenden Tag „bis jetzt“ als Tageslogs schreiben (Knopf). Zählt nicht als Nachtlauf: `last` bleibt."""
+        """Den laufenden Tag „bis jetzt“ als Tageslogs schreiben (Knopf). Zählt nicht als Nachtlauf: `last` bleibt.
+        Der Text kommt in der Sprache des Nutzers."""
         why = self.logs_cannot()
         if why:
             return False, why
@@ -735,15 +808,19 @@ class ArchivScheduler(_Listeners):
                             self._live(), con=self._con()))
             finally:
                 self.writing = False
-            self.logs_today = f"{dt_util.now().strftime('%Y-%m-%d %H:%M')}: {res['result']}"
+            self.ergebnis_heute = verbinden((dt_util.now().strftime("%Y-%m-%d %H:%M"), res["result"]), ": ")
             (_LOGGER.info if res["ok"] else _LOGGER.warning)("Tageslogs von heute: %s", res["result"])
             self._notify()
-        return res["ok"], res["result"]
+        return res["ok"], self._anzeigen(res["result"])
 
     async def async_logs_grund(self, folder: str) -> tuple[str, dict[str, str]] | None:
         """Ordner und Akku für die Tageslogs prüfen (Optionen-Dialog): None = in Ordnung, sonst (Fehler-Schlüssel des
         Dialogs, Platzhalter). Die drei festen Gründe stehen ab 0.11.0 übersetzt in translations/ (logs_pfad,
         logs_nur_hvs, logs_tuerme); alles Weitere kommt als Text in logs_bad."""
+        g = await self._logs_grund(folder)
+        return g and (g[0], {k: self._anzeigen(v) for k, v in g[1].items()})
+
+    async def _logs_grund(self, folder: str) -> tuple[str, dict[str, str]] | None:
         if not os.path.isabs(folder):
             return "logs_pfad", {}
         typ, towers = self.hass.states.get(f"sensor.{BYD_PREFIX}_battery_type"), self.hass.states.get(f"sensor.{BYD_PREFIX}_towers")
@@ -758,7 +835,7 @@ class ArchivScheduler(_Listeners):
 
     async def async_check_logs(self, folder: str) -> str | None:
         """Wie async_logs_grund, als deutscher Text (Protokoll, Tests): None = in Ordnung, sonst der Grund."""
-        g = await self.async_logs_grund(folder)
+        g = await self._logs_grund(folder)
         if g is None:
             return None
         key, ph = g
@@ -768,35 +845,36 @@ class ArchivScheduler(_Listeners):
         """Akku-Zähler gegen das BMS prüfen (Optionen-Dialog)."""
         path, why = self._db_path()
         if why:
-            return {"fehler": why}
-        return await self.hass.async_add_executor_job(
+            return {"fehler": self._anzeigen(why)}
+        c = await self.hass.async_add_executor_job(
             partial(archiv_reader.check, path, self.out_dir, energy, str(self.hass.config.time_zone), con=self._con()))
+        return {**c, "fehler": self._anzeigen(c["fehler"])} if "fehler" in c else c
 
     async def _run_script(self) -> tuple[bool, str]:
         if not self.hass.services.has_service(*ARCHIV_SERVICE):
-            return False, (f"Fehler: Aktion {ARCHIV_SERVICE[0]}.{ARCHIV_SERVICE[1]} fehlt – Paketteil archiv einbauen oder "
-                           "„Tagesarchiv schreiben durch“ auf Integration stellen")
+            return False, Meldetext("fehler", fehler=Meldetext("archiv_aktion_fehlt", name=".".join(ARCHIV_SERVICE)))
         try:
             resp = await self.hass.services.async_call(*ARCHIV_SERVICE, {}, blocking=True, return_response=True)
         except HomeAssistantError as err:  # z. B. Zeitüberschreitung (shell_command: 60 s)
-            return False, f"Fehler: {err}"
+            return False, Meldetext("fehler", fehler=str(err))
         except Exception as err:  # noqa: BLE001 – der Knopf läuft im Hintergrund, nie mit einer Ausnahme heraus
             _LOGGER.exception("Tagesarchiv über %s.%s", *ARCHIV_SERVICE)
-            return False, f"Fehler: {type(err).__name__}: {err}"
+            return False, Meldetext("fehler", fehler=mit_art(err))
         resp = resp or {}
         rc, out, err = resp.get("returncode"), str(resp.get("stdout") or "").strip(), str(resp.get("stderr") or "").strip()
-        return (True, out or "ok") if rc == 0 else (False, f"Fehler: {err or out or f'Rückgabewert {rc}'}")
+        return (True, out or "ok") if rc == 0 else (
+            False, Meldetext("fehler", fehler=err or out or Meldetext("archiv_rueckgabe", n=rc)))
 
     async def _report(self, ok: bool, result: str) -> None:
         """Fehler als Meldung in der Seitenleiste (wie die Automation des Paketteils), bei Erfolg wieder weg."""
-        de = str(self.hass.config.language or "").startswith("de")
         try:
             if ok:
                 await self.hass.services.async_call("persistent_notification", "dismiss", {"notification_id": ARCHIV_NOTIFY_ID})
             else:
                 await self.hass.services.async_call("persistent_notification", "create", {
-                    "notification_id": ARCHIV_NOTIFY_ID, "message": result[:400],
-                    "title": "Akku-Tagesarchiv fehlgeschlagen" if de else "Battery daily archive failed"})
+                    "notification_id": ARCHIV_NOTIFY_ID, "message": self._anzeigen(result)[:400],
+                    "title": sprachen.satz(("Akku-Tagesarchiv fehlgeschlagen", "Battery daily archive failed"), __name__,
+                                           self.hass.config.language)})
         except Exception:  # noqa: BLE001 – die Meldung ist eine Zugabe
             _LOGGER.debug("Meldung zum Tagesarchiv nicht möglich", exc_info=True)
 
@@ -974,7 +1052,7 @@ class ModulSoc(_Listeners):
         self.zustand: dict | None = None
         self.data: dict | None = None  # modul_soc.ergebnis
         self.letzter_lauf: datetime | None = None
-        self.fehler: str | None = None
+        self.grund: str | None = None  # warum der letzte Lauf nicht ging, wie im Protokoll; zum Anzeigen: fehler
         self.takt_seit: float | None = None  # ab 1.x 1.4.1: letzte Änderung des Abfrageintervalls (modul_soc.abstand)
         self.rechnet = False  # ab 1.3.1: ein Lauf liest gerade (die Karte zeigt „rechnet …“ statt nichts)
         self.info: dict = {}  # ab 1.3.1: modul_soc.lauf(info=…) des letzten erfolgreichen Laufs, nur im Speicher
@@ -988,6 +1066,10 @@ class ModulSoc(_Listeners):
     @property
     def unique_id(self) -> str:
         return f"{self.entry.entry_id}_modul_rueckstand"
+
+    @property
+    def fehler(self) -> str | None:
+        return in_sprache(self.grund, self.hass.config.language)
 
     @callback
     def aktiv(self) -> bool:
@@ -1045,15 +1127,15 @@ class ModulSoc(_Listeners):
                 except recorder_lesen.LeseFehler as err:
                     if self._stop.is_set():  # entladen oder HA fährt herunter: nichts speichern – der neue Eintrag rechnet selbst
                         return
-                    self.fehler = str(err)
+                    self.grund = aus_fehler(err)
                     _LOGGER.warning("Rückstand je Modul: Recorder nicht lesbar (%s)", err)
                 except Exception as err:  # noqa: BLE001 – experimentell: darf Archiv, BMS-Log und Sensoren nie stören
-                    self.fehler = f"{type(err).__name__}: {err}"
+                    self.grund = mit_art(err)
                     _LOGGER.warning("Rückstand je Modul: Rechnung fehlgeschlagen", exc_info=True)
                 else:
                     if self._stop.is_set():  # mitten im Lauf abgebrochen: Teilstand verwerfen
                         return
-                    self.zustand, self.fehler, self.info = z, None, info
+                    self.zustand, self.grund, self.info = z, None, info
                 self.letzter_lauf = dt_util.utcnow()
                 await self._speichern()
                 self.data = modul_soc.ergebnis(self.zustand, time.time(), self.takt_seit)
@@ -1065,7 +1147,7 @@ class ModulSoc(_Listeners):
         """Für die Diagnose: nur Status und Anzahlen, keine Messwerte."""
         d = self.data or {}
         return {"sensor_aktiv": self.aktiv(), "letzter_lauf": self.letzter_lauf.isoformat() if self.letzter_lauf else None,
-                "fehler": self.fehler, "rechnet": self.rechnet, "tuerme_gefunden": self.info.get("tuerme"),
+                "fehler": self.grund, "rechnet": self.rechnet, "tuerme_gefunden": self.info.get("tuerme"),
                 "ohne_ergebnis": self.info.get("ohne"),
                 "tuerme": [{"module": len(t["module"]), "status": [m["status"] for m in t["module"]],
                             "spruenge": t["spruenge"], "r_bereit": t["r_bereit"], "abfrage_abstand_s": t["abstand"],
@@ -1143,20 +1225,15 @@ class ArchivImportView(_FileView):
             return self._error(str(err))
         except (OSError, SystemExit) as err:
             _LOGGER.warning("Tagesarchiv-Import: %s", err)
-            return self.json_message(str(err), 500)
+            return self.json_message(in_sprache(aus_fehler(err), self.hass.config.language), 500)
         if args and days:
             await entry.runtime_data.health.async_refresh()
         # „tw“: Ladestand und Link-Spannung je Turm werden angenommen (ab 1.1.0) – ältere Fassungen lehnten den Tag ab
         return self.json({"days": days, "tw": archiv_import.TW} if tw else {"days": days})
 
     def _error(self, key: str) -> web.Response:
-        de = str(self.hass.config.language or "").startswith("de")
-        text, code = {
-            "belegt": (("Das Tagesarchiv wird gerade geschrieben. Bitte gleich noch einmal versuchen.", "The daily archive is being written right now. Please try again in a moment."), 409),
-            "index": (("Die Datei index.json im Tagesarchiv ist nicht lesbar.", "The file index.json in the daily archive cannot be read."), 500),
-            "format": (("Die Daten haben nicht das erwartete Format.", "The data does not have the expected format."), 400),
-        }[key]
-        return self.json_message(text[0 if de else 1], code, key)
+        code = {"belegt": 409, "index": 500, "format": 400}[key]
+        return self.json_message(sprachen.satz(_IMPORT_FEHLER[key], __name__, self.hass.config.language), code, key)
 
 
 class BmsLogView(_FileView):
@@ -1166,4 +1243,24 @@ class BmsLogView(_FileView):
     name = f"api:{DOMAIN}:bmslog"
 
     async def get(self, request: web.Request) -> web.StreamResponse:
-        return await self._send(self.data_dir / BMSLOG_FILE)
+        """Die Datei, wie sie ist. Nur das Ergebnis des letzten Lesens steht darin auf Deutsch: Das kommt übersetzt."""
+        pfad = self.data_dir / BMSLOG_FILE
+        entry = next((e for e in self.hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED), None)
+        stand = entry and entry.runtime_data.bms.stand
+        lauf = stand and stand.get("letzter_lauf")
+        if (neu := in_sprache(lauf, self.hass.config.language)) != lauf:
+            if daten := await self.hass.async_add_executor_job(_bmslog_uebersetzt, pfad, lauf, neu):
+                return web.Response(body=daten, content_type="application/json", headers={"Cache-Control": "no-cache"})
+        return await self._send(pfad)
+
+
+def _bmslog_uebersetzt(pfad: Path, lauf: str, neu: str) -> bytes | None:
+    """Ereignisliste mit „letzter_lauf“ in der Sprache des Nutzers; None = die Datei fehlt oder nennt einen anderen Lauf."""
+    try:
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+        if daten["zusammenfassung"]["letzter_lauf"] != lauf:
+            return None
+        daten["zusammenfassung"]["letzter_lauf"] = neu
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return json.dumps(daten, ensure_ascii=False, separators=(",", ":")).encode()

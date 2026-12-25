@@ -1,0 +1,328 @@
+{
+ "kein_text": {
+  "entlade_bremse_kern": [
+   "(AKTIV, BEOBACHTEN)"
+  ],
+  "netzladen_sanft_kern": [
+   "(AKTIV, BEOBACHTEN)"
+  ],
+  "reserve_kern": [
+   "PAUSE_MODI"
+  ],
+  "vollladen_kern": [
+   "(AUTOMATIK, LADEN)",
+   "(AKTIV, ERINNERN)"
+  ],
+  "wochenbericht_kern": [
+   "(MODUS_NETZ, MODUS_AUTO)",
+   "WUERDE_2_0"
+  ],
+  "zuruecksetzen_kern": [
+   "(AKTIV, AUS)",
+   "MODI_LAUFEN"
+  ],
+  "kennzahlen": [
+   "(AM_AKKU, AM_LOGGER)"
+  ],
+  "const": [
+   "LINKS"
+  ]
+ },
+ "nur_logbuch": {
+  "treiber": [
+   "Observe only – would set {name} to “{wert}”",
+   "Observe only – would run {name}",
+   "Observe only – would notify: {…}: {…}",
+   "on",
+   "off"
+  ],
+  "lastspitzen_kern": [
+   "would limit charging from the grid (observed only): {ist} → {soll} W · grid import {bezug} W, limit {grenze} W",
+   "limits charging from the grid: {ist} → {soll} W · grid import {bezug} W, limit {grenze} W"
+  ]
+ },
+ "deutsch": {
+  "python:warnungen_kern:discharged": "entnommen"
+ },
+ "ohne_weg": {
+  "protokoll": {
+   "__init__": [
+    "Bitte einen vollständigen Pfad eintippen, der mit / beginnt – z. B. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: Pfad im Container) oder /config/byd_hvs_logger/tage.",
+    "Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
+    "Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
+    "{DOMAIN} Rückstand je Modul speichern"
+   ],
+   "altbestand": [
+    "Knöpfe in Meldungen",
+    "Meldung: nicht eindeutig – Vorgabe bleibt",
+    "{a}: {…} Automationen ({…}) – nichts übernommen",
+    "Wohin: nicht eindeutig – Vorgabe bleibt",
+    "Zusätzliche Aktionen nach „Automatik“: kein einzelnes Skript – nicht übernommen",
+    "Warn-Automationen nicht lesbar",
+    "Steuer-Automation nicht lesbar",
+    "{…} Steuer-Automationen ({…}) – nichts übernommen",
+    "Automation „Laden & Halten“ nicht lesbar",
+    "{…} Automationen „Laden & Halten“ ({…}) – nichts übernommen",
+    "{a}: {feld} = {…} passt nicht – Vorgabe bleibt"
+   ],
+   "archiv_core": [
+    "Kein Zielordner für die Tageslogs angegeben (--logs ORDNER).",
+    "Zähler/BMS über {…} Tage: geladen {…}, entladen {…} (erwartet ≈ 1,0–1,1); in der Gegenrichtung gezählt: {…} (höchstens {EN_WRONG}) – {…}",
+    "Heute ist noch nicht vollständig – nur mit --out in einen Testordner"
+   ],
+   "befehle": [
+    "BYD HVS/HVM Manager is not loaded"
+   ],
+   "bmslog_core": [
+    "SN Code was Changed",
+    "Firmware Start to Update",
+    "BMS disconnected with BMU",
+    "{…} Ereignisse von {…} bis {…} (Ortszeit {…})",
+    "{path}: echte Excel-Datei – bitte in Excel/LibreOffice als „Text (Tabulator-getrennt)“ speichern",
+    "Python 3.9 oder neuer nötig (zoneinfo)",
+    "Uhr gestellt auf 20{…:02d}-{…:02d}-{…:02d} {…:02d}:{…:02d}:{…:02d}",
+    "Uhr des Akkus: {sign}{…} min {…} s gegenüber der echten Zeit",
+    "{label}: {unit_new} neue Einträge",
+    "import: mindestens eine Datei angeben",
+    "Uhr des Akkus nicht lesbar – nehme den letzten Messwert vom {…} UTC",
+    " – Einträge der letzten {…:g} Tage werden korrigiert",
+    "{label}: nach {…} Seiten abgebrochen (--pages erhöhen; beim nächsten Lauf geht es weiter)",
+    "Ereignisliste nicht geschrieben: {e}",
+    "Verbindung zu {…}:{…} nicht möglich ({e}) – neuer Versuch in 6 s",
+    "  Unterbrechung ({e}) – byd_hvs den Vortritt lassen, in {…} s neu verbinden",
+    "{label}: Ende des Logs – {…} s warten, dann die neuesten Einträge",
+    "Es läuft schon ein Lesevorgang (PID {pid}) – nichts zu tun",
+    "{label}: nichts Neues – entweder gibt es keine neuen Einträge, oder der Lesezeiger des Akkus steht mitten im Log (nach einer Pause beginnt er wieder vorn)",
+    ", {leer} leere Plätze",
+    "{label}, Seite {…}: {…} Einträge"
+   ],
+   "diagnostics": [
+    "{…} von {…} aktiv"
+   ],
+   "kostal_schreiben": [
+    "Kopf passt nicht",
+    "Kennung oder Gerät passt nicht",
+    "Antwort passt nicht"
+   ],
+   "push": [
+    "dort hängt noch eine frühere Meldung",
+    "keine Antwort nach {frist:g} s"
+   ],
+   "recorder_lesen": [
+    "Abfrage mit {…} Platzhaltern, aber {…} Werten",
+    "Abfrage aus der Ereignisschleife – nur im Executor erlaubt"
+   ],
+   "sma_lesen": [
+    "Kopf passt nicht",
+    "Kennung oder Gerät passt nicht",
+    "Antwort passt nicht",
+    "keine Antwort"
+   ],
+   "sma_schreiben": [
+    "Kopf passt nicht",
+    "Kennung oder Gerät passt nicht",
+    "Antwort passt nicht"
+   ],
+   "treiber": [
+    "keine Antwort nach {FRIST_DIENST_S:g} s"
+   ],
+   "umzug": [
+    "2.0 hat schon ein Gerät",
+    "nicht umgehängt ({err})",
+    "{…} (2.0 hat schon eine)",
+    "{…} (läuft noch)"
+   ],
+   "wr_steuern": [
+    "nicht mehr frei",
+    "Wortfolge nicht bestätigt"
+   ]
+  },
+  "name": {
+   "knoepfe": [
+    "Knöpfe in Meldungen"
+   ],
+   "preisladen": [
+    "Netzladen nach Strompreis"
+   ],
+   "reserve": [
+    "Reserve nachführen"
+   ]
+  },
+  "wert": {
+   "ausgleich_kern": [
+    "Laden aus Netz"
+   ],
+   "kennzahlen": [
+    "wartet auf den Start"
+   ],
+   "laden_halten_kern": [
+    "Laden aus Netz"
+   ],
+   "ladesperre_kern": [
+    "Laden aus Netz"
+   ],
+   "lastspitzen_kern": [
+    "Laden aus Netz"
+   ],
+   "netzladen_sanft_kern": [
+    "Laden aus Netz"
+   ],
+   "pruefung": [
+    "Laden aus Netz"
+   ],
+   "steuerung_kern": [
+    "Laden aus Netz"
+   ],
+   "winter_schonung_kern": [
+    "Laden aus Netz"
+   ]
+  }
+ },
+ "zahlen": {},
+ "zitat_de": {},
+ "zitat_en": {
+  "python:laden_halten_kern:“Entladen” selected": "steht auf Deutsch da, die Karte zeigt “Discharge”",
+  "python:vollladen_kern:The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the state of charge of the BMS is at its most accurate again. You can do this with the battery control (“Charge from grid”, target 100 %) or automatically with the stage “Aktiv”.": "“Aktiv” steht auf Deutsch da, die Karte zeigt “Active”"
+ },
+ "glossar_frei": {
+  "karte:pv-energiefluss-card:st.off": "Zustand von Geräten (Geschirrspüler, Drucker), nicht einer Automatik",
+  "karte:pv-energiefluss-card:today": "steht im Bild vor den Tageswerten: Auf Französisch wäre „aujourd’hui“ zu breit",
+  "dialog:entity/sensor/kostal_steuerung/state/aus": "„Aus“ als Zustand oder Überschrift richtet sich nach dem Geschlecht dessen, was davor steht",
+  "dialog:entity/sensor/sma_steuerung/state/aus": "„Aus“ als Zustand oder Überschrift richtet sich nach dem Geschlecht dessen, was davor steht",
+  "karte:pv-auswertung-neo3-card:st.g_off": "„Aus“ als Zustand oder Überschrift richtet sich nach dem Geschlecht dessen, was davor steht",
+  "karte:pv-auswertung-neo3-card:an.numbers.off": "„Aus“ als Zustand oder Überschrift richtet sich nach dem Geschlecht dessen, was davor steht",
+  "karte:pv-auswertung-neo3-card:an.numbers.on": "„Aus“ als Zustand oder Überschrift richtet sich nach dem Geschlecht dessen, was davor steht",
+  "python:aufraeumen:on": "Zustand einer Automation: richtet sich nach deren Geschlecht",
+  "python:aufraeumen:off": "Zustand einer Automation: richtet sich nach deren Geschlecht",
+  "python:steuern_kern:off": "Zustand der Kostal- oder SMA-Steuerung: richtet sich nach deren Geschlecht"
+ },
+ "glossar_auch_en": {},
+ "englisch_gleich": {
+  "alle": [],
+  "texte": {},
+  "fr": [
+   "BYD HVS/HVM Manager",
+   "Kostal Plenticore (test)",
+   "Module {n}",
+   "Neo2",
+   "Page",
+   "Port",
+   "SMA (test)",
+   "script {name}",
+   "{n} modules",
+   "{n} ct"
+  ],
+  "sl": [
+   "BYD HVS/HVM Manager",
+   "BYD HVS/HVM Manager: test",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "Port",
+   "SMA (test)",
+   "Trend",
+   "{n} ct"
+  ],
+  "it": [
+   "BYD HVS/HVM Manager",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "SMA (test)",
+   "Wallbox",
+   "kWh per kWh/m²",
+   "kWh/kWp per kWh/m²",
+   "offline",
+   "script {name}",
+   "{n}: {a} kWh per kWp",
+   "{n} ct"
+  ],
+  "es": [
+   "BYD HVS/HVM Manager",
+   "Error: {fehler}",
+   "General",
+   "Neo2",
+   "Wallbox",
+   "error",
+   "script {name}",
+   "{n} ct",
+   "{zeit} error: {fehler}"
+  ],
+  "nl": [
+   "BYD HVS/HVM Manager",
+   "BYD HVS/HVM Manager: test",
+   "Helpers",
+   "Kostal Plenticore (test)",
+   "Module {n}",
+   "Neo2",
+   "Per module",
+   "Reserve {r}",
+   "SMA (test)",
+   "Trend",
+   "kWh per kWh/m²",
+   "kWh/kWp per kWh/m²",
+   "offline",
+   "script {name}",
+   "{m}: {a}",
+   "{n} modules",
+   "{n}: {a}",
+   "{n}: {a} kWh",
+   "{n}: {a} kWh per kWp",
+   "{n} ct"
+  ],
+  "pt": [
+   "BYD HVS/HVM Manager",
+   "Neo2",
+   "Wallbox",
+   "script {name}",
+   "{n} ct"
+  ],
+  "pl": [
+   "BYD HVS/HVM Manager",
+   "BYD HVS/HVM Manager: test",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "Port",
+   "SMA (test)",
+   "Symbol",
+   "Trend",
+   "Wallbox",
+   "offline",
+   "{n} ct"
+  ],
+  "cs": [
+   "BYD HVS/HVM Manager",
+   "BYD HVS/HVM Manager: test",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "Port",
+   "SMA (test)",
+   "Symbol",
+   "Trend",
+   "Wallbox",
+   "offline",
+   "{n} ct"
+  ],
+  "sk": [
+   "BYD HVS/HVM Manager",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "Port",
+   "SMA (test)",
+   "Symbol",
+   "Trend",
+   "Wallbox",
+   "offline",
+   "{n} ct"
+  ],
+  "hr": [
+   "BYD HVS/HVM Manager",
+   "Kostal Plenticore (test)",
+   "Neo2",
+   "Port",
+   "SMA (test)",
+   "Trend",
+   "{n} ct"
+  ]
+ },
+ "deutsch_erlaubt": {},
+ "noch_offen": {}
+}

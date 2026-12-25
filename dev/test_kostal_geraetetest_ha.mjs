@@ -72,7 +72,8 @@ check("Kostal: Menüpunkt „Kostal-Gerätetest“ gleich nach „Wechselrichter
 check("ohne Häkchen: keine Knöpfe, kein Sensor", !(await id("kostal_geraetetest_start")) && !(await id("kostal_geraetetest")));
 
 // ---- Dialog ----
-const KT = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 30, kt_netzladen: true, kt_schritt: 30 };
+const KT = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 30, kt_netzladen: true, kt_schritt: 30,
+  kt_ui: "V01.30.00" };
 r = await dialog("kostal_geraetetest", { ...KT, kt_bestaetigt: false });
 check("Dialog: ohne Bestätigung abgelehnt", r.type === "form" && r.errors?.kt_bestaetigt === "kt_bestaetigen", J(r.errors));
 const { kt_wartezeit: _w, ...ohneWarte } = KT;
@@ -93,9 +94,18 @@ check("Sensor „bereit“, Wartezeit 30 s, Schritt 30 s", s && s.state === "ber
   s ? `${s.state} ${s.attributes.wartezeit_s} ${s.attributes.schritt_s}` : "fehlt");
 check("bis hier: keine einzige Schreib-Anfrage", (await nachbau()).schreiben === 0, J(await nachbau()));
 
-const starten = async () => { try { await dienst("button", "press", { entity_id: START }); return null; } catch (x) { return x; } };
+const druecken = async () => { try { await dienst("button", "press", { entity_id: START }); return null; } catch (x) { return x; } };
 // Ablehnung: Text der Meldung oder (falls HA nur den Schlüssel schickt) Schlüssel + Platzhalter
 const grund = (x) => `${x?.message || ""} ${x?.translation_key || ""} ${J(x?.translation_placeholders || {})}`;
+const STEHT = /steht nach dem letzten Lauf noch still|still stands still after the last run/;
+/** Kam der Rückweg eines abgebrochenen Laufs an, steht der Akku bis zum Ende der Wartezeit (30 s + 60 s): so lange warten. */
+const starten = async () => {
+  for (let i = 0; ; i++) {
+    const y = await druecken();
+    if (!y || i >= 12 || !STEHT.test(grund(y))) return y;
+    await sleep(10000);
+  }
+};
 // nach dem Neuladen macht 2.0 selbst eine neue Probe; erst danach ist die Wortfolge bestätigt
 const frischeProbe = () => bis(async () => { const p = await zustand(probeId);
   return p && p.state === "bestanden" && p.attributes.zeit && Date.now() - Date.parse(p.attributes.zeit) < 90000 ? p : null; }, 60000);
@@ -105,11 +115,28 @@ const neueProbe = async () => {
   return bis(async () => { const p = await zustand(probeId); return p.attributes.zeit !== t0 && p.state === "bestanden" ? p : null; }, 60000);
 };
 
+/** Kam der Rückweg nicht an, hält der Wechselrichter vielleicht noch den Befehl: So lange (30 s Wartezeit + 60 s) startet kein
+ * neuer Lauf. Danach startet der nächste wieder. */
+async function nachlauf(name) {
+  const y = await starten();
+  check(`${name}: neuer Start abgelehnt, mit der Uhrzeit, ab der es geht`,
+    y && /ab \d\d:\d\d Uhr neu starten|start again from \d\d:\d\d/.test(grund(y)), y ? grund(y) : "nicht abgelehnt");
+  await sleep(95000);
+}
+
+/** Lehnte der Wechselrichter jeden Wert ab, gilt dort nichts: Der nächste Lauf darf sofort. Bricht ihn im Vorlauf ab. */
+async function sofort(name) {
+  const y = await druecken();
+  check(`${name}: neuer Start geht sofort`, y === null, y ? grund(y) : "");
+  await dienst("button", "press", { entity_id: STOPP });
+  await bis(async () => (await zustand(SENSOR)).state === "abgebrochen", 30000);
+}
+
 // ---- Vorbedingungen: lehnen ab, schreiben nichts ----
 check("nach dem Neuladen: frische Probe", !!(await frischeProbe()));
 await dienst("kostal_wr", "setzen", { werte: { 1080: ["u16", 0] } });
 let x = await starten();
-check("1080 = 0: Start abgelehnt, Grund genannt", x && /extern über Modbus|external via Modbus/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
+check("1080 = 0: Start abgelehnt, Grund genannt", x && /Extern über Protokoll \(Modbus TCP\)|External via protocol \(Modbus TCP\)/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
 await dienst("kostal_wr", "setzen", { werte: { 1080: ["u16", 2], 514: ["u16", 85], 210: ["f32", 85.2] } });
 x = await starten();
 check("Ladestand 85 %: Start abgelehnt", x && /30 und 80|30 and 80/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
@@ -126,6 +153,7 @@ check("… bricht beim ersten Schreiben ab (Ausnahme 1), Rückweg abgelehnt", s 
   J(p0[p0.length - 1].rueckweg_abgelehnt) === J(["1034", "1038", "1040"]), s ? J(p0[p0.length - 1]) : "nicht abgebrochen");
 let n = await nachbau();
 check("… Nachbau hat nichts übernommen", J(n.befehl) === "{}" && n.geschrieben_werte.length === 0, J(n.befehl));
+await sofort("Schreiben im Nachbau aus");
 await dienst("kostal_wr", "zuruecksetzen");
 
 // ---- ganzer Lauf ----
@@ -184,6 +212,10 @@ check("… die letzten drei Schreib-Anfragen sind der Rückweg", J(n.geschrieben
 const z2 = n.geschrieben_werte.length;
 await sleep(25000);
 check("… danach nichts mehr geschrieben", (await nachbau()).geschrieben_werte.length === z2);
+await neueProbe();
+x = await druecken();
+check("… neuer Start erst, wenn der Akku nicht mehr steht: abgelehnt, mit der Uhrzeit",
+  x && STEHT.test(grund(x)) && /ab \d\d:\d\d Uhr neu starten|start again from \d\d:\d\d/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
 
 // ---- Wolken (Z-094): Überschuss fällt während des Tests ----
 const eintrag = (z, name) => (z?.attributes?.protokoll || []).find((p) => p.schritt === name);
@@ -266,6 +298,7 @@ check("Verbindung hängt: abgebrochen „lesefehler“, Rückweg versucht", s &&
   `${Math.round((Date.now() - t9) / 1000)} s ${J(ph)}`);
 x = await starten();
 check("… danach nicht „läuft schon“", !x || !/läuft schon|already running/.test(grund(x)), x ? grund(x) : "");
+await nachlauf("Verbindung hängt");
 
 // ---- Abbruch: Verbindung reißt mitten in der Antwort ab (nach 2 Schreib-Anfragen, dann immer; Z-099) ----
 await dienst("kostal_wr", "zuruecksetzen");
@@ -276,6 +309,7 @@ s = await bis(async () => { const z = await zustand(SENSOR); return z.state === 
 const pk = s ? s.attributes.protokoll.slice(-1)[0] : {};
 check("Verbindung reißt ab: „lesefehler“ statt „fehler“, Eintrag im Protokoll", s && pk.grund === "lesefehler" &&
   pk.ergebnis === "abgebrochen" && pk.rueckweg_fehler === "IncompleteReadError", J(pk));
+await nachlauf("Verbindung reißt ab");
 
 // ---- Abbruch: Gerät lehnt ab (Ausnahme 4) ----
 await dienst("kostal_wr", "zuruecksetzen");
@@ -286,6 +320,7 @@ s = await bis(async () => { const z = await zustand(SENSOR); return z.state === 
 const pe = s ? s.attributes.protokoll.slice(-1)[0] : {};
 check("Ausnahme 4: abgebrochen „schreiben_abgelehnt“, nichts übernommen", s && pe.grund === "schreiben_abgelehnt" &&
   J((await nachbau()).befehl) === "{}", J(pe));
+await sofort("Ausnahme 4");
 
 // ---- Abbruch beim Neuladen (Dialog geändert) ----
 await dienst("kostal_wr", "zuruecksetzen");

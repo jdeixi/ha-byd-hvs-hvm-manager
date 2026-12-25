@@ -89,7 +89,7 @@ class NetzzielTreiber(AusloeserTreiber):
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:
-        return (self.kern.t["log"], self.kern.r.merker) if self.kern else (self.NAME, None)
+        return (self.kern.tl["log"], self.kern.r.merker) if self.kern else (self.NAME, None)
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         ok = await super()._aufruf(s, ctx)

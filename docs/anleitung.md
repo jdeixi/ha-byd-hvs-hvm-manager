@@ -29,6 +29,7 @@ Die Anleitung hat drei Seiten:
 - [Umzug von 1.x](#umzug-von-1x)
 - [Umstieg vom alten Namen](#umstieg-vom-alten-namen)
 - [Nach jedem Update](#nach-jedem-update)
+- [Sprachen](#sprachen)
 - [HA Container oder Core](#ha-container-oder-core)
 - [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
 - [Alles entfernen](#alles-entfernen)
@@ -82,7 +83,7 @@ alle Werte stimmen, hat noch niemand verglichen. Andere Größen sind mit nachge
 2. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „BYD“. Die Adresse des Akkus eintragen.
    ([↗ Einrichtung starten](https://my.home-assistant.io/redirect/config_flow_start/?domain=byd_hvs))
 3. Bei byd_hvs auf **Konfigurieren** (Zahnrad):
-   - **Module zusammenfassen** einschalten. Ohne das gibt es keine Zelldaten, und die Karten bleiben leer.
+   - **Zelldaten pro Modul aggregieren** einschalten. Ohne das gibt es keine Zelldaten, und die Karten bleiben leer.
    - Das **Abfrageintervall** von byd_hvs ab Werk lassen (600 s). Wie oft die Werte kommen, stellst du in 2.0 ein
      (Vorgabe 30 s). Hast du es früher auf 30 bis 60 s gestellt: zurück auf 600 s, sonst wird der Akku doppelt gefragt.
 4. **Balancing-Sensor einschalten:** bei byd_hvs auf **Entitäten** → „Tower 1 Balancing Status“ → ⚙ → **Aktiviert**.
@@ -225,8 +226,9 @@ hinzufügen** ein (Verwendung „Freigabe“) und trägst `/share/<Name>` ein.
 
 ## Akku-Steuerung
 
-**Schritt 6, nur mit Fronius GEN24 Plus.** Ab Werk ist alles aus, und nichts schreibt in den Wechselrichter. Der Weg in
-Kurzform:
+**Schritt 6, nur mit Fronius GEN24 Plus.** Kostal und SMA kann 2.0 testweise [von Hand
+steuern](#kostal-oder-sma-steuern-von-hand-test). Ab Werk ist alles aus, und nichts schreibt in den Wechselrichter.
+Der Weg in Kurzform:
 
 1. fronius_modbus einrichten.
 2. Im Dashboard auf dem Reiter „Steuerung“ die Helfer anlegen: **Ansehen → Anlegen**.
@@ -275,24 +277,31 @@ der Marke „exp.“.
 ## Andere Wechselrichter (Test)
 
 Für Fronius gibt es hier nichts zu tun. Einen **SMA**-, **Kostal-Plenticore**- oder **Sungrow**-Wechselrichter kann
-2.0 testweise **nur lesen**: Ladestand und Leistungen. Es schreibt nichts an den Wechselrichter (einzige Ausnahme: der
-Gerätetest für [SMA](#sma-gerätetest-stufe-4-test) und [Kostal](#kostal-gerätetest-stufe-4-test), nur auf Knopfdruck).
-Steuern kann 2.0 nur Fronius. Mit Kostal oder SMA kann die Akku-Steuerung testweise **nur beobachten** (siehe
-[SMA](#sma) und [Kostal](#akku-steuerung-nur-beobachten-test)). Ob und wie 2.0 einen SMA, Kostal oder Sungrow wirklich
-steuert, ist noch offen.
+2.0 testweise **lesen**: Ladestand und Leistungen. Von sich aus schreibt es nichts an den Wechselrichter. Mit SMA und Kostal
+geht mehr, Schritt für Schritt:
+
+1. **Nur beobachten** ([SMA](#sma), [Kostal](#akku-steuerung-nur-beobachten-test)): Die Akku-Steuerung läuft mit und
+   schreibt nichts.
+2. **Gerätetest** ([SMA](#sma-gerätetest-stufe-4-test), [Kostal](#kostal-gerätetest-stufe-4-test)): 2.0 schreibt kurz,
+   nur auf Knopfdruck.
+3. **[Von Hand steuern](#kostal-oder-sma-steuern-von-hand-test)**: erst nach dem Gerätetest und nur mit deinen Häkchen.
+
+Die Automatiken steuern weiter nur Fronius. Einen Sungrow kann 2.0 nur lesen.
 
 **Ans Vollladen erinnern** kann 2.0 mit Kostal und SMA schon: Im Reiter **Steuerung** die Helfer anlegen, unter
 **Konfigurieren → Vollladen** die Stufe **Aktiv** wählen, dann in der Karte bei „Vollladen“ **Erinnern** und die Zahl der
-Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Laden kann 2.0 ihn dort nicht.
+Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden kann das Vollladen dort
+noch nicht.
 
-**Stand der Tests:** Lesen, „Nur beobachten“ und der Gerätetest liefen schon an einem echten Kostal Plenticore und einem
-echten SMA Sunny Tripower Smart Energy. Das Lesen eines Sungrow ist bisher nur an einem nachgebauten Gerät ausprobiert.
+**Stand der Tests:** Lesen, „Nur beobachten“ und Teil 1 des Gerätetests liefen schon an einem echten Kostal Plenticore und
+einem echten SMA Sunny Tripower Smart Energy. Teil 2 des Gerätetests, das Steuern von Hand und das Lesen eines Sungrow sind
+bisher nur an nachgebauten Geräten ausprobiert.
 
 ### SMA
 
 1. Am Wechselrichter Modbus TCP einschalten (meist mit dem Installateur-Zugang). Port meist 502, Gerätenummer meist 3.
-2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „SMA – nur lesen (Test)“, Adresse
-   eintragen, speichern.
+2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „SMA (Test)“, Adresse eintragen,
+   speichern.
 3. 2.0 lädt neu und macht eine Lese-Probe. Das Ergebnis steht im Sensor **SMA-Lese-Probe**: „Bestanden“, „Nicht
    bestanden“ oder „Keine Verbindung“, Einzelheiten in den Attributen. Wiederholen: Knopf **SMA-Lese-Probe starten**.
 4. Danach liest 2.0 alle 30 Sekunden **SMA Ladestand**, **SMA Ladeleistung**, **SMA Entladeleistung** und **SMA
@@ -310,26 +319,28 @@ Gut zu wissen:
   mehr als 10 Punkte auseinander. `geraetetyp_unbekannt` = kein Sunny Tripower Smart Energy aus der Liste.
 
 **Teststufe 3 – nur beobachten:** 2.0 legt dazu **SMA Speicher-Steuermodus**, **SMA Netz-Ladeleistung** und **SMA
-Netz-Entladeleistung** an. Sie schreiben nichts. Unter **Konfigurieren → Akku-Steuerung** eintragen (der Dialog schlägt
-sie vor), Stufe „Nur beobachten“. Dann im Dashboard „BYD Akku“ → Reiter **Steuerung** die Helfer anlegen ([Helfer
+Netz-Entladeleistung** an. Sie schreiben nichts, solange 2.0 den SMA nicht
+[steuern darf](#kostal-oder-sma-steuern-von-hand-test). Unter **Konfigurieren → Akku-Steuerung** eintragen (der Dialog
+schlägt sie vor), Stufe „Nur beobachten“. Dann im Dashboard „BYD Akku“ → Reiter **Steuerung** die Helfer anlegen ([Helfer
 anlegen](steuerung.md#1-helfer-anlegen)). Das Logbuch zeigt dann, was 2.0 schreiben würde, z. B. beim Laden aus dem
-Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 30 s neu“. Den Sollwert (40151/40149)
-nimmt 2.0 nur bei 41193 = 2507 (Rückfallwert). Die Karte zeigt dabei „Würde aus dem Netz auf … laden“. Zum Schluss
-**Jetzt beenden** drücken, von selbst endet der Modus beim Beobachten nicht.
+Netz „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 60 s neu“. So oft schreibt 2.0 auch, wenn
+es wirklich steuert. Den Sollwert (40151/40149) nutzt 2.0 nie. Die Karte zeigt dabei „Würde aus dem Netz auf … laden“.
+Zum Schluss **Jetzt beenden** drücken, von selbst endet der Modus beim Beobachten nicht.
 
 #### SMA-Gerätetest (Stufe 4, Test)
 
 Hier schreibt 2.0 zum ersten Mal an den SMA, **nur auf Knopfdruck und nur, wenn du dabei bist**. Der Test prüft, ob der
 Wechselrichter den Befehlen folgt, die „Nur beobachten“ bisher nur ins Logbuch schreibt. Die Akku-Steuerung bleibt dabei
-auf „Nur beobachten“.
+auf „Nur beobachten“. Der Test hat zwei Teile mit je einem Knopf. Hier steht Teil 1, danach kommt
+[Teil 2](#sma-gerätetest-teil-2).
 
-An einem echten Sunny Tripower Smart Energy 5.0 lief der Test am 22.12.2026 ganz durch. Der Wechselrichter folgte in
+An einem echten Sunny Tripower Smart Energy 5.0 lief Teil 1 am 22.12.2026 ganz durch. Der Wechselrichter folgte in
 sieben von acht Schritten; „Laden sperren“ war abends ohne Sonne nicht prüfbar. Der Akku lag dabei etwa 60 W neben dem
 Befehl: 440 W bei „entladen 500 W“, 560 W bei „laden 500 W“. Der Rückfall kam nach gut 5 Minuten. Ob er mehr entlädt,
 als das Haus braucht, zeigte dieser Lauf nicht: Das Haus brauchte rund 2 kW.
 
-2.0 schreibt die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801). Es erzwingt höchstens 500 W. Den
-Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt es nie. Die Schritte, je 2 Minuten:
+2.0 schreibt die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801). Teil 1 erzwingt höchstens 500 W. Den
+Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt 2.0 nie. Die Schritte von Teil 1, je 2 Minuten:
 
 | Schritt | 2.0 schreibt | folgt, wenn |
 |---|---|---|
@@ -345,16 +356,18 @@ Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt es nie. Di
 Der letzte Schritt zeigt, was bei einem Ausfall von Home Assistant passiert: Der Wechselrichter soll nach einigen Minuten
 wieder selbst regeln. Das Protokoll nennt die gemessene Zeit. Bleibt die Sperre stehen, hebt 2.0 sie am Ende selbst auf.
 
-„Nicht prüfbar“ heißt: Der Akku hätte sich ohne Befehl genauso verhalten. „Entladen sperren“ zum Beispiel, wenn er vorher
-gar nicht entlud. Am klarsten wird das Ergebnis bei einer gleichmäßigen Last um 1 kW, z. B. abends mit einem Heizlüfter.
-„Netzladen“ und „Entladen“ laufen nur mit dem jeweiligen Häkchen. Beim Entladen geht ins Netz, was das Haus nicht braucht.
+Das Ergebnis „nicht prüfbar“ heißt: Der Akku hätte sich ohne Befehl genauso verhalten. „Entladen sperren“ zum Beispiel,
+wenn er vorher gar nicht entlud. Am klarsten wird das Ergebnis bei einer gleichmäßigen Last um 1 kW, z. B. abends mit
+einem Heizlüfter. „Netzladen“ und „Entladen“ laufen nur mit dem jeweiligen Häkchen. Beim Entladen geht ins Netz, was das
+Haus nicht braucht. Für „Entladen“ ist wenig Verbrauch besser: Es zählt aus Teil 1 nur, wenn der Akku ohne Befehl lädt
+oder mit höchstens 200 W entlädt, am besten tagsüber bei Sonne.
 
 Vor dem Test:
 
 1. Alles ausschalten, was selbst an den Wechselrichter schreibt: eigene Automationen, ein anderes Modbus-Programm und das
    prognosebasierte Laden im Sunny Home Manager. Sonst überschreiben sich beide.
 2. **Konfigurieren → SMA-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, bei Bedarf Netzladen
-   und Entladen erlauben, speichern. 2.0 legt dann zwei Knöpfe und den Sensor **SMA-Gerätetest** an.
+   und Entladen erlauben, speichern. 2.0 legt dann drei Knöpfe und den Sensor **SMA-Gerätetest** an.
 
 Der Test:
 
@@ -363,21 +376,77 @@ Der Test:
    Wechselrichter Vorgaben von außen annimmt (31061). Sonst sagt eine Meldung, was fehlt.
 3. Mit der Vorgabe dauert der Test höchstens rund 22 Minuten. Der Sensor zeigt den Schritt, die Attribute das Protokoll mit den
    gemessenen Leistungen, das Logbuch jeden Schritt.
-4. **SMA-Gerätetest abbrechen** hört sofort auf. Danach schreibt 2.0 höchstens einmal „Automatik, Grenzen offen“ und dann
-   nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Wechselrichter einen Befehl ablehnt,
-   zweimal hintereinander kein Messwert kommt, der Akku mit mehr als dem Doppelten des Befehls lädt oder entlädt oder HA
-   neu lädt. Wirken schon die offenen Grenzen im ersten Schritt nicht, schreibt 2.0 gar nichts mehr; der Wechselrichter
-   regelt dann nach seiner Rückfallzeit wieder selbst.
-5. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen und die eigenen Automationen einschalten.
+4. **SMA-Gerätetest abbrechen** hört sofort auf. Danach schreibt 2.0 höchstens einmal „Automatik mit offenen Grenzen“
+   und dann nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Wechselrichter einen Befehl
+   ablehnt, zweimal hintereinander Akku-Leistung oder Ladestand fehlt, der Akku mit mehr als dem Doppelten des Befehls
+   lädt oder entlädt oder HA neu lädt. Wirken schon die offenen Grenzen im ersten Schritt nicht, schreibt 2.0 gar nichts
+   mehr. Der Wechselrichter sollte dann nach seiner Rückfallzeit wieder selbst regeln. Was danach gilt und wann du neu
+   starten kannst, steht unter [Wenn ein Gerätetest abbricht](#wenn-ein-gerätetest-abbricht).
+5. Nach dem Test zuerst [das Protokoll sichern](#ergebnisse-der-gerätetests). Dann das Häkchen „Gerätetest erlauben“ wieder
+   herausnehmen und die eigenen Automationen einschalten. Machst du gleich mit Teil 2 weiter, dann erst nach diesem.
 
 Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 nicht.
+
+#### SMA-Gerätetest Teil 2
+
+Teil 2 prüft, ob der Wechselrichter auch mitten im Netzladen und Entladen von selbst wieder regelt, wenn 2.0 nichts mehr
+schreibt, etwa weil Home Assistant ausfällt. Teil 1 zeigt das nur für „Entladen sperren“. Auf Wunsch lädt Teil 2 auch kurz
+mit 1500 und 3000 W. Mach zuerst Teil 1, und bleib auch hier dabei.
+
+Vorher unter **Konfigurieren → SMA-Gerätetest** einstellen, zusätzlich zu den beiden Häkchen von Teil 1:
+
+| Feld | Für Teil 2 |
+|---|---|
+| **Netzladen ist bei mir erlaubt** | nötig, sonst startet Teil 2 nicht |
+| **Netzladen mit 1500 und 3000 W ist bei mir erlaubt (nur Teil 2)** | freiwillig, sonst fallen diese zwei Schritte weg |
+| **Entladen mit 500 W ist bei mir erlaubt, auch ins Netz** | freiwillig, sonst fällt der Schritt „Entladen“ weg |
+| **Rückfallzeit des Wechselrichters** | Vorgabe 300 s. In zwei Schritten wartet 2.0 höchstens so lange plus 2 Minuten |
+| **Dauer je Schritt** | mindestens 60 s, sonst startet Teil 2 nicht. Vorgabe 120 s, dafür gelten die Zeiten unten |
+
+Der Test:
+
+1. Abends ohne Sonne starten, bei 30–80 % Ladestand. Schalte einen gleichmäßigen Verbraucher mit mindestens 1 kW ein, z. B.
+   einen Heizlüfter, und lass ihn bis zum Schluss an.
+2. Knopf **SMA-Lese-Probe starten**, warten bis „bestanden“. Auch gleich nach Teil 1: Die Probe gilt nur 10 Minuten.
+3. Knopf **SMA-Gerätetest Teil 2 starten** (nur Admins). Es gelten dieselben Bedingungen wie für Teil 1. 2.0 misst zuerst
+   30 Sekunden. Entlädt der Akku dabei mit weniger als 800 W, endet Teil 2, ohne etwas zu schreiben. Den Grund nennt das
+   Logbuch. Stand der Akku in Teil 1 schon mit offenen Grenzen still, oder lief er dabei höchstens mit 500 W, startet
+   Teil 2 nicht: Er ließe den Akku am Ende so zurück.
+4. Danach auch dieses Protokoll sichern und melden, das Häkchen herausnehmen und die eigenen Automationen einschalten.
+
+Die Schritte, mit den Vorgaben zusammen höchstens rund 27 Minuten:
+
+| Schritt | 2.0 schreibt | Dauer | zeigt |
+|---|---|---|---|
+| Netzladen 500 W | Betriebsart „laden“, 500 W | 1 Minute | ob der Akku lädt |
+| Entladen sperren direkt nach dem Laden | Automatik, Entladegrenze 0 W | 2 Minuten | ob der Akku dann stillsteht |
+| Netzladen 500 W, dann nicht mehr schreiben | Betriebsart „laden“, 500 W, dann nichts | 1 Minute, dann höchstens 7 | ob und wann das Laden von selbst endet |
+| Entladen 500 W, dann nicht mehr schreiben | Betriebsart „entladen“, 500 W, dann nichts | 1 Minute, dann höchstens 7 | ob und wann das Entladen mit 500 W von selbst endet |
+| Netzladen 1500 W | Betriebsart „laden“, 1500 W | 1½ Minuten | ob der Akku mit so viel lädt |
+| Netzladen 3000 W | Betriebsart „laden“, 3000 W | 1½ Minuten | ob der Akku mit so viel lädt |
+| Automatik mit offenen Grenzen | einmal Automatik, Grenzen offen | 2 Minuten | ob der Wechselrichter wieder selbst regelt, und ob die Leistung dabei kurz hochschnellt |
+
+- Regelt der Wechselrichter ohne Schreiben nicht erkennbar wieder selbst, schreibt 2.0 nach höchstens 7 Minuten einmal
+  „Automatik mit offenen Grenzen“ und misst noch 1 Minute. Lud der Akku bis dahin weiter, fallen 1500 und 3000 W weg.
+- „Entladen 500 W“ steht hier im Protokoll als „nicht prüfbar“, auch wenn alles klappt: Der Akku entlud ja schon vorher, und
+  eine bloße Grenze von 500 W sähe genauso aus. Wichtig ist bei diesem Schritt, wann der Akku wieder frei entlädt.
+- 1500 W kommen nur dran, wenn der Akku mit 500 W geladen hat, 3000 W nur, wenn er auch mit 1500 W geladen hat.
+- „Netzladen“ zählt nur, wenn der Wechselrichter dabei mindestens die halbe Leistung aus dem Netz holt. Sonst war es wohl
+  die Sonne, und im Protokoll steht „nicht prüfbar“. Folgt er 1500 W nicht, gelten auch die 500 W davor nachträglich als
+  „nicht prüfbar“.
+- 2.0 schreibt dieselben Register wie in Teil 1. Mehr als 500 W erzwingt es nur beim Laden und nur in den zwei Schritten mit
+  1500 und 3000 W. Dieser Strom kommt aus dem Netz, dazu der Verbrauch im Haus.
+
+**SMA-Gerätetest abbrechen** hört auch bei Teil 2 sofort auf. Danach schreibt 2.0 höchstens einmal „Automatik mit
+offenen Grenzen“ und dann nichts mehr. Von selbst bricht Teil 2 aus denselben Gründen ab wie Teil 1. Nur die Grenze für
+die Leistung ist anders: Hier darf der Akku nicht zweimal hintereinander über 500 W mehr laden oder entladen, als zu
+erwarten ist. Was danach gilt, steht unter [Wenn ein Gerätetest abbricht](#wenn-ein-gerätetest-abbricht).
 
 ### Kostal Plenticore
 
 1. Im Web-Portal des Wechselrichters „Modbus / SunSpec (TCP)“ einschalten. Port 1502, Gerätenummer (Unit-ID) meist 71.
-2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „Kostal Plenticore – nur lesen
-   (Test)“, Adresse eintragen, speichern. Steht bei Port noch 502 oder bei der Gerätenummer noch 3, nimmt 2.0 selbst
-   1502 bzw. 71.
+2. **Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Wechselrichter** → „Kostal Plenticore (Test)“,
+   Adresse eintragen, speichern. Steht bei Port noch 502 oder bei der Gerätenummer noch 3, nimmt 2.0 selbst 1502 bzw. 71.
 3. 2.0 lädt neu und macht eine Lese-Probe. Sie dauert rund 20 Sekunden, weil 2.0 zwischen zwei Abfragen 1 Sekunde
    wartet (so empfiehlt es Kostal). Das Ergebnis steht im Sensor **Kostal-Lese-Probe**. Wiederholen: Knopf
    **Kostal-Lese-Probe starten**.
@@ -393,7 +462,7 @@ Gut zu wissen:
 - **Kostal Leistung am Zähler** und **Kostal AC-Leistung** zeigt 2.0 erst, wenn die Probe die Byte-Reihenfolge bestätigt
   hat (der Ladestand mit Kommastelle passt zum ganzen). Sonst bleiben sie leer, statt falsche Zahlen zu zeigen.
 - Hinweise in der Probe (Attribut `hinweise`): `steuerung_nicht_modbus` = die externe Batteriesteuerung steht nicht auf
-  „Modbus“. Zum Steuern bräuchte es später diese Einstellung, meist mit dem Installateur-Zugang. `steuerung_unbekannt`
+  „Modbus“. Zum Steuern braucht es diese Einstellung, meist mit dem Installateur-Zugang. `steuerung_unbekannt`
   = ließ sich nicht lesen (ältere Firmware; ein Plenticore der ersten Generation mit UI 01.30.12092 liest es).
   `byte_reihenfolge` = der Ladestand mit Kommastelle passt nicht zum ganzen Ladestand, die Byte-Reihenfolge stimmt
   vermutlich nicht. Zähler- und AC-Leistung bleiben dann leer. Bitte melden.
@@ -407,12 +476,16 @@ was 2.0 an den Wechselrichter schicken würde.
 1. 2.0 legt dafür drei Entitäten an, die nichts schreiben: **Kostal Speicher-Steuermodus**, **Kostal
    Netz-Ladeleistung** und **Kostal Netz-Entladeleistung** (im Namen steht „Test, schreibt nichts“).
 2. **Konfigurieren → Akku-Steuerung:** Die drei Felder sind damit schon ausgefüllt. Stufe **Nur beobachten**,
-   speichern. „Aktiv“ nimmt der Dialog mit Kostal nicht an.
+   speichern. „Aktiv“ nimmt der Dialog erst an, wenn 2.0 den Kostal
+   [steuern darf](#kostal-oder-sma-steuern-von-hand-test). Dann schreiben die drei Entitäten auch. Der Zusatz im Namen
+   fällt schon weg, sobald du dort die Häkchen setzt.
 3. Dashboard „BYD Akku“ → Reiter **Steuerung** → die Helfer anlegen, wie unter
    [Helfer anlegen](steuerung.md#1-helfer-anlegen).
-4. Startest du z. B. **Laden aus Netz**, steht im Logbuch etwa „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“.
-   Am Wechselrichter ändert sich nichts. Die Zeile hängt am Helfer **Akku Modus**, nicht am Gerät „BYD HVS/HVM
-   Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen. Die Karte zeigt „Würde aus dem Netz auf … laden“.
+4. Startest du z. B. **Laden aus Netz**, steht im Logbuch etwa „Kostal: würde 1034 = −500 W, 1038 = 5200 W, 1040 = 5200
+   W schreiben, alle 15 s neu“. 1034 ist der Befehl. 1038 und 1040 sind die Lade- und Entladegrenze, hier ganz offen:
+   Beim Steuern schreibt 2.0 sie immer mit. Am Wechselrichter ändert sich beim Beobachten nichts. Die Zeile hängt am
+   Helfer **Akku Modus**, nicht am Gerät „BYD HVS/HVM Manager“: in der Aktivität ohne Filter oder beim Helfer nachsehen.
+   Die Karte zeigt „Würde aus dem Netz auf … laden“.
 5. Zum Schluss **Jetzt beenden** drücken. Von selbst endet der Modus beim Beobachten nicht.
 
 Lass die anderen Funktionen der Steuerung auf „Nur beobachten“. Einzige Ausnahme ist das Vollladen: Es darf
@@ -422,10 +495,11 @@ Lass die anderen Funktionen der Steuerung auf „Nur beobachten“. Einzige Ausn
 #### Kostal-Gerätetest (Stufe 4, Test)
 
 Hier schreibt 2.0 zum ersten Mal an den Kostal, **nur auf Knopfdruck und nur, wenn du dabei bist**. Der Test prüft,
-ob der Kostal den Befehlen folgt. Die Akku-Steuerung bleibt dabei auf „Nur beobachten“.
+ob der Kostal den Befehlen folgt. Die Akku-Steuerung bleibt dabei auf „Nur beobachten“. Der Test hat zwei Teile mit je
+einem Knopf. Hier steht Teil 1, danach kommt [Teil 2](#kostal-gerätetest-teil-2).
 
-Was 2.0 schreibt: nur die Register 1034 (Sollwert Akku-Leistung, höchstens 500 W), 1038 und 1040 (Lade- und
-Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritte, je 2 Minuten:
+Was 2.0 schreibt: nur die Register 1034 (Sollwert Akku-Leistung, in Teil 1 höchstens 500 W), 1038 und 1040 (Lade- und
+Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritte von Teil 1, je 2 Minuten:
 
 | Schritt | 2.0 schreibt | folgt, wenn |
 |---|---|---|
@@ -440,8 +514,10 @@ Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht p
 Akkuleistung vor dem Test schon nahe an 500 W (200–800 W laden bzw. entladen), sind „Netzladen“ bzw. „Entladen“ nicht
 prüfbar: Befolgen sähe dann aus wie Nichtstun. Nachts entlädt der Akku mit der Hauslast. Am klarsten wird das Ergebnis
 bei einer gleichmäßigen Last um 1 kW, z. B. einem Heizlüfter. Ziehen während des Tests Wolken durch, wird ein Schritt
-ebenfalls „nicht prüfbar“: „Laden sperren“ zum Beispiel, wenn der Akku nach dem Freigeben auch nicht lädt. Ohne das Häkchen „Netzladen ist bei mir erlaubt“ lässt
-2.0 den Schritt „Netzladen“ aus.
+ebenfalls „nicht prüfbar“: „Laden sperren“ zum Beispiel, wenn der Akku nach dem Freigeben auch nicht lädt.
+
+Ohne das Häkchen „Netzladen ist bei mir erlaubt“ lässt 2.0 den Schritt „Netzladen“ aus. Abends zählt dann auch „Entladen“
+aus Teil 1 nicht: Der Akku entlud schon im Schritt davor („Grenzen“) mit 500 W.
 
 Vor dem Test:
 
@@ -452,27 +528,315 @@ Vor dem Test:
    Protokoll (Modbus TCP)“ gewählt ist (so am Plenticore G1 mit Oberfläche 01.30, dort z. B. 180 s). In der englischen
    Oberfläche heißt es etwa „Timeout of ext. battery control“. **Nicht** die Wartezeit unter „Netz- und Anlagenschutz →
    Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens 30 Sekunden, weil es alle
-   10 Sekunden neu schreibt.
+   10 Sekunden neu schreibt, für Teil 2 und zum [Steuern](#kostal-oder-sma-steuern-von-hand-test) mindestens 60.
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
-3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Wartezeit
-   aus dem Web-Portal eintragen, speichern. 2.0 legt dann zwei Knöpfe und den Sensor **Kostal-Gerätetest** an.
+3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Version der
+   Oberfläche (UI, z. B. 01.30.12092) und die Wartezeit aus dem Web-Portal eintragen, speichern. 2.0 legt dann drei Knöpfe
+   und den Sensor **Kostal-Gerätetest** an.
 
 Der Test:
 
 1. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“.
 2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und mindestens
-   5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus steht. Sonst sagt eine Meldung, was fehlt.
+   5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus
+   steht. Lade- und Entladegrenze (1038, 1040) müssen über 500 W liegen: Steht dort weniger, begrenzt sie vielleicht gerade
+   ein anderes Programm. Sonst sagt eine Meldung, was fehlt.
 3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit (mit 180 s etwa 15 Minuten). Der Sensor zeigt den Schritt, die Attribute das
    Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
 4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die
    Grenzen von vorher und dann nichts mehr. Genauso, wenn der Ladestand unter 25 % oder über 85 % geht, der Kostal
-   einen Befehl ablehnt, zweimal hintereinander keine Antwort kommt, beim Zurücklesen des Sollwerts (1034) etwas
+   einen Befehl ablehnt, zweimal hintereinander keine Messwerte kommen, beim Zurücklesen des Sollwerts (1034) etwas
    anderes steht oder HA neu lädt. Zeigen 1038/1040 beim Zurücklesen etwas anderes, steht das im Protokoll
-   (`zurueck_abweichend`), und der Test läuft weiter.
-5. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen. Dann verschwinden Knöpfe und Sensor.
+   (`zurueck_abweichend`), und der Test läuft weiter. Was nach einem Abbruch gilt und wann du neu starten kannst, steht
+   unter [Wenn ein Gerätetest abbricht](#wenn-ein-gerätetest-abbricht).
+5. Nach dem Test zuerst [das Protokoll sichern](#ergebnisse-der-gerätetests). Dann das Häkchen „Gerätetest erlauben“ wieder
+   herausnehmen, damit verschwinden Knöpfe und Sensor. Machst du gleich mit Teil 2 weiter, dann erst nach diesem.
 
 Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 auch hier nicht.
+
+#### Kostal-Gerätetest Teil 2
+
+Teil 2 prüft, was beim Wechsel von einem Befehl zum nächsten geschieht: Gilt der alte Sollwert weiter, wenn gleich nach dem
+Netzladen eine Entladesperre kommt? Steht der Akku bei Sollwert 0 still? Wann regelt der Kostal danach wieder selbst? Auf
+Wunsch lädt Teil 2 auch kurz mit 1500 und 3000 W. Mach zuerst Teil 1, und bleib auch hier dabei.
+
+Vorher unter **Konfigurieren → Kostal-Gerätetest** einstellen, zusätzlich zu den beiden Häkchen und der Wartezeit von Teil 1:
+
+| Feld | Für Teil 2 |
+|---|---|
+| **Version der Oberfläche (UI) aus dem Web-Portal** | nötig, sonst startet Teil 2 nicht |
+| **Netzladen ist bei mir erlaubt** | nötig, sonst startet Teil 2 nicht |
+| **Netzladen mit 1500 und 3000 W ist bei mir erlaubt (nur Teil 2)** | freiwillig, sonst fallen diese zwei Schritte weg |
+| **Wartezeit der externen Steuerung** | mindestens 60 s, sonst startet Teil 2 nicht. Im Web-Portal und im Dialog muss derselbe Wert stehen |
+| **Dauer je Schritt** | mindestens 60 s, sonst startet Teil 2 nicht. Vorgabe 120 s, dafür gelten die Zeiten unten |
+
+Der Test:
+
+1. Abends ohne Sonne starten, bei 30–80 % Ladestand und mindestens 10 Punkte über dem Mindest-Ladestand (1042). Wie viel
+   Prozent das bei dir sind, steht nach der Lese-Probe im Dialog. Schalte einen gleichmäßigen Verbraucher mit mindestens
+   1 kW ein, z. B. einen Heizlüfter, und lass ihn bis zum Schluss an.
+2. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“. Auch gleich nach Teil 1: Die Probe gilt nur 10 Minuten.
+3. Knopf **Kostal-Gerätetest Teil 2 starten** (nur Admins). Sonst gelten dieselben Bedingungen wie für Teil 1. 2.0 misst
+   zuerst 30 Sekunden. Entlädt der Akku dabei mit weniger als 800 W, endet Teil 2, ohne etwas zu schreiben. Den Grund nennt
+   das Logbuch.
+4. Danach auch dieses Protokoll sichern und melden, dann das Häkchen herausnehmen.
+
+Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 35 Minuten, das Warten am Schluss mitgezählt:
+
+| Schritt | 2.0 schreibt | Dauer | zeigt |
+|---|---|---|---|
+| Netzladen 500 W | Sollwert −500 W | 2 Minuten | ob der Akku lädt |
+| Entladen sperren direkt nach dem Laden | Entladegrenze 0 W, keinen Sollwert mehr | Wartezeit + 1 Minute | ob der alte Sollwert weiter gilt |
+| Halten mit Sollwert 0 W | Sollwert 0 W | 2 Minuten | ob der Akku stillsteht |
+| Nach dem Halten loslassen | nichts | höchstens Wartezeit + 1 Minute | wann der Kostal wieder selbst regelt |
+| Entladegrenze 500 W nach dem Halten | Entladegrenze 500 W | 2 Minuten | ob die Grenze wirkt oder der alte Sollwert zurückkommt |
+| Netzladen 1500 W | Sollwert −1500 W | 2 Minuten | ob der Akku mit so viel lädt |
+| Netzladen 3000 W | Sollwert −3000 W | 2 Minuten | ob der Akku mit so viel lädt |
+| Entladen 500 W | Sollwert +500 W | 2 Minuten | ob der Akku mit rund 500 W entlädt |
+| Rückgabe nach dem Entladen | nichts | höchstens Wartezeit + 1 Minute | wann der Kostal wieder selbst regelt |
+| Entladen sperren | Entladegrenze 0 W | 2 Minuten | ob die Sperre wirkt |
+| Grenzen wieder öffnen | einmal die Grenzen von vorher | höchstens Wartezeit + 1 Minute | ob der Akku dann wieder entlädt (Gegenprobe zur Sperre) |
+
+- Manche Schritte bauen auf einem früheren auf. Hat der nicht geklappt, schreibt 2.0 dort nichts, und im Protokoll steht
+  „übersprungen“ oder „nicht prüfbar“.
+- 1500 W kommen nur dran, wenn der Akku mit 500 W geladen hat, 3000 W nur, wenn er auch mit 1500 W geladen hat. Die höchste
+  Ladeleistung des Kostal (1038) muss dafür reichen. Beide fallen auch weg, wenn der Akku nach dem Loslassen die ganze Zeit
+  stillstand: Risse dann die Verbindung ab, lüde er vielleicht ohne Ende weiter.
+- „Entladen 500 W“ steht nur bei 400–600 W als „folgt“ im Protokoll. Etwas daneben kann es auch der Verbrauch im Haus gewesen
+  sein, dann heißt es „nicht prüfbar“.
+- 2.0 schreibt dieselben Register wie in Teil 1. Mehr als 500 W verlangt es nur beim Laden und nur in den zwei Schritten mit
+  1500 und 3000 W. Dieser Strom kommt aus dem Netz, dazu der Verbrauch im Haus.
+- Regelt der Kostal nach „Entladen 500 W“ nicht erkennbar wieder selbst, schreibt 2.0 am Schluss einmal 1034 = 0 und die
+  Grenzen von vorher.
+- **Warten am Schluss:** Hat 2.0 so zurückgestellt, oder kam in den letzten beiden Schritten ein alter Sollwert zurück,
+  schreibt 2.0 nichts mehr, wartet die Wartezeit plus 1 Minute und sieht nach, ob der Akku wieder selbst regelt. Erst dann ist
+  der Test fertig. Regelt er nicht, sagt das Logbuch, was zu tun ist: mindestens 1 kW Verbrauch einschalten. Entlädt der Akku
+  auch dann nicht, stell die Batteriesteuerung am Wechselrichter von Hand zurück.
+
+**Kostal-Gerätetest abbrechen** hört auch bei Teil 2 sofort auf zu schreiben. Danach schreibt 2.0 höchstens einmal
+1034 = 0 und die Grenzen von vorher und dann nichts mehr. Von selbst bricht Teil 2 aus denselben Gründen ab wie Teil 1. Dazu
+kommen drei:
+
+- Der Ladestand liegt weniger als 5 Punkte über dem Mindest-Ladestand.
+- Der Akku lädt oder entlädt zweimal hintereinander mit über 500 W mehr, als zu erwarten ist.
+- Im Sollwert (1034) steht zweimal hintereinander ein Wert, der nicht von 2.0 ist. Dann steuert ein anderes Programm mit,
+  z. B. evcc: Schalte es für den Test aus.
+
+### Wenn ein Gerätetest abbricht
+
+Das gilt für SMA und Kostal und für beide Teile.
+
+- **Abbrechen wirkt sofort**, auch wenn 2.0 gleich nach dem Knopfdruck erst liest. Dann startet der Test gar nicht.
+- **Kam das Zurückstellen an**, steht im Logbuch, was 2.0 zuletzt geschrieben hat. Beim Kostal gilt dann Sollwert 0: Der
+  Akku kann stillstehen, bis die Wartezeit um ist. Danach sollte der Kostal wieder selbst regeln. Tut er das nicht, stell die
+  Batteriesteuerung am Wechselrichter von Hand zurück. Der Hinweis dazu fehlt im Logbuch nur, wenn gemessen ist, dass dein
+  Kostal auch bei Sollwert 0 selbst regelt. Beim SMA steht einer der Hinweise aus der Tabelle auch hier, wenn der Akku in
+  Teil 1 schon nach „Zurück auf Automatik“ beim letzten Befehl blieb.
+- **Kam es nicht an**, zum Beispiel weil die Verbindung weg war, gilt am Wechselrichter vielleicht noch der letzte Befehl.
+  Beim SMA schreibt 2.0 mit Absicht nichts mehr, wenn die offenen Grenzen wie eine Sperre wirken. Dann sagt das Logbuch am
+  Ende der Zeile, was zu tun ist:
+
+| Im Logbuch steht | Zu tun |
+|---|---|
+| „fällt … von selbst zurück, das ist gemessen“ | nur abwarten |
+| „sollte … von selbst zurückfallen, gemessen ist das nicht“ | nach der genannten Zeit nachsehen, ob der Akku wieder selbst regelt. Sonst am Wechselrichter von Hand zurückstellen |
+| „fällt nicht von selbst zurück“ | gleich am Wechselrichter von Hand zurückstellen: beim Kostal die Batteriesteuerung, beim SMA die Betriebsart des Akkus |
+
+Das Wort „gemessen“ steht dort nur, wenn der Gerätetest es gezeigt hat: beim Kostal für Laden und Entladen gemeinsam,
+denn beide nutzen dasselbe Register. Beim SMA zählt es einzeln für Laden, für Entladen und für die Sperren und Grenzen.
+
+Dort steht auch dann „fällt nicht von selbst zurück“, wenn der Akku nach dem letzten Schreiben länger beim Befehl blieb,
+als der Gerätetest je gemessen hat und als im Dialog steht. Beim Kostal gilt das auch, wenn das Zurückstellen ankam.
+
+- **Endet ein Test ohne Abbruch**, und der Akku läuft trotzdem noch wie im letzten Schritt, steht derselbe Hinweis im
+  Logbuch. Beim Kostal steht dort auch, wenn sich am Ende nicht prüfen ließ, ob er wieder selbst regelt.
+
+**Neu starten:** Solange noch ein alter Befehl gelten könnte, würde ein neuer Test nur den messen. Darum nimmt 2.0 den Start
+erst nach einer Wartezeit an. Drückst du früher, nennt die Meldung die Uhrzeit.
+
+- **Wie lange:** beim Kostal die Wartezeit aus dem Dialog, beim SMA die Rückfallzeit, jeweils plus 1 Minute. Hat der
+  Gerätetest an deinem Gerät eine längere Zeit gemessen, zählt die.
+- **Kostal:** nach jedem Abbruch, bei dem der Test schon etwas geschrieben hatte. Auch wenn das Zurückstellen ankam, denn so
+  lange kann der Akku stillstehen. Gleich geht es, wenn gemessen ist, dass dein Kostal auch bei Sollwert 0 selbst regelt.
+- **SMA:** wenn das Zurückstellen nicht ankam oder der Akku in Teil 1 schon nach „Zurück auf Automatik“ beim letzten Befehl
+  blieb. Nach einem Abbruch im ersten Schritt auch dann, wenn noch nie gemessen wurde, dass der Akku bei „Automatik offen“
+  frei lädt oder entlädt.
+- **Beide:** auch wenn der Akku am Ende des Tests noch so lief wie im letzten Schritt.
+- **Nicht warten** musst du, wenn der Wechselrichter jeden Wert abgelehnt hat. Dann gilt auch keiner.
+- **Fällt er nicht von selbst zurück**, hilft Warten allein nicht: Stell ihn zuerst von Hand zurück. Starten kannst du dann
+  ab der Uhrzeit aus der Meldung.
+- **Home Assistant mitten im Gerätetest neu gestartet?** Dann weiß 2.0 nichts mehr von dem alten Befehl. Warte selbst
+  mindestens fünf Minuten, bevor du wieder startest. Ist die Zeit aus dem Dialog plus 1 Minute länger, dann so lange.
+
+### Ergebnisse der Gerätetests
+
+Das gilt für SMA und Kostal und für beide Teile.
+
+- **Das bleibt:** 2.0 merkt sich, welchen Befehlen dein Wechselrichter folgt, wann er danach wieder selbst regelt und was
+  beim Wechsel zwischen zwei Befehlen geschah. Das übersteht einen Neustart. Auch nach einem Abbruch bleibt, was bis dahin
+  gemessen ist. Es steht im Attribut `ergebnisse` des Sensors und in der Diagnose.
+- **Allein schaltet es nichts frei:** Steuern darf 2.0 erst, wenn du es
+  [mit den Häkchen erlaubst](#kostal-oder-sma-steuern-von-hand-test).
+- **Strenger als das Protokoll:** Gespeichert wird „folgt“ nur, wenn Sonne oder Verbrauch das Ergebnis nicht genauso
+  erklären. Lief der Akku zum Beispiel schon vor dem Befehl so, oder änderte er sich erst lange danach, zählt es nicht.
+  Darum kann im Protokoll von Teil 1 „folgt“ stehen und in `ergebnisse` „nicht prüfbar“. Den Grund nennt dort `grund`.
+- **Grund `anderer_befehl`:** Zeigt Teil 1 bei einem Befehl „folgt nicht“, zählt aus demselben Lauf kein „folgt“ bei
+  „Netzladen“ und „Entladen“. Vielleicht lag nur der Verbrauch oder die Sonne gerade bei 500 W. Mach dann Teil 2, er misst
+  genauer. Nur „Entladen“ beim SMA zeigt Teil 2 nie: Wiederhole dafür Teil 1 bei gleichmäßiger Sonne. Folgt der SMA nur dem
+  Netzladen nicht, nimm vorher das Häkchen „Netzladen ist bei mir erlaubt“ heraus.
+- **Nimm 120 s je Schritt:** Bei 30 s bleiben „Grenzen 500 W“, „Netzladen 500 W“ und „Entladen 500 W“ aus Teil 1 in
+  `ergebnisse` immer „nicht prüfbar“. Nur „Netzladen“ beim SMA geht auch dann. Unter 60 s zählt ein „folgt nicht“ bei diesen
+  drei Schritten und bei den beiden Sperren nicht.
+- **Noch einmal testen:** Ein neues Ergebnis ersetzt das alte, mit drei Ausnahmen:
+  - Die Ergebnisse „nicht prüfbar“ und „übersprungen“ löschen kein früheres „folgt“ oder „folgt nicht“.
+  - Ein „folgt“ oder „fällt zurück“ aus Teil 1 löscht kein „folgt nicht“ und kein „fällt nicht zurück“ aus Teil 2, denn
+    Teil 2 misst genauer. Wiederhole dafür Teil 2. Das bleibt so, auch wenn Teil 1 dazwischen dasselbe gemessen hat. Nur
+    beim „Entladen“ des SMA zählt ein neues „folgt“ aus Teil 1 trotzdem: Teil 2 kann es dort nie bestätigen.
+  - Eine gemessene Rückfallzeit bleibt, wenn ein späterer Lauf nur sieht, dass der Wechselrichter zurückfällt, aber nicht,
+    wann.
+- **So verfällt es:** nicht mit der Zeit. Haben sich Modell, Firmware, Adresse, Port oder Gerätenummer geändert, löscht 2.0
+  die Ergebnisse bei der nächsten bestandenen Lese-Probe. Beim Kostal gilt das auch für die UI-Version im Dialog. Dann ist
+  der Test noch einmal nötig. Darf 2.0 steuern, merkt es
+  [eine neue Firmware von selbst](#kostal-oder-sma-steuern-von-hand-test). Löschst du die Integration, sind die Ergebnisse
+  auch weg.
+- **Nicht gespeichert:** Fehlt Modell, Firmware oder beim Kostal die UI-Version, sagt das Logbuch „Ergebnis nicht
+  gespeichert“ und was fehlt.
+- **Das Protokoll bleibt nicht:** Es ist weg, sobald du einen neuen Test startest, 2.0 neu lädt oder du „Gerätetest erlauben“
+  herausnimmst. Kopiere vorher das Attribut `protokoll`, oder lade die Diagnose herunter (**Geräte & Dienste → BYD HVS/HVM
+  Manager → ⋮ → Diagnosedaten herunterladen**). Im Logbuch steht der Ablauf weiter.
+
+### Kostal oder SMA steuern (von Hand, Test)
+
+Hat der Gerätetest gezeigt, dass dein Wechselrichter folgt, darf 2.0 ihn **auf deinen Befehl** steuern: aus dem Netz
+laden, ins Netz entladen, Entladen sperren, Laden sperren. Ohne die Häkchen unten ändert sich nichts.
+
+**Bisher ist das nur an nachgebauten Geräten ausprobiert, noch nie an einem echten.** Bleib beim ersten Mal dabei.
+
+**Voraussetzungen:**
+
+- **Der richtige Wechselrichter:** ein Kostal Plenticore plus der ersten Generation (G1) oder ein SMA Sunny Tripower
+  Smart Energy (STP5.0 bis STP10.0-3SE-40).
+- **Teil 1 und Teil 2 des Gerätetests** haben an genau diesem Gerät gezeigt, dass er folgt und danach wieder selbst
+  regelt (SMA: [Teil 1](#sma-gerätetest-stufe-4-test), [Teil 2](#sma-gerätetest-teil-2); Kostal:
+  [Teil 1](#kostal-gerätetest-stufe-4-test), [Teil 2](#kostal-gerätetest-teil-2)). Beim SMA darf das höchstens
+  7 Minuten dauern. 2.0 prüft das für jeden Befehl einzeln.
+- **Kostal:** Die Batteriesteuerung steht auf „Extern über Protokoll (Modbus TCP)“. Im Dialog „Kostal-Gerätetest“ stehen
+  die UI-Version und dieselbe Wartezeit wie im Web-Portal, 60 bis 900 Sekunden. Beides bleibt gespeichert, auch wenn du
+  „Gerätetest erlauben“ wieder herausnimmst.
+- **Nichts anderes steuert den Akku:** evcc, eigene Automationen, andere Modbus-Programme und das prognosebasierte Laden
+  im Sunny Home Manager sind aus.
+
+**Einschalten:**
+
+1. **Konfigurieren → „Kostal steuern (neu – nur nach dem Gerätetest)“**, beim SMA „SMA steuern …“. Oben steht, was 2.0
+   dürfte, wie hoch, und unter „Das fehlt noch“, was fehlt.
+2. Die Häkchen **„2.0 darf diesen Akku steuern“** und **„Nichts anderes steuert den Akku“** setzen. Beim Kostal gibt es
+   ein drittes: **„Netzladen und Entladen ins Netz sind bei mir erlaubt“**. Ohne das gehen nur die beiden Sperren.
+   Speichern.
+3. 2.0 lädt neu und macht eine Lese-Probe. Danach steht der Sensor **Kostal-Steuerung** bzw. **SMA-Steuerung** auf
+   „Bereit“. Steht er auf „Aus“, sagt das Attribut „Was zum Steuern fehlt“, warum. Klappt die Lese-Probe nicht, versucht
+   2.0 es von selbst alle paar Minuten wieder.
+
+**Das geht:**
+
+| Befehl | höchstens | endet beim Kostal | endet beim SMA |
+|---|---|---|---|
+| Laden aus Netz | so viel, wie der Gerätetest gezeigt hat: 500, 1500 oder 3000 W | ab 95 % Ladestand | ab 90 % Ladestand |
+| Entladen ins Netz | 500 W, zuerst fürs Haus | 5 Punkte über dem Mindest-Ladestand (beginnt erst ab 10 Punkten) | unter 20 % (beginnt erst ab 25 %) |
+| Entladen sperren | – | – | – |
+| Laden sperren | – | unter 5 Punkten über dem Mindest-Ladestand | unter 10 % |
+
+Kein Befehl läuft länger als 12 Stunden. 1500 und 3000 W gibt es nur, wenn du sie in Teil 2 mitgetestet hast. Fehlt
+„Laden sperren“ oder beim SMA „Entladen ins Netz“, wiederhole Teil 1, während der Akku mit Sonne lädt: Dann lässt es sich
+prüfen. Hat der Gerätetest zuletzt gezeigt, dass der Wechselrichter nach einem Befehl nicht von selbst zurückfällt, nimmt
+2.0 diesen Befehl nicht an. Beim Kostal gilt das dann für alle Befehle, auch für die beiden Sperren.
+
+**Bedienen im Reiter „Steuerung“**, mit Ziel und Höchstdauer:
+
+1. Dashboard „BYD Akku“ → Reiter **Steuerung** → die Helfer anlegen ([Helfer anlegen](steuerung.md#1-helfer-anlegen)).
+2. **Konfigurieren → Akku-Steuerung:** Stufe **Aktiv**. Das geht erst, wenn 2.0 steuern darf, und nur, wenn alle drei
+   Felder die Entitäten von 2.0 zeigen. Die alte Automation der Akku-Steuerung aus 1.x muss aus sein.
+3. **Leistung**, **Ziel-Ladestand** und **Höchstens** einstellen, dann **Laden aus Netz** → **Starten** oder
+   **Entladen**. „Jetzt beenden“ bricht ab. Mehr Leistung als erlaubt senkt 2.0 auf das Erlaubte, z. B. 2000 auf 1500 W.
+4. Stellst du die Stufe von „Aktiv“ weg, endet ein Laden oder Entladen aus dem Reiter kurz danach. Genauso, wenn du die
+   alte Automation wieder einschaltest.
+
+Stell das Ziel beim Laden unter 95 % (Kostal) oder 90 % (SMA). Beim Entladen muss es über der Grenze aus der Tabelle
+liegen. Sonst endet der Befehl an der Grenze, und 2.0 sperrt sich (siehe unten).
+
+**Bedienen direkt am Gerät** „BYD HVS/HVM Manager“. Nur hier gibt es die beiden Sperren:
+
+- Den Befehl in der Auswahl **Kostal Speicher-Steuermodus** bzw. **SMA Speicher-Steuermodus** wählen. „Automatik“
+  beendet ihn.
+- Beim Laden und Entladen danach **innerhalb von 1 Minute** die Leistung einstellen: **Netz-Ladeleistung** oder
+  **Netz-Entladeleistung**, mindestens 100 W. Was vorher dort stand, zählt nicht.
+- Ein Ziel gibt es hier nicht. Der Befehl läuft, bis du ihn beendest, höchstens bis zu den Grenzen aus der Tabelle oder
+  12 Stunden.
+- Stell die Akku-Steuerung dafür auf „Nur beobachten“. Auf „Aktiv“ beendet sie so ein Laden oder Entladen nach höchstens
+  rund 5 Minuten, weil der Akku-Modus auf „Automatik“ steht. Die Sperren lässt sie laufen.
+- Stellst du selbst den Akku-Modus im Reiter von etwas anderem auf „Automatik“, endet jeder Befehl, auch einer direkt am
+  Gerät und auch auf „Nur beobachten“. Steht er schon auf „Automatik“, ändert ein Tippen darauf nichts: Wähle dann
+  „Automatik“ im **Kostal Speicher-Steuermodus** bzw. **SMA Speicher-Steuermodus**.
+- Eine Sperre gleich nach dem Laden, dem Entladen oder einem Neustart kann warten, der Sensor zeigt dann „Wartet“: beim
+  Kostal bis zur Wartezeit plus 1 Minute, beim SMA rund 1 Minute.
+
+**Wenn ein Befehl endet:** Am Ziel, nach der Höchstdauer im Reiter, mit „Automatik“ oder weil die Akku-Steuerung nicht
+mehr auf „Aktiv“ steht, ist nichts zu tun. Endet er aus einem anderen Grund, sperrt sich 2.0 und schickt eine Meldung
+dorthin, wo auch die Akku-Steuerung meldet. Der Sensor zeigt „Gesperrt“, sein Attribut „Grund“ sagt, was los ist:
+
+| Sperre | wann | was tun |
+|---|---|---|
+| Bis „Automatik“ gewählt ist | Grenze aus der Tabelle oben, 12 Stunden um, keine Leistung eingestellt, über 15 Minuten keine Verbindung, der Wechselrichter nimmt keine Befehle mehr an, Home Assistant stand eine Zeit lang still, oder 2.0 darf ihn nicht mehr steuern (z. B. nach einem Firmware-Update) | Grund beheben. Dann Akku-Modus und Speicher-Steuermodus auf „Automatik“ stellen. Stehen beide schon dort, löst sich die Sperre nach einigen Minuten von selbst. |
+| Bis ein Administrator wieder freigibt | Der Wechselrichter lehnt den Befehl ab, im Kostal steht etwas anderes als geschrieben, der Akku folgt nicht oder läuft mit viel mehr Leistung, jemand drückte „Kostal-Steuerung sofort beenden“ bzw. „SMA-Steuerung sofort beenden“, oder in 2.0 passierte ein Fehler | Oft steuert ein anderes Programm mit: ausschalten. Dann Knopf **Kostal-Steuerung wieder freigeben** bzw. **SMA-Steuerung wieder freigeben** (nur Admins). Ein Neustart löst diese Sperre nicht. |
+
+- **Sofort aufhören:** Knopf **Kostal-Steuerung sofort beenden** bzw. **SMA-Steuerung sofort beenden**. Den darf jeder
+  drücken. Danach muss ein Administrator wieder freigeben. „Alles zurücksetzen“ (nur Admins) beendet
+  den Befehl auch, schaltet aber dazu die anderen Funktionen aus.
+- **Der Knopf schreibt nicht immer:** Einen Befehl, den 2.0 gegeben hat, beendet er in jedem Fall. Weiß 2.0 von keinem, z. B.
+  nach einem Neustart, schreibt der Knopf nichts, wenn dafür Ergebnisse des Gerätetests fehlen oder dagegen sprechen oder
+  wenn nach dem Gerätetest kein Befehl frei ist. Dann sperrt er nur, und die Meldung sagt, warum und was du tun kannst. Fehlt
+  nach dem Neustart nur noch die Lese-Probe, wartet er auf sie.
+- **Kostal:** Nach dem Laden oder Entladen kann der Akku stillstehen, bis die Wartezeit um ist.
+- **Nimmt 2.0 einen Start aus dem Reiter nicht an**, meldet es „Befehl nicht angenommen“ und den Grund. Der Akku-Modus
+  geht auf „Automatik“ zurück.
+- **Meldung „2.0 steuert den Kostal nicht mehr“** (oder SMA): Sie kommt einmal, wenn 2.0 nicht mehr steuern darf, während
+  nichts läuft und die Akku-Steuerung auf „Aktiv“ steht. Der Grund steht dabei.
+- **Knopf „Kostal-Lese-Probe starten“ bzw. „SMA-Lese-Probe starten“:** Er geht nicht, solange ein Befehl oder ein
+  Gerätetest läuft. Warte das Ende ab.
+
+**Neue Firmware:** 2.0 prüft Modell und Firmware vor jedem neuen Befehl und wenn die Verbindung weg war. Hat sich etwas
+geändert, beendet es den laufenden Befehl und macht von selbst eine neue Lese-Probe. Die alten Ergebnisse des Gerätetests
+gelten dann nicht mehr: Mach beide Teile noch einmal. Beim Kostal trägst du nach einem Update auch die neue UI-Version im
+Dialog „Kostal-Gerätetest“ ein, denn die kann 2.0 nicht lesen.
+
+**Neustart und keine Verbindung:**
+
+- **Neustart oder Neuladen:** 2.0 beendet den Befehl vorher am Wechselrichter. Kam er aus dem Reiter, beginnt er nach
+  einigen Minuten wieder, solange der Akku-Modus noch auf Laden oder Entladen steht. Direkt am Gerät gewählte Befehle
+  beginnen nicht wieder.
+- **Absturz oder Stromausfall bei Home Assistant:** 2.0 kann nichts mehr beenden. Der Wechselrichter sollte dann wieder
+  selbst regeln, so wie es der Gerätetest gemessen hat: der Kostal nach der Wartezeit, der SMA nach höchstens 7 Minuten.
+  Läuft Home Assistant wieder, gilt dasselbe wie nach einem Neustart.
+- **Home Assistant steht eine Zeit lang still**, ohne neu zu starten, z. B. weil die virtuelle Maschine angehalten war:
+  Sobald es weiterläuft, beendet 2.0 den Befehl und sperrt sich, bis „Automatik“ gewählt ist.
+- **Keine Verbindung zum Wechselrichter:** Der Sensor zeigt „Gestört“, 2.0 versucht es weiter. Der Wechselrichter sollte
+  auch hier nach dieser Zeit selbst regeln. Kommt die Verbindung innerhalb von 15 Minuten wieder, läuft der Befehl
+  weiter. Sonst endet er mit einer Sperre, und nichts beginnt von selbst.
+- **Notstrom:** Was bei einem Stromausfall im Haus geschieht, während 2.0 steuert, ist nicht geprüft.
+
+**Ganz abschalten:** im Dialog „Kostal steuern“ bzw. „SMA steuern“ die Häkchen herausnehmen, speichern. 2.0 beendet, was
+gerade läuft, und lädt neu. Der Sensor und die zwei Knöpfe verschwinden, und die Steuer-Entitäten schreiben wieder
+nichts. Die Ergebnisse des Gerätetests bleiben. Setzt du die ersten beiden Häkchen oder nimmst du sie heraus, geht die
+Akku-Steuerung von „Aktiv“ auf „Nur beobachten“ zurück.
+
+**Noch ein Gerätetest?** Er startet nicht, solange 2.0 steuert oder eine Funktion auf „Aktiv“ steht. Stell sie vorher
+auf „Nur beobachten“. Nur das Vollladen, das [dich erinnert](#andere-wechselrichter-test), darf aktiv bleiben.
+
+**Das geht noch nicht:** Laden & Halten, Zeitplan, Vollladen, Netzladen nach Strompreis, Sanftes Netzladen, die Bremsen
+und die anderen Automatiken schreiben nichts an Kostal und SMA. Lass sie dort auf „Nur beobachten“. Einzige Ausnahme ist
+das Vollladen, wenn es dich erinnern soll. „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ stehen in der
+Auswahl, werden aber abgelehnt.
 
 ### Sungrow SH-RT und SH-RS
 
@@ -658,6 +1022,22 @@ Fehlerbehebung → Frontend-Cache zurücksetzen**.
 Kommt mit einem Update ein neuer Helfer dazu, sagt es die Akku-Steuerung selbst: „Helfer des Pakets fehlen“ →
 **Ansehen → Anlegen**.
 
+## Sprachen
+
+2.0 spricht Deutsch, Englisch, Italienisch, Französisch, Spanisch, Portugiesisch, Tschechisch, Polnisch, Slowenisch,
+Kroatisch, Slowakisch und Niederländisch. Es nimmt die Sprache von Home Assistant, bei jeder anderen Englisch.
+
+- **Maschinell übersetzt** ist alles außer Deutsch und Englisch. Muttersprachler haben es nicht geprüft. Klingt etwas
+  falsch, [melde es](#hilfe-holen).
+- **Nach dem Umstellen** der Sprache Home Assistant neu starten. Meldungen und die Namen der Entitäten nehmen die Sprache
+  des Systems, Karten und Dialoge die aus deinem Benutzerprofil.
+- **Nur Deutsch und Englisch** gibt es die Anleitungen und den Daten-Import. Auch die Logbuch-Zeilen der Automatiken und
+  das Protokoll des Gerätetests kommen in den anderen zehn Sprachen auf Englisch.
+- **Entitäts-IDs:** Neue Entitäten bekommen auf einem deutschen System deutsche IDs, auf jedem anderen englische.
+  Vorhandene behalten ihre. Überall gleich sind die IDs der vier Kennzahlen zu den Zellen (z. B.
+  `sensor.akku_zellen_spreizung`) und bei Kostal und SMA die von Speicher-Steuermodus, Netz-Ladeleistung und
+  Netz-Entladeleistung.
+
 ## HA Container oder Core
 
 Alles geht wie bei HA OS. Anders ist nur:
@@ -681,7 +1061,7 @@ verschwinden von selbst, wenn es passt.
 |---|---|
 | ✗ byd_hvs ist eingerichtet | byd_hvs installieren und hinzufügen: [Schritt 1](#byd_hvs-einrichten). |
 | ✗ byd_hvs liefert Werte | Ist der Akku im Netz erreichbar? Be Connect und Logger am PC schließen. Nach einem Neustart ein paar Minuten warten. |
-| ✗ Modul-Sensoren | byd_hvs → **Konfigurieren** → **Module zusammenfassen** einschalten. |
+| ✗ Modul-Sensoren | byd_hvs → **Konfigurieren** → **Zelldaten pro Modul aggregieren** einschalten. |
 | ✗ Balancing-Sensor | byd_hvs → **Entitäten** → „Tower 1 Balancing Status“ → ⚙ → **Aktiviert**, je Turm einer. |
 | ✗ Recorder | In `configuration.yaml` ist der Recorder abgeschaltet, oder er startet nicht: Einstellungen → System → Protokolle. |
 | – | Noch nicht prüfbar. Das klärt sich, sobald die Zeile darüber passt. |
@@ -691,8 +1071,8 @@ verschwinden von selbst, wenn es passt.
 | Problem | Lösung |
 |---|---|
 | „Custom element doesn't exist“ | Seite neu laden (Strg+F5), in der App den Frontend-Cache zurücksetzen. Hilft das nicht: Läuft BYD HVS/HVM Manager unter Geräte & Dienste? |
-| Karte zeigt „Keine Zelldaten“ | Die Karte nennt den Grund. Meist fehlt „Module zusammenfassen“ in byd_hvs. |
-| Kacheln oben bleiben leer, die Zellen sind da | Die Karte sagt Admins, welcher Sensor fehlt. „Ausgeschaltet“: bei byd_hvs unter Entitäten einschalten. Heißt er ganz anders, in der Karte angeben: `entities: { soc: sensor.… }`. |
+| Karte zeigt „Keine Zelldaten“ | Die Karte nennt den Grund. Meist fehlt „Zelldaten pro Modul aggregieren“ in byd_hvs. |
+| Kacheln oben bleiben leer, die Zellen sind da | Die Karte sagt Admins, welcher Sensor fehlt. Ist er ausgeschaltet, schalte ihn bei byd_hvs unter Entitäten ein. Heißt er ganz anders, in der Karte angeben: `entities: { soc: sensor.… }`. |
 | „Ausgleich unbekannt“ | Balancing-Sensor einschalten, siehe oben. |
 | Werte kommen selten | In der Karte unten **⏱ Abfrage** auf 30 s stellen. |
 | byd_hvs ist zeitweise „nicht verfügbar“ | Be Connect oder einen Logger am PC schließen. |
@@ -719,7 +1099,7 @@ soll](steuerung.md#wenn-die-steuerung-nicht-tut-was-sie-soll).
 
 - **Knopf „Paket“** in der Akku-Karte → **Für Fehlersuche kopieren**. Der Text enthält keine Seriennummer, Adressen oder
   Namen.
-- **Diagnose:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Diagnose herunterladen**. Die Adresse des Akkus und
+- **Diagnose:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Diagnosedaten herunterladen**. Die Adresse des Akkus und
   das Ziel der Meldungen sind darin geschwärzt.
 - Fehler und Fragen: [Issues auf GitHub](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues).
 
@@ -743,7 +1123,7 @@ Am besten in dieser Reihenfolge:
 
 - `/config/byd_hvs_logger/` mit Tagesarchiv und BMS-Log. **1.x nutzt denselben Ordner.** Nur löschen, wenn du die Daten
   nicht mehr brauchst. Tageslogs in einem eigenen Ordner bleiben dort.
-- bis zu vier kleine Dateien `byd_hvs_manager.…` in `/config/.storage/`. Sie stören nicht. Richtest du die
+- einige kleine Dateien `byd_hvs_manager…` in `/config/.storage/`. Sie stören nicht. Richtest du die
   Integration neu ein, macht sie dort weiter.
 - die Langzeitstatistik. **Entwicklerwerkzeuge → Statistik** bietet sie zum Löschen an, sobald es die Sensoren nicht
   mehr gibt.

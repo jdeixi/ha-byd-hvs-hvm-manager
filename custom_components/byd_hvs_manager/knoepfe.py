@@ -87,4 +87,4 @@ class KnoepfeTreiber(AusloeserTreiber):
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:
-        return (self.kern.t["log"], self.kern.r.halten) if self.kern else (self.NAME, None)
+        return (self.kern.tl["log"], self.kern.r.halten) if self.kern else (self.NAME, None)

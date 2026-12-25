@@ -31,21 +31,27 @@ frei ließ (``ohne_befehl``), und ein „folgt“ gilt nur, wenn der Akku nach d
 **Abbruch** (Knopf, „Alles zurücksetzen“, Neuladen, Ladestand außerhalb ``SOC_ABBRUCH``, Lesefehler, Ausnahme beim
 Schreiben, zu hohe Leistung, eine Funktion auf „Aktiv“): sofort aufhören, einmal „Automatik offen“ schreiben, dann nichts
 mehr. In Schritt 1 entfällt auch das: Dort steht ohnehin nur dieser Satz.
+
+Was davon gespeichert wird, bildet ``ergebnisse`` aus dem Protokoll (``testergebnisse``), an manchen Stellen strenger als die
+Anzeige: Als belegt gilt nur, was kein Zufall (Sonne, Last) erklärt (``_zweifel``). Teil 2 steht in ``sma_teil2``.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 import math
 from typing import Any
 
-from .kostal_geraetetest import (ABBRUCH, ABGEBROCHEN, BEREIT, FERTIG, FOLGT, FOLGT_NICHT, GENAU_W, LAEUFT, NACHSCHREIBEN_S,
-                                 NAH_W, NICHT_PRUEFBAR, PROBE_MAX_ALTER_S, SCHRITT_MAX_S, SCHRITT_MIN_S, SCHRITT_S, SOC_ABBRUCH,
-                                 SOC_START, TOL_W, UEBERSPRUNGEN, VORLAUF_S, _mitte as mitte, abbrechen_wegen,
+from . import testergebnisse as TE
+from . import sprachen
+from .kostal_geraetetest import (ABBRUCH, ABGEBROCHEN, BELEGT_W, BEREIT, FERTIG, FOLGT, FOLGT_NICHT, GENAU_W, LAEUFT,
+                                 NACHSCHREIBEN_S, NAH_W, NICHT_PRUEFBAR, PROBE_MAX_ALTER_S, SCHRITT_MAX_S, SCHRITT_MIN_S,
+                                 SCHRITT_S, SOC_ABBRUCH, SOC_START, TOL_W, UEBERSPRUNGEN, VORLAUF_S, WECHSEL_MESSUNGEN,
+                                 _mitte as mitte, abbrechen_wegen, am_befehl, sollwert_zweifel, wechsel_passt, widerlegt,
                                  zweite_haelfte)
 from .sma_befehle import (AUTOMATIK, BETRIEBSART, ENTLADEN, ENTLADEN_MAX, ENTLADEN_MIN, FREI_W, LADEN, LADEN_MAX, LADEN_MIN,
-                          NETZ_ZIEL, SOLLWERT_AN_AUS)
+                          NETZ_ZIEL)
 from .sma_lesen import BESTANDEN, JA
 from .sma_schreiben import ZWANG_MAX_W, satz_pruefen
 
@@ -59,13 +65,17 @@ SPITZE_S = 30  # nach jedem Moduswechsel so lange auf eine Leistungsspitze achte
 GEFALLEN_W = 0.7 * LEISTUNG_W  # darunter steht der Akku nicht an der Grenze von 500 W
 DEUTLICH_W = LEISTUNG_W + 3 * TOL_W  # ab hier ist die Akku-Leistung klar über 500 W
 ZU_HOCH_W = 2 * LEISTUNG_W  # beim erzwungenen Laden/Entladen: zweimal hintereinander mehr → Abbruch
+GRENZE_W, GRENZE_STREUT_W = (430.0, 530.0), 60.0  # so liegt ein SMA beim Entladen auf 500 W fest (gemessen um 440 W)
+ZU_FRUEH = 0.6  # ein Rückfall vor diesem Teil der eingestellten Zeit kommt nicht vom Wechselrichter
 
 AUTO, ENTLADEN_SPERREN, LADEN_SPERREN, GRENZEN, NETZLADEN, ENTLADE, ZURUECK, RUECKFALL = (
     "automatik", "entladen_sperren", "laden_sperren", "grenzen", "netzladen", "entladen", "zurueck", "rueckfall")
 SCHRITTE = (AUTO, ENTLADEN_SPERREN, LADEN_SPERREN, GRENZEN, NETZLADEN, ENTLADE, ZURUECK, RUECKFALL)
+GEGENPROBE = {ENTLADEN_SPERREN: LADEN_SPERREN, LADEN_SPERREN: GRENZEN}  # Sperre → Schritt, der ihre Richtung wieder freigibt
 
 LESEN = ("soc", "laden_w", "entladen_w", "ac_w")  # je Runde
 VORHER = (*LESEN, "steuerung_verfuegbar")  # frisch vor dem Start
+SOLLWERT_AN_AUS = 40151  # nur lesen: Steuert ein anderes Programm über den Sollwert?
 ROH = (SOLLWERT_AN_AUS, BETRIEBSART, LADEN_MIN, LADEN_MAX, ENTLADEN_MIN, ENTLADEN_MAX, NETZ_ZIEL)  # einmal roh, fürs Protokoll
 
 TEXTE: dict[str, tuple[str, str]] = {
@@ -86,20 +96,32 @@ TEXTE: dict[str, tuple[str, str]] = {
     UEBERSPRUNGEN: ("übersprungen", "skipped"),
     ABGEBROCHEN: ("abgebrochen", "aborted"),
     # Gründe: Vorbedingungen
-    "nicht_sma": ("im Dialog „Wechselrichter“ ist kein SMA mit Adresse eingetragen",
-                  "no SMA with an address is set in the “Inverter” dialog"),
-    "nicht_erlaubt": ("der Gerätetest ist im Dialog „SMA-Gerätetest“ nicht erlaubt",
-                      "the device test is not allowed in the “SMA device test” dialog"),
-    "laeuft_schon": ("der Gerätetest läuft schon", "the device test is already running"),
-    "probe_alt": ("zuerst die SMA-Lese-Probe starten (sie muss bestanden und jünger als 10 Minuten sein)",
-                  "run the SMA read probe first (it must have passed and be less than 10 minutes old)"),
-    "keine_verbindung": ("keine Verbindung zum Wechselrichter", "no connection to the inverter"),
-    "nicht_lesbar": ("ein Register für den Test ist nicht lesbar (30845, 31393, 31395, 31061)",
-                     "a register for the test cannot be read (30845, 31393, 31395, 31061)"),
-    "steuerung": ("der Wechselrichter meldet, dass er keine Vorgaben von außen annimmt (31061 ≠ 1129)",
-                  "the inverter reports that it does not accept external commands (31061 ≠ 1129)"),
-    "ladestand": ("der Ladestand liegt nicht zwischen 30 und 80 %", "the state of charge is not between 30 and 80 %"),
-    "aktiv": ("eine Funktion der Akku-Steuerung steht auf „Aktiv“", "a battery-control function is set to “Active”"),
+    "nicht_sma": ("im Dialog „Wechselrichter“ ist kein SMA mit Adresse eingetragen: dort Hersteller und Adresse eintragen",
+                  "no SMA with an address is set in the “Inverter” dialog: enter the manufacturer and address there"),
+    "nicht_erlaubt": ("der Gerätetest ist nicht erlaubt: im Dialog „SMA-Gerätetest“ das Häkchen dafür setzen",
+                      "the device test is not allowed: tick the box for it in the “SMA device test” dialog"),
+    "laeuft_schon": ("der Gerätetest läuft schon: warten, bis er fertig ist, oder ihn abbrechen",
+                     "the device test is already running: wait until it has finished, or abort it"),
+    "wird_gesteuert": ("2.0 steuert den Akku gerade: den Akku-Modus auf „Automatik“ stellen und eine Minute warten",
+                       "2.0 is controlling the battery right now: set the battery mode to “Automatic” and wait a minute"),
+    "probe_alt": ("die SMA-Lese-Probe fehlt, ist nicht bestanden oder älter als 10 Minuten: erst die Lese-Probe starten",
+                  "the SMA read probe is missing, has not passed or is older than 10 minutes: run the read probe first"),
+    "keine_verbindung": ("keine Verbindung zum Wechselrichter: Adresse, Netzwerk und Modbus am Gerät prüfen, dann neu "
+                         "starten",
+                         "no connection to the inverter: check the address, the network and Modbus on the device, then "
+                         "start again"),
+    "nicht_lesbar": ("ein Register für den Test ist nicht lesbar (30845, 31393, 31395, 31061): noch einmal starten, und "
+                     "wenn es dabei bleibt, bitte melden",
+                     "a register for the test cannot be read (30845, 31393, 31395, 31061): start again, and if it stays "
+                     "that way, please report"),
+    "steuerung": ("der Wechselrichter meldet, dass er keine Vorgaben von außen annimmt (31061 ≠ 1129): die externe "
+                  "Vorgabe am Gerät freigeben und neu starten",
+                  "the inverter reports that it does not accept external commands (31061 ≠ 1129): allow external commands "
+                  "on the device and start again"),
+    "ladestand": ("der Ladestand liegt nicht zwischen 30 und 80 %: starten, sobald er in diesem Bereich liegt",
+                  "the state of charge is not between 30 and 80 %: start once it is in this range"),
+    "aktiv": ("eine Funktion der Akku-Steuerung steht auf „Aktiv“: auf „Nur beobachten“ oder „Aus“ stellen und neu starten",
+              "a battery-control function is set to “Active”: set it to “Observe only” or “Off” and start again"),
     # Gründe: übersprungen / nicht prüfbar / folgt nicht
     "netzladen_nicht_erlaubt": ("Netzladen ist im Dialog nicht erlaubt", "grid charging is not allowed in the dialog"),
     "entladen_nicht_erlaubt": ("Entladen ins Netz ist im Dialog nicht erlaubt",
@@ -125,35 +147,90 @@ TEXTE: dict[str, tuple[str, str]] = {
     "losgelassen": ("der letzte Befehl gilt nicht mehr, die Leistung ist aber anders als vorher",
                     "the last command no longer applies, but the power differs from before"),
     "sperre_wirkte_nicht": ("die einmal geschriebene Sperre wirkte nicht, ein Rückfall lässt sich so nicht messen",
-                            "the lock written once did not act, so a fallback cannot be measured"),
+                            "the block written once did not act, so a fallback cannot be measured"),
     "kein_rueckfall": ("der Akku entlud erst wieder, als 2.0 die Sperre aufhob",
-                       "the battery only discharged again after 2.0 lifted the lock"),
+                       "the battery only discharged again after 2.0 lifted the block"),
     "nachgeprueft": ("nachgeprüft", "rechecked"),
+    # Gründe, die erst beim Speichern dazukommen (``ergebnisse``, ``testergebnisse.richtung``)
+    "wie_grenze": ("der Akku entlud auch ohne Befehl, eine bloße Grenze von 500 W sähe genauso aus: Teil 1 tagsüber bei "
+                   "Sonne oder mit weniger als 200 W Verbrauch wiederholen",
+                   "the battery discharged without a command too, a mere 500 W limit would look the same: repeat part 1 "
+                   "during the day with sun or with less than 200 W of consumption"),
+    "andere_richtung": ("der Akku lief im Schritt in die andere Richtung als davor",
+                        "during the step the battery ran in the opposite direction than before"),
+    "nicht_gegengeprueft": ("die Gegenprobe im Schritt danach fehlt, vielleicht fiel nur die Last oder die Sonne weg: den "
+                            "Test wiederholen und ganz durchlaufen lassen",
+                            "the cross-check in the next step is missing; maybe just the load or the sun was gone: repeat "
+                            "the test and let it run to the end"),
+    "wechsel_zu_spaet": ("die Akku-Leistung änderte sich nicht gleich nach dem Schreiben, vielleicht war es nur die Last "
+                         "oder die Sonne: den Test bei gleichmäßiger Leistung wiederholen",
+                         "battery power did not change right after the write, maybe it was just the load or the sun: repeat "
+                         "the test with steady power"),
+    "laedt": ("der Akku lud im Schritt, das war die Sonne und nicht die Sperre: den Test abends ohne Sonne wiederholen",
+              "the battery was charging during the step, which was the sun and not the block: repeat the test in the "
+              "evening without sun"),
+    "entlaedt": ("der Akku entlud im Schritt, das war fehlende Sonne und nicht die Sperre: den Test bei gleichmäßiger Sonne "
+                 "wiederholen",
+                 "the battery was discharging during the step, which was missing sun and not the block: repeat the test in "
+                 "steady sun"),
+    "kein_bezug": ("der Akku lud, aber der Wechselrichter bezog dafür zu wenig aus dem Netz, das war wohl die Sonne: den "
+                   "Test abends ohne Sonne wiederholen",
+                   "the battery was charging, but the inverter took too little from the grid for that, so it was probably "
+                   "the sun: repeat the test in the evening without sun"),
+    "neben_befehl": ("die Akku-Leistung lag nicht durchgehend bei 500 W, das kann auch der Verbrauch im Haus oder die Sonne "
+                     "gewesen sein: den Test bei gleichmäßiger Leistung wiederholen",
+                     "battery power did not stay at 500 W throughout, which may also have been the consumption in the house "
+                     "or the sun: repeat the test with steady power"),
+    "anderer_befehl": ("einem anderen Befehl folgte der Wechselrichter in diesem Lauf nicht, darum zählt das hier nicht: "
+                       "Netzladen misst Teil 2 genauer. Für „Entladen“ Teil 1 bei gleichmäßiger Sonne wiederholen. Folgt "
+                       "er nur dem Netzladen nicht, vorher das Häkchen „Netzladen ist bei mir erlaubt“ herausnehmen",
+                       "the inverter did not follow another command in this run, so this does not count: part 2 measures "
+                       "grid charging more precisely. For “Discharge”, repeat part 1 in steady sun. If grid charging is the "
+                       "only command it does not follow, clear the box “Grid charging is allowed for me” first"),
+    "kurzer_schritt": ("in weniger als 60 s je Schritt ist das nicht sicher zu erkennen: „Dauer je Schritt“ im Dialog auf "
+                       "mindestens 60 s stellen und den Test wiederholen",
+                       "less than 60 s per step is too short to tell for sure: set “Duration per step” in the dialog to at "
+                       "least 60 s and repeat the test"),
+    TE.FAELLT_ZURUECK: ("fällt von selbst zurück", "falls back by itself"),
+    TE.FAELLT_NICHT_ZURUECK: ("fällt nicht zurück", "does not fall back"),
+    TE.NICHT_GEMESSEN: ("Rückfall nicht gemessen", "fallback not measured"),
     # Gründe: Abbruch
-    "offen_null": ("mit offenen Grenzen stand der Akku; der Wert für „offen“ wirkt wohl als Sperre",
-                   "with open limits the battery stood still; the value for “open” seems to act as a lock"),
-    "offen_klein": ("mit offenen Grenzen fiel der Akku auf höchstens 500 W; der Wert für „offen“ passt wohl nicht",
-                    "with open limits the battery dropped to 500 W or less; the value for “open” does not seem to fit"),
-    "knopf": ("Knopf „abbrechen“", "“abort” button"),
-    "zuruecksetzen": ("„Alles zurücksetzen“", "“Reset everything”"),
-    "neuladen": ("2.0 wurde neu geladen oder beendet", "2.0 was reloaded or stopped"),
-    "ladestand_abbruch": ("der Ladestand lag außerhalb 25–85 %", "the state of charge left 25–85 %"),
-    "lesefehler": ("zweimal hintereinander kein Messwert", "no reading twice in a row"),
-    "schreiben_abgelehnt": ("der Wechselrichter hat das Schreiben abgelehnt", "the inverter refused the write"),
-    "leistung_zu_hoch": ("der Akku lud bzw. entlud mit mehr als dem Doppelten des Befehls",
-                         "the battery charged or discharged at more than twice the command"),
-    "fehler": ("unerwarteter Fehler", "unexpected error"),
+    "offen_null": ("mit offenen Grenzen stand der Akku; der Wert für „offen“ wirkt wohl als Sperre: das Protokoll bitte "
+                   "melden",
+                   "with open limits the battery stood still; the value for “open” seems to act as a block: please report "
+                   "the log"),
+    "offen_klein": ("mit offenen Grenzen fiel der Akku auf höchstens 500 W; der Wert für „offen“ passt wohl nicht: das "
+                    "Protokoll bitte melden",
+                    "with open limits the battery dropped to 500 W or less; the value for “open” does not seem to fit: "
+                    "please report the log"),
+    "knopf": ("der Knopf „SMA-Gerätetest abbrechen“ wurde gedrückt: für ein vollständiges Ergebnis neu starten",
+              "the “Abort SMA device test” button was pressed: start again for a complete result"),
+    "zuruecksetzen": ("„Alles zurücksetzen“ wurde gedrückt: danach bei Bedarf neu starten",
+                      "“Reset everything” was pressed: start again afterwards if needed"),
+    "neuladen": ("2.0 wurde neu geladen oder beendet: den Test neu starten und währenddessen nichts an 2.0 ändern",
+                 "2.0 was reloaded or stopped: start the test again and do not change anything in 2.0 meanwhile"),
+    "ladestand_abbruch": ("der Ladestand lag außerhalb 25–85 %: neu starten, wenn er wieder zwischen 30 und 80 % liegt",
+                          "the state of charge left 25–85 %: start again when it is back between 30 and 80 %"),
+    "lesefehler": ("zweimal hintereinander kein Messwert: Netzwerk zum Wechselrichter prüfen und neu starten",
+                   "no reading twice in a row: check the network to the inverter and start again"),
+    "schreiben_abgelehnt": ("der Wechselrichter hat das Schreiben abgelehnt: am Gerät prüfen, ob Vorgaben über Modbus "
+                            "erlaubt sind, und das Protokoll bitte melden",
+                            "the inverter refused the write: check on the device whether commands via Modbus are allowed, "
+                            "and please report the log"),
+    "leistung_zu_hoch": ("der Akku lud bzw. entlud mit mehr als dem Doppelten des Befehls: das Protokoll bitte melden",
+                         "the battery charged or discharged at more than twice the command: please report the log"),
+    "fehler": ("unerwarteter Fehler: das Protokoll von Home Assistant ansehen und bitte melden",
+               "unexpected error: check the Home Assistant log and please report"),
     # Hinweis am Ende
-    "keiner_folgt": ("kein Schritt folgte: Steuert ein anderes Programm mit (eigene Automation, 40151 = 802), verwirft der "
-                     "Wechselrichter diese Vorgaben",
+    "keiner_folgt": ("der Wechselrichter folgte keinem Schritt: Steuert ein anderes Programm mit (eigene Automation, "
+                     "40151 = 802), verwirft er die Vorgaben des Tests",
                      "no step was followed: if another program controls too (own automation, 40151 = 802), the inverter "
                      "discards these commands"),
 }
 
 
-def text(code: str, de: bool = True) -> str:
-    t = TEXTE.get(code)
-    return t[0 if de else 1] if t else code
+def text(code: str, sp: str | bool = True) -> str:
+    return sprachen.satz(TEXTE[code], __name__, sp) if code in TEXTE else code
 
 
 @dataclass
@@ -168,10 +245,10 @@ class Schritt:
     grund: str | None = None
 
 
-def _satz(art: int, laden: tuple[int, int], entladen: tuple[int, int]) -> dict[int, int]:
+def _satz(art: int, laden: tuple[int, int], entladen: tuple[int, int], laden_max_w: int = ZWANG_MAX_W) -> dict[int, int]:
     """(kleinste, größte) je Richtung → ganzer Satz, geprüft (``sma_schreiben.satz_pruefen``)."""
     return satz_pruefen({BETRIEBSART: art, LADEN_MIN: laden[0], LADEN_MAX: laden[1], ENTLADEN_MIN: entladen[0],
-                         ENTLADEN_MAX: entladen[1], NETZ_ZIEL: 0})
+                         ENTLADEN_MAX: entladen[1], NETZ_ZIEL: 0}, laden_max_w)
 
 
 AUTOMATIK_OFFEN = _satz(AUTOMATIK, (0, FREI_W), (0, FREI_W))  # auch der Rückweg
@@ -278,10 +355,26 @@ def nachpruefen(ergebnisse: dict[str, str], mitten: dict[str, float]) -> list[tu
     return aus
 
 
-def urteil(name: str, vorher_w: float | None, messungen: list[float],
-           mitten: dict[str, float]) -> tuple[str, str | None, float | None]:
-    """Schritte 1–7 → (Ergebnis, Grund, Median). ``messungen``: Akku-Leistung aus der zweiten Hälfte; ``mitten``: Mediane der
-    Schritte davor. „offen_null“/„offen_klein“ (Schritt 1) heißen: abbrechen, ohne noch etwas zu schreiben."""
+def liegt_fest(werte: Sequence[float], streut_w: float = GRENZE_STREUT_W) -> bool:
+    """Liegen diese Messungen (mindestens zwei) fest auf rund 500 W?"""
+    return (len(werte) >= 2 and max(werte) - min(werte) <= streut_w and GRENZE_W[0] <= mitte(werte) <= GRENZE_W[1])
+
+
+def _haelt_grenze(werte: Sequence[float], richtung: float) -> bool:
+    """Liegt der Akku fest auf rund 500 W? Der Verbrauch im Haus trifft das auch im Median, aber nur zwischendurch: Dann
+    streut er, oder der Akku lieferte im selben Schritt schon mehr. ``werte``: alle Messungen des Schritts; was am Anfang
+    noch vom Schritt davor übrig ist, zählt nicht."""
+    w = [x if richtung > 0 else -x for x in werte]
+    anfang = next((i for i, x in enumerate(w) if x < DEUTLICH_W), len(w))
+    w = w[min(anfang, WECHSEL_MESSUNGEN):]
+    return bool(w) and max(w) < DEUTLICH_W and liegt_fest(w[-max(2, len(w) // 2):])
+
+
+def urteil(name: str, vorher_w: float | None, messungen: list[float], mitten: dict[str, float],
+           alle: Sequence[float] | None = None) -> tuple[str, str | None, float | None]:
+    """Schritte 1–7 → (Ergebnis, Grund, Median). ``messungen``: Akku-Leistung aus der zweiten Hälfte, ``alle``: aus dem
+    ganzen Schritt; ``mitten``: Mediane der Schritte davor. „offen_null“/„offen_klein“ (Schritt 1) heißen: abbrechen, ohne
+    noch etwas zu schreiben."""
     m = mitte(messungen)
     if m is None:
         return NICHT_PRUEFBAR, "keine_messung", None
@@ -292,7 +385,8 @@ def urteil(name: str, vorher_w: float | None, messungen: list[float],
         if v is not None and abs(v) >= 2 * TOL_W and abs(m) <= TOL_W:
             return FOLGT_NICHT, "offen_null", m
         if v is not None and abs(v) >= DEUTLICH_W:
-            return (FOLGT_NICHT, "offen_klein", m) if abs(m) <= p + GENAU_W else (NICHT_PRUEFBAR, "gefallen", m)
+            haelt = _haelt_grenze(messungen if alle is None else alle, m)
+            return (FOLGT_NICHT, "offen_klein", m) if haelt else (NICHT_PRUEFBAR, "gefallen", m)
         return NICHT_PRUEFBAR, "last_klein", m
     if name == ENTLADEN_SPERREN:
         v = mitten.get(AUTO, v)
@@ -394,5 +488,74 @@ def keiner_folgt(ergebnisse: dict[str, str]) -> bool:
     return FOLGT_NICHT in e and FOLGT not in e
 
 
-__all__ = ["ABBRUCH", "ABGEBROCHEN", "BEREIT", "FERTIG", "LAEUFT", "SCHRITT_MAX_S", "SCHRITT_MIN_S", "SCHRITT_S", "SOC_ABBRUCH",
-           "VORLAUF_S", "abbrechen_wegen", "zweite_haelfte", "NACHSCHREIBEN_S"]
+def wie_grenze(davor_w: float | None) -> bool:
+    """Sähe „Entladen 500 W“ genauso aus wie eine bloße Grenze von 500 W? Ja, außer der Akku entlud ohne Befehl bekannt
+    deutlich weniger."""
+    return davor_w is None or davor_w > LEISTUNG_W - NAH_W
+
+
+def _zweifel(e: Mapping[str, Any], gemessen: Mapping[str, Mapping[str, Any]], davor_w: float | None) -> str | None:
+    """Darf das „folgt“ eines Schritts in den Speicher? → None, oder der Grund, warum ein Zufall es genauso gut erklärt.
+    ``gemessen``: alle Einträge des Laufs, die etwas maßen."""
+    name, m = e["schritt"], e.get("mittel_w")
+    if name == NETZLADEN and e.get("ac_w") is not None and e["ac_w"] > -0.5 * LEISTUNG_W:  # minus = Bezug aus dem Netz
+        return "kein_bezug"
+    if name in (GRENZEN, ENTLADE) and (grund := am_befehl(e)) is not None:
+        return grund
+    if name == ENTLADE and wie_grenze(davor_w):
+        return "wie_grenze"
+    if name in (NETZLADEN, ENTLADE):
+        return sollwert_zweifel(e, gemessen)
+    if name in GEGENPROBE:
+        if m is not None and abs(m) > TOL_W and (m < 0) == (name == ENTLADEN_SPERREN):
+            return "laedt" if m < 0 else "entlaedt"
+        if (danach := gemessen.get(GEGENPROBE[name])) is None:
+            return "nicht_gegengeprueft"
+        return None if wechsel_passt(name, e, danach) else "wechsel_zu_spaet"
+    return None
+
+
+def ergebnisse(protokoll: Sequence[dict[str, Any]], vorher: dict[str, Any]) -> TE.Lauf:
+    """Protokoll eines Laufs → was der Speicher davon übernimmt. ``davor_w`` = was der Akku ohne Befehl täte, aus den
+    Medianen der Schritte davor neu gerechnet (``ohne_befehl``).
+
+    Bei einem Abbruch zählt der laufende Schritt, wenn er noch keinen eigenen Eintrag hat; der Rückfall ist dann immer
+    „nicht gemessen“."""
+    eigene = {e.get("schritt"): e for e in protokoll if e.get("ergebnis") != ABGEBROCHEN}
+    gemessen = {n: e for n, e in eigene.items() if e.get("mittel_w") is not None}
+    mitten: dict[str, float] = {}
+    befehle: list[TE.Ergebnis] = []
+    rueckfaelle: list[TE.Rueckfall] = []
+    for e in protokoll:
+        name, erg, grund, m = e.get("schritt"), e.get("ergebnis"), e.get("grund"), e.get("mittel_w")
+        abbruch = erg == ABGEBROCHEN
+        if name not in SCHRITTE or (abbruch and name in eigene):
+            continue
+        if name == RUECKFALL:
+            urteil_r = {FOLGT: TE.FAELLT_ZURUECK, FOLGT_NICHT: TE.FAELLT_NICHT_ZURUECK}.get(erg, TE.NICHT_GEMESSEN)
+            zeit = e.get("rueckfall_gemessen_s")
+            if zeit is not None and zeit < ZU_FRUEH * (vorher.get("rueckfall_s") or RUECKFALL_MIN_S):
+                urteil_r, zeit = TE.NICHT_GEMESSEN, None
+            rueckfaelle.append(TE.Rueckfall(TE.ENTLADEN_SPERREN, urteil_r, zeit))
+            continue
+        if abbruch:
+            erg = TE.abbruch_urteil(grund, e.get("ausnahme"))
+        vorlauf_w = e.get("vorher_w", vorher.get("akku_w_vorlauf"))
+        davor_w = vorlauf_w if name == AUTO else ohne_befehl(vorlauf_w, mitten)
+        if erg == FOLGT and (zweifel := _zweifel(e, gemessen, davor_w)) is not None:
+            erg, grund = NICHT_PRUEFBAR, zweifel
+        elif erg == FOLGT_NICHT and not abbruch and grund not in ("offen_null", "offen_klein") and not widerlegt(vorher):
+            erg, grund = NICHT_PRUEFBAR, "kurzer_schritt"
+        if name in (AUTO, ZURUECK):
+            befehle += TE.richtung(TE.FREI_LADEN, TE.FREI_ENTLADEN, erg, grund, m, davor_w)
+        elif name == GRENZEN:
+            befehle += TE.richtung(TE.LADEGRENZE, TE.ENTLADEGRENZE, erg, grund, m, davor_w)
+        else:
+            befehle.append(TE.Ergebnis(name, erg, grund, LEISTUNG_W if name in TE.MIT_LEISTUNG else 0, m))
+        if m is not None:
+            mitten[name] = m
+    return TE.Lauf(1, tuple(befehle), tuple(rueckfaelle))
+
+
+__all__ = ["ABBRUCH", "ABGEBROCHEN", "BELEGT_W", "BEREIT", "FERTIG", "LAEUFT", "SCHRITT_MAX_S", "SCHRITT_MIN_S", "SCHRITT_S",
+           "SOC_ABBRUCH", "VORLAUF_S", "abbrechen_wegen", "zweite_haelfte", "NACHSCHREIBEN_S"]

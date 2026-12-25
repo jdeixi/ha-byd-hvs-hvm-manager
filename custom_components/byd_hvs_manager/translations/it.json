@@ -1,0 +1,1723 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "Mostra la tua batteria BYD fino alla singola cella, ti avvisa e, se vuoi, la comanda. I valori arrivano dall’integrazione **byd_hvs**.\n\nDopo la configurazione funzionano già le schede, l’archivio giornaliero e il log BMS. Le notifiche sul telefono e il controllo batteria li attivi dopo in «Configura».\n\n**Versione preliminare:** non ancora testata su un impianto reale.\n\n**C’è tutto?**\n\n{p_byd} byd_hvs è configurata  \n{p_werte} byd_hvs fornisce valori  \n{p_module} I sensori dei moduli ci sono («Aggregate cell data per module» in byd_hvs)  \n{p_balancing} Il sensore di bilanciamento è abilitato  \n{p_db} Il database di Home Assistant funziona (per l’archivio giornaliero)\n\n✓ trovato · ✗ mancante · – non ancora verificabile. Puoi procedere anche con ✗. In quel caso Home Assistant te lo ricorda in Impostazioni → Riparazioni. [Che cosa fare con ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Intervallo di interrogazione (s)",
+          "bmslog_h": "Lettura log BMS ogni (h)",
+          "akku_adresse": "Indirizzo della batteria",
+          "akku_port": "Porta della batteria"
+        },
+        "data_description": {
+          "abfrage_s": "Ogni quanto vengono letti i valori della batteria. Valore predefinito e consigliato: 30. Sono possibili da 10 a 600 secondi. In byd_hvs lascia l’intervallo al valore di fabbrica (600 s). Con 0 vale solo l’intervallo di byd_hvs. Si può cambiare anche più tardi nella scheda («⏱ Polling»).",
+          "bmslog_h": "La batteria tiene un proprio registro degli eventi: carica, bilanciamento, calibrazione, errori. Consigliato: ogni 3 h.",
+          "akku_adresse": "Indirizzo IP o nome della batteria nella rete locale, lo stesso usato in byd_hvs. Di solito è già proposto qui. Senza indirizzo l’integrazione non legge il log BMS. Puoi aggiungerlo più tardi in «Configura» → «Generale».",
+          "akku_port": "Predefinita: 8080."
+        }
+      },
+      "umzug": {
+        "title": "Importa da 1.x",
+        "description": "L’integrazione complementare di 1.x («{titel}») è disabilitata. BYD HVS/HVM Manager può importarne i dati:\n\n- **Impostazioni:** interrogazione, log BMS, indirizzo della batteria, contatori della batteria, log giornalieri, fonti\n- **Stato:** quando è stato letto l’ultima volta il log BMS (così non viene riletto subito), archivio giornaliero\n- **{anzahl} entità con gli stessi ID:** cronologia, statistiche, dashboard e automazioni continuano a funzionare\n- **Avvisi:** soglie, destinatario e link dalle automazioni blueprint «Cell warning»/«Early warning» di 1.x, se ce n’è esattamente una per tipo. Il livello resta «Osserva (non inviare nulla)» – passa ad «Attivo» solo quando le vecchie automazioni sono disattivate, altrimenti ogni notifica arriva due volte.\n\nDopo l’importazione non riattivare la 1.x; più tardi eliminala in Dispositivi e servizi. L’archivio giornaliero e i file del log BMS restano dove sono.",
+        "data": {
+          "uebernehmen": "Importa impostazioni, stato ed entità"
+        },
+        "data_description": {
+          "uebernehmen": "Spento = nuova configurazione (entità nuove, la 1.x mantiene le sue)."
+        }
+      },
+      "umzug2": {
+        "title": "Passaggio da «Fronius Battery Manager»",
+        "description": "Fino a 2.0.0b10 questa integrazione si chiamava **{alt}** («{titel}»). Qui è ancora configurata. Dopo la conferma BYD HVS/HVM Manager importa tutto:\n\n- **Impostazioni:** tutte le funzioni e i livelli, esattamente come finora\n- **Stato:** log BMS, archivio giornaliero, ritardo per modulo, avvisi\n- **{anzahl} entità con gli stessi ID:** cronologia, statistiche, dashboard e automazioni continuano a funzionare\n- **Dispositivo:** area, nome e automazioni del dispositivo restano\n\nPer farlo, la vecchia voce di configurazione viene disattivata, non eliminata. L’archivio giornaliero e i file del log BMS restano dove sono. Poi in **Riparazioni** compare un avviso con cui rimuovi la vecchia versione."
+      }
+    },
+    "error": {
+      "too_low": "Almeno 10 s (oppure 0 = spento).",
+      "adresse_bad": "Inserisci solo l’indirizzo IP o il nome della batteria, ad esempio 192.168.16.254 – senza http:// e senza porta."
+    },
+    "abort": {
+      "single_instance_allowed": "È già configurato.",
+      "alt_aktiv": "L’integrazione complementare di 1.x (BYD HVS/HVM Logger) è ancora in funzione. Entrambe interrogherebbero la batteria e scriverebbero nella stessa cartella. Prima disabilita la 1.x – non eliminarla, così BYD HVS/HVM Manager importa impostazioni ed entità con gli stessi ID –, poi aggiungi BYD HVS/HVM Manager.",
+      "alt2_laeuft": "Non è stato possibile arrestare la vecchia versione «Fronius Battery Manager». Riavvia Home Assistant, poi aggiungi di nuovo BYD HVS/HVM Manager."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "**Prima volta qui?** Inizia da «Avviso celle e avviso precoce». Per il controllo configura prima «Controllo batteria», poi «Carica e mantieni». Tutto il resto è facoltativo.",
+        "menu_options": {
+          "allgemein": "Generale (interrogazione, log BMS, archivio giornaliero)",
+          "warnungen": "Avviso celle e avviso precoce",
+          "steuerung": "Controllo batteria (modalità, carica da rete)",
+          "laden_halten": "Carica e mantieni (riserva di emergenza, blocco di carica)",
+          "bremsen": "Freni (freno di carica, freno di scarica, limite di carica)",
+          "vollladen": "Carica completa (per mantenere preciso il BMS)",
+          "netzladen_sanft": "Carica da rete dolce (riduce la potenza alla fine)",
+          "zeitplan": "Programma orario (carica e mantieni in base all’ora)",
+          "preisladen": "Ricarica da rete in base al prezzo (di notte, nelle ore più economiche)",
+          "netzziel": "Obiettivo rete (taglia i picchi, immissione)",
+          "lastspitzen": "Picchi di carico (picco mensile, limita la carica dalla rete)",
+          "reserve": "Riserva che segue (la riserva di emergenza segue l’autoscarica)",
+          "winter": "Protezione invernale (non lasciare a lungo quasi vuota una cella debole)",
+          "kalibrierhilfe": "Aiuto calibrazione (rende più preciso lo stato di carica del BMS)",
+          "ausgleich": "Mantenimento per bilanciamento (bilancia le celle durante la notte)",
+          "knoepfe": "Pulsanti nelle notifiche (termina o sospendi dal telefono)",
+          "wochenbericht": "Rapporto settimanale (una volta a settimana: interventi, calibrazioni, carica da rete)",
+          "wechselrichter": "Inverter (Fronius; altri produttori – test)",
+          "wr_steuern": "Comanda {wr} (nuovo – solo dopo il test del dispositivo)",
+          "kostal_geraetetest": "Test del dispositivo Kostal (fase 4: scrive per breve tempo – test)",
+          "sma_geraetetest": "Test del dispositivo SMA (fase 4: scrive per breve tempo – test)",
+          "aufraeumen": "Pulizia dopo la migrazione da 1.x (solo panoramica)"
+        }
+      },
+      "allgemein": {
+        "title": "Generale",
+        "description": "**C’è tutto?**\n\n{p_byd} byd_hvs è configurata  \n{p_werte} byd_hvs fornisce valori  \n{p_module} I sensori dei moduli ci sono («Aggregate cell data per module» in byd_hvs)  \n{p_balancing} Il sensore di bilanciamento è abilitato  \n{p_db} Il database di Home Assistant funziona (per l’archivio giornaliero)\n\n✓ trovato · ✗ mancante · – non ancora verificabile. [Che cosa fare con ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Intervallo di interrogazione (s)",
+          "bmslog_h": "Lettura log BMS ogni (h)",
+          "bmslog_quelle": "Lettura log BMS tramite",
+          "akku_adresse": "Indirizzo della batteria",
+          "akku_port": "Porta della batteria",
+          "archiv_quelle": "Scrittura archivio giornaliero tramite",
+          "akku_energie_laden": "Carica della batteria – contatore di energia (inverter)",
+          "akku_energie_entladen": "Scarica della batteria – contatore di energia (inverter)",
+          "tageslogs_ordner": "Log giornalieri – cartella (formato del BYD-Logger)"
+        },
+        "data_description": {
+          "abfrage_s": "Ogni quanto vengono letti i valori della batteria. Consigliato: 30. Sono possibili da 10 a 600 secondi. In byd_hvs lascia l’intervallo al valore di fabbrica (600 s), altrimenti la batteria viene interrogata due volte. Con 0 vale solo l’intervallo di byd_hvs.",
+          "bmslog_h": "La batteria tiene un proprio registro degli eventi: carica, bilanciamento, calibrazione, errori. Consigliato: ogni 3 h.",
+          "bmslog_quelle": "Prima volta qui? Allora «Integrazione». Per questo serve l’indirizzo nel campo successivo. «Script da 1.x» è solo per la migrazione: in quel caso l’integrazione richiama shell_command.byd_bmslog_lesen. Un database /config/byd_bmslog.db già presente continua a essere usato.",
+          "akku_adresse": "Indirizzo IP o nome della batteria nella rete locale, lo stesso usato in byd_hvs. L’integrazione lo usa per leggere il log BMS. Se il campo è vuoto, viene proposto l’indirizzo di byd_hvs. Viene salvato solo quando premi «Invia». Se la batteria riceve un altro indirizzo, cambialo qui e in byd_hvs.",
+          "akku_port": "Predefinita: 8080.",
+          "archiv_quelle": "Prima volta qui? Allora «Integrazione». Ogni notte dalle 00:20 scrive nell’archivio il giorno precedente dal database di Home Assistant e dopo un riavvio recupera i giorni mancanti degli ultimi 9 giorni. «Script da 1.x» è solo per la migrazione: in quel caso continua a scrivere la vecchia automazione, e il pulsante richiama shell_command.akku_archiv.",
+          "akku_energie_laden": "Facoltativo, solo insieme al campo successivo. L’archivio prende allora l’energia caricata e scaricata dall’inverter invece che dal BMS. È più preciso, perché con un carico piccolo il BMS può indicare troppo poca corrente. Fronius: qui «Storage charging lifetime energy», nel campo successivo «Storage discharging lifetime energy», entrambi di fronius_modbus. Tutti i giorni nell’archivio vengono ricalcolati una volta. Funziona solo se è l’integrazione a scrivere l’archivio.",
+          "akku_energie_entladen": "Il contatore dell’energia scaricata. Entrambi i campi vuoti = energia dal BMS.",
+          "tageslogs_ordner": "Facoltativo, vuoto = spento. Serve solo se ti occorrono file nel formato del «BYD-Logger mit Ladeleistungsbegrenzung» (gen24_bydctrl). Ogni notte l’integrazione scrive allora in questa cartella il giorno precedente con tutte le interrogazioni: AAAAMMGG_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log e …_BYD_BMS1_HA.log con valori aggiuntivi. Circa 6 MB al giorno, solo per HVS da 1 a 3 torri. Digita il percorso completo, la cartella deve già esistere: con Home Assistant OS ad esempio una condivisione di rete (/share/…), con Docker una sottocartella in un volume montato (ad esempio /media/akkulogs/byd). Va bene anche /config/byd_hvs_logger/tage, ma finisce in ogni backup. I giorni mancanti degli ultimi 9 giorni arrivano subito dopo il salvataggio. I file di altra origine non vengono mai sovrascritti. Funziona solo se è l’integrazione a scrivere l’archivio."
+        }
+      },
+      "warnungen": {
+        "title": "Avviso celle e avviso precoce",
+        "description": "**Avviso celle:** segnala se una cella scende troppo, se le tensioni delle celle sono troppo distanti tra loro o se il BMS ha un errore.\n\n**Avviso precoce:** verifica una volta al giorno se un modulo si indebolisce o se la batteria perde capacità.\n\n**Osserva** non invia nulla. I sensori mostrano che cosa sarebbe stato notificato. Solo **Attivo** invia notifiche. Poi prova il pulsante «Notifica push di prova» nella pagina del dispositivo.\n\n**Solo per la migrazione da 1.x:** disattiva prima le vecchie automazioni «BYD battery – cell warning» e «– early warning». Altrimenti ogni notifica arriva due volte.",
+        "data": {
+          "zellwarnung_stufe": "Avviso celle",
+          "fruehwarnung_stufe": "Avviso precoce",
+          "warn_ziel": "Notifica a",
+          "warn_link": "Link nella notifica (facoltativo)"
+        },
+        "data_description": {
+          "warn_ziel": "Un telefono con l’app Companion (notify.mobile_app_…) o solo una notifica in Home Assistant. Un avviso compare sempre anche in Home Assistant.",
+          "warn_link": "Percorso della vista della dashboard con la scheda della batteria, ad esempio /lovelace/batteria."
+        },
+        "sections": {
+          "zellwarnung": {
+            "name": "Soglie dell’avviso celle",
+            "data": {
+              "zell_min_v": "Cella troppo bassa sotto",
+              "zell_min_dauer": "… per quanto tempo (minuti)",
+              "zell_spreizung_mv": "Scarto troppo grande sopra",
+              "zell_spreizung_dauer": "… per quanto tempo (minuti)",
+              "zell_fehler_dauer": "Errore BMS presente da (minuti)",
+              "zell_sperre_h": "Pausa tra due notifiche (ore)"
+            },
+            "data_description": {
+              "zell_min_v": "Con le celle LFP di BYD lo spegnimento avviene a circa 2,5 V; 2,80 V dà un preavviso.",
+              "zell_spreizung_mv": "Sotto carico, alla fine della scarica, lo scarto è per breve tempo molto più grande che a riposo. Con 350 mV e 10 minuti non c’è stato nessun falso allarme in un mese.",
+              "zell_sperre_h": "Vale per cella e scarto. Gli errori BMS vengono sempre notificati."
+            }
+          },
+          "fruehwarnung": {
+            "name": "Soglie dell’avviso precoce",
+            "data": {
+              "frueh_modul_mv": "Modulo più debole sotto (mV)",
+              "frueh_aenderung_mv": "Peggioramento in 30 giorni di oltre (mV)",
+              "frueh_sprung": "Salto del SOC a batteria quasi vuota di almeno (punti percentuali, media degli ultimi cinque)",
+              "frueh_kapazitaet_pct": "Capacità utilizzabile sotto (% della capacità nominale)",
+              "frueh_zeit": "Ora di controllo",
+              "frueh_max_tage": "Solo valori degli ultimi … giorni",
+              "frueh_wiederholen_tage": "Ripeti non prima di (giorni)"
+            },
+            "data_description": {
+              "frueh_modul_mv": "0 = non verificare. I moduli sani sono tra −5 e −20 mV.",
+              "frueh_aenderung_mv": "0 = non verificare.",
+              "frueh_sprung": "Se durante la scarica lo stato di carica fa un salto poco prima che la batteria sia vuota, il BMS prima aveva contato male. 0 = non verificare.",
+              "frueh_kapazitaet_pct": "0 = non verificare.",
+              "frueh_zeit": "L’archivio giornaliero viene scritto di notte (00:20) – imposta un’ora successiva."
+            }
+          }
+        }
+      },
+      "steuerung": {
+        "title": "Controllo batteria",
+        "description": "La base del controllo: **Automatico**, **Carica da rete** e **Scarica** tramite l’integrazione fronius_modbus. Raggiunto l’obiettivo o dopo la durata massima, il controllo torna da solo su Automatico. Ogni 5 minuti verifica se l’inverter fa quello che deve.\n\n**Prima volta qui?** Crea prima gli helper: dashboard «Batteria BYD» → linguetta «Controllo» → **Mostra** → **Crea**. Poi scegli qui modalità di controllo dell’accumulo, potenza di carica da rete e potenza di scarica in rete e imposta il livello su **Attivo**.\n\n**Kostal o SMA (test):** i tre campi sono precompilati con le entità della 2.0. Con **Osserva** il registro mostra che cosa scriverebbe la 2.0. **Attivo** è nuovo e funziona solo dopo il test del dispositivo e con le caselle spuntate nella finestra di dialogo «Comanda Kostal» o «Comanda SMA».\n\n**Osserva** non modifica nulla. Nel registro si legge che cosa avrebbe fatto il controllo.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Battery control» è disattivata. Ancora attive: {alte}. Le tue vecchie impostazioni sono già inserite.",
+        "data": {
+          "steuerung_stufe": "Livello",
+          "steuerung_ziel": "Notifica a"
+        },
+        "data_description": {
+          "steuerung_ziel": "Notifica la fine (obiettivo o durata massima), le correzioni, gli errori e le modifiche annullate di altri utenti. Se il telefono manca, la notifica compare in Home Assistant."
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Inverter e batteria",
+            "data": {
+              "st_steuermodus": "Modalità di controllo dell’accumulo",
+              "st_netz_laden": "Potenza di carica da rete",
+              "st_netz_entladen": "Potenza di scarica in rete",
+              "st_soc": "Stato di carica"
+            },
+            "data_description": {
+              "st_steuermodus": "Entità di selezione di fronius_modbus. Kostal o SMA (test): «Modalità di controllo dell’accumulo Kostal» o «Modalità di controllo dell’accumulo SMA» della 2.0.",
+              "st_soc": "Per l’obiettivo. Va bene anche il sensore dello stato di carica di fronius_modbus."
+            }
+          },
+          "helfer": {
+            "name": "Helper (li crea la scheda)",
+            "data": {
+              "st_modus": "Modalità batteria",
+              "st_leistung": "Potenza (W)",
+              "st_ziel": "SOC obiettivo (%)",
+              "st_dauer": "Durata massima (h)",
+              "st_ende": "Fine (impostata dal controllo)",
+              "st_halten": "Interruttore «Carica e mantieni»",
+              "st_merker": "Marcatore «mantiene tramite blocco della scarica» (interno)",
+              "st_bremse": "Marcatore «Freno di carica interviene» (interno)",
+              "st_handbetrieb": "Modalità manuale fino a (facoltativo)"
+            },
+            "data_description": {
+              "st_modus": "Qui non serve cambiare nulla. Vuoto = l’helper creato dalla scheda.",
+              "st_halten": "Se «Carica e mantieni» mantiene tramite il blocco della scarica, alla fine di «Carica da rete» il controllo passa direttamente a «Blocca la scarica».",
+              "st_handbetrieb": "Fino all’orario impostato nell’helper il controllo non ripristina la modalità di controllo dell’accumulo né la potenza di carica da rete e di scarica in rete, così puoi fare prove a mano. Modalità batteria, obiettivo, durata massima e le altre funzioni continuano normalmente. Senza l’helper non c’è la modalità manuale."
+            }
+          },
+          "erweitert": {
+            "name": "Avanzate",
+            "data": {
+              "st_opt_auto": "Opzione «Automatico» della modalità di controllo dell’accumulo",
+              "st_opt_laden": "Opzione «Carica da rete»",
+              "st_opt_entladen": "Opzione «Scarica in rete»",
+              "st_opt_sperren": "Opzione «Blocca la scarica»",
+              "steuerung_erlaubt": "ID utente autorizzati (facoltativo)",
+              "steuerung_skript": "Script dopo «Automatico» (facoltativo)"
+            },
+            "data_description": {
+              "st_opt_auto": "Da modificare solo se fronius_modbus usa altri nomi per le opzioni.",
+              "steuerung_erlaubt": "Separati da virgole. Se un altro utente cambia modalità, potenza, obiettivo, durata massima o la modalità di controllo dell’accumulo, il controllo ripristina il valore precedente. Annullare (Automatico) è permesso a tutti. Vuoto = nessun blocco.",
+              "steuerung_skript": "Viene eseguito 3 s dopo il passaggio ad «auto», ad esempio uno script che riporta al 100 % i limiti di potenza per la carica e la scarica."
+            }
+          }
+        }
+      },
+      "laden_halten": {
+        "title": "Carica e mantieni",
+        "description": "La funzione carica la batteria dalla rete fino all’obiettivo e la mantiene fino a una certa ora, ad esempio prima di un’interruzione di corrente annunciata. Per mantenerla, alza la riserva di emergenza dell’inverter. In «Avanzate» puoi scegliere, in alternativa, il blocco della scarica.\n\n**Da configurare prima:** «Controllo batteria». Da lì vengono obiettivo, stato di carica e destinatario delle notifiche.\n\n**Osserva** non modifica nulla. Nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Blocco di carica durante il mantenimento** (sezione a parte, livello a parte): finché «Carica e mantieni» è in corso e l’interruttore «Blocco di carica» è acceso, la batteria non si carica. È utile quando aggiungi un modulo e devi mantenere lo stato di carica.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando le vecchie automazioni sono disattivate. «Charge & hold» ancora attive: {alte}. «Charge block while holding» ancora attive: {alte_ls}.",
+        "data": {
+          "halten_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Inverter e helper",
+            "data": {
+              "lh_reserve": "Riserva di emergenza",
+              "lh_bis": "Mantieni fino a",
+              "lh_vorher": "Riserva di emergenza memorizzata",
+              "lh_ladesperre": "Interruttore «Blocco di carica»",
+              "lh_werte": "Impostazioni di dettaglio (testo)",
+              "lh_leistung": "Potenza della batteria (W)"
+            },
+            "data_description": {
+              "lh_reserve": "Entità numerica «Backup reserve» di fronius_modbus (accesso web) – non «Modbus storage reserve» e non «SoC Minimum (Web API)».",
+              "lh_vorher": "Memoria interna: ricorda la riserva di prima. Vuoto = l’helper creato dalla scheda.",
+              "lh_leistung": "Solo per «Mantenere tramite blocco della scarica»: rileva se la batteria si scarica nonostante il blocco."
+            }
+          },
+          "notstrom": {
+            "name": "Rileva un blackout (facoltativo)",
+            "data": {
+              "lh_backup": "Sensori binari (attivo = alimentazione di emergenza)",
+              "lh_netzstatus": "Stato della rete (off_grid)"
+            },
+            "data_description": {
+              "lh_backup": "Sensori binari che sono su «Acceso» durante l’alimentazione di emergenza.",
+              "lh_netzstatus": "Sensori che durante l’alimentazione di emergenza segnalano «off_grid», ad esempio «Grid status» di fronius_modbus. Dopo 30 s il mantenimento termina."
+            }
+          },
+          "erweitert": {
+            "name": "Avanzate",
+            "data": {
+              "lh_netzladen": "Carica prima dalla rete fino all’obiettivo",
+              "lh_sperre": "Mantenere tramite blocco della scarica invece della riserva di emergenza",
+              "lh_max_tage": "Mantieni al massimo (giorni)",
+              "lh_reserve_max": "Riserva di emergenza massima (%)",
+              "lh_vorzeichen": "Segno della potenza della batteria"
+            },
+            "data_description": {
+              "lh_sperre": "Nel controllo batteria servono la modalità di controllo dell’accumulo e il marcatore «mantiene tramite blocco della scarica». Il comportamento in caso di blackout non è stato testato.",
+              "lh_reserve_max": "«Carica e mantieni» non scrive mai un valore più alto come riserva di emergenza (un GEN24 ha rifiutato valori oltre il 95 %)."
+            }
+          },
+          "ladesperre": {
+            "name": "Blocco di carica durante il mantenimento",
+            "data": {
+              "ladesperre_stufe": "Livello",
+              "ls_merker": "Marcatore «Intervento del blocco di carica» (interno)",
+              "ls_ziel_vorher": "SOC obiettivo prima dell’avvio",
+              "ls_opt_sperren": "Opzione «Blocca la carica»"
+            },
+            "data_description": {
+              "ls_merker": "Vuoto = l’helper creato dalla scheda.",
+              "ls_ziel_vorher": "Lo imposta la scheda quando aggiungi un modulo. 0 = nulla da ripristinare. Vuoto = l’helper creato dalla scheda.",
+              "ls_opt_sperren": "Opzione della modalità di controllo dell’accumulo che blocca la carica (fronius_modbus: block_charging)."
+            }
+          }
+        }
+      },
+      "bremsen": {
+        "title": "Freni",
+        "description": "Tre funzioni, ognuna con il proprio livello:\n\n**Freno di carica:** se durante la carica la cella più alta supera il valore iniziale, il freno riduce la potenza di carica FV all’80 % e poi ancora ogni 30 secondi, mai sotto la potenza minima. Il freno si rilascia quando la cella scende sotto il valore di rilascio, la batteria è piena o non si carica più.\n\n**Freno di scarica:** se durante la scarica la cella più bassa resta per un minuto sotto la soglia, il freno alza la riserva di emergenza allo stato di carica attuale. Così la batteria non si scarica oltre. Se lo stato di carica sale 3 punti sopra questa riserva o se c’è un blackout, torna la vecchia riserva. Ogni pochi giorni la batteria può scaricarsi una volta del tutto, così il BMS può calibrarsi.\n\n**Limite di carica:** la batteria si carica dal fotovoltaico al massimo con la potenza impostata nella scheda, a partire da uno stato di carica o sempre (predefinito 5 kW dall’80 %). Il freno di carica ha la precedenza.\n\n**Da configurare prima:** «Controllo batteria». Tutti e tre vengono rilasciati anche quando la modalità batteria non è su «Automatico».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: freno di carica {alte_lb} · freno di scarica {alte_eb} · limite di carica {alte_lg}.",
+        "sections": {
+          "lade_bremse": {
+            "name": "Freno di carica",
+            "data": {
+              "lade_bremse_stufe": "Livello",
+              "lb_pv_grenze": "Limite di carica FV (inverter)",
+              "lb_zelle_max": "Tensione di cella più alta",
+              "lb_leistung": "Potenza della batteria",
+              "lb_zelle_nr": "Numero della cella più alta",
+              "lb_zellen": "Celle per modulo",
+              "lb_stufe": "Interruttore nella scheda (helper)",
+              "lb_start": "Valore iniziale",
+              "lb_frei": "Valore di rilascio",
+              "lb_mindest": "Potenza minima",
+              "lb_grenze": "Limite attuale",
+              "lb_freigabe": "Potenza di rilascio",
+              "lb_opt_pv": "Opzione «PV Charge Limit»",
+              "lb_skript": "Script dopo il rilascio"
+            },
+            "data_description": {
+              "lb_pv_grenze": "Entità numerica di fronius_modbus che limita la carica dal fotovoltaico (W).",
+              "lb_leistung": "Negativa durante la carica (byd_hvs: sensor.byd_power). Vuoto = valore predefinito.",
+              "lb_zelle_nr": "Facoltativo, per il registro (ad esempio M2.8).",
+              "lb_zellen": "Facoltativo; se manca, si considerano 32 celle per modulo.",
+              "lb_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "lb_grenze": "Lo scrive il freno; 0 = non frena. Vuoto = l’helper creato dalla scheda.",
+              "lb_freigabe": "Quando si rilascia, il freno imposta il limite di carica FV su questo valore. Predefinito: 12800 W. Se il valore massimo dell’entità numerica è più basso (batterie più piccole), la 2.0 usa quel massimo.",
+              "lb_opt_pv": "Opzione della modalità di controllo dell’accumulo che limita la carica dal fotovoltaico (fronius_modbus: pv_charge_limit).",
+              "lb_skript": "Facoltativo, viene eseguito dopo ogni rilascio."
+            }
+          },
+          "entlade_bremse": {
+            "name": "Freno di scarica",
+            "data": {
+              "entlade_bremse_stufe": "Livello",
+              "eb_zelle_min": "Tensione di cella più bassa",
+              "eb_leistung": "Potenza della batteria",
+              "eb_reserve": "Riserva di emergenza (inverter)",
+              "eb_zelle_nr": "Numero della cella più bassa",
+              "eb_zellen": "Celle per modulo",
+              "eb_leer": "Ultima calibrazione a batteria vuota",
+              "eb_stufe": "Interruttore nella scheda (helper)",
+              "eb_eingriff": "Marcatore «Freno di scarica interviene» (interno)",
+              "eb_merker": "Marcatore della riserva (interno)",
+              "eb_werte": "Impostazioni di dettaglio (scheda)",
+              "eb_kalib": "Marcatore «Aiuto calibrazione interviene» (interno)",
+              "eb_backup": "Alimentazione di emergenza attiva",
+              "eb_netzstatus": "Stato della rete",
+              "eb_schwelle": "Frena sotto",
+              "eb_max_soc": "Solo sotto questo stato di carica",
+              "eb_ausnahme_tage": "Lascia scaricare del tutto ogni … giorni"
+            },
+            "data_description": {
+              "eb_leistung": "Positiva durante la scarica (byd_hvs: sensor.byd_power). Vuoto = valore predefinito.",
+              "eb_reserve": "Entità numerica di fronius_modbus. Vuoto = quella di «Carica e mantieni».",
+              "eb_zelle_nr": "Facoltativo, per il registro (ad esempio M2.8).",
+              "eb_zellen": "Facoltativo; se manca, si considerano 32 celle per modulo.",
+              "eb_leer": "Sensore con l’attributo «zeit». Vuoto = il sensore «Salto del SOC a batteria quasi vuota» dell’integrazione stessa.",
+              "eb_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "eb_merker": "Memoria interna: ricorda la vecchia riserva. Vuoto = l’helper creato dalla scheda.",
+              "eb_werte": "Facoltativo: i valori della scheda (soglia, stato di carica, giorni) hanno la precedenza sui tre numeri qui sotto.",
+              "eb_backup": "Vuoto = come in «Carica e mantieni».",
+              "eb_netzstatus": "Vuoto = come in «Carica e mantieni».",
+              "eb_ausnahme_tage": "0 = mai."
+            }
+          },
+          "lade_grenze": {
+            "name": "Limite di carica",
+            "data": {
+              "lade_grenze_stufe": "Livello",
+              "lg_stufe": "Interruttore nella scheda (helper)",
+              "lg_werte": "Valori del limite di carica (scheda)",
+              "lg_merker": "Marcatore del limite di carica (interno)",
+              "lg_tuerme": "Numero di torri",
+              "lg_backup": "Alimentazione di emergenza attiva",
+              "lg_netzstatus": "Stato della rete",
+              "lg_skript": "Script dopo il rilascio"
+            },
+            "data_description": {
+              "lg_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda. Lo legge anche il freno di carica.",
+              "lg_werte": "Potenza, stato di carica, «Limita sempre» e «Limite per torre» dalla scheda. Senza questo helper: 5 kW dall’80 %. Vuoto = l’helper creato dalla scheda.",
+              "lg_merker": "Memoria interna: ricorda se in questo momento il limite di carica sta limitando. La legge anche il freno di carica. Vuoto = l’helper creato dalla scheda.",
+              "lg_tuerme": "Solo per «Limite per torre» (scheda). Senza un valore valido (da 1 a 4) si considera una torre. Vuoto = il sensore «Towers» di byd_hvs, anche con il numero di serie nell’ID. Se la 2.0 non lo trova, inseriscilo qui.",
+              "lg_backup": "Vuoto = come in «Carica e mantieni».",
+              "lg_netzstatus": "Vuoto = come in «Carica e mantieni».",
+              "lg_skript": "Facoltativo, viene eseguito dopo ogni rilascio."
+            }
+          }
+        }
+      },
+      "vollladen": {
+        "title": "Carica completa",
+        "description": "La funzione carica del tutto la batteria una volta ogni poche settimane, così il BMS può mantenere preciso il suo stato di carica. Se dall’ultima volta che la batteria era piena è passato più tempo di quanto impostato nella scheda, all’ora di controllo la funzione la carica dalla rete al 100 %. Poi obiettivo, potenza e durata massima tornano come prima.\n\nSe una cella sale troppo, prima si riduce la potenza, poi la carica termina. Alcune ore prima della carica completa arriva un preavviso. Nella scheda puoi sospendere la prossima carica.\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda: «Ricorda» invia solo una notifica, «Attivo» carica anche. Con Kostal, SMA o Sungrow la carica completa non carica ancora, lì anche «Attivo» invia solo un promemoria. Se qui è su «Osserva», non succede nulla e nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «full-charge guard» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_vl}.",
+        "data": {
+          "vollladen_stufe": "Livello"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "vl_pruefzeit": "Ora di controllo",
+              "vl_ladeleistung": "Potenza di carica",
+              "vl_hoechstdauer": "Durata massima",
+              "vl_end_spannung": "Frena da cella più alta",
+              "vl_endleistung": "Potenza finale",
+              "vl_abbruch": "Interruzione da cella più alta",
+              "vl_neuer_versuch": "Nuovo tentativo dopo",
+              "vl_ankuendigen": "Preavviso prima dell’ora di controllo",
+              "vl_voll_soc": "Piena con stato di carica superiore a",
+              "vl_kapazitaet": "Capacità (per la notifica)"
+            },
+            "data_description": {
+              "vl_hoechstdauer": "Al massimo per il tempo consentito dall’helper «Durata massima».",
+              "vl_ankuendigen": "Ore prima dell’ora di controllo; 0 = nessun preavviso.",
+              "vl_neuer_versuch": "Dopo un tentativo che non ha raggiunto il 100 %."
+            }
+          },
+          "entitaeten": {
+            "name": "Helper e sensori",
+            "data": {
+              "vl_zelle_max": "Tensione di cella più alta",
+              "vl_stufe": "Interruttore nella scheda (helper)",
+              "vl_tage": "Helper «piena al più tardi ogni … giorni»",
+              "vl_zuletzt": "Helper «ultima carica completa»",
+              "vl_eingriff": "Marcatore «Carica completa interviene» (interno)",
+              "vl_merker": "Marcatore della carica completa (interno)",
+              "vl_sanft": "Interruttore «Carica da rete dolce» nella scheda (helper)",
+              "vl_werte": "Impostazioni di dettaglio (scheda)",
+              "vl_aussetzen": "Helper «sospendi fino a»"
+            },
+            "data_description": {
+              "vl_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Ricorda / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "vl_zuletzt": "Lo scrive la funzione «Carica completa» quando la batteria è piena.",
+              "vl_merker": "Memoria interna: ricorda obiettivo, potenza, durata e l’ultimo tentativo. Vuoto = l’helper creato dalla scheda.",
+              "vl_sanft": "Facoltativo: se è su «Attivo», la potenza viene ridotta da «Carica da rete dolce» e non dalla carica completa.",
+              "vl_werte": "Facoltativo: i valori della scheda (ora, potenza, tensioni, giorni) hanno la precedenza sulle impostazioni.",
+              "vl_aussetzen": "Facoltativo."
+            }
+          }
+        }
+      },
+      "netzladen_sanft": {
+        "title": "Carica da rete dolce",
+        "description": "Quando la batteria si carica dalla rete, la funzione riduce la potenza verso la fine in due livelli, prima che la cella più alta salga rapidamente (predefinito: da 3,40 V 1.200 W, da 3,41 V 600 W, ciascuno dopo 30 secondi). Un livello raggiunto resta fino alla fine della carica. La funzione non termina mai la carica.\n\n**Da configurare prima:** «Controllo batteria».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Gentle grid charging» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_ns}.",
+        "data": {
+          "sanft_stufe": "Livello"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "ns_stufe1_spannung": "Livello 1 da cella più alta",
+              "ns_stufe1_leistung": "Livello 1 – potenza",
+              "ns_stufe2_spannung": "Livello 2 da cella più alta",
+              "ns_stufe2_leistung": "Livello 2 – potenza",
+              "ns_hinweis": "Avviso se alla durata massima manca meno di",
+              "ns_je_turm": "Potenza per torre"
+            },
+            "data_description": {
+              "ns_stufe2_spannung": "Provvisorio – ricavato da poche cariche a circa 1,2 kW.",
+              "ns_hinweis": "Verificato quando si raggiunge il livello 1 – con meno potenza il resto dura di più. 0 = nessun avviso.",
+              "ns_je_turm": "Acceso: le potenze dei livelli valgono per torre (moltiplicate per il numero di torri). Spento: per tutta la batteria. Puoi cambiare questa impostazione anche nella scheda."
+            }
+          },
+          "entitaeten": {
+            "name": "Helper e sensori",
+            "data": {
+              "ns_zelle_max": "Tensione di cella più alta",
+              "ns_zelle_nr": "Numero della cella più alta",
+              "ns_zellen": "Celle per modulo",
+              "ns_stufe": "Interruttore nella scheda (helper)",
+              "ns_merker": "Marcatore della carica da rete dolce (interno)",
+              "ns_werte": "Impostazioni di dettaglio (scheda)",
+              "ns_tuerme": "Numero di torri"
+            },
+            "data_description": {
+              "ns_zelle_nr": "Facoltativo, per il nome della cella nel registro (ad esempio M2.29).",
+              "ns_zellen": "Facoltativo; senza un valore valido si considerano 32 celle per modulo.",
+              "ns_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "ns_merker": "Memoria interna: ricorda il livello raggiunto. Vuoto = l’helper creato dalla scheda.",
+              "ns_tuerme": "Solo per «Potenza per torre». Senza un valore valido (da 1 a 4) si considera una torre. Vuoto = il sensore «Towers» di byd_hvs, anche con il numero di serie nell’ID. Se la 2.0 non lo trova, inseriscilo qui."
+            }
+          }
+        }
+      },
+      "zeitplan": {
+        "title": "Programma orario",
+        "description": "La funzione avvia «Carica e mantieni» a orari fissi, ad esempio ogni notte nelle ore più economiche: carica la batteria dalla rete fino all’obiettivo e la mantiene fino alla fine della fascia oraria, oppure la mantiene soltanto. Poi l’obiettivo torna come prima. Gli orari li imposti nella scheda.\n\nUna fascia oraria viene saltata se la modalità batteria non è su «Automatico», se «Carica e mantieni» è già in corso, se in quel momento è prevista la carica completa o se restano meno di 15 minuti. Il solo mantenimento funziona solo a partire dal 10 % di stato di carica.\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Schedule» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_zp}.",
+        "data": {
+          "zeitplan_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Helper",
+            "data": {
+              "zp_stufe": "Interruttore nella scheda (helper)",
+              "zp_plan": "Orari (testo, scritto dalla scheda)",
+              "zp_merker": "Marcatore del programma orario (interno)"
+            },
+            "data_description": {
+              "zp_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "zp_plan": "Vuoto = l’helper creato dalla scheda.",
+              "zp_merker": "Memoria interna: ricorda l’ultima fascia oraria su cui ha deciso e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda."
+            }
+          }
+        }
+      },
+      "preisladen": {
+        "title": "Ricarica da rete in base al prezzo",
+        "description": "Per tariffe elettriche dinamiche: se per il giorno dopo è previsto poco sole, di notte la batteria si carica dalla rete nelle ore più economiche. Poi l’obiettivo torna come prima. **Non ancora provato su nessun impianto.**\n\n**Ti servono:** un sensore del prezzo dell’energia con elenco prezzi e una previsione FV in kWh. **Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\nLa batteria si carica solo se quelle ore sono nettamente più economiche di quelle successive, altrimenti le perdite di carica costano più di quanto si risparmia. La funzione non si avvia se «Carica e mantieni» è già in corso, se la modalità batteria non è su «Automatico», se c’è un blackout, se interviene l’aiuto calibrazione, se nella notte è prevista la carica completa, se il programma orario occupa quelle ore o se l’obiettivo è già raggiunto.\n\n**Osserva** non modifica nulla. Nel registro si leggono il piano e che cosa avrebbe fatto la funzione.",
+        "data": {
+          "preisladen_stufe": "Livello"
+        },
+        "sections": {
+          "quellen": {
+            "name": "Prezzo e previsione",
+            "data": {
+              "pl_preis": "Sensore del prezzo dell’energia (con elenco prezzi)",
+              "pl_attribut": "Attributo con l’elenco prezzi (facoltativo)",
+              "pl_prognose_heute": "Previsione FV oggi (kWh)",
+              "pl_prognose_morgen": "Previsione FV domani (kWh)"
+            },
+            "data_description": {
+              "pl_preis": "Vengono riconosciuti gli attributi raw_today/raw_tomorrow (Nord Pool dal Marketplace, Energi Data Service), prices_today/prices_tomorrow (ENTSO-e), data (EPEX Spot), prices (Frank Energie) e forecasts (Amber). Nord Pool e Tibber integrati in Home Assistant non hanno un elenco prezzi – in quel caso usa EPEX Spot o Nord Pool dal Marketplace. I prezzi valgono nell’unità dell’elenco.",
+              "pl_attribut": "Vuoto = riconoscimento automatico. Per un tuo template: un elenco di voci con start (ora con fuso orario), facoltativamente end, e value.",
+              "pl_prognose_heute": "Serve solo se la fascia oraria inizia dopo mezzanotte. In quel caso la funzione aspetta fino a un’ora che il sensore riporti il nuovo giorno.",
+              "pl_prognose_morgen": "Serve solo se la fascia oraria inizia prima di mezzanotte (predefinito 22:00)."
+            }
+          },
+          "einstellungen": {
+            "name": "Fascia oraria e limiti",
+            "data": {
+              "pl_von": "Fascia oraria da",
+              "pl_bis": "Fascia oraria fino a",
+              "pl_stunden": "Durata della carica senza interruzioni",
+              "pl_ziel": "Carica fino a",
+              "pl_prognose_max": "Carica solo se la previsione è inferiore a",
+              "pl_abstand": "Periodo di carica più economico delle ore successive di almeno",
+              "pl_preis_max": "Prezzo massimo (facoltativo)"
+            },
+            "data_description": {
+              "pl_von": "In questa fascia oraria la funzione cerca una volta il periodo di carica più economico.",
+              "pl_bis": "Fine della fascia oraria; può superare la mezzanotte.",
+              "pl_stunden": "Lunghezza del periodo di carica. «Carica e mantieni» carica la batteria fino all’obiettivo e la mantiene fino alla fine del periodo.",
+              "pl_ziel": "SOC obiettivo durante il periodo di carica.",
+              "pl_prognose_max": "Previsione FV per il giorno che segue la fascia oraria.",
+              "pl_abstand": "Rispetto alla media di tutti i prezzi noti dopo il periodo di carica. Il 20 % copre all’incirca le perdite di carica.",
+              "pl_preis_max": "Nell’unità dell’elenco prezzi. Vuoto = qualsiasi prezzo."
+            }
+          }
+        }
+      },
+      "netzziel": {
+        "title": "Obiettivo rete",
+        "description": "La funzione imposta per un certo tempo un valore fisso al punto di allaccio alla rete. I compiti sono due, entrambi li attivi nella scheda:\n\n**Taglia i picchi:** quando la batteria sta per svuotarsi, alcune centinaia di watt arrivano in modo costante dalla rete. Così si evitano picchi elevati.  \n**Immissione:** in una fascia oraria una potenza fissa passa dalla batteria alla rete, finché non è raggiunto lo stato di carica impostato.\n\nEntrambi vanno in pausa se la modalità batteria non è su «Automatico», se «Carica e mantieni» è in corso, se sta comandando un’altra funzione o se cambi a mano l’ottimizzazione dell’autoconsumo.\n\n**Ti serve** fronius_modbus con accesso web (password del cliente). **Da configurare prima:** «Controllo batteria».\n\n**Importante:** l’inverter conserva il valore anche se Home Assistant si ferma o se qui scegli «Spento» o «Osserva». La batteria continua allora a caricarsi dalla rete o si scarica fino alla riserva di emergenza. Perciò imposta **prima nella scheda** «Picchi di carico» e «Immissione» su «Spento» e aspetta un minuto.\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Cap peaks and feed in» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_nz}.",
+        "data": {
+          "netzziel_stufe": "Livello"
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Inverter (fronius_modbus con accesso web)",
+            "data": {
+              "nz_optimierung": "Ottimizzazione dell’autoconsumo",
+              "nz_einspeisung": "Immissione obiettivo"
+            },
+            "data_description": {
+              "nz_optimierung": "Selezione con «auto» e «manual».",
+              "nz_einspeisung": "Positivo = immissione, negativo = prelievo dalla rete. Leggibile solo con «manual»."
+            }
+          },
+          "sonne": {
+            "name": "Previsione solare (facoltativa, solo per l’immissione)",
+            "data": {
+              "nz_prognose": "Previsione FV per domani (kWh)",
+              "nz_prognose_min": "Immetti in rete solo se sono previsti almeno"
+            },
+            "data_description": {
+              "nz_prognose": "Vuoto = immissione in rete senza tener conto di una previsione.",
+              "nz_prognose_min": "Ha la precedenza il valore nella scheda del controllo batteria (impostazioni «Immissione»)."
+            }
+          },
+          "entitaeten": {
+            "name": "Helper",
+            "data": {
+              "nz_stufe_k": "Interruttore «Picchi di carico» nella scheda (helper)",
+              "nz_werte_k": "Impostazioni «Picchi di carico» (testo, scritto dalla scheda)",
+              "nz_stufe_f": "Interruttore «Immissione» nella scheda (helper)",
+              "nz_werte_f": "Impostazioni «Immissione» (testo, scritto dalla scheda)",
+              "nz_merker": "Marcatore «Obiettivo rete» (interno)"
+            },
+            "data_description": {
+              "nz_stufe_k": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "nz_werte_k": "Vuoto = l’helper creato dalla scheda.",
+              "nz_stufe_f": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "nz_werte_f": "Vuoto = l’helper creato dalla scheda.",
+              "nz_merker": "Memoria interna: ricorda valore impostato, livello e fascia oraria. Vuoto = l’helper creato dalla scheda."
+            }
+          }
+        }
+      },
+      "lastspitzen": {
+        "title": "Picchi di carico",
+        "description": "Per tariffe con una quota basata sulla potenza. Per ogni mese la funzione rileva il quarto d’ora con il prelievo dalla rete più alto e lo mostra nella scheda. Se vuoi, quando la batteria si carica dalla rete, la funzione riduce la potenza di carica, così casa e batteria insieme restano sotto il tuo limite.\n\n**Da configurare prima:** «Controllo batteria». Livello e limite li imposti nella scheda, i relativi helper si trovano nella finestra di dialogo «Obiettivo rete».\n\n**Due interruttori:** se qui è su «Attivo», la funzione esegue il conteggio. Limita solo se anche «Picchi di carico» nella scheda è su «Attivo». Se qui è su «Osserva», il conteggio è solo simulato e nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Peak loads» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_ls}.",
+        "data": {
+          "lastspitzen_stufe": "Livello"
+        },
+        "sections": {
+          "netz": {
+            "name": "Rete",
+            "data": {
+              "sp_zaehler": "Contatore prelievo rete",
+              "sp_netzleistung": "Potenza di rete ora (W)"
+            },
+            "data_description": {
+              "sp_zaehler": "Un contatore che aumenta sempre (kWh, MWh o Wh), ad esempio quello del Fronius Smart Meter.",
+              "sp_netzleistung": "Prelievo dalla rete positivo, immissione negativa, ad esempio «Power» del Fronius Smart Meter."
+            }
+          },
+          "entitaeten": {
+            "name": "Helper",
+            "data": {
+              "sp_monate": "Picchi mensili (testo)",
+              "sp_merker": "Marcatore «Picchi di carico» (interno)"
+            },
+            "data_description": {
+              "sp_monate": "Li scrive solo la funzione «Picchi di carico»; la scheda li mostra. Vuoto = l’helper creato dalla scheda.",
+              "sp_merker": "Memoria interna: ricorda inizio del quarto d’ora, lettura del contatore e potenza impostata. Vuoto = l’helper creato dalla scheda."
+            }
+          }
+        }
+      },
+      "reserve": {
+        "title": "Riserva che segue",
+        "description": "Per l’inverno con poca energia solare: sotto il valore iniziale la batteria tiene una riserva per l’alimentazione di emergenza. Il BMS stesso consuma un po’ di energia, perciò lo stato di carica scende lentamente. La funzione abbassa di pari passo la riserva, sempre di 1 punto, così l’inverter non ricarica la batteria dalla rete. La riserva non scende mai sotto il limite inferiore. Se il fotovoltaico riporta la batteria sopra il valore iniziale, sale anche la riserva.\n\nLa funzione va in pausa se intervengono «Carica e mantieni», il freno di scarica o l’aiuto calibrazione, oppure se la modalità batteria non è su «Automatico».\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione. Se nella scheda la metti su «Spento», torna la riserva di prima.\n\n**Altri inverter:** sviluppata e osservata su un Fronius GEN24, mai testata su altri. Con Sungrow, SMA e GoodWe qui «Attivo» non c’è: un Sungrow ricarica dalla rete non appena lo stato di carica è sotto la riserva – questa funzione, però, tiene volutamente la riserva di poco sopra lo stato di carica. SMA e GoodWe salvano la riserva in modo permanente nel dispositivo e non sono pensati per scritture continue. «Osserva» non scrive nulla nell’inverter.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Follow-down reserve» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_rn}.",
+        "data": {
+          "reserve_stufe": "Livello",
+          "rn_anderer_wr": "Altro inverter: avviso letto"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Riserva, stato di carica e helper",
+            "data": {
+              "rn_reserve": "Riserva di emergenza (inverter)",
+              "rn_soc": "Stato di carica (%)",
+              "rn_stufe": "Interruttore nella scheda (helper)",
+              "rn_start": "Valore iniziale (%)",
+              "rn_untergrenze": "Limite inferiore (%)",
+              "rn_merker": "Marcatore «Riserva che segue» (interno)",
+              "rn_werte": "Impostazioni di dettaglio (testo, facoltativo)"
+            },
+            "data_description": {
+              "rn_reserve": "Numero in % sotto il quale l’inverter non scarica la batteria (Fronius GEN24: «Backup reserve» di fronius_modbus; altri inverter: il numero corrispondente della loro integrazione, vedi l’avviso sopra). Vuoto = la riserva di «Carica e mantieni».",
+              "rn_soc": "Lo stato di carica con cui lavora l’inverter. Un altro sensore può differire fino a ~0,6 punti. Vuoto = quello del controllo batteria.",
+              "rn_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "rn_start": "Fino a questo valore la batteria si scarica normalmente; più in basso la trattiene la riserva. Vuoto = l’helper creato dalla scheda.",
+              "rn_untergrenze": "La riserva non viene mai abbassata sotto questo valore. Vuoto = l’helper creato dalla scheda.",
+              "rn_merker": "Memoria interna (almeno 120 caratteri): ricorda la riserva di prima, la riserva impostata e i tempi di conferma. Vuoto = l’helper creato dalla scheda.",
+              "rn_werte": "Valori dalle impostazioni di dettaglio della scheda. Hanno la precedenza sulle impostazioni qui sotto."
+            }
+          },
+          "notstrom": {
+            "name": "Emergenza",
+            "data": {
+              "rn_backup": "Alimentazione di emergenza attiva (sensori binari)",
+              "rn_netzstatus": "Stato della rete (sensori)"
+            },
+            "data_description": {
+              "rn_backup": "Se uno è su «Acceso», la riserva segue subito lo stato di carica (senza tempo di conferma). Vuoto = quelli di «Carica e mantieni».",
+              "rn_netzstatus": "Se uno è su off_grid o off_grid_operating, la riserva segue subito lo stato di carica. Vuoto = quelli di «Carica e mantieni»."
+            }
+          },
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "rn_abstand": "Abbassa quando … sotto la riserva",
+              "rn_bestaetigung": "Tempo di conferma",
+              "rn_reserve_max": "Riserva massima"
+            },
+            "data_description": {
+              "rn_abstand": "Punti percentuali (da 1 a 1,5). Con 1 la riserva viene abbassata appena lo stato di carica è un punto intero sotto la riserva.",
+              "rn_bestaetigung": "Per quanto tempo deve durare uno stato prima che la riserva venga modificata (viene verificato ogni 5 minuti).",
+              "rn_reserve_max": "«Riserva che segue» non imposta mai la riserva più in alto di questo valore. Un Fronius GEN24 ha rifiutato valori oltre il 95 %; aumenta il valore solo se il tuo inverter accetta di più."
+            }
+          }
+        },
+        "data_description": {
+          "rn_anderer_wr": "Serve solo se la riserva di emergenza non viene da fronius_modbus e il livello è «Attivo». Su una HVS la funzione scrive circa 3 volte al giorno. Se l’inverter non accetta il valore, la funzione riprova ogni 5 minuti per 30 minuti, poi una volta all’ora."
+        }
+      },
+      "winter": {
+        "title": "Protezione invernale",
+        "description": "Per l’inverno con poca energia solare e un modulo debole: se la batteria è quasi vuota e la cella più bassa resta per molte ore sotto la soglia, la funzione carica la batteria dalla rete fino a un obiettivo e la mantiene lì per un po’. Poi l’obiettivo torna come prima.\n\nLa funzione aspetta se «Carica e mantieni» è già in corso, se la modalità batteria non è su «Automatico», se c’è un blackout, se interviene l’aiuto calibrazione o se la carica completa caricherà comunque tra poco.\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Winter care» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_ws}.",
+        "data": {
+          "winter_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Cella, stato di carica e helper",
+            "data": {
+              "ws_zelle_min": "Tensione di cella più bassa (V)",
+              "ws_soc": "Stato di carica (%)",
+              "ws_reserve": "Riserva di emergenza (inverter)",
+              "ws_stufe": "Interruttore nella scheda (helper)",
+              "ws_merker": "Marcatore «Protezione invernale» (interno)",
+              "ws_werte": "Impostazioni di dettaglio (testo, facoltativo)"
+            },
+            "data_description": {
+              "ws_zelle_min": "I valori non validi non contano mai. Vuoto = quella del freno di scarica (altrimenti l’indicatore «Tensione di cella più bassa»).",
+              "ws_soc": "Vuoto = quello del controllo batteria.",
+              "ws_reserve": "Solo lettura: la protezione invernale può avviarsi solo finché la riserva è leggibile (la imposta «Carica e mantieni»). Vuoto = quella di «Carica e mantieni».",
+              "ws_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "ws_merker": "Memoria interna: ricorda da quando la cella è bassa e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda.",
+              "ws_werte": "Valori dalle impostazioni di dettaglio della scheda. Hanno la precedenza sulle impostazioni qui sotto."
+            }
+          },
+          "notstrom": {
+            "name": "Emergenza",
+            "data": {
+              "ws_backup": "Alimentazione di emergenza attiva (sensori binari)",
+              "ws_netzstatus": "Stato della rete (sensori)"
+            },
+            "data_description": {
+              "ws_backup": "Se uno è su «Acceso», la protezione invernale resta sospesa. Vuoto = quelli di «Carica e mantieni».",
+              "ws_netzstatus": "Se uno è su off_grid o off_grid_operating, la protezione invernale resta sospesa. Vuoto = quelli di «Carica e mantieni»."
+            }
+          },
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "ws_spannung": "Cella più bassa sotto",
+              "ws_max_soc": "Solo fino a questo stato di carica",
+              "ws_stunden": "Bassa per quanto tempo prima di caricare",
+              "ws_ziel": "Carica fino a",
+              "ws_halten": "Poi mantieni per"
+            },
+            "data_description": {
+              "ws_spannung": "Il tempo si conta quando la tensione a riposo della cella più bassa è sotto questo valore (da 2,90 a 3,20 V).",
+              "ws_max_soc": "Al di sopra il tempo non si conta – in quel caso la batteria non è «quasi vuota».",
+              "ws_stunden": "Viene verificato ogni 5 minuti.",
+              "ws_ziel": "A passi del 5 % come «SOC obiettivo» nella scheda.",
+              "ws_halten": "Per questo tempo «Carica e mantieni» mantiene l’obiettivo; il fotovoltaico può continuare a caricare oltre."
+            }
+          }
+        }
+      },
+      "kalibrierhilfe": {
+        "title": "Aiuto calibrazione",
+        "description": "Aiuta il BMS a correggere il suo stato di carica in modo più preciso. Per questo la cella più bassa deve attraversare lentamente determinate tensioni. Perciò, di notte e con stato di carica basso, l’aiuto calibrazione limita la scarica a una corrente piccola. Nel frattempo il resto del consumo lo copre la rete.\n\nUn passaggio è completo dopo almeno 2 ore e quando la cella è abbastanza scarica. Poi la funzione fa una pausa di alcuni giorni. Toglie il limite anche alla fine della fascia oraria, quando la batteria si carica, durante «Carica e mantieni» e quando la modalità batteria non è su «Automatico».\n\n**Da configurare prima:** «Controllo batteria».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Calibration aid» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_kh}.",
+        "data": {
+          "kalib_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Batteria, inverter e helper",
+            "data": {
+              "kh_leistung": "Potenza della batteria (W)",
+              "kh_zelle_min": "Tensione di cella più bassa (V)",
+              "kh_spannung": "Tensione della batteria (V)",
+              "kh_tuerme": "Numero di torri",
+              "kh_entladegrenze": "Limite di scarica (inverter)",
+              "kh_stufe": "Interruttore nella scheda (helper)",
+              "kh_zuletzt": "Ultimo passaggio completo (helper)",
+              "kh_werte": "Impostazioni di dettaglio (testo, facoltativo)"
+            },
+            "data_description": {
+              "kh_leistung": "Positivo = scarica. Vuoto = sensor.byd_power.",
+              "kh_zelle_min": "Vuoto = quella del freno di scarica (altrimenti l’indicatore «Tensione di cella più bassa»).",
+              "kh_spannung": "Da questa tensione e dal numero di torri la funzione calcola il limite in watt. Vuoto = sensor.byd_battery_voltage.",
+              "kh_tuerme": "Vuoto = il sensore «Towers» di byd_hvs, anche con il numero di serie nell’ID.",
+              "kh_entladegrenze": "Entità numerica di fronius_modbus che limita la scarica (W). Al rilascio riprende il valore impostato in «Valore al rilascio».",
+              "kh_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "kh_zuletzt": "Memoria interna: ricorda l’ultimo passaggio completo. Vuoto = l’helper creato dalla scheda.",
+              "kh_werte": "Valori dalle impostazioni di dettaglio della scheda. Hanno la precedenza sulle impostazioni qui sotto."
+            }
+          },
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "kh_start": "Fascia oraria da",
+              "kh_ende": "Fascia oraria fino a",
+              "kh_start_soc": "Solo sotto questo stato di carica",
+              "kh_strom": "Corrente per torre",
+              "kh_stopp": "Passaggio completo sotto",
+              "kh_tage": "Pausa dopo un passaggio completo",
+              "kh_freigabe": "Valore al rilascio",
+              "kh_opt_grenze": "Opzione «Discharge Limit» nella modalità di controllo dell’accumulo",
+              "kh_skript": "Script dopo il rilascio (facoltativo)"
+            },
+            "data_description": {
+              "kh_start": "La funzione interviene solo tra questi orari.",
+              "kh_strom": "Limite = corrente × torri × tensione della batteria.",
+              "kh_stopp": "Il passaggio è completo quando la cella più bassa è sotto questo valore (non prima di 2 ore).",
+              "kh_tage": "La funzione interviene di nuovo non prima di questo numero di giorni dall’ultimo passaggio completo.",
+              "kh_freigabe": "Al rilascio la funzione riporta il limite di scarica a questo valore. Se il valore massimo dell’entità numerica è più basso (batterie più piccole), la 2.0 usa quel massimo.",
+              "kh_opt_grenze": "Valore della modalità di controllo dell’accumulo con cui fronius_modbus limita la scarica.",
+              "kh_skript": "Viene eseguito dopo ogni rilascio."
+            }
+          }
+        }
+      },
+      "ausgleich": {
+        "title": "Mantenimento per bilanciamento",
+        "description": "Dà al BMS il tempo di bilanciare le celle. Un passaggio dura una notte: carica la batteria dalla rete fino all’obiettivo superiore, poi la lascia scaricare fino alla finestra in cui il BMS bilancia e la mantiene lì fino all’ora di fine. Se lo scarto è abbastanza piccolo, il passaggio termina prima.\n\nIl passaggio si interrompe se una cella è troppo alta o troppo bassa, se lo stato di carica è troppo alto, se c’è un blackout, se è attivo il blocco della scarica, se la modalità batteria è un’altra o se l’obiettivo superiore non viene raggiunto. Se cambi qualcosa a mano, la funzione non interferisce. Dopo il passaggio l’obiettivo torna come prima e nella scheda la funzione è su «Osserva». Per il passaggio successivo scegli lì di nuovo «Attivo».\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», il registro mostra che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Balancing hold» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_ag}.",
+        "data": {
+          "ausgleich_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Celle, stato di carica e helper",
+            "data": {
+              "ag_zelle_min": "Tensione di cella più bassa (V)",
+              "ag_zelle_max": "Tensione di cella più alta (V)",
+              "ag_spreizung": "Scarto tra celle (mV)",
+              "ag_soc": "Stato di carica (%)",
+              "ag_reserve": "Riserva di emergenza (inverter)",
+              "ag_stufe": "Interruttore nella scheda (helper)",
+              "ag_merker": "Marcatore «Mantenimento per bilanciamento» (interno)"
+            },
+            "data_description": {
+              "ag_zelle_min": "Vuoto = quella del freno di scarica (altrimenti l’indicatore «Tensione di cella più bassa»).",
+              "ag_zelle_max": "Vuoto = quella del freno di carica (altrimenti l’indicatore «Tensione di cella più alta»).",
+              "ag_spreizung": "Vuoto = l’indicatore «Scarto tra celle».",
+              "ag_soc": "Vuoto = quello del controllo batteria.",
+              "ag_reserve": "Solo lettura. Vuoto = quella di «Carica e mantieni».",
+              "ag_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
+              "ag_merker": "Memoria interna: ricorda il passaggio e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda."
+            }
+          },
+          "notstrom": {
+            "name": "Emergenza",
+            "data": {
+              "ag_backup": "Alimentazione di emergenza attiva (sensori binari)",
+              "ag_netzstatus": "Stato della rete (sensori)"
+            },
+            "data_description": {
+              "ag_backup": "Se uno dei sensori è su «Acceso», il passaggio si interrompe. Vuoto = quelli di «Carica e mantieni».",
+              "ag_netzstatus": "Se uno dei sensori è su off_grid o off_grid_operating, il passaggio si interrompe. Vuoto = quelli di «Carica e mantieni»."
+            }
+          },
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "ag_start": "Ora di avvio",
+              "ag_ende": "Ora di fine",
+              "ag_start_soc_max": "Avvia solo fino a questo stato di carica",
+              "ag_oben": "Obiettivo superiore",
+              "ag_fenster": "Finestra (obiettivo per il mantenimento)",
+              "ag_fenster_zelle": "Finestra: cella più bassa almeno a",
+              "ag_fenster_spreizung": "Finestra: scarto di almeno",
+              "ag_ende_spreizung": "Terminato sotto uno scarto di",
+              "ag_ende_minuten": "Per quanto tempo sotto lo scarto",
+              "ag_pruef_minuten": "Verifica dopo",
+              "ag_halte_zelle": "Mantenimento: cella più bassa almeno a",
+              "ag_zelle_abbruch": "Interruzione: cella più alta da",
+              "ag_soc_abbruch": "Interruzione: stato di carica da",
+              "ag_oben_stunden": "Raggiungi l’obiettivo superiore entro"
+            },
+            "data_description": {
+              "ag_ende": "Al più tardi a quest’ora il passaggio termina (almeno 6 ore dopo l’ora di avvio).",
+              "ag_fenster_zelle": "Se nella finestra, trascorso il tempo di «Verifica dopo», questo valore non è raggiunto, il passaggio termina.",
+              "ag_fenster_spreizung": "Se nella finestra lo scarto è minore, non c’è nulla da bilanciare e il passaggio termina.",
+              "ag_halte_zelle": "Se durante il mantenimento la cella più bassa scende sotto questo valore, il passaggio si interrompe.",
+              "ag_oben_stunden": "Se l’obiettivo superiore non viene raggiunto entro questo tempo, il passaggio si interrompe."
+            }
+          }
+        }
+      },
+      "knoepfe": {
+        "title": "Pulsanti nelle notifiche",
+        "description": "Per le notifiche all’app di Home Assistant: il preavviso della carica completa riceve il pulsante «Oggi no», le notifiche di «Carica e mantieni» ricevono «Termina ora» (valido per 12 ore). Dalla schermata di blocco si può solo terminare o sospendere, mai avviare qualcosa.\n\n**Da configurare prima:** «Controllo batteria» con un telefono in «Notifica a», e «Carica completa». Scegli qui sotto chi può usare i pulsanti.\n\n**Osserva** non modifica nulla. Nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Battery – buttons in notifications» è disattivata. Ancora attive: {alte_kn}.",
+        "data": {
+          "knoepfe_stufe": "Livello",
+          "kn_personen": "Chi può usare i pulsanti",
+          "kn_link": "Link nella notifica (facoltativo)"
+        },
+        "data_description": {
+          "kn_personen": "Solo gli utenti di queste persone. Se non scegli nessuno, i pulsanti non funzionano per nessuno.",
+          "kn_link": "Percorso della pagina con la scheda del controllo batteria, ad esempio /lovelace/controllo. Toccando una notifica della carica completa o di «Carica e mantieni» si apre lì la parte corrispondente; si aggiunge anche un pulsante «Mostra nel controllo batteria», nel rapporto settimanale «Apri verifica». Vale anche se il livello qui sopra è «Spento»."
+        }
+      },
+      "wochenbericht": {
+        "title": "Rapporto settimanale",
+        "description": "Una volta alla settimana una notifica su ciò che è successo alla batteria: in quanti giorni è intervenuta ogni funzione, quante volte si è calibrato il BMS e quanto è stato caricato dalla rete, e, se è impostato un prezzo dell’energia, anche i costi. Se non è successo nulla, non arriva nessuna notifica.\n\n**Da configurare prima:** «Controllo batteria». Il link nella notifica viene da «Pulsanti nelle notifiche», al momento: {link}.\n\n**Osserva** non invia nulla. Nel registro si legge «would notify: …» (in inglese).\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Battery – weekly report» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_wb}.",
+        "data": {
+          "woche_stufe": "Livello"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Marcatore e sensori",
+            "data": {
+              "wb_merker": "Marcatore «Rapporto settimanale» (interno)",
+              "wb_kal": "Ultima calibrazione del BMS (facoltativo)",
+              "wb_stufen": "Livelli delle funzioni",
+              "wb_pv": "Potenza FV (W, facoltativo)",
+              "wb_preis": "Prezzo dell’energia prelevata (facoltativo)"
+            },
+            "data_description": {
+              "wb_merker": "Memoria interna: tiene il conto della settimana. Vuoto = l’helper creato dalla scheda.",
+              "wb_kal": "Ogni cambiamento del valore conta come una calibrazione. Vuoto = il sensore «Ultima calibrazione BMS» di questa integrazione.",
+              "wb_stufen": "Quali funzioni compaiono nel rapporto. Vuoto = tutte quelle della scheda. Aggiungi le tue voci solo in fondo, altrimenti il conteggio della settimana in corso è sbagliato.",
+              "wb_pv": "Sotto 50 W vale come notte: uno stato di carica che sale conta allora come ricarica da parte dell’inverter. Vuoto = la notte si riconosce solo dalla posizione del sole.",
+              "wb_preis": "…/kWh o …/MWh. Vuoto = nessun costo nel rapporto."
+            }
+          },
+          "einstellungen": {
+            "name": "Giorno, orario e capacità nominale",
+            "data": {
+              "wb_tag": "Giorno della settimana",
+              "wb_uhrzeit": "Orario",
+              "wb_kapazitaet": "Capacità nominale"
+            },
+            "data_description": {
+              "wb_kapazitaet": "Per la quantità: aumento dello stato di carica × capacità nominale."
+            }
+          }
+        }
+      },
+      "aufraeumen": {
+        "title": "Pulizia dopo la migrazione da 1.x",
+        "description": "{liste}",
+        "menu_options": {
+          "init": "Torna al menu"
+        }
+      },
+      "wechselrichter": {
+        "title": "Inverter",
+        "description": "Per **Fronius** resta tutto come prima.\n\n**SMA, Kostal o Sungrow (test):** la 2.0 legge tramite Modbus TCP lo stato di carica e le potenze ed esegue una volta una prova di lettura. **Di sua iniziativa non scrive nulla** sull’inverter, e le funzioni di controllo della 2.0 restano invariate (unica eccezione: test del dispositivo e comando dell’inverter per SMA e Kostal, ciascuno nella propria finestra di dialogo e solo se lì lo consenti). Un Sungrow la 2.0 può soltanto leggerlo. Per SMA e Kostal la 2.0 crea inoltre entità di controllo. Se le inserisci in «Controllo batteria» con «Osserva», il registro di Home Assistant mostra in quali registri Modbus scriverebbe la 2.0. Dopo un cambio di produttore o di indirizzo devi consentire di nuovo di comandare l’inverter. Modbus TCP deve essere attivo sull’inverter (SMA: accesso installatore; Kostal: nel portale web «Modbus / SunSpec (TCP)»; Sungrow: preferibilmente la porta LAN dell’inverter). Se un altro programma interroga già l’inverter tramite Modbus, possono esserci interferenze.\n\nDopo il salvataggio l’integrazione 2.0 viene ricaricata. Il risultato è nel sensore **«Prova di lettura …»** del produttore (attributi). Per ripeterla usa il pulsante **«Avvia prova di lettura …»**.",
+        "data": {
+          "wr_typ": "Inverter",
+          "wr_host": "Indirizzo (IP o nome)",
+          "wr_port": "Porta",
+          "wr_geraet": "Numero del dispositivo Modbus (Unit ID)"
+        },
+        "data_description": {
+          "wr_host": "Necessario solo per SMA, Kostal e Sungrow.",
+          "wr_port": "SMA e Sungrow: di solito 502. Kostal: 1502.",
+          "wr_geraet": "SMA: di solito 3. Kostal: di solito 71. Sungrow: di solito 1. Se qui ci sono i valori di un altro produttore, al salvataggio la 2.0 imposta quelli giusti."
+        }
+      },
+      "wr_steuern": {
+        "title": "Comanda {wr}",
+        "description": "**Questa funzione di comando è nuova e ancora poco provata.** Con le caselle spuntate la 2.0 può scrivere da sola sull’inverter {wr}, ma solo i comandi che il test del dispositivo ha confermato proprio su questo apparecchio.\n\n**Con tutte le caselle spuntate, alla 2.0 è consentito:** {belegt}\n\n**Potenza massima:** {hoechstens}\n\n**Che cosa manca ancora:**\n\n{fehlt}\n\nLe modalità «Limite di carica FV», «Limite di scarica» e «Limite di carica e di scarica» qui non sono ancora disponibili.\n\n**Dopo:** a mano comandi la batteria con la selezione «Modalità di controllo dell’accumulo {wr}». Per farlo imposta il controllo batteria su «Osserva». Su «Attivo», infatti, esegue una verifica ogni 5 minuti e mette fine a una carica o a una scarica avviata a mano. Se invece deve essere il controllo batteria a scrivere sull’inverter {wr}, imposta il livello su «Attivo» nella finestra di dialogo «Controllo batteria». Non appena spunti le prime due caselle o togli la spunta, il controllo batteria torna da «Attivo» a «Osserva». «Carica e mantieni», il programma orario, la carica completa e le altre funzioni per ora non scrivono nulla sull’inverter {wr}.\n\n**Fermare subito:** pulsante «Termina subito controllo {wr}». Che cosa sta facendo la 2.0 lo mostra il sensore «Controllo {wr}».",
+        "data": {
+          "wr_steuern_erlaubt": "La 2.0 può comandare questa batteria",
+          "wr_steuern_allein": "Nient’altro comanda la batteria",
+          "wr_steuern_netz": "Nel mio impianto sono consentite la carica da rete e la scarica in rete"
+        },
+        "data_description": {
+          "wr_steuern_erlaubt": "Funziona solo insieme alla casella successiva. Se non sono spuntate entrambe, la 2.0 non comanda la batteria e tutto il resto funziona come prima.",
+          "wr_steuern_allein": "Ad esempio evcc, le tue automazioni, altri programmi Modbus e la carica basata sulle previsioni nel Sunny Home Manager sono disattivati.",
+          "wr_steuern_netz": "Nel dubbio chiedi al tuo installatore. Se la casella non è spuntata, la 2.0 può solo bloccare la carica o la scarica."
+        }
+      },
+      "kostal_geraetetest": {
+        "title": "Test del dispositivo Kostal (fase 4)",
+        "description": "**Test, solo se sei presente.** Quando premi il pulsante, la 2.0 scrive per la prima volta brevemente sull’inverter Kostal: per ogni passo al massimo **500 W** (la parte 2, con una casella apposita, carica anche a 1500 e 3000 W), solo nei registri Modbus 1034 (setpoint della potenza della batteria), 1038 e 1040 (limite di carica e di scarica) – mai lo stato di carica minimo (1042) o le impostazioni. Passi: blocca la carica, blocca la scarica, limiti 500 W, carica da rete 500 W, scarica 500 W, torna in automatico. Nel frattempo la 2.0 misura la potenza della batteria (582) e scrive un log del test. Durante il test il controllo batteria deve essere su «Osserva» o «Spento».\n\n**Prima del test:** sull’inverter Kostal il controllo della batteria deve essere impostato su «External via protocol (Modbus TCP)» (accesso installatore nel portale web). Inserisci il **tempo di attesa** del controllo esterno impostato lì («Timeout of ext. battery control [s]», subito sotto, ad esempio 180 s): trascorso questo tempo, l’inverter Kostal torna a regolare da solo. Nient’altro deve comandare la batteria nello stesso momento (evcc, un altro programma Modbus, modifiche tramite l’integrazione Kostal).\n\n**Avvio:** prima **«Avvia prova di lettura Kostal»**, poi entro 10 minuti **«Avvia test del dispositivo Kostal»** (solo amministratori). Il test si avvia solo con uno stato di carica del 30–80 % e solo se la prova di lettura ha confermato l’ordine delle word. **«Interrompi test del dispositivo Kostal»** interrompe subito la scrittura. Il risultato è nel sensore **«Test del dispositivo Kostal»** (attributi) e nel registro di Home Assistant. Dopo il test togli di nuovo la spunta da «Consenti il test del dispositivo».\n\n**La parte 2** è un’esecuzione separata con il pulsante **«Avvia test del dispositivo Kostal, parte 2»**. Verifica che cosa succede quando si passa da un comando al successivo, ad esempio quando a una carica da rete segue subito un blocco della scarica. Con 120 s per passo e 180 s di tempo di attesa dura al massimo circa 35 minuti. Anche questa parte si avvia solo con uno stato di carica del 30–80 %; minimo richiesto: **{soc_min} %**. Deve essere spuntata la casella «Nel mio impianto la carica da rete è consentita» e la batteria deve scaricarsi con almeno 800 W già prima dell’avvio: avvia questa parte di sera, senza sole, e accendi un apparecchio da almeno 1 kW.\n\nLa 2.0 memorizza i risultati solo per questo inverter. In seguito può eseguire solo i comandi che questo test ha confermato (finestra di dialogo «Comanda Kostal»). Se cambiano il firmware, la versione dell’interfaccia (UI) o l’indirizzo, i risultati vengono cancellati e il test va ripetuto.",
+        "data": {
+          "kt_erlaubt": "Consenti il test del dispositivo",
+          "kt_bestaetigt": "Sono presente durante il test e nient’altro comanda la batteria",
+          "kt_ui": "Versione dell’interfaccia (UI) dal portale web",
+          "kt_wartezeit": "Tempo di attesa del controllo esterno (portale web: «Timeout of ext. battery control [s]»)",
+          "kt_netzladen": "Nel mio impianto la carica da rete è consentita",
+          "kt_hoch": "Nel mio impianto la carica da rete a 1500 e 3000 W è consentita (solo parte 2)",
+          "kt_schritt": "Durata per passo"
+        },
+        "data_description": {
+          "kt_ui": "Ad esempio 01.30.12092. I risultati valgono solo per questa versione. Dopo un aggiornamento inserisci qui quella nuova.",
+          "kt_wartezeit": "Come impostato nel portale web Kostal (in secondi, almeno 30: la 2.0 riscrive ogni 10 s). Per la parte 2 e per comandare l’inverter servono almeno 60 s. Dopo l’ultima scrittura la 2.0 attende questo tempo più 60 s e poi verifica se l’inverter Kostal regola di nuovo da solo.",
+          "kt_netzladen": "Se la casella non è spuntata, la 2.0 salta il passo «Carica da rete 500 W» e la parte 2 non si avvia.",
+          "kt_hoch": "Se la casella non è spuntata, la 2.0 salta questi due passi.",
+          "kt_schritt": "Valore predefinito 120 s; per la parte 2 e per comandare l’inverter servono almeno 60 s. La 2.0 riscrive ogni 10 s e valuta la seconda metà di ogni passo. Con meno di 60 s, nella parte 1 memorizza meno risultati."
+        }
+      },
+      "sma_geraetetest": {
+        "title": "Test del dispositivo SMA (fase 4)",
+        "description": "**Test, solo se sei presente.** Quando premi il pulsante, la 2.0 scrive per la prima volta brevemente sull’inverter SMA e impone al massimo **500 W** (la parte 2, con una casella apposita, carica anche a 1500 e 3000 W). Scrive solo la modalità operativa (41259) e i limiti di carica e di scarica (40793–40801), mai il setpoint (40149/40151), la riserva o altre impostazioni. Passi: automatico con limiti aperti, blocca la scarica, blocca la carica, limiti 500 W, carica da rete 500 W, scarica 500 W, torna su Automatico, ritorno autonomo senza scrittura. Nel frattempo la 2.0 misura la potenza della batteria (31393/31395) e scrive un log del test. Durante il test il controllo batteria deve essere su «Osserva» o «Spento».\n\n**Prima del test:** disattiva tutto ciò che scrive per conto suo sull’inverter: le tue automazioni, un altro programma Modbus e la carica basata sulle previsioni nel Sunny Home Manager. Il risultato è più chiaro se la batteria si scarica con circa 1 kW, ad esempio di sera con un termoventilatore.\n\n**Avvio:** prima **«Avvia prova di lettura SMA»**, poi entro 10 minuti **«Avvia test del dispositivo SMA»** (solo amministratori). Il test si avvia solo con uno stato di carica del 30–80 % e con i valori predefiniti dura al massimo circa 22 minuti. **«Interrompi test del dispositivo SMA»** ferma tutto subito. Il risultato è nel sensore **«Test del dispositivo SMA»** (attributi) e nel registro di Home Assistant. Dopo il test togli di nuovo la spunta da «Consenti il test del dispositivo» e riattiva le tue automazioni.\n\n**La parte 2** è un’esecuzione separata con il pulsante **«Avvia test del dispositivo SMA, parte 2»**. Verifica se l’inverter torna a regolare da solo quando la 2.0 non scrive più nulla, anche nel mezzo di una carica da rete o di una scarica. Con i valori predefiniti dura al massimo circa 27 minuti. Deve essere spuntata la casella «Nel mio impianto la carica da rete è consentita» e la batteria deve scaricarsi con almeno 800 W già prima dell’avvio: avvia questa parte di sera, senza sole, e accendi un apparecchio da almeno 1 kW.\n\nLa 2.0 memorizza i risultati solo per questo inverter. In seguito può eseguire solo i comandi che questo test ha confermato (finestra di dialogo «Comanda SMA»). Se cambiano il firmware o l’indirizzo, i risultati vengono cancellati e il test va ripetuto.",
+        "data": {
+          "smt_erlaubt": "Consenti il test del dispositivo",
+          "smt_bestaetigt": "Sono presente durante il test e nient’altro scrive sull’inverter",
+          "smt_netzladen": "Nel mio impianto la carica da rete è consentita",
+          "smt_hoch": "Nel mio impianto la carica da rete a 1500 e 3000 W è consentita (solo parte 2)",
+          "smt_entladen": "Nel mio impianto la scarica a 500 W è consentita, anche in rete",
+          "smt_rueckfall": "Tempo di ritorno autonomo dell’inverter",
+          "smt_schritt": "Durata per passo"
+        },
+        "data_description": {
+          "smt_bestaetigt": "Le tue automazioni che scrivono sull’inverter, altri programmi Modbus e la carica basata sulle previsioni nel Sunny Home Manager sono disattivati.",
+          "smt_netzladen": "Se la casella non è spuntata, la 2.0 salta il passo «Carica da rete 500 W» e la parte 2 non si avvia.",
+          "smt_hoch": "Se la casella non è spuntata, la 2.0 salta questi due passi.",
+          "smt_entladen": "Se la casa consuma meno di 500 W, il resto va in rete. Se la casella non è spuntata, la 2.0 salta la scarica in entrambe le parti.",
+          "smt_rueckfall": "Trascorso questo tempo dall’ultima scrittura, l’inverter SMA torna a regolare da solo; nell’impianto di un tester circa 5 minuti. L’ultimo passo della parte 1 e due passi della parte 2 attendono al massimo questo tempo più 2 minuti e misurano il tempo effettivo.",
+          "smt_schritt": "Valore predefinito 120 s; per la parte 2 e per comandare l’inverter servono almeno 60 s. La 2.0 riscrive ogni 10 s e valuta la seconda metà di ogni passo. Con meno di 60 s, nella parte 1 memorizza meno risultati."
+        }
+      }
+    },
+    "error": {
+      "too_low": "Almeno 10 s (oppure 0 = spento).",
+      "energy_both": "Scegli entrambi i contatori (carica e scarica, due sensori diversi) oppure nessuno.",
+      "energy_bad": "I contatori non corrispondono al BMS. Rapporto tra contatore e BMS (giorni verificati: {tage}): carica {ein}, scarica {eout}, nella direzione opposta {falsch}. Atteso: circa 1,0–1,1, nella direzione opposta al massimo 0,3. Contatori scambiati o sensore sbagliato?",
+      "energy_error": "Contatori non verificabili: {fehler}",
+      "logs_bad": "Log giornalieri non possibili: {fehler}",
+      "logs_pfad": "Log giornalieri: digita un percorso completo che inizi con /, ad esempio /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: percorso nel container) o /config/byd_hvs_logger/tage.",
+      "logs_nur_hvs": "Log giornalieri non possibili: il formato del BYD-Logger esiste finora solo per HVS (qui {typ}).",
+      "logs_tuerme": "Log giornalieri non possibili: il formato del BYD-Logger prevede al massimo {max} torri (qui {n}).",
+      "adresse_bad": "Inserisci solo l’indirizzo IP o il nome della batteria, ad esempio 192.168.16.254 – senza http:// e senza porta.",
+      "steuer_unvollstaendig": "Per «Osserva» e «Attivo» servono modalità di controllo dell’accumulo, potenza di carica da rete, potenza di scarica in rete e stato di carica (e gli helper).",
+      "halten_unvollstaendig": "Per «Osserva» e «Attivo» servono la riserva di emergenza, «Mantieni fino a» e la riserva di emergenza memorizzata, inoltre nella finestra di dialogo «Controllo batteria» modalità di controllo dell’accumulo, modalità batteria, SOC obiettivo, stato di carica e l’interruttore «Carica e mantieni».",
+      "ladesperre_unvollstaendig": "Per «Osserva» e «Attivo» il blocco di carica ha bisogno del suo marcatore, del SOC obiettivo prima dell’avvio e, in questa finestra di dialogo, dell’interruttore «Blocco di carica»; inoltre, nella finestra di dialogo «Controllo batteria», di modalità di controllo dell’accumulo, modalità batteria, SOC obiettivo e dell’interruttore «Carica e mantieni».",
+      "lade_bremse_unvollstaendig": "Freno di carica: manca un’entità. Servono il limite di carica FV e, nella finestra di dialogo «Controllo batteria», la modalità di controllo dell’accumulo.",
+      "entlade_bremse_unvollstaendig": "Freno di scarica: manca un’entità. Servono la riserva di emergenza (qui o in «Carica e mantieni») e gli helper del freno.",
+      "vollladen_unvollstaendig": "Carica completa: manca un’entità. Servono gli helper della carica completa e la tensione di cella più alta.",
+      "sanft_unvollstaendig": "Carica da rete dolce: manca un’entità. Servono gli helper, la tensione di cella più alta e, nella finestra di dialogo «Controllo batteria», modalità batteria, potenza di carica, modalità di controllo dell’accumulo e potenza di carica da rete.",
+      "zeitplan_unvollstaendig": "Programma orario: manca un’entità. Servono gli helper, nella finestra di dialogo «Controllo batteria» modalità batteria, SOC obiettivo, stato di carica e l’interruttore «Carica e mantieni», e in «Carica e mantieni» i campi «Mantieni fino a», riserva memorizzata e riserva di emergenza.",
+      "netzziel_unvollstaendig": "Obiettivo rete: manca un’entità. Servono ottimizzazione dell’autoconsumo, immissione obiettivo e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità di controllo dell’accumulo, stato di carica, modalità batteria e l’interruttore «Carica e mantieni».",
+      "lastspitzen_unvollstaendig": "Picchi di carico: manca un’entità. Servono contatore prelievo rete, potenza di rete e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità di controllo dell’accumulo e potenza di carica da rete.",
+      "reserve_unvollstaendig": "Riserva che segue: manca un’entità. Servono riserva di emergenza, stato di carica e gli helper, inoltre nella finestra di dialogo «Controllo batteria» la modalità batteria e in «Carica e mantieni» la riserva di emergenza memorizzata.",
+      "winter_unvollstaendig": "Protezione invernale: manca un’entità. Servono cella più bassa, stato di carica, riserva di emergenza e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità batteria, SOC obiettivo e «Carica e mantieni», in «Carica e mantieni» il campo «Mantieni fino a» e la riserva di emergenza memorizzata, e in «Freni» il marcatore dell’aiuto calibrazione.",
+      "kalib_unvollstaendig": "Aiuto calibrazione: manca un’entità. Servono potenza della batteria, cella più bassa, tensione della batteria, numero di torri, limite di scarica, «Interruttore nella scheda (helper)» e «Ultimo passaggio completo (helper)», inoltre nella finestra di dialogo «Controllo batteria» stato di carica e modalità di controllo dell’accumulo, e in «Freni» il marcatore dell’aiuto calibrazione.",
+      "ausgleich_unvollstaendig": "Mantenimento per bilanciamento: manca un’entità. Servono le celle, lo scarto, lo stato di carica, la riserva di emergenza e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità batteria, SOC obiettivo, «Carica e mantieni» e il suo marcatore per il blocco della scarica, in «Carica e mantieni» il campo «Mantieni fino a», e in «Freni» il marcatore dell’aiuto calibrazione.",
+      "knoepfe_unvollstaendig": "Pulsanti nelle notifiche: manca un’entità. Servono l’interruttore «Carica e mantieni» nella finestra di dialogo «Controllo batteria» e l’helper «sospendi fino a» in «Carica completa».",
+      "woche_unvollstaendig": "Rapporto settimanale: manca un’entità. Servono il marcatore e, nella finestra di dialogo «Controllo batteria», modalità batteria e stato di carica.",
+      "lade_grenze_unvollstaendig": "Limite di carica: manca un’entità. Servono il limite di carica FV e la potenza della batteria (sezione Freno di carica) e, nella finestra di dialogo «Controllo batteria», la modalità di controllo dell’accumulo.",
+      "preisladen_unvollstaendig": "Per «Osserva» o «Attivo» mancano il sensore del prezzo dell’energia, una previsione FV o entità delle finestre di dialogo «Controllo batteria» e «Carica e mantieni».",
+      "reserve_einheit": "Riserva che segue: la riserva di emergenza deve essere un numero in %.",
+      "reserve_wr_gefahr": "Riserva che segue: la riserva di emergenza appartiene a {wr}. Lì «Attivo» non è possibile (vedi «Altri inverter» sopra). «Osserva» invece funziona.",
+      "reserve_anderer_wr": "Riserva che segue: la riserva di emergenza non proviene da fronius_modbus. Per «Attivo» leggi l’avviso «Altri inverter» e attiva «Altro inverter: avviso letto».",
+      "wr_host": "Per SMA, Kostal o Sungrow inserisci un indirizzo valido (indirizzo IP o nome nella rete locale).",
+      "steuer_fremd": "Tra le entità della 2.0, qui vanno bene solo le entità di controllo di Kostal o SMA, ciascuna nel proprio ruolo.",
+      "steuer_trocken_aktiv": "«Attivo» qui non è possibile. {gruende}",
+      "steuer_gemischt": "«Attivo» è possibile solo se modalità di controllo dell’accumulo, potenza di carica da rete e potenza di scarica in rete sono tutte e tre della 2.0.",
+      "beide_haekchen": "Spunta entrambe le caselle o nessuna: «La 2.0 può comandare questa batteria» e «Nient’altro comanda la batteria».",
+      "wr_steuern_nur": "La 2.0 può comandare solo un Kostal o un SMA con indirizzo (finestra di dialogo «Inverter»).",
+      "kt_nicht_kostal": "Il test del dispositivo funziona solo con un Kostal con indirizzo (finestra di dialogo «Inverter»).",
+      "kt_bestaetigen": "Conferma che sei presente e che nient’altro comanda la batteria.",
+      "kt_wartezeit": "Inserisci il tempo di attesa del controllo esterno indicato nel portale web.",
+      "kt_ui": "Inserisci la versione dell’interfaccia (UI) indicata nel portale web: almeno una cifra, al massimo 40 caratteri.",
+      "smt_nicht_sma": "Il test del dispositivo funziona solo con un SMA con indirizzo (finestra di dialogo «Inverter»).",
+      "smt_bestaetigen": "Conferma che sei presente e che nient’altro scrive sull’inverter."
+    }
+  },
+  "issues": {
+    "byd_fehlt": {
+      "title": "byd_hvs non è configurata",
+      "description": "Le schede e questa integrazione leggono la batteria tramite l’integrazione **byd_hvs**. Qui non è configurata oppure è disabilitata. Senza di essa non ci sono dati delle celle, l’archivio giornaliero resta vuoto e l’integrazione non può leggere da sola il log BMS.\n\n**Come fare:** installa byd_hvs dal Marketplace, riavvia Home Assistant, poi aggiungila in Impostazioni → Dispositivi e servizi. Lì attiva subito «Aggregate cell data per module». [Guida, passo 1]({l_schritt2})\n\nQuesto avviso scompare da solo non appena byd_hvs è configurata."
+    },
+    "module_fehlen": {
+      "title": "byd_hvs: mancano i sensori dei moduli",
+      "description": "byd_hvs fornisce valori, ma nessun sensore dei moduli (ad esempio `sensor.byd_tower_1_module_1`). Senza questi sensori la scheda «Celle batteria» non mostra celle e l’archivio giornaliero resta vuoto.\n\n**Come fare:** [apri byd_hvs]({l_byd}) → «Configura» → attiva **Aggregate cell data per module** (aggregate_modules). [Maggiori informazioni nella guida]({l_hilfe})\n\nQuesto avviso scompare da solo non appena i sensori sono presenti."
+    },
+    "balancing_aus": {
+      "title": "byd_hvs: il sensore di bilanciamento è disabilitato",
+      "description": "Disabilitato: `{sensoren}` (impostazione predefinita di byd_hvs). Senza questo sensore le schede non mostrano quali celle vengono bilanciate in questo momento e l’archivio giornaliero non lo registra.\n\n**Come fare:** [apri byd_hvs]({l_byd}) → Entità → abilita il sensore «Balancing Status», uno per ogni torre. [Maggiori informazioni nella guida]({l_hilfe})\n\nNon ti serve? Allora ignora questo avviso. Altrimenti scompare da solo non appena il sensore è abilitato."
+    },
+    "adresse_fehlt": {
+      "title": "Manca l’indirizzo della batteria",
+      "description": "Questa integrazione legge da sola il log BMS dalla batteria. Per farlo ha bisogno dell’indirizzo della batteria, che nelle sue impostazioni non c’è ancora. Fino ad allora il log BMS non viene letto: la finestra «Log BMS» della scheda e il sensore «Ultima calibrazione BMS» restano fermi all’ultima lettura.\n\n**Come fare:** [apri BYD HVS/HVM Manager]({l_eigen}) → «Configura» → «Generale» → inserisci **Indirizzo della batteria** (lo stesso che in byd_hvs; se byd_hvs è configurata, lì è già proposto) → conferma la finestra di dialogo.\n\nNon ti serve? Allora imposta lì «Lettura log BMS ogni (h)» su «spento». Questo avviso scompare da solo non appena l’indirizzo è inserito."
+    },
+    "kennzahl_verwaist": {
+      "title": "I sensori degli indicatori non forniscono più valori",
+      "description": "Questi sensori esistono ormai solo come vecchie voci e non forniscono valori: {kennzahlen_links}. Provengono da una configurazione precedente, ad esempio da 1.x. Finché le vecchie voci sono presenti, l’integrazione non può creare i propri sensori con questi nomi e le schede non ricevono valori.\n\n**Come fare, per ogni sensore indicato:**\n1. Tocca il sensore qui sopra. Si apre l’elenco delle entità con quel sensore (nelle versioni meno recenti di Home Assistant digita il nome nel campo di ricerca).\n2. Apri la voce → icona dell’ingranaggio → **Elimina**.\n\nL’integrazione crea poi di nuovo il sensore da sola, senza riavvio. Cronologia e statistiche continuano.\n\n**Perché non c’è un pulsante per eliminarli?** Un’integrazione può eliminare solo ciò che ha creato lei stessa. [Maggiori informazioni nella guida]({l_hilfe})\n\nQuesto avviso scompare da solo."
+    },
+    "kopf_aus": {
+      "title": "byd_hvs: i sensori di torri o moduli sono disabilitati",
+      "description": "Disabilitati in byd_hvs: {kopf_links}. Da questi sensori l’integrazione ricava quante torri, quanti moduli e quante celle ha la batteria. Senza di essi la scheda del controllo batteria non mostra la capacità nominale, a meno che tu non la inserisca lì a mano. Con più torri, inoltre, viene letto solo il log BMS della torre 1 e l’aiuto calibrazione calcola con una sola torre. L’avviso celle e gli indicatori funzionano anche senza.\n\n**Come fare:** [apri byd_hvs]({l_byd}) → Entità → abilita i sensori indicati. [Maggiori informazioni nella guida]({l_hilfe})\n\nSe non ti serve, puoi ignorare questo avviso. Altrimenti scompare da solo non appena i sensori sono abilitati."
+    },
+    "push_fehlt": {
+      "title": "L’avviso non è arrivato sul telefono",
+      "description": "L’avviso doveva andare a {ziel}, ma il servizio manca, ha segnalato un errore o non ha risposto. Compare come notifica in Home Assistant. In Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → Avviso celle e avviso precoce scegli un altro destinatario, poi verifica con il pulsante «Notifica push di prova»."
+    },
+    "warn_doppelt": {
+      "title": "La vecchia automazione di avviso è ancora attiva",
+      "description": "L’avviso celle o l’avviso precoce di BYD HVS/HVM Manager è impostato su «Attivo» e queste automazioni sono ancora attive: {warn_links}. Ogni notifica arriva quindi due volte. Disattiva le vecchie automazioni in Impostazioni → Automazioni e scenari (potrai eliminarle più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo.\n\nL’elenco comprende le automazioni create dai blueprint di avviso di 1.x e, per l’avviso celle, le automazioni senza blueprint che leggono i sensori «Tensione di cella più bassa» o «Scarto tra celle». Se una di queste non è una vecchia automazione per l’avviso celle, ignora questo avviso."
+    },
+    "steuer_doppelt": {
+      "title": "La vecchia automazione «Battery control» è ancora attiva",
+      "description": "Il controllo batteria di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni create dal blueprint «Battery control» di 1.x sono ancora attive: {steuer_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così l’inverter non viene mai comandato da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "halten_doppelt": {
+      "title": "La vecchia automazione «Charge & hold» è ancora attiva",
+      "description": "«Carica e mantieni» di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni create dal blueprint «Charge & hold» di 1.x sono ancora attive: {halten_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la riserva di emergenza non viene mai scritta da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "halten_ohne_steuerung": {
+      "title": "Carica e mantieni: nessuno carica dalla rete",
+      "description": "«Carica e mantieni» è impostato su «Attivo», il controllo batteria invece no. «Carica e mantieni» imposta allora la modalità batteria su «Carica da rete», ma nessuno fa passare l’inverter a questa modalità.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Controllo batteria** su «Attivo». Questo avviso scompare poi da solo."
+    },
+    "ladesperre_doppelt": {
+      "title": "La vecchia automazione «Charge block while holding» è ancora attiva",
+      "description": "Il blocco di carica di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni create dal blueprint «Charge block while holding» di 1.x sono ancora attive: {ladesperre_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la modalità di controllo dell’accumulo non viene mai cambiata da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "lade_bremse_doppelt": {
+      "title": "La vecchia automazione «Charge brake» è ancora attiva",
+      "description": "Il freno di carica di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni comandano ancora gli stessi helper o il limite di carica FV: {lade_bremse_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così l’inverter non viene mai limitato da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "lade_bremse_haengt": {
+      "title": "Freno di carica: nessuno rilascia il freno",
+      "description": "Il freno di carica ha limitato la carica da FV, ma ora non è impostato su «Attivo». La limitazione resterebbe quindi in vigore.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri «Freni» e imposta **Freno di carica** su «Attivo». Il freno toglie la limitazione da solo non appena la cella è scesa abbastanza.\n\nQuesto avviso scompare da solo."
+    },
+    "entlade_bremse_doppelt": {
+      "title": "La vecchia automazione «Discharge brake» è ancora attiva",
+      "description": "Il freno di scarica di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni comandano ancora gli stessi helper: {entlade_bremse_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la riserva di emergenza non viene mai modificata da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "entlade_bremse_haengt": {
+      "title": "Freno di scarica: nessuno ripristina la riserva",
+      "description": "Il freno di scarica ha alzato la riserva di emergenza, ma ora non è impostato su «Attivo». La riserva resterebbe quindi alta.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri «Freni» e imposta **Freno di scarica** su «Attivo». Il freno ripristina da solo la vecchia riserva.\n\nQuesto avviso scompare da solo."
+    },
+    "vollladen_doppelt": {
+      "title": "La vecchia automazione «Full charge» è ancora attiva",
+      "description": "La carica completa di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni comandano ancora gli stessi helper: {vollladen_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la carica dalla rete non viene mai avviata da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "vollladen_haengt": {
+      "title": "Carica completa: nessuno la termina",
+      "description": "La carica completa ha modificato obiettivo, potenza di carica e durata massima, ma ora non è impostata su «Attivo». Questi valori resterebbero quindi modificati.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Carica completa** su «Attivo». La funzione ripristina tutto da sola.\n\nQuesto avviso scompare da solo."
+    },
+    "sanft_doppelt": {
+      "title": "La vecchia automazione «Gentle grid charging» è ancora attiva",
+      "description": "La carica da rete dolce di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {sanft_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la potenza di carica da rete non viene mai ridotta da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "zeitplan_doppelt": {
+      "title": "La vecchia automazione «Schedule» è ancora attiva",
+      "description": "Il programma orario di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni usano ancora gli stessi helper: {zeitplan_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così «Carica e mantieni» non viene mai avviato da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "netzziel_doppelt": {
+      "title": "La vecchia automazione «Cap peaks and feed in» è ancora attiva",
+      "description": "La funzione Obiettivo rete di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {netzziel_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così l’inverter non viene mai regolato da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi), ma prima imposta nella scheda «Picchi di carico» e «Immissione» su «Spento» e aspetta un minuto, altrimenti l’inverter mantiene il suo valore. Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "netzziel_haengt": {
+      "title": "Obiettivo rete: nessuno riporta l’inverter alla regolazione normale",
+      "description": "L’inverter è ancora sul valore fisso di «Taglia i picchi» o «Immissione», ma la funzione Obiettivo rete non è impostata su «Attivo». L’inverter mantiene il valore: durante il taglio dei picchi la batteria continua a caricarsi dalla rete, durante l’immissione si scarica fino alla riserva di emergenza.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Obiettivo rete** su «Attivo». Prima però imposta nella scheda «Picchi di carico» e «Immissione» su «Spento». La funzione riporta poi da sola l’inverter alla regolazione normale.\n\nQuesto avviso scompare da solo."
+    },
+    "lastspitzen_doppelt": {
+      "title": "La vecchia automazione «Peak loads» è ancora attiva",
+      "description": "La funzione Picchi di carico di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {lastspitzen_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così nulla viene contato o limitato due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "lastspitzen_haengt": {
+      "title": "Picchi di carico: la potenza di carica da rete resta limitata",
+      "description": "La funzione Picchi di carico ha limitato la potenza di carica da rete, ma ora non è impostata su «Attivo». La carica prosegue quindi fino alla fine con meno potenza.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Picchi di carico** su «Attivo». La funzione torna così ad adattare di continuo la potenza.\n\nQuesto avviso scompare da solo."
+    },
+    "lastspitzen_zaehlt_nicht": {
+      "title": "Picchi di carico: nessuno rileva il picco mensile",
+      "description": "La scheda mostra i tuoi picchi mensili, ma «Picchi di carico» non è impostato su «Attivo». Perciò il quarto d’ora con il prelievo più alto non viene più rilevato.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Picchi di carico** su «Attivo».\n\nSe il picco mensile non ti serve più, puoi ignorare questo avviso."
+    },
+    "reserve_doppelt": {
+      "title": "La vecchia automazione «Follow-down reserve» è ancora attiva",
+      "description": "La funzione «Riserva che segue» di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {reserve_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così la riserva non viene impostata due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "reserve_haengt": {
+      "title": "Riserva che segue: la riserva resta modificata",
+      "description": "La funzione «Riserva che segue» ha modificato la riserva di emergenza, ma ora non è impostata su «Attivo». La riserva resta quindi ferma: non segue più lo stato di carica, e «Spento» nella scheda non la ripristina.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Riserva che segue** su «Attivo». Dopo puoi impostarla su «Spento» nella scheda: allora torna la vecchia riserva.\n\nQuesto avviso scompare da solo."
+    },
+    "winter_doppelt": {
+      "title": "La vecchia automazione «Winter care» è ancora attiva",
+      "description": "La protezione invernale di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {winter_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così «Carica e mantieni» non viene avviato due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "winter_haengt": {
+      "title": "Protezione invernale: il SOC obiettivo resta più alto",
+      "description": "La protezione invernale ha alzato l’obiettivo di «Carica e mantieni». Ora l’intervento è finito, ma la funzione non è impostata su «Attivo» e perciò non ripristina l’obiettivo.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Protezione invernale** su «Attivo». Oppure ripristina a mano l’obiettivo nella scheda.\n\nQuesto avviso scompare da solo."
+    },
+    "kalib_doppelt": {
+      "title": "La vecchia automazione «Calibration aid» è ancora attiva",
+      "description": "L’aiuto calibrazione di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni usano ancora gli stessi helper: {kalib_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così il limite di scarica non viene scritto due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "kalib_haengt": {
+      "title": "Aiuto calibrazione: la scarica resta limitata",
+      "description": "L’aiuto calibrazione ha limitato la scarica, ma ora non è impostato su «Attivo». La limitazione resterebbe quindi in vigore.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Aiuto calibrazione** su «Attivo». Oppure ripristina a mano la modalità di controllo dell’accumulo.\n\nQuesto avviso scompare da solo."
+    },
+    "ausgleich_doppelt": {
+      "title": "La vecchia automazione «Balancing hold» è ancora attiva",
+      "description": "Il mantenimento per bilanciamento di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni usano ancora gli stessi helper: {ausgleich_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così «Carica e mantieni» non viene avviato due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "ausgleich_haengt": {
+      "title": "Mantenimento per bilanciamento: il SOC obiettivo resta modificato",
+      "description": "Un passaggio del mantenimento per bilanciamento è ancora in corso, ma la funzione non è impostata su «Attivo». Perciò nessuno lo porta a termine né ripristina l’obiettivo.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Mantenimento per bilanciamento** su «Attivo». Oppure ripristina a mano l’obiettivo nella scheda.\n\nQuesto avviso scompare da solo."
+    },
+    "knoepfe_doppelt": {
+      "title": "La vecchia automazione «Battery – buttons in notifications» è ancora attiva",
+      "description": "I pulsanti nelle notifiche di BYD HVS/HVM Manager sono impostati su «Attivo», ma queste automazioni eseguono ancora i comandi dei pulsanti: {knoepfe_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così un pulsante non agisce due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "woche_doppelt": {
+      "title": "La vecchia automazione «Battery – weekly report» è ancora attiva",
+      "description": "Il rapporto settimanale di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni contano e inviano ancora notifiche: {woche_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così il rapporto non arriva due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "lade_grenze_doppelt": {
+      "title": "La vecchia automazione «Charge limit» è ancora attiva",
+      "description": "Il limite di carica di BYD HVS/HVM Manager è impostato su «Attivo», ma queste automazioni comandano ancora gli stessi helper: {lade_grenze_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così l’inverter non viene mai limitato da due parti. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "lade_grenze_haengt": {
+      "title": "Limite di carica: nessuno toglie la limitazione",
+      "description": "La funzione Limite di carica ha limitato la carica da FV, ma ora non è impostata su «Attivo». La limitazione resterebbe quindi in vigore.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri «Freni» e imposta **Limite di carica** su «Attivo». La funzione toglie poi da sola la limitazione.\n\nQuesto avviso scompare da solo."
+    },
+    "alt2_entfernen": {
+      "title": "Rimuovi la vecchia versione «Fronius Battery Manager»",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Rimuovi la vecchia versione",
+            "description": "BYD HVS/HVM Manager ha importato tutto. Ancora presenti: vecchie voci (disattivate): {eintraege}, cartella: {ordner}.\n\nDopo la conferma vengono rimosse sia le voci sia la cartella. Entità, cronologia, impostazioni e archivio giornaliero restano in BYD HVS/HVM Manager."
+          }
+        },
+        "abort": {
+          "alt2_laeuft": "La vecchia versione è di nuovo attiva. Non è stato rimosso nulla. Prima disattivala, poi riprova.",
+          "ordner_fremd": "La vecchia voce è stata rimossa. La cartella custom_components/fronius_battery_manager resta: non è la vecchia versione di questa integrazione. Controlla tu di che cosa si tratta."
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "abfrageintervall": {
+        "name": "Intervallo di interrogazione"
+      },
+      "kostal_netz_laden": {
+        "name": "Potenza di carica da rete Kostal (test, non scrive nulla)"
+      },
+      "kostal_netz_entladen": {
+        "name": "Potenza di scarica in rete Kostal (test, non scrive nulla)"
+      },
+      "kostal_netz_laden_frei": {
+        "name": "Potenza di carica da rete Kostal"
+      },
+      "kostal_netz_entladen_frei": {
+        "name": "Potenza di scarica in rete Kostal"
+      },
+      "sma_netz_laden": {
+        "name": "Potenza di carica da rete SMA (test, non scrive nulla)"
+      },
+      "sma_netz_entladen": {
+        "name": "Potenza di scarica in rete SMA (test, non scrive nulla)"
+      },
+      "sma_netz_laden_frei": {
+        "name": "Potenza di carica da rete SMA"
+      },
+      "sma_netz_entladen_frei": {
+        "name": "Potenza di scarica in rete SMA"
+      }
+    },
+    "select": {
+      "bmslog_intervall": {
+        "name": "Lettura log BMS",
+        "state": {
+          "0": "spento",
+          "2": "ogni 2 h",
+          "3": "ogni 3 h",
+          "6": "ogni 6 h",
+          "12": "ogni 12 h",
+          "24": "ogni 24 h"
+        }
+      },
+      "zellwarnung_stufe": {
+        "name": "Avviso celle",
+        "state": {
+          "aus": "Spento",
+          "beobachten": "Osserva",
+          "aktiv": "Attivo"
+        }
+      },
+      "fruehwarnung_stufe": {
+        "name": "Avviso precoce",
+        "state": {
+          "aus": "Spento",
+          "beobachten": "Osserva",
+          "aktiv": "Attivo"
+        }
+      },
+      "preisladen_stufe": {
+        "name": "Ricarica da rete in base al prezzo",
+        "state": {
+          "aus": "Spento",
+          "beobachten": "Osserva",
+          "aktiv": "Attivo"
+        }
+      },
+      "kostal_steuermodus": {
+        "name": "Modalità di controllo dell’accumulo Kostal (test, non scrive nulla)",
+        "state": {
+          "auto": "Automatico",
+          "pv_charge_limit": "Limite di carica FV",
+          "discharge_limit": "Limite di scarica",
+          "charge_and_discharge_limit": "Limite di carica e di scarica",
+          "charge_from_grid": "Carica da rete",
+          "discharge_to_grid": "Scarica in rete",
+          "block_discharging": "Blocca la scarica",
+          "block_charging": "Blocca la carica"
+        }
+      },
+      "kostal_steuermodus_frei": {
+        "name": "Modalità di controllo dell’accumulo Kostal",
+        "state": {
+          "auto": "Automatico",
+          "pv_charge_limit": "Limite di carica FV",
+          "discharge_limit": "Limite di scarica",
+          "charge_and_discharge_limit": "Limite di carica e di scarica",
+          "charge_from_grid": "Carica da rete",
+          "discharge_to_grid": "Scarica in rete",
+          "block_discharging": "Blocca la scarica",
+          "block_charging": "Blocca la carica"
+        }
+      },
+      "sma_steuermodus": {
+        "name": "Modalità di controllo dell’accumulo SMA (test, non scrive nulla)",
+        "state": {
+          "auto": "Automatico",
+          "pv_charge_limit": "Limite di carica FV",
+          "discharge_limit": "Limite di scarica",
+          "charge_and_discharge_limit": "Limite di carica e di scarica",
+          "charge_from_grid": "Carica da rete",
+          "discharge_to_grid": "Scarica in rete",
+          "block_discharging": "Blocca la scarica",
+          "block_charging": "Blocca la carica"
+        }
+      },
+      "sma_steuermodus_frei": {
+        "name": "Modalità di controllo dell’accumulo SMA",
+        "state": {
+          "auto": "Automatico",
+          "pv_charge_limit": "Limite di carica FV",
+          "discharge_limit": "Limite di scarica",
+          "charge_and_discharge_limit": "Limite di carica e di scarica",
+          "charge_from_grid": "Carica da rete",
+          "discharge_to_grid": "Scarica in rete",
+          "block_discharging": "Blocca la scarica",
+          "block_charging": "Blocca la carica"
+        }
+      }
+    },
+    "sensor": {
+      "bmslog_naechster": {
+        "name": "Prossima lettura log BMS"
+      },
+      "bmslog_zuletzt": {
+        "name": "Ultimo avvio lettura log BMS"
+      },
+      "letzte_kalibrierung": {
+        "name": "Ultima calibrazione BMS"
+      },
+      "schwaechstes_modul": {
+        "name": "Modulo più debole"
+      },
+      "nutzbare_kapazitaet": {
+        "name": "Capacità utilizzabile"
+      },
+      "ausgleich_aufgeholt": {
+        "name": "Bilanciamento recuperato (sperimentale)"
+      },
+      "modul_rueckstand": {
+        "name": "Ritardo per modulo (sperimentale)"
+      },
+      "soc_sprung_unten": {
+        "name": "Salto del SOC a batteria quasi vuota"
+      },
+      "tagesarchiv": {
+        "name": "Archivio giornaliero"
+      },
+      "zellen_spreizung": {
+        "name": "Scarto tra celle"
+      },
+      "schwaechste_zelle_abweichung": {
+        "name": "Scostamento della cella più debole"
+      },
+      "tiefste_zellspannung": {
+        "name": "Tensione di cella più bassa"
+      },
+      "hoechste_zellspannung": {
+        "name": "Tensione di cella più alta"
+      },
+      "zellwarnung": {
+        "name": "Ultimo avviso celle"
+      },
+      "fruehwarnung": {
+        "name": "Ultimo avviso precoce"
+      },
+      "sma_probe": {
+        "name": "Prova di lettura SMA",
+        "state": {
+          "bestanden": "Superata",
+          "nicht_bestanden": "Non superata",
+          "keine_verbindung": "Nessuna connessione"
+        }
+      },
+      "sma_soc": {
+        "name": "Stato di carica SMA"
+      },
+      "sma_laden_w": {
+        "name": "Potenza di carica SMA"
+      },
+      "sma_entladen_w": {
+        "name": "Potenza di scarica SMA"
+      },
+      "sma_ac_w": {
+        "name": "Potenza AC SMA"
+      },
+      "kostal_probe": {
+        "name": "Prova di lettura Kostal",
+        "state": {
+          "bestanden": "Superata",
+          "nicht_bestanden": "Non superata",
+          "keine_verbindung": "Nessuna connessione"
+        }
+      },
+      "kostal_soc": {
+        "name": "Stato di carica Kostal"
+      },
+      "kostal_akku_w": {
+        "name": "Potenza della batteria Kostal"
+      },
+      "kostal_netz_w": {
+        "name": "Potenza al contatore Kostal"
+      },
+      "kostal_ac_w": {
+        "name": "Potenza AC Kostal"
+      },
+      "sungrow_probe": {
+        "name": "Prova di lettura Sungrow",
+        "state": {
+          "bestanden": "Superata",
+          "nicht_bestanden": "Non superata",
+          "keine_verbindung": "Nessuna connessione"
+        }
+      },
+      "sungrow_soc": {
+        "name": "Stato di carica Sungrow"
+      },
+      "sungrow_akku_w": {
+        "name": "Potenza della batteria Sungrow"
+      },
+      "sungrow_netz_w": {
+        "name": "Potenza al contatore Sungrow"
+      },
+      "sungrow_ac_w": {
+        "name": "Potenza AC Sungrow"
+      },
+      "kostal_geraetetest": {
+        "name": "Test del dispositivo Kostal",
+        "state": {
+          "bereit": "Pronto",
+          "laeuft": "In corso",
+          "fertig": "Terminato",
+          "abgebrochen": "Interrotto"
+        }
+      },
+      "kostal_steuerung": {
+        "name": "Controllo Kostal",
+        "state": {
+          "aus": "Spento",
+          "bereit": "Pronto",
+          "steuert": "Sta comandando",
+          "wartet": "In attesa",
+          "gestoert": "In errore",
+          "gesperrt": "Bloccato"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modalità",
+            "state": {
+              "auto": "Automatico",
+              "pv_charge_limit": "Limite di carica FV",
+              "discharge_limit": "Limite di scarica",
+              "charge_and_discharge_limit": "Limite di carica e di scarica",
+              "charge_from_grid": "Carica da rete",
+              "discharge_to_grid": "Scarica in rete",
+              "block_discharging": "Blocca la scarica",
+              "block_charging": "Blocca la carica"
+            }
+          },
+          "leistung_w": {
+            "name": "Potenza (W)"
+          },
+          "seit": {
+            "name": "Da quando"
+          },
+          "grund": {
+            "name": "Motivo"
+          },
+          "grund_code": {
+            "name": "Motivo (codice)"
+          },
+          "sperre": {
+            "name": "Blocco",
+            "state": {
+              "bis_automatik": "Finché non si seleziona «Automatico»",
+              "bis_freigabe": "Finché un amministratore non lo riabilita"
+            }
+          },
+          "gruende": {
+            "name": "Cosa manca per comandare"
+          },
+          "gruende_codes": {
+            "name": "Cosa manca per comandare (codici)"
+          },
+          "erlaubt": {
+            "name": "Consentito, al massimo (W)"
+          },
+          "gesperrt": {
+            "name": "Comandi bloccati"
+          },
+          "gesperrt_codes": {
+            "name": "Comandi bloccati (codici)"
+          },
+          "letztes_schreiben": {
+            "name": "Ultima scrittura"
+          },
+          "register": {
+            "name": "Ultimi registri scritti"
+          }
+        }
+      },
+      "sma_geraetetest": {
+        "name": "Test del dispositivo SMA",
+        "state": {
+          "bereit": "Pronto",
+          "laeuft": "In corso",
+          "fertig": "Terminato",
+          "abgebrochen": "Interrotto"
+        }
+      },
+      "sma_steuerung": {
+        "name": "Controllo SMA",
+        "state": {
+          "aus": "Spento",
+          "bereit": "Pronto",
+          "steuert": "Sta comandando",
+          "wartet": "In attesa",
+          "gestoert": "In errore",
+          "gesperrt": "Bloccato"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modalità",
+            "state": {
+              "auto": "Automatico",
+              "pv_charge_limit": "Limite di carica FV",
+              "discharge_limit": "Limite di scarica",
+              "charge_and_discharge_limit": "Limite di carica e di scarica",
+              "charge_from_grid": "Carica da rete",
+              "discharge_to_grid": "Scarica in rete",
+              "block_discharging": "Blocca la scarica",
+              "block_charging": "Blocca la carica"
+            }
+          },
+          "leistung_w": {
+            "name": "Potenza (W)"
+          },
+          "seit": {
+            "name": "Da quando"
+          },
+          "grund": {
+            "name": "Motivo"
+          },
+          "grund_code": {
+            "name": "Motivo (codice)"
+          },
+          "sperre": {
+            "name": "Blocco",
+            "state": {
+              "bis_automatik": "Finché non si seleziona «Automatico»",
+              "bis_freigabe": "Finché un amministratore non lo riabilita"
+            }
+          },
+          "gruende": {
+            "name": "Cosa manca per comandare"
+          },
+          "gruende_codes": {
+            "name": "Cosa manca per comandare (codici)"
+          },
+          "erlaubt": {
+            "name": "Consentito, al massimo (W)"
+          },
+          "gesperrt": {
+            "name": "Comandi bloccati"
+          },
+          "gesperrt_codes": {
+            "name": "Comandi bloccati (codici)"
+          },
+          "letztes_schreiben": {
+            "name": "Ultima scrittura"
+          },
+          "register": {
+            "name": "Ultimi registri scritti"
+          }
+        }
+      }
+    },
+    "button": {
+      "bmslog_lesen": {
+        "name": "Leggi log BMS ora"
+      },
+      "archiv_schreiben": {
+        "name": "Scrivi archivio giornaliero ora"
+      },
+      "tageslogs_heute": {
+        "name": "Scrivi log giornalieri di oggi"
+      },
+      "test_push": {
+        "name": "Notifica push di prova"
+      },
+      "sma_probe": {
+        "name": "Avvia prova di lettura SMA"
+      },
+      "kostal_probe": {
+        "name": "Avvia prova di lettura Kostal"
+      },
+      "sungrow_probe": {
+        "name": "Avvia prova di lettura Sungrow"
+      },
+      "zuruecksetzen": {
+        "name": "Ripristina tutto"
+      },
+      "kostal_geraetetest_start": {
+        "name": "Avvia test del dispositivo Kostal"
+      },
+      "kostal_geraetetest_teil2": {
+        "name": "Avvia test del dispositivo Kostal, parte 2"
+      },
+      "kostal_geraetetest_stopp": {
+        "name": "Interrompi test del dispositivo Kostal"
+      },
+      "kostal_steuerung_beenden": {
+        "name": "Termina subito controllo Kostal"
+      },
+      "kostal_steuerung_freigeben": {
+        "name": "Riabilita controllo Kostal"
+      },
+      "sma_geraetetest_start": {
+        "name": "Avvia test del dispositivo SMA"
+      },
+      "sma_geraetetest_teil2": {
+        "name": "Avvia test del dispositivo SMA, parte 2"
+      },
+      "sma_geraetetest_stopp": {
+        "name": "Interrompi test del dispositivo SMA"
+      },
+      "sma_steuerung_beenden": {
+        "name": "Termina subito controllo SMA"
+      },
+      "sma_steuerung_freigeben": {
+        "name": "Riabilita controllo SMA"
+      }
+    },
+    "text": {
+      "preisladen_merker": {
+        "name": "Marcatore ricarica da rete in base al prezzo"
+      }
+    }
+  },
+  "selector": {
+    "bmslog_quelle": {
+      "options": {
+        "intern": "Integrazione (legge da sola)",
+        "skript": "Script da 1.x (solo durante la migrazione)"
+      }
+    },
+    "archiv_quelle": {
+      "options": {
+        "intern": "Integrazione (scrive da sola)",
+        "skript": "Script da 1.x (solo durante la migrazione)"
+      }
+    },
+    "stufe": {
+      "options": {
+        "aus": "Spento",
+        "beobachten": "Osserva (non inviare nulla)",
+        "aktiv": "Attivo"
+      }
+    },
+    "warn_ziel": {
+      "options": {
+        "seitenleiste": "Notifica in Home Assistant"
+      }
+    },
+    "steuer_stufe": {
+      "options": {
+        "aus": "Spento",
+        "beobachten": "Osserva (non scrivere nulla)",
+        "aktiv": "Attivo"
+      }
+    },
+    "lh_vorzeichen": {
+      "options": {
+        "discharge": "+ = scarica (byd_hvs)",
+        "charge": "+ = carica"
+      }
+    },
+    "wochentag": {
+      "options": {
+        "0": "Lunedì",
+        "1": "Martedì",
+        "2": "Mercoledì",
+        "3": "Giovedì",
+        "4": "Venerdì",
+        "5": "Sabato",
+        "6": "Domenica"
+      }
+    },
+    "wr_typ": {
+      "options": {
+        "fronius": "Fronius (come finora)",
+        "sma": "SMA (test)",
+        "kostal": "Kostal Plenticore (test)",
+        "sungrow": "Sungrow SH-RT/SH-RS – sola lettura (test)"
+      }
+    },
+    "bmslog_h": {
+      "options": {
+        "0": "spento",
+        "2": "ogni 2 h",
+        "3": "ogni 3 h",
+        "6": "ogni 6 h",
+        "12": "ogni 12 h",
+        "24": "ogni 24 h"
+      }
+    }
+  },
+  "exceptions": {
+    "alt_aktiv": {
+      "message": "L’integrazione complementare di 1.x (BYD HVS/HVM Logger) è in funzione. Entrambe interrogherebbero la batteria e scriverebbero nella stessa cartella, perciò BYD HVS/HVM Manager resta fermo. Disabilita la 1.x – non eliminarla –, poi ricarica l’integrazione BYD HVS/HVM Manager."
+    },
+    "preisladen_unvollstaendig": {
+      "message": "La ricarica da rete in base al prezzo non è ancora configurata: nella finestra di dialogo «Ricarica da rete in base al prezzo» scegli il sensore del prezzo dell’energia e una previsione FV; la riserva di emergenza e le altre entità provengono dalle finestre di dialogo «Controllo batteria» e «Carica e mantieni»."
+    },
+    "alt2_aktiv": {
+      "message": "La vecchia versione «Fronius Battery Manager» è di nuovo attiva. Entrambe comanderebbero la batteria, perciò BYD HVS/HVM Manager resta fermo. Disattiva la vecchia versione (Dispositivi e servizi), poi ricarica l’integrazione BYD HVS/HVM Manager."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "«Ripristina tutto» è già in corso. Aspetta che finisca (vedi gli attributi del pulsante o il registro)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Bloccato durante l’alimentazione di emergenza. Non è stato modificato nulla."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Solo gli amministratori possono eseguire «Ripristina tutto»."
+    },
+    "geraetetest_nur_admin": {
+      "message": "Solo gli amministratori possono avviare il test del dispositivo."
+    },
+    "geraetetest_nicht_moeglich": {
+      "message": "Il test del dispositivo non si avvia: {gruende}"
+    },
+    "wr_steuern_abgelehnt": {
+      "message": "Non accettato: {grund}"
+    },
+    "wr_steuern_nur_admin": {
+      "message": "Solo gli amministratori possono riabilitare il controllo."
+    }
+  }
+}

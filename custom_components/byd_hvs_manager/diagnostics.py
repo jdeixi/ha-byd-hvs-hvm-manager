@@ -142,8 +142,8 @@ def _helfer(hass: HomeAssistant) -> dict[str, str]:
 
 
 def _wechselrichter(o: Any, lesen: Any) -> dict[str, Any]:
-    """Wechselrichter (Z-069, Z-071): Art, ob eine Adresse gesetzt ist (nie die Adresse), bei SMA/Kostal Probe und
-    letzte Werte."""
+    """Wechselrichter (Z-069, Z-071): Art, ob eine Adresse gesetzt ist (nie die Adresse), bei SMA/Kostal Probe, letzte
+    Werte, Gerätetest und Steuern (Freigabe, Zustand, letzter Satz, Sperre)."""
     w: dict[str, Any] = {"typ": o.get(CONF_WR_TYP) or WR_TYP_FRONIUS, "adresse_gesetzt": bool(o.get(CONF_WR_HOST))}
     if lesen is not None and lesen.aktiv:
         w.update(lesen.diagnose())
@@ -185,17 +185,17 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             s = bms.summary or {}
             data["bmslog"] = {
                 "quelle": bms.source, "alle_h": bms.hours, "zuletzt": _zeit(bms.last), "liest_gerade": bms.reading,
-                "ergebnis": sauber(bms.result), "kann_nicht": sauber(bms.cannot_run()),
+                "ergebnis": sauber(bms.ergebnis), "kann_nicht": sauber(bms.kann_nicht()),
                 "datenbank": "vom Paket-Skript" if bms.db_path == hass.config.path(BMS_DB_OLD) else "eigene",
                 "zusammenfassung": sorted(s) if isinstance(s, dict) else None,
             }
         if ar is not None:
             data["tagesarchiv"] = {
                 "quelle": ar.source, "zuletzt": _zeit(ar.last), "ok": ar.ok, "schreibt_gerade": ar.writing,
-                "ergebnis": sauber(ar.result), "kann_nicht": sauber(ar.cannot_run()),
+                "ergebnis": sauber(ar.ergebnis), "kann_nicht": sauber(ar.kann_nicht()),
                 "zaehler_gesetzt": ar.energy is not None, "tageslogs": ar.logs_dir is not None,
-                "tageslogs_kann_nicht": sauber(ar.logs_cannot()) if ar.logs_dir else None,
-                "tageslogs_heute": sauber(ar.logs_today),
+                "tageslogs_kann_nicht": sauber(ar.logs_kann_nicht()) if ar.logs_dir else None,
+                "tageslogs_heute": sauber(ar.ergebnis_heute),
             }
         if hl is not None:
             data["archiv_stand"] = {k: sauber(v) for k, v in (hl.info or {}).items() if k != "geaendert"} or None

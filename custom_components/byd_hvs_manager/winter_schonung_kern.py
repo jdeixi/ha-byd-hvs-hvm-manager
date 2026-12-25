@@ -32,6 +32,7 @@ from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_z
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Winter-Schonung“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -167,7 +168,8 @@ class WinterSchonung:
     def __init__(self, rollen: WinterRollen, einstellungen: WinterEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or WinterEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 5)]
@@ -290,7 +292,7 @@ class WinterSchonung:
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         s = a.daten if isinstance(a.daten, Schnappschuss) else None
         if s is None:
             neu = self.schnappschuss(w, a)

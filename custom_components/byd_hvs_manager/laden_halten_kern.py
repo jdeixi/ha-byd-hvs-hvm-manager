@@ -30,6 +30,7 @@ erst aus und meldet dann.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 import json
 import re
@@ -57,6 +58,7 @@ from .ablauf import (
     zeit_text,
 )
 from .knoepfe_kern import adresse, knopf_halten, knopf_link
+from .sprachen import logsprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 NETZ_AUS = ("off_grid", "off_grid_operating")
@@ -242,7 +244,6 @@ class Schnappschuss:
     vorher: float
     bis_ts: float
     grenze_ts: float
-    bis_txt: str
     soc: float
     ziel: float
     halten_soll: int
@@ -272,8 +273,8 @@ class LadenHalten:
     def __init__(self, rollen: HaltenRollen, einstellungen: HaltenEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or HaltenEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
-        self.sprache = "de" if self.e.sprache == "de" else "en"
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
         self.url = adresse(self.e.link, "hold")  # öffnet die Seite mit Laden & Halten aufgeklappt
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
@@ -345,8 +346,8 @@ class LadenHalten:
         ziel = zahl(w.zustand(r.ziel), 0)
         s = Schnappschuss(
             netzladen=netzladen, max_tage=max_tage, reserve_max=reserve_max, an=w.zustand(r.halten) == "on", vorher=vorher,
-            bis_ts=bis_ts, grenze_ts=grenze_ts, bis_txt=zeit_text(w, min(bis_ts, grenze_ts), self.t["datum"]), soc=soc,
-            ziel=ziel, halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)),
+            bis_ts=bis_ts, grenze_ts=grenze_ts, soc=soc, ziel=ziel,
+            halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)),
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
             merker_an=self._an(w, r.merker), ladesperre_an=self._an(w, r.ladesperre), knopf_ts=int(w.jetzt().timestamp()),
             ausgeloest_ts=w.jetzt().timestamp())
@@ -356,13 +357,20 @@ class LadenHalten:
 
     # ---- Hilfen -----------------------------------------------------------------------------------------------------
 
-    def _melde(self, anlass: str, titel: str, text: str, s: Schnappschuss | None = None) -> Meldung:
-        """Mit ``s``: Knöpfe „Jetzt beenden“ und Seite; ohne (Meldungen zum Ende und „nicht gestartet“): keine Knöpfe."""
-        knoepfe = (knopf_halten(s.knopf_ts, self.sprache), *knopf_link(self.url, self.sprache)) if s is not None else ()
-        return Meldung(anlass, titel, text, knoepfe, self.url)
+    def _melde(self, anlass: str, titel: str, text: Callable[[Any], str], s: Schnappschuss | None = None) -> Meldung:
+        """Mit ``s``: Knöpfe „Jetzt beenden“ und Seite; ohne (Meldungen zum Ende und „nicht gestartet“): keine Knöpfe.
+        ``titel``: Schlüssel, ``text``: baut ihn aus einer Tabelle – einmal in der ganzen Sprache, einmal fürs Logbuch."""
+        sp = self.e.sprache
+        knoepfe = (knopf_halten(s.knopf_ts, sp), *knopf_link(self.url, sp)) if s is not None else ()
+        return Meldung(anlass, self.t[titel], text(self.t), knoepfe, self.url, (self.tl[titel], text(self.tl)))
 
     def _log(self, text: str) -> Logbuch:
-        return Logbuch(self.t["log"], text, self.r.halten)
+        return Logbuch(self.tl["log"], text, self.r.halten)
+
+    @staticmethod
+    def _bis_txt(w: Welt, s: Schnappschuss, t: Any) -> str:
+        """„Halten bis“ von jetzt, höchstens die längste erlaubte Zeit."""
+        return zeit_text(w, min(s.bis_ts, s.grenze_ts), t["datum"])
 
     def _modus(self, w: Welt, option: str) -> Aufruf:
         return Aufruf("input_select.select_option", self.r.modus, {"option": option})
@@ -421,7 +429,7 @@ class LadenHalten:
     # ---------- Halten über die Entladesperre (Modbus) ----------
 
     def _ueber_sperre(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, e, t = self.r, self.e, self.t
+        r, e, tl = self.r, self.e, self.tl
         m_an = w.zustand(r.halten) == "on"
         m_merker = self._an(w, r.merker)
         m_bis = zahl(w.attribut(r.bis, "timestamp"), 0)
@@ -431,8 +439,8 @@ class LadenHalten:
         m_ziel = zahl(w.zustand(r.ziel), 0)
         m_wr_da = r.steuermodus not in ("", None)
         m_ausfall = self._ausfall(w)
-        m_bis_txt = zeit_text(w, min(m_bis, m_grenze), t["datum"])
-        warnsatz = t["warn_ja"] if s.ausfall_sensoren > 0 else t["warn_nein"]
+        m_bis_ts = min(m_bis, m_grenze)
+        warnsatz = "warn_ja" if s.ausfall_sensoren > 0 else "warn_nein"
         jetzt = w.jetzt().timestamp()
         if not m_an:
             fall = "ende" if m_merker else "nichts"
@@ -469,15 +477,15 @@ class LadenHalten:
         if fall == "ende":
             nachgeholt = not m_an and a.id != "aus"
             if not m_an:
-                grund = t["s_grund"]["aus"]
+                grund = "aus"
             elif m_ausfall:
-                grund = t["s_grund"]["ausfall"]
+                grund = "ausfall"
             elif m_modus == ENTLADEN:
-                grund = t["s_grund"]["entladen"]
+                grund = "entladen"
             elif a.id == "start":
-                grund = t["s_grund"]["start"]
+                grund = "start"
             else:
-                grund = t["s_grund"]["zeit"]
+                grund = "zeit"
             umgestellt = (m_an or a.id == "aus") and m_modus == LADEN
             if umgestellt:
                 yield self._modus(w, AUTOMATIK)
@@ -508,33 +516,36 @@ class LadenHalten:
             if m_an and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
                 yield Aufruf("input_boolean.turn_off", r.halten)
             if frei or a.id not in ("abgleich", "bremse_frei") or w.jetzt().minute % 30 < 5:
-                if frei and nachgeholt:
-                    text = t["s_nachgeholt"]
-                elif frei:
-                    text = t["s_frei"].format(grund=grund, geloest=t["s_geloest"] if m_merker else "",
-                                              soc=runden(zahl(w.zustand(r.soc), 0)))
-                else:
-                    text = t["s_nicht_frei"].format(grund=grund, ist=w.zustand(r.steuermodus))
-                yield self._melde("ende" if frei else "fehler", t["titel_ende"], text)
+                def ende(t: Any) -> str:
+                    if frei and nachgeholt:
+                        return t["s_nachgeholt"]
+                    if frei:
+                        return t["s_frei"].format(grund=t["s_grund"][grund], geloest=t["s_geloest"] if m_merker else "",
+                                                  soc=runden(zahl(w.zustand(r.soc), 0)))
+                    return t["s_nicht_frei"].format(grund=t["s_grund"][grund], ist=w.zustand(r.steuermodus))
+
+                yield self._melde("ende" if frei else "fehler", "titel_ende", ende)
             return
 
         # ---- Start ----
         if fall == "start":
+            ist = w.zustand(r.steuermodus)
             if m_bis <= w.jetzt().timestamp() + 300:
-                hindernis = t["h_zukunft"].format(bis=zeit_text(w, m_bis, t["datum"]))
+                hindernis = "h_zukunft"
             elif not m_wr_da:
-                hindernis = t["h_wr"]
-            elif w.zustand(r.steuermodus) in FEHLT:
-                hindernis = t["h_lesbar"].format(ist=w.zustand(r.steuermodus))
+                hindernis = "h_wr"
+            elif ist in FEHLT:
+                hindernis = "h_lesbar"
             elif e.opt_sperren not in (w.attribut(r.steuermodus, "options") or []):
-                hindernis = t["h_option"].format(opt=e.opt_sperren)
+                hindernis = "h_option"
             elif r.merker in ("", None) or w.zustand(r.merker) in FEHLT:
-                hindernis = t["h_merker"].format(merker=r.merker)
+                hindernis = "h_merker"
             else:
                 hindernis = ""
-            if hindernis.strip() != "":
+            if hindernis != "":
                 yield Aufruf("input_boolean.turn_off", r.halten)
-                yield self._melde("fehler", t["titel_nicht"], hindernis.strip())
+                yield self._melde("fehler", "titel_nicht", lambda t: t[hindernis].format(
+                    bis=zeit_text(w, m_bis, t["datum"]), ist=ist, opt=e.opt_sperren, merker=r.merker))
                 return
             if m_bis > m_grenze:
                 yield self._bis_setzen(m_grenze)
@@ -542,9 +553,9 @@ class LadenHalten:
             if s.netzladen and m_soc >= 0 and m_soc < m_ziel - 0.5:
                 if m_modus != LADEN:
                     yield self._modus(w, LADEN)
-                begrenzt = t["begrenzt"].format(tage=ganz(s.max_tage)) if m_bis > m_grenze else ""
-                yield self._melde("start", t["titel"], t["s_start"].format(ziel=ganz(m_ziel), bis=m_bis_txt, opt=e.opt_sperren,
-                                                                           begrenzt=begrenzt, warn=warnsatz), s)
+                yield self._melde("start", "titel", lambda t: t["s_start"].format(
+                    ziel=ganz(m_ziel), bis=zeit_text(w, m_bis_ts, t["datum"]), opt=e.opt_sperren, warn=t[warnsatz],
+                    begrenzt=t["begrenzt"].format(tage=ganz(s.max_tage)) if m_bis > m_grenze else ""), s)
                 return
             if m_modus == LADEN:
                 yield self._modus(w, AUTOMATIK)
@@ -571,7 +582,7 @@ class LadenHalten:
             return
         if bremse:
             if ist != e.opt_sperren:
-                yield self._log(t["s_bremse"].format(ist=ist))
+                yield self._log(tl["s_bremse"].format(ist=ist))
             return
         if (not frisch and fall != "entlaedt"
                 and (ist == e.opt_sperren or not ruhig or ist in ("charge_from_grid", "discharge_to_grid", *FEHLT))):
@@ -589,44 +600,47 @@ class LadenHalten:
         stand = runden(zahl(w.zustand(r.soc), 0))
         if not frisch:
             if fall == "entlaedt":
-                text = t["s_log_entlaedt"].format(p=w.zustand(r.leistung) if r.leistung else "unknown")
+                text = tl["s_log_entlaedt"].format(p=w.zustand(r.leistung) if r.leistung else "unknown")
             elif ok and a.id == "bremse_frei":
-                text = t["s_log_frei"].format(ist=ist)
+                text = tl["s_log_frei"].format(ist=ist)
             elif ok:
-                text = t["s_log_ok"].format(ist=ist)
+                text = tl["s_log_ok"].format(ist=ist)
             else:
-                text = t["s_log_nein"].format(ist=w.zustand(r.steuermodus))
+                text = tl["s_log_nein"].format(ist=w.zustand(r.steuermodus))
             yield self._log(text)
         if (frisch or fall == "entlaedt" or a.id not in ("abgleich", "bremse_frei")
                 or (w.jetzt().minute % 30 < 5 and not (ok and a.id == "bremse_frei"))):
             anlass = "halten" if ok and fall != "entlaedt" else "fehler"
-            if fall == "entlaedt":
-                text = t["s_entlaedt"].format(opt=e.opt_sperren, p=w.zustand(r.leistung) if r.leistung else "unknown")
-            elif ok and frisch:
-                vor = t["vor_ziel"] if a.id == "geladen" and m_soc >= 0 and stand < m_ziel - 0.5 else ""
-                text = t["s_haelt"].format(vor=vor, stand=ganz(stand), bis=m_bis_txt, warn=warnsatz)
-            elif ok:
-                text = t["s_wieder"].format(ist=ist, bis=m_bis_txt)
-            else:
-                text = t["s_nicht"].format(opt=e.opt_sperren, ist=w.zustand(r.steuermodus))
-            yield self._melde(anlass, t["titel"], text, s)
+
+            def haelt(t: Any) -> str:
+                bis = zeit_text(w, m_bis_ts, t["datum"])
+                if fall == "entlaedt":
+                    return t["s_entlaedt"].format(opt=e.opt_sperren, p=w.zustand(r.leistung) if r.leistung else "unknown")
+                if ok and frisch:
+                    vor = t["vor_ziel"] if a.id == "geladen" and m_soc >= 0 and stand < m_ziel - 0.5 else ""
+                    return t["s_haelt"].format(vor=vor, stand=ganz(stand), bis=bis, warn=t[warnsatz])
+                if ok:
+                    return t["s_wieder"].format(ist=ist, bis=bis)
+                return t["s_nicht"].format(opt=e.opt_sperren, ist=w.zustand(r.steuermodus))
+
+            yield self._melde(anlass, "titel", haelt, s)
 
     # ---------- Beenden über die Notstromreserve; Zurückschreiben nachholen ----------
 
     def _beenden(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
-        r, t = self.r, self.t
+        r = self.r
         if a.id == "aus":
-            grund = t["r_grund"]["aus"]
+            grund = "aus"
         elif a.id in ("ende", "bis"):
-            grund = t["r_grund"]["zeit"]
+            grund = "zeit"
         elif a.id == "ausfall":
-            grund = t["r_grund"]["ausfall"]
+            grund = "ausfall"
         elif a.id == "geladen":
-            grund = t["r_grund"]["geladen"]
+            grund = "geladen"
         elif a.id == "start" and s.an:
-            grund = t["r_grund"]["start"]
+            grund = "start"
         else:
-            grund = t["r_grund"]["sonst"]
+            grund = "sonst"
         stop_charge = a.id in ("aus", "ende", "bis", "ausfall") or (a.id == "start" and s.an)
         umgestellt = stop_charge and w.zustand(r.modus) == LADEN
         if umgestellt:
@@ -651,19 +665,16 @@ class LadenHalten:
             yield Aufruf("input_boolean.turn_off", r.halten)
         if a.id != "nachholen" or ok:
             if a.id == "nachholen" or (a.id == "start" and not s.an):
-                text = t["r_nachgeholt"].format(v=ganz(s.vorher))
-            elif ok and s.vorher >= 5:
-                text = t["r_ok"].format(grund=grund, v=ganz(s.vorher), soc=runden(s.soc))
-            elif ok:
-                text = t["r_ok_ohne"].format(grund=grund)
+                text = "r_nachgeholt"
             else:
-                text = t["r_nein"].format(grund=grund, res=w.zustand(r.reserve), v=ganz(s.vorher))
-            yield self._melde("ende" if ok else "fehler", t["titel_ende"], text)
+                text = "r_nein" if not ok else "r_ok" if s.vorher >= 5 else "r_ok_ohne"
+            yield self._melde("ende" if ok else "fehler", "titel_ende", lambda t: t[text].format(
+                grund=t["r_grund"][grund], v=ganz(s.vorher), soc=runden(s.soc), res=w.zustand(r.reserve)))
 
     # ---------- Start über die Notstromreserve ----------
 
     def _start(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
-        r, t = self.r, self.t
+        r = self.r
         # Lief vorher ein anderer Lauf (Warteschlange), stammt der Schnappschuss vom Auslösen – Schalter und „vorher“
         # frisch lesen (ab 1.45.1, B-085)
         if w.zustand(r.halten) != "on":
@@ -671,11 +682,12 @@ class LadenHalten:
         s = replace(s, vorher=zahl(w.zustand(r.vorher), 0))
         if s.bis_ts <= w.jetzt().timestamp() + 300:
             yield Aufruf("input_boolean.turn_off", r.halten)
-            yield self._melde("fehler", t["titel_nicht"], t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"])))
+            yield self._melde("fehler", "titel_nicht",
+                              lambda t: t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"])))
             return
         if s.vorher < 5 and not ist_zahl(w.zustand(r.reserve)):
             yield Aufruf("input_boolean.turn_off", r.halten)
-            yield self._melde("fehler", t["titel_nicht"], t["r_nicht_lesbar"].format(res=w.zustand(r.reserve)))
+            yield self._melde("fehler", "titel_nicht", lambda t: t["r_nicht_lesbar"].format(res=w.zustand(r.reserve)))
             return
         if s.bis_ts > s.grenze_ts:
             yield self._bis_setzen(s.grenze_ts)
@@ -684,9 +696,10 @@ class LadenHalten:
         if s.netzladen and s.soc >= 0 and s.soc < s.ziel - 0.5:
             if w.zustand(r.modus) != LADEN:
                 yield self._modus(w, LADEN)
-            bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else ""
-            begrenzt = t["begrenzt"].format(tage=ganz(s.max_tage)) if s.bis_ts > s.grenze_ts else ""
-            yield self._melde("start", t["titel"], t["r_start"].format(ziel=ganz(s.ziel), bis=s.bis_txt, bei=bei, begrenzt=begrenzt), s)
+            yield self._melde("start", "titel", lambda t: t["r_start"].format(
+                ziel=ganz(s.ziel), bis=self._bis_txt(w, s, t),
+                bei=t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else "",
+                begrenzt=t["begrenzt"].format(tage=ganz(s.max_tage)) if s.bis_ts > s.grenze_ts else ""), s)
             return
         if w.zustand(r.modus) == LADEN:
             yield self._modus(w, AUTOMATIK)
@@ -704,18 +717,20 @@ class LadenHalten:
         ok = self._reserve_gleich(w, halten)
         hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))
         gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))
-        if ok:
+
+        def text(t: Any) -> str:
+            if not ok:
+                return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
+                                           hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])
             rest = t["r_gekappt"].format(soc=runden(s.soc), h=halten) if gekappt else t["r_weiter"]
-            text = t["r_haelt_start"].format(h=halten, bis=s.bis_txt, rest=rest)
-        else:
-            text = t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
-                                       hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])
-        yield self._melde("halten" if ok else "fehler", t["titel"], text, s)
+            return t["r_haelt_start"].format(h=halten, bis=self._bis_txt(w, s, t), rest=rest)
+
+        yield self._melde("halten" if ok else "fehler", "titel", text, s)
 
     # ---------- Laden beendet (Ziel, Höchstdauer, von Hand) → halten; Ziel geändert; nachholen ----------
 
     def _halten(self, w: Welt, a: Ausloeser, s: Schnappschuss) -> Lauf:
-        r, t = self.r, self.t
+        r = self.r
         if a.id == "bis":
             yield self._bis_setzen(s.grenze_ts)
             return
@@ -734,13 +749,15 @@ class LadenHalten:
         ok = self._reserve_gleich(w, halten)
         hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))
         gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))
-        if ok:
+
+        def text(t: Any) -> str:
+            if not ok:
+                return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
+                                           hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"]) + t["r_15"]
             vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""
             nach = t["nachgeholt"] if a.id in ("nachholen", "start") else ""
             gek = " " + t["r_gekappt"].format(soc=runden(s.soc), h=halten) if gekappt else ""
-            text = t["r_haelt"].format(vor=vor, nach=nach, h=halten, bis=s.bis_txt, gekappt=gek)
-        else:
-            text = t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),
-                                       hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"]) + t["r_15"]
+            return t["r_haelt"].format(vor=vor, nach=nach, h=halten, bis=self._bis_txt(w, s, t), gekappt=gek)
+
         if ok or a.id not in ("nachholen", "start"):
-            yield self._melde("halten" if ok else "fehler", t["titel"], text, s)
+            yield self._melde("halten" if ok else "fehler", "titel", text, s)

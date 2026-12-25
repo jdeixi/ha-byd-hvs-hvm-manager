@@ -27,6 +27,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .sprachen import texte
+
 AUSSCHALTEN, NOETIG, WEG, SPEICHERN, HAND = "ausschalten", "noetig", "weg", "speichern", "hand"
 ANDERS, MEHRERE, UNLESBAR, FREMD = "anders", "mehrere", "unlesbar", "fremd"
 EINGABEN = (WEG, SPEICHERN, ANDERS, MEHRERE, UNLESBAR, FREMD)
@@ -192,13 +194,12 @@ def _neuer(a: str, b: str | None) -> bool:
 
 def text(funktionen: list[Funktion], dateien: list[Datei], sprache: str, karten_1x: tuple[str, str] | None = None,
          kopie: str | None = None) -> str:
-    """Die Liste als Markdown (ein Platzhalter im Dialog). ``sprache``: de oder en (sonst en).
+    """Die Liste als Markdown (ein Platzhalter im Dialog). ``sprache``: Code (nicht geladen: Englisch).
 
     ``karten_1x``: (Paketversion, Zeit als Text) des zuletzt im Browser gesehenen Laders von 1.x (befehle.py, Z-007),
     sonst None – dann fehlt der Abschnitt (nur positiv: nicht gemeldet heißt nicht „nicht geladen“). ``kopie``:
     Paketversion von 1.x, aus der die Karten in 2.0 stammen (karten.version)."""
-    sp = "de" if sprache == "de" else "en"
-    t, titel, dialog = TEXTE[sp], TITEL[sp], DIALOG[sp]
+    t, titel, dialog = (texte(x, __name__, sprache) for x in (TEXTE, TITEL, DIALOG))
     zeilen = [t["kopf"], ""]
     gezeigt = [f for f in funktionen if f.alte is None or f.alte]
     if not gezeigt:

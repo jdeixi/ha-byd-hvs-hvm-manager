@@ -18,9 +18,12 @@ warnings, archive and control in one. No YAML, no blueprints, no resources to ad
 **A different inverter?** Only the control needs the GEN24 Plus. Viewing the cells, warnings and archive read the battery
 directly. Without Fronius, 2.0 already runs on two real systems, with Kostal and with SMA. Warnings and archive have not
 been checked separately there yet. One exception in the control: "Follow-down reserve" takes any number in %, untested
-and not on Sungrow, SMA or GoodWe ([more](docs/control.md#follow-down-reserve)). As a test, 2.0 can read an SMA, Kostal Plenticore
-or Sungrow SH-RT, but not control it. Only the device test for SMA and Kostal briefly writes something, and only when
-you start it ([more](docs/guide.md#other-inverters-test)).
+and not on Sungrow, SMA or GoodWe ([more](docs/control.md#follow-down-reserve)).
+
+**SMA, Kostal Plenticore or Sungrow SH-RT (test):** 2.0 can read them. At your command it can also control SMA and Kostal:
+charge from the grid, discharge, block charging or discharging. This is off by default. It only works after a device
+test, which briefly writes something, and only with your ticks. So far the control has only been tried with simulated
+devices ([more](docs/guide.md#other-inverters-test)).
 
 ![Energy flow: the whole system in one picture](docs/bilder/en/56-energy-flow.png)
 
@@ -32,6 +35,7 @@ you start it ([more](docs/guide.md#other-inverters-test)).
 - **Cards:** energy flow of the whole system, every cell of the battery, a whole day to play back, history & report,
   battery balance sheet, PV statistics, heatmap, solar forecast, power per device, base load and PV yield vs.
   irradiance. A ready-made dashboard is included.
+- **Twelve languages:** English, German and [ten more](docs/guide.md#languages), those translated by machine.
 - **Three views:** New, Neo 3 and Classic. For battery, control and irradiance, Neo 3 shows the result first.
 - **Warnings to your phone:** cell too low, spread too large, BMS error, a module getting weaker.
 - **Archive:** every day of the battery is kept, plus the event log of the BMS.
@@ -150,11 +154,12 @@ All cards adapt to the phone. If you prefer it plainer, switch to the classic vi
 - BYD Battery-Box Premium HVS or HVM, reachable in your home network
 - the integration [byd_hvs](https://github.com/bbr111/byd_hvs)
 - for the control only: Fronius GEN24 Plus and the integration
-  [fronius_modbus](https://github.com/callifo/fronius_modbus)
+  [fronius_modbus](https://github.com/callifo/fronius_modbus). As a test, by hand only: Kostal Plenticore plus (G1) or
+  SMA Sunny Tripower Smart Energy ([more](docs/guide.md#control-kostal-or-sma-by-hand-test))
 
 ## Quick start
 
-1. [Set up byd_hvs](docs/guide.md#set-up-byd_hvs) and switch on "Aggregate modules" there.
+1. [Set up byd_hvs](docs/guide.md#set-up-byd_hvs) and switch on "Aggregate cell data per module" there.
 2. [Install BYD HVS/HVM Manager](docs/guide.md#install-and-set-up): in the Marketplace first ⋮ → "Include
    pre-releases", then install. Restart Home Assistant, add the integration.
 3. [Create the "BYD battery" dashboard](docs/guide.md#create-the-dashboard).
@@ -177,6 +182,6 @@ Warnings and control come afterwards, if you want them. The integration switches
 - **Control at your own risk:** it writes to your inverter. Read [Safety](docs/control.md#safety) first.
 - **Privacy:** the integration only talks to your battery and your Home Assistant. It sends nothing to the internet.
 - **AI disclosure:** code and guide were written with Claude (Anthropic's AI). I decide what gets built.
-- Not a product of Fronius or BYD and not affiliated with them.
+- Not a product of BYD, Fronius, Kostal, SMA or Sungrow and not affiliated with them.
 
 License: MIT, see [LICENSE](LICENSE). No warranty.

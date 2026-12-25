@@ -39,10 +39,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             nb.nur_04 = {int(x) for x in call.data["nur_04"]}
         if "still" in call.data:
             nb.still = {int(x) for x in call.data["still"]}
-        for name in ("schreiben_erlaubt", "folgt_nicht", "kein_netzladen", "kein_rueckfall", "offen_ist_null"):
+        for name in ("schreiben_erlaubt", "folgt_nicht", "kein_netzladen", "kein_rueckfall", "offen_ist_null",
+                     "zwang_bleibt", "laedt_nach_sperre", "entladen_nur_grenze"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
-        for name in ("rueckfall_s", "geraet_max_w", "stoss_w", "zu_viel_w"):
+        for name in ("rueckfall_s", "geraet_max_w", "stoss_w", "zu_viel_w", "laden_hoechstens_w"):
             if name in call.data:
                 setattr(nb, name, float(call.data[name]))
         for name in ("ablehnen_ab", "ausnahme_schreiben", "stumm_nach"):

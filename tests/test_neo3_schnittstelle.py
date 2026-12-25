@@ -29,7 +29,7 @@ class Schnittstelle(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertRegex(r.stdout, r"\b0 fehlgeschlagen")
         # nicht leer durchgelaufen
-        m = re.search(r"(\d+) geprüft", r.stdout)
+        m = re.search(r"(\d+) (?:geprüft|bestanden)", r.stdout)
         self.assertIsNotNone(m, r.stdout)
         self.assertGreater(int(m[1]), mindestens)
         return r.stdout
@@ -48,6 +48,12 @@ class Schnittstelle(unittest.TestCase):
     def test_zeichnen(self) -> None:
         """Neo 3 findet in den gezeichneten Karten, was es sucht, und zeigt es."""
         self._node("neo3_zeichnen_test.mjs", 100)
+
+    @unittest.skipUnless(shutil.which("node"), "Node fehlt")
+    def test_einstrahlung(self) -> None:
+        """Das Urteil je Dachfläche, und die Ansicht „Einstrahlung“ mit der Karte pv-ertrag-card."""
+        self._node("neo3_urteil_test.mjs", 15)
+        self._node("neo3_ertrag_test.mjs", 80)
 
 
 if __name__ == "__main__":

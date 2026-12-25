@@ -12,7 +12,8 @@
 //   spaet    die Kartendatei kommt später als die Seite: „Neo 3“ steht trotzdem gleich in der Auswahl
 //   fenster  Tippen auf Modul, BMS-Kopf und Zeilen der Steuerung; ✕, Esc, daneben und Zurück im Browser
 //   tuerme   2 und 3 Türme
-//   sprache  Englisch und Französisch: kein deutsches Wort in Neo 3
+//   sprache  Englisch, Französisch, Slowenisch und Schwedisch (NEO3_SPRACHEN=en,cs … andere): kein deutsches Wort in Neo 3,
+//            und die Texte stehen in der Sprache da, die Neo 3 hat – sonst auf Englisch
 //   beobachten, aktiv   jede Taste in „Neu“ und in „Neo 3“ (dev/neo3_tasten.js), Befehle nur mitgeschrieben, 2.0 in dieser Stufe
 //   gast     Nutzer ohne Adminrechte: dieselben Sperren wie in „Neu“
 //   schalten wirklich schalten: Netzladen und Handbetrieb, Befehle am nachgebauten Wechselrichter
@@ -376,24 +377,60 @@ TEILE.tuerme = async () => {
   await S.auf("byd-akku"); await sleep(1200); await S.reiter("akku"); check("zurück auf einen Turm: wieder zwei Module", (await S.ev(LIES.akku.neo3)).delta.length === 2, (await S.ev(LIES.akku.neo3)).delta); check("Türme: Konsole ohne Fehler", !S.fehler().length, S.fehler().slice(0, 3).join(" | "));
 };
 
-/* ================= 10: Englisch und Französisch ================= */
-const WOERTER = (() => { // Wörter, die nur in den deutschen Texten der Karten vorkommen
+/* ================= 10: Sprachen ================= */
+const NEO_JS = fs.readFileSync(path.join(FRONT, "pv-auswertung-neo3-card.js"), "utf8");
+const NEO_T = JSON.parse(/const N3_I18N = (\{\n[\s\S]*?\n\});\n\/\/ I18N-END/.exec(NEO_JS)[1]);
+// Diese Texte stehen immer da
+const NEO_DA = { akku: ["ak.all", "ak.in_now"], steuerung: ["st.auto", "st.tools"], einstrahlung: ["es.all", "es.light"] };
+// Wörter, die nur in den deutschen Texten der Karten vorkommen, nicht auf Englisch und nicht in der Sprache l
+const woerter = (l) => {
   const D = new Set(), E = new Set(), zerlege = (o, M) => { for (const v of Object.values(o)) typeof v === "string" ? (v.toLowerCase().match(/[a-zäöüß]{3,}/g) || []).forEach((w) => M.add(w)) : v && typeof v === "object" && zerlege(v, M); };
-  for (const f of fs.readdirSync(FRONT).filter((x) => x.endsWith(".js"))) for (const m of fs.readFileSync(path.join(FRONT, f), "utf8").matchAll(/const \w+ = (\{\n[\s\S]*?\n\s*\});?\n/g)) { if (!/["']?de["']?: ?\{/.test(m[1].slice(0, 400))) continue; try { const o = new Function(`return ${m[1]}`)(); if (o.de && o.en) { zerlege(o.de, D); zerlege(o.en, E); } } catch { /* anderes Objekt */ } }
+  for (const f of fs.readdirSync(FRONT).filter((x) => x.endsWith(".js"))) for (const m of fs.readFileSync(path.join(FRONT, f), "utf8").matchAll(/const \w+ = (\{\n[\s\S]*?\n\s*\});?\n/g)) { if (!/["']?de["']?: ?\{/.test(m[1].slice(0, 400))) continue; try { const o = new Function(`return ${m[1]}`)(); if (o.de && o.en) { zerlege(o.de, D); zerlege(o.en, E); if (o[l]) zerlege(o[l], E); } } catch { /* anderes Objekt */ } }
+  // Die Texte unserer Karten in den übrigen Sprachen stehen in einem eigenen Block, je Sprache eine Zeile
+  const zeile = new RegExp(`^ {2}"?${l}"?: ?(\\{".*\\}),?$`, "gm");
+  for (const f of fs.readdirSync(FRONT).filter((x) => x.endsWith(".js"))) {
+    for (const m of fs.readFileSync(path.join(FRONT, f), "utf8").matchAll(zeile)) zerlege(JSON.parse(m[1]), E);
+  }
   for (const w of E) D.delete(w); return D;
-})();
+};
 TEILE.sprache = async () => {
-  check("Wortliste aus den deutschen Texten der Karten", WOERTER.size > 800 && ["wechselrichter", "steuerung", "lädt"].every((w) => WOERTER.has(w)), WOERTER.size); const S = await seite(), setze = (language) => ws({ type: "frontend/set_user_data", key: "language", value: { language, number_format: "language", time_format: "language", date_format: "language", first_weekday: "language", time_zone: "local" } }), namen = new Set(["probe"]);
+  let WOERTER = woerter("en"); check("Wortliste aus den deutschen Texten der Karten", WOERTER.size > 800 && ["wechselrichter", "steuerung", "lädt"].every((w) => WOERTER.has(w)), WOERTER.size); const S = await seite(), setze = (language) => ws({ type: "frontend/set_user_data", key: "language", value: { language, number_format: "language", time_format: "language", date_format: "language", first_weekday: "language", time_zone: "local" } }), namen = new Set(["probe"]);
   // Text samt Erklärungen (title, aria-label, placeholder) der sichtbaren Elemente
   const ALLES = (wo) => `(() => { const o = [], w = ${wo}; if (!w) return ""; o.push(__text(w)); for (const e of __alle("[title],[aria-label],[placeholder],title", w.shadowRoot || w)) if (e.localName === "title" || __da(e)) for (const a of ["title", "aria-label", "placeholder"]) if (e.getAttribute(a)) o.push(e.getAttribute(a)); else if (e.localName === "title") o.push(e.textContent); return o.join(" ¦ "); })()`, deutsch = (t) => [...new Set((t.replace(/\/config\/\S+|Nachbau \w+ \([^)]*\)/g, "") /* Dateinamen und die Namen der Nachbauten */.toLowerCase().match(/[a-zäöüß]{3,}/g) || []).filter((w) => WOERTER.has(w) && !namen.has(w)))];
-  const soll = {}; try { for (const [lng, name] of [["en", "Englisch"], ["fr", "Französisch"]]) {
-    await setze(lng); await S.auf("byd-akku"); await S.ev(`(localStorage.setItem("selectedLanguage", ${J(J(lng))}), 1)`); await S.neuLaden(); await sleep(1500); const ist = await S.ev(`document.querySelector("home-assistant").hass.language`); check(`${name}: Home Assistant läuft in dieser Sprache`, ist === lng, ist);
-    const wahlN = await S.ev(`[...__R().shadowRoot.querySelectorAll(".wahl button")].filter(__da).map((b) => b.textContent)`); info(`${name}: Auswahl ${J(wahlN)}`); check(`${name}: die Auswahl selbst ist nicht deutsch`, !deutsch(await S.ev(ALLES(`__R().shadowRoot.querySelector(".wahl")`))).length, wahlN); await S.ansicht("neo3"); const F = {}, T = {};
+  const NAME = { en: "Englisch", fr: "Französisch", sl: "Slowenisch", sv: "Schwedisch" };
+  const ZWOELF = "de en it fr es pt cs pl sl hr sk nl".split(" ");
+  const LNG = (process.env.NEO3_SPRACHEN || "en,fr,sl,sv").split(",");
+  const soll = {}; try { for (const [lng, name] of LNG.map((l) => [l, NAME[l] || l])) {
+    WOERTER = woerter(lng); await setze(lng); await S.auf("byd-akku"); await S.ev(`(localStorage.setItem("selectedLanguage", ${J(J(lng))}), 1)`); await S.neuLaden(); await sleep(1500); const ist = await S.ev(`document.querySelector("home-assistant").hass.language`); check(`${name}: Home Assistant läuft in dieser Sprache`, ist === lng, ist);
+    const tasten = `[...__R().shadowRoot.querySelectorAll(".wahl button")].filter(__da)`;
+    const wahlN = await S.ev(`${tasten}.map((b) => b.textContent)`);
+    info(`${name}: Auswahl ${J(wahlN)}`);
+    const wahlD = deutsch(await S.ev(ALLES(`__R().shadowRoot.querySelector(".wahl")`)));
+    // Die Auswahl steht in der Karte aus 1.x: Sprachen, die es dort nicht gibt, bekommen Deutsch
+    if (ZWOELF.includes(lng)) check(`${name}: die Auswahl selbst ist nicht deutsch`, !wahlD.length, wahlN);
+    else if (wahlD.length) info(`${name}: die Auswahl selbst ist deutsch (${wahlD.join(", ")})`);
+    await S.ansicht("neo3"); const F = {}, T = {};
     const pruefe = async (wo, x) => { const t = await S.ev(ALLES(x)), d = deutsch(t); T[wo] = t; if (d.length || t.length < 30) F[wo] = d.length ? `${d.join(", ")} … in: ${(t.match(new RegExp(`.{0,60}${d[0]}.{0,60}`, "i")) || [""])[0]}` : "leer"; };
     for (const id of Object.keys(NEO)) { await S.reiter(id); await sleep(1300); await pruefe(id, "__karte()"); await S.bild(`60-${lng}-${id}`); }
+    // {name} und Zahlen sind gefüllt: verglichen wird das längste Stück dazwischen
+    const inS = NEO_T[lng] ? lng : "en", text = (k) => String((NEO_T[lng] || {})[k] || NEO_T.en[k]);
+    const stueck = (k) => text(k).split(/\{\w+\}/).sort((a, b) => b.length - a.length)[0].trim();
+    const fehlt = (id) => (k) => !T[id].toLowerCase().includes(stueck(k).toLowerCase());
+    const ohne = Object.entries(NEO_DA).flatMap(([id, K]) => K.filter(fehlt(id)).map((k) => `${id}: ${stueck(k)}`));
+    check(`${name}: Neo 3 steht auf ${NAME[inS] || inS}`, !ohne.length, ohne);
     check(`${name}: kein deutsches Wort in Akku, Steuerung und Einstrahlung von Neo 3`, !Object.keys(F).length, F); const G = { ...F }; for (const k of Object.keys(F)) delete F[k];
     const FEN = `__alle("dialog").filter((d) => d.open).at(-1)`; for (const [id, q] of [["akku", ".kn button:not([data-a=steuerung])"], ["akku", ".mo[data-w='1']"], ["steuerung", ".auto .it"], ["steuerung", ".werk button"], ["steuerung", ".gk"], ["einstrahlung", ".weiter"]]) { await S.reiter(id); await sleep(300); const n = await S.ev(`__karte().shadowRoot.querySelectorAll(${J(q)}).length`); for (let i = 0; i < n; i++) { const nm = await S.ev(`__glatt((__karte().shadowRoot.querySelectorAll(${J(q)})[${i}].querySelector("b") || __karte().shadowRoot.querySelectorAll(${J(q)})[${i}]).textContent)`); await S.ev(`(__karte().shadowRoot.querySelectorAll(${J(q)})[${i}].click(), 1)`); await sleep(700); await pruefe(`Fenster ${nm}`, FEN); for (let j = 0; j < 3 && (await S.ev("__fenster().length")); j++) await S.taste("Escape"); } }
-    check(`${name}: kein deutsches Wort in den Fenstern dahinter (${Object.keys(T).length - 3})`, Object.keys(T).length > 20 && !Object.keys(F).length, F); if (lng === "en") Object.assign(soll, T); else { const zahl = (t) => t.replace(/[\d.,:\s–−+%-]+/g, "").toLowerCase(), an = Object.keys(NEO).filter((k) => zahl(T[k]) !== zahl(soll[k])); info(`Neo 3 auf Französisch ist Englisch: ${an.length ? `Abweichung in ${an.join(", ")}: ${an.map((k) => T[k].slice(0, 160))}` : "ja, Wort für Wort"}`); }
+    check(`${name}: kein deutsches Wort in den Fenstern dahinter (${Object.keys(T).length - 3})`, Object.keys(T).length > 20 && !Object.keys(F).length, F);
+    if (lng === "en") Object.assign(soll, T);
+    else if (!NEO_T[lng] && soll.akku) {
+      const zahl = (t) => t.replace(/\b[AP]M\b/g, "").replace(/[\d.,:\s–−+%-]+/g, "").toLowerCase(), an = [];
+      for (const k of Object.keys(NEO)) {
+        const a = zahl(T[k]), b = zahl(soll[k]); let i = 0; while (i < a.length && a[i] === b[i]) i++;
+        const stelle = (t) => t.slice(Math.max(0, i - 20), i + 40);
+        if (a !== b) an.push(`${k}: „${stelle(a)}“ statt „${stelle(b)}“`);
+      }
+      info(`${name}: Neo 3 ist Englisch: ${an.length ? `Abweichung in ${an.join(", ")}` : "ja, Wort für Wort"}`);
+    }
   } } finally { await setze("de"); await S.ev(`(localStorage.setItem("selectedLanguage", '"de"'), 1)`); }
   check("Sprachen: Konsole ohne Fehler", !S.fehler().length, S.fehler().slice(0, 3).join(" | "));
 };

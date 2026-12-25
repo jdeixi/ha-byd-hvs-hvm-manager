@@ -1,5 +1,7 @@
 """BMS-Ereignislog lesen – AUTOMATISCH ERZEUGT aus bmslog/byd_bmslog.py des Kartenpakets „HA BYD HVS/HVM Logger“
 (tools/bmslog_vendor.py). Nicht von Hand ändern: Änderungen im Paket-Skript machen und neu erzeugen.
+Anders als dort: Ergebnisse und Gründe, die ein Nutzer sieht, sind hier Meldetexte (meldetexte.py) statt fester Texte.
+Nach dem Erzeugen diese Stellen wieder einsetzen.
 
 In Home Assistant: Ausgaben gehen ins Protokoll (_say), Wartezeiten enden sofort, wenn STOP gesetzt ist (_sleep).
 """
@@ -22,6 +24,8 @@ except ImportError:  # Python < 3.9
 import logging as _logging
 import threading as _threading
 
+from .meldetexte import Meldetext, aus_fehler
+
 _LOGGER = _logging.getLogger(__name__)
 STOP = _threading.Event()  # gesetzt → laufendes Lesen bricht bei der nächsten Wartezeit ab
 
@@ -38,7 +42,7 @@ def _say(*args, **kwargs):
 def _sleep(seconds):
     """time.sleep-Ersatz, der beim Stopp sofort abbricht."""
     if STOP.wait(seconds):
-        raise SystemExit("abgebrochen (Integration entladen oder Home Assistant fährt herunter)")
+        raise SystemExit(Meldetext("abgebrochen"))
 
 SCHEMA_VERSION = 2
 # Ereignisse mit Schnappschuss ab Byte 8: [8] Status, [9] SOC, [10] SoH (bei Kalibrierungen: Ziel-SOC),
@@ -130,7 +134,7 @@ def connect(path):
     """)
     cols = [r[1] for r in db.execute("PRAGMA table_info(events)")]
     if "ts_bms" not in cols:
-        raise SystemExit(f"{path}: Datenbank aus einer Vorabversion – bitte löschen und neu einlesen")
+        raise SystemExit(Meldetext("bms_vorabversion", pfad=path))
     db.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     redecode(db)
     relabel(db)
@@ -315,13 +319,13 @@ class Bmu:
         while len(buf) < expect:
             chunk = self.s.recv(expect - len(buf))
             if not chunk:
-                raise OSError("Verbindung vom Akku beendet")
+                raise OSError(Meldetext("bms_getrennt"))
             buf += chunk
             if len(buf) >= 2 and buf[1] & 0x80:  # Modbus-Fehlerantwort (5 Byte)
                 buf += self.s.recv(5 - len(buf)) if len(buf) < 5 else b""
-                raise OSError(f"Modbus-Fehler {buf[2] if len(buf) > 2 else '?'} auf {pdu[:3].hex()}")
+                raise OSError(Meldetext("bms_modbus", n=buf[2] if len(buf) > 2 else "?", was=pdu[:3].hex()))
         if crc16(buf[:-2]) != buf[-2:]:
-            raise OSError("Prüfsumme der Antwort falsch")
+            raise OSError(Meldetext("bms_pruefsumme"))
         return buf
 
     def read(self, addr, count):
@@ -346,7 +350,7 @@ class Bmu:
         _sleep(0.2)
         while self.read(0x05A1, 1)[0] != 0x8801:
             if time.time() - t0 > 6:
-                raise OSError("Akku hat das Log nicht bereitgestellt (0x05A1 ≠ 0x8801)")
+                raise OSError(Meldetext("bms_ohne_log"))
             _sleep(0.2)
         regs = []
         for _ in range(5):
@@ -389,7 +393,7 @@ def cmd_read(args, db, tz):
             except OSError as e:
                 _say(f"Verbindung zu {args.host}:{args.port} nicht möglich ({e}) – neuer Versuch in 6 s", flush=True)
                 _sleep(6)
-        raise SystemExit("Akku nicht erreichbar")
+        raise SystemExit(Meldetext("bms_weg"))
 
     def retry(fn):
         for attempt in range(6):
@@ -397,7 +401,7 @@ def cmd_read(args, db, tz):
                 return fn(state["bmu"])
             except (OSError, socket.timeout, ValueError) as e:
                 if attempt == 5:
-                    raise SystemExit(f"Lesen fehlgeschlagen ({e})")
+                    raise SystemExit(Meldetext("bms_lesen", fehler=aus_fehler(e)))
                 # Das BMU wirft bei einer neuen Verbindung die ältere raus. Meist ist das byd_hvs, das gerade abfragt:
                 # ihm den Vortritt lassen und erst nach seiner Abfrage neu verbinden (sonst bricht man seine ab).
                 _say(f"  Unterbrechung ({e}) – byd_hvs den Vortritt lassen, in {args.yield_s} s neu verbinden", flush=True)
@@ -418,7 +422,7 @@ def cmd_read(args, db, tz):
         except SystemExit:
             row = db.execute("SELECT (SELECT value FROM meta WHERE key='clock_offset_s'), (SELECT value FROM meta WHERE key='clock_checked_utc')").fetchone()
             if not row[0] or not row[1] or datetime.now(timezone.utc) - datetime.strptime(row[1], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc) > timedelta(days=7):
-                raise SystemExit("Uhr des Akkus nicht lesbar und kein aktueller Messwert – abgebrochen")
+                raise SystemExit(Meldetext("bms_uhr"))
             offset = int(row[0])
             bmu_now = datetime.now(timezone.utc) + timedelta(seconds=offset)
             _say(f"Uhr des Akkus nicht lesbar – nehme den letzten Messwert vom {row[1]} UTC")

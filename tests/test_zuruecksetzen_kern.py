@@ -13,14 +13,16 @@ import json
 import os
 from pathlib import Path
 import sys
+import types
 import unittest
 
 _ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
                / "byd_hvs_manager")
-_spec = importlib.util.spec_from_file_location("zuruecksetzen_kern", _ORDNER / "zuruecksetzen_kern.py")
-ZK = importlib.util.module_from_spec(_spec)
-sys.modules["zuruecksetzen_kern"] = ZK
-_spec.loader.exec_module(ZK)
+if "fbm" not in sys.modules:  # die Integration ohne ihr __init__ (das Home Assistant braucht)
+    _pkg = types.ModuleType("fbm")
+    _pkg.__path__ = [str(_ORDNER)]
+    sys.modules["fbm"] = _pkg
+ZK = importlib.import_module("fbm.zuruecksetzen_kern")
 _spec_c = importlib.util.spec_from_file_location("fbm_const_z", _ORDNER / "const.py")  # ohne Home Assistant
 C = importlib.util.module_from_spec(_spec_c)
 _spec_c.loader.exec_module(C)

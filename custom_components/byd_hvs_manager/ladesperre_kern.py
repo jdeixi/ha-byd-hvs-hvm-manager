@@ -16,6 +16,7 @@ Zustand abhängen – alles wird im Lauf gelesen (nach der Pause von 15 s bei �
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -36,6 +37,7 @@ from .ablauf import (
     ganz,
     zahl,
 )
+from .sprachen import logsprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"  # Optionen des Akku-Modus (auch englisch)
 NICHT_DA = ("unavailable", "unknown", "none", "")
@@ -129,7 +131,8 @@ class Ladesperre:
     def __init__(self, rollen: LadesperreRollen, einstellungen: LadesperreEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or LadesperreEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -163,13 +166,18 @@ class Ladesperre:
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
+    def _melde(self, anlass: str, titel: str, text: Callable[[Any], str]) -> Meldung:
+        """Meldung in der ganzen Sprache, dazu dasselbe fürs Logbuch. ``titel``: Schlüssel, ``text``: baut ihn aus der
+        Tabelle."""
+        return Meldung(anlass, self.t[titel], text(self.t), log=(self.tl[titel], text(self.tl)))
+
     def _ruhig(self, w: Welt) -> bool:
         """Seit 1 min keine Änderung an Laden & Halten, Ladesperre und „Ziel vorher“ (expand: nur vorhandene)."""
         lc = [x for x in (w.geaendert(e) for e in (self.r.halten, self.r.sperre, self.r.ziel_vorher) if e) if x is not None]
         return len(lc) > 0 and (w.jetzt() - max(lc)).total_seconds() > 60
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, e, t = self.r, self.e, self.t
+        r, e, tl = self.r, self.e, self.tl
         if a.id in ("halten", "sperre", "modus"):
             yield Pause(15)
         an = w.zustand(r.halten) == "on"
@@ -203,17 +211,18 @@ class Ladesperre:
                 yield Aufruf("input_number.set_value", r.ziel, {"value": min([100, vorher])}, weiter=True)
                 yield Aufruf("input_number.set_value", r.ziel_vorher, {"value": 0})
                 if not sperre and not eingriff:  # nachgeholt: Sperre und Schalter sind schon lange aus
-                    yield Logbuch(t["log"], t["nachgeholt"].format(v=ganz(vorher)), r.sperre)
+                    yield Logbuch(tl["log"], tl["nachgeholt"].format(v=ganz(vorher)), r.sperre)
             # melden nur, wenn wirklich gesperrt war: beim Ende einmal, misslungenes Lösen beim ersten Mal
             if eingriff and (geloest or a.id != "takt"):
-                if geloest and vorher >= 10 and not zurueck:
-                    was = t["ende_entladen"] if w.zustand(r.modus) == ENTLADEN else t["ende_laden"]
-                    text = t["ende_spaeter"].format(was=was, v=ganz(vorher))
-                elif geloest:
-                    text = t["ende_ok"] + (t["ende_ziel"].format(v=ganz(vorher)) if vorher >= 10 else "")
-                else:
-                    text = t["ende_nicht"].format(ist=w.zustand(r.steuermodus))
-                yield Meldung("ende" if geloest else "fehler", t["titel_ende"], text)
+                def ende(t: Any) -> str:
+                    if geloest and vorher >= 10 and not zurueck:
+                        was = t["ende_entladen"] if w.zustand(r.modus) == ENTLADEN else t["ende_laden"]
+                        return t["ende_spaeter"].format(was=was, v=ganz(vorher))
+                    if geloest:
+                        return t["ende_ok"] + (t["ende_ziel"].format(v=ganz(vorher)) if vorher >= 10 else "")
+                    return t["ende_nicht"].format(ist=w.zustand(r.steuermodus))
+
+                yield self._melde("ende" if geloest else "fehler", "titel_ende", ende)
             return
 
         # ---------- sperren (bzw. nach einer Umstellung erneut sperren) ----------
@@ -224,13 +233,11 @@ class Ladesperre:
             if ok and not eingriff:
                 yield Aufruf("input_boolean.turn_on", r.merker)
             if ok and eingriff:
-                yield Logbuch(t["log"], t["erneut"].format(wr=wr), r.sperre)
+                yield Logbuch(tl["log"], tl["erneut"].format(wr=wr), r.sperre)
             if (ok and not eingriff) or (not ok and a.id != "takt"):
-                if ok:
-                    text = t["sperre_ok"].format(ziel=ganz(ziel))
-                else:
-                    text = t["sperre_nicht"].format(opt=e.opt_sperren, ist=w.zustand(r.steuermodus))
-                yield Meldung("sperre" if ok else "fehler", t["titel"], text)
+                yield self._melde("sperre" if ok else "fehler", "titel",
+                                  lambda t: t["sperre_ok"].format(ziel=ganz(ziel)) if ok
+                                  else t["sperre_nicht"].format(opt=e.opt_sperren, ist=w.zustand(r.steuermodus)))
             return
 
         # ---------- Sperre nicht mehr gewollt (Schalter aus oder anderer Akku-Modus), Halten läuft weiter ----------
@@ -240,11 +247,11 @@ class Ladesperre:
                 yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 60)
             if w.zustand(r.steuermodus) != e.opt_sperren:
                 yield Aufruf("input_boolean.turn_off", r.merker)
-                grund = t["grund_aus"] if not sperre else t["grund_modus"].format(modus=w.zustand(r.modus))
-                yield Logbuch(t["log"], t["geloest"].format(grund=grund), r.sperre)
+                grund = tl["grund_aus"] if not sperre else tl["grund_modus"].format(modus=w.zustand(r.modus))
+                yield Logbuch(tl["log"], tl["geloest"].format(grund=grund), r.sperre)
             return
 
         # ---------- lädt trotz Sperre ----------
         if a.id == "laedt":
             p: Any = w.zustand(r.leistung) if r.leistung else "unknown"
-            yield Meldung("laedt", t["titel_laedt"], t["laedt"].format(opt=e.opt_sperren, p=p))
+            yield self._melde("laedt", "titel_laedt", lambda t: t["laedt"].format(opt=e.opt_sperren, p=p))

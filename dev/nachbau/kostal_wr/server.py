@@ -18,6 +18,12 @@ schickt er nur den Anfang der Antwort und schließt die Verbindung, ``kappt_noch
 vielleicht der G1, der dort die gültige Grenze zeigt). 1034 zeigt danach weiter den letzten Wert (wie am G1 vermutet). Lese-Anfragen auf die Register mit der Seriennummer (14, 527, 559, 1070)
 werden gezählt (``serien``) – der Test prüft, dass keine kommt.
 
+Dazu für Teil 2 des Gerätetests, jede denkbare Antwort des echten Geräts: ``sollwert_nach_sperre`` = „lebt“ (wie oben: ein
+alter Sollwert gilt, solange 1038/1040 geschrieben werden), „sofort“ (weg, sobald 1038/1040 mehr als ``sofort_s`` nach dem
+letzten 1034 kommen) oder „wartezeit“ (läuft für sich nach ``wartezeit_s`` ab); ``wacht_auf`` (nach einem Rückfall macht das
+erste Schreiben von 1038/1040 den letzten Sollwert wieder gültig); ``nach_rueckfall_taub`` (danach wirkt nichts mehr);
+``null_ist_frei`` (1034 = 0 heißt: regelt selbst); ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal).
+
 Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (Register ohne jede Antwort), ``stumm``
 (gar keine Antwort), ``werte`` (Testwerte).
 
@@ -37,7 +43,8 @@ import time
 from typing import Any
 
 SERIEN = (14, 527, 559, 1070)
-SCHREIBBAR = (1034, 1038, 1040)
+SOLLWERT = 1034
+SCHREIBBAR = (SOLLWERT, 1038, 1040)
 G1_STROM_A = 13.0  # G1: 1038/1040 zeigten 13 A × Akkuspannung
 
 
@@ -99,6 +106,7 @@ class Nachbau:
         self.zeigt_sollwert = False  # 1034 zeigt immer den Wert ab Werk (NaN) statt des Befehls
         self.stumm_nach = 0  # nach so vielen angenommenen Schreib-Anfragen keine Antwort mehr (Verbindung hängt)
         self.kappt_nach, self.kappt_noch = 0, -1  # nach so vielen Schreib-Anfragen: Antwort abgeschnitten, Verbindung zu
+        self._teil2_vorgaben()
         self.befehl: dict[int, float] = {}  # zuletzt geschrieben (fürs Zurücklesen)
         self.wirkt: dict[int, float] = {}  # gilt gerade (extern), leer nach Ablauf der Wartezeit
         self.extern_bis: float | None = None
@@ -119,16 +127,29 @@ class Nachbau:
                 "wirkt": {str(k): v for k, v in sorted(self.wirkt.items())},
                 "geschrieben_werte": [[r, v] for r, v in self.geschrieben_werte], "wartezeit_s": self.wartezeit_s}
 
+    def _teil2_vorgaben(self) -> None:
+        """Schalter für Teil 2 des Gerätetests, ab Werk ohne Wirkung (Bedeutung: Kopf der Datei)."""
+        self.sollwert_nach_sperre, self.sofort_s = "lebt", 5.0
+        self.wacht_auf = self.nach_rueckfall_taub = self.null_ist_frei = False
+        self.laden_hoechstens_w = 0.0
+        self.rueckfaelle = 0  # so oft ist er schon auf intern zurückgefallen
+        self._sollwert_zeit = -math.inf  # letztes Schreiben von 1034 (monotonic)
+
     def extern(self) -> bool:
         """Regelt der Nachbau gerade nach dem Befehl? Nach Ablauf der Wartezeit zurück auf intern."""
         if self.extern_bis is not None and time.monotonic() >= self.extern_bis:
             self.extern_bis, self.wirkt = None, {}
+            self.rueckfaelle += 1
+        if (self.sollwert_nach_sperre == "wartezeit" and SOLLWERT in self.wirkt
+                and time.monotonic() - self._sollwert_zeit >= self.wartezeit_s):
+            del self.wirkt[SOLLWERT]  # der Sollwert läuft für sich ab, auch wenn 1038/1040 weiter geschrieben werden
         return self.extern_bis is not None
 
     def zuruecksetzen_schreiben(self) -> None:
         self.schreiben_erlaubt, self.wartezeit_s, self.folgt_nicht = False, 60.0, False
         self.ausnahme_schreiben, self.zeigt_grenze, self.zeigt_sollwert, self.stumm_nach = 0, False, False, 0
         self.kappt_nach, self.kappt_noch = 0, -1
+        self._teil2_vorgaben()
         self.befehl, self.wirkt, self.extern_bis, self.geschrieben_werte = {}, {}, None, []
 
     def _akku_w(self, intern: float) -> float:
@@ -136,8 +157,12 @@ class Nachbau:
         if not self.extern() or self.folgt_nicht:
             return intern
         p = self.wirkt.get(1034, intern)  # minus = laden, wie 582
+        if self.null_ist_frei and self.wirkt.get(1034) == 0:
+            p = intern
         if p < 0:
             p = max(p, -self.wirkt.get(1038, math.inf))
+            if self.laden_hoechstens_w:
+                p = max(p, -self.laden_hoechstens_w)
         elif p > 0:
             p = min(p, self.wirkt.get(1040, math.inf))
         return p + 0.0
@@ -163,7 +188,15 @@ class Nachbau:
         if self.stumm_nach and len(self.geschrieben_werte) >= self.stumm_nach:
             self.stumm = True  # diese Antwort geht noch raus, danach keine mehr
         if self._steuerung() == 2:  # nur „extern über Modbus“ wirkt; sonst still ignorieren
-            self.extern()
+            war_extern = self.extern()
+            if self.nach_rueckfall_taub and self.rueckfaelle:
+                return struct.pack(">BHH", 16, register, 2)
+            if register == SOLLWERT:
+                self._sollwert_zeit = time.monotonic()
+            elif self.wacht_auf and self.rueckfaelle and not war_extern and SOLLWERT in self.befehl:
+                self.wirkt[SOLLWERT] = self.befehl[SOLLWERT]
+            elif self.sollwert_nach_sperre == "sofort" and time.monotonic() - self._sollwert_zeit > self.sofort_s:
+                self.wirkt.pop(SOLLWERT, None)
             self.wirkt[register] = wert
             self.extern_bis = time.monotonic() + float(self.wartezeit_s)
         return struct.pack(">BHH", 16, register, 2)

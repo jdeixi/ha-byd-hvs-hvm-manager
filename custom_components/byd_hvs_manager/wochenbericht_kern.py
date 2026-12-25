@@ -35,6 +35,7 @@ from typing import Any
 from .ablauf import (FEHLT, AufEreignis, AufTageszeit, AufZustand, Aufruf, Ausloeser, Lauf, Meldung, Welt, ganz,
                      ist_zahl, runden, zahl)
 from .knoepfe_kern import adresse
+from .sprachen import komma, logsprache, texte
 
 EREIGNIS = "logbook_entry"
 MODUS_NETZ, MODUS_AUTO = "Laden aus Netz", "Automatik"
@@ -110,9 +111,9 @@ class Schnappschuss:
 
 
 def _zahl_text(x: float, sprache: str) -> str:
-    """Makro ``zahl``: eine Stelle, ohne „,0“ (Deutsch mit Komma)."""
+    """Makro ``zahl``: eine Stelle, ohne „,0“ (Komma oder Punkt je nach Sprache)."""
     s = str(round(float(x), 1))
-    return s.replace(".", ",").replace(",0", "") if sprache == "de" else s.replace(".0", "")
+    return s.replace(".", ",").replace(",0", "") if komma(sprache) else s.replace(".0", "")
 
 
 def _tage(x: Any) -> int:
@@ -129,8 +130,7 @@ class Wochenbericht:
     def __init__(self, rollen: WochenberichtRollen, einstellungen: WochenberichtEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or WochenberichtEinstellungen()
-        self.sprache = "de" if self.e.sprache == "de" else "en"
-        self.t = TEXTE[self.sprache]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
         self.url = adresse(self.e.link, "rev")
         self.knoepfe = ({"action": "URI", "title": self.t["knopf"], "uri": self.url},) if self.url else ()
 
@@ -211,8 +211,8 @@ class Wochenbericht:
         u = (w.attribut(e, "unit_of_measurement") or "") if e else ""
         return (float(w.zustand(e)) / (1000 if str(u).endswith("MWh") else 1)) if e and ist_zahl(w.zustand(e)) else 0
 
-    def _bericht(self, w: Welt, memo: dict) -> str:
-        t, sp = self.t, self.sprache
+    def _bericht(self, w: Welt, memo: dict, sp: str) -> str:
+        t = texte(TEXTE, __name__, sp)
         z: list[str] = []
         f = memo.get("f", {})
         for k, v in sorted((f if isinstance(f, dict) else {}).items()):
@@ -224,7 +224,7 @@ class Wochenbericht:
             g, wu, fw = _tage(ganz(v) % 128), _tage(ganz(v) // 128 % 128), _tage(ganz(v) // 16384)
             for n, schluessel in ((g, "an"), (wu, "haette"), (fw, "warn")):
                 if n > 0:
-                    z.append(name + t[schluessel].format(n=n, t=t["tag"] if n == 1 else t["tage"]))
+                    z.append(name + t[schluessel].format(n=n, t=(t["tag"] if n == 1 else t["tage"]).format(n=n)))
         if memo.get("k", 0) > 0:
             z.append(t["kal"].format(k=memo["k"]))
         if memo.get("n", 0) > 0:
@@ -244,9 +244,11 @@ class Wochenbericht:
         preis = self._preis(w)
         if a.id == "bericht":
             # einmal pro Woche, nur wenn etwas passiert ist; danach neu zählen
-            text = self._bericht(w, memo)
+            text = self._bericht(w, memo, self.e.sprache)
             if text:
-                yield Meldung("woche", self.t["titel"], text, self.knoepfe, self.url)
+                ls = logsprache(self.e.sprache)  # derselbe Bericht fürs Logbuch („Nur beobachten – würde melden: …“)
+                log = (texte(TEXTE, __name__, ls)["titel"], self._bericht(w, memo, ls))
+                yield Meldung("woche", self.t["titel"], text, self.knoepfe, self.url, log)
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"s": jetzt})})
             return
         st = memo.get("s", jetzt)

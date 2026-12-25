@@ -68,7 +68,7 @@ M = [
  ('if grenze_lg > 0:\n                    # an die Lade-Grenze', 'if False:\n                    # an die Lade-Grenze'),
  ('zurueck = grenze_lg > 0 and eingriff and automatik and wr == e.opt_pv_grenze', 'zurueck = grenze_lg > 0'),
  ('"zurueck": " · zurück an die Lade-Grenze ({kw} kW)"', '"zurueck": " · zurück an die Lade-Grenze {kw} kW"'),
- ('kw.replace(".", ",").replace(",0", "") if self.e.sprache == "de"', 'kw.replace(".", ",") if self.e.sprache == "de"'),
+ ('kw.replace(".", ",").replace(",0", "") if komma(', 'kw.replace(".", ",") if komma('),
  ('else kw.replace(".0", ""))', 'else kw)'),
  ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if False:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),
  ('if wr == e.opt_pv_grenze and not eingriff:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)', 'if wr == e.opt_pv_grenze:\n                    yield Aufruf("input_boolean.turn_on", r.eingriff)'),

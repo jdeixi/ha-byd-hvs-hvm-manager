@@ -141,7 +141,7 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("gleiche Platzhalter", de.filter((k) => k !== "err.obj" && pl(EFN_T.de[k]) !== pl(EFN_T.en[k])), []);
   const benutzt = [...q.matchAll(/(?:\bT|_T|_t)\("([a-z0-9_.-]+)"/g)].map((m) => m[1]).filter((k) => !/[.]$/.test(k));
   gleich("jeder benutzte Text ist da", [...new Set(benutzt)].filter((k) => !de.includes(k)), []);
-  gleich("andere Sprachen bekommen Englisch", [efnText("fr", "n.grid"), X.efnSprache({ locale: { language: "fr" } }, null), X.efnSprache({ locale: { language: "de-CH" } }, {}), X.efnSprache({ language: "de" }, { language: "en" })], ["Grid", "en", "de", "en"]);
+  gleich("Sprachen, die es nicht gibt, bekommen Englisch", [efnText("sv", "n.grid"), X.efnSprache({ locale: { language: "sv" } }, null), X.efnSprache({ locale: { language: "de-CH" } }, {}), X.efnSprache({ language: "de" }, { language: "en" })], ["Grid", "en", "de", "en"]);
 }
 // ---- 13) Falsche Angaben werden genannt ----
 {
@@ -152,7 +152,7 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
 {
   const S = reg.get("ll-strategy-dashboard-byd-akku"), h = { language: "de" }, K1 = async (c, hass = h) => (await S.generate({ type: "custom:byd-akku", ...c }, hass)).views[0].cards[0];
   const a = await K1({}); gleich("Reiter vorn, geöffnet wird weiter mit Akku", [a.default, a.tabs.map((t) => t.id || t.card.type)], ["akku", ["energiefluss", "custom:pv-statistik-neo-card", "custom:mppt-heatmap-neo-card", "custom:sonnen-vorschau-neo-card", "custom:akku-neo-card"]]);
-  gleich("Name nach Sprache", [a.tabs[0].name, (await K1({}, { language: "en" })).tabs[0].name, (await K1({}, { language: "fr" })).tabs[0].name], ["Energiefluss", "Energy flow", "Energy flow"]);
+  gleich("Name nach Sprache", [a.tabs[0].name, (await K1({}, { language: "en" })).tabs[0].name, (await K1({}, { language: "sv" })).tabs[0].name], ["Energiefluss", "Energy flow", "Energy flow"]);
   gleich("ausgeschaltet", (await K1({ energiefluss: false })).tabs, undefined);
   const s = await K1({ energiefluss: "start", energiefluss_karte: { kwp: 9.9, type: "custom:boese" } }); gleich("damit öffnen, Einstellungen der Karte", [s.default, s.tabs[0].card], ["energiefluss", { kwp: 9.9, type: "custom:pv-energiefluss-card" }]);
   // Start-Reiter gewählt: fester Merker, und eine neue Wahl vergisst je Gerät einmal den angetippten Reiter
@@ -358,7 +358,7 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
       await k._fetchPrev(); gleich("März: gestern wird ab Samstag 0 Uhr geholt", rufe.map((m) => iso(Date.parse(m.start_time))), ["2026-03-27T23:00:00.000Z"]);
       await k._fetchPrev(); gleich("gestern wird einmal je Tag geholt", rufe.length, 1);
       k._config.energy_today = false; k._config.battery = { soc_entity: "soc" }; k._prevAt = 0;
-      await k._fetchPrev(); gleich("ohne Balken „Heute“ kommt nur der Ladestand", [rufe.length, rufe[1].statistic_ids, gefragt], [2, ["soc"], 1]);
+      await k._fetchPrev(); gleich("ohne Balken „heute“ kommt nur der Ladestand", [rufe.length, rufe[1].statistic_ids, gefragt], [2, ["soc"], 1]);
       k._config.battery = null; k._prev = null; k._prevAt = 0;
       await k._fetchPrev(); gleich("nichts zu holen: keine leere Abfrage", [rufe.length, !!k._prev], [2, true]);
     }

@@ -116,6 +116,9 @@ class Vorbedingungen(unittest.TestCase):
     def test_grenzen(self):
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "lade_max_w": 400.0}))
         self.assertIn("grenzen_klein", vb(frisch={**VORHER, "entlade_max_w": 0.0}))
+        for k in ("lade_max_w", "entlade_max_w"):  # genau 500 W ließ vielleicht ein abgebrochener Lauf stehen
+            self.assertEqual(vb(frisch={**VORHER, k: 500.0}), ["grenzen_klein"])
+            self.assertEqual(vb(frisch={**VORHER, k: 500.5}), [])
 
     def test_ladestand_ueber_dem_minimum(self):
         """Wie bei einem Tester (28 % bei 40 % im Portal): unter dem Mindest-Ladestand lädt der Kostal selbst nach – nicht starten."""
@@ -135,7 +138,7 @@ class Vorbedingungen(unittest.TestCase):
 
     def test_was_startet_kann_auch_zurueck(self):
         """Jede Grenze, die die Vorbedingungen durchlassen, nimmt ``kostal_schreiben.pruefen`` an (Plan und Rückweg)."""
-        for v in (500.0, 6848.57, 20000.0):
+        for v in (501.0, 6848.57, 20000.0):
             vorher = {**VORHER, "lade_max_w": v, "entlade_max_w": v}
             self.assertEqual(vb(frisch=vorher), [])
             for x in KG.plan(vorher, True):
@@ -303,6 +306,30 @@ class Urteil(unittest.TestCase):
         self.assertEqual(KG.urteil_zurueck(-800.0, None, [-2500])[:2], ("nicht_pruefbar", "unklar"))
         self.assertEqual(KG.urteil_zurueck(-800.0, None, [-780])[0], "folgt")  # nur Grenzen liefen
         self.assertEqual(KG.urteil_zurueck(None, 500.0, [0])[:2], ("nicht_pruefbar", "keine_messung"))
+
+    def test_zurueck_haelt_nur_wenn_jede_messung_passt(self):
+        """Dieselbe Regel wie in Teil 2: In die Nähe des Befehls kommt der Verbrauch im Haus auch von selbst."""
+        for vorher, soll in ((-800.0, 500.0), (1500.0, -500.0), (900.0, 500.0)):
+            for messungen, grund in (([0, 0, 0], "haelt_noch"), ([49, -49, 0], "haelt_noch"), ([0, 50, 0], "unklar"),
+                                     ([-50, -50, -50], "unklar"), ([0, 0, 900], "unklar"), ([140, 140, 140], "unklar"),
+                                     ([0, None, 0], "haelt_noch")):
+                erg = KG.urteil_zurueck(vorher, soll, [None if w is None else soll + w for w in messungen])[:2]
+                self.assertEqual(erg, ("folgt_nicht" if grund == "haelt_noch" else "nicht_pruefbar", grund),
+                                 (vorher, soll, messungen))
+
+    def test_zurueck_aus_einer_grenze(self):
+        """Lief kein Sollwert, zählt die Grenze, und zwar in beide Richtungen."""
+        for vz in (1, -1):
+            for vorher, messungen, soll in (
+                    (1500, [500, 498, 510], ("folgt_nicht", "haelt_noch")),
+                    (1500, [500, 498, 551], ("nicht_pruefbar", "unklar")),
+                    (1500, [1450, 1500, 1510], ("folgt", None)), (1500, [2600] * 3, ("nicht_pruefbar", "losgelassen")),
+                    (1500, [100] * 3, ("nicht_pruefbar", "unklar")),  # weniger Last: Die Grenze bremste dann ohnehin nicht
+                    (700, [700] * 3, ("nicht_pruefbar", "gleich")), (100, [100] * 3, ("nicht_pruefbar", "gleich"))):
+                self.assertEqual(KG.urteil_zurueck(vz * vorher, None, [vz * w for w in messungen], 500.0)[:2], soll,
+                                 (vz, vorher, messungen))
+        # lief danach ein Sollwert, zählt der
+        self.assertEqual(KG.urteil_zurueck(-800.0, 500.0, [-790, -800], 500.0)[:2], ("folgt", None))
 
     def test_zweite_haelfte(self):
         self.assertEqual(KG.zweite_haelfte([(0, -10), (30, -200), (60, -480), (90, -500), (100, None)], 120), [-480, -500])

@@ -1,5 +1,113 @@
 # Änderungen
 
+## 2.0.0b20 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
+App Frontend-Cache zurücksetzen). Hast du den Kostal-Gerätetest schon erlaubt, trag im Dialog die UI-Version nach (siehe
+unten). Sonst ist nichts zu tun. Fronius steuert 2.0 wie bisher.
+
+Neu:
+
+- **Kostal und SMA von Hand steuern** (Test): Hat der Gerätetest gezeigt, dass dein Wechselrichter folgt, kannst du mit 2.0
+  aus dem Netz laden, mit höchstens 500 W entladen und das Laden oder Entladen sperren. Laden geht mit so viel, wie der
+  Gerätetest gezeigt hat (500, 1500 oder 3000 W). Du erlaubst es mit Häkchen im neuen Dialog „Kostal steuern“ bzw. „SMA
+  steuern“, ohne sie ändert sich nichts. Dort steht auch, was noch fehlt. Bisher ist das nur an nachgebauten Geräten
+  ausprobiert. (Anleitung: „Kostal oder SMA steuern“)
+  - Bedienen kannst du es im Reiter „Steuerung“ (Akku-Steuerung auf „Aktiv“) oder direkt am Gerät mit „Kostal
+    Speicher-Steuermodus“ bzw. „SMA Speicher-Steuermodus“.
+  - Neu sind der Sensor „Kostal-Steuerung“ bzw. „SMA-Steuerung“ und zwei Knöpfe: „… sofort beenden“ und „… wieder
+    freigeben“.
+  - 2.0 hört von selbst auf, zum Beispiel bei fast vollem oder fast leerem Akku, nach 12 Stunden, nach 15 Minuten ohne
+    Verbindung oder wenn der Akku nicht folgt. Dann meldet es sich und sagt, was zu tun ist.
+  - Stellst du die Akku-Steuerung von „Aktiv“ weg, endet ein Laden oder Entladen aus dem Reiter. Stellst du den Akku-Modus
+    selbst von etwas anderem auf „Automatik“, endet jeder Befehl. Steht er schon dort, wähle „Automatik“ im
+    „Speicher-Steuermodus“ am Gerät. Ein Befehl endet auch, wenn Home Assistant eine Zeit lang stillstand.
+  - Neue Firmware am Wechselrichter merkt 2.0 im Betrieb selbst. Es beendet den Befehl und macht eine neue Lese-Probe. Die
+    alten Ergebnisse gelten dann nicht mehr, der Gerätetest ist noch einmal nötig.
+  - „… sofort beenden“ beendet immer, was 2.0 selbst befohlen hat. Weiß es nach einem Neustart von keinem Befehl, schreibt der
+    Knopf nichts, wenn der Gerätetest das Beenden nicht belegt oder kein Befehl frei ist. Er sperrt dann nur, und die Meldung
+    sagt, warum.
+  - Darf 2.0 nicht mehr steuern, während die Akku-Steuerung auf „Aktiv“ steht, meldet es das einmal mit dem Grund.
+  - „Kostal-Lese-Probe starten“ bzw. „SMA-Lese-Probe starten“ geht nicht, solange ein Befehl oder ein Gerätetest läuft.
+  - Der Sensor „Kostal-Steuerung“ bzw. „SMA-Steuerung“ nennt neben jedem Grund auch einen kurzen Code (`grund_code`,
+    `gruende_codes`, `gesperrt_codes`), zum Beispiel für eigene Automationen.
+  - Laden & Halten, Zeitplan, Vollladen und die anderen Automatiken schreiben weiter nichts an Kostal und SMA.
+- **Zwölf Sprachen:** Neben Deutsch und Englisch gibt es 2.0 jetzt auf Italienisch, Französisch, Spanisch, Portugiesisch,
+  Tschechisch, Polnisch, Slowenisch, Kroatisch, Slowakisch und Niederländisch, mit Dialogen, Meldungen und Karten samt
+  Neo 3. Es nimmt die Sprache von Home Assistant. Die zehn neuen sind maschinell übersetzt und nicht von Muttersprachlern
+  geprüft. Die Logbuch-Zeilen der Automatiken und das Protokoll des Gerätetests kommen dort auf Englisch. Neue Entitäten
+  bekommen auf jedem nicht deutschen System meist englische IDs, vorhandene behalten ihre. (Anleitung: „Sprachen“)
+- **Kostal und SMA: Gerätetest Teil 2** (Test), mit eigenem Knopf und nur, wenn du dabei bist. Beim Kostal prüft er, was beim
+  Wechsel von einem Befehl zum nächsten geschieht. Beim SMA prüft er, ob der Wechselrichter auch mitten im Netzladen und
+  Entladen von selbst wieder regelt, wenn 2.0 nichts mehr schreibt. Mit einem eigenen Häkchen lädt Teil 2 auch kurz mit 1500
+  und 3000 W. Starte ihn abends ohne Sonne und mit mindestens 1 kW Verbrauch. Er braucht mindestens 60 s je Schritt und beim
+  Kostal mindestens 60 s Wartezeit. Mit den Vorgaben dauert er höchstens rund 35 Minuten (Kostal mit 180 s Wartezeit, das
+  Warten am Schluss mitgezählt) oder 27 Minuten (SMA). Bisher ist er nur an nachgebauten Geräten ausprobiert.
+  (Anleitung: „Kostal-Gerätetest Teil 2“ und „SMA-Gerätetest Teil 2“)
+- **Ergebnisse bleiben gespeichert:** 2.0 merkt sich jetzt, welchen Befehlen dein Wechselrichter folgt, aus beiden Teilen und
+  auch nach einem Neustart. Ändern sich Modell, Firmware oder Adresse, löscht es sie wieder. Frühere Läufe zählen nicht mit.
+  Allein schaltet das nichts frei: Steuern darf 2.0 erst mit deinen Häkchen.
+  - Gespeichert wird strenger, als das Protokoll urteilt: Erklären Sonne oder Verbrauch ein Ergebnis genauso gut, gilt es als
+    „nicht prüfbar“. Folgt der Wechselrichter in Teil 1 einem Befehl nicht, zählen auch „Netzladen“ und „Entladen“ aus diesem
+    Lauf nicht als „folgt“.
+  - Nimm 120 s je Schritt. Bei 30 s bleiben die Schritte mit 500 W aus Teil 1 „nicht prüfbar“ (beim SMA geht „Netzladen“).
+  - „Entladen“ zeigt Teil 1 beim Kostal abends nur mit dem Häkchen „Netzladen ist bei mir erlaubt“, beim SMA nur bei Sonne
+    oder wenig Verbrauch.
+  - Ein „folgt“ aus Teil 1 hebt kein „folgt nicht“ aus Teil 2 auf, denn Teil 2 misst genauer. Einzige Ausnahme ist das
+    „Entladen“ beim SMA: Das kann Teil 2 nie bestätigen.
+- **Dialog „Kostal-Gerätetest“** fragt nach der Version der Oberfläche (UI) aus dem Web-Portal. Fehlt sie, läuft Teil 1 wie
+  bisher, sein Ergebnis wird aber nicht gespeichert, und Teil 2 startet nicht.
+- **SMA-Lese-Probe:** Sie liest drei Werte mehr, nur zur Ansicht: die untere Entladegrenze (40073), die Notstromreserve
+  (40723) und 30217 (vermutlich das Netzrelais). Ob die Probe besteht, hängt nicht davon ab.
+
+Geändert:
+
+- **Dialog „Akku-Steuerung“:** Geht „Aktiv“ mit Kostal oder SMA noch nicht, sagt er jetzt, was fehlt.
+- **Dialog „Wechselrichter“:** Die Auswahl heißt jetzt „Kostal Plenticore (Test)“ und „SMA (Test)“, ohne „nur lesen“. Deine
+  Einstellung bleibt. Einen Sungrow kann 2.0 weiter nur lesen.
+- **Kostal und SMA, „Nur beobachten“** (Teststufe 3): Das Logbuch nennt jetzt den Takt, in dem 2.0 beim Steuern wirklich
+  schreibt: alle 15 s beim Kostal, alle 60 s beim SMA. Beim Kostal stehen auch die Lade- und die Entladegrenze (1038, 1040)
+  dabei, die 2.0 offen mitschreibt.
+- Dialoge, Energiefluss und Anleitung nennen Beschriftungen jetzt genau so, wie sie auf dem Schirm stehen, zum Beispiel
+  „Zelldaten pro Modul aggregieren“ in byd_hvs statt „Module zusammenfassen“.
+- Einige Hinweise in den Dialogen sind genauer: ganze Menüpfade, wer die Leistung senkt, ab wann etwas zählt. Passen die
+  Zähler nicht zum BMS, steht jetzt dabei, was die Zahlen bedeuten.
+- Englische Texte im Protokoll des Gerätetests stehen jetzt in englischen Anführungszeichen (“…” statt „…“).
+- Das Protokoll des Gerätetests (Attribut `protokoll`) steht nicht mehr im Verlauf von Home Assistant, für Teil 2 wäre es
+  dort zu lang. Kopiere es, bevor du „Gerätetest erlauben“ herausnimmst, oder lade die Diagnose herunter.
+- **Gerätetest abgebrochen, und das Zurückstellen kam nicht an:** Bisher stand im Logbuch, der Kostal übernehme nach seiner
+  Wartezeit. Das war nicht gemessen. Jetzt steht dort „fällt von selbst zurück“ nur, wenn es bei dir gemessen ist, sonst
+  „sollte“. Fällt der Wechselrichter nicht von selbst zurück oder blieb der Akku schon länger beim Befehl als je gemessen,
+  sagt das Logbuch, was du von Hand zurückstellen musst. Das gilt für Kostal und SMA. (Anleitung: „Wenn ein Gerätetest
+  abbricht“)
+- Nach so einem Abbruch startet ein neuer Gerätetest erst, wenn die Wartezeit oder Rückfallzeit plus 1 Minute vorbei ist. Hat
+  der Gerätetest eine längere Zeit gemessen, zählt die. Die Meldung nennt die Uhrzeit. Hat der Wechselrichter jeden Wert
+  abgelehnt, musst du nicht warten.
+- **Kostal, das Zurückstellen kam an:** Das Logbuch sagt jetzt dazu, dass der Akku bis zum Ende der Wartezeit stillsteht und
+  was zu tun ist, wenn der Kostal danach nicht wieder selbst regelt. Ein neuer Gerätetest wartet auch hier so lange, plus
+  1 Minute, sonst würde er nur den stehenden Akku messen.
+- Läuft der Akku am Ende eines Gerätetests noch wie im letzten Schritt, sagt das Logbuch, was zu tun ist. Ein neuer
+  Gerätetest startet dann auch erst nach dieser Zeit. Beim Kostal gilt das auch, wenn sich am Ende nicht prüfen ließ, ob er
+  wieder selbst regelt, beim SMA auch, wenn du im letzten Schritt von Teil 1 abbrichst.
+- „Gerätetest abbrechen“ wirkt auch schon, während 2.0 gleich nach dem Knopfdruck erst liest. Beendest du Home Assistant in
+  diesem Moment, startet der Test auch nicht mehr.
+- Kostal-Gerätetest: Er startet auch dann nicht, wenn Lade- oder Entladegrenze genau bei 500 W stehen. So einen Wert lässt
+  vielleicht ein abgebrochener Lauf zurück.
+- Kostal-Gerätetest: Antwortet der Kostal beim Lesen einmal mit einem Fehler, läuft der Test weiter. Erst beim zweiten Mal
+  hintereinander bricht er ab.
+- SMA-Gerätetest: Fehlt der Ladestand zweimal hintereinander, bricht er ab.
+- Lehnt der Wechselrichter einen Befehl ab, steht im Protokoll jetzt zum Beispiel „Modbus 2“ statt „Ausnahme 2“.
+- Startet ein Gerätetest nicht oder bricht er ab, sagt der Grund jetzt auch bei Teil 1 dazu, was du tun kannst.
+- SMA, „Nur beobachten“ (Teststufe 3): Bei „Laden aus Netz“ und „Entladen ins Netz“ zeigt das Logbuch jetzt andere Register,
+  nämlich immer die Betriebsart und die Lade- und Entladegrenzen (41259, 40793–40801). Den Sollwert (40151/40149) nutzt 2.0
+  nicht mehr, auch nicht, wenn die Lese-Probe 41193 = 2507 meldet. Ohne die Häkchen in „SMA steuern“ schreibt 2.0 dabei
+  weiterhin nichts.
+
+Anleitung:
+
+- Neuer Abschnitt „Umstieg von redpomodoro“ bei der Steuerung: So wechselst du von der alten Integration „Fronius Modbus“ auf
+  die von callifo und behältst fast alle Entitäten und ihren Verlauf.
+
 ## 2.0.0b19 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der

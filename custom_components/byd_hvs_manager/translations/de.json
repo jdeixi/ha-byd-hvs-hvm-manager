@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "BYD HVS/HVM Manager",
-        "description": "Zeigt deinen BYD-Akku bis zur einzelnen Zelle, warnt dich und steuert ihn auf Wunsch. Die Werte kommen aus der Integration **byd_hvs**.\n\nNach dem Einrichten laufen Karten, Tagesarchiv und BMS-Log. Meldungen aufs Handy und die Akku-Steuerung schaltest du danach unter „Konfigurieren“ ein.\n\n**Vorabversion:** noch an keiner echten Anlage getestet.\n\n**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. Einrichten geht auch mit ✗. Home Assistant erinnert dich dann unter Einstellungen → Reparaturen. [Was tun bei ✗?]({l_hilfe})",
+        "description": "Zeigt deinen BYD-Akku bis zur einzelnen Zelle, warnt dich und steuert ihn auf Wunsch. Die Werte kommen aus der Integration **byd_hvs**.\n\nNach dem Einrichten laufen Karten, Tagesarchiv und BMS-Log. Meldungen aufs Handy und die Akku-Steuerung schaltest du danach unter „Konfigurieren“ ein.\n\n**Vorabversion:** noch an keiner echten Anlage getestet.\n\n**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Zelldaten pro Modul aggregieren“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. Einrichten geht auch mit ✗. Home Assistant erinnert dich dann unter Einstellungen → Reparaturen. [Was tun bei ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Abfrageintervall (s)",
           "bmslog_h": "BMS-Log lesen alle (h)",
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Umstieg von „Fronius Battery Manager“",
-        "description": "Bis 2.0.0b10 hieß diese Integration **{alt}** („{titel}“). Sie ist hier noch eingerichtet. Nach dem Bestätigen übernimmt BYD HVS/HVM Manager alles:\n\n- **Einstellungen:** alle Funktionen und Stufen, genau wie bisher\n- **Zustand:** BMS-Log, Tagesarchiv, Rückstand je Modul, Warnungen\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Gerät:** Raum, Name und Geräte-Automationen bleiben\n\nDer alte Eintrag wird dafür ausgeschaltet, nicht gelöscht. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind. Danach räumt ein Hinweis unter **Reparaturen** die alte Fassung weg."
+        "description": "Bis 2.0.0b10 hieß diese Integration **{alt}** („{titel}“). Sie ist hier noch eingerichtet. Nach dem Bestätigen übernimmt BYD HVS/HVM Manager alles:\n\n- **Einstellungen:** alle Funktionen und Stufen, genau wie bisher\n- **Zustand:** BMS-Log, Tagesarchiv, Rückstand je Modul, Warnungen\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Gerät:** Raum, Name und Geräte-Automationen bleiben\n\nDer alte Eintrag wird dafür ausgeschaltet, nicht gelöscht. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind. Danach erscheint unter **Reparaturen** ein Hinweis, mit dem du die alte Fassung entfernst."
       }
     },
     "error": {
@@ -65,7 +65,8 @@
           "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
-          "wechselrichter": "Wechselrichter (Fronius; andere Hersteller nur lesen – Test)",
+          "wechselrichter": "Wechselrichter (Fronius; andere Hersteller – Test)",
+          "wr_steuern": "{wr} steuern (neu – nur nach dem Gerätetest)",
           "kostal_geraetetest": "Kostal-Gerätetest (Stufe 4: schreibt kurz – Test)",
           "sma_geraetetest": "SMA-Gerätetest (Stufe 4: schreibt kurz – Test)",
           "aufraeumen": "Aufräumen nach dem Umzug von 1.x (nur Übersicht)"
@@ -73,7 +74,7 @@
       },
       "allgemein": {
         "title": "Allgemein",
-        "description": "**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Module zusammenfassen“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
+        "description": "**Ist alles da?**\n\n{p_byd} byd_hvs ist eingerichtet  \n{p_werte} byd_hvs liefert Werte  \n{p_module} Modul-Sensoren sind da („Zelldaten pro Modul aggregieren“ in byd_hvs)  \n{p_balancing} Balancing-Sensor ist aktiviert  \n{p_db} Datenbank von Home Assistant läuft (für das Tagesarchiv)\n\n✓ gefunden · ✗ fehlt · – noch nicht prüfbar. [Was tun bei ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Abfrageintervall (s)",
           "bmslog_h": "BMS-Log lesen alle (h)",
@@ -94,12 +95,12 @@
           "archiv_quelle": "Neu hier? Dann „Integration“. Sie schreibt jede Nacht ab 00:20 den Vortag aus der Datenbank von Home Assistant ins Archiv und holt nach einem Neustart fehlende Tage der letzten 9 Tage nach. „Skript aus 1.x“ ist nur für den Umzug: Dann schreibt dessen Automation weiter, und der Knopf ruft shell_command.akku_archiv auf.",
           "akku_energie_laden": "Freiwillig, nur zusammen mit dem nächsten Feld. Dann nimmt das Archiv die geladene und entladene Energie aus dem Wechselrichter statt vom BMS. Das ist genauer, denn das BMS kann bei kleiner Last zu wenig Strom melden. Fronius: hier „Speicher-Ladeenergie gesamt“, im nächsten Feld „Speicher-Entladeenergie gesamt“, beide von fronius_modbus. Alle Tage im Archiv werden einmal neu gerechnet. Geht nur, wenn die Integration das Archiv schreibt.",
           "akku_energie_entladen": "Der Zähler für die entladene Energie. Beide Felder leer = Energie vom BMS.",
-          "tageslogs_ordner": "Freiwillig, leer = aus. Nur nötig, wenn du Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl) brauchst. Dann schreibt die Integration jede Nacht den Vortag mit jeder Abfrage dorthin: JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und …_BYD_BMS1_HA.log mit zusätzlichen Werten. Etwa 6 MB je Tag, nur für HVS mit 1 bis 3 Türmen. Den vollständigen Pfad eintippen, den Ordner muss es geben: bei Home Assistant OS z. B. eine Netzwerk-Freigabe (/share/…), bei Docker ein Unterordner in einem eingebundenen Volume (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage geht auch, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage kommen gleich nach dem Speichern. Fremde Dateien werden nie überschrieben. Geht nur, wenn die Integration das Archiv schreibt."
+          "tageslogs_ordner": "Freiwillig, leer = aus. Nur nötig, wenn du Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl) brauchst. Dann schreibt die Integration jede Nacht den Vortag mit allen Abfragen dorthin: JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und …_BYD_BMS1_HA.log mit zusätzlichen Werten. Etwa 6 MB je Tag, nur für HVS mit 1 bis 3 Türmen. Den vollständigen Pfad eintippen, den Ordner muss es geben: bei Home Assistant OS z. B. eine Netzwerk-Freigabe (/share/…), bei Docker ein Unterordner in einem eingebundenen Volume (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage geht auch, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage kommen gleich nach dem Speichern. Fremde Dateien werden nie überschrieben. Geht nur, wenn die Integration das Archiv schreibt."
         }
       },
       "warnungen": {
         "title": "Zell- und Frühwarnung",
-        "description": "**Zellwarnung:** meldet, wenn eine Zelle zu tief fällt, die Zellen zu weit auseinander liegen oder das BMS einen Fehler hat.\n\n**Frühwarnung:** prüft einmal am Tag, ob ein Modul schwächer wird oder der Akku Kapazität verliert.\n\n**Beobachten** schickt nichts. Die Sensoren zeigen, was gemeldet worden wäre. Erst **Aktiv** schickt Meldungen. Probiere danach am Gerät den Knopf „Test-Push“.\n\n**Nur beim Umzug von 1.x:** Schalte vorher die alten Automationen „BYD-Akku – Zellwarnung“ und „– Frühwarnung“ aus. Sonst kommt jede Meldung doppelt.",
+        "description": "**Zellwarnung:** meldet, wenn eine Zelle zu tief fällt, die Zellen zu weit auseinander liegen oder das BMS einen Fehler hat.\n\n**Frühwarnung:** prüft einmal am Tag, ob ein Modul schwächer wird oder der Akku Kapazität verliert.\n\n**Beobachten** schickt nichts. Die Sensoren zeigen, was gemeldet worden wäre. Erst **Aktiv** schickt Meldungen. Probiere danach auf der Geräteseite den Knopf „Test-Push“.\n\n**Nur beim Umzug von 1.x:** Schalte vorher die alten Automationen „BYD-Akku – Zellwarnung“ und „– Frühwarnung“ aus. Sonst kommt jede Meldung doppelt.",
         "data": {
           "zellwarnung_stufe": "Zellwarnung",
           "fruehwarnung_stufe": "Frühwarnung",
@@ -118,7 +119,7 @@
               "zell_min_dauer": "… wie lange (Minuten)",
               "zell_spreizung_mv": "Spreizung zu groß über",
               "zell_spreizung_dauer": "… wie lange (Minuten)",
-              "zell_fehler_dauer": "BMS-Fehler ansteht seit (Minuten)",
+              "zell_fehler_dauer": "BMS-Fehler steht an seit (Minuten)",
               "zell_sperre_h": "Sperrzeit zwischen zwei Meldungen (Stunden)"
             },
             "data_description": {
@@ -150,13 +151,13 @@
       },
       "steuerung": {
         "title": "Akku-Steuerung",
-        "description": "Die Grundlage der Steuerung: **Automatik**, **Laden aus Netz** und **Entladen** über die Integration fronius_modbus. Am Ziel oder nach der Höchstdauer geht es von selbst zurück auf Automatik. Alle 5 Minuten prüft sie, ob der Wechselrichter tut, was er soll.\n\n**Neu hier?** Zuerst die Helfer anlegen: Dashboard „BYD Akku“ → Reiter „Steuerung“ → **Ansehen** → **Anlegen**. Dann hier Speicher-Steuermodus, Netz-Ladeleistung und Netz-Entladeleistung auswählen und die Stufe auf **Aktiv** stellen.\n\n**Kostal oder SMA (Test):** Die drei Felder sind mit Entitäten des Herstellers vorbelegt, die nichts schreiben. Es geht nur **Nur beobachten**, das Logbuch zeigt, was 2.0 schreiben würde.\n\n**Nur beobachten** ändert nichts. Im Logbuch steht, was die Steuerung getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Akku-Steuerung“ aus ist. Noch an: {alte}. Deine alten Einstellungen sind schon eingetragen.",
+        "description": "Die Grundlage der Steuerung: **Automatik**, **Laden aus Netz** und **Entladen** über die Integration fronius_modbus. Am Ziel oder nach der Höchstdauer geht es von selbst zurück auf Automatik. Alle 5 Minuten prüft sie, ob der Wechselrichter tut, was er soll.\n\n**Neu hier?** Zuerst die Helfer anlegen: Dashboard „BYD Akku“ → Reiter „Steuerung“ → **Ansehen** → **Anlegen**. Dann hier Speicher-Steuermodus, Netz-Ladeleistung und Netz-Entladeleistung auswählen und die Stufe auf **Aktiv** stellen.\n\n**Kostal oder SMA (Test):** Die drei Felder sind mit den Entitäten von 2.0 vorbelegt. Mit **Nur beobachten** zeigt das Logbuch, was 2.0 schreiben würde. **Aktiv** ist neu und geht erst nach dem Gerätetest und mit den Häkchen im Dialog „Kostal steuern“ oder „SMA steuern“.\n\n**Nur beobachten** ändert nichts. Im Logbuch steht, was die Steuerung getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Akku-Steuerung“ aus ist. Noch an: {alte}. Deine alten Einstellungen sind schon eingetragen.",
         "data": {
           "steuerung_stufe": "Stufe",
           "steuerung_ziel": "Meldung an"
         },
         "data_description": {
-          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und gesperrte Änderungen. Fehlt das Handy, kommt die Meldung in Home Assistant."
+          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und zurückgenommene Änderungen anderer Benutzer. Fehlt das Handy, kommt die Meldung in Home Assistant."
         },
         "sections": {
           "wechselrichter": {
@@ -168,7 +169,7 @@
               "st_soc": "Ladestand"
             },
             "data_description": {
-              "st_steuermodus": "Auswahl-Entität von fronius_modbus. Kostal oder SMA (Test): „Kostal Speicher-Steuermodus“ bzw. „SMA Speicher-Steuermodus“ von 2.0 – nur „Nur beobachten“, schreibt nichts.",
+              "st_steuermodus": "Auswahl-Entität von fronius_modbus. Kostal oder SMA (Test): „Kostal Speicher-Steuermodus“ bzw. „SMA Speicher-Steuermodus“ von 2.0.",
               "st_soc": "Für das Ziel. Geht auch mit dem Ladezustand-Sensor von fronius_modbus."
             }
           },
@@ -188,13 +189,13 @@
             "data_description": {
               "st_modus": "Hier musst du nichts ändern. Leer = der Helfer, den die Karte anlegt.",
               "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“.",
-              "st_handbetrieb": "Bis zu dieser Zeit stellt die Steuerung Steuermodus und Netz-Lade-/Entladeleistung nicht zurück, damit du von Hand probieren kannst. Akku-Modus, Ziel, Höchstdauer und die anderen Funktionen laufen weiter. Ohne den Helfer gibt es keinen Handbetrieb."
+              "st_handbetrieb": "Bis zu dieser Zeit stellt die Steuerung Speicher-Steuermodus und Netz-Lade-/Entladeleistung nicht zurück, damit du von Hand probieren kannst. Akku-Modus, Ziel, Höchstdauer und die anderen Funktionen laufen weiter. Ohne den Helfer gibt es keinen Handbetrieb."
             }
           },
           "erweitert": {
             "name": "Erweitert",
             "data": {
-              "st_opt_auto": "Option „Automatik“ des Steuermodus",
+              "st_opt_auto": "Option „Automatik“ des Speicher-Steuermodus",
               "st_opt_laden": "Option „Laden aus Netz“",
               "st_opt_entladen": "Option „Entladen ins Netz“",
               "st_opt_sperren": "Option „Entladen sperren“",
@@ -203,7 +204,7 @@
             },
             "data_description": {
               "st_opt_auto": "Nur ändern, wenn fronius_modbus andere Optionsnamen liefert.",
-              "steuerung_erlaubt": "Durch Komma getrennt. Ändert ein anderer Benutzer Modus, Leistung, Ziel, Höchstdauer oder den Steuermodus, nimmt die Steuerung das zurück. Abbrechen (Automatik) darf jeder. Leer = keine Sperre.",
+              "steuerung_erlaubt": "Durch Komma getrennt. Ändert ein anderer Benutzer Modus, Leistung, Ziel, Höchstdauer oder den Speicher-Steuermodus, nimmt die Steuerung das zurück. Abbrechen (Automatik) darf jeder. Leer = keine Sperre.",
               "steuerung_skript": "Läuft 3 s nach dem Umschalten auf „auto“, z. B. eines, das die Lade-/Entladeraten auf 100 % zurücksetzt."
             }
           }
@@ -227,7 +228,7 @@
               "lh_leistung": "Akku-Leistung (W)"
             },
             "data_description": {
-              "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus Speicherreserve“ und nicht „SoC-Minimum“.",
+              "lh_reserve": "Zahl-Entität „Notstromreserve“ von fronius_modbus (Web-Zugang) – nicht „Modbus-Speicherreserve“ und nicht „SoC-Minimum (Web-API)“.",
               "lh_vorher": "Interner Speicher: merkt sich die Reserve von vorher. Leer = der Helfer, den die Karte anlegt.",
               "lh_leistung": "Nur für „Halten über Entladesperre“: erkennt, wenn der Akku trotz Sperre entlädt."
             }
@@ -239,7 +240,7 @@
               "lh_netzstatus": "Netzstatus (off_grid)"
             },
             "data_description": {
-              "lh_backup": "Binärsensoren, die im Notstrombetrieb „an“ sind.",
+              "lh_backup": "Binärsensoren, die im Notstrombetrieb auf „Ein“ stehen.",
               "lh_netzstatus": "Sensoren, die im Notstrom „off_grid“ melden, z. B. „Netzstatus“ von fronius_modbus. Nach 30 s endet das Halten."
             }
           },
@@ -275,7 +276,7 @@
       },
       "bremsen": {
         "title": "Bremsen",
-        "description": "Drei Funktionen, jede mit eigener Stufe:\n\n**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, senkt sie die PV-Ladeleistung auf 80 % und alle 30 Sekunden weiter, nie unter die Mindestleistung. Sie löst, wenn die Zelle unter den Freigabewert fällt, der Akku voll ist oder nicht mehr lädt.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen eine Minute lang unter die Schwelle, hebt sie die Notstromreserve auf den aktuellen Ladestand. So entlädt der Akku nicht weiter. 3 Punkte darüber oder bei Stromausfall kommt die alte Reserve zurück. Alle paar Tage darf der Akku einmal leer laufen, damit das BMS kalibrieren kann.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der Leistung aus der Karte, ab einem Ladestand oder immer (Vorgabe 5 kW ab 80 %). Die Lade-Bremse hat Vorrang.\n\n**Vorher einrichten:** „Akku-Steuerung“. Alle drei lösen auch, wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: Lade-Bremse {alte_lb} · Entlade-Bremse {alte_eb} · Lade-Grenze {alte_lg}.",
+        "description": "Drei Funktionen, jede mit eigener Stufe:\n\n**Lade-Bremse:** Steigt die höchste Zelle beim Laden über den Startwert, senkt sie die PV-Ladeleistung auf 80 % und alle 30 Sekunden weiter, nie unter die Mindestleistung. Sie löst, wenn die Zelle unter den Freigabewert fällt, der Akku voll ist oder nicht mehr lädt.\n\n**Entlade-Bremse:** Fällt die tiefste Zelle beim Entladen eine Minute lang unter die Schwelle, hebt sie die Notstromreserve auf den aktuellen Ladestand. So entlädt der Akku nicht weiter. Steigt der Ladestand 3 Punkte über diese Reserve oder fällt der Strom aus, kommt die alte Reserve zurück. Alle paar Tage darf der Akku einmal leer laufen, damit das BMS kalibrieren kann.\n\n**Lade-Grenze:** Der Akku lädt aus PV höchstens mit der Leistung aus der Karte, ab einem Ladestand oder immer (Vorgabe 5 kW ab 80 %). Die Lade-Bremse hat Vorrang.\n\n**Vorher einrichten:** „Akku-Steuerung“. Alle drei lösen auch, wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: Lade-Bremse {alte_lb} · Entlade-Bremse {alte_eb} · Lade-Grenze {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Lade-Bremse",
@@ -356,7 +357,7 @@
             },
             "data_description": {
               "lg_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt. Die Lade-Bremse liest ihn auch.",
-              "lg_werte": "Leistung, Ladestand, „immer“ und „je Turm“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
+              "lg_werte": "Leistung, Ladestand, „Immer begrenzen“ und „Grenze je Turm“ aus der Karte. Ohne ihn: 5 kW ab 80 %. Leer = der Helfer, den die Karte anlegt.",
               "lg_merker": "Interner Speicher: merkt sich, ob die Lade-Grenze gerade begrenzt. Die Lade-Bremse liest ihn auch. Leer = der Helfer, den die Karte anlegt.",
               "lg_tuerme": "Nur für „Grenze je Turm“ (Karte). Ohne gültigen Wert (1 bis 4) gilt ein Turm. Leer = der Sensor „Towers“ von byd_hvs, auch mit Seriennummer in der ID. Findet 2.0 ihn nicht, hier eintragen.",
               "lg_backup": "Leer = die aus „Laden & Halten“.",
@@ -368,7 +369,7 @@
       },
       "vollladen": {
         "title": "Vollladen",
-        "description": "Lädt den Akku alle paar Wochen einmal ganz voll, damit das BMS seinen Ladestand genau halten kann. War er länger nicht voll als in der Karte eingestellt, lädt es zur Prüfzeit aus dem Netz auf 100 %. Danach stehen Ziel, Leistung und Höchstdauer wieder wie vorher.\n\nWird eine Zelle zu hoch, sinkt erst die Leistung, dann endet das Laden. Einige Stunden vorher kommt eine Ankündigung. In der Karte kannst du die nächste Ladung aussetzen.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte: „Erinnern“ schickt nur eine Meldung, „Aktiv“ lädt auch. Mit Kostal, SMA oder Sungrow kann 2.0 nicht laden, dort erinnert auch „Aktiv“ nur. Steht es hier auf „Nur beobachten“, passiert nichts, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Vollladen-Wächter“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_vl}.",
+        "description": "Lädt den Akku alle paar Wochen einmal ganz voll, damit das BMS seinen Ladestand genau halten kann. War er länger nicht voll als in der Karte eingestellt, lädt es zur Prüfzeit aus dem Netz auf 100 %. Danach stehen Ziel, Leistung und Höchstdauer wieder wie vorher.\n\nWird eine Zelle zu hoch, sinkt erst die Leistung, dann endet das Laden. Einige Stunden vor dem Vollladen kommt eine Ankündigung. In der Karte kannst du die nächste Ladung aussetzen.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte: „Erinnern“ schickt nur eine Meldung, „Aktiv“ lädt auch. Mit Kostal, SMA oder Sungrow lädt das Vollladen noch nicht, dort erinnert auch „Aktiv“ nur. Steht es hier auf „Nur beobachten“, passiert nichts, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Vollladen-Wächter“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stufe"
         },
@@ -410,7 +411,7 @@
               "vl_stufe": "Hier schaltest du im Alltag: Aus / Erinnern / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "vl_zuletzt": "Schreibt das Vollladen, wenn der Akku voll ist.",
               "vl_merker": "Interner Speicher: merkt sich Ziel, Leistung, Dauer und den letzten Versuch. Leer = der Helfer, den die Karte anlegt.",
-              "vl_sanft": "Freiwillig: steht es auf „Aktiv“, senkt das Vollladen die Leistung nicht selbst.",
+              "vl_sanft": "Freiwillig: Steht er auf „Aktiv“, senkt „Sanftes Netzladen“ die Leistung und nicht das Vollladen.",
               "vl_werte": "Freiwillig: Werte von der Karte (Uhrzeit, Leistung, Spannungen, Tage) gehen vor die Einstellungen.",
               "vl_aussetzen": "Freiwillig."
             }
@@ -437,7 +438,7 @@
             "data_description": {
               "ns_stufe2_spannung": "Vorläufig – aus wenigen Ladungen mit rund 1,2 kW.",
               "ns_hinweis": "Geprüft beim Erreichen von Stufe 1 – mit weniger Leistung dauert der Rest länger. 0 = kein Hinweis.",
-              "ns_je_turm": "An: Die Leistungen der Stufen gelten je Turm (mal Anzahl Türme). Aus: für den ganzen Akku. Die Karte kann es umstellen."
+              "ns_je_turm": "An: Die Leistungen der Stufen gelten je Turm (mal Anzahl Türme). Aus: für den ganzen Akku. Das lässt sich auch in der Karte umstellen."
             }
           },
           "entitaeten": {
@@ -518,7 +519,7 @@
             },
             "data_description": {
               "pl_von": "In diesem Fenster wird einmal der günstigste Block gesucht.",
-              "pl_bis": "Ende des Fensters; über Mitternacht geht.",
+              "pl_bis": "Ende des Fensters; es darf über Mitternacht reichen.",
               "pl_stunden": "Länge des Blocks. Laden & Halten lädt bis zum Ziel und hält bis zum Blockende.",
               "pl_ziel": "Ziel-Ladestand während des Blocks.",
               "pl_prognose_max": "PV-Prognose für den Tag nach dem Fenster.",
@@ -578,7 +579,7 @@
       },
       "lastspitzen": {
         "title": "Lastspitzen",
-        "description": "Für Tarife mit Leistungspreis. Zählt die höchste Viertelstunde Netzbezug jedes Monats und zeigt sie in der Karte. Lädt der Akku aus dem Netz, senkt sie auf Wunsch die Ladeleistung, damit Haus und Akku zusammen unter deiner Obergrenze bleiben.\n\n**Vorher einrichten:** „Akku-Steuerung“. Die Stufe in der Karte und die Obergrenze gehören zum Dialog „Netzziel“.\n\n**Zwei Schalter:** Hier auf „Aktiv“ wird gezählt. Begrenzt wird nur, wenn auch „Lastspitzen“ in der Karte auf „Aktiv“ steht. Steht es hier auf „Nur beobachten“, wird nur zum Schein gezählt, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Lastspitzen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ls}.",
+        "description": "Für Tarife mit Leistungspreis. Zählt die höchste Viertelstunde Netzbezug jedes Monats und zeigt sie in der Karte. Lädt der Akku aus dem Netz, senkt sie auf Wunsch die Ladeleistung, damit Haus und Akku zusammen unter deiner Obergrenze bleiben.\n\n**Vorher einrichten:** „Akku-Steuerung“. Stufe und Obergrenze stellst du in der Karte ein, die Helfer dafür stehen im Dialog „Netzziel“.\n\n**Zwei Schalter:** Hier auf „Aktiv“ wird gezählt. Begrenzt wird nur, wenn auch „Lastspitzen“ in der Karte auf „Aktiv“ steht. Steht es hier auf „Nur beobachten“, wird nur zum Schein gezählt, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Lastspitzen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ls}.",
         "data": {
           "lastspitzen_stufe": "Stufe"
         },
@@ -609,7 +610,7 @@
       },
       "reserve": {
         "title": "Reserve nachführen",
-        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve für den Notstrom. Das BMS braucht selbst etwas Strom, darum sinkt der Ladestand langsam. Die Funktion senkt die Reserve mit, immer um 1 Punkt, damit der Wechselrichter nicht aus dem Netz nachlädt. Tiefer als die Untergrenze geht sie nie. Lädt PV den Akku wieder über den Startwert, steigt auch die Reserve.\n\nSie pausiert, wenn Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte. Schaltest du sie in der Karte auf „Aus“, kommt die Reserve von vorher zurück.\n\n**Andere Wechselrichter:** Entwickelt und beobachtet an einem Fronius GEN24, an anderen nie getestet. Bei Sungrow, SMA und GoodWe gibt es hier kein „Aktiv“: Ein Sungrow lädt aus dem Netz nach, sobald der Ladestand unter der Reserve liegt – diese Funktion hält die Reserve aber absichtlich knapp darüber. SMA und GoodWe speichern die Reserve dauerhaft im Gerät und sind nicht für laufendes Schreiben gedacht. „Nur beobachten“ schreibt nichts in den Wechselrichter.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Reserve nachführen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_rn}.",
+        "description": "Für den Winter mit wenig PV: Unter dem Startwert hält der Akku eine Reserve für den Notstrom. Das BMS braucht selbst etwas Strom, darum sinkt der Ladestand langsam. Die Funktion senkt die Reserve mit, immer um 1 Punkt, damit der Wechselrichter nicht aus dem Netz nachlädt. Tiefer als die Untergrenze geht sie nie. Lädt PV den Akku wieder über den Startwert, steigt auch die Reserve.\n\nSie pausiert, wenn Laden & Halten, Entlade-Bremse oder Kalibrierhilfe eingreifen oder der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte. Schaltest du sie in der Karte auf „Aus“, kommt die Reserve von vorher zurück.\n\n**Andere Wechselrichter:** Entwickelt und beobachtet an einem Fronius GEN24, an anderen nie getestet. Bei Sungrow, SMA und GoodWe gibt es hier kein „Aktiv“: Ein Sungrow lädt aus dem Netz nach, sobald der Ladestand unter der Reserve liegt – diese Funktion hält die Reserve aber absichtlich knapp über dem Ladestand. SMA und GoodWe speichern die Reserve dauerhaft im Gerät und sind nicht für laufendes Schreiben gedacht. „Nur beobachten“ schreibt nichts in den Wechselrichter.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Reserve nachführen“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_rn}.",
         "data": {
           "reserve_stufe": "Stufe",
           "rn_anderer_wr": "Anderer Wechselrichter: Warnung gelesen"
@@ -643,7 +644,7 @@
               "rn_netzstatus": "Netzstatus (Sensoren)"
             },
             "data_description": {
-              "rn_backup": "Ist einer „an“, folgt die Reserve sofort dem Ladestand (ohne Bestätigungszeit). Leer = die von Laden & Halten.",
+              "rn_backup": "Steht einer auf „Ein“, folgt die Reserve sofort dem Ladestand (ohne Bestätigungszeit). Leer = die von Laden & Halten.",
               "rn_netzstatus": "Steht einer auf off_grid oder off_grid_operating, folgt die Reserve sofort dem Ladestand. Leer = die von Laden & Halten."
             }
           },
@@ -683,7 +684,7 @@
               "ws_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
-              "ws_zelle_min": "Ungültige Werte zählen nie. Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
+              "ws_zelle_min": "Ungültige Werte zählen nie. Leer = die der Entlade-Bremse (sonst die Kennzahl „Tiefste Zellspannung“).",
               "ws_soc": "Leer = der aus der Akku-Steuerung.",
               "ws_reserve": "Nur gelesen: Die Winter-Schonung startet nur, solange sie lesbar ist (Laden & Halten stellt sie). Leer = die von Laden & Halten.",
               "ws_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
@@ -698,7 +699,7 @@
               "ws_netzstatus": "Netzstatus (Sensoren)"
             },
             "data_description": {
-              "ws_backup": "Ist einer „an“, setzt die Winter-Schonung aus. Leer = die von Laden & Halten.",
+              "ws_backup": "Steht einer auf „Ein“, setzt die Winter-Schonung aus. Leer = die von Laden & Halten.",
               "ws_netzstatus": "Steht einer auf off_grid oder off_grid_operating, setzt sie aus. Leer = die von Laden & Halten."
             }
           },
@@ -712,10 +713,10 @@
               "ws_halten": "Danach halten"
             },
             "data_description": {
-              "ws_spannung": "Ruhespannung der tiefsten Zelle, ab der gezählt wird (2,90 bis 3,20 V).",
+              "ws_spannung": "Gezählt wird, wenn die Ruhespannung der tiefsten Zelle unter diesem Wert liegt (2,90 bis 3,20 V).",
               "ws_max_soc": "Darüber wird nicht gezählt – dann ist der Akku nicht „fast leer“.",
               "ws_stunden": "Geprüft alle 5 Minuten.",
-              "ws_ziel": "In 5-%-Schritten wie der Helfer „Ziel-Ladestand“.",
+              "ws_ziel": "In 5-%-Schritten wie „Ziel-Ladestand“ in der Karte.",
               "ws_halten": "So lange hält Laden & Halten das Ziel; PV darf weiter darüber laden."
             }
           }
@@ -723,7 +724,7 @@
       },
       "kalibrierhilfe": {
         "title": "Kalibrierhilfe",
-        "description": "Hilft dem BMS, seinen Ladestand genauer nachzustellen. Dafür muss die tiefste Zelle langsam durch bestimmte Spannungen laufen. Nachts und bei niedrigem Ladestand begrenzt die Kalibrierhilfe darum das Entladen auf einen kleinen Strom. Den Rest des Verbrauchs deckt so lange das Netz.\n\nNach mindestens 2 Stunden und tief genug entladener Zelle ist ein Durchgang fertig. Danach macht sie einige Tage Pause. Sie löst auch am Ende des Zeitfensters, beim Laden, während Laden & Halten und wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Kalibrierhilfe“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_kh}.",
+        "description": "Hilft dem BMS, seinen Ladestand genauer nachzustellen. Dafür muss die tiefste Zelle langsam durch bestimmte Spannungen laufen. Nachts und bei niedrigem Ladestand begrenzt die Kalibrierhilfe darum das Entladen auf einen kleinen Strom. Den Rest des Verbrauchs deckt so lange das Netz.\n\nNach mindestens 2 Stunden und tief genug entladener Zelle ist ein Durchgang fertig. Danach macht sie einige Tage Pause. Sie löst die Begrenzung auch am Ende des Zeitfensters, beim Laden, während Laden & Halten und wenn der Akku-Modus nicht auf „Automatik“ steht.\n\n**Vorher einrichten:** „Akku-Steuerung“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Kalibrierhilfe“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_kh}.",
         "data": {
           "kalib_stufe": "Stufe"
         },
@@ -742,7 +743,7 @@
             },
             "data_description": {
               "kh_leistung": "Positiv = Entladen. Leer = sensor.byd_power.",
-              "kh_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
+              "kh_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „Tiefste Zellspannung“).",
               "kh_spannung": "Daraus und aus den Türmen rechnet sie die Grenze in Watt. Leer = sensor.byd_battery_voltage.",
               "kh_tuerme": "Leer = der Sensor „Towers“ von byd_hvs, auch mit Seriennummer in der ID.",
               "kh_entladegrenze": "Zahl-Entität von fronius_modbus, die das Entladen begrenzt (W). Beim Lösen kommt sie auf „Freigabe beim Lösen“ zurück.",
@@ -761,13 +762,13 @@
               "kh_stopp": "Durchgang fertig unter",
               "kh_tage": "Pause danach",
               "kh_freigabe": "Freigabe beim Lösen",
-              "kh_opt_grenze": "Option „Entladebegrenzung“ im Steuermodus",
+              "kh_opt_grenze": "Option „Entladebegrenzung“ im Speicher-Steuermodus",
               "kh_skript": "Skript nach dem Lösen (freiwillig)"
             },
             "data_description": {
               "kh_start": "Sie greift nur zwischen diesen Uhrzeiten ein.",
               "kh_strom": "Grenze = Strom × Türme × Akkuspannung.",
-              "kh_stopp": "Tiefste Zelle, ab der der Durchgang (nach mindestens 2 Stunden) vollständig ist.",
+              "kh_stopp": "Der Durchgang ist fertig, wenn die tiefste Zelle unter diesem Wert liegt (frühestens nach 2 Stunden).",
               "kh_tage": "Frühestens so viele Tage nach dem letzten vollständigen Durchgang hilft sie wieder.",
               "kh_freigabe": "Auf diesen Wert stellt sie die Entladebegrenzung beim Lösen zurück. Liegt der Höchstwert der Zahl darunter (kleinere Akkus), nimmt 2.0 den Höchstwert.",
               "kh_opt_grenze": "Wert des Speicher-Steuermodus, mit dem fronius_modbus das Entladen begrenzt.",
@@ -778,7 +779,7 @@
       },
       "ausgleich": {
         "title": "Ausgleichs-Halten",
-        "description": "Gibt dem BMS Zeit, die Zellen anzugleichen. Ein Durchgang dauert eine Nacht: aus dem Netz bis zum oberen Ziel laden, dann in das Fenster entladen, in dem das BMS ausgleicht, und dort bis zur Endzeit halten. Ist die Spreizung klein genug, endet er früher.\n\nEr bricht ab bei zu hoher oder zu tiefer Zelle, zu hohem Ladestand, Stromausfall, Entladesperre, anderem Akku-Modus oder wenn das obere Ziel nicht erreicht wird. Änderst du etwas von Hand, hält er sich heraus. Danach steht das Ziel wie vorher und die Karte auf „Beobachten“. Für den nächsten Durchgang wählst du dort wieder „Aktiv“.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Ausgleichs-Halten“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ag}.",
+        "description": "Gibt dem BMS Zeit, die Zellen anzugleichen. Ein Durchgang dauert eine Nacht: aus dem Netz bis zum oberen Ziel laden, dann in das Fenster entladen, in dem das BMS ausgleicht, und dort bis zur Endzeit halten. Ist die Spreizung klein genug, endet er früher.\n\nEr bricht ab bei zu hoher oder zu tiefer Zelle, zu hohem Ladestand, Stromausfall, Entladesperre, anderem Akku-Modus oder wenn das obere Ziel nicht erreicht wird. Änderst du etwas von Hand, hält er sich heraus. Nach dem Durchgang steht das Ziel wie vorher und die Karte auf „Beobachten“. Für den nächsten Durchgang wählst du dort wieder „Aktiv“.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte (Aus / Beobachten / Aktiv). Geschaltet wird nur, wenn beide auf „Aktiv“ stehen. Steht einer auf „Beobachten“, zeigt das Logbuch, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Ausgleichs-Halten“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_ag}.",
         "data": {
           "ausgleich_stufe": "Stufe"
         },
@@ -795,9 +796,9 @@
               "ag_merker": "Merker „Ausgleichs-Halten“ (intern)"
             },
             "data_description": {
-              "ag_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „tiefste Zellspannung“).",
-              "ag_zelle_max": "Leer = die der Lade-Bremse (sonst die Kennzahl „höchste Zellspannung“).",
-              "ag_spreizung": "Leer = die Kennzahl „Zellspreizung“.",
+              "ag_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „Tiefste Zellspannung“).",
+              "ag_zelle_max": "Leer = die der Lade-Bremse (sonst die Kennzahl „Höchste Zellspannung“).",
+              "ag_spreizung": "Leer = die Kennzahl „Zellen-Spreizung“.",
               "ag_soc": "Leer = der aus der Akku-Steuerung.",
               "ag_reserve": "Nur gelesen. Leer = die von Laden & Halten.",
               "ag_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
@@ -811,7 +812,7 @@
               "ag_netzstatus": "Netzstatus (Sensoren)"
             },
             "data_description": {
-              "ag_backup": "Ist einer „an“, bricht es ab. Leer = die von Laden & Halten.",
+              "ag_backup": "Steht einer auf „Ein“, bricht es ab. Leer = die von Laden & Halten.",
               "ag_netzstatus": "Steht einer auf off_grid oder off_grid_operating, bricht es ab. Leer = die von Laden & Halten."
             }
           },
@@ -874,7 +875,7 @@
             },
             "data_description": {
               "wb_merker": "Interner Speicher: zählt die Woche mit. Leer = der Helfer, den die Karte anlegt.",
-              "wb_kal": "Jede Änderung zählt als eine Kalibrierung. Leer = der Sensor „letzte Kalibrierung (BMS)“ dieser Integration.",
+              "wb_kal": "Jede Änderung zählt als eine Kalibrierung. Leer = der Sensor „BMS letzte Kalibrierung“ dieser Integration.",
               "wb_stufen": "Welche Funktionen im Bericht stehen. Leer = alle aus der Karte. Eigene Einträge nur hinten anfügen, sonst stimmt die Zählung der laufenden Woche nicht.",
               "wb_pv": "Unter 50 W gilt wie Nacht: dann zählt ein steigender Ladestand als Nachladen durch den Wechselrichter. Leer = nur die Sonne.",
               "wb_preis": "…/kWh oder …/MWh. Leer = keine Kosten im Bericht."
@@ -902,7 +903,7 @@
       },
       "wechselrichter": {
         "title": "Wechselrichter",
-        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test, nur lesen):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Es schreibt nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht (einzige Ausnahme: die Gerätetests für SMA und Kostal, Stufe 4, jeweils im eigenen Dialog und nur, wenn du sie startest). Kostal und SMA, Teststufe 3: 2.0 legt dazu Steuer-Entitäten an, die nichts schreiben; in der „Akku-Steuerung“ mit „Nur beobachten“ eingetragen, zeigt das Logbuch, welche Register 2.0 schreiben würde. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
+        "description": "Für **Fronius** bleibt alles wie bisher.\n\n**SMA, Kostal oder Sungrow (Test):** 2.0 liest über Modbus TCP Ladestand und Leistungen und macht einmal eine Lese-Probe. **Von sich aus schreibt es nichts** an den Wechselrichter, und die Steuer-Funktionen von 2.0 ändern sich dadurch nicht (einzige Ausnahme: Gerätetest und Steuern für SMA und Kostal, jeweils im eigenen Dialog und nur, wenn du es dort erlaubst). Einen Sungrow kann 2.0 nur lesen. Für SMA und Kostal legt 2.0 dazu Steuer-Entitäten an. Trägst du sie in der „Akku-Steuerung“ mit „Nur beobachten“ ein, zeigt das Logbuch, welche Register 2.0 schreiben würde. Nach einem Wechsel von Hersteller oder Adresse musst du das Steuern neu erlauben. Modbus TCP muss am Wechselrichter an sein (SMA: Installateur-Zugang; Kostal: im Web-Portal „Modbus / SunSpec (TCP)“; Sungrow: am besten der LAN-Anschluss des Wechselrichters). Fragt schon ein anderes Programm den Wechselrichter über Modbus ab, kann das stören.\n\nNach dem Speichern lädt 2.0 neu. Das Ergebnis steht im Sensor **„…-Lese-Probe“** des Herstellers (Attribute). Wiederholen mit dem Knopf **„…-Lese-Probe starten“**.",
         "data": {
           "wr_typ": "Wechselrichter",
           "wr_host": "Adresse (IP oder Name)",
@@ -915,53 +916,73 @@
           "wr_geraet": "SMA: meist 3. Kostal: meist 71. Sungrow: meist 1. Stehen hier die Werte eines anderen Herstellers, nimmt 2.0 beim Speichern die passenden."
         }
       },
+      "wr_steuern": {
+        "title": "{wr} steuern",
+        "description": "**Das Steuern ist neu und noch wenig erprobt.** Mit den Häkchen darf 2.0 selbst an den {wr} schreiben, aber nur Befehle, die der Gerätetest an genau diesem Gerät gezeigt hat.\n\n**Mit allen Häkchen darf 2.0:** {belegt}\n\n**Höchste Leistung:** {hoechstens}\n\n**Das fehlt noch:**\n\n{fehlt}\n\nDie Modi „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ gibt es hier noch nicht.\n\n**Danach:** Von Hand steuerst du mit der Auswahl „{wr} Speicher-Steuermodus“. Stell dafür die Akku-Steuerung auf „Nur beobachten“. Auf „Aktiv“ prüft sie alle 5 Minuten und beendet so ein Laden oder Entladen wieder. Soll die Akku-Steuerung selbst an den {wr} schreiben, stell im Dialog „Akku-Steuerung“ die Stufe auf „Aktiv“. Sobald du die ersten beiden Häkchen setzt oder herausnimmst, geht sie von „Aktiv“ auf „Nur beobachten“ zurück. Laden & Halten, Zeitplan, Vollladen und die anderen Funktionen schreiben vorerst nichts an den {wr}.\n\n**Sofort aufhören:** Knopf „{wr}-Steuerung sofort beenden“. Was 2.0 gerade tut, zeigt der Sensor „{wr}-Steuerung“.",
+        "data": {
+          "wr_steuern_erlaubt": "2.0 darf diesen Akku steuern",
+          "wr_steuern_allein": "Nichts anderes steuert den Akku",
+          "wr_steuern_netz": "Netzladen und Entladen ins Netz sind bei mir erlaubt"
+        },
+        "data_description": {
+          "wr_steuern_erlaubt": "Geht nur zusammen mit dem nächsten Häkchen. Ohne die beiden steuert 2.0 nicht, alles andere läuft wie bisher.",
+          "wr_steuern_allein": "Aus sind zum Beispiel evcc, eigene Automationen, andere Modbus-Programme und das prognosebasierte Laden im Sunny Home Manager.",
+          "wr_steuern_netz": "Frag im Zweifel deinen Installateur. Ohne das Häkchen darf 2.0 nur Laden oder Entladen sperren."
+        }
+      },
       "kostal_geraetetest": {
         "title": "Kostal-Gerätetest (Stufe 4)",
-        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den Kostal: je Schritt höchstens **500 W**, nur die Register 1034 (Sollwert Akku-Leistung), 1038 und 1040 (Lade- und Entladegrenze) – nie den Mindest-Ladestand (1042) oder Einstellungen. Schritte: Laden sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die Akku-Leistung (582) und schreibt ein Protokoll. Die Akku-Steuerung bleibt bei „Nur beobachten“.\n\n**Vor dem Test:** Am Kostal muss die Batteriesteuerung auf „Extern über Protokoll (Modbus TCP)“ stehen (Installateur-Zugang im Web-Portal). Trag die dort eingestellte **Wartezeit** der externen Steuerung ein („Timeout ext. Batteriesteuerung [s]“ direkt darunter, z. B. 180 s): Danach übernimmt der Kostal wieder selbst. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die Kostal-Integration).\n\n**Start:** zuerst **„Kostal-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„Kostal-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und bestätigter Wortfolge. **„Kostal-Gerätetest abbrechen“** hört sofort auf zu schreiben. Das Ergebnis steht im Sensor **„Kostal-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Erlauben“ wieder herausnehmen.",
+        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den Kostal: je Schritt höchstens **500 W** (Teil 2 lädt mit eigenem Häkchen auch mit 1500 und 3000 W), nur die Register 1034 (Sollwert Akku-Leistung), 1038 und 1040 (Lade- und Entladegrenze) – nie den Mindest-Ladestand (1042) oder Einstellungen. Schritte: Laden sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die Akku-Leistung (582) und schreibt ein Protokoll. Die Akku-Steuerung muss dabei auf „Nur beobachten“ oder „Aus“ stehen.\n\n**Vor dem Test:** Am Kostal muss die Batteriesteuerung auf „Extern über Protokoll (Modbus TCP)“ stehen (Installateur-Zugang im Web-Portal). Trag die dort eingestellte **Wartezeit** der externen Steuerung ein („Timeout ext. Batteriesteuerung [s]“ direkt darunter, z. B. 180 s): Danach übernimmt der Kostal wieder selbst. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die Kostal-Integration).\n\n**Start:** zuerst **„Kostal-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„Kostal-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und nur, wenn die Lese-Probe die Wortfolge bestätigt hat. **„Kostal-Gerätetest abbrechen“** hört sofort auf zu schreiben. Das Ergebnis steht im Sensor **„Kostal-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen.\n\n**Teil 2** ist ein eigener Lauf mit dem Knopf **„Kostal-Gerätetest Teil 2 starten“**. Er prüft, was beim Wechsel von einem Befehl zum nächsten geschieht, zum Beispiel wenn auf Netzladen gleich eine Entladesperre folgt. Mit 120 s je Schritt und 180 s Wartezeit dauert er höchstens rund 35 Minuten. Auch er startet nur bei 30–80 % Ladestand, und es müssen mindestens **{soc_min} %** sein. Er braucht „Netzladen ist bei mir erlaubt“ und einen Akku, der schon vorher mit mindestens 800 W entlädt: Starte ihn abends ohne Sonne und schalte einen Verbraucher mit mindestens 1 kW ein.\n\n2.0 merkt sich die Ergebnisse für genau diesen Wechselrichter. Steuern darf es später nur, was hier belegt ist (Dialog „Kostal steuern“). Ändern sich Firmware, UI-Version oder Adresse, löscht es sie, und der Test ist noch einmal nötig.",
         "data": {
           "kt_erlaubt": "Gerätetest erlauben",
           "kt_bestaetigt": "Ich bin beim Test dabei, und nichts anderes steuert den Akku",
+          "kt_ui": "Version der Oberfläche (UI) aus dem Web-Portal",
           "kt_wartezeit": "Wartezeit der externen Steuerung (Web-Portal: „Timeout ext. Batteriesteuerung [s]“)",
           "kt_netzladen": "Netzladen ist bei mir erlaubt",
+          "kt_hoch": "Netzladen mit 1500 und 3000 W ist bei mir erlaubt (nur Teil 2)",
           "kt_schritt": "Dauer je Schritt"
         },
         "data_description": {
-          "kt_wartezeit": "Wie im Kostal-Web-Portal eingestellt (Sekunden, mindestens 30: 2.0 schreibt alle 10 s neu). Nach dem letzten Schreiben wartet 2.0 so lange plus 60 s und prüft dann, ob der Kostal wieder selbst regelt.",
-          "kt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
-          "kt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
+          "kt_ui": "Zum Beispiel 01.30.12092. Die Ergebnisse gelten nur für diese Version. Nach einem Update hier die neue eintragen.",
+          "kt_wartezeit": "Wie im Kostal-Web-Portal eingestellt (Sekunden, mindestens 30: 2.0 schreibt alle 10 s neu). Für Teil 2 und zum Steuern mindestens 60 s. Nach dem letzten Schreiben wartet 2.0 so lange plus 60 s und prüft dann, ob der Kostal wieder selbst regelt.",
+          "kt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus, und Teil 2 startet nicht.",
+          "kt_hoch": "Ohne Häkchen lässt 2.0 diese beiden Schritte aus.",
+          "kt_schritt": "Vorgabe 120 s, für Teil 2 und zum Steuern mindestens 60 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts. Unter 60 s merkt es sich aus Teil 1 weniger."
         }
       },
       "sma_geraetetest": {
         "title": "SMA-Gerätetest (Stufe 4)",
-        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den SMA und erzwingt dabei höchstens **500 W**. Es schreibt nur die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801), nie den Sollwert (40149/40151), die Reserve oder andere Einstellungen. Schritte: Automatik mit offenen Grenzen, Entladen sperren, Laden sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf Automatik, Rückfall ohne Schreiben. 2.0 misst dabei die Akku-Leistung (31393/31395) und schreibt ein Protokoll. Die Akku-Steuerung bleibt bei „Nur beobachten“.\n\n**Vor dem Test:** Schalte alles aus, was selbst an den Wechselrichter schreibt: eigene Automationen, ein anderes Modbus-Programm und das prognosebasierte Laden im Sunny Home Manager. Am klarsten wird das Ergebnis, wenn der Akku mit rund 1 kW entlädt, z. B. abends mit einem Heizlüfter.\n\n**Start:** zuerst **„SMA-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„SMA-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und dauert mit der Vorgabe höchstens rund 22 Minuten. **„SMA-Gerätetest abbrechen“** hört sofort auf. Das Ergebnis steht im Sensor **„SMA-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Erlauben“ wieder herausnehmen und deine Automationen einschalten.",
+        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den SMA und erzwingt dabei höchstens **500 W** (Teil 2 lädt mit eigenem Häkchen auch mit 1500 und 3000 W). Es schreibt nur die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801), nie den Sollwert (40149/40151), die Reserve oder andere Einstellungen. Schritte: Automatik mit offenen Grenzen, Entladen sperren, Laden sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf Automatik, Rückfall ohne Schreiben. 2.0 misst dabei die Akku-Leistung (31393/31395) und schreibt ein Protokoll. Die Akku-Steuerung muss dabei auf „Nur beobachten“ oder „Aus“ stehen.\n\n**Vor dem Test:** Schalte alles aus, was selbst an den Wechselrichter schreibt: eigene Automationen, ein anderes Modbus-Programm und das prognosebasierte Laden im Sunny Home Manager. Am klarsten wird das Ergebnis, wenn der Akku mit rund 1 kW entlädt, z. B. abends mit einem Heizlüfter.\n\n**Start:** zuerst **„SMA-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„SMA-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und dauert mit der Vorgabe höchstens rund 22 Minuten. **„SMA-Gerätetest abbrechen“** hört sofort auf. Das Ergebnis steht im Sensor **„SMA-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen und deine Automationen einschalten.\n\n**Teil 2** ist ein eigener Lauf mit dem Knopf **„SMA-Gerätetest Teil 2 starten“**. Er prüft, ob der Wechselrichter auch mitten im Netzladen und Entladen von selbst wieder regelt, wenn 2.0 nichts mehr schreibt. Mit den Vorgaben dauert er höchstens rund 27 Minuten. Er braucht „Netzladen ist bei mir erlaubt“ und einen Akku, der schon vorher mit mindestens 800 W entlädt: Starte ihn abends ohne Sonne und schalte einen Verbraucher mit mindestens 1 kW ein.\n\n2.0 merkt sich die Ergebnisse für genau diesen Wechselrichter. Steuern darf es später nur, was hier belegt ist (Dialog „SMA steuern“). Ändern sich Firmware oder Adresse, löscht es sie, und der Test ist noch einmal nötig.",
         "data": {
           "smt_erlaubt": "Gerätetest erlauben",
           "smt_bestaetigt": "Ich bin beim Test dabei, und nichts anderes schreibt an den Wechselrichter",
           "smt_netzladen": "Netzladen ist bei mir erlaubt",
+          "smt_hoch": "Netzladen mit 1500 und 3000 W ist bei mir erlaubt (nur Teil 2)",
           "smt_entladen": "Entladen mit 500 W ist bei mir erlaubt, auch ins Netz",
           "smt_rueckfall": "Rückfallzeit des Wechselrichters",
           "smt_schritt": "Dauer je Schritt"
         },
         "data_description": {
           "smt_bestaetigt": "Eigene Schreib-Automationen, andere Modbus-Programme und das prognosebasierte Laden im Sunny Home Manager sind aus.",
-          "smt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus.",
-          "smt_entladen": "Braucht das Haus weniger als 500 W, geht der Rest ins Netz. Ohne Häkchen lässt 2.0 den Schritt „Entladen 500 W“ aus.",
-          "smt_rueckfall": "So lange nach dem letzten Schreiben regelt der SMA wieder selbst, bei einem Tester rund 5 Minuten. Der letzte Schritt wartet höchstens so lange plus 2 Minuten und misst die echte Zeit.",
-          "smt_schritt": "Vorgabe 120 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts."
+          "smt_netzladen": "Ohne Häkchen lässt 2.0 den Schritt „Netzladen 500 W“ aus, und Teil 2 startet nicht.",
+          "smt_hoch": "Ohne Häkchen lässt 2.0 diese beiden Schritte aus.",
+          "smt_entladen": "Braucht das Haus weniger als 500 W, geht der Rest ins Netz. Ohne Häkchen lässt 2.0 das Entladen in beiden Teilen aus.",
+          "smt_rueckfall": "So lange nach dem letzten Schreiben regelt der SMA wieder selbst, bei einem Tester rund 5 Minuten. Der letzte Schritt von Teil 1 und zwei Schritte von Teil 2 warten höchstens so lange plus 2 Minuten und messen die echte Zeit.",
+          "smt_schritt": "Vorgabe 120 s, für Teil 2 und zum Steuern mindestens 60 s. 2.0 schreibt alle 10 s neu und bewertet die zweite Hälfte jedes Schritts. Unter 60 s merkt es sich aus Teil 1 weniger."
         }
       }
     },
     "error": {
       "too_low": "Mindestens 10 s (oder 0 = aus).",
       "energy_both": "Beide Zähler wählen (geladen und entladen, zwei verschiedene Sensoren) – oder keinen.",
-      "energy_bad": "Die Zähler passen nicht zum BMS (letzte {tage} Tage: geladen {ein}, entladen {eout}; in der Gegenrichtung gezählt {falsch}). Erwartet etwa 1,0–1,1 und höchstens 0,3 – vertauscht oder falscher Sensor?",
+      "energy_bad": "Die Zähler passen nicht zum BMS. Verhältnis Zähler zu BMS (geprüfte Tage: {tage}): geladen {ein}, entladen {eout}, in der Gegenrichtung {falsch}. Erwartet: etwa 1,0–1,1, in der Gegenrichtung höchstens 0,3. Vertauscht oder falscher Sensor?",
       "energy_error": "Zähler nicht prüfbar: {fehler}",
       "logs_bad": "Tageslogs nicht möglich: {fehler}",
       "logs_pfad": "Tageslogs: Bitte einen vollständigen Pfad eintippen, der mit / beginnt – z. B. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: Pfad im Container) oder /config/byd_hvs_logger/tage.",
       "logs_nur_hvs": "Tageslogs nicht möglich: Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
       "logs_tuerme": "Tageslogs nicht möglich: Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
       "adresse_bad": "Nur die IP-Adresse oder den Namen des Akkus eintragen, zum Beispiel 192.168.16.254 – ohne http:// und ohne Port.",
-      "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
+      "steuer_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es Speicher-Steuermodus, Netz-Lade- und Entladeleistung und Ladestand (und die Helfer).",
       "halten_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht es die Notstromreserve, „Halten bis“ und die gemerkte Notstromreserve – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand, Ladestand und den Schalter „Laden & Halten“.",
       "ladesperre_unvollstaendig": "Für „Nur beobachten“ und „Aktiv“ braucht die Ladesperre ihren Merker und den Ziel-Ladestand vor dem Start, in diesem Dialog den Schalter „Ladesperre“ – und im Dialog „Akku-Steuerung“ den Speicher-Steuermodus, Akku-Modus, Ziel-Ladestand und den Schalter „Laden & Halten“.",
       "lade_bremse_unvollstaendig": "Lade-Bremse: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
@@ -971,23 +992,27 @@
       "zeitplan_unvollstaendig": "Zeitplan: Eine Entität fehlt – nötig sind die Helfer, im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, Ladestand und der Schalter „Laden & Halten“ und in „Laden & Halten“ „Halten bis“, die gemerkte Reserve und die Notstromreserve.",
       "netzziel_unvollstaendig": "Netzziel: Eine Entität fehlt – nötig sind Eigenverbrauchs-Optimierung, Ziel-Einspeisung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus, Ladestand, Akku-Modus und der Schalter „Laden & Halten“.",
       "lastspitzen_unvollstaendig": "Lastspitzen: Eine Entität fehlt – nötig sind Zähler Netzbezug, Netzleistung und die Helfer, dazu im Dialog „Akku-Steuerung“ Speicher-Steuermodus und Netz-Ladeleistung.",
-      "reserve_unvollstaendig": "Reserve nachführen: Eine Entität fehlt – nötig sind Notstromreserve, Ladestand und die Helfer, dazu im Dialog „Akku-Steuerung“ der Akku-Modus und in „Laden & Halten“ die Reserve von vorher.",
-      "winter_unvollstaendig": "Winter-Schonung: Eine Entität fehlt – nötig sind tiefste Zelle, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel und „Laden & Halten“, in „Laden & Halten“ „Halten bis“ und die Reserve von vorher und in „Bremsen“ der Merker der Kalibrierhilfe.",
-      "kalib_unvollstaendig": "Kalibrierhilfe: Eine Entität fehlt – nötig sind Akku-Leistung, tiefste Zelle, Akkuspannung, Türme, Entladebegrenzung und die Helfer Stufe und zuletzt, dazu im Dialog „Akku-Steuerung“ Ladestand und Speicher-Steuermodus und in „Bremsen“ der Merker der Kalibrierhilfe.",
+      "reserve_unvollstaendig": "Reserve nachführen: Eine Entität fehlt – nötig sind Notstromreserve, Ladestand und die Helfer, dazu im Dialog „Akku-Steuerung“ der Akku-Modus und in „Laden & Halten“ die gemerkte Notstromreserve.",
+      "winter_unvollstaendig": "Winter-Schonung: Eine Entität fehlt – nötig sind tiefste Zelle, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel und „Laden & Halten“, in „Laden & Halten“ „Halten bis“ und die gemerkte Notstromreserve und in „Bremsen“ der Merker der Kalibrierhilfe.",
+      "kalib_unvollstaendig": "Kalibrierhilfe: Eine Entität fehlt – nötig sind Akku-Leistung, tiefste Zelle, Akkuspannung, Türme, Entladebegrenzung, „Schalter in der Karte (Helfer)“ und „Zuletzt vollständig (Helfer)“, dazu im Dialog „Akku-Steuerung“ Ladestand und Speicher-Steuermodus und in „Bremsen“ der Merker der Kalibrierhilfe.",
       "ausgleich_unvollstaendig": "Ausgleichs-Halten: Eine Entität fehlt – nötig sind Zellen, Spreizung, Ladestand, Notstromreserve und die Helfer, dazu im Dialog „Akku-Steuerung“ Akku-Modus, Ziel, „Laden & Halten“ und dessen Merker für die Entladesperre, in „Laden & Halten“ „Halten bis“ und in „Bremsen“ der Merker der Kalibrierhilfe.",
       "knoepfe_unvollstaendig": "Knöpfe in Meldungen: Eine Entität fehlt – nötig sind im Dialog „Akku-Steuerung“ der Schalter „Laden & Halten“ und in „Vollladen“ der Helfer „aussetzen bis“.",
       "woche_unvollstaendig": "Wochenbericht: Eine Entität fehlt – nötig sind der Merker und im Dialog „Akku-Steuerung“ Akku-Modus und Ladestand.",
       "lade_grenze_unvollstaendig": "Lade-Grenze: Es fehlt eine Entität – nötig sind die PV-Ladebegrenzung und die Akku-Leistung (Abschnitt Lade-Bremse) und im Dialog „Akku-Steuerung“ der Speicher-Steuermodus.",
-      "preisladen_unvollstaendig": "Für „Beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
+      "preisladen_unvollstaendig": "Für „Nur beobachten“ oder „Aktiv“ fehlen der Strompreis-Sensor, eine PV-Prognose oder Entitäten aus den Dialogen „Akku-Steuerung“ und „Laden & Halten“.",
       "reserve_einheit": "Reserve nachführen: Die Notstromreserve muss eine Zahl in % sein.",
       "reserve_wr_gefahr": "Reserve nachführen: Die Notstromreserve gehört zu {wr}. Dort ist „Aktiv“ nicht möglich (siehe „Andere Wechselrichter“ oben). „Nur beobachten“ geht.",
       "reserve_anderer_wr": "Reserve nachführen: Die Notstromreserve kommt nicht von fronius_modbus. Für „Aktiv“ die Warnung „Andere Wechselrichter“ lesen und „Anderer Wechselrichter: Warnung gelesen“ einschalten.",
       "wr_host": "Für SMA, Kostal oder Sungrow eine gültige Adresse eintragen (IP-Adresse oder Name im Netz).",
       "steuer_fremd": "Von den Entitäten von 2.0 passen hier nur die Steuer-Entitäten von Kostal oder SMA, jede in ihrer Rolle.",
-      "steuer_trocken_aktiv": "Mit den Steuer-Entitäten von Kostal oder SMA geht vorerst nur „Nur beobachten“ (Teststufe 3: 2.0 schreibt nichts an den Wechselrichter).",
+      "steuer_trocken_aktiv": "„Aktiv“ geht hier nicht. {gruende}",
+      "steuer_gemischt": "„Aktiv“ geht nur, wenn Speicher-Steuermodus, Netz-Ladeleistung und Netz-Entladeleistung alle drei von 2.0 sind.",
+      "beide_haekchen": "Setze beide Häkchen oder keines: „2.0 darf diesen Akku steuern“ und „Nichts anderes steuert den Akku“.",
+      "wr_steuern_nur": "Steuern kann 2.0 nur einen Kostal oder SMA mit Adresse (Dialog „Wechselrichter“).",
       "kt_nicht_kostal": "Der Gerätetest geht nur mit einem Kostal mit Adresse (Dialog „Wechselrichter“).",
       "kt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes den Akku steuert.",
       "kt_wartezeit": "Bitte die Wartezeit der externen Steuerung aus dem Web-Portal eintragen.",
+      "kt_ui": "Bitte die Version der Oberfläche (UI) aus dem Web-Portal eintragen: mindestens eine Ziffer, höchstens 40 Zeichen.",
       "smt_nicht_sma": "Der Gerätetest geht nur mit einem SMA mit Adresse (Dialog „Wechselrichter“).",
       "smt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes an den Wechselrichter schreibt."
     }
@@ -995,11 +1020,11 @@
   "issues": {
     "byd_fehlt": {
       "title": "byd_hvs ist nicht eingerichtet",
-      "description": "Die Karten und diese Integration lesen den Akku über die Integration **byd_hvs**. Sie ist hier nicht eingerichtet oder deaktiviert. Ohne sie gibt es keine Zelldaten, das Tagesarchiv bleibt leer, und die Integration kann das BMS-Log nicht selbst lesen.\n\n**So geht es:** byd_hvs über den Marketplace installieren, Home Assistant neu starten, dann unter Einstellungen → Geräte & Dienste hinzufügen. Dort gleich „Module zusammenfassen“ einschalten. [Anleitung, Schritt 1]({l_schritt2})\n\nDieser Hinweis verschwindet von selbst, sobald byd_hvs eingerichtet ist."
+      "description": "Die Karten und diese Integration lesen den Akku über die Integration **byd_hvs**. Sie ist hier nicht eingerichtet oder deaktiviert. Ohne sie gibt es keine Zelldaten, das Tagesarchiv bleibt leer, und die Integration kann das BMS-Log nicht selbst lesen.\n\n**So geht es:** byd_hvs über den Marketplace installieren, Home Assistant neu starten, dann unter Einstellungen → Geräte & Dienste hinzufügen. Dort gleich „Zelldaten pro Modul aggregieren“ einschalten. [Anleitung, Schritt 1]({l_schritt2})\n\nDieser Hinweis verschwindet von selbst, sobald byd_hvs eingerichtet ist."
     },
     "module_fehlen": {
       "title": "byd_hvs: Modul-Sensoren fehlen",
-      "description": "byd_hvs liefert Werte, aber keine Modul-Sensoren (zum Beispiel `sensor.byd_tower_1_module_1`). Ohne sie zeigt die Karte „Akku-Zellen“ keine Zellen, und das Tagesarchiv bleibt leer.\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → „Konfigurieren“ → **Module zusammenfassen** (aggregate_modules) einschalten. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst, sobald die Sensoren da sind."
+      "description": "byd_hvs liefert Werte, aber keine Modul-Sensoren (zum Beispiel `sensor.byd_tower_1_module_1`). Ohne sie zeigt die Karte „Akku-Zellen“ keine Zellen, und das Tagesarchiv bleibt leer.\n\n**So geht es:** [byd_hvs öffnen]({l_byd}) → „Konfigurieren“ → **Zelldaten pro Modul aggregieren** (aggregate_modules) einschalten. [Mehr dazu in der Anleitung]({l_hilfe})\n\nDieser Hinweis verschwindet von selbst, sobald die Sensoren da sind."
     },
     "balancing_aus": {
       "title": "byd_hvs: Balancing-Sensor ist deaktiviert",
@@ -1007,7 +1032,7 @@
     },
     "adresse_fehlt": {
       "title": "Adresse des Akkus fehlt",
-      "description": "Diese Integration liest das BMS-Log selbst aus dem Akku. Dafür braucht sie seine Adresse, und die steht noch nicht in ihren Einstellungen. Bis dahin wird das BMS-Log nicht gelesen: Das Fenster „BMS-Log“ der Karte und der Sensor „BMS letzte Kalibrierung“ bleiben auf dem alten Stand.\n\n**So geht es:** [BYD HVS/HVM Manager öffnen]({l_eigen}) → „Konfigurieren“ → **Adresse des Akkus** eintragen (dieselbe wie in byd_hvs; ist byd_hvs eingerichtet, steht sie dort schon als Vorschlag) → Dialog bestätigen.\n\nNicht gewünscht? Dann dort „BMS-Log lesen alle (h)“ auf 0 stellen. Dieser Hinweis verschwindet von selbst, sobald die Adresse eingetragen ist."
+      "description": "Diese Integration liest das BMS-Log selbst aus dem Akku. Dafür braucht sie seine Adresse, und die steht noch nicht in ihren Einstellungen. Bis dahin wird das BMS-Log nicht gelesen: Das Fenster „BMS-Log“ der Karte und der Sensor „BMS letzte Kalibrierung“ bleiben auf dem alten Stand.\n\n**So geht es:** [BYD HVS/HVM Manager öffnen]({l_eigen}) → „Konfigurieren“ → „Allgemein“ → **Adresse des Akkus** eintragen (dieselbe wie in byd_hvs; ist byd_hvs eingerichtet, steht sie dort schon als Vorschlag) → Dialog bestätigen.\n\nNicht gewünscht? Dann dort „BMS-Log lesen alle (h)“ auf „aus“ stellen. Dieser Hinweis verschwindet von selbst, sobald die Adresse eingetragen ist."
     },
     "kennzahl_verwaist": {
       "title": "Kennzahl-Sensoren liefern nichts mehr",
@@ -1019,11 +1044,11 @@
     },
     "push_fehlt": {
       "title": "Warnung kam nicht aufs Handy",
-      "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt, hat einen Fehler gemeldet oder nicht geantwortet. Sie steht als Meldung in Home Assistant. Unter Einstellungen → BYD HVS/HVM Manager → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
+      "description": "Die Warnung sollte an {ziel} gehen, aber der Dienst fehlt, hat einen Fehler gemeldet oder nicht geantwortet. Sie steht als Meldung in Home Assistant. Unter Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → Zell- und Frühwarnung ein anderes Ziel wählen, dann mit dem Knopf „Test-Push“ prüfen."
     },
     "warn_doppelt": {
       "title": "Alte Warn-Automation läuft noch",
-      "description": "Die Zellwarnung oder die Frühwarnung von BYD HVS/HVM Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
+      "description": "Die Zellwarnung oder die Frühwarnung von BYD HVS/HVM Manager steht auf „Aktiv“, und diese Automationen sind noch an: {warn_links}. Dann kommt jede Meldung doppelt. Schalte die alten unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst.\n\nAufgeführt sind Automationen aus den Warn-Blueprints von 1.x und für die Zellwarnung Automationen ohne Blueprint, die die Sensoren „Tiefste Zellspannung“ oder „Zellen-Spreizung“ lesen. Ist eine davon keine alte Zellwarnung, ignoriere diesen Hinweis."
     },
     "steuer_doppelt": {
       "title": "Alte Automation „Akku-Steuerung“ läuft noch",
@@ -1147,7 +1172,7 @@
         "step": {
           "confirm": {
             "title": "Alte Fassung entfernen",
-            "description": "BYD HVS/HVM Manager hat alles übernommen. Noch da: alte Einträge {eintraege} (ausgeschaltet), Ordner {ordner}.\n\nNach dem Bestätigen werden beide entfernt. Entitäten, Verlauf, Einstellungen und Tagesarchiv bleiben bei BYD HVS/HVM Manager."
+            "description": "BYD HVS/HVM Manager hat alles übernommen. Noch da – alte Einträge: {eintraege} (ausgeschaltet), Ordner: {ordner}.\n\nNach dem Bestätigen werden beide entfernt. Entitäten, Verlauf, Einstellungen und Tagesarchiv bleiben bei BYD HVS/HVM Manager."
           }
         },
         "abort": {
@@ -1168,11 +1193,23 @@
       "kostal_netz_entladen": {
         "name": "Kostal Netz-Entladeleistung (Test, schreibt nichts)"
       },
+      "kostal_netz_laden_frei": {
+        "name": "Kostal Netz-Ladeleistung"
+      },
+      "kostal_netz_entladen_frei": {
+        "name": "Kostal Netz-Entladeleistung"
+      },
       "sma_netz_laden": {
         "name": "SMA Netz-Ladeleistung (Test, schreibt nichts)"
       },
       "sma_netz_entladen": {
         "name": "SMA Netz-Entladeleistung (Test, schreibt nichts)"
+      },
+      "sma_netz_laden_frei": {
+        "name": "SMA Netz-Ladeleistung"
+      },
+      "sma_netz_entladen_frei": {
+        "name": "SMA Netz-Entladeleistung"
       }
     },
     "select": {
@@ -1224,8 +1261,34 @@
           "block_charging": "Laden sperren"
         }
       },
+      "kostal_steuermodus_frei": {
+        "name": "Kostal Speicher-Steuermodus",
+        "state": {
+          "auto": "Automatik",
+          "pv_charge_limit": "PV-Ladegrenze",
+          "discharge_limit": "Entladegrenze",
+          "charge_and_discharge_limit": "Lade- und Entladegrenze",
+          "charge_from_grid": "Laden aus Netz",
+          "discharge_to_grid": "Entladen ins Netz",
+          "block_discharging": "Entladen sperren",
+          "block_charging": "Laden sperren"
+        }
+      },
       "sma_steuermodus": {
         "name": "SMA Speicher-Steuermodus (Test, schreibt nichts)",
+        "state": {
+          "auto": "Automatik",
+          "pv_charge_limit": "PV-Ladegrenze",
+          "discharge_limit": "Entladegrenze",
+          "charge_and_discharge_limit": "Lade- und Entladegrenze",
+          "charge_from_grid": "Laden aus Netz",
+          "discharge_to_grid": "Entladen ins Netz",
+          "block_discharging": "Entladen sperren",
+          "block_charging": "Laden sperren"
+        }
+      },
+      "sma_steuermodus_frei": {
+        "name": "SMA Speicher-Steuermodus",
         "state": {
           "auto": "Automatik",
           "pv_charge_limit": "PV-Ladegrenze",
@@ -1353,6 +1416,72 @@
           "abgebrochen": "Abgebrochen"
         }
       },
+      "kostal_steuerung": {
+        "name": "Kostal-Steuerung",
+        "state": {
+          "aus": "Aus",
+          "bereit": "Bereit",
+          "steuert": "Steuert",
+          "wartet": "Wartet",
+          "gestoert": "Gestört",
+          "gesperrt": "Gesperrt"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modus",
+            "state": {
+              "auto": "Automatik",
+              "pv_charge_limit": "PV-Ladegrenze",
+              "discharge_limit": "Entladegrenze",
+              "charge_and_discharge_limit": "Lade- und Entladegrenze",
+              "charge_from_grid": "Laden aus Netz",
+              "discharge_to_grid": "Entladen ins Netz",
+              "block_discharging": "Entladen sperren",
+              "block_charging": "Laden sperren"
+            }
+          },
+          "leistung_w": {
+            "name": "Leistung (W)"
+          },
+          "seit": {
+            "name": "Seit"
+          },
+          "grund": {
+            "name": "Grund"
+          },
+          "grund_code": {
+            "name": "Grund (Code)"
+          },
+          "sperre": {
+            "name": "Sperre",
+            "state": {
+              "bis_automatik": "Bis „Automatik“ gewählt ist",
+              "bis_freigabe": "Bis ein Administrator wieder freigibt"
+            }
+          },
+          "gruende": {
+            "name": "Was zum Steuern fehlt"
+          },
+          "gruende_codes": {
+            "name": "Was zum Steuern fehlt (Codes)"
+          },
+          "erlaubt": {
+            "name": "Erlaubt, höchstens (W)"
+          },
+          "gesperrt": {
+            "name": "Gesperrte Befehle"
+          },
+          "gesperrt_codes": {
+            "name": "Gesperrte Befehle (Codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Zuletzt geschrieben"
+          },
+          "register": {
+            "name": "Zuletzt geschriebene Register"
+          }
+        }
+      },
       "sma_geraetetest": {
         "name": "SMA-Gerätetest",
         "state": {
@@ -1360,6 +1489,72 @@
           "laeuft": "Läuft",
           "fertig": "Fertig",
           "abgebrochen": "Abgebrochen"
+        }
+      },
+      "sma_steuerung": {
+        "name": "SMA-Steuerung",
+        "state": {
+          "aus": "Aus",
+          "bereit": "Bereit",
+          "steuert": "Steuert",
+          "wartet": "Wartet",
+          "gestoert": "Gestört",
+          "gesperrt": "Gesperrt"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modus",
+            "state": {
+              "auto": "Automatik",
+              "pv_charge_limit": "PV-Ladegrenze",
+              "discharge_limit": "Entladegrenze",
+              "charge_and_discharge_limit": "Lade- und Entladegrenze",
+              "charge_from_grid": "Laden aus Netz",
+              "discharge_to_grid": "Entladen ins Netz",
+              "block_discharging": "Entladen sperren",
+              "block_charging": "Laden sperren"
+            }
+          },
+          "leistung_w": {
+            "name": "Leistung (W)"
+          },
+          "seit": {
+            "name": "Seit"
+          },
+          "grund": {
+            "name": "Grund"
+          },
+          "grund_code": {
+            "name": "Grund (Code)"
+          },
+          "sperre": {
+            "name": "Sperre",
+            "state": {
+              "bis_automatik": "Bis „Automatik“ gewählt ist",
+              "bis_freigabe": "Bis ein Administrator wieder freigibt"
+            }
+          },
+          "gruende": {
+            "name": "Was zum Steuern fehlt"
+          },
+          "gruende_codes": {
+            "name": "Was zum Steuern fehlt (Codes)"
+          },
+          "erlaubt": {
+            "name": "Erlaubt, höchstens (W)"
+          },
+          "gesperrt": {
+            "name": "Gesperrte Befehle"
+          },
+          "gesperrt_codes": {
+            "name": "Gesperrte Befehle (Codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Zuletzt geschrieben"
+          },
+          "register": {
+            "name": "Zuletzt geschriebene Register"
+          }
         }
       }
     },
@@ -1391,14 +1586,32 @@
       "kostal_geraetetest_start": {
         "name": "Kostal-Gerätetest starten"
       },
+      "kostal_geraetetest_teil2": {
+        "name": "Kostal-Gerätetest Teil 2 starten"
+      },
       "kostal_geraetetest_stopp": {
         "name": "Kostal-Gerätetest abbrechen"
+      },
+      "kostal_steuerung_beenden": {
+        "name": "Kostal-Steuerung sofort beenden"
+      },
+      "kostal_steuerung_freigeben": {
+        "name": "Kostal-Steuerung wieder freigeben"
       },
       "sma_geraetetest_start": {
         "name": "SMA-Gerätetest starten"
       },
+      "sma_geraetetest_teil2": {
+        "name": "SMA-Gerätetest Teil 2 starten"
+      },
       "sma_geraetetest_stopp": {
         "name": "SMA-Gerätetest abbrechen"
+      },
+      "sma_steuerung_beenden": {
+        "name": "SMA-Steuerung sofort beenden"
+      },
+      "sma_steuerung_freigeben": {
+        "name": "SMA-Steuerung wieder freigeben"
       }
     },
     "text": {
@@ -1459,8 +1672,8 @@
     "wr_typ": {
       "options": {
         "fronius": "Fronius (wie bisher)",
-        "sma": "SMA – nur lesen (Test)",
-        "kostal": "Kostal Plenticore – nur lesen (Test)",
+        "sma": "SMA (Test)",
+        "kostal": "Kostal Plenticore (Test)",
         "sungrow": "Sungrow SH-RT/SH-RS – nur lesen (Test)"
       }
     },
@@ -1499,6 +1712,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "Der Gerätetest startet nicht: {gruende}"
+    },
+    "wr_steuern_abgelehnt": {
+      "message": "Nicht angenommen: {grund}"
+    },
+    "wr_steuern_nur_admin": {
+      "message": "Wieder freigeben können die Steuerung nur Administratoren."
     }
   }
 }

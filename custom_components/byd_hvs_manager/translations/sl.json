@@ -1,0 +1,1723 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "Prikazuje vašo baterijo BYD vse do posamezne celice, vas opozarja in jo po želji upravlja. Vrednosti prihajajo iz integracije **byd_hvs**.\n\nPo nastavitvi delujejo kartice, dnevni arhiv in dnevnik BMS. Obvestila na telefon in upravljanje baterije vklopite pozneje pod „Nastavi“.\n\n**Predizdaja:** še ni preizkušena na nobenem pravem sistemu.\n\n**Je vse na mestu?**\n\n{p_byd} byd_hvs je nastavljen  \n{p_werte} byd_hvs pošilja vrednosti  \n{p_module} Senzorji modulov so na voljo („Aggregate cell data per module“ v byd_hvs)  \n{p_balancing} Senzor Balancing je omogočen  \n{p_db} Podatkovna baza Home Assistanta deluje (za dnevni arhiv)\n\n✓ najdeno · ✗ manjka · – še ni mogoče preveriti. Nastavitev lahko nadaljujete tudi z ✗. Home Assistant vas nato opomni pod Nastavitve → Popravila. [Kaj storiti pri ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Interval poizvedovanja (s)",
+          "bmslog_h": "Branje dnevnika BMS vsakih (h)",
+          "akku_adresse": "Naslov baterije",
+          "akku_port": "Port baterije"
+        },
+        "data_description": {
+          "abfrage_s": "Kako pogosto se berejo vrednosti baterije. Privzeto in priporočeno: 30. Mogoče je od 10 do 600 sekund. Interval v samem byd_hvs pustite tovarniško nastavljen (600 s). Pri 0 velja samo interval iz byd_hvs. Pozneje ga lahko spremenite tudi v kartici („⏱ Poizvedovanje“).",
+          "bmslog_h": "Baterija vodi svoj dnevnik dogodkov: polnjenje, izravnava, kalibracija, napake. Priporočeno: vsake 3 h.",
+          "akku_adresse": "Naslov IP ali ime baterije v omrežju, enako kot v byd_hvs. Običajno je že predlagano. Brez naslova integracija ne bere dnevnika BMS. Pozneje ga lahko dodate pod „Nastavi“ → „Splošno“.",
+          "akku_port": "Privzeto 8080."
+        }
+      },
+      "umzug": {
+        "title": "Prevzemi iz 1.x",
+        "description": "Spremljevalna integracija iz 1.x („{titel}“) je onemogočena. BYD HVS/HVM Manager lahko od nje prevzame:\n\n- **Nastavitve:** poizvedovanje, dnevnik BMS, naslov baterije, števci baterije, dnevniške datoteke, viri\n- **Stanje:** kdaj je bil dnevnik BMS nazadnje prebran (da ga ne bere takoj znova), dnevni arhiv\n- **Entitete z istimi ID-ji ({anzahl}):** zgodovina, statistika, nadzorne plošče in avtomatizacije delujejo naprej\n- **Opozorila:** pragovi, prejemnik in povezava iz avtomatizacij „Cell warning“/„Early warning“ iz 1.x (blueprint), če je od vsake natanko ena. Stopnja ostane „Opazuj (ne pošilja ničesar)“ – na „Aktivno“ jo preklopite šele, ko sta stari izklopljeni, sicer vsako obvestilo pride dvakrat.\n\nPotem 1.x ne vklapljajte več, pozneje jo izbrišite pod Naprave in servisi. Dnevni arhiv in datoteke dnevnika BMS ostanejo, kjer so.",
+        "data": {
+          "uebernehmen": "Prevzemi nastavitve, stanje in entitete"
+        },
+        "data_description": {
+          "uebernehmen": "Izklopljeno = nova nastavitev (nove entitete, 1.x obdrži svoje)."
+        }
+      },
+      "umzug2": {
+        "title": "Prehod z integracije „Fronius Battery Manager“",
+        "description": "Do različice 2.0.0b10 se je ta integracija imenovala **{alt}** („{titel}“). Tukaj je še vedno nastavljena. Ko potrdite, BYD HVS/HVM Manager prevzame vse:\n\n- **Nastavitve:** vse funkcije in stopnje, natanko kot doslej\n- **Stanje:** dnevnik BMS, dnevni arhiv, zaostanek po modulih, opozorila\n- **Entitete z istimi ID-ji ({anzahl}):** zgodovina, statistika, nadzorne plošče in avtomatizacije delujejo naprej\n- **Naprava:** območje, ime in avtomatizacije naprave ostanejo\n\nStari vnos se pri tem izklopi, ne izbriše. Dnevni arhiv in datoteke dnevnika BMS ostanejo, kjer so. Nato se pod **Popravila** pojavi obvestilo, s katerim odstranite staro različico."
+      }
+    },
+    "error": {
+      "too_low": "Najmanj 10 s (ali 0 = izklopljeno).",
+      "adresse_bad": "Vpišite samo naslov IP ali ime baterije, na primer 192.168.16.254 – brez http:// in brez porta."
+    },
+    "abort": {
+      "single_instance_allowed": "Je že nastavljeno.",
+      "alt_aktiv": "Spremljevalna integracija iz 1.x (BYD HVS/HVM Logger) še teče. Obe bi brali iz baterije in zapisovali v isto mapo. Najprej onemogočite 1.x – ne brišite je, da lahko BYD HVS/HVM Manager prevzame nastavitve in entitete z istimi ID-ji –, nato dodajte BYD HVS/HVM Manager.",
+      "alt2_laeuft": "Stare različice „Fronius Battery Manager“ ni bilo mogoče ustaviti. Znova zaženite Home Assistant, nato še enkrat dodajte BYD HVS/HVM Manager."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "**Ste tu prvič?** Začnite s točko „Opozorilo za celice in zgodnje opozorilo“. Za upravljanje najprej nastavite „Upravljanje baterije“, nato „Napolni in zadrži“. Vse drugo je neobvezno.",
+        "menu_options": {
+          "allgemein": "Splošno (poizvedovanje, dnevnik BMS, dnevni arhiv)",
+          "warnungen": "Opozorilo za celice in zgodnje opozorilo",
+          "steuerung": "Upravljanje baterije (način, polnjenje iz omrežja)",
+          "laden_halten": "Napolni in zadrži (rezerva za izpad, zapora polnjenja)",
+          "bremsen": "Zavore (zavora polnjenja, zavora praznjenja, meja polnjenja)",
+          "vollladen": "Polno polnjenje (da BMS ostane natančen)",
+          "netzladen_sanft": "Nežno polnjenje iz omrežja (na koncu zniža moč)",
+          "zeitplan": "Urnik (Napolni in zadrži ob izbranih urah)",
+          "preisladen": "Polnjenje iz omrežja po ceni (ponoči v najcenejših urah)",
+          "netzziel": "Cilj za omrežje (rezanje konic in oddaja v omrežje)",
+          "lastspitzen": "Konice odjema (mesečna konica, omejitev polnjenja iz omrežja)",
+          "reserve": "Sledilna rezerva (rezerva za izpad sledi samopraznjenju)",
+          "winter": "Zimska zaščita (šibka celica naj ne ostane dolgo skoraj prazna)",
+          "kalibrierhilfe": "Pomoč pri kalibraciji (natančnejše stanje napolnjenosti v BMS)",
+          "ausgleich": "Zadrževanje za izravnavo (izravnava celic čez noč)",
+          "knoepfe": "Gumbi v obvestilih (končaj ali izpusti na telefonu)",
+          "wochenbericht": "Tedensko poročilo (enkrat na teden: posegi, kalibracije, polnjenje iz omrežja)",
+          "wechselrichter": "Razsmernik (Fronius; drugi proizvajalci – test)",
+          "wr_steuern": "Upravljaj razsmernik {wr} (novo – šele po testu naprave)",
+          "kostal_geraetetest": "Test naprave Kostal (stopnja 4: za kratek čas zapisuje – test)",
+          "sma_geraetetest": "Test naprave SMA (stopnja 4: za kratek čas zapisuje – test)",
+          "aufraeumen": "Pospravljanje po selitvi z 1.x (samo pregled)"
+        }
+      },
+      "allgemein": {
+        "title": "Splošno",
+        "description": "**Je vse na mestu?**\n\n{p_byd} byd_hvs je nastavljen  \n{p_werte} byd_hvs pošilja vrednosti  \n{p_module} Senzorji modulov so na voljo („Aggregate cell data per module“ v byd_hvs)  \n{p_balancing} Senzor Balancing je omogočen  \n{p_db} Podatkovna baza Home Assistanta deluje (za dnevni arhiv)\n\n✓ najdeno · ✗ manjka · – še ni mogoče preveriti. [Kaj storiti pri ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Interval poizvedovanja (s)",
+          "bmslog_h": "Branje dnevnika BMS vsakih (h)",
+          "bmslog_quelle": "Dnevnik BMS bere",
+          "akku_adresse": "Naslov baterije",
+          "akku_port": "Port baterije",
+          "archiv_quelle": "Dnevni arhiv zapisuje",
+          "akku_energie_laden": "Polnjenje baterije – števec energije (razsmernik)",
+          "akku_energie_entladen": "Praznjenje baterije – števec energije (razsmernik)",
+          "tageslogs_ordner": "Dnevniške datoteke – mapa (oblika zapisa BYD-Logger)"
+        },
+        "data_description": {
+          "abfrage_s": "Kako pogosto se berejo vrednosti baterije. Priporočeno: 30. Mogoče je od 10 do 600 sekund. Interval v samem byd_hvs pustite tovarniško nastavljen (600 s), sicer se baterija bere dvojno. Pri 0 velja samo interval iz byd_hvs.",
+          "bmslog_h": "Baterija vodi svoj dnevnik dogodkov: polnjenje, izravnava, kalibracija, napake. Priporočeno: vsake 3 h.",
+          "bmslog_quelle": "Ste tu prvič? Izberite „Integracija“. Za to potrebuje naslov v naslednjem polju. „Skripta iz 1.x“ je samo za selitev: takrat integracija kliče shell_command.byd_bmslog_lesen. Obstoječa podatkovna baza /config/byd_bmslog.db se uporablja naprej.",
+          "akku_adresse": "Naslov IP ali ime baterije v omrežju, enako kot v byd_hvs. Z njim integracija bere dnevnik BMS. Če je polje prazno, je predlagan naslov iz byd_hvs. Shrani se šele, ko potrdite z gumbom „Pošlji“. Če baterija dobi drug naslov, ga spremenite tukaj in v byd_hvs.",
+          "akku_port": "Privzeto 8080.",
+          "archiv_quelle": "Ste tu prvič? Izberite „Integracija“. Vsako noč od 00:20 naprej zapiše prejšnji dan iz podatkovne baze Home Assistanta v arhiv, po ponovnem zagonu pa doda manjkajoče dni iz zadnjih 9 dni. „Skripta iz 1.x“ je samo za selitev: takrat še naprej zapisuje njena avtomatizacija, gumb pa kliče shell_command.akku_archiv.",
+          "akku_energie_laden": "Neobvezno, samo skupaj z naslednjim poljem. Arhiv potem vzame energijo polnjenja in praznjenja iz razsmernika namesto iz BMS. To je natančneje, saj lahko BMS pri majhni obremenitvi javi premajhen tok. Fronius: tukaj „Storage charging lifetime energy“, v naslednjem polju „Storage discharging lifetime energy“, oboje iz fronius_modbus. Vsi dnevi v arhivu se enkrat znova izračunajo. Deluje samo, če arhiv zapisuje integracija.",
+          "akku_energie_entladen": "Števec za energijo praznjenja. Obe polji prazni = energija iz BMS.",
+          "tageslogs_ordner": "Neobvezno, prazno = izklopljeno. Potrebno samo, če želite datoteke v obliki zapisa „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl). Integracija potem vsako noč tja zapiše prejšnji dan z vsemi poizvedbami: LLLLMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log in …_BYD_BMS1_HA.log z dodatnimi vrednostmi. Približno 6 MB na dan, samo za HVS z 1 do 3 stolpi. Vpišite celotno pot, mapa mora obstajati: pri Home Assistant OS npr. omrežna mapa v skupni rabi (/share/…), pri Dockerju podmapa v priklopljenem nosilcu (npr. /media/akkulogs/byd). Deluje tudi /config/byd_hvs_logger/tage, vendar pristane v vsaki varnostni kopiji. Manjkajoči dnevi iz zadnjih 9 dni se zapišejo takoj po shranjevanju. Tuje datoteke se nikoli ne prepišejo. Deluje samo, če arhiv zapisuje integracija."
+        }
+      },
+      "warnungen": {
+        "title": "Opozorilo za celice in zgodnje opozorilo",
+        "description": "**Opozorilo za celice:** javi, če katera celica pade prenizko, če se celice preveč razlikujejo ali če ima BMS napako.\n\n**Zgodnje opozorilo:** enkrat na dan preveri, ali kateri modul slabi ali baterija izgublja zmogljivost.\n\n**Opazuj** ne pošilja ničesar. Senzorji kažejo, kaj bi bilo javljeno. Obvestila pošilja šele **Aktivno**. Potem na strani naprave preizkusite gumb „Testno potisno obvestilo“.\n\n**Samo pri selitvi z 1.x:** Najprej izklopite stari avtomatizaciji „BYD battery – cell warning“ in „– early warning“. Sicer vsako obvestilo pride dvakrat.",
+        "data": {
+          "zellwarnung_stufe": "Opozorilo za celice",
+          "fruehwarnung_stufe": "Zgodnje opozorilo",
+          "warn_ziel": "Obvestilo pošlji na",
+          "warn_link": "Povezava v obvestilu (neobvezno)"
+        },
+        "data_description": {
+          "warn_ziel": "Telefon z aplikacijo Companion (notify.mobile_app_…) ali samo obvestilo v Home Assistantu. Opozorilo je vedno prikazano tudi v Home Assistantu.",
+          "warn_link": "Pot do pogleda nadzorne plošče s kartico baterije, npr. /lovelace/akku."
+        },
+        "sections": {
+          "zellwarnung": {
+            "name": "Pragovi opozorila za celice",
+            "data": {
+              "zell_min_v": "Celica prenizka, če je pod",
+              "zell_min_dauer": "… kako dolgo (minute)",
+              "zell_spreizung_mv": "Razpon prevelik, če je nad",
+              "zell_spreizung_dauer": "… kako dolgo (minute)",
+              "zell_fehler_dauer": "Napaka BMS traja že (minute)",
+              "zell_sperre_h": "Premor med dvema obvestiloma (ure)"
+            },
+            "data_description": {
+              "zell_min_v": "Celice LFP v baterijah BYD se izklopijo pri približno 2,5 V; 2,80 V vas opozori že prej.",
+              "zell_spreizung_mv": "Pod obremenitvijo je razpon ob koncu praznjenja za kratek čas precej večji kot v mirovanju. S 350 mV in 10 minutami v enem mesecu ni bilo nobenega lažnega alarma.",
+              "zell_sperre_h": "Velja za celico in razpon. Napake BMS se javijo vedno."
+            }
+          },
+          "fruehwarnung": {
+            "name": "Pragovi zgodnjega opozorila",
+            "data": {
+              "frueh_modul_mv": "Najšibkejši modul pod (mV)",
+              "frueh_aenderung_mv": "Poslabšanje v 30 dneh za več kot (mV)",
+              "frueh_sprung": "Skok SOC spodaj od (odstotne točke, Ø zadnjih petih)",
+              "frueh_kapazitaet_pct": "Uporabna zmogljivost pod (% nazivne zmogljivosti)",
+              "frueh_zeit": "Čas preverjanja",
+              "frueh_max_tage": "Samo vrednosti zadnjih … dni",
+              "frueh_wiederholen_tage": "Ponovi šele po (dneh)"
+            },
+            "data_description": {
+              "frueh_modul_mv": "0 = ne preverjaj. Zdravi moduli so med −5 in −20 mV.",
+              "frueh_aenderung_mv": "0 = ne preverjaj.",
+              "frueh_sprung": "Če stanje napolnjenosti med praznjenjem skoči, tik preden je baterija prazna, je BMS prej napačno štel. 0 = ne preverjaj.",
+              "frueh_kapazitaet_pct": "0 = ne preverjaj.",
+              "frueh_zeit": "Dnevni arhiv se zapisuje ponoči (00:20) – preverjanje nastavite po tem času."
+            }
+          }
+        }
+      },
+      "steuerung": {
+        "title": "Upravljanje baterije",
+        "description": "Osnova upravljanja: **Samodejno**, **Polni iz omrežja** in **Prazni** prek integracije fronius_modbus. Ko je cilj dosežen ali poteče maks. trajanje, se način sam vrne na „Samodejno“. Upravljanje vsakih 5 minut preveri, ali razsmernik dela, kar mora.\n\n**Ste tu prvič?** Najprej ustvarite pomočnike: nadzorna plošča „Baterija BYD“ → zavihek „Krmiljenje“ → **Prikaži** → **Ustvari**. Nato tukaj izberite način krmiljenja hranilnika, moč polnjenja iz omrežja in moč praznjenja v omrežje ter stopnjo nastavite na **Aktivno**.\n\n**Kostal ali SMA (test):** Tri polja so že izpolnjena z entitetami iz 2.0. Pri stopnji **Opazuj** dnevnik pokaže, kaj bi 2.0 zapisala. **Aktivno** je novo in deluje šele po testu naprave in s kljukicami v pogovornem oknu „Upravljaj razsmernik Kostal“ ali „Upravljaj razsmernik SMA“.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kaj bi upravljanje naredilo.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Battery control“ izklopljena. Še vklopljeno: {alte}. Vaše stare nastavitve so že vnesene.",
+        "data": {
+          "steuerung_stufe": "Stopnja",
+          "steuerung_ziel": "Obvestilo pošlji na"
+        },
+        "data_description": {
+          "steuerung_ziel": "Javi konec (cilj ali maks. trajanje), popravke, napake in razveljavljene spremembe drugih uporabnikov. Če telefona ni, se obvestilo prikaže v Home Assistantu."
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Razsmernik in baterija",
+            "data": {
+              "st_steuermodus": "Način krmiljenja hranilnika",
+              "st_netz_laden": "Moč polnjenja iz omrežja",
+              "st_netz_entladen": "Moč praznjenja v omrežje",
+              "st_soc": "Stanje napolnjenosti"
+            },
+            "data_description": {
+              "st_steuermodus": "Izbirna entiteta iz fronius_modbus. Kostal ali SMA (test): „Kostal: način krmiljenja hranilnika“ oziroma „SMA: način krmiljenja hranilnika“ iz 2.0.",
+              "st_soc": "Za cilj. Deluje tudi s senzorjem stanja napolnjenosti iz fronius_modbus."
+            }
+          },
+          "helfer": {
+            "name": "Pomočniki (ustvari jih kartica)",
+            "data": {
+              "st_modus": "Način baterije",
+              "st_leistung": "Moč (W)",
+              "st_ziel": "Ciljni SOC (%)",
+              "st_dauer": "Maks. trajanje (h)",
+              "st_ende": "Konec (določi ga upravljanje)",
+              "st_halten": "Stikalo „Napolni in zadrži“",
+              "st_merker": "Oznaka „zadržuje z zaporo praznjenja“ (interna)",
+              "st_bremse": "Oznaka „zavora polnjenja posega“ (interna)",
+              "st_handbetrieb": "Ročni način do (neobvezno)"
+            },
+            "data_description": {
+              "st_modus": "Tukaj vam ni treba ničesar spreminjati. Prazno = pomočnik, ki ga ustvari kartica.",
+              "st_halten": "Če „Napolni in zadrži“ zadržuje z zaporo praznjenja, upravljanje ob koncu načina „Polni iz omrežja“ preklopi naravnost na „Zakleni praznjenje“.",
+              "st_handbetrieb": "Do tega časa upravljanje ne ponastavlja načina krmiljenja hranilnika niti moči polnjenja iz omrežja in praznjenja v omrežje, da lahko preizkušate ročno. Način baterije, cilj, maks. trajanje in druge funkcije delujejo naprej. Brez tega pomočnika ni ročnega načina."
+            }
+          },
+          "erweitert": {
+            "name": "Napredno",
+            "data": {
+              "st_opt_auto": "Možnost „Samodejno“ v načinu krmiljenja hranilnika",
+              "st_opt_laden": "Možnost „Polni iz omrežja“",
+              "st_opt_entladen": "Možnost „Prazni v omrežje“",
+              "st_opt_sperren": "Možnost „Zakleni praznjenje“",
+              "steuerung_erlaubt": "Dovoljeni ID-ji uporabnikov (neobvezno)",
+              "steuerung_skript": "Skripta po preklopu na „Samodejno“ (neobvezno)"
+            },
+            "data_description": {
+              "st_opt_auto": "Spremenite samo, če ima fronius_modbus druga imena možnosti.",
+              "steuerung_erlaubt": "Ločeno z vejico. Če način baterije, moč, cilj, maks. trajanje ali način krmiljenja hranilnika spremeni drug uporabnik, upravljanje to razveljavi. Preklic (Samodejno) je dovoljen vsakomur. Prazno = brez zapore.",
+              "steuerung_skript": "Zažene se 3 s po preklopu na „auto“, npr. skripta, ki hitrost polnjenja in praznjenja vrne na 100 %."
+            }
+          }
+        }
+      },
+      "laden_halten": {
+        "title": "Napolni in zadrži",
+        "description": "Napolni baterijo iz omrežja do cilja in jo zadrži do izbrane ure, npr. pred napovedanim izklopom elektrike. Za zadrževanje dvigne rezervo za izpad v razsmerniku. Pod „Napredno“ lahko namesto tega izberete zaporo praznjenja.\n\n**Najprej nastavite:** „Upravljanje baterije“. Od tam pridejo cilj, stanje napolnjenosti in prejemnik obvestil.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kaj bi funkcija naredila.\n\n**Zapora polnjenja med zadrževanjem** (svoj razdelek, svoja stopnja): Dokler „Napolni in zadrži“ teče in je stikalo „Zapora polnjenja“ vklopljeno, se baterija ne polni. To pomaga, ko dodajate modul in morate ohraniti stanje napolnjenosti.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko sta stari avtomatizaciji izklopljeni. Še vklopljeno za „Charge & hold“: {alte}. Še vklopljeno za „Charge block while holding“: {alte_ls}.",
+        "data": {
+          "halten_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Razsmernik in pomočniki",
+            "data": {
+              "lh_reserve": "Rezerva za izpad",
+              "lh_bis": "Zadrži do",
+              "lh_vorher": "Zapomnjena rezerva za izpad",
+              "lh_ladesperre": "Stikalo „Zapora polnjenja“",
+              "lh_werte": "Fine nastavitve (besedilo)",
+              "lh_leistung": "Moč baterije (W)"
+            },
+            "data_description": {
+              "lh_reserve": "Številska entiteta „Backup reserve“ iz fronius_modbus (spletni dostop) – ne „Modbus storage reserve“ in ne „SoC Minimum (Web API)“.",
+              "lh_vorher": "Interni pomnilnik: zapomni si prejšnjo rezervo. Prazno = pomočnik, ki ga ustvari kartica.",
+              "lh_leistung": "Samo za „Zadrži z zaporo praznjenja“: prepozna, če se baterija kljub zapori prazni."
+            }
+          },
+          "notstrom": {
+            "name": "Zaznaj izpad elektrike (neobvezno)",
+            "data": {
+              "lh_backup": "Binarni senzorji (vklop = rezervno napajanje)",
+              "lh_netzstatus": "Stanje omrežja (off_grid)"
+            },
+            "data_description": {
+              "lh_backup": "Binarni senzorji, ki so med rezervnim napajanjem v stanju „Vklopljeno“.",
+              "lh_netzstatus": "Senzorji, ki med rezervnim napajanjem javijo „off_grid“, npr. „Grid status“ iz fronius_modbus. Po 30 s se zadrževanje konča."
+            }
+          },
+          "erweitert": {
+            "name": "Napredno",
+            "data": {
+              "lh_netzladen": "Najprej napolni iz omrežja do cilja",
+              "lh_sperre": "Zadrži z zaporo praznjenja namesto z rezervo za izpad",
+              "lh_max_tage": "Zadrži največ (dni)",
+              "lh_reserve_max": "Najvišja rezerva za izpad (%)",
+              "lh_vorzeichen": "Predznak moči baterije"
+            },
+            "data_description": {
+              "lh_sperre": "V upravljanju baterije potrebuje način krmiljenja hranilnika in oznako „zadržuje z zaporo praznjenja“. Delovanje ob izpadu elektrike ni preizkušeno.",
+              "lh_reserve_max": "„Napolni in zadrži“ rezerve za izpad nikoli ne nastavi višje od tega (GEN24 je zavrnil vrednosti nad 95 %)."
+            }
+          },
+          "ladesperre": {
+            "name": "Zapora polnjenja med zadrževanjem",
+            "data": {
+              "ladesperre_stufe": "Stopnja",
+              "ls_merker": "Oznaka „zapora polnjenja posega“ (interna)",
+              "ls_ziel_vorher": "Ciljni SOC pred začetkom",
+              "ls_opt_sperren": "Možnost „Zakleni polnjenje“"
+            },
+            "data_description": {
+              "ls_merker": "Prazno = pomočnik, ki ga ustvari kartica.",
+              "ls_ziel_vorher": "Nastavi ga kartica, ko dodajate modul. 0 = ničesar ni treba nastaviti nazaj. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ls_opt_sperren": "Možnost načina krmiljenja hranilnika, ki zaklene polnjenje (fronius_modbus: block_charging)."
+            }
+          }
+        }
+      },
+      "bremsen": {
+        "title": "Zavore",
+        "description": "Tri funkcije, vsaka s svojo stopnjo:\n\n**Zavora polnjenja:** Če najvišja celica med polnjenjem preseže začetno vrednost, zavora zniža moč polnjenja iz FE na 80 % in jo nato vsakih 30 sekund zniža še naprej, vendar nikoli pod najmanjšo moč. Sprosti se, ko celica pade pod vrednost sprostitve, ko je baterija polna ali ko se ne polni več.\n\n**Zavora praznjenja:** Če je najnižja celica med praznjenjem eno minuto pod pragom, zavora dvigne rezervo za izpad na trenutno stanje napolnjenosti. Tako se baterija ne prazni naprej. Ko se stanje napolnjenosti dvigne 3 točke nad to rezervo ali ko pride do izpada elektrike, se vrne prejšnja rezerva. Vsakih nekaj dni se baterija sme enkrat povsem izprazniti, da se BMS lahko kalibrira.\n\n**Meja polnjenja:** Baterija se iz FE polni največ z močjo, nastavljeno v kartici, od določenega stanja napolnjenosti ali vedno (privzeto 5 kW od 80 %). Zavora polnjenja ima prednost.\n\n**Najprej nastavite:** „Upravljanje baterije“. Vse tri se sprostijo tudi, ko način baterije ni „Samodejno“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: zavora polnjenja {alte_lb} · zavora praznjenja {alte_eb} · meja polnjenja {alte_lg}.",
+        "sections": {
+          "lade_bremse": {
+            "name": "Zavora polnjenja",
+            "data": {
+              "lade_bremse_stufe": "Stopnja",
+              "lb_pv_grenze": "Omejitev polnjenja iz FE (razsmernik)",
+              "lb_zelle_max": "Najvišja napetost celice",
+              "lb_leistung": "Moč baterije",
+              "lb_zelle_nr": "Številka najvišje celice",
+              "lb_zellen": "Število celic na modul",
+              "lb_stufe": "Stikalo v kartici (pomočnik)",
+              "lb_start": "Začetna vrednost",
+              "lb_frei": "Vrednost sprostitve",
+              "lb_mindest": "Najmanjša moč",
+              "lb_grenze": "Trenutna meja",
+              "lb_freigabe": "Moč ob sprostitvi",
+              "lb_opt_pv": "Možnost „PV Charge Limit“",
+              "lb_skript": "Skripta po sprostitvi"
+            },
+            "data_description": {
+              "lb_pv_grenze": "Številska entiteta iz fronius_modbus, ki omejuje polnjenje iz FE (W).",
+              "lb_leistung": "Pri polnjenju negativna (byd_hvs: sensor.byd_power). Prazno = privzeto.",
+              "lb_zelle_nr": "Neobvezno, za dnevnik (npr. M2.8).",
+              "lb_zellen": "Neobvezno; brez tega velja 32 celic na modul.",
+              "lb_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "lb_grenze": "Zapisuje jo zavora; 0 = ne zavira. Prazno = pomočnik, ki ga ustvari kartica.",
+              "lb_freigabe": "Na to vrednost zavora ob sprostitvi nastavi omejitev polnjenja iz FE. Privzeto: 12800 W. Če je najvišja dovoljena vrednost te entitete nižja (manjše baterije), 2.0 uporabi najvišjo dovoljeno vrednost.",
+              "lb_opt_pv": "Možnost načina krmiljenja hranilnika, ki omejuje polnjenje iz FE (fronius_modbus: pv_charge_limit).",
+              "lb_skript": "Neobvezno, zažene se po vsaki sprostitvi."
+            }
+          },
+          "entlade_bremse": {
+            "name": "Zavora praznjenja",
+            "data": {
+              "entlade_bremse_stufe": "Stopnja",
+              "eb_zelle_min": "Najnižja napetost celice",
+              "eb_leistung": "Moč baterije",
+              "eb_reserve": "Rezerva za izpad (razsmernik)",
+              "eb_zelle_nr": "Številka najnižje celice",
+              "eb_zellen": "Število celic na modul",
+              "eb_leer": "Zadnja kalibracija pri prazni bateriji",
+              "eb_stufe": "Stikalo v kartici (pomočnik)",
+              "eb_eingriff": "Oznaka „zavora praznjenja posega“ (interna)",
+              "eb_merker": "Oznaka rezerve (interna)",
+              "eb_werte": "Fine nastavitve (kartica)",
+              "eb_kalib": "Oznaka „pomoč pri kalibraciji posega“ (interna)",
+              "eb_backup": "Rezervno napajanje aktivno",
+              "eb_netzstatus": "Stanje omrežja",
+              "eb_schwelle": "Zaviraj pod",
+              "eb_max_soc": "Samo pod stanjem napolnjenosti",
+              "eb_ausnahme_tage": "Vsakih … dni pusti, da se povsem izprazni"
+            },
+            "data_description": {
+              "eb_leistung": "Pri praznjenju pozitivna (byd_hvs: sensor.byd_power). Prazno = privzeto.",
+              "eb_reserve": "Številska entiteta iz fronius_modbus. Prazno = rezerva iz „Napolni in zadrži“.",
+              "eb_zelle_nr": "Neobvezno, za dnevnik (npr. M2.8).",
+              "eb_zellen": "Neobvezno; brez tega velja 32 celic na modul.",
+              "eb_leer": "Senzor z atributom „zeit“. Prazno = lastni senzor „Skok SOC spodaj“.",
+              "eb_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "eb_merker": "Interni pomnilnik: zapomni si prejšnjo rezervo. Prazno = pomočnik, ki ga ustvari kartica.",
+              "eb_werte": "Neobvezno: vrednosti iz kartice (prag, stanje napolnjenosti, dnevi) imajo prednost pred tremi vrednostmi spodaj.",
+              "eb_backup": "Prazno = senzorji iz „Napolni in zadrži“.",
+              "eb_netzstatus": "Prazno = senzorji iz „Napolni in zadrži“.",
+              "eb_ausnahme_tage": "0 = nikoli."
+            }
+          },
+          "lade_grenze": {
+            "name": "Meja polnjenja",
+            "data": {
+              "lade_grenze_stufe": "Stopnja",
+              "lg_stufe": "Stikalo v kartici (pomočnik)",
+              "lg_werte": "Vrednosti meje polnjenja (kartica)",
+              "lg_merker": "Oznaka meje polnjenja (interna)",
+              "lg_tuerme": "Število stolpov",
+              "lg_backup": "Rezervno napajanje aktivno",
+              "lg_netzstatus": "Stanje omrežja",
+              "lg_skript": "Skripta po sprostitvi"
+            },
+            "data_description": {
+              "lg_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica. Bere ga tudi zavora polnjenja.",
+              "lg_werte": "Moč, stanje napolnjenosti, „Vedno omeji“ in „Omejitev na stolp“ iz kartice. Brez tega pomočnika: 5 kW od 80 %. Prazno = pomočnik, ki ga ustvari kartica.",
+              "lg_merker": "Interni pomnilnik: zapomni si, ali meja polnjenja trenutno omejuje. Bere ga tudi zavora polnjenja. Prazno = pomočnik, ki ga ustvari kartica.",
+              "lg_tuerme": "Samo za „Omejitev na stolp“ (kartica). Brez veljavne vrednosti (1 do 4) velja en stolp. Prazno = senzor „Towers“ iz byd_hvs, tudi s serijsko številko v ID-ju. Če ga 2.0 ne najde, ga vnesite tukaj.",
+              "lg_backup": "Prazno = senzorji iz „Napolni in zadrži“.",
+              "lg_netzstatus": "Prazno = senzorji iz „Napolni in zadrži“.",
+              "lg_skript": "Neobvezno, zažene se po vsaki sprostitvi."
+            }
+          }
+        }
+      },
+      "vollladen": {
+        "title": "Polno polnjenje",
+        "description": "Vsakih nekaj tednov baterijo enkrat napolni povsem do konca, da lahko BMS natančno vodi stanje napolnjenosti. Če baterija ni bila polna dlje, kot je nastavljeno v kartici, jo ob času preverjanja napolni iz omrežja na 100 %. Nato so cilj, moč in maks. trajanje spet kot prej.\n\nČe je napetost katere celice previsoka, se najprej zniža moč, nato se polnjenje konča. Nekaj ur pred polnim polnjenjem dobite obvestilo. V kartici lahko naslednje polnjenje izpustite.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici: „Opomni“ samo pošlje obvestilo, „Aktivno“ tudi polni. Z razsmerniki Kostal, SMA ali Sungrow polno polnjenje še ne polni, tam tudi „Aktivno“ samo opomni. Če je tukaj izbrano „Opazuj“, se ne zgodi nič, v dnevniku pa piše, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „full-charge guard“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_vl}.",
+        "data": {
+          "vollladen_stufe": "Stopnja"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "vl_pruefzeit": "Čas preverjanja",
+              "vl_ladeleistung": "Moč polnjenja",
+              "vl_hoechstdauer": "Maks. trajanje",
+              "vl_end_spannung": "Zaviraj, ko najvišja celica doseže",
+              "vl_endleistung": "Končna moč",
+              "vl_abbruch": "Končaj, ko najvišja celica preseže",
+              "vl_neuer_versuch": "Nov poskus po",
+              "vl_ankuendigen": "Obvesti vnaprej",
+              "vl_voll_soc": "Polna pri stanju napolnjenosti nad",
+              "vl_kapazitaet": "Zmogljivost (za obvestilo)"
+            },
+            "data_description": {
+              "vl_hoechstdauer": "Največ toliko časa, kolikor dovoli pomočnik „Maks. trajanje“.",
+              "vl_ankuendigen": "Koliko ur pred časom preverjanja; 0 = brez obvestila vnaprej.",
+              "vl_neuer_versuch": "Po poskusu, ki ni dosegel 100 %."
+            }
+          },
+          "entitaeten": {
+            "name": "Pomočniki in senzorji",
+            "data": {
+              "vl_zelle_max": "Najvišja napetost celice",
+              "vl_stufe": "Stikalo v kartici (pomočnik)",
+              "vl_tage": "Pomočnik „polna vsaj vsakih … dni“",
+              "vl_zuletzt": "Pomočnik „nazadnje polna“",
+              "vl_eingriff": "Oznaka „polno polnjenje posega“ (interna)",
+              "vl_merker": "Oznaka polnega polnjenja (interna)",
+              "vl_sanft": "Stikalo „Nežno polnjenje iz omrežja“ v kartici (pomočnik)",
+              "vl_werte": "Fine nastavitve (kartica)",
+              "vl_aussetzen": "Pomočnik „izpusti do“"
+            },
+            "data_description": {
+              "vl_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opomni / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "vl_zuletzt": "Zapiše ga polno polnjenje, ko je baterija polna.",
+              "vl_merker": "Interni pomnilnik: zapomni si cilj, moč, trajanje in zadnji poskus. Prazno = pomočnik, ki ga ustvari kartica.",
+              "vl_sanft": "Neobvezno: če je na „Aktivno“, moč znižuje funkcija „Nežno polnjenje iz omrežja“ in ne polno polnjenje.",
+              "vl_werte": "Neobvezno: vrednosti iz kartice (ura, moč, napetosti, dnevi) imajo prednost pred nastavitvami.",
+              "vl_aussetzen": "Neobvezno."
+            }
+          }
+        }
+      },
+      "netzladen_sanft": {
+        "title": "Nežno polnjenje iz omrežja",
+        "description": "Ko se baterija polni iz omrežja, funkcija proti koncu v dveh stopnjah zniža moč, preden napetost najvišje celice strmo naraste (privzeto: od 3,40 V 1.200 W, od 3,41 V 600 W, vsakič po 30 sekundah). Dosežena stopnja ostane do konca polnjenja. Polnjenja funkcija nikoli ne prekine.\n\n**Najprej nastavite:** „Upravljanje baterije“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Gentle grid charging“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_ns}.",
+        "data": {
+          "sanft_stufe": "Stopnja"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "ns_stufe1_spannung": "Stopnja 1 od najvišje celice",
+              "ns_stufe1_leistung": "Stopnja 1 – moč",
+              "ns_stufe2_spannung": "Stopnja 2 od najvišje celice",
+              "ns_stufe2_leistung": "Stopnja 2 – moč",
+              "ns_hinweis": "Opozori, če do maks. trajanja ostane manj kot",
+              "ns_je_turm": "Moč na stolp"
+            },
+            "data_description": {
+              "ns_stufe2_spannung": "Začasna vrednost – na podlagi le nekaj polnjenj s približno 1,2 kW.",
+              "ns_hinweis": "Preveri se, ko je dosežena stopnja 1 – z manjšo močjo preostanek traja dlje. 0 = brez opozorila.",
+              "ns_je_turm": "Vklopljeno: moči stopenj veljajo na stolp (krat število stolpov). Izklopljeno: za celotno baterijo. To lahko preklopite tudi v kartici."
+            }
+          },
+          "entitaeten": {
+            "name": "Pomočniki in senzorji",
+            "data": {
+              "ns_zelle_max": "Najvišja napetost celice",
+              "ns_zelle_nr": "Številka najvišje celice",
+              "ns_zellen": "Število celic na modul",
+              "ns_stufe": "Stikalo v kartici (pomočnik)",
+              "ns_merker": "Oznaka nežnega polnjenja iz omrežja (interna)",
+              "ns_werte": "Fine nastavitve (kartica)",
+              "ns_tuerme": "Število stolpov"
+            },
+            "data_description": {
+              "ns_zelle_nr": "Neobvezno, za ime celice v dnevniku (npr. M2.29).",
+              "ns_zellen": "Neobvezno; brez veljavne vrednosti velja 32 celic na modul.",
+              "ns_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ns_merker": "Interni pomnilnik: zapomni si doseženo stopnjo. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ns_tuerme": "Samo za „Moč na stolp“. Brez veljavne vrednosti (1 do 4) velja en stolp. Prazno = senzor „Towers“ iz byd_hvs, tudi s serijsko številko v ID-ju. Če ga 2.0 ne najde, ga vnesite tukaj."
+            }
+          }
+        }
+      },
+      "zeitplan": {
+        "title": "Urnik",
+        "description": "Zažene „Napolni in zadrži“ ob stalnih urah, npr. vsako noč v cenejših urah: napolni iz omrežja do cilja in zadrži do konca ali pa samo zadrži. Nato je cilj spet kot prej. Čase nastavite v kartici.\n\nČasovno okno se izpusti, če način baterije ni „Samodejno“, če „Napolni in zadrži“ že teče, če je takrat na vrsti polno polnjenje ali če je ostalo manj kot 15 minut. Če naj samo zadrži, mora biti stanje napolnjenosti vsaj 10 %.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Schedule“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_zp}.",
+        "data": {
+          "zeitplan_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Pomočniki",
+            "data": {
+              "zp_stufe": "Stikalo v kartici (pomočnik)",
+              "zp_plan": "Časi (besedilo, zapisuje kartica)",
+              "zp_merker": "Oznaka urnika (interna)"
+            },
+            "data_description": {
+              "zp_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "zp_plan": "Prazno = pomočnik, ki ga ustvari kartica.",
+              "zp_merker": "Interni pomnilnik: zapomni si nazadnje obravnavano časovno okno in cilj pred njim. Prazno = pomočnik, ki ga ustvari kartica."
+            }
+          }
+        }
+      },
+      "preisladen": {
+        "title": "Polnjenje iz omrežja po ceni",
+        "description": "Za dinamične tarife elektrike: če je za naslednji dan napovedano malo sonca, se baterija ponoči v najcenejših urah polni iz omrežja. Nato je cilj spet kot prej. **Še ni preizkušeno na nobenem sistemu.**\n\n**Potrebujete:** senzor cene elektrike s seznamom cen in napoved FE v kWh. **Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\nPolni se samo, če so te ure občutno cenejše kot čas po njih, sicer izgube pri polnjenju stanejo več, kot prihranite. Polnjenje se izpusti, če „Napolni in zadrži“ že teče, če način baterije ni „Samodejno“, če je izpadla elektrika, če posega pomoč pri kalibraciji, če je to noč na vrsti polno polnjenje, če te ure zaseda urnik ali če je cilj že dosežen.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kakšen je načrt in kaj bi funkcija naredila.",
+        "data": {
+          "preisladen_stufe": "Stopnja"
+        },
+        "sections": {
+          "quellen": {
+            "name": "Cena in napoved",
+            "data": {
+              "pl_preis": "Senzor cene elektrike (s seznamom cen)",
+              "pl_attribut": "Atribut s seznamom cen (neobvezno)",
+              "pl_prognose_heute": "Napoved FE za danes (kWh)",
+              "pl_prognose_morgen": "Napoved FE za jutri (kWh)"
+            },
+            "data_description": {
+              "pl_preis": "Prepoznajo se atributi raw_today/raw_tomorrow (Nord Pool iz trgovine Marketplace, Energi Data Service), prices_today/prices_tomorrow (ENTSO-e), data (EPEX Spot), prices (Frank Energie) in forecasts (Amber). Nord Pool in Tibber, ki sta vgrajena v Home Assistant, nimata seznama cen – takrat uporabite EPEX Spot ali Nord Pool iz trgovine Marketplace. Cene veljajo v enoti seznama.",
+              "pl_attribut": "Prazno = samodejno prepoznavanje. Za lastno predlogo: seznam vnosov s polji start (čas s časovnim pasom), value in po želji end.",
+              "pl_prognose_heute": "Potrebno samo, če se časovno okno začne po polnoči. Funkcija takrat čaka največ eno uro, da senzor javi nov dan.",
+              "pl_prognose_morgen": "Potrebno samo, če se časovno okno začne pred polnočjo (privzeto 22:00)."
+            }
+          },
+          "einstellungen": {
+            "name": "Časovno okno in meje",
+            "data": {
+              "pl_von": "Časovno okno od",
+              "pl_bis": "Časovno okno do",
+              "pl_stunden": "Neprekinjen čas polnjenja",
+              "pl_ziel": "Napolni do",
+              "pl_prognose_max": "Polni samo, če je napoved pod",
+              "pl_abstand": "Blok vsaj toliko cenejši kot čas po njem",
+              "pl_preis_max": "Najvišja cena (neobvezno)"
+            },
+            "data_description": {
+              "pl_von": "V tem časovnem oknu se enkrat poišče najcenejši blok.",
+              "pl_bis": "Konec časovnega okna; lahko sega čez polnoč.",
+              "pl_stunden": "Dolžina bloka. „Napolni in zadrži“ polni do cilja in zadrži do konca bloka.",
+              "pl_ziel": "Ciljni SOC med blokom.",
+              "pl_prognose_max": "Napoved FE za dan po časovnem oknu.",
+              "pl_abstand": "V primerjavi s povprečjem vseh znanih cen po bloku. 20 % približno pokrije izgube pri polnjenju.",
+              "pl_preis_max": "V enoti seznama cen. Prazno = katera koli cena."
+            }
+          }
+        }
+      },
+      "netzziel": {
+        "title": "Cilj za omrežje",
+        "description": "Na priključku na omrežje za določen čas nastavi stalno vrednost. Nalogi sta dve, obe preklapljate v kartici:\n\n**Reži konice:** Ko je baterija skoraj prazna, iz omrežja enakomerno prihaja nekaj sto vatov. To prepreči visoke konice.  \n**Oddaja v omrežje:** V časovnem oknu se iz baterije v omrežje oddaja stalna moč, dokler ni doseženo nastavljeno stanje napolnjenosti.\n\nOboje je v premoru, če način baterije ni „Samodejno“, če „Napolni in zadrži“ teče, če upravlja druga funkcija ali če sami spremenite optimizacijo lastne porabe.\n\n**Potrebujete** fronius_modbus s spletnim dostopom (geslo stranke). **Najprej nastavite:** „Upravljanje baterije“.\n\n**Pomembno:** Razsmernik obdrži vrednost, tudi če Home Assistant odpove ali če tukaj izberete „Izklopljeno“ ali „Opazuj“. Baterija se potem še naprej polni iz omrežja ali pa se prazni do rezerve za izpad. Zato **najprej v kartici** nastavite „Konice odjema“ in „Oddaja v omrežje“ na „Izklopljeno“ in počakajte eno minuto.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Cap peaks and feed in“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_nz}.",
+        "data": {
+          "netzziel_stufe": "Stopnja"
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Razsmernik (fronius_modbus s spletnim dostopom)",
+            "data": {
+              "nz_optimierung": "Optimizacija lastne porabe",
+              "nz_einspeisung": "Ciljna oddaja v omrežje"
+            },
+            "data_description": {
+              "nz_optimierung": "Izbirna entiteta z možnostma „auto“ in „manual“.",
+              "nz_einspeisung": "Pozitivno = oddaja v omrežje, negativno = odjem iz omrežja. Berljivo samo pri „manual“."
+            }
+          },
+          "sonne": {
+            "name": "Napoved sonca (neobvezno, samo za oddajo v omrežje)",
+            "data": {
+              "nz_prognose": "Napoved FE za jutri (kWh)",
+              "nz_prognose_min": "Oddajaj samo, če je napovedano vsaj"
+            },
+            "data_description": {
+              "nz_prognose": "Prazno = oddaja v omrežje brez upoštevanja napovedi.",
+              "nz_prognose_min": "Vrednost v kartici za upravljanje baterije (nastavitve „Oddaja v omrežje“) ima prednost."
+            }
+          },
+          "entitaeten": {
+            "name": "Pomočniki",
+            "data": {
+              "nz_stufe_k": "Stikalo „Konice odjema“ v kartici (pomočnik)",
+              "nz_werte_k": "Nastavitve „Konice odjema“ (besedilo, zapisuje kartica)",
+              "nz_stufe_f": "Stikalo „Oddaja v omrežje“ v kartici (pomočnik)",
+              "nz_werte_f": "Nastavitve „Oddaja v omrežje“ (besedilo, zapisuje kartica)",
+              "nz_merker": "Oznaka „Cilj za omrežje“ (interna)"
+            },
+            "data_description": {
+              "nz_stufe_k": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "nz_werte_k": "Prazno = pomočnik, ki ga ustvari kartica.",
+              "nz_stufe_f": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "nz_werte_f": "Prazno = pomočnik, ki ga ustvari kartica.",
+              "nz_merker": "Interni pomnilnik: zapomni si nastavljeno vrednost, stopnjo in časovno okno. Prazno = pomočnik, ki ga ustvari kartica."
+            }
+          }
+        }
+      },
+      "lastspitzen": {
+        "title": "Konice odjema",
+        "description": "Za tarife z obračunom moči. V vsakem mesecu zabeleži četrt ure z najvišjim odjemom iz omrežja in jo pokaže v kartici. Ko se baterija polni iz omrežja, funkcija po želji zniža moč polnjenja, da hiša in baterija skupaj ostaneta pod vašo mejo.\n\n**Najprej nastavite:** „Upravljanje baterije“. Stopnjo in mejo nastavite v kartici, pomočniki zanju so v pogovornem oknu „Cilj za omrežje“.\n\n**Dve stikali:** Če je tukaj izbrano „Aktivno“, funkcija šteje. Omejuje pa samo, če je v kartici tudi stikalo „Konice odjema“ na „Aktivno“. Če je tukaj izbrano „Opazuj“, šteje samo navidezno, v dnevniku pa piše, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Peak loads“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_ls}.",
+        "data": {
+          "lastspitzen_stufe": "Stopnja"
+        },
+        "sections": {
+          "netz": {
+            "name": "Omrežje",
+            "data": {
+              "sp_zaehler": "Števec odjema iz omrežja",
+              "sp_netzleistung": "Moč omrežja zdaj (W)"
+            },
+            "data_description": {
+              "sp_zaehler": "Šteje vedno samo navzgor (kWh, MWh ali Wh), npr. števec Fronius Smart Meter.",
+              "sp_netzleistung": "Odjem iz omrežja je pozitiven, oddaja negativna, npr. „Power“ iz števca Fronius Smart Meter."
+            }
+          },
+          "entitaeten": {
+            "name": "Pomočniki",
+            "data": {
+              "sp_monate": "Mesečne konice (besedilo)",
+              "sp_merker": "Oznaka „Konice odjema“ (interna)"
+            },
+            "data_description": {
+              "sp_monate": "Zapisuje jih samo funkcija „Konice odjema“; kartica jih prikaže. Prazno = pomočnik, ki ga ustvari kartica.",
+              "sp_merker": "Interni pomnilnik: zapomni si začetek četrt ure, stanje števca in nastavljeno moč. Prazno = pomočnik, ki ga ustvari kartica."
+            }
+          }
+        }
+      },
+      "reserve": {
+        "title": "Sledilna rezerva",
+        "description": "Za zimo z malo elektrike iz FE: pod začetno vrednostjo baterija zadrži rezervo za izpad elektrike. BMS sam potrebuje nekaj elektrike, zato stanje napolnjenosti počasi pada. Funkcija rezervo znižuje skupaj z njim, vedno za 1 točko, da razsmernik ne dopolnjuje iz omrežja. Nikoli ne gre pod spodnjo mejo. Ko se baterija iz FE spet napolni nad začetno vrednost, se zviša tudi rezerva.\n\nFunkcija je v premoru, ko posega „Napolni in zadrži“, zavora praznjenja ali pomoč pri kalibraciji ali ko način baterije ni „Samodejno“.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila. Če jo v kartici preklopite na „Izklopljeno“, se vrne prejšnja rezerva.\n\n**Drugi razsmerniki:** Razvito in opazovano na razsmerniku Fronius GEN24, na drugih nikoli preizkušeno. Pri razsmernikih Sungrow, SMA in GoodWe tukaj ni možnosti „Aktivno“: Sungrow začne dopolnjevati iz omrežja, takoj ko je stanje napolnjenosti pod rezervo – ta funkcija pa rezervo namenoma drži tik nad stanjem napolnjenosti. SMA in GoodWe rezervo trajno shranita v napravo in nista namenjena stalnemu zapisovanju. „Opazuj“ v razsmernik ne zapisuje ničesar.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Follow-down reserve“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_rn}.",
+        "data": {
+          "reserve_stufe": "Stopnja",
+          "rn_anderer_wr": "Drug razsmernik: opozorilo prebrano"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Rezerva, stanje napolnjenosti in pomočniki",
+            "data": {
+              "rn_reserve": "Rezerva za izpad (razsmernik)",
+              "rn_soc": "Stanje napolnjenosti (%)",
+              "rn_stufe": "Stikalo v kartici (pomočnik)",
+              "rn_start": "Začetna vrednost (%)",
+              "rn_untergrenze": "Spodnja meja (%)",
+              "rn_merker": "Oznaka „Sledilna rezerva“ (interna)",
+              "rn_werte": "Fine nastavitve (besedilo, neobvezno)"
+            },
+            "data_description": {
+              "rn_reserve": "Številska entiteta v %: pod to vrednost razsmernik baterije ne prazni (Fronius GEN24: „Backup reserve“ iz fronius_modbus; drugi razsmerniki: ustrezna entiteta njihove integracije, glejte opozorilo zgoraj). Prazno = rezerva iz „Napolni in zadrži“.",
+              "rn_soc": "Stanje napolnjenosti, s katerim računa razsmernik. Drug senzor lahko odstopa do ~0,6 točke. Prazno = senzor iz upravljanja baterije.",
+              "rn_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "rn_start": "Do sem se baterija prazni kot običajno; pod tem jo zadrži rezerva. Prazno = pomočnik, ki ga ustvari kartica.",
+              "rn_untergrenze": "Rezerva se nikoli ne zniža pod to vrednost. Prazno = pomočnik, ki ga ustvari kartica.",
+              "rn_merker": "Interni pomnilnik (najmanj 120 znakov): zapomni si prejšnjo rezervo, nastavljeno rezervo in čase potrditve. Prazno = pomočnik, ki ga ustvari kartica.",
+              "rn_werte": "Vrednosti iz finih nastavitev kartice. Imajo prednost pred nastavitvami spodaj."
+            }
+          },
+          "notstrom": {
+            "name": "Rezervno napajanje",
+            "data": {
+              "rn_backup": "Rezervno napajanje aktivno (binarni senzorji)",
+              "rn_netzstatus": "Stanje omrežja (senzorji)"
+            },
+            "data_description": {
+              "rn_backup": "Če je kateri v stanju „Vklopljeno“, rezerva takoj sledi stanju napolnjenosti (brez časa potrditve). Prazno = senzorji iz „Napolni in zadrži“.",
+              "rn_netzstatus": "Če je kateri v stanju off_grid ali off_grid_operating, rezerva takoj sledi stanju napolnjenosti. Prazno = senzorji iz „Napolni in zadrži“."
+            }
+          },
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "rn_abstand": "Znižaj od … pod rezervo",
+              "rn_bestaetigung": "Čas potrditve",
+              "rn_reserve_max": "Najvišja rezerva"
+            },
+            "data_description": {
+              "rn_abstand": "Odstotne točke (1 do 1,5). Pri 1 se rezerva zniža, takoj ko je stanje napolnjenosti za eno celo točko pod njo.",
+              "rn_bestaetigung": "Toliko časa mora stanje trajati, preden se rezerva spremeni (preverja se vsakih 5 minut).",
+              "rn_reserve_max": "Funkcija „Sledilna rezerva“ rezerve nikoli ne nastavi višje. Fronius GEN24 je zavrnil vrednosti nad 95 %; zvišajte samo, če vaš razsmernik sprejme več."
+            }
+          }
+        },
+        "data_description": {
+          "rn_anderer_wr": "Potrebno samo, če rezerva za izpad ni iz fronius_modbus in je stopnja „Aktivno“. Pri HVS funkcija zapisuje približno 3-krat na dan. Če razsmernik vrednosti ne sprejme, poskuša 30 minut vsakih 5 minut, nato enkrat na uro."
+        }
+      },
+      "winter": {
+        "title": "Zimska zaščita",
+        "description": "Za zimo z malo elektrike iz FE in šibkim modulom: če je baterija skoraj prazna in je najnižja celica veliko ur pod pragom, jo funkcija napolni iz omrežja do cilja in jo tam nekaj časa zadrži. Nato je cilj spet kot prej.\n\nFunkcija čaka, če „Napolni in zadrži“ že teče, če način baterije ni „Samodejno“, če je izpadla elektrika, če posega pomoč pri kalibraciji ali če bo polno polnjenje tako ali tako kmalu polnilo.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Winter care“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_ws}.",
+        "data": {
+          "winter_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Celica, stanje napolnjenosti in pomočniki",
+            "data": {
+              "ws_zelle_min": "Najnižja napetost celice (V)",
+              "ws_soc": "Stanje napolnjenosti (%)",
+              "ws_reserve": "Rezerva za izpad (razsmernik)",
+              "ws_stufe": "Stikalo v kartici (pomočnik)",
+              "ws_merker": "Oznaka „Zimska zaščita“ (interna)",
+              "ws_werte": "Fine nastavitve (besedilo, neobvezno)"
+            },
+            "data_description": {
+              "ws_zelle_min": "Neveljavne vrednosti nikoli ne štejejo. Prazno = senzor iz zavore praznjenja (sicer kazalnik „Najnižja napetost celice“).",
+              "ws_soc": "Prazno = senzor iz upravljanja baterije.",
+              "ws_reserve": "Samo za branje: zimska zaščita se začne samo, dokler je rezervo mogoče prebrati (nastavlja jo „Napolni in zadrži“). Prazno = rezerva iz „Napolni in zadrži“.",
+              "ws_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ws_merker": "Interni pomnilnik: zapomni si, od kdaj ima celica nizko napetost, in prejšnji cilj. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ws_werte": "Vrednosti iz finih nastavitev kartice. Imajo prednost pred nastavitvami spodaj."
+            }
+          },
+          "notstrom": {
+            "name": "Rezervno napajanje",
+            "data": {
+              "ws_backup": "Rezervno napajanje aktivno (binarni senzorji)",
+              "ws_netzstatus": "Stanje omrežja (senzorji)"
+            },
+            "data_description": {
+              "ws_backup": "Če je kateri v stanju „Vklopljeno“, zimska zaščita ne ukrepa. Prazno = senzorji iz „Napolni in zadrži“.",
+              "ws_netzstatus": "Če je kateri v stanju off_grid ali off_grid_operating, zimska zaščita ne ukrepa. Prazno = senzorji iz „Napolni in zadrži“."
+            }
+          },
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "ws_spannung": "Najnižja celica pod",
+              "ws_max_soc": "Samo do tega stanja napolnjenosti",
+              "ws_stunden": "Nizko vsaj toliko časa, preden začne polniti",
+              "ws_ziel": "Napolni na",
+              "ws_halten": "Nato zadrži"
+            },
+            "data_description": {
+              "ws_spannung": "Šteje se, ko je napetost najnižje celice v mirovanju pod to vrednostjo (2,90 do 3,20 V).",
+              "ws_max_soc": "Nad tem se ne šteje – takrat baterija ni „skoraj prazna“.",
+              "ws_stunden": "Preverja se vsakih 5 minut.",
+              "ws_ziel": "V korakih po 5 % kot „Ciljni SOC“ v kartici.",
+              "ws_halten": "Toliko časa „Napolni in zadrži“ zadrži cilj; iz FE se baterija lahko polni tudi nad cilj."
+            }
+          }
+        }
+      },
+      "kalibrierhilfe": {
+        "title": "Pomoč pri kalibraciji",
+        "description": "BMS-u pomaga natančneje popraviti stanje napolnjenosti. Za to mora najnižja celica počasi preiti skozi določene napetosti. Ponoči in pri nizkem stanju napolnjenosti pomoč pri kalibraciji zato omeji praznjenje na majhen tok. Preostanek porabe medtem pokriva omrežje.\n\nPrehod je končan po najmanj 2 urah in ko je celica dovolj izpraznjena. Nato ima funkcija nekaj dni premor. Omejitev se sprosti tudi ob koncu časovnega okna, med polnjenjem, med delovanjem „Napolni in zadrži“ in ko način baterije ni „Samodejno“.\n\n**Najprej nastavite:** „Upravljanje baterije“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Calibration aid“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_kh}.",
+        "data": {
+          "kalib_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Baterija, razsmernik in pomočniki",
+            "data": {
+              "kh_leistung": "Moč baterije (W)",
+              "kh_zelle_min": "Najnižja napetost celice (V)",
+              "kh_spannung": "Napetost baterije (V)",
+              "kh_tuerme": "Število stolpov",
+              "kh_entladegrenze": "Omejitev praznjenja (razsmernik)",
+              "kh_stufe": "Stikalo v kartici (pomočnik)",
+              "kh_zuletzt": "Zadnji popolni prehod (pomočnik)",
+              "kh_werte": "Fine nastavitve (besedilo, neobvezno)"
+            },
+            "data_description": {
+              "kh_leistung": "Pozitivno = praznjenje. Prazno = sensor.byd_power.",
+              "kh_zelle_min": "Prazno = senzor iz zavore praznjenja (sicer kazalnik „Najnižja napetost celice“).",
+              "kh_spannung": "Iz te napetosti in števila stolpov izračuna mejo v vatih. Prazno = sensor.byd_battery_voltage.",
+              "kh_tuerme": "Prazno = senzor „Towers“ iz byd_hvs, tudi s serijsko številko v ID-ju.",
+              "kh_entladegrenze": "Številska entiteta iz fronius_modbus, ki omejuje praznjenje (W). Ob sprostitvi se vrne na nastavitev „Vrednost ob sprostitvi“.",
+              "kh_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "kh_zuletzt": "Interni pomnilnik: zapomni si zadnji popolni prehod. Prazno = pomočnik, ki ga ustvari kartica.",
+              "kh_werte": "Vrednosti iz finih nastavitev kartice. Imajo prednost pred nastavitvami spodaj."
+            }
+          },
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "kh_start": "Časovno okno od",
+              "kh_ende": "Časovno okno do",
+              "kh_start_soc": "Samo pod tem stanjem napolnjenosti",
+              "kh_strom": "Tok na stolp",
+              "kh_stopp": "Prehod končan pod",
+              "kh_tage": "Premor po prehodu",
+              "kh_freigabe": "Vrednost ob sprostitvi",
+              "kh_opt_grenze": "Možnost „Discharge Limit“ v načinu krmiljenja hranilnika",
+              "kh_skript": "Skripta po sprostitvi (neobvezno)"
+            },
+            "data_description": {
+              "kh_start": "Funkcija posega samo med tema dvema urama.",
+              "kh_strom": "Meja = tok × število stolpov × napetost baterije.",
+              "kh_stopp": "Prehod je končan, ko je najnižja celica pod to vrednostjo (vendar ne prej kot po 2 urah).",
+              "kh_tage": "Znova pomaga šele toliko dni po zadnjem popolnem prehodu.",
+              "kh_freigabe": "Na to vrednost ob sprostitvi vrne omejitev praznjenja. Če je najvišja dovoljena vrednost te entitete nižja (manjše baterije), 2.0 uporabi najvišjo dovoljeno vrednost.",
+              "kh_opt_grenze": "Vrednost načina krmiljenja hranilnika, s katero fronius_modbus omejuje praznjenje.",
+              "kh_skript": "Zažene se po vsaki sprostitvi."
+            }
+          }
+        }
+      },
+      "ausgleich": {
+        "title": "Zadrževanje za izravnavo",
+        "description": "BMS-u da čas, da izravna celice. Prehod traja eno noč: baterija se iz omrežja napolni do zgornjega cilja, nato se izprazni do okna, v katerem BMS izravnava, in se tam zadrži do končnega časa. Če je razpon dovolj majhen, se prehod konča prej.\n\nPrekine se pri previsoki ali prenizki celici, previsokem stanju napolnjenosti, izpadu elektrike, zapori praznjenja, drugem načinu baterije ali če zgornji cilj ni dosežen. Če kaj spremenite ročno, se funkcija ne vmešava. Po prehodu je cilj spet kot prej, stikalo v kartici pa na „Opazuj“. Za naslednji prehod tam znova izberite „Aktivno“.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici (Izklopljeno / Opazuj / Aktivno). Funkcija posega samo, če sta obe stikali na „Aktivno“. Če je katero na „Opazuj“, dnevnik pokaže, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Balancing hold“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_ag}.",
+        "data": {
+          "ausgleich_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Celice, stanje napolnjenosti in pomočniki",
+            "data": {
+              "ag_zelle_min": "Najnižja napetost celice (V)",
+              "ag_zelle_max": "Najvišja napetost celice (V)",
+              "ag_spreizung": "Razpon celic (mV)",
+              "ag_soc": "Stanje napolnjenosti (%)",
+              "ag_reserve": "Rezerva za izpad (razsmernik)",
+              "ag_stufe": "Stikalo v kartici (pomočnik)",
+              "ag_merker": "Oznaka „Zadrževanje za izravnavo“ (interna)"
+            },
+            "data_description": {
+              "ag_zelle_min": "Prazno = senzor iz zavore praznjenja (sicer kazalnik „Najnižja napetost celice“).",
+              "ag_zelle_max": "Prazno = senzor iz zavore polnjenja (sicer kazalnik „Najvišja napetost celice“).",
+              "ag_spreizung": "Prazno = kazalnik „Razpon celic“.",
+              "ag_soc": "Prazno = senzor iz upravljanja baterije.",
+              "ag_reserve": "Samo za branje. Prazno = rezerva iz „Napolni in zadrži“.",
+              "ag_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ag_merker": "Interni pomnilnik: zapomni si prehod in prejšnji cilj. Prazno = pomočnik, ki ga ustvari kartica."
+            }
+          },
+          "notstrom": {
+            "name": "Rezervno napajanje",
+            "data": {
+              "ag_backup": "Rezervno napajanje aktivno (binarni senzorji)",
+              "ag_netzstatus": "Stanje omrežja (senzorji)"
+            },
+            "data_description": {
+              "ag_backup": "Če je kateri v stanju „Vklopljeno“, se prehod prekine. Prazno = senzorji iz „Napolni in zadrži“.",
+              "ag_netzstatus": "Če je kateri v stanju off_grid ali off_grid_operating, se prehod prekine. Prazno = senzorji iz „Napolni in zadrži“."
+            }
+          },
+          "einstellungen": {
+            "name": "Nastavitve",
+            "data": {
+              "ag_start": "Čas začetka",
+              "ag_ende": "Čas konca",
+              "ag_start_soc_max": "Začni samo do tega stanja napolnjenosti",
+              "ag_oben": "Zgornji cilj",
+              "ag_fenster": "Okno (cilj za zadrževanje)",
+              "ag_fenster_zelle": "Okno: najnižja celica vsaj",
+              "ag_fenster_spreizung": "Okno: razpon vsaj",
+              "ag_ende_spreizung": "Končano pri razponu pod",
+              "ag_ende_minuten": "Toliko časa pod tem razponom",
+              "ag_pruef_minuten": "Preveri po",
+              "ag_halte_zelle": "Zadrževanje: najnižja celica vsaj",
+              "ag_zelle_abbruch": "Prekini, ko najvišja celica doseže",
+              "ag_soc_abbruch": "Prekini, ko stanje napolnjenosti doseže",
+              "ag_oben_stunden": "Doseži zgornji cilj v"
+            },
+            "data_description": {
+              "ag_ende": "Najpozneje takrat se konča (vsaj 6 ur po času začetka).",
+              "ag_fenster_zelle": "Če v oknu po izteku časa „Preveri po“ ta vrednost ni dosežena, se prehod konča.",
+              "ag_fenster_spreizung": "Če je razpon v oknu manjši, ni česa izravnavati – konec.",
+              "ag_halte_zelle": "Če najnižja celica med zadrževanjem pade pod to vrednost, se prehod prekine.",
+              "ag_oben_stunden": "Če zgornji cilj v tem času ni dosežen, se prehod prekine."
+            }
+          }
+        }
+      },
+      "knoepfe": {
+        "title": "Gumbi v obvestilih",
+        "description": "Za obvestila v aplikaciji Home Assistant: najava polnega polnjenja dobi gumb „Danes ne“, obvestila o „Napolni in zadrži“ pa gumb „Končaj zdaj“ (velja 12 ur). Z zaklenjenega zaslona je mogoče samo končati ali izpustiti, nikoli pa ničesar zagnati.\n\n**Najprej nastavite:** „Upravljanje baterije“ s telefonom pri „Obvestilo pošlji na“, nato še „Polno polnjenje“. Spodaj izberite, kdo sme uporabljati gumbe.\n\n**Opazuj** ne spremeni ničesar. V dnevniku piše, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Battery – buttons in notifications“ izklopljena. Še vklopljeno: {alte_kn}.",
+        "data": {
+          "knoepfe_stufe": "Stopnja",
+          "kn_personen": "Kdo sme uporabljati gumbe",
+          "kn_link": "Povezava v obvestilu (neobvezno)"
+        },
+        "data_description": {
+          "kn_personen": "Samo uporabniki teh oseb. Brez vnosa gumbi ne delujejo za nikogar.",
+          "kn_link": "Pot do strani s kartico za upravljanje baterije, npr. /lovelace/steuerung. Če tapnete obvestilo o polnem polnjenju ali o „Napolni in zadrži“, se tam odpre ustrezni del; doda se tudi gumb „Poglej v upravljanju“, pri tedenskem poročilu pa „Odpri preverjanje“. Velja tudi, če je stopnja zgoraj „Izklopljeno“."
+        }
+      },
+      "wochenbericht": {
+        "title": "Tedensko poročilo",
+        "description": "Enkrat na teden obvestilo o tem, kaj je baterija doživela: koliko dni je posegla posamezna funkcija, kolikokrat se je BMS kalibriral in koliko se je napolnilo iz omrežja; če je nastavljena cena elektrike, tudi stroški. Če se ni zgodilo nič, obvestila ni.\n\n**Najprej nastavite:** „Upravljanje baterije“. Povezava v obvestilu je nastavljena pod „Gumbi v obvestilih“, trenutno: {link}.\n\n**Opazuj** ne pošilja ničesar. V dnevniku piše „would notify: …“.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „Battery – weekly report“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_wb}.",
+        "data": {
+          "woche_stufe": "Stopnja"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Oznaka in senzorji",
+            "data": {
+              "wb_merker": "Oznaka „Tedensko poročilo“ (interna)",
+              "wb_kal": "Zadnja kalibracija BMS (neobvezno)",
+              "wb_stufen": "Stopnje avtomatik",
+              "wb_pv": "Moč FE (W, neobvezno)",
+              "wb_preis": "Cena elektrike za odjem (neobvezno)"
+            },
+            "data_description": {
+              "wb_merker": "Interni pomnilnik: sproti vodi štetje za tekoči teden. Prazno = pomočnik, ki ga ustvari kartica.",
+              "wb_kal": "Vsaka sprememba šteje kot ena kalibracija. Prazno = senzor „Zadnja kalibracija BMS“ te integracije.",
+              "wb_stufen": "Katere funkcije so v poročilu. Prazno = vse iz kartice. Svoje vnose dodajajte samo na konec, sicer štetje tekočega tedna ne bo pravilno.",
+              "wb_pv": "Pod 50 W velja kot noč: naraščajoče stanje napolnjenosti takrat šteje kot dopolnjevanje, ki ga izvede razsmernik. Prazno = odloča samo sonce.",
+              "wb_preis": "…/kWh ali …/MWh. Prazno = v poročilu ni stroškov."
+            }
+          },
+          "einstellungen": {
+            "name": "Čas in nazivna zmogljivost",
+            "data": {
+              "wb_tag": "Dan v tednu",
+              "wb_uhrzeit": "Ura",
+              "wb_kapazitaet": "Nazivna zmogljivost"
+            },
+            "data_description": {
+              "wb_kapazitaet": "Za količino: porast stanja napolnjenosti × nazivna zmogljivost."
+            }
+          }
+        }
+      },
+      "aufraeumen": {
+        "title": "Pospravljanje po selitvi z 1.x",
+        "description": "{liste}",
+        "menu_options": {
+          "init": "Nazaj na meni"
+        }
+      },
+      "wechselrichter": {
+        "title": "Razsmernik",
+        "description": "Za **Fronius** ostane vse kot doslej.\n\n**SMA, Kostal ali Sungrow (test):** 2.0 prek Modbus TCP bere stanje napolnjenosti in moči ter enkrat izvede poskusno branje. **Sama od sebe ne zapisuje ničesar** v razsmernik in funkcije upravljanja v 2.0 se zaradi tega ne spremenijo (edina izjema: test naprave in upravljanje za SMA in Kostal, vsako v svojem pogovornem oknu in samo, če tam to dovolite). Razsmernik Sungrow lahko 2.0 samo bere. Za SMA in Kostal 2.0 ustvari še entitete za upravljanje. Če jih pod „Upravljanje baterije“ izberete pri stopnji „Opazuj“, dnevnik pokaže, katere registre bi 2.0 zapisala. Po menjavi proizvajalca ali naslova morate upravljanje znova dovoliti. Modbus TCP mora biti na razsmerniku vklopljen (SMA: dostop za inštalaterja; Kostal: v spletnem portalu „Modbus / SunSpec (TCP)“; Sungrow: najbolje priključek LAN razsmernika). Če razsmernik prek Modbus bere že drug program, lahko to moti.\n\nPo shranjevanju se 2.0 znova naloži. Rezultat je v senzorju proizvajalca **„Poskusno branje razsmernika …“** (atributi). Ponovite ga z gumbom **„Zaženi poskusno branje razsmernika …“**.",
+        "data": {
+          "wr_typ": "Razsmernik",
+          "wr_host": "Naslov (IP ali ime)",
+          "wr_port": "Port",
+          "wr_geraet": "Številka naprave Modbus (Unit ID)"
+        },
+        "data_description": {
+          "wr_host": "Potrebno samo za SMA, Kostal in Sungrow.",
+          "wr_port": "SMA in Sungrow: običajno 502. Kostal: 1502.",
+          "wr_geraet": "SMA: običajno 3. Kostal: običajno 71. Sungrow: običajno 1. Če so tukaj vrednosti drugega proizvajalca, 2.0 pri shranjevanju uporabi ustrezne."
+        }
+      },
+      "wr_steuern": {
+        "title": "Upravljaj razsmernik {wr}",
+        "description": "**Upravljanje je novo in doslej komaj preizkušeno.** S kljukicami sme 2.0 sama zapisovati v razsmernik {wr}, vendar samo ukaze, za katere je test naprave pokazal, da delujejo prav na tej napravi.\n\n**Z vsemi kljukicami sme 2.0:** {belegt}\n\n**Največja moč:** {hoechstens}\n\n**Še manjka:**\n\n{fehlt}\n\nNačinov „Meja polnjenja iz FE“, „Meja praznjenja“ in „Meja polnjenja in praznjenja“ tukaj še ni.\n\n**Nato:** Ročno upravljate z izbiro „{wr}: način krmiljenja hranilnika“. V ta namen nastavite upravljanje baterije na „Opazuj“. Na „Aktivno“ namreč preverja vsakih 5 minut in takšno polnjenje ali praznjenje spet konča. Če naj v razsmernik {wr} zapisuje upravljanje baterije, v pogovornem oknu „Upravljanje baterije“ stopnjo nastavite na „Aktivno“. Takoj ko prvi dve kljukici označite ali odstranite, se stopnja vrne z „Aktivno“ na „Opazuj“. „Napolni in zadrži“, urnik, polno polnjenje in druge funkcije v razsmernik {wr} zaenkrat ne zapisujejo ničesar.\n\n**Takojšen konec:** gumb „Takoj končaj upravljanje razsmernika {wr}“. Kaj 2.0 trenutno počne, kaže senzor „Upravljanje razsmernika {wr}“.",
+        "data": {
+          "wr_steuern_erlaubt": "2.0 sme upravljati to baterijo",
+          "wr_steuern_allein": "Nič drugega ne upravlja baterije",
+          "wr_steuern_netz": "Polnjenje iz omrežja in praznjenje v omrežje sta pri meni dovoljena"
+        },
+        "data_description": {
+          "wr_steuern_erlaubt": "Deluje samo skupaj z naslednjo kljukico. Brez obeh 2.0 ne upravlja, vse drugo teče kot doslej.",
+          "wr_steuern_allein": "Izklopljeni so na primer evcc, lastne avtomatizacije, drugi programi Modbus in polnjenje na podlagi napovedi v Sunny Home Managerju.",
+          "wr_steuern_netz": "Če niste prepričani, vprašajte svojega inštalaterja. Brez kljukice sme 2.0 samo zakleniti polnjenje ali praznjenje."
+        }
+      },
+      "kostal_geraetetest": {
+        "title": "Test naprave Kostal (stopnja 4)",
+        "description": "**Test, samo če ste zraven.** Ob pritisku na gumb 2.0 prvič za kratek čas zapisuje v razsmernik Kostal: na korak največ **500 W** (2. del polni tudi s 1500 in 3000 W, vendar samo, če označite kljukico za to), samo registre 1034 (želena vrednost moči baterije), 1038 in 1040 (meja polnjenja in praznjenja) – nikoli najnižjega stanja napolnjenosti (1042) ali nastavitev. Koraki: zakleni polnjenje, zakleni praznjenje, meje 500 W, polnjenje iz omrežja 500 W, praznjenje 500 W, nazaj na samodejno. 2.0 pri tem meri moč baterije (582) in piše dnevnik testa. Upravljanje baterije mora biti medtem na „Opazuj“ ali „Izklopljeno“.\n\n**Pred testom:** Na razsmerniku Kostal mora biti upravljanje baterije nastavljeno na „External via protocol (Modbus TCP)“ (dostop za inštalaterja v spletnem portalu). Vpišite tam nastavljeni **čakalni čas** zunanjega upravljanja („Timeout of ext. battery control [s]“ takoj pod tem, npr. 180 s): po njem Kostal spet sam prevzame upravljanje. Nič drugega ne sme hkrati upravljati baterije (evcc, drug program Modbus, spremembe prek integracije Kostal).\n\n**Zagon:** najprej **„Zaženi poskusno branje razsmernika Kostal“**, nato v 10 minutah **„Zaženi test naprave Kostal“** (samo skrbniki). Test se zažene samo pri stanju napolnjenosti 30–80 % in samo, če je poskusno branje potrdilo vrstni red besed. **„Prekini test naprave Kostal“** takoj ustavi zapisovanje. Rezultat je v senzorju **„Test naprave Kostal“** (atributi) in v dnevniku. Po testu kljukico „Dovoli test naprave“ spet odstranite.\n\n**2. del** je ločen test z gumbom **„Zaženi 2. del testa naprave Kostal“**. Preveri, kaj se zgodi pri prehodu z enega ukaza na drugega, na primer če polnjenju iz omrežja takoj sledi zapora praznjenja. Pri 120 s na korak in čakalnem času 180 s traja največ približno 35 minut. Tudi ta se zažene samo pri stanju napolnjenosti 30–80 %, in to mora biti vsaj **{soc_min} %**. Potrebuje kljukico „Polnjenje iz omrežja je pri meni dovoljeno“ in baterijo, ki se že pred testom prazni z vsaj 800 W: zaženite ga zvečer brez sonca in vklopite porabnik z vsaj 1 kW.\n\n2.0 si zapomni rezultate za natanko ta razsmernik. Pozneje sme za upravljanje uporabljati samo ukaze, za katere je ta test pokazal, da delujejo (pogovorno okno „Upravljaj razsmernik Kostal“). Če se spremeni vdelana programska oprema, različica UI ali naslov, rezultate izbriše in test je treba ponoviti.",
+        "data": {
+          "kt_erlaubt": "Dovoli test naprave",
+          "kt_bestaetigt": "Med testom sem zraven in nič drugega ne upravlja baterije",
+          "kt_ui": "Različica vmesnika (UI) iz spletnega portala",
+          "kt_wartezeit": "Čakalni čas zunanjega upravljanja (spletni portal: „Timeout of ext. battery control [s]“)",
+          "kt_netzladen": "Polnjenje iz omrežja je pri meni dovoljeno",
+          "kt_hoch": "Polnjenje iz omrežja s 1500 in 3000 W je pri meni dovoljeno (samo 2. del)",
+          "kt_schritt": "Trajanje koraka"
+        },
+        "data_description": {
+          "kt_ui": "Na primer 01.30.12092. Rezultati veljajo samo za to različico. Po posodobitvi tukaj vpišite novo.",
+          "kt_wartezeit": "Kot je nastavljeno v spletnem portalu Kostal (sekunde, vsaj 30: 2.0 zapisuje znova vsakih 10 s). Za 2. del in za upravljanje vsaj 60 s. Po zadnjem zapisu 2.0 počaka toliko časa plus 60 s in nato preveri, ali Kostal spet regulira sam.",
+          "kt_netzladen": "Brez kljukice 2.0 izpusti korak „Polnjenje iz omrežja 500 W“, 2. del pa se ne zažene.",
+          "kt_hoch": "Brez kljukice 2.0 izpusti ta dva koraka.",
+          "kt_schritt": "Privzeto 120 s, za 2. del in za upravljanje vsaj 60 s. 2.0 zapisuje znova vsakih 10 s in oceni drugo polovico vsakega koraka. Pod 60 s si iz 1. dela zapomni manj."
+        }
+      },
+      "sma_geraetetest": {
+        "title": "Test naprave SMA (stopnja 4)",
+        "description": "**Test, samo če ste zraven.** Ob pritisku na gumb 2.0 prvič za kratek čas zapisuje v razsmernik SMA in pri tem vsili največ **500 W** (2. del polni tudi s 1500 in 3000 W, vendar samo, če označite kljukico za to). Zapisuje samo način delovanja (41259) ter meje polnjenja in praznjenja (40793–40801), nikoli želene vrednosti (40149/40151), rezerve ali drugih nastavitev. Koraki: samodejno z odprtimi mejami, zakleni praznjenje, zakleni polnjenje, meje 500 W, polnjenje iz omrežja 500 W, praznjenje 500 W, nazaj na samodejno, samodejni povratek brez zapisovanja. 2.0 pri tem meri moč baterije (31393/31395) in piše dnevnik testa. Upravljanje baterije mora biti medtem na „Opazuj“ ali „Izklopljeno“.\n\n**Pred testom:** Izklopite vse drugo, kar zapisuje v razsmernik: lastne avtomatizacije, drug program Modbus in polnjenje na podlagi napovedi v Sunny Home Managerju. Rezultat je najjasnejši, če se baterija prazni s približno 1 kW, npr. zvečer z vklopljenim kaloriferjem.\n\n**Zagon:** najprej **„Zaženi poskusno branje razsmernika SMA“**, nato v 10 minutah **„Zaženi test naprave SMA“** (samo skrbniki). Test se zažene samo pri stanju napolnjenosti 30–80 % in s privzetimi vrednostmi traja največ približno 22 minut. **„Prekini test naprave SMA“** ga takoj ustavi. Rezultat je v senzorju **„Test naprave SMA“** (atributi) in v dnevniku. Po testu kljukico „Dovoli test naprave“ spet odstranite in znova vklopite svoje avtomatizacije.\n\n**2. del** je ločen test z gumbom **„Zaženi 2. del testa naprave SMA“**. Preveri, ali razsmernik tudi sredi polnjenja iz omrežja in praznjenja spet regulira sam, ko 2.0 ne zapisuje ničesar več. S privzetimi vrednostmi traja največ približno 27 minut. Potrebuje kljukico „Polnjenje iz omrežja je pri meni dovoljeno“ in baterijo, ki se že pred testom prazni z vsaj 800 W: zaženite ga zvečer brez sonca in vklopite porabnik z vsaj 1 kW.\n\n2.0 si zapomni rezultate za natanko ta razsmernik. Pozneje sme za upravljanje uporabljati samo ukaze, za katere je ta test pokazal, da delujejo (pogovorno okno „Upravljaj razsmernik SMA“). Če se spremeni vdelana programska oprema ali naslov, rezultate izbriše in test je treba ponoviti.",
+        "data": {
+          "smt_erlaubt": "Dovoli test naprave",
+          "smt_bestaetigt": "Med testom sem zraven in nič drugega ne zapisuje v razsmernik",
+          "smt_netzladen": "Polnjenje iz omrežja je pri meni dovoljeno",
+          "smt_hoch": "Polnjenje iz omrežja s 1500 in 3000 W je pri meni dovoljeno (samo 2. del)",
+          "smt_entladen": "Praznjenje s 500 W je pri meni dovoljeno, tudi v omrežje",
+          "smt_rueckfall": "Čas do samodejnega povratka razsmernika",
+          "smt_schritt": "Trajanje koraka"
+        },
+        "data_description": {
+          "smt_bestaetigt": "Lastne avtomatizacije, ki zapisujejo, drugi programi Modbus in polnjenje na podlagi napovedi v Sunny Home Managerju so izklopljeni.",
+          "smt_netzladen": "Brez kljukice 2.0 izpusti korak „Polnjenje iz omrežja 500 W“, 2. del pa se ne zažene.",
+          "smt_hoch": "Brez kljukice 2.0 izpusti ta dva koraka.",
+          "smt_entladen": "Če hiša potrebuje manj kot 500 W, gre preostanek v omrežje. Brez kljukice 2.0 praznjenje izpusti v obeh delih.",
+          "smt_rueckfall": "Toliko časa po zadnjem zapisu traja, preden SMA spet regulira sam, pri enem od preizkuševalcev približno 5 minut. Zadnji korak 1. dela in dva koraka 2. dela čakajo največ toliko časa plus 2 minuti in izmerijo dejanski čas.",
+          "smt_schritt": "Privzeto 120 s, za 2. del in za upravljanje vsaj 60 s. 2.0 zapisuje znova vsakih 10 s in oceni drugo polovico vsakega koraka. Pod 60 s si iz 1. dela zapomni manj."
+        }
+      }
+    },
+    "error": {
+      "too_low": "Najmanj 10 s (ali 0 = izklopljeno).",
+      "energy_both": "Izberite oba števca (napolnjeno in izpraznjeno, dva različna senzorja) – ali nobenega.",
+      "energy_bad": "Števca se ne ujemata z BMS. Razmerje med števcem in BMS (preverjenih dni: {tage}): napolnjeno {ein}, izpraznjeno {eout}, v nasprotni smeri {falsch}. Pričakovano: približno 1,0–1,1, v nasprotni smeri največ 0,3. Sta zamenjana ali je izbran napačen senzor?",
+      "energy_error": "Števcev ni mogoče preveriti: {fehler}",
+      "logs_bad": "Dnevniških datotek ni mogoče zapisovati: {fehler}",
+      "logs_pfad": "Dnevniške datoteke: vnesite celotno pot, ki se začne z / – npr. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: pot v vsebniku) ali /config/byd_hvs_logger/tage.",
+      "logs_nur_hvs": "Dnevniških datotek ni mogoče zapisovati: oblika zapisa BYD-Logger je doslej na voljo samo za HVS (tukaj {typ}).",
+      "logs_tuerme": "Dnevniških datotek ni mogoče zapisovati: število stolpov v obliki zapisa BYD-Logger je omejeno na največ {max} (tukaj {n}).",
+      "adresse_bad": "Vpišite samo naslov IP ali ime baterije, na primer 192.168.16.254 – brez http:// in brez porta.",
+      "steuer_unvollstaendig": "Za „Opazuj“ in „Aktivno“ so potrebni način krmiljenja hranilnika, moč polnjenja iz omrežja, moč praznjenja v omrežje in stanje napolnjenosti (ter pomočniki).",
+      "halten_unvollstaendig": "Za „Opazuj“ in „Aktivno“ so potrebni rezerva za izpad, „Zadrži do“ in zapomnjena rezerva za izpad – v pogovornem oknu „Upravljanje baterije“ pa način krmiljenja hranilnika, način baterije, ciljni SOC, stanje napolnjenosti in stikalo „Napolni in zadrži“.",
+      "ladesperre_unvollstaendig": "Za „Opazuj“ in „Aktivno“ potrebuje zapora polnjenja svojo oznako in ciljni SOC pred začetkom, v tem pogovornem oknu stikalo „Zapora polnjenja“ – v pogovornem oknu „Upravljanje baterije“ pa način krmiljenja hranilnika, način baterije, ciljni SOC in stikalo „Napolni in zadrži“.",
+      "lade_bremse_unvollstaendig": "Zavora polnjenja: manjka entiteta – potrebna sta omejitev polnjenja iz FE in v pogovornem oknu „Upravljanje baterije“ način krmiljenja hranilnika.",
+      "entlade_bremse_unvollstaendig": "Zavora praznjenja: manjka entiteta – potrebni so rezerva za izpad (tukaj ali pod „Napolni in zadrži“) in pomočniki zavore.",
+      "vollladen_unvollstaendig": "Polno polnjenje: manjka entiteta – potrebni so pomočniki polnega polnjenja in najvišja napetost celice.",
+      "sanft_unvollstaendig": "Nežno polnjenje iz omrežja: manjka entiteta – potrebni so pomočniki, najvišja napetost celice in v pogovornem oknu „Upravljanje baterije“ način baterije, moč polnjenja, način krmiljenja hranilnika in moč polnjenja iz omrežja.",
+      "zeitplan_unvollstaendig": "Urnik: manjka entiteta – potrebni so pomočniki, v pogovornem oknu „Upravljanje baterije“ način baterije, cilj, stanje napolnjenosti in stikalo „Napolni in zadrži“, pod „Napolni in zadrži“ pa „Zadrži do“, zapomnjena rezerva in rezerva za izpad.",
+      "netzziel_unvollstaendig": "Cilj za omrežje: manjka entiteta – potrebni so optimizacija lastne porabe, ciljna oddaja v omrežje in pomočniki, v pogovornem oknu „Upravljanje baterije“ pa način krmiljenja hranilnika, stanje napolnjenosti, način baterije in stikalo „Napolni in zadrži“.",
+      "lastspitzen_unvollstaendig": "Konice odjema: manjka entiteta – potrebni so števec odjema iz omrežja, moč omrežja in pomočniki, v pogovornem oknu „Upravljanje baterije“ pa način krmiljenja hranilnika in moč polnjenja iz omrežja.",
+      "reserve_unvollstaendig": "Sledilna rezerva: manjka entiteta – potrebni so rezerva za izpad, stanje napolnjenosti in pomočniki, v pogovornem oknu „Upravljanje baterije“ način baterije, pod „Napolni in zadrži“ pa zapomnjena rezerva za izpad.",
+      "winter_unvollstaendig": "Zimska zaščita: manjka entiteta – potrebni so najnižja celica, stanje napolnjenosti, rezerva za izpad in pomočniki, v pogovornem oknu „Upravljanje baterije“ način baterije, cilj in „Napolni in zadrži“, pod „Napolni in zadrži“ pa „Zadrži do“ in zapomnjena rezerva za izpad ter pod „Zavore“ oznaka pomoči pri kalibraciji.",
+      "kalib_unvollstaendig": "Pomoč pri kalibraciji: manjka entiteta – potrebni so moč baterije, najnižja celica, napetost baterije, stolpi, omejitev praznjenja, „Stikalo v kartici (pomočnik)“ in „Zadnji popolni prehod (pomočnik)“, v pogovornem oknu „Upravljanje baterije“ stanje napolnjenosti in način krmiljenja hranilnika, pod „Zavore“ pa oznaka pomoči pri kalibraciji.",
+      "ausgleich_unvollstaendig": "Zadrževanje za izravnavo: manjka entiteta – potrebni so celice, razpon, stanje napolnjenosti, rezerva za izpad in pomočniki, v pogovornem oknu „Upravljanje baterije“ način baterije, cilj, „Napolni in zadrži“ in njegova oznaka za zaporo praznjenja, pod „Napolni in zadrži“ pa „Zadrži do“ ter pod „Zavore“ oznaka pomoči pri kalibraciji.",
+      "knoepfe_unvollstaendig": "Gumbi v obvestilih: manjka entiteta – potrebna sta v pogovornem oknu „Upravljanje baterije“ stikalo „Napolni in zadrži“ in pod „Polno polnjenje“ pomočnik „izpusti do“.",
+      "woche_unvollstaendig": "Tedensko poročilo: manjka entiteta – potrebni so oznaka ter v pogovornem oknu „Upravljanje baterije“ način baterije in stanje napolnjenosti.",
+      "lade_grenze_unvollstaendig": "Meja polnjenja: manjka entiteta – potrebni so omejitev polnjenja iz FE in moč baterije (razdelek Zavora polnjenja) ter v pogovornem oknu „Upravljanje baterije“ način krmiljenja hranilnika.",
+      "preisladen_unvollstaendig": "Za „Opazuj“ ali „Aktivno“ manjkajo senzor cene elektrike, napoved FE ali entitete iz pogovornih oken „Upravljanje baterije“ in „Napolni in zadrži“.",
+      "reserve_einheit": "Sledilna rezerva: rezerva za izpad mora biti število v %.",
+      "reserve_wr_gefahr": "Sledilna rezerva: rezerva za izpad pripada razsmerniku {wr}. Tam „Aktivno“ ni mogoče (glejte „Drugi razsmerniki“ zgoraj). „Opazuj“ je mogoče.",
+      "reserve_anderer_wr": "Sledilna rezerva: rezerva za izpad ni iz fronius_modbus. Za „Aktivno“ preberite opozorilo „Drugi razsmerniki“ in vklopite „Drug razsmernik: opozorilo prebrano“.",
+      "wr_host": "Za SMA, Kostal ali Sungrow vnesite veljaven naslov (naslov IP ali ime v omrežju).",
+      "steuer_fremd": "Od entitet iz 2.0 so tukaj primerne samo entitete za upravljanje razsmernikov Kostal ali SMA, vsaka v svoji vlogi.",
+      "steuer_trocken_aktiv": "„Aktivno“ tukaj ni mogoče. {gruende}",
+      "steuer_gemischt": "„Aktivno“ je mogoče samo, če so vse tri entitete iz 2.0: način krmiljenja hranilnika, moč polnjenja iz omrežja in moč praznjenja v omrežje.",
+      "beide_haekchen": "Označite obe kljukici ali nobene: „2.0 sme upravljati to baterijo“ in „Nič drugega ne upravlja baterije“.",
+      "wr_steuern_nur": "2.0 lahko upravlja samo razsmernik Kostal ali SMA, ki ima vnesen naslov (pogovorno okno „Razsmernik“).",
+      "kt_nicht_kostal": "Test naprave je mogoč samo z razsmernikom Kostal, ki ima vnesen naslov (pogovorno okno „Razsmernik“).",
+      "kt_bestaetigen": "Potrdite, da ste zraven in da nič drugega ne upravlja baterije.",
+      "kt_wartezeit": "Vpišite čakalni čas zunanjega upravljanja iz spletnega portala.",
+      "kt_ui": "Vpišite različico vmesnika (UI) iz spletnega portala: vsaj ena števka, največ 40 znakov.",
+      "smt_nicht_sma": "Test naprave je mogoč samo z razsmernikom SMA, ki ima vnesen naslov (pogovorno okno „Razsmernik“).",
+      "smt_bestaetigen": "Potrdite, da ste zraven in da nič drugega ne zapisuje v razsmernik."
+    }
+  },
+  "issues": {
+    "byd_fehlt": {
+      "title": "Integracija byd_hvs ni nastavljena",
+      "description": "Kartice in ta integracija berejo baterijo prek integracije **byd_hvs**. Ta tukaj ni nastavljena ali pa je onemogočena. Brez nje ni podatkov o celicah, dnevni arhiv ostane prazen in integracija ne more sama brati dnevnika BMS.\n\n**Kaj storiti:** namestite integracijo byd_hvs iz trgovine Marketplace, znova zaženite Home Assistant, nato jo dodajte pod Nastavitve → Naprave in servisi. Tam takoj vklopite „Aggregate cell data per module“. [Navodila, korak 1]({l_schritt2})\n\nTo obvestilo izgine samo od sebe, takoj ko je byd_hvs nastavljen."
+    },
+    "module_fehlen": {
+      "title": "byd_hvs: manjkajo senzorji modulov",
+      "description": "byd_hvs pošilja vrednosti, vendar ni senzorjev modulov (na primer `sensor.byd_tower_1_module_1`). Brez njih kartica „Celice baterije“ ne prikaže nobene celice, dnevni arhiv pa ostane prazen.\n\n**Kaj storiti:** [odprite byd_hvs]({l_byd}) → „Nastavi“ → vklopite **Aggregate cell data per module** (aggregate_modules). [Več o tem v navodilih]({l_hilfe})\n\nTo obvestilo izgine samo od sebe, takoj ko so senzorji na voljo."
+    },
+    "balancing_aus": {
+      "title": "byd_hvs: senzor Balancing je onemogočen",
+      "description": "Onemogočeno: `{sensoren}` (v byd_hvs privzeto tako). Brez tega senzorja kartice ne pokažejo, katere celice se trenutno izravnavajo, in dnevni arhiv tega ne zabeleži.\n\n**Kaj storiti:** [odprite byd_hvs]({l_byd}) → Entitete → omogočite senzor „Balancing Status“, po enega na stolp. [Več o tem v navodilih]({l_hilfe})\n\nTega ne potrebujete? Potem to obvestilo prezrite. Sicer izgine samo od sebe, takoj ko je senzor aktiven."
+    },
+    "adresse_fehlt": {
+      "title": "Manjka naslov baterije",
+      "description": "Ta integracija dnevnik BMS bere sama iz baterije. Za to potrebuje njen naslov, ki ga v nastavitvah integracije še ni. Do takrat se dnevnik BMS ne bere: okno „Dnevnik BMS“ v kartici in senzor „Zadnja kalibracija BMS“ ostaneta pri starem stanju.\n\n**Kaj storiti:** [odprite BYD HVS/HVM Manager]({l_eigen}) → „Nastavi“ → „Splošno“ → vnesite **Naslov baterije** (isti kot v byd_hvs; če je byd_hvs nastavljen, je tam že predlagan) → potrdite pogovorno okno.\n\nTega ne želite? Potem tam „Branje dnevnika BMS vsakih (h)“ nastavite na „izklopljeno“. To obvestilo izgine samo od sebe, takoj ko je naslov vnesen."
+    },
+    "kennzahl_verwaist": {
+      "title": "Senzorji kazalnikov ne dajejo več vrednosti",
+      "description": "Ti senzorji obstajajo samo še kot stari vnosi in ne dajejo vrednosti: {kennzahlen_links}. Ostali so od prejšnje vzpostavitve, npr. iz 1.x. Dokler so stari vnosi tam, integracija ne more ustvariti svojih senzorjev s temi imeni in kartice ne dobijo vrednosti.\n\n**Kaj storiti za vsak navedeni senzor:**\n1. Tapnite senzor zgoraj. Odpre se seznam entitet s tem senzorjem (v starejših različicah Home Assistanta ime vnesite v iskalno polje).\n2. Odprite vnos → zobnik → **Izbriši**.\n\nIntegracija nato senzor sama ustvari na novo, brez ponovnega zagona. Zgodovina in statistika se nadaljujeta.\n\n**Zakaj ni gumba za brisanje?** Integracija sme izbrisati samo tisto, kar je ustvarila sama. [Več o tem v navodilih]({l_hilfe})\n\nTo obvestilo izgine samo od sebe."
+    },
+    "kopf_aus": {
+      "title": "byd_hvs: senzorji stolpov ali modulov so onemogočeni",
+      "description": "V byd_hvs izklopljeno: {kopf_links}. Iz teh senzorjev integracija razbere, koliko stolpov, modulov in celic ima baterija. Brez njih kartica za upravljanje ne prikaže nazivne zmogljivosti, razen če jo tam vnesete sami. Pri več stolpih se poleg tega bere samo dnevnik BMS za stolp 1, pomoč pri kalibraciji pa računa z enim stolpom. Opozorilo za celice in kazalniki delujejo tudi brez njih.\n\n**Kaj storiti:** [odprite byd_hvs]({l_byd}) → Entitete → omogočite navedene senzorje. [Več o tem v navodilih]({l_hilfe})\n\nČe tega ne potrebujete, lahko to obvestilo prezrete. Sicer izgine samo od sebe, takoj ko so senzorji aktivni."
+    },
+    "push_fehlt": {
+      "title": "Opozorilo ni prispelo na telefon",
+      "description": "Opozorilo bi moralo biti poslano na {ziel}, vendar storitev manjka, je javila napako ali ni odgovorila. Prikazano je kot obvestilo v Home Assistantu. Pod Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → Opozorilo za celice in zgodnje opozorilo izberite drugega prejemnika, nato preverite z gumbom „Testno potisno obvestilo“."
+    },
+    "warn_doppelt": {
+      "title": "Stara avtomatizacija za opozorila je še vklopljena",
+      "description": "Opozorilo za celice ali zgodnje opozorilo v integraciji BYD HVS/HVM Manager je na „Aktivno“, te avtomatizacije pa so še vklopljene: {warn_links}. Zato vsako opozorilo pride dvakrat. Stare izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jih lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe.\n\nNavedene so avtomatizacije iz blueprintov za opozorila iz 1.x in pri opozorilu za celice tudi avtomatizacije brez blueprinta, ki berejo senzor „Najnižja napetost celice“ ali „Razpon celic“. Če katera od njih ni staro opozorilo za celice, to obvestilo prezrite."
+    },
+    "steuer_doppelt": {
+      "title": "Stara avtomatizacija „Battery control“ je še vklopljena",
+      "description": "Upravljanje baterije v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar so te avtomatizacije iz blueprinta „Battery control“ iz 1.x še vklopljene: {steuer_links}. Da se razsmernik nikoli ne preklaplja z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "halten_doppelt": {
+      "title": "Stara avtomatizacija „Charge & hold“ je še vklopljena",
+      "description": "„Napolni in zadrži“ v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar so te avtomatizacije iz blueprinta „Charge & hold“ iz 1.x še vklopljene: {halten_links}. Da se rezerva za izpad nikoli ne zapisuje z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "halten_ohne_steuerung": {
+      "title": "Napolni in zadrži: nihče ne polni iz omrežja",
+      "description": "„Napolni in zadrži“ je na „Aktivno“, upravljanje baterije pa ne. „Napolni in zadrži“ v tem primeru sicer nastavi način baterije na „Polni iz omrežja“, vendar nihče ne preklopi razsmernika.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Upravljanje baterije** nastavite na „Aktivno“. To obvestilo nato izgine samo od sebe."
+    },
+    "ladesperre_doppelt": {
+      "title": "Stara avtomatizacija „Charge block while holding“ je še vklopljena",
+      "description": "Zapora polnjenja v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar so te avtomatizacije iz blueprinta „Charge block while holding“ iz 1.x še vklopljene: {ladesperre_links}. Da se način krmiljenja hranilnika nikoli ne spreminja z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "lade_bremse_doppelt": {
+      "title": "Stara avtomatizacija „Charge brake“ je še vklopljena",
+      "description": "Zavora polnjenja v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še preklapljajo iste pomočnike ali omejitev polnjenja iz FE: {lade_bremse_links}. Da se razsmernik nikoli ne omejuje z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "lade_bremse_haengt": {
+      "title": "Zavora polnjenja: nihče ne sprosti zavore",
+      "description": "Zavora polnjenja je omejila polnjenje iz FE, zdaj pa ni na „Aktivno“. Omejitev bi zato ostala.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite „Zavore“ in možnost **Zavora polnjenja** nastavite na „Aktivno“. Zavora omejitev sprosti sama, takoj ko je napetost celice dovolj nizka.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "entlade_bremse_doppelt": {
+      "title": "Stara avtomatizacija „Discharge brake“ je še vklopljena",
+      "description": "Zavora praznjenja v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še preklapljajo iste pomočnike: {entlade_bremse_links}. Da se rezerva za izpad nikoli ne spreminja z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "entlade_bremse_haengt": {
+      "title": "Zavora praznjenja: nihče ne povrne rezerve",
+      "description": "Zavora praznjenja je zvišala rezervo za izpad, zdaj pa ni na „Aktivno“. Rezerva bi zato ostala zvišana.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite „Zavore“ in možnost **Zavora praznjenja** nastavite na „Aktivno“. Zavora sama povrne staro rezervo.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "vollladen_doppelt": {
+      "title": "Stara avtomatizacija „Full charge“ je še vklopljena",
+      "description": "Polno polnjenje v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še preklapljajo iste pomočnike: {vollladen_links}. Da se polnjenje iz omrežja nikoli ne upravlja z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "vollladen_haengt": {
+      "title": "Polno polnjenje: nihče ga ne konča",
+      "description": "Polno polnjenje je spremenilo cilj, moč polnjenja in maks. trajanje, zdaj pa ni na „Aktivno“. Te vrednosti bi zato ostale spremenjene.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Polno polnjenje** nastavite na „Aktivno“. Funkcija sama povrne vse prejšnje vrednosti.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "sanft_doppelt": {
+      "title": "Stara avtomatizacija „Gentle grid charging“ je še vklopljena",
+      "description": "Nežno polnjenje iz omrežja v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {sanft_links}. Da se moč polnjenja iz omrežja nikoli ne znižuje z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "zeitplan_doppelt": {
+      "title": "Stara avtomatizacija „Schedule“ je še vklopljena",
+      "description": "Urnik v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {zeitplan_links}. Da se „Napolni in zadrži“ nikoli ne zažene z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "netzziel_doppelt": {
+      "title": "Stara avtomatizacija „Cap peaks and feed in“ je še vklopljena",
+      "description": "Cilj za omrežje v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {netzziel_links}. Da se razsmernik nikoli ne nastavlja z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje) – vendar najprej v kartici nastavite „Konice odjema“ in „Oddaja v omrežje“ na „Izklopljeno“ in počakajte eno minuto, sicer razsmernik obdrži svojo vrednost. Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "netzziel_haengt": {
+      "title": "Cilj za omrežje: nihče ne povrne nastavitve",
+      "description": "Razsmernik je še na stalni vrednosti iz „Reži konice“ ali „Oddaja v omrežje“, vendar funkcija Cilj za omrežje ni na „Aktivno“. Razsmernik to vrednost obdrži: pri rezanju konic se baterija še naprej polni iz omrežja, pri oddaji v omrežje pa se prazni do rezerve za izpad.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Cilj za omrežje** nastavite na „Aktivno“. Pred tem v kartici nastavite „Konice odjema“ in „Oddaja v omrežje“ na „Izklopljeno“. Funkcija nato sama povrne razsmernik v prejšnje stanje.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "lastspitzen_doppelt": {
+      "title": "Stara avtomatizacija „Peak loads“ je še vklopljena",
+      "description": "Funkcija „Konice odjema“ v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {lastspitzen_links}. Da se nič ne šteje ali omejuje dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "lastspitzen_haengt": {
+      "title": "Konice odjema: moč polnjenja iz omrežja ostane omejena",
+      "description": "Funkcija „Konice odjema“ je omejila moč polnjenja iz omrežja, zdaj pa ni na „Aktivno“. Polnjenje zato do konca teče z manjšo močjo.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Konice odjema** nastavite na „Aktivno“. Funkcija nato moč spet sproti prilagaja.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "lastspitzen_zaehlt_nicht": {
+      "title": "Konice odjema: mesečne konice nihče ne beleži",
+      "description": "Kartica prikazuje vaše mesečne konice, vendar funkcija „Konice odjema“ ni na „Aktivno“. Četrt ure z najvišjim odjemom se zato ne beleži več.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Konice odjema** nastavite na „Aktivno“.\n\nČe mesečne konice ne potrebujete več, lahko to obvestilo prezrete."
+    },
+    "reserve_doppelt": {
+      "title": "Stara avtomatizacija „Follow-down reserve“ je še vklopljena",
+      "description": "Sledilna rezerva v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {reserve_links}. Da se rezerva ne nastavlja dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "reserve_haengt": {
+      "title": "Sledilna rezerva: rezerva ostane spremenjena",
+      "description": "„Sledilna rezerva“ je spremenila rezervo za izpad, zdaj pa ni na „Aktivno“. Rezerva zato ostane, kjer je: stanju napolnjenosti ne sledi več in „Izklopljeno“ v kartici je ne povrne.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Sledilna rezerva** nastavite na „Aktivno“. Nato jo lahko v kartici nastavite na „Izklopljeno“ in stara rezerva se vrne.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "winter_doppelt": {
+      "title": "Stara avtomatizacija „Winter care“ je še vklopljena",
+      "description": "Zimska zaščita v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {winter_links}. Da se „Napolni in zadrži“ ne zažene dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "winter_haengt": {
+      "title": "Zimska zaščita: ciljni SOC ostane zvišan",
+      "description": "Zimska zaščita je zvišala cilj za „Napolni in zadrži“. Njen poseg je končan, vendar funkcija ni na „Aktivno“ in cilja zato ne povrne.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Zimska zaščita** nastavite na „Aktivno“. Ali pa cilj v kartici nastavite nazaj sami.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "kalib_doppelt": {
+      "title": "Stara avtomatizacija „Calibration aid“ je še vklopljena",
+      "description": "Pomoč pri kalibraciji v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {kalib_links}. Da se omejitev praznjenja ne zapisuje dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "kalib_haengt": {
+      "title": "Pomoč pri kalibraciji: praznjenje ostane omejeno",
+      "description": "Pomoč pri kalibraciji je omejila praznjenje, zdaj pa ni na „Aktivno“. Omejitev bi zato ostala.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Pomoč pri kalibraciji** nastavite na „Aktivno“. Ali pa način krmiljenja hranilnika nastavite nazaj sami.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "ausgleich_doppelt": {
+      "title": "Stara avtomatizacija „Balancing hold“ je še vklopljena",
+      "description": "Zadrževanje za izravnavo v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še uporabljajo iste pomočnike: {ausgleich_links}. Da se „Napolni in zadrži“ ne zažene dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "ausgleich_haengt": {
+      "title": "Zadrževanje za izravnavo: ciljni SOC ostane spremenjen",
+      "description": "Prehod zadrževanja za izravnavo še teče, vendar funkcija ni na „Aktivno“. Zato ga nihče ne pripelje do konca in ne povrne cilja.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Zadrževanje za izravnavo** nastavite na „Aktivno“. Ali pa cilj v kartici nastavite nazaj sami.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "knoepfe_doppelt": {
+      "title": "Stara avtomatizacija „Battery – buttons in notifications“ je še vklopljena",
+      "description": "Gumbi v obvestilih integracije BYD HVS/HVM Manager so na „Aktivno“, vendar te avtomatizacije še izvajajo ukaze gumbov: {knoepfe_links}. Da gumb ne učinkuje dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "woche_doppelt": {
+      "title": "Stara avtomatizacija „Battery – weekly report“ je še vklopljena",
+      "description": "Tedensko poročilo v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še štejejo in pošiljajo poročilo: {woche_links}. Da poročilo ne pride dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "lade_grenze_doppelt": {
+      "title": "Stara avtomatizacija „Charge limit“ je še vklopljena",
+      "description": "Meja polnjenja v integraciji BYD HVS/HVM Manager je na „Aktivno“, vendar te avtomatizacije še preklapljajo iste pomočnike: {lade_grenze_links}. Da se razsmernik nikoli ne omejuje z dveh mest, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."
+    },
+    "lade_grenze_haengt": {
+      "title": "Meja polnjenja: nihče ne sprosti omejitve",
+      "description": "Meja polnjenja je omejila polnjenje iz FE, zdaj pa ni na „Aktivno“. Omejitev bi zato ostala.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite „Zavore“ in možnost **Meja polnjenja** nastavite na „Aktivno“. Funkcija nato omejitev sprosti sama.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "alt2_entfernen": {
+      "title": "Odstrani staro različico „Fronius Battery Manager“",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Odstrani staro različico",
+            "description": "BYD HVS/HVM Manager je prevzel vse. Še vedno tu – stari vnosi: {eintraege} (izklopljeni), mapa: {ordner}.\n\nPo potrditvi se oboje odstrani. Entitete, zgodovina, nastavitve in dnevni arhiv ostanejo v integraciji BYD HVS/HVM Manager."
+          }
+        },
+        "abort": {
+          "alt2_laeuft": "Stara različica je spet vklopljena. Nič ni bilo odstranjeno. Najprej jo izklopite, nato poskusite znova.",
+          "ordner_fremd": "Stari vnos je odstranjen. Mapa custom_components/fronius_battery_manager ostane: to ni stara različica te integracije. Preverite jo sami."
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "abfrageintervall": {
+        "name": "Interval poizvedovanja"
+      },
+      "kostal_netz_laden": {
+        "name": "Kostal: moč polnjenja iz omrežja (test, ne zapisuje ničesar)"
+      },
+      "kostal_netz_entladen": {
+        "name": "Kostal: moč praznjenja v omrežje (test, ne zapisuje ničesar)"
+      },
+      "kostal_netz_laden_frei": {
+        "name": "Kostal: moč polnjenja iz omrežja"
+      },
+      "kostal_netz_entladen_frei": {
+        "name": "Kostal: moč praznjenja v omrežje"
+      },
+      "sma_netz_laden": {
+        "name": "SMA: moč polnjenja iz omrežja (test, ne zapisuje ničesar)"
+      },
+      "sma_netz_entladen": {
+        "name": "SMA: moč praznjenja v omrežje (test, ne zapisuje ničesar)"
+      },
+      "sma_netz_laden_frei": {
+        "name": "SMA: moč polnjenja iz omrežja"
+      },
+      "sma_netz_entladen_frei": {
+        "name": "SMA: moč praznjenja v omrežje"
+      }
+    },
+    "select": {
+      "bmslog_intervall": {
+        "name": "Branje dnevnika BMS",
+        "state": {
+          "0": "izklopljeno",
+          "2": "vsaki 2 h",
+          "3": "vsake 3 h",
+          "6": "vsakih 6 h",
+          "12": "vsakih 12 h",
+          "24": "vsakih 24 h"
+        }
+      },
+      "zellwarnung_stufe": {
+        "name": "Opozorilo za celice",
+        "state": {
+          "aus": "Izklopljeno",
+          "beobachten": "Opazuj",
+          "aktiv": "Aktivno"
+        }
+      },
+      "fruehwarnung_stufe": {
+        "name": "Zgodnje opozorilo",
+        "state": {
+          "aus": "Izklopljeno",
+          "beobachten": "Opazuj",
+          "aktiv": "Aktivno"
+        }
+      },
+      "preisladen_stufe": {
+        "name": "Polnjenje iz omrežja po ceni",
+        "state": {
+          "aus": "Izklopljeno",
+          "beobachten": "Opazuj",
+          "aktiv": "Aktivno"
+        }
+      },
+      "kostal_steuermodus": {
+        "name": "Kostal: način krmiljenja hranilnika (test, ne zapisuje ničesar)",
+        "state": {
+          "auto": "Samodejno",
+          "pv_charge_limit": "Meja polnjenja iz FE",
+          "discharge_limit": "Meja praznjenja",
+          "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+          "charge_from_grid": "Polni iz omrežja",
+          "discharge_to_grid": "Prazni v omrežje",
+          "block_discharging": "Zakleni praznjenje",
+          "block_charging": "Zakleni polnjenje"
+        }
+      },
+      "kostal_steuermodus_frei": {
+        "name": "Kostal: način krmiljenja hranilnika",
+        "state": {
+          "auto": "Samodejno",
+          "pv_charge_limit": "Meja polnjenja iz FE",
+          "discharge_limit": "Meja praznjenja",
+          "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+          "charge_from_grid": "Polni iz omrežja",
+          "discharge_to_grid": "Prazni v omrežje",
+          "block_discharging": "Zakleni praznjenje",
+          "block_charging": "Zakleni polnjenje"
+        }
+      },
+      "sma_steuermodus": {
+        "name": "SMA: način krmiljenja hranilnika (test, ne zapisuje ničesar)",
+        "state": {
+          "auto": "Samodejno",
+          "pv_charge_limit": "Meja polnjenja iz FE",
+          "discharge_limit": "Meja praznjenja",
+          "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+          "charge_from_grid": "Polni iz omrežja",
+          "discharge_to_grid": "Prazni v omrežje",
+          "block_discharging": "Zakleni praznjenje",
+          "block_charging": "Zakleni polnjenje"
+        }
+      },
+      "sma_steuermodus_frei": {
+        "name": "SMA: način krmiljenja hranilnika",
+        "state": {
+          "auto": "Samodejno",
+          "pv_charge_limit": "Meja polnjenja iz FE",
+          "discharge_limit": "Meja praznjenja",
+          "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+          "charge_from_grid": "Polni iz omrežja",
+          "discharge_to_grid": "Prazni v omrežje",
+          "block_discharging": "Zakleni praznjenje",
+          "block_charging": "Zakleni polnjenje"
+        }
+      }
+    },
+    "sensor": {
+      "bmslog_naechster": {
+        "name": "Naslednje branje dnevnika BMS"
+      },
+      "bmslog_zuletzt": {
+        "name": "Zadnje sproženo branje dnevnika BMS"
+      },
+      "letzte_kalibrierung": {
+        "name": "Zadnja kalibracija BMS"
+      },
+      "schwaechstes_modul": {
+        "name": "Najšibkejši modul"
+      },
+      "nutzbare_kapazitaet": {
+        "name": "Uporabna zmogljivost"
+      },
+      "ausgleich_aufgeholt": {
+        "name": "Z izravnavo nadoknadeno (eksperimentalno)"
+      },
+      "modul_rueckstand": {
+        "name": "Zaostanek po modulih (eksperimentalno)"
+      },
+      "soc_sprung_unten": {
+        "name": "Skok SOC spodaj"
+      },
+      "tagesarchiv": {
+        "name": "Dnevni arhiv"
+      },
+      "zellen_spreizung": {
+        "name": "Razpon celic"
+      },
+      "schwaechste_zelle_abweichung": {
+        "name": "Odstopanje najšibkejše celice"
+      },
+      "tiefste_zellspannung": {
+        "name": "Najnižja napetost celice"
+      },
+      "hoechste_zellspannung": {
+        "name": "Najvišja napetost celice"
+      },
+      "zellwarnung": {
+        "name": "Zadnje opozorilo za celice"
+      },
+      "fruehwarnung": {
+        "name": "Zadnje zgodnje opozorilo"
+      },
+      "sma_probe": {
+        "name": "Poskusno branje razsmernika SMA",
+        "state": {
+          "bestanden": "Uspešno",
+          "nicht_bestanden": "Neuspešno",
+          "keine_verbindung": "Ni povezave"
+        }
+      },
+      "sma_soc": {
+        "name": "SMA: stanje napolnjenosti"
+      },
+      "sma_laden_w": {
+        "name": "SMA: moč polnjenja"
+      },
+      "sma_entladen_w": {
+        "name": "SMA: moč praznjenja"
+      },
+      "sma_ac_w": {
+        "name": "SMA: moč AC"
+      },
+      "kostal_probe": {
+        "name": "Poskusno branje razsmernika Kostal",
+        "state": {
+          "bestanden": "Uspešno",
+          "nicht_bestanden": "Neuspešno",
+          "keine_verbindung": "Ni povezave"
+        }
+      },
+      "kostal_soc": {
+        "name": "Kostal: stanje napolnjenosti"
+      },
+      "kostal_akku_w": {
+        "name": "Kostal: moč baterije"
+      },
+      "kostal_netz_w": {
+        "name": "Kostal: moč na števcu"
+      },
+      "kostal_ac_w": {
+        "name": "Kostal: moč AC"
+      },
+      "sungrow_probe": {
+        "name": "Poskusno branje razsmernika Sungrow",
+        "state": {
+          "bestanden": "Uspešno",
+          "nicht_bestanden": "Neuspešno",
+          "keine_verbindung": "Ni povezave"
+        }
+      },
+      "sungrow_soc": {
+        "name": "Sungrow: stanje napolnjenosti"
+      },
+      "sungrow_akku_w": {
+        "name": "Sungrow: moč baterije"
+      },
+      "sungrow_netz_w": {
+        "name": "Sungrow: moč na števcu"
+      },
+      "sungrow_ac_w": {
+        "name": "Sungrow: moč AC"
+      },
+      "kostal_geraetetest": {
+        "name": "Test naprave Kostal",
+        "state": {
+          "bereit": "Pripravljeno",
+          "laeuft": "Teče",
+          "fertig": "Končano",
+          "abgebrochen": "Prekinjeno"
+        }
+      },
+      "kostal_steuerung": {
+        "name": "Upravljanje razsmernika Kostal",
+        "state": {
+          "aus": "Izklopljeno",
+          "bereit": "Pripravljeno",
+          "steuert": "Upravlja",
+          "wartet": "Čaka",
+          "gestoert": "Motnja",
+          "gesperrt": "Zaklenjeno"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Način",
+            "state": {
+              "auto": "Samodejno",
+              "pv_charge_limit": "Meja polnjenja iz FE",
+              "discharge_limit": "Meja praznjenja",
+              "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+              "charge_from_grid": "Polni iz omrežja",
+              "discharge_to_grid": "Prazni v omrežje",
+              "block_discharging": "Zakleni praznjenje",
+              "block_charging": "Zakleni polnjenje"
+            }
+          },
+          "leistung_w": {
+            "name": "Moč (W)"
+          },
+          "seit": {
+            "name": "Od"
+          },
+          "grund": {
+            "name": "Razlog"
+          },
+          "grund_code": {
+            "name": "Razlog (koda)"
+          },
+          "sperre": {
+            "name": "Zapora",
+            "state": {
+              "bis_automatik": "Dokler ni izbrano „Samodejno“",
+              "bis_freigabe": "Dokler skrbnik znova ne omogoči upravljanja"
+            }
+          },
+          "gruende": {
+            "name": "Kaj manjka za upravljanje"
+          },
+          "gruende_codes": {
+            "name": "Kaj manjka za upravljanje (kode)"
+          },
+          "erlaubt": {
+            "name": "Dovoljeno, največ (W)"
+          },
+          "gesperrt": {
+            "name": "Zaklenjeni ukazi"
+          },
+          "gesperrt_codes": {
+            "name": "Zaklenjeni ukazi (kode)"
+          },
+          "letztes_schreiben": {
+            "name": "Nazadnje zapisano"
+          },
+          "register": {
+            "name": "Nazadnje zapisani registri"
+          }
+        }
+      },
+      "sma_geraetetest": {
+        "name": "Test naprave SMA",
+        "state": {
+          "bereit": "Pripravljeno",
+          "laeuft": "Teče",
+          "fertig": "Končano",
+          "abgebrochen": "Prekinjeno"
+        }
+      },
+      "sma_steuerung": {
+        "name": "Upravljanje razsmernika SMA",
+        "state": {
+          "aus": "Izklopljeno",
+          "bereit": "Pripravljeno",
+          "steuert": "Upravlja",
+          "wartet": "Čaka",
+          "gestoert": "Motnja",
+          "gesperrt": "Zaklenjeno"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Način",
+            "state": {
+              "auto": "Samodejno",
+              "pv_charge_limit": "Meja polnjenja iz FE",
+              "discharge_limit": "Meja praznjenja",
+              "charge_and_discharge_limit": "Meja polnjenja in praznjenja",
+              "charge_from_grid": "Polni iz omrežja",
+              "discharge_to_grid": "Prazni v omrežje",
+              "block_discharging": "Zakleni praznjenje",
+              "block_charging": "Zakleni polnjenje"
+            }
+          },
+          "leistung_w": {
+            "name": "Moč (W)"
+          },
+          "seit": {
+            "name": "Od"
+          },
+          "grund": {
+            "name": "Razlog"
+          },
+          "grund_code": {
+            "name": "Razlog (koda)"
+          },
+          "sperre": {
+            "name": "Zapora",
+            "state": {
+              "bis_automatik": "Dokler ni izbrano „Samodejno“",
+              "bis_freigabe": "Dokler skrbnik znova ne omogoči upravljanja"
+            }
+          },
+          "gruende": {
+            "name": "Kaj manjka za upravljanje"
+          },
+          "gruende_codes": {
+            "name": "Kaj manjka za upravljanje (kode)"
+          },
+          "erlaubt": {
+            "name": "Dovoljeno, največ (W)"
+          },
+          "gesperrt": {
+            "name": "Zaklenjeni ukazi"
+          },
+          "gesperrt_codes": {
+            "name": "Zaklenjeni ukazi (kode)"
+          },
+          "letztes_schreiben": {
+            "name": "Nazadnje zapisano"
+          },
+          "register": {
+            "name": "Nazadnje zapisani registri"
+          }
+        }
+      }
+    },
+    "button": {
+      "bmslog_lesen": {
+        "name": "Preberi dnevnik BMS zdaj"
+      },
+      "archiv_schreiben": {
+        "name": "Zapiši dnevni arhiv zdaj"
+      },
+      "tageslogs_heute": {
+        "name": "Zapiši današnje dnevniške datoteke"
+      },
+      "test_push": {
+        "name": "Testno potisno obvestilo"
+      },
+      "sma_probe": {
+        "name": "Zaženi poskusno branje razsmernika SMA"
+      },
+      "kostal_probe": {
+        "name": "Zaženi poskusno branje razsmernika Kostal"
+      },
+      "sungrow_probe": {
+        "name": "Zaženi poskusno branje razsmernika Sungrow"
+      },
+      "zuruecksetzen": {
+        "name": "Ponastavi vse"
+      },
+      "kostal_geraetetest_start": {
+        "name": "Zaženi test naprave Kostal"
+      },
+      "kostal_geraetetest_teil2": {
+        "name": "Zaženi 2. del testa naprave Kostal"
+      },
+      "kostal_geraetetest_stopp": {
+        "name": "Prekini test naprave Kostal"
+      },
+      "kostal_steuerung_beenden": {
+        "name": "Takoj končaj upravljanje razsmernika Kostal"
+      },
+      "kostal_steuerung_freigeben": {
+        "name": "Znova omogoči upravljanje razsmernika Kostal"
+      },
+      "sma_geraetetest_start": {
+        "name": "Zaženi test naprave SMA"
+      },
+      "sma_geraetetest_teil2": {
+        "name": "Zaženi 2. del testa naprave SMA"
+      },
+      "sma_geraetetest_stopp": {
+        "name": "Prekini test naprave SMA"
+      },
+      "sma_steuerung_beenden": {
+        "name": "Takoj končaj upravljanje razsmernika SMA"
+      },
+      "sma_steuerung_freigeben": {
+        "name": "Znova omogoči upravljanje razsmernika SMA"
+      }
+    },
+    "text": {
+      "preisladen_merker": {
+        "name": "Oznaka polnjenja iz omrežja po ceni"
+      }
+    }
+  },
+  "selector": {
+    "bmslog_quelle": {
+      "options": {
+        "intern": "Integracija (bere sama)",
+        "skript": "Skripta iz 1.x (samo pri selitvi)"
+      }
+    },
+    "archiv_quelle": {
+      "options": {
+        "intern": "Integracija (zapisuje sama)",
+        "skript": "Skripta iz 1.x (samo pri selitvi)"
+      }
+    },
+    "stufe": {
+      "options": {
+        "aus": "Izklopljeno",
+        "beobachten": "Opazuj (ne pošilja ničesar)",
+        "aktiv": "Aktivno"
+      }
+    },
+    "warn_ziel": {
+      "options": {
+        "seitenleiste": "Obvestilo v Home Assistantu"
+      }
+    },
+    "steuer_stufe": {
+      "options": {
+        "aus": "Izklopljeno",
+        "beobachten": "Opazuj (ne zapisuje ničesar)",
+        "aktiv": "Aktivno"
+      }
+    },
+    "lh_vorzeichen": {
+      "options": {
+        "discharge": "+ = praznjenje (byd_hvs)",
+        "charge": "+ = polnjenje"
+      }
+    },
+    "wochentag": {
+      "options": {
+        "0": "Ponedeljek",
+        "1": "Torek",
+        "2": "Sreda",
+        "3": "Četrtek",
+        "4": "Petek",
+        "5": "Sobota",
+        "6": "Nedelja"
+      }
+    },
+    "wr_typ": {
+      "options": {
+        "fronius": "Fronius (kot doslej)",
+        "sma": "SMA (test)",
+        "kostal": "Kostal Plenticore (test)",
+        "sungrow": "Sungrow SH-RT/SH-RS – samo branje (test)"
+      }
+    },
+    "bmslog_h": {
+      "options": {
+        "0": "izklopljeno",
+        "2": "vsaki 2 h",
+        "3": "vsake 3 h",
+        "6": "vsakih 6 h",
+        "12": "vsakih 12 h",
+        "24": "vsakih 24 h"
+      }
+    }
+  },
+  "exceptions": {
+    "alt_aktiv": {
+      "message": "Spremljevalna integracija iz 1.x (BYD HVS/HVM Logger) teče. Obe bi brali iz baterije in zapisovali v isto mapo, zato BYD HVS/HVM Manager ostane ustavljen. Onemogočite 1.x – ne brišite je –, nato znova naložite BYD HVS/HVM Manager."
+    },
+    "preisladen_unvollstaendig": {
+      "message": "Polnjenje iz omrežja po ceni še ni nastavljeno: v pogovornem oknu „Polnjenje iz omrežja po ceni“ izberite senzor cene elektrike in napoved FE; rezerva za izpad in druge entitete so iz pogovornih oken „Upravljanje baterije“ in „Napolni in zadrži“."
+    },
+    "alt2_aktiv": {
+      "message": "Stara različica „Fronius Battery Manager“ je spet vklopljena. Obe bi upravljali baterijo, zato BYD HVS/HVM Manager ostane ustavljen. Staro izklopite (Naprave in servisi), nato znova naložite BYD HVS/HVM Manager."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "„Ponastavi vse“ že teče. Počakajte, da se konča (atributi gumba ali dnevnik)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Med rezervnim napajanjem je to zaklenjeno. Nič ni bilo spremenjeno."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "„Ponastavi vse“ smejo uporabiti samo skrbniki."
+    },
+    "geraetetest_nur_admin": {
+      "message": "Test naprave lahko zaženejo samo skrbniki."
+    },
+    "geraetetest_nicht_moeglich": {
+      "message": "Test naprave se ne zažene: {gruende}"
+    },
+    "wr_steuern_abgelehnt": {
+      "message": "Ni sprejeto: {grund}"
+    },
+    "wr_steuern_nur_admin": {
+      "message": "Upravljanje lahko znova omogočijo samo skrbniki."
+    }
+  }
+}

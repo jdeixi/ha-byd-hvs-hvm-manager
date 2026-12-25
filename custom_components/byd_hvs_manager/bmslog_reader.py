@@ -16,8 +16,12 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from . import bmslog_core as core
+from .meldetexte import Meldetext, als_json, aus_fehler, aus_json, mit_art
 
 _LOGGER = logging.getLogger(__name__)
+
+# „letzter_lauf“ steht in der Datenbank auf Deutsch (auch das Skript des Pakets schreibt ihn dorthin), hier Code und Werte
+_LAUF_CODE = "letzter_lauf_code"
 
 # eine Sperre für den ganzen Prozess – auch wenn die Integration neu geladen wird, während ein Lauf noch läuft
 _RUN = threading.Lock()
@@ -62,6 +66,8 @@ def foreign_lock(db_path: str) -> int | None:
 
 def _summary(db, tz) -> dict:
     s = core.summary(db, tz)
+    code = db.execute("SELECT value FROM meta WHERE key = ?", (_LAUF_CODE,)).fetchone()
+    s["letzter_lauf"] = aus_json(code[0] if code else None, s["letzter_lauf"])
     s["kalibrierungen"] = s["kalibrierungen"][:3]
     return s
 
@@ -88,7 +94,7 @@ def read(db_path: str, json_out: str, host: str, port: int, units: list[int], tz
          days: int = 90, **overrides) -> dict:
     """Ein Lesevorgang wie `byd_bmslog.py read … --json-out …`. Ergebnis: ok, result, new, summary, skipped."""
     if not _RUN.acquire(blocking=False):
-        return {"ok": False, "skipped": True, "result": "übersprungen – es läuft schon ein Lesevorgang"}
+        return {"ok": False, "skipped": True, "result": Meldetext("bms_laeuft")}
     try:
         return _read(db_path, json_out, host, port, units, tz_name, days, overrides)
     finally:
@@ -104,7 +110,7 @@ def _read(db_path, json_out, host, port, units, tz_name, days, overrides) -> dic
     stamp = t0.astimezone(tz).strftime("%Y-%m-%d %H:%M")
     pid = foreign_lock(db_path)
     if pid:
-        return {"ok": False, "skipped": True, "result": f"{stamp} übersprungen – das Skript liest gerade (PID {pid})"}
+        return {"ok": False, "skipped": True, "result": Meldetext("bms_skript", zeit=stamp, n=pid)}
     lock = db_path + ".lock"
     try:
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
@@ -113,7 +119,7 @@ def _read(db_path, json_out, host, port, units, tz_name, days, overrides) -> dic
         db = core.connect(db_path)
     except (OSError, SystemExit, core.sqlite3.Error) as err:
         _remove(lock)
-        return {"ok": False, "result": f"{stamp} Fehler: {err}"}
+        return {"ok": False, "result": Meldetext("bms_fehler", zeit=stamp, fehler=aus_fehler(err))}
     new, ok = 0, False
     try:
         args = SimpleNamespace(host=host, port=port, units=",".join(str(u) for u in units), verbose=False, dry_run=False,
@@ -121,14 +127,15 @@ def _read(db_path, json_out, host, port, units, tz_name, days, overrides) -> dic
         try:
             new = core.cmd_read(args, db, tz)
             ok = True
-            result = f"{stamp} ok, {new} neu, {round((datetime.now(timezone.utc) - t0).total_seconds())} s"
+            result = Meldetext("bms_ok", zeit=stamp, n=new, d=round((datetime.now(timezone.utc) - t0).total_seconds()))
         except SystemExit as err:  # „Akku nicht erreichbar“, „abgebrochen“ … – normaler Ausgang, kein Absturz
-            result = f"{stamp} Fehler: {err}"
+            result = Meldetext("bms_fehler", zeit=stamp, fehler=aus_fehler(err))
         except Exception as err:  # noqa: BLE001 – nie mit einer Ausnahme aus dem Thread
             _LOGGER.exception("BMS-Log lesen")
-            result = f"{stamp} Fehler: {type(err).__name__}: {err}"
+            result = Meldetext("bms_fehler", zeit=stamp, fehler=mit_art(err))
         try:
-            db.execute("INSERT OR REPLACE INTO meta VALUES ('letzter_lauf', ?)", (result,))
+            db.executemany("INSERT OR REPLACE INTO meta VALUES (?, ?)",
+                           (("letzter_lauf", str(result)), (_LAUF_CODE, als_json(result))))
             db.commit()
         except core.sqlite3.Error:
             pass

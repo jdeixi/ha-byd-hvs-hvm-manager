@@ -24,6 +24,7 @@ Meldungen“ aus (knoepfe_kern.py).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, time as dtime, timedelta
 import json
@@ -50,6 +51,7 @@ from .ablauf import (
 )
 from .knoepfe_kern import adresse, knopf_link, knopf_voll
 from .laden_halten_kern import WERTE_MUSTER
+from .sprachen import logsprache, texte
 
 AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
 AKTIV, ERINNERN = "Aktiv", "Nur erinnern"  # Werte des Helfers „Stufe Vollladen“ (auch englisch)
@@ -235,14 +237,15 @@ class Vollladen:
     def __init__(self, rollen: VollladenRollen, einstellungen: VollladenEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or VollladenEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
-        self.sprache = "de" if self.e.sprache == "de" else "en"
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
         # Link und Knöpfe der Meldungen: öffnen die Seite (Vollladen aufgeklappt); die Vorankündigung bekommt dazu „Heute nicht“
         self.url = adresse(self.e.link, "full")
-        self.knoepfe = knopf_link(self.url, self.sprache)
+        self.knoepfe = knopf_link(self.url, self.e.sprache)
 
-    def _meldung(self, anlass: str, titel: str, text: str, knoepfe: tuple | None = None) -> Meldung:
-        return Meldung(anlass, titel, text, self.knoepfe if knoepfe is None else knoepfe, self.url)
+    def _meldung(self, anlass: str, bau: Callable[[Any], tuple[str, str]], knoepfe: tuple | None = None) -> Meldung:
+        """``bau`` macht aus einer Tabelle Titel und Text: einmal in der ganzen Sprache, einmal fürs Logbuch."""
+        return Meldung(anlass, *bau(self.t), self.knoepfe if knoepfe is None else knoepfe, self.url, log=bau(self.tl))
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -327,9 +330,10 @@ class Vollladen:
         c = heute.timestamp()
         return c if c > j.timestamp() else (heute + timedelta(days=1)).timestamp()
 
-    def _tage(self, n: Any) -> str:
+    @staticmethod
+    def _tage(t: Any, n: Any) -> str:
         """„1 Tag“ / „n Tagen“ (wie im Blueprint ab 1.x 1.70.0)."""
-        return (self.t["tag"] if n == 1 else self.t["tage"]).format(n=n)
+        return (t["tag"] if n == 1 else t["tage"]).format(n=n)
 
     def _kwh(self, soc: float) -> float:
         return round((100 - soc) / 100 * float(self.e.kapazitaet), 1)
@@ -341,7 +345,7 @@ class Vollladen:
         return Aufruf("input_datetime.set_datetime", self.r.zuletzt, {"timestamp": int(w.jetzt().timestamp())})
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, t, s = self.r, self.t, a.daten
+        r, tl, s = self.r, self.tl, a.daten
         voll_soc = float(self.e.voll_soc)
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         stufe = w.zustand(r.stufe)
@@ -376,11 +380,11 @@ class Vollladen:
         if (a.id == "zelle" and eingriff and modus == LADEN and not self._an(w, r.sanft, AKTIV)
                 and zahl(w.zustand(r.leistung), 0) > s.taper_power):
             yield Aufruf("input_number.set_value", r.leistung, {"value": self._endleistung(w, s)})
-            yield Logbuch(t["log"], t["gesenkt"].format(v=w.zustand(r.zelle_max), p=ganz(s.taper_power)), r.stufe)
+            yield Logbuch(tl["log"], tl["gesenkt"].format(v=w.zustand(r.zelle_max), p=ganz(s.taper_power)), r.stufe)
             return
         # ---------- höchste Zelle über der Abbruchspannung: beenden ----------
         if a.id == "grenze" and eingriff and modus == LADEN:
-            yield Logbuch(t["log"], t["beendet"].format(v=w.zustand(r.zelle_max), g=s.cutoff_voltage), r.stufe)
+            yield Logbuch(tl["log"], tl["beendet"].format(v=w.zustand(r.zelle_max), g=s.cutoff_voltage), r.stufe)
             yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
             return
         # ---------- Laden ist vorbei (gleich warum): Werte zurück, Merker aus, melden ----------
@@ -399,9 +403,10 @@ class Vollladen:
                 yield Aufruf("input_number.set_value", r.dauer, {"value": _vorlage(memo["d"])}, weiter=True)
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": ganz(versuch_ts)})})
             yield Aufruf("input_boolean.turn_off", r.eingriff)
-            text = (t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
-                    t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=self._tage(ganz(s.retry_days))))
-            yield self._meldung("ende", t["t_ende"], text + t["ende_rest"])
+            yield self._meldung("ende", lambda t: (t["t_ende"], (
+                t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
+                t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=self._tage(t, ganz(s.retry_days))))
+                + t["ende_rest"]))
             return
         # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------
         if last_ts == 0 and (a.id == "start" or (a.id == "takt" and UNBEKANNT.search(w.zustand(r.zuletzt)))):
@@ -413,25 +418,28 @@ class Vollladen:
                 and not (versuch_ts > 0 and last_ts < versuch_ts - 60 and pruef_ts - versuch_ts < s.retry_days * 86400)
                 and skip_ts <= pruef_ts):
             uhr = zeit_text(w, pruef_ts, "%H:%M")
-            kwh = t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
-            yield self._meldung("vorschau", t["t_vorschau"].format(uhr=uhr),
-                                t["vorschau"].format(tage=self._tage(max([runden((pruef_ts - last_ts) / 86400), 1])), uhr=uhr, kwh=kwh),
-                                (knopf_voll(pruef_ts, self.sprache), *self.knoepfe))
+            yield self._meldung("vorschau", lambda t: (t["t_vorschau"].format(uhr=uhr), t["vorschau"].format(
+                tage=self._tage(t, max([runden((pruef_ts - last_ts) / 86400), 1])), uhr=uhr,
+                kwh=t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else "")),
+                                (knopf_voll(pruef_ts, self.e.sprache), *self.knoepfe))
             return
         # ---------- Prüfzeit ----------
         if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
             return
         if skip_ts > w.jetzt().timestamp():  # ausgesetzt: nur ins Logbuch
-            yield Logbuch(t["log"], t["ausgesetzt"].format(tage=self._tage(seit_tagen), bis=zeit_text(w, skip_ts, t["ausgesetzt_fmt"])), r.stufe)
+            yield Logbuch(tl["log"], tl["ausgesetzt"].format(tage=self._tage(tl, seit_tagen),
+                                                             bis=zeit_text(w, skip_ts, tl["ausgesetzt_fmt"])), r.stufe)
             return
         if stufe == ERINNERN:
-            yield self._meldung("erinnerung", t["t_erinnern"], t["erinnern_ohne" if self.e.ohne_steuerung else "erinnern"].format(tage=self._tage(seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage))))
+            yield self._meldung("erinnerung", lambda t: (
+                t["t_erinnern"], t["erinnern_ohne" if self.e.ohne_steuerung else "erinnern"].format(
+                    tage=self._tage(t, seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage)))))
             return
         halten = self._an(w, r.halten, "on")
         if eingriff or modus != AUTOMATIK or halten or gesperrt:
-            grund = (t["g_laeuft"] if eingriff else t["g_modus"].format(modus=modus) if modus != AUTOMATIK
-                     else t["g_halten"] if halten else t["g_versuch"].format(n=self._tage(ganz(s.retry_days))))
-            yield Logbuch(t["log"], t["nicht"].format(tage=self._tage(seit_tagen), grund=grund), r.stufe)
+            grund = (tl["g_laeuft"] if eingriff else tl["g_modus"].format(modus=modus) if modus != AUTOMATIK
+                     else tl["g_halten"] if halten else tl["g_versuch"].format(n=self._tage(tl, ganz(s.retry_days))))
+            yield Logbuch(tl["log"], tl["nicht"].format(tage=self._tage(tl, seit_tagen), grund=grund), r.stufe)
             return
         # aktiv: starten
         p_soll = max([min([s.charge_power, zahl(w.attribut(r.leistung, "max"), 99999)]), zahl(w.attribut(r.leistung, "min"), 0)])
@@ -445,10 +453,11 @@ class Vollladen:
         fertig = yield Warte(lambda: (zahl(w.zustand(r.ziel), 0) == 100 and zahl(w.zustand(r.leistung), 0) == float(p_soll)
                                       and zahl(w.zustand(r.dauer), 0) == float(d_soll)), 30)
         if not fertig:
-            yield self._meldung("fehler", t["t_fehler"], t["fehler"])
+            yield self._meldung("fehler", lambda t: (t["t_fehler"], t["fehler"]))
             return
         yield Aufruf("input_boolean.turn_on", r.eingriff)
         yield Aufruf("input_select.select_option", r.modus, {"option": LADEN})
-        kwh = t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else ""
-        ende = t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power))
-        yield self._meldung("start", t["t_start"], t["start"].format(tage=self._tage(seit_tagen), kwh=kwh, p=ganz(p_soll), d=d_soll, ende=ende))
+        yield self._meldung("start", lambda t: (t["t_start"], t["start"].format(
+            tage=self._tage(t, seit_tagen), kwh=t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else "",
+            p=ganz(p_soll), d=d_soll,
+            ende=t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power)))))

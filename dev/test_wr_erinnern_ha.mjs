@@ -111,14 +111,15 @@ check("… Akku-Modus und Merker unberührt", (await wert(MODUS)) === "Automatik
 
 // Gerätetest: Die bloße Erinnerung sperrt ihn nicht, eine andere Funktion auf „Aktiv“ schon (hier lehnt er immer ab: 1080 = 0)
 if (ART === "kostal") {
-  r = await dialog("kostal_geraetetest", { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 60, kt_schritt: 30 });
+  r = await dialog("kostal_geraetetest",
+    { kt_erlaubt: true, kt_bestaetigt: true, kt_ui: "01.30", kt_wartezeit: 60, kt_schritt: 30 });
   check("Gerätetest erlaubt", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
   const knopf = await bis(() => id("kostal_geraetetest_start"), 20000);
   const gruende = async () => { try { await dienst("button", "press", { entity_id: knopf }); return "gestartet"; } catch (x) { return `${x?.message || ""} ${J(x?.translation_placeholders || {})}`; } };
   const AN = /steht auf „Aktiv“|set to “Active”/;
   await dienst("button", "press", { entity_id: await id("kostal_probe_knopf") });  // frische Lese-Probe, sonst ist das der erste Grund
   let g = await bis(async () => { const x = await gruende(); return x.includes("Lese-Probe") || x.includes("read probe") ? null : x; }, 60000);
-  check("Vollladen „Aktiv“ (erinnert nur): kein Grund gegen den Gerätetest", g && /extern über Modbus|external via Modbus/.test(g) && !AN.test(g), g);
+  check("Vollladen „Aktiv“ (erinnert nur): kein Grund gegen den Gerätetest", g && /Extern über Protokoll \(Modbus TCP\)|External via protocol \(Modbus TCP\)/.test(g) && !AN.test(g), g);
   r = await dialog("netzladen_sanft", { sanft_stufe: "aktiv", einstellungen: { ns_stufe1_spannung: 3.4, ns_stufe1_leistung: 1200, ns_stufe2_spannung: 3.41, ns_stufe2_leistung: 600, ns_hinweis: 45 }, entitaeten: {} });
   g = await gruende();
   check("eine andere Funktion auf „Aktiv“: Grund genannt", AN.test(g), g);

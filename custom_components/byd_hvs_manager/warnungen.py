@@ -39,6 +39,7 @@ from .const import (BYD_DOMAIN, CONF_FRUEH_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL
                     STUFE_AKTIV, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, ZELL_OPTIONEN)
 from .push import FRIST_WARNUNG_S, async_push
 from .sensor import kapazitaet_attribute, kapazitaet_wert, modul_attribute, modul_wert, sprung_attribute
+from .sprachen import sprache, texte
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,7 +123,7 @@ class Warnungen:
 
     @property
     def lang(self) -> str:
-        return K.sprache(self.hass.config.language)
+        return sprache(self.hass.config.language)
 
     @callback
     def apply(self) -> None:
@@ -349,7 +350,7 @@ class Warnungen:
         return "persistent_notification"
 
     async def async_test(self) -> str:
-        titel, text = TEST_TEXT[self.lang]
+        titel, text = texte(TEST_TEXT, __name__, self.lang)
         return await self.async_senden(titel, text, MELDUNG_ID["test"])
 
     # --- Diagnose ---

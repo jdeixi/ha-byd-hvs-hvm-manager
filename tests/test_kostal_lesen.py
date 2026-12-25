@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import importlib.util
+import math
 import os
 from pathlib import Path
 import struct
@@ -115,6 +116,8 @@ class KostalLesen(unittest.TestCase):
         self.assertFalse(K.wortfolge_geprueft({"soc": 57, "soc_genau": -0.0}))
         self.assertFalse(K.wortfolge_geprueft({"soc": 57}))  # 210 nicht lesbar: nicht bestätigt
         self.assertFalse(K.wortfolge_geprueft({"soc_genau": 57.4}))
+        self.assertFalse(K.wortfolge_geprueft({"soc": 10**400, "soc_genau": 57.4}))  # passt in keine Kommazahl
+        self.assertFalse(K.wortfolge_geprueft({"soc": 57, "soc_genau": math.nan}))
         w = {"soc": 57, "akku_w": -800, "netz_w": 2.1, "ac_w": 1.0}
         self.assertEqual(K.veroeffentlichen(w, False), {"soc": 57, "akku_w": -800})
         self.assertEqual(K.veroeffentlichen(w, True), w)

@@ -1,5 +1,7 @@
 """Tagesarchiv schreiben – AUTOMATISCH ERZEUGT aus archiv/akku_archiv.py des Kartenpakets „HA BYD HVS/HVM Logger“
 (tools/bmslog_vendor.py). Nicht von Hand ändern: Änderungen im Paket-Skript machen und neu erzeugen.
+Anders als dort: Ergebnisse und Gründe, die ein Nutzer sieht, sind hier Meldetexte (meldetexte.py) statt fester Texte.
+Nach dem Erzeugen diese Stellen wieder einsetzen.
 
 In Home Assistant: Ausgaben gehen ins Protokoll (_say), Wartezeiten enden sofort, wenn STOP gesetzt ist (_sleep).
 """
@@ -24,6 +26,8 @@ except ImportError:  # sehr altes Python
 import logging as _logging
 import threading as _threading
 
+from .meldetexte import Meldetext, aus_fehler, mit_art, verbinden
+
 _LOGGER = _logging.getLogger(__name__)
 STOP = _threading.Event()  # gesetzt → laufendes Lesen bricht bei der nächsten Wartezeit ab
 
@@ -40,7 +44,7 @@ def _say(*args, **kwargs):
 def _sleep(seconds):
     """time.sleep-Ersatz, der beim Stopp sofort abbricht."""
     if STOP.wait(seconds):
-        raise SystemExit("abgebrochen (Integration entladen oder Home Assistant fährt herunter)")
+        raise SystemExit(Meldetext("abgebrochen"))
 
 VERSION = "1.8.0"
 DEFAULT_OUT, DEFAULT_DB = "/config/byd_hvs_logger/archiv", "/config/home-assistant_v2.db"
@@ -365,12 +369,12 @@ def load_counters(con, energy, t_from, t_to):
     for key, eid in zip(("in", "out"), energy):
         m = con.execute("SELECT id, unit_of_measurement, has_sum FROM statistics_meta WHERE statistic_id = ?", (eid,)).fetchone()
         if not m:
-            sys.exit(f"Keine Langzeitstatistik für {eid} – einen Energiezähler (state_class total_increasing) wählen.")
+            sys.exit(Meldetext("zaehler_statistik", name=eid))
         if not m[2]:
-            sys.exit(f"{eid} hat keine Summen in der Langzeitstatistik – einen Energiezähler (total_increasing) wählen.")
+            sys.exit(Meldetext("zaehler_summe", name=eid))
         k = UNIT_WH.get(m[1])
         if k is None:
-            sys.exit(f"{eid}: Einheit {m[1]!r} unbekannt (erwartet Wh, kWh oder MWh).")
+            sys.exit(Meldetext("zaehler_einheit", name=eid, typ=repr(m[1])))
         rows = con.execute("SELECT start_ts, sum FROM statistics WHERE metadata_id = ? AND start_ts >= ? AND start_ts < ? "
                            "ORDER BY start_ts", (m[0], t_from - 3600, t_to)).fetchall()
         hours, prev = {}, None
@@ -475,7 +479,7 @@ def connect(db):
     if CONNECT is not None:
         return CONNECT(db)
     # Begleit-Integration: nur über den Recorder von HA (archiv_reader setzt CONNECT), nie die Datei direkt
-    raise SystemExit("Datenbank nicht lesbar (keine Verbindung zum Recorder von Home Assistant)")
+    raise SystemExit(Meldetext("db_ohne_recorder"))
 
 
 def discover(con, prefix):
@@ -952,23 +956,22 @@ def logs_target(logs, out, db):
     real = os.path.realpath(p)
     www = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(db)), "www"))
     if real == www or real.startswith(www + os.sep):
-        return None, f"Zielordner {p} liegt unter www – dort wäre alles ohne Anmeldung abrufbar"
+        return None, Meldetext("ordner_www", pfad=p)
     was = (_logs_ledger(out).get("mnt") or {}).get(p)
     if was and not os.path.ismount(was):
-        return None, (f"Zielordner {p} lag bisher auf dem eingebundenen Speicher {was}, der jetzt nicht da ist "
-                      f"(Freigabe nicht verbunden?) – nichts geschrieben")
+        return None, Meldetext("ordner_getrennt", pfad=p, name=was)
     own = os.path.realpath(os.path.dirname(os.path.abspath(out)))
     try:
         if not os.path.isdir(p):
             if not real.startswith(own + os.sep):
-                return None, f"Zielordner {p} fehlt (Freigabe nicht verbunden?) – er wird nicht von selbst angelegt"
+                return None, Meldetext("ordner_fehlt", pfad=p)
             os.makedirs(p, exist_ok=True)
         probe = os.path.join(p, f".ha_tageslogs_{os.getpid()}.tmp")
         with open(probe, "w") as fh:
             fh.write("x")
         os.remove(probe)
     except OSError as err:
-        return None, f"Zielordner {p} ist nicht beschreibbar ({type(err).__name__})"
+        return None, Meldetext("ordner_gesperrt", pfad=p, fehler=type(err).__name__)
     return p, None
 
 
@@ -1017,22 +1020,21 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
     Eine Warnung heißt: Es geht grundsätzlich nicht (Ordner, Sensoren, Akku-Typ) – der Aufrufer meldet sie."""
     dirp, why = logs_target(logs, out, db)
     if why:
-        return [], [], "Tageslogs: " + why
+        return [], [], Meldetext("logs", liste=why)
     tw = sorted(layout)
     if len(tw) > LOGS_MAX_TOWERS:
-        return [], [], f"Tageslogs: im Format des BYD-Loggers höchstens {LOGS_MAX_TOWERS} Türme (hier {len(tw)})"
+        return [], [], Meldetext("logs_max", max=LOGS_MAX_TOWERS, n=len(tw))
     if tw != list(range(1, len(tw) + 1)):
-        return [], [], "Tageslogs: Türme nicht lückenlos ab 1 (" + ", ".join(map(str, tw)) + ")"
+        return [], [], Meldetext("logs_luecke", liste=tw)
     if len({len(layout[x]) for x in tw}) > 1:
-        return [], [], ("Tageslogs: Türme mit verschieden vielen Modulen (" + ", ".join(str(len(layout[x])) for x in tw)
-                        + ") – dafür gibt es im Format des BYD-Loggers keinen Platz")
+        return [], [], Meldetext("logs_ungleich", liste=[len(layout[x]) for x in tw])
     multi = len(tw) > 1
     IDS = {x: logs_entities(prefix, x, multi)[0] for x in tw}
     ids = IDS[1]
     gone = list(dict.fromkeys(e for x in tw for k, _ in LOGS_NEED for e in [IDS[x][k]] if e not in (live or {})
                               and not con.execute("SELECT 1 FROM states_meta WHERE entity_id = ?", (e,)).fetchone()))
     if gone:
-        return [], [], "Tageslogs: Sensoren fehlen (in byd_hvs deaktiviert?): " + ", ".join(gone)
+        return [], [], Meldetext("logs_sensoren", liste=gone)
     led = _logs_ledger(out)
     ld, static = led["dirs"].setdefault(dirp, {}), led.setdefault("static", {})
     start, done, notes, warn, dirty = time.time(), [], [], None, False
@@ -1047,10 +1049,10 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
         # fertiger Tag mit älterem Stand der Dateien (Ausgleichs-Worte gespiegelt): neu schreiben, wenn HA ihn noch ganz hat
         redo = st == "eigen" and bool(e_old.get("ok")) and int(e_old.get("r") or 1) < LOGS_REV
         if st == "fremd":
-            notes.append(f"{d.isoformat()}: vorhandene Dateien stammen nicht von hier – nicht überschrieben")
+            notes.append(Meldetext("logs_fremd", tag=d.isoformat()))
             continue
         if budget is not None and done and time.time() - start > budget:
-            notes.append("weitere Tage beim nächsten Lauf")
+            notes.append(Meldetext("logs_spaeter"))
             break
         a, b = day_bounds(d)
         TV = [logs_load(con, prefix, x, layout[x], a, b, live, _logs_carry(led.get("carry"), x, len(tw)), multi) for x in tw]
@@ -1066,7 +1068,7 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
         if redo and r["n"] < int(e_old.get("n") or 0):
             # HA hat den Tag nicht mehr ganz: Die vorhandenen Dateien sind vollständiger und bleiben
             e_old["r"] = LOGS_REV
-            notes.append(f"{d.isoformat()}: Ausgleichs-Worte nicht korrigiert – HA hat den Verlauf dieses Tages nicht mehr ganz")
+            notes.append(Meldetext("logs_ausgleich", tag=d.isoformat()))
             continue
         if d < today:
             led["carry"] = {"t": b, "v": {k: vals[k][-1][1] for k in ids if vals.get(k)}}
@@ -1074,11 +1076,12 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
                 led["carry"].update(n=len(tw), vt={str(x): {k: v[k][-1][1] for k in IDS[x] if v.get(k)} for x, (_, v) in zip(tw[1:], TV[1:])})
         typ = str(static.get("typ") or "").upper()
         if r["n"] and (typ != "HVS" if typ else r["per"] != 32):
-            warn = f"Tageslogs: im Format des BYD-Loggers bisher nur für HVS (hier {typ or str(r['per']) + ' Zellen je Modul'})"
+            warn = Meldetext("logs_nur_hvs", typ=typ) if typ else Meldetext("logs_nur_hvs_zellen", n=r["per"])
             break
         if not r["n"]:
             if r["miss"] and r["polls"]:
-                notes.append(f"{d.isoformat()}: keine Werte von " + ", ".join(dict.fromkeys(IDS[x][k] for x, k in r["miss"])))
+                weg = dict.fromkeys(IDS[x][k] for x, k in r["miss"])
+                notes.append(Meldetext("logs_ohne_werte", tag=d.isoformat(), liste=list(weg)))
             continue
         sizes = {}
         for name, text in r["files"].items():
@@ -1093,7 +1096,7 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
         ld[d.isoformat()] = {"n": r["n"], "ok": d < today, "t": int(time.time()), "f": sizes, "r": LOGS_REV}
         led.setdefault("mnt", {})[dirp] = _logs_mount(dirp)
         _logs_save(out, led)
-        done.append(f"{d.isoformat()} ({r['n']} Zeilen{'' if d < today else ', bis jetzt'})")
+        done.append(Meldetext("logs_tag" if d < today else "logs_heute", tag=d.isoformat(), n=r["n"]))
     if dirty:
         for k in sorted(ld)[:-LOGS_KEEP]:
             del ld[k]
@@ -1109,14 +1112,15 @@ def _logs_part(out, db, logs, prefix, days, today, live=None, budget=None):
         try:
             layout = discover(con, prefix)
             done, notes, warn = _logs_run(out, db, con, logs, layout, prefix, days, today, live, budget) if layout else (
-                [], [], f"Tageslogs: keine Modul-Sensoren sensor.{prefix}_tower_<t>_module_<m> in der Datenbank")
+                [], [], Meldetext("logs_ohne_module", sensoren=f"sensor.{prefix}_tower_<t>_module_<m>"))
         finally:
             con.close()
     except (OSError, *DB_ERRORS, ValueError, KeyError, TypeError, IndexError) as err:
-        done, notes, warn = [], [], f"Tageslogs: Fehler ({type(err).__name__}: {err})"
+        done, notes, warn = [], [], Meldetext("logs_fehler", fehler=mit_art(err))
     if warn and not done and not notes:
         return done, None, warn  # ging gar nicht: Die Warnung sagt alles
-    return done, "Tageslogs: " + "; ".join([", ".join(done) if done else "nichts Neues"] + notes), warn
+    neu = verbinden(done, ", ") if done else Meldetext("nichts_neues")
+    return done, Meldetext("logs", liste=verbinden([neu] + notes)), warn
 
 
 def logs_today(out=DEFAULT_OUT, db=DEFAULT_DB, logs=None, prefix="byd", tzname=None, live=None):
@@ -1128,7 +1132,7 @@ def logs_today(out=DEFAULT_OUT, db=DEFAULT_DB, logs=None, prefix="byd", tzname=N
     os.makedirs(out, exist_ok=True)
     lock = take_lock(out)
     if not lock:
-        return {"done": [], "skipped": True, "text": "übersprungen – das Archiv wird gerade geschrieben"}
+        return {"done": [], "skipped": True, "text": Meldetext("archiv_gesperrt")}
     try:
         today = datetime.now(TZ).date() if TZ else date.today()
         done, text, warn = _logs_part(out, db, logs, prefix, [today], today, live)
@@ -1137,7 +1141,7 @@ def logs_today(out=DEFAULT_OUT, db=DEFAULT_DB, logs=None, prefix="byd", tzname=N
             os.remove(lock)
         except OSError:
             pass
-    res = {"done": done, "skipped": False, "text": "; ".join(x for x in (text, warn) if x)}
+    res = {"done": done, "skipped": False, "text": verbinden(x for x in (text, warn) if x)}
     if warn:
         res["warn"] = warn
     return res
@@ -1178,7 +1182,7 @@ def take_lock(out_dir):
         with os.fdopen(fd, "w") as fh:
             fh.write(str(os.getpid()))
         return path
-    raise SystemExit(f"Sperrdatei {path} lässt sich nicht anlegen")
+    raise SystemExit(Meldetext("archiv_sperrdatei", pfad=path))
 
 
 def _set_tz(tzname, db):
@@ -1197,9 +1201,9 @@ def _energy(energy):
     if not energy or not any(energy):
         return None
     if len(energy) != 2 or not all(isinstance(x, str) and x.startswith("sensor.") for x in energy):
-        sys.exit("Akku-Zähler: zwei Sensoren angeben (geladen und entladen).")
+        sys.exit(Meldetext("zaehler_zwei"))
     if energy[0] == energy[1]:
-        sys.exit("Akku-Zähler: geladen und entladen müssen verschiedene Sensoren sein.")
+        sys.exit(Meldetext("zaehler_gleich"))
     return tuple(energy)
 
 
@@ -1218,7 +1222,7 @@ def run(out=DEFAULT_OUT, db=DEFAULT_DB, prefix="byd", tzname=None, day=None, cat
     os.makedirs(out, exist_ok=True)
     lock = take_lock(out)
     if not lock:
-        return {"done": [], "filled": 0, "skipped": True, "text": "übersprungen – das Archiv wird gerade geschrieben"}
+        return {"done": [], "filled": 0, "skipped": True, "text": Meldetext("archiv_gesperrt")}
     try:
         return _run(out, db, prefix, day, catchup, allow_today, energy, logs, logs_live, logs_budget)
     finally:
@@ -1253,7 +1257,7 @@ def _run(out, db, prefix, day, catchup, allow_today, energy=None, logs=None, log
             # Zähler nicht lesbar (umbenannt, entfernt, Einheit …): den Tag trotzdem mit BMS-Energie schreiben – die
             # Zellwerte hält HA nur ~10 Tage. Ältere Tage bleiben, wie sie sind (nicht aufs BMS zurückrechnen); die neuen
             # tragen kein ek und werden nachgerechnet, sobald die Zähler wieder gehen.
-            ch, warn = None, f"Akku-Zähler nicht lesbar ({err}) – Energie dieses Laufs vom BMS"
+            ch, warn = None, Meldetext("archiv_zaehler_weg", fehler=aus_fehler(err))
         filled = backfill(out, idx, ch=ch, ek=ek) if ek else 0
     else:
         filled = backfill(out, idx)  # unabhängig von der Datenbank
@@ -1261,14 +1265,14 @@ def _run(out, db, prefix, day, catchup, allow_today, energy=None, logs=None, log
     try:
         layout = discover(con, prefix)
         if not layout:
-            sys.exit(f"Keine Modul-Sensoren sensor.{prefix}_tower_<t>_module_<m> in der Datenbank – byd_hvs mit „Module zusammenfassen“ einrichten.")
+            sys.exit(Meldetext("archiv_ohne_module", sensoren=f"sensor.{prefix}_tower_<t>_module_<m>"))
         done = []
         for d in days:
             r = build(con, d, layout, prefix)
             if not r:
                 continue
             n, src = write_day(out, d, *r, idx, ch=ch, ek=ek)
-            done.append(f"{d.isoformat()} ({n} Schritte, {src})")
+            done.append(Meldetext("archiv_tag", tag=d.isoformat(), n=n, typ=src))
     finally:
         con.close()
     paired = capacity_pairs(idx)
@@ -1277,19 +1281,22 @@ def _run(out, db, prefix, day, catchup, allow_today, energy=None, logs=None, log
         with open(tmp, "w") as fh:
             json.dump(sorted(idx.values(), key=lambda e: e["day"]), fh, separators=(",", ":"))
         os.replace(tmp, idx_path)
-    text = "archiviert: " + (", ".join(done) if done else "nichts Neues") + (f"; Kennzahlen für {filled} ältere Tage nachgerechnet" if filled else "")
+    texte = [Meldetext("archiv", liste=done or Meldetext("nichts_neues"))]
+    if filled:
+        texte.append(Meldetext("archiv_nachgerechnet", n=filled))
     if energy:
         wr = [e for e in idx.values() if e.get("es") == "wr"]
-        text += f"; Energie vom Zähler an {len(wr)} von {len(idx)} Tagen"
-    res = {"done": done, "filled": filled, "skipped": False, "text": text}
+        texte.append(Meldetext("archiv_vom_zaehler", n=len(wr), alle=len(idx)))
+    res = {"done": done, "filled": filled, "skipped": False, "text": verbinden(texte)}
     if logs:  # erst jetzt: Das Archiv ist geschrieben und hängt nicht an den Tageslogs
         ldays = [date.fromisoformat(day)] if day else [today - timedelta(days=i) for i in range(catchup, 0, -1)]
         res["logs"], ltext, lwarn = _logs_part(out, db, logs, prefix, ldays, today, logs_live, logs_budget)
-        text = res["text"] = text + ("; " + ltext if ltext else "")
-        warn = "; ".join(x for x in (warn, lwarn) if x) or None
+        texte += [ltext] if ltext else []
+        res["text"] = verbinden(texte)
+        warn = verbinden(x for x in (warn, lwarn) if x) or None
     if warn:
         res["warn"] = warn
-        res["text"] = text + "; " + warn
+        res["text"] = verbinden([*texte, warn])
     return res
 
 
@@ -1300,7 +1307,7 @@ def energy_check(out=DEFAULT_OUT, db=DEFAULT_DB, energy=None, tzname=None, days=
     bei zu wenig Energie (< 5 kWh bzw. < 500 Wh). Fehler (keine Statistik, Einheit, Datenbank) als SystemExit."""
     energy = _energy(energy)
     if not energy:
-        sys.exit("Akku-Zähler: zwei Sensoren angeben (geladen und entladen).")
+        sys.exit(Meldetext("zaehler_zwei"))
     _set_tz(tzname, db)
     try:
         idx = {e["day"]: e for e in json.load(open(os.path.join(out, "index.json")))}

@@ -44,6 +44,7 @@ from .ablauf import (
     zahl,
 )
 from .lastspitzen_kern import _nativ
+from .sprachen import komma, logsprache, texte
 
 AUTOMATIK = "Automatik"
 NICHT_DA = ("unavailable", "unknown", "none", "")
@@ -138,7 +139,8 @@ class LadeBremse:
     def __init__(self, rollen: LadeBremseRollen, einstellungen: LadeBremseEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or LadeBremseEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         r = self.r
@@ -163,7 +165,7 @@ class LadeBremse:
         return None
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: ARG002, C901 – folgt dem Blueprint
-        r, e, t = self.r, self.e, self.t
+        r, e, t = self.r, self.e, self.tl
         stufe = w.zustand(r.stufe)
         umax = zahl(w.zustand(r.zelle_max), 0)
         start_v = zahl(w.zustand(r.start), 3.45)
@@ -221,7 +223,7 @@ class LadeBremse:
             text = t["geloest"].format(grund=grund, zelle=zelle, umax=f"{umax:.3f}", soc=runden(soc))
             if zurueck:
                 kw = str(_runden1(grenze_lg / 1000))
-                text += t["zurueck"].format(kw=kw.replace(".", ",").replace(",0", "") if self.e.sprache == "de"
+                text += t["zurueck"].format(kw=kw.replace(".", ",").replace(",0", "") if komma(logsprache(self.e.sprache))
                                             else kw.replace(".0", ""))
             yield Logbuch(t["log"], text, r.stufe)
             return

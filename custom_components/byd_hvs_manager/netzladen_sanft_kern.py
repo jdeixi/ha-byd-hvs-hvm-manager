@@ -43,6 +43,7 @@ from .ablauf import (
     zahl,
 )
 from .laden_halten_kern import WERTE_MUSTER
+from .sprachen import logsprache, texte
 
 LADEN = "Laden aus Netz"  # Option des Akku-Modus (Helfer von 1.x, auch englisch)
 AKTIV, BEOBACHTEN = "Aktiv", "Nur beobachten"  # Werte des Helfers „Stufe Sanftes Netzladen“ (auch englisch)
@@ -148,7 +149,8 @@ class NetzladenSanft:
     def __init__(self, rollen: SanftRollen, einstellungen: SanftEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or SanftEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
 
@@ -209,7 +211,7 @@ class NetzladenSanft:
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         s = a.daten if isinstance(a.daten, Schnappschuss) else self.schnappschuss(w, a).daten
         stufe = w.zustand(r.stufe)
         umax = _f(w.zustand(r.zelle_max))

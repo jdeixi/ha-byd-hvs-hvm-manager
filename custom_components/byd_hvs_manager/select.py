@@ -12,7 +12,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import BMS_CHOICES, CONF_BMS, CONF_PREISLADEN_STUFE, DOMAIN, STUFE_AUS, STUFEN
-from .entity import device_info
+from .entity import IdMixin, device_info
 from .uebersetzer import TrockenerSteuermodus
 from .warnungen import FRUEH, STUFE_OPTION, ZELL
 
@@ -25,7 +25,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         async_add_entities([TrockenerSteuermodus(entry, wr.typ)])
 
 
-class BmsIntervalSelect(SelectEntity):
+class BmsIntervalSelect(IdMixin, SelectEntity):
     """Optionen sind Stunden als Text ("0" = aus); angezeigt werden sie übersetzt („alle 3 h“)."""
 
     _attr_has_entity_name = True
@@ -52,7 +52,7 @@ class BmsIntervalSelect(SelectEntity):
         self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, CONF_BMS: h})
 
 
-class WarnStufeSelect(SelectEntity):
+class WarnStufeSelect(IdMixin, SelectEntity):
     """Stufe einer Warnung: aus, beobachten (rechnet mit, meldet nicht), aktiv. Gespeichert in den Optionen."""
 
     _attr_has_entity_name = True
@@ -77,7 +77,7 @@ class WarnStufeSelect(SelectEntity):
         self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, STUFE_OPTION[self._art]: option})
 
 
-class PreisladenStufeSelect(SelectEntity):
+class PreisladenStufeSelect(IdMixin, SelectEntity):
     """Stufe von „Netzladen nach Strompreis“: aus, beobachten, aktiv – dieselbe Option wie im Dialog (Vorgabe aus)."""
 
     _attr_has_entity_name = True

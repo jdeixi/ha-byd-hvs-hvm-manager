@@ -10,12 +10,14 @@ andere Kopie (Fehlerprobe).
 from __future__ import annotations
 
 import asyncio
+import copy
 import importlib
 import importlib.util
 import os
 from pathlib import Path
 import re
 import sys
+import time
 import types
 import unittest
 
@@ -148,8 +150,10 @@ class SmaLesen(unittest.TestCase):
         self.assertEqual(erg["zustand"], S.BESTANDEN)
         self.assertIn("firmware: keine Antwort", f)
         self.assertIn("rueckfall_art: keine Antwort", f)
+        for liste in (f, copy.deepcopy(erg["nicht_lesbar"])):  # wer schwieg, steht nicht nur im Text
+            self.assertEqual([(x.name, x.stumm) for x in liste], [("rueckfall_art", True), ("firmware", True)])
         self.assertEqual(w["rueckfall_zeit_s"], 600, "nach dem stillen Register weitergelesen")
-        self.assertEqual(nb.verbindungen, 2, "nach rueckfall_art neu verbunden, firmware ist das letzte")
+        self.assertEqual(nb.verbindungen, 3, "nach rueckfall_art und nach firmware neu verbunden")
         self.assertEqual(nb.offen, 0)
         # die ersten drei still: Gerät gilt als stumm
         _nb, (w2, _f2, e2, erg2) = self.probe(lambda nb: nb.still.update({30845, 31393, 31395}))
@@ -159,6 +163,74 @@ class SmaLesen(unittest.TestCase):
         self.assertIsNone(e3)
         self.assertEqual(erg3["zustand"], S.NICHT_BESTANDEN)
         self.assertEqual(w3["laden_w"], 800)
+
+    def test_nachbau_ac_leistung(self):
+        """Beim Netzladen bezieht der Nachbau aus dem Netz (30775 negativ), außer ``sonne_w`` deckt es."""
+        fenster = {41259: 2289, 40793: 500, 40795: 500, 40797: 0, 40799: 5000}
+
+        def ac(einrichten, zuletzt=0.0):
+            def alles(nb):
+                nb.fenster, nb.geschrieben_zeit = dict(fenster), [time.monotonic() - zuletzt]
+                einrichten(nb)
+            _nb, (w, f, _e, _erg) = self.probe(alles)
+            return w.get("ac_w"), w["entladen_w"] - w["laden_w"], [x for x in f if x.startswith("ac_w")]
+        self.assertEqual(ac(lambda nb: None), (-500, -500, []))
+        self.assertEqual(ac(lambda nb: setattr(nb, "sonne_w", 900.0)), (400, -500, []))
+        self.assertEqual(ac(lambda nb: None, zuletzt=301), (1234, -800, []))  # ohne Fenster wie ab Werk
+        self.assertEqual(ac(lambda nb: nb.werte.update({30775: N.NAN_S32})), (None, -500, ["ac_w: NaN"]))
+        self.assertEqual(N.Nachbau().sonne_w, 0.0)
+
+    def test_zusatz(self):
+        self.assertEqual([S.REGISTER[n] for n in S.ZUSATZ], [(40073, "u32", 1), (40723, "u32", 1), (30217, "enum", 1)])
+        self.assertEqual(S.PROBE[-3:], S.ZUSATZ, "ganz hinten")
+        self.assertFalse(set(S.ZUSATZ) & set(S.MESSEN), "nur in der Probe, nie im Takt")
+        _nb, (w, f, _e, erg) = self.probe()
+        self.assertEqual([w[n] for n in S.ZUSATZ], [10, 15, 51])
+        self.assertEqual((erg["zustand"], f, erg["hinweise"]), (S.BESTANDEN, [], []))
+
+    def test_zusatz_aendert_nie_das_ergebnis(self):
+        _nb, (_w, _f, _e, ganz) = self.probe()
+        rest = {k: v for k, v in ganz["werte"].items() if k not in S.ZUSATZ}
+        for name in S.ZUSATZ:
+            reg, typ, _faktor = S.REGISTER[name]
+            nan = N.NAN_ENUM if typ == "enum" else N.NAN_U32
+            for art, einrichten, grund in (
+                    ("fehlt", lambda nb, reg=reg: nb.werte.pop(reg), "Ausnahme 2/2"),
+                    ("NaN", lambda nb, reg=reg, nan=nan: nb.werte.update({reg: nan}), "NaN"),
+                    ("still", lambda nb, reg=reg: nb.still.add(reg), "keine Antwort")):
+                nb, (w, f, e, erg) = self.probe(einrichten)
+                self.assertEqual((f, e), ([f"{name}: {grund}"], None), art)
+                self.assertEqual([(x.name, x.stumm) for x in f], [(name, art == "still")])
+                self.assertEqual({**erg, "werte": rest, "nicht_lesbar": []}, {**ganz, "werte": rest}, art)
+                self.assertEqual({k: v for k, v in erg["werte"].items() if k not in S.ZUSATZ}, rest, art)
+                self.assertEqual(set(w), set(S.PROBE) - {name}, art)
+                self.assertEqual(nb.schreiben, [])
+
+    def test_verbindung_bricht_erst_beim_zusatz_ab(self):
+        """Manche Geräte beenden bei einem unbekannten Register die Verbindung oder antworten Unsinn, statt abzulehnen."""
+        original = S.Leser
+        self.addCleanup(setattr, S, "Leser", original)
+
+        def abbrechend(ab, fehler):
+            class Leser(original):
+                async def lesen(self, register, anzahl=2, funktion=3):
+                    if register == ab:
+                        raise fehler
+                    return await super().lesen(register, anzahl, funktion)
+            return Leser
+        for fehler, code in ((asyncio.IncompleteReadError(b"", 7), "keine_verbindung"),
+                             (ConnectionResetError(), "keine_verbindung"), (S.ModbusFehler("x"), "antwort_passt_nicht")):
+            for i, name in enumerate(S.ZUSATZ):
+                S.Leser = abbrechend(S.REGISTER[name][0], fehler)
+                _nb, (_w, f, e, erg) = self.probe()
+                rest = [f"{n}: {code}" for n in S.ZUSATZ[i:]]
+                self.assertEqual((erg["zustand"], e, f), (S.BESTANDEN, None, rest), name)
+            S.Leser = abbrechend(S.REGISTER["reserve"][0], fehler)  # was schon dasteht, kommt nicht noch einmal dazu
+            _nb, (_w, f, _e, _erg) = self.probe(lambda nb: nb.werte.pop(S.REGISTER["untergrenze"][0]))
+            self.assertEqual(f, ["untergrenze: Ausnahme 2/2", f"reserve: {code}", f"netzrelais: {code}"])
+            S.Leser = abbrechend(30059, fehler)  # vor dem Zusatz bleibt es ein Fehler
+            _nb, (_w, f, e, erg) = self.probe()
+            self.assertEqual((erg["zustand"], e, f), (S.NICHT_BESTANDEN, code, []))
 
     def test_versatz(self):
         # Gerät erwartet Register − 1: jedes Register liest das falsche Wort → Ausnahmen oder Unsinn, nie „bestanden“ mit Unsinn
@@ -196,7 +268,9 @@ class SmaLesen(unittest.TestCase):
         klein = quelle.lower()
         for wort in ("write_register", "write_coil", "0x05", "0x06", "0x0f", "0x10"):
             self.assertFalse(wort in klein, f"{wort} in sma_lesen.py")
-        self.assertEqual(set(r for r, _t, _f in S.REGISTER.values()) & {40149, 40151, 40236, 41259, 40723, 40073}, set())
+        self.assertEqual(set(r for r, _t, _f in S.REGISTER.values()) & {40149, 40151, 40236, 41259}, set())
+        for name in ("sma_schreiben", "sma_befehle"):  # diese Einstellungen liest nur die Probe, geschrieben werden sie nie
+            self.assertFalse({40723, 40073} & set(importlib.import_module(f"fbm.{name}").ERLAUBT), name)
 
 
 if __name__ == "__main__":

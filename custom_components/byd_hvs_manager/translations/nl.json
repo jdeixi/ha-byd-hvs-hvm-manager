@@ -1,0 +1,1723 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "Toont je BYD-batterij tot op de afzonderlijke cel, waarschuwt je en stuurt hem desgewenst aan. De waarden komen uit de integratie **byd_hvs**.\n\nNa het instellen werken de kaarten, het dagarchief en het BMS-log. Meldingen op je telefoon en de batterijbesturing schakel je daarna in onder “Configureer”.\n\n**Voorlopige versie:** nog op geen enkele echte installatie getest.\n\n**Is alles aanwezig?**\n\n{p_byd} byd_hvs is ingesteld  \n{p_werte} byd_hvs levert waarden  \n{p_module} De modulesensoren zijn er (“Aggregate cell data per module” in byd_hvs)  \n{p_balancing} De Balancing-sensor is ingeschakeld  \n{p_db} De database van Home Assistant draait (voor het dagarchief)\n\n✓ gevonden · ✗ ontbreekt · – nog niet te controleren. Instellen kan ook met ✗. Home Assistant herinnert je er dan aan onder Instellingen → Reparaties. [Wat te doen bij ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Pollinginterval (s)",
+          "bmslog_h": "BMS-log lezen elke (h)",
+          "akku_adresse": "Adres van de batterij",
+          "akku_port": "Poort van de batterij"
+        },
+        "data_description": {
+          "abfrage_s": "Hoe vaak de waarden van de batterij worden opgehaald. Standaard en aanbevolen: 30. Mogelijk is 10 tot 600 seconden. Laat het interval bij byd_hvs zelf op de standaardwaarde staan (600 s). Bij 0 geldt alleen het interval van byd_hvs. Later ook in de kaart te wijzigen (“⏱ Uitlezen”).",
+          "bmslog_h": "De batterij houdt een eigen gebeurtenislog bij: laden, balanceren, kalibratie, fouten. Aanbevolen: elke 3 uur.",
+          "akku_adresse": "IP-adres of naam van de batterij in het netwerk, hetzelfde als in byd_hvs. Meestal is het hier al als voorstel ingevuld. Zonder adres leest de integratie het BMS-log niet. Je kunt het later toevoegen onder “Configureer” → “Algemeen”.",
+          "akku_port": "Standaard 8080."
+        }
+      },
+      "umzug": {
+        "title": "Overnemen van 1.x",
+        "description": "De begeleidende integratie uit 1.x (“{titel}”) is uitgeschakeld. BYD HVS/HVM Manager kan het volgende overnemen:\n\n- **Instellingen:** pollinginterval, BMS-log, adres van de batterij, energiemeters van de batterij, daglogs, bronnen\n- **Toestand:** wanneer het BMS-log voor het laatst is gelezen (zodat het niet meteen opnieuw wordt gelezen), dagarchief\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Waarschuwingen:** drempels, ontvanger en link uit de blueprintautomatiseringen “Cell warning”/“Early warning” van 1.x, als er van elk precies één is. De stand blijft “Observeren (niets verzenden)” – zet hem pas op “Actief” als de oude automatiseringen uit staan, anders komt elke melding dubbel.\n\nSchakel 1.x daarna niet weer in en verwijder het later onder Apparaten en diensten. Het dagarchief en de BMS-logbestanden blijven waar ze zijn.",
+        "data": {
+          "uebernehmen": "Instellingen, toestand en entiteiten overnemen"
+        },
+        "data_description": {
+          "uebernehmen": "Uit = helemaal opnieuw instellen (nieuwe entiteiten, 1.x houdt zijn eigen entiteiten)."
+        }
+      },
+      "umzug2": {
+        "title": "Overstap van “Fronius Battery Manager”",
+        "description": "Tot en met 2.0.0b10 heette deze integratie **{alt}** (“{titel}”). Ze is hier nog ingesteld. Na je bevestiging neemt BYD HVS/HVM Manager alles over:\n\n- **Instellingen:** alle functies en standen, precies zoals voorheen\n- **Toestand:** BMS-log, dagarchief, achterstand per module, waarschuwingen\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Apparaat:** ruimte, naam en apparaatautomatiseringen blijven behouden\n\nDe oude integratie wordt daarvoor uitgeschakeld, niet verwijderd. Het dagarchief en de BMS-logbestanden blijven waar ze zijn. Daarna verschijnt onder **Reparaties** een melding waarmee je de oude versie verwijdert."
+      }
+    },
+    "error": {
+      "too_low": "Minstens 10 s (of 0 = uit).",
+      "adresse_bad": "Vul alleen het IP-adres of de naam van de batterij in, bijvoorbeeld 192.168.16.254 – zonder http:// en zonder poort."
+    },
+    "abort": {
+      "single_instance_allowed": "Is al ingesteld.",
+      "alt_aktiv": "De begeleidende integratie uit 1.x (BYD HVS/HVM Logger) is nog actief. Beide zouden de batterij uitlezen en in dezelfde map schrijven. Schakel eerst 1.x uit – niet verwijderen, dan neemt BYD HVS/HVM Manager de instellingen en de entiteiten met dezelfde ID’s over – en voeg daarna BYD HVS/HVM Manager toe.",
+      "alt2_laeuft": "De oude versie “Fronius Battery Manager” kon niet worden gestopt. Start Home Assistant opnieuw op en voeg daarna BYD HVS/HVM Manager nog een keer toe."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BYD HVS/HVM Manager",
+        "description": "**Nieuw hier?** Begin met “Celwaarschuwing en vroegtijdige waarschuwing”. Stel voor de besturing eerst “Batterijbesturing” in, daarna “Laden & vasthouden”. Al het andere is optioneel.",
+        "menu_options": {
+          "allgemein": "Algemeen (uitlezen, BMS-log, dagarchief)",
+          "warnungen": "Celwaarschuwing en vroegtijdige waarschuwing",
+          "steuerung": "Batterijbesturing (modus, laden uit net)",
+          "laden_halten": "Laden & vasthouden (noodstroomreserve, laadblokkade)",
+          "bremsen": "Remmen (laadrem, ontlaadrem, laadgrens)",
+          "vollladen": "Volledig laden (BMS nauwkeurig houden)",
+          "netzladen_sanft": "Zacht laden uit net (vermogen aan het einde verlagen)",
+          "zeitplan": "Tijdschema (Laden & vasthouden op vaste tijden)",
+          "preisladen": "Netladen op prijs (’s nachts in de goedkoopste uren)",
+          "netzziel": "Netdoel (pieken afvlakken en terugleveren)",
+          "lastspitzen": "Piekbelasting (maandpiek, netladen begrenzen)",
+          "reserve": "Meelopende reserve (noodstroomreserve volgt de zelfontlading)",
+          "winter": "Winterbescherming (zwakke cel niet lang bijna leeg laten)",
+          "kalibrierhilfe": "Kalibratiehulp (laadtoestand van het BMS nauwkeuriger maken)",
+          "ausgleich": "Vasthouden voor balanceren (cellen ’s nachts gelijktrekken)",
+          "knoepfe": "Knoppen in meldingen (op je telefoon stoppen of overslaan)",
+          "wochenbericht": "Weekrapport (één keer per week: ingrepen, kalibraties, netladen)",
+          "wechselrichter": "Omvormer (Fronius; andere fabrikanten – test)",
+          "wr_steuern": "{wr} aansturen (nieuw – alleen na de apparaattest)",
+          "kostal_geraetetest": "Kostal-apparaattest (fase 4: schrijft kortstondig – test)",
+          "sma_geraetetest": "SMA-apparaattest (fase 4: schrijft kortstondig – test)",
+          "aufraeumen": "Opruimen na de overstap van 1.x (alleen overzicht)"
+        }
+      },
+      "allgemein": {
+        "title": "Algemeen",
+        "description": "**Is alles aanwezig?**\n\n{p_byd} byd_hvs is ingesteld  \n{p_werte} byd_hvs levert waarden  \n{p_module} De modulesensoren zijn er (“Aggregate cell data per module” in byd_hvs)  \n{p_balancing} De Balancing-sensor is ingeschakeld  \n{p_db} De database van Home Assistant draait (voor het dagarchief)\n\n✓ gevonden · ✗ ontbreekt · – nog niet te controleren. [Wat te doen bij ✗?]({l_hilfe})",
+        "data": {
+          "abfrage_s": "Pollinginterval (s)",
+          "bmslog_h": "BMS-log lezen elke (h)",
+          "bmslog_quelle": "BMS-log lezen door",
+          "akku_adresse": "Adres van de batterij",
+          "akku_port": "Poort van de batterij",
+          "archiv_quelle": "Dagarchief schrijven door",
+          "akku_energie_laden": "Batterij geladen – energiemeter (omvormer)",
+          "akku_energie_entladen": "Batterij ontladen – energiemeter (omvormer)",
+          "tageslogs_ordner": "Daglogs – map (formaat van de BYD-Logger)"
+        },
+        "data_description": {
+          "abfrage_s": "Hoe vaak de waarden van de batterij worden opgehaald. Aanbevolen: 30. Mogelijk is 10 tot 600 seconden. Laat het interval bij byd_hvs zelf op de standaardwaarde staan (600 s), anders wordt de batterij dubbel uitgelezen. Bij 0 geldt alleen het interval van byd_hvs.",
+          "bmslog_h": "De batterij houdt een eigen gebeurtenislog bij: laden, balanceren, kalibratie, fouten. Aanbevolen: elke 3 uur.",
+          "bmslog_quelle": "Nieuw hier? Kies dan “Integratie”. Die heeft daarvoor het adres in het volgende veld nodig. “Script uit 1.x” is alleen voor de overstap: dan roept de integratie shell_command.byd_bmslog_lesen aan. Een bestaande database /config/byd_bmslog.db blijft in gebruik.",
+          "akku_adresse": "IP-adres of naam van de batterij in het netwerk, hetzelfde als in byd_hvs. Hiermee leest de integratie het BMS-log. Is het veld leeg, dan staat het adres uit byd_hvs er als voorstel. Het wordt pas opgeslagen met “Verzend”. Krijgt de batterij een ander adres, wijzig het dan hier en in byd_hvs.",
+          "akku_port": "Standaard 8080.",
+          "archiv_quelle": "Nieuw hier? Kies dan “Integratie”. Die schrijft elke nacht vanaf 00:20 de vorige dag uit de database van Home Assistant naar het archief en haalt na een herstart ontbrekende dagen van de laatste 9 dagen in. “Script uit 1.x” is alleen voor de overstap: dan blijft de bijbehorende automatisering schrijven en roept de knop shell_command.akku_archiv aan.",
+          "akku_energie_laden": "Optioneel, alleen samen met het volgende veld. Het archief haalt de geladen en ontladen energie dan uit de omvormer in plaats van uit het BMS. Dat is nauwkeuriger, want het BMS kan bij een kleine belasting te weinig stroom melden. Fronius: hier “Storage charging lifetime energy”, in het volgende veld “Storage discharging lifetime energy”, beide van fronius_modbus. Alle dagen in het archief worden één keer opnieuw berekend. Werkt alleen als de integratie het archief schrijft.",
+          "akku_energie_entladen": "De meter voor de ontladen energie. Beide velden leeg = energie van het BMS.",
+          "tageslogs_ordner": "Optioneel, leeg = uit. Alleen nodig als je bestanden in het formaat van de “BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl) nodig hebt. De integratie schrijft dan elke nacht de vorige dag met alle uitlezingen daarheen: JJJJMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log en …_BYD_BMS1_HA.log met extra waarden. Ongeveer 6 MB per dag, alleen voor HVS met 1 tot en met 3 torens. Typ het volledige pad; de map moet al bestaan: bij Home Assistant OS bijv. een netwerkshare (/share/…), bij Docker een submap in een gekoppeld volume (bijv. /media/akkulogs/byd). /config/byd_hvs_logger/tage kan ook, maar komt in elke back-up terecht. Ontbrekende dagen van de laatste 9 dagen komen meteen na het opslaan. Bestanden die niet van de integratie zijn, worden nooit overschreven. Werkt alleen als de integratie het archief schrijft."
+        }
+      },
+      "warnungen": {
+        "title": "Celwaarschuwing en vroegtijdige waarschuwing",
+        "description": "**Celwaarschuwing:** meldt het als een cel te laag zakt, de cellen te ver uit elkaar liggen of het BMS een fout heeft.\n\n**Vroegtijdige waarschuwing:** controleert één keer per dag of een module zwakker wordt of de batterij capaciteit verliest.\n\n**Observeren** stuurt niets. De sensoren tonen wat er gemeld zou zijn. Pas **Actief** stuurt meldingen. Probeer daarna op de apparaatpagina de knop “Testmelding”.\n\n**Alleen bij de overstap van 1.x:** Schakel eerst de oude automatiseringen “BYD battery – cell warning” en “– early warning” uit. Anders komt elke melding dubbel.",
+        "data": {
+          "zellwarnung_stufe": "Celwaarschuwing",
+          "fruehwarnung_stufe": "Vroegtijdige waarschuwing",
+          "warn_ziel": "Melding sturen naar",
+          "warn_link": "Link in de melding (optioneel)"
+        },
+        "data_description": {
+          "warn_ziel": "Een telefoon met de Companion-app (notify.mobile_app_…) of alleen een melding in Home Assistant. Een waarschuwing staat altijd ook in Home Assistant.",
+          "warn_link": "Pad van de dashboardweergave met de batterijkaart, bijv. /lovelace/batterij."
+        },
+        "sections": {
+          "zellwarnung": {
+            "name": "Drempels van de celwaarschuwing",
+            "data": {
+              "zell_min_v": "Cel te laag onder",
+              "zell_min_dauer": "… hoelang (minuten)",
+              "zell_spreizung_mv": "Spreiding te groot boven",
+              "zell_spreizung_dauer": "… hoelang (minuten)",
+              "zell_fehler_dauer": "BMS-fout actief gedurende (minuten)",
+              "zell_sperre_h": "Wachttijd tussen twee meldingen (uren)"
+            },
+            "data_description": {
+              "zell_min_v": "LFP-cellen van BYD schakelen bij ongeveer 2,5 V uit; 2,80 V waarschuwt vooraf.",
+              "zell_spreizung_mv": "Onder belasting is de spreiding aan het einde van het ontladen even duidelijk groter dan in rust. Met 350 mV en 10 minuten was er in een maand geen enkel vals alarm.",
+              "zell_sperre_h": "Geldt voor cel en spreiding. BMS-fouten worden altijd gemeld."
+            }
+          },
+          "fruehwarnung": {
+            "name": "Drempels van de vroegtijdige waarschuwing",
+            "data": {
+              "frueh_modul_mv": "Zwakste module onder (mV)",
+              "frueh_aenderung_mv": "Verslechtering in 30 dagen met meer dan (mV)",
+              "frueh_sprung": "SOC-sprong bij bijna lege batterij vanaf (procentpunten, gemiddelde van de laatste vijf)",
+              "frueh_kapazitaet_pct": "Bruikbare capaciteit onder (% van de nominale capaciteit)",
+              "frueh_zeit": "Controletijd",
+              "frueh_max_tage": "Alleen waarden van de laatste … dagen",
+              "frueh_wiederholen_tage": "Herhalen op zijn vroegst na (dagen)"
+            },
+            "data_description": {
+              "frueh_modul_mv": "0 = niet controleren. Gezonde modules liggen op −5 tot −20 mV.",
+              "frueh_aenderung_mv": "0 = niet controleren.",
+              "frueh_sprung": "Springt de laadtoestand bij het ontladen vlak voordat de batterij leeg is, dan heeft het BMS eerder verkeerd geteld. 0 = niet controleren.",
+              "frueh_kapazitaet_pct": "0 = niet controleren.",
+              "frueh_zeit": "Het dagarchief wordt ’s nachts (00:20) geschreven – controleer pas daarna."
+            }
+          }
+        }
+      },
+      "steuerung": {
+        "title": "Batterijbesturing",
+        "description": "De basis van de besturing: **Automatisch**, **Laden uit net** en **Ontladen** via de integratie fronius_modbus. Als het doel is bereikt of na de maximale duur gaat ze vanzelf terug naar Automatisch. Elke 5 minuten controleert ze of de omvormer doet wat hij moet doen.\n\n**Nieuw hier?** Maak eerst de helpers aan: dashboard “BYD-batterij” → tabblad “Sturing” → **Bekijken** → **Aanmaken**. Kies daarna hier opslagregelmodus, netlaadvermogen en netontlaadvermogen en zet de stand op **Actief**.\n\n**Kostal of SMA (test):** De drie velden zijn al ingevuld met de entiteiten van 2.0. Bij **Observeren** toont het logboek wat 2.0 zou schrijven. **Actief** is nieuw en kan pas na de apparaattest en met de vinkjes in het dialoogvenster “Kostal aansturen” of “SMA aansturen”.\n\n**Observeren** verandert niets. In het logboek staat wat de besturing zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery control” uit staat. Nog aan: {alte}. Je oude instellingen zijn al ingevuld.",
+        "data": {
+          "steuerung_stufe": "Stand",
+          "steuerung_ziel": "Melding sturen naar"
+        },
+        "data_description": {
+          "steuerung_ziel": "Meldt het einde (doel of maximale duur), correcties, fouten en teruggedraaide wijzigingen van andere gebruikers. Ontbreekt de telefoon, dan komt de melding in Home Assistant."
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Omvormer en batterij",
+            "data": {
+              "st_steuermodus": "Opslagregelmodus",
+              "st_netz_laden": "Netlaadvermogen",
+              "st_netz_entladen": "Netontlaadvermogen",
+              "st_soc": "Laadtoestand"
+            },
+            "data_description": {
+              "st_steuermodus": "Selectie-entiteit van fronius_modbus. Kostal of SMA (test): “Kostal opslagregelmodus” of “SMA opslagregelmodus” van 2.0.",
+              "st_soc": "Voor het doel. Kan ook met de laadtoestandsensor van fronius_modbus."
+            }
+          },
+          "helfer": {
+            "name": "Helpers (aangemaakt door de kaart)",
+            "data": {
+              "st_modus": "Batterijmodus",
+              "st_leistung": "Vermogen (W)",
+              "st_ziel": "Doel-SOC (%)",
+              "st_dauer": "Maximale duur (h)",
+              "st_ende": "Einde (ingesteld door de besturing)",
+              "st_halten": "Schakelaar “Laden & vasthouden”",
+              "st_merker": "Markering “houdt vast via ontlaadblokkade” (intern)",
+              "st_bremse": "Markering “laadrem grijpt in” (intern)",
+              "st_handbetrieb": "Handbediening tot (optioneel)"
+            },
+            "data_description": {
+              "st_modus": "Hier hoef je niets te wijzigen. Leeg = de helper die de kaart aanmaakt.",
+              "st_halten": "Houdt “Laden & vasthouden” vast via de ontlaadblokkade, dan schakelt de besturing aan het einde van “Laden uit net” direct naar “Ontladen blokkeren”.",
+              "st_handbetrieb": "Tot dit tijdstip zet de besturing de opslagregelmodus en het netlaad- en netontlaadvermogen niet terug, zodat je met de hand dingen kunt uitproberen. Batterijmodus, doel, maximale duur en de andere functies werken gewoon door. Zonder deze helper is er geen handbediening."
+            }
+          },
+          "erweitert": {
+            "name": "Geavanceerd",
+            "data": {
+              "st_opt_auto": "Optie “Automatisch” van de opslagregelmodus",
+              "st_opt_laden": "Optie “Laden uit net”",
+              "st_opt_entladen": "Optie “Ontladen naar het net”",
+              "st_opt_sperren": "Optie “Ontladen blokkeren”",
+              "steuerung_erlaubt": "Toegestane gebruikers-ID’s (optioneel)",
+              "steuerung_skript": "Script na “Automatisch” (optioneel)"
+            },
+            "data_description": {
+              "st_opt_auto": "Alleen wijzigen als fronius_modbus andere optienamen levert.",
+              "steuerung_erlaubt": "Gescheiden door komma’s. Wijzigt een andere gebruiker de modus, het vermogen, het doel, de maximale duur of de opslagregelmodus, dan draait de besturing dat terug. Annuleren (Automatisch) mag iedereen. Leeg = geen vergrendeling.",
+              "steuerung_skript": "Wordt 3 s na het omschakelen naar “auto” uitgevoerd, bijv. een script dat de laad- en ontlaadpercentages weer op 100 % zet."
+            }
+          }
+        }
+      },
+      "laden_halten": {
+        "title": "Laden & vasthouden",
+        "description": "Laadt de batterij uit het net tot het doel en houdt hem vast tot een bepaald tijdstip, bijv. vóór een aangekondigde stroomonderbreking. Om vast te houden verhoogt de functie de noodstroomreserve van de omvormer. Onder “Geavanceerd” kan het ook via de ontlaadblokkade.\n\n**Eerst instellen:** “Batterijbesturing”. Daar komen het doel en de laadtoestand vandaan en daar staat ook waar meldingen naartoe gaan.\n\n**Observeren** verandert niets. In het logboek staat wat de functie zou hebben gedaan.\n\n**Laadblokkade tijdens het vasthouden** (eigen gedeelte, eigen stand): Zolang Laden & vasthouden loopt en de schakelaar “Laadblokkade” aan staat, laadt de batterij niet. Dat helpt als je een module bijplaatst en de laadtoestand gelijk moet houden.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatiseringen uit staan. “Charge & hold” nog aan: {alte}. “Charge block while holding” nog aan: {alte_ls}.",
+        "data": {
+          "halten_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Omvormer en helpers",
+            "data": {
+              "lh_reserve": "Noodstroomreserve",
+              "lh_bis": "Vasthouden tot",
+              "lh_vorher": "Onthouden waarde van de noodstroomreserve",
+              "lh_ladesperre": "Schakelaar “Laadblokkade”",
+              "lh_werte": "Fijnafstelling (tekst)",
+              "lh_leistung": "Batterijvermogen (W)"
+            },
+            "data_description": {
+              "lh_reserve": "Getalentiteit “Backup reserve” van fronius_modbus (webtoegang) – niet “Modbus storage reserve” en niet “SoC Minimum (Web API)”.",
+              "lh_vorher": "Intern geheugen: onthoudt de vorige reserve. Leeg = de helper die de kaart aanmaakt.",
+              "lh_leistung": "Alleen voor “Vasthouden via ontlaadblokkade”: herkent het als de batterij ondanks de blokkade ontlaadt."
+            }
+          },
+          "notstrom": {
+            "name": "Stroomstoring detecteren (optioneel)",
+            "data": {
+              "lh_backup": "Binaire sensoren (aan = noodstroom)",
+              "lh_netzstatus": "Netstatus (off_grid)"
+            },
+            "data_description": {
+              "lh_backup": "Binaire sensoren die bij noodstroom op “Aan” staan.",
+              "lh_netzstatus": "Sensoren die bij noodstroom “off_grid” melden, bijv. “Grid status” van fronius_modbus. Na 30 s eindigt het vasthouden."
+            }
+          },
+          "erweitert": {
+            "name": "Geavanceerd",
+            "data": {
+              "lh_netzladen": "Eerst uit het net tot het doel laden",
+              "lh_sperre": "Vasthouden via ontlaadblokkade in plaats van noodstroomreserve",
+              "lh_max_tage": "Hoogstens vasthouden (dagen)",
+              "lh_reserve_max": "Hoogste noodstroomreserve (%)",
+              "lh_vorzeichen": "Plus- of minteken van het batterijvermogen"
+            },
+            "data_description": {
+              "lh_sperre": "Heeft in de batterijbesturing de opslagregelmodus en de markering “houdt vast via ontlaadblokkade” nodig. Gedrag bij een stroomstoring niet getest.",
+              "lh_reserve_max": "Meer dan dit schrijft Laden & vasthouden nooit als noodstroomreserve (een GEN24 weigerde waarden boven 95 %)."
+            }
+          },
+          "ladesperre": {
+            "name": "Laadblokkade tijdens het vasthouden",
+            "data": {
+              "ladesperre_stufe": "Stand",
+              "ls_merker": "Markering “laadblokkade grijpt in” (intern)",
+              "ls_ziel_vorher": "Doel-SOC vóór de start",
+              "ls_opt_sperren": "Optie “Laden blokkeren”"
+            },
+            "data_description": {
+              "ls_merker": "Leeg = de helper die de kaart aanmaakt.",
+              "ls_ziel_vorher": "Wordt door de kaart ingesteld als je een module bijplaatst. 0 = niets terug te zetten. Leeg = de helper die de kaart aanmaakt.",
+              "ls_opt_sperren": "Optie van de opslagregelmodus die het laden blokkeert (fronius_modbus: block_charging)."
+            }
+          }
+        }
+      },
+      "bremsen": {
+        "title": "Remmen",
+        "description": "Drie functies, elk met een eigen stand:\n\n**Laadrem:** Stijgt de hoogste cel bij het laden boven de startwaarde, dan verlaagt de rem het PV-laadvermogen naar 80 % en elke 30 seconden verder, nooit onder het minimale vermogen. De rem geeft de batterij weer vrij als de cel onder de vrijgavewaarde zakt of als de batterij vol is of niet meer laadt.\n\n**Ontlaadrem:** Ligt de laagste cel bij het ontladen een minuut lang onder de drempel, dan verhoogt de rem de noodstroomreserve naar de huidige laadtoestand. Zo ontlaadt de batterij niet verder. Stijgt de laadtoestand 3 punten boven deze reserve of valt de stroom uit, dan komt de oude reserve terug. Om de paar dagen mag de batterij één keer leeglopen, zodat het BMS kan kalibreren.\n\n**Laadgrens:** De batterij laadt uit PV hoogstens met het vermogen uit de kaart, vanaf een bepaalde laadtoestand of altijd (standaard 5 kW vanaf 80 %). De laadrem heeft voorrang.\n\n**Eerst instellen:** “Batterijbesturing”. Alle drie geven de batterij ook vrij als de batterijmodus niet op “Automatisch” staat.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: Laadrem {alte_lb} · Ontlaadrem {alte_eb} · Laadgrens {alte_lg}.",
+        "sections": {
+          "lade_bremse": {
+            "name": "Laadrem",
+            "data": {
+              "lade_bremse_stufe": "Stand",
+              "lb_pv_grenze": "PV-laadbegrenzing (omvormer)",
+              "lb_zelle_max": "Hoogste celspanning",
+              "lb_leistung": "Batterijvermogen",
+              "lb_zelle_nr": "Nummer van de hoogste cel",
+              "lb_zellen": "Cellen per module",
+              "lb_stufe": "Schakelaar in de kaart (helper)",
+              "lb_start": "Startwaarde",
+              "lb_frei": "Vrijgavewaarde",
+              "lb_mindest": "Minimaal vermogen",
+              "lb_grenze": "Huidige grens",
+              "lb_freigabe": "Vrijgavevermogen",
+              "lb_opt_pv": "Optie “PV Charge Limit”",
+              "lb_skript": "Script na het vrijgeven"
+            },
+            "data_description": {
+              "lb_pv_grenze": "Getalentiteit van fronius_modbus die het PV-laden begrenst (W).",
+              "lb_leistung": "Negatief bij het laden (byd_hvs: sensor.byd_power). Leeg = standaard.",
+              "lb_zelle_nr": "Optioneel, voor het logboek (bijv. M2.8).",
+              "lb_zellen": "Optioneel; zonder opgave gelden 32 cellen per module.",
+              "lb_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "lb_grenze": "Wordt door de rem geschreven; 0 = remt niet. Leeg = de helper die de kaart aanmaakt.",
+              "lb_freigabe": "Op deze waarde zet de rem de PV-laadbegrenzing bij het vrijgeven. Standaard: 12800 W. Ligt het maximum van de getalentiteit lager (kleinere batterijen), dan gebruikt 2.0 dat maximum.",
+              "lb_opt_pv": "Optie van de opslagregelmodus die het PV-laden begrenst (fronius_modbus: pv_charge_limit).",
+              "lb_skript": "Optioneel, wordt na elke vrijgave uitgevoerd."
+            }
+          },
+          "entlade_bremse": {
+            "name": "Ontlaadrem",
+            "data": {
+              "entlade_bremse_stufe": "Stand",
+              "eb_zelle_min": "Laagste celspanning",
+              "eb_leistung": "Batterijvermogen",
+              "eb_reserve": "Noodstroomreserve (omvormer)",
+              "eb_zelle_nr": "Nummer van de laagste cel",
+              "eb_zellen": "Cellen per module",
+              "eb_leer": "Laatste kalibratie bij lege batterij",
+              "eb_stufe": "Schakelaar in de kaart (helper)",
+              "eb_eingriff": "Markering “ontlaadrem grijpt in” (intern)",
+              "eb_merker": "Markering van de reserve (intern)",
+              "eb_werte": "Fijnafstelling (kaart)",
+              "eb_kalib": "Markering “kalibratiehulp grijpt in” (intern)",
+              "eb_backup": "Noodstroom actief",
+              "eb_netzstatus": "Netstatus",
+              "eb_schwelle": "Remmen onder",
+              "eb_max_soc": "Alleen onder laadtoestand",
+              "eb_ausnahme_tage": "Elke … dagen leeg laten lopen"
+            },
+            "data_description": {
+              "eb_leistung": "Positief bij het ontladen (byd_hvs: sensor.byd_power). Leeg = standaard.",
+              "eb_reserve": "Getalentiteit van fronius_modbus. Leeg = die uit “Laden & vasthouden”.",
+              "eb_zelle_nr": "Optioneel, voor het logboek (bijv. M2.8).",
+              "eb_zellen": "Optioneel; zonder opgave gelden 32 cellen per module.",
+              "eb_leer": "Sensor met het attribuut “zeit”. Leeg = de eigen sensor “SOC-sprong bij bijna lege batterij”.",
+              "eb_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "eb_merker": "Intern geheugen: onthoudt de oude reserve. Leeg = de helper die de kaart aanmaakt.",
+              "eb_werte": "Optioneel: waarden uit de kaart (drempel, laadtoestand, dagen) gaan vóór de drie getallen hieronder.",
+              "eb_backup": "Leeg = die uit “Laden & vasthouden”.",
+              "eb_netzstatus": "Leeg = die uit “Laden & vasthouden”.",
+              "eb_ausnahme_tage": "0 = nooit."
+            }
+          },
+          "lade_grenze": {
+            "name": "Laadgrens",
+            "data": {
+              "lade_grenze_stufe": "Stand",
+              "lg_stufe": "Schakelaar in de kaart (helper)",
+              "lg_werte": "Waarden van de laadgrens (kaart)",
+              "lg_merker": "Markering van de laadgrens (intern)",
+              "lg_tuerme": "Aantal torens",
+              "lg_backup": "Noodstroom actief",
+              "lg_netzstatus": "Netstatus",
+              "lg_skript": "Script na het vrijgeven"
+            },
+            "data_description": {
+              "lg_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt. De laadrem leest deze helper ook.",
+              "lg_werte": "Vermogen, laadtoestand, “Altijd beperken” en “Grens per toren” uit de kaart. Zonder deze helper: 5 kW vanaf 80 %. Leeg = de helper die de kaart aanmaakt.",
+              "lg_merker": "Intern geheugen: onthoudt of de laadgrens op dit moment begrenst. De laadrem leest deze helper ook. Leeg = de helper die de kaart aanmaakt.",
+              "lg_tuerme": "Alleen voor “Grens per toren” (kaart). Zonder geldige waarde (1 tot en met 4) geldt één toren. Leeg = de sensor “Towers” van byd_hvs, ook met serienummer in de ID. Vindt 2.0 hem niet, vul hem dan hier in.",
+              "lg_backup": "Leeg = die uit “Laden & vasthouden”.",
+              "lg_netzstatus": "Leeg = die uit “Laden & vasthouden”.",
+              "lg_skript": "Optioneel, wordt na elke vrijgave uitgevoerd."
+            }
+          }
+        }
+      },
+      "vollladen": {
+        "title": "Volledig laden",
+        "description": "Laadt de batterij om de paar weken één keer helemaal vol, zodat het BMS zijn laadtoestand nauwkeurig kan bijhouden. Is de batterij langer niet vol geweest dan in de kaart is ingesteld, dan laadt de functie hem op de controletijd uit het net tot 100 %. Daarna staan doel, vermogen en maximale duur weer zoals ervoor.\n\nWordt de spanning van een cel te hoog, dan daalt eerst het vermogen en daarna stopt het laden. Enkele uren vóór het volledig laden komt er een aankondiging. In de kaart kun je de volgende lading overslaan.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart: “Herinneren” stuurt alleen een melding, “Actief” laadt ook. Met Kostal, SMA of Sungrow laadt Volledig laden nog niet, daar stuurt ook “Actief” alleen een herinnering. Staat het hier op “Observeren”, dan gebeurt er niets en staat in het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “full-charge guard” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_vl}.",
+        "data": {
+          "vollladen_stufe": "Stand"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "vl_pruefzeit": "Controletijd",
+              "vl_ladeleistung": "Laadvermogen",
+              "vl_hoechstdauer": "Maximale duur",
+              "vl_end_spannung": "Remmen vanaf hoogste cel",
+              "vl_endleistung": "Eindvermogen",
+              "vl_abbruch": "Stoppen zodra hoogste cel boven",
+              "vl_neuer_versuch": "Nieuwe poging na",
+              "vl_ankuendigen": "Aankondiging vooraf",
+              "vl_voll_soc": "Vol bij laadtoestand boven",
+              "vl_kapazitaet": "Capaciteit (voor de melding)"
+            },
+            "data_description": {
+              "vl_hoechstdauer": "Hoogstens zo lang als de helper “Maximale duur” toestaat.",
+              "vl_ankuendigen": "Aantal uren vóór de controletijd; 0 = geen aankondiging vooraf.",
+              "vl_neuer_versuch": "Na een poging die 100 % niet heeft bereikt."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers en sensoren",
+            "data": {
+              "vl_zelle_max": "Hoogste celspanning",
+              "vl_stufe": "Schakelaar in de kaart (helper)",
+              "vl_tage": "Helper “uiterlijk elke … dagen vol”",
+              "vl_zuletzt": "Helper “laatst vol”",
+              "vl_eingriff": "Markering “volledig laden grijpt in” (intern)",
+              "vl_merker": "Markering van volledig laden (intern)",
+              "vl_sanft": "Schakelaar “Zacht laden uit net” in de kaart (helper)",
+              "vl_werte": "Fijnafstelling (kaart)",
+              "vl_aussetzen": "Helper “overslaan tot”"
+            },
+            "data_description": {
+              "vl_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Herinneren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "vl_zuletzt": "Volledig laden schrijft deze waarde als de batterij vol is.",
+              "vl_merker": "Intern geheugen: onthoudt doel, vermogen, duur en de laatste poging. Leeg = de helper die de kaart aanmaakt.",
+              "vl_sanft": "Optioneel: staat deze schakelaar op “Actief”, dan verlaagt “Zacht laden uit net” het vermogen en doet Volledig laden dat niet.",
+              "vl_werte": "Optioneel: waarden uit de kaart (tijd, vermogen, spanningen, dagen) gaan vóór de instellingen.",
+              "vl_aussetzen": "Optioneel."
+            }
+          }
+        }
+      },
+      "netzladen_sanft": {
+        "title": "Zacht laden uit net",
+        "description": "Laadt de batterij uit het net, dan verlaagt de functie aan het einde het vermogen in twee stappen, voordat de hoogste cel steil stijgt (standaard: vanaf 3,40 V 1.200 W, vanaf 3,41 V 600 W, telkens na 30 seconden). Een bereikte stap blijft gelden tot het einde van de lading. De functie beëindigt de lading nooit.\n\n**Eerst instellen:** “Batterijbesturing”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Gentle grid charging” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_ns}.",
+        "data": {
+          "sanft_stufe": "Stand"
+        },
+        "sections": {
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "ns_stufe1_spannung": "Stap 1 vanaf hoogste cel",
+              "ns_stufe1_leistung": "Stap 1 – vermogen",
+              "ns_stufe2_spannung": "Stap 2 vanaf hoogste cel",
+              "ns_stufe2_leistung": "Stap 2 – vermogen",
+              "ns_hinweis": "Melden als er tot de maximale duur minder over is dan",
+              "ns_je_turm": "Vermogen per toren"
+            },
+            "data_description": {
+              "ns_stufe2_spannung": "Voorlopig – gebaseerd op slechts enkele ladingen met ongeveer 1,2 kW.",
+              "ns_hinweis": "Wordt gecontroleerd bij het bereiken van stap 1 – met minder vermogen duurt de rest langer. 0 = geen melding.",
+              "ns_je_turm": "Aan: het vermogen van de stappen geldt per toren (maal het aantal torens). Uit: het geldt voor de hele batterij. Dit kun je ook in de kaart omzetten."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers en sensoren",
+            "data": {
+              "ns_zelle_max": "Hoogste celspanning",
+              "ns_zelle_nr": "Nummer van de hoogste cel",
+              "ns_zellen": "Cellen per module",
+              "ns_stufe": "Schakelaar in de kaart (helper)",
+              "ns_merker": "Markering van zacht laden uit net (intern)",
+              "ns_werte": "Fijnafstelling (kaart)",
+              "ns_tuerme": "Aantal torens"
+            },
+            "data_description": {
+              "ns_zelle_nr": "Optioneel, voor de celnaam in het logboek (bijv. M2.29).",
+              "ns_zellen": "Optioneel; zonder geldige waarde gelden 32 cellen per module.",
+              "ns_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "ns_merker": "Intern geheugen: onthoudt de bereikte stap. Leeg = de helper die de kaart aanmaakt.",
+              "ns_tuerme": "Alleen voor “Vermogen per toren”. Zonder geldige waarde (1 tot en met 4) geldt één toren. Leeg = de sensor “Towers” van byd_hvs, ook met serienummer in de ID. Vindt 2.0 hem niet, vul hem dan hier in."
+            }
+          }
+        }
+      },
+      "zeitplan": {
+        "title": "Tijdschema",
+        "description": "Start “Laden & vasthouden” op vaste tijden, bijv. elke nacht in de goedkope uren: uit het net tot het doel laden en tot het einde vasthouden, of alleen vasthouden. Daarna staat het doel weer zoals ervoor. De tijden stel je in de kaart in.\n\nEen tijdvenster vervalt als de batterijmodus niet op “Automatisch” staat, Laden & vasthouden al loopt, Volledig laden op dat moment aan de beurt is of er minder dan 15 minuten over zijn. Alleen vasthouden kan pas vanaf 10 % laadtoestand.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Schedule” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_zp}.",
+        "data": {
+          "zeitplan_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "zp_stufe": "Schakelaar in de kaart (helper)",
+              "zp_plan": "Tijden (tekst, geschreven door de kaart)",
+              "zp_merker": "Markering van het tijdschema (intern)"
+            },
+            "data_description": {
+              "zp_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "zp_plan": "Leeg = de helper die de kaart aanmaakt.",
+              "zp_merker": "Intern geheugen: onthoudt het tijdvenster waarover het laatst is beslist, en het vorige doel. Leeg = de helper die de kaart aanmaakt."
+            }
+          }
+        }
+      },
+      "preisladen": {
+        "title": "Netladen op prijs",
+        "description": "Voor dynamische stroomtarieven: is er voor de volgende dag weinig zon voorspeld, dan laadt de batterij ’s nachts in de goedkoopste uren uit het net. Daarna staat het doel weer zoals ervoor. **Nog op geen enkele installatie getest.**\n\n**Je hebt nodig:** een stroomprijssensor met prijslijst en een PV-verwachting in kWh. **Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\nEr wordt alleen geladen als deze uren duidelijk goedkoper zijn dan de uren daarna, anders kosten de laadverliezen meer dan het bespaart. Het laden vervalt als Laden & vasthouden al loopt, de batterijmodus niet op “Automatisch” staat, de stroom is uitgevallen, de kalibratiehulp ingrijpt, Volledig laden die nacht aan de beurt is, het tijdschema de uren bezet of het doel al is bereikt.\n\n**Observeren** verandert niets. In het logboek staan het plan en wat de functie zou hebben gedaan.",
+        "data": {
+          "preisladen_stufe": "Stand"
+        },
+        "sections": {
+          "quellen": {
+            "name": "Prijs en verwachting",
+            "data": {
+              "pl_preis": "Stroomprijssensor (met prijslijst)",
+              "pl_attribut": "Attribuut met de prijslijst (optioneel)",
+              "pl_prognose_heute": "PV-verwachting vandaag (kWh)",
+              "pl_prognose_morgen": "PV-verwachting morgen (kWh)"
+            },
+            "data_description": {
+              "pl_preis": "Herkend worden de attributen raw_today/raw_tomorrow (Nord Pool uit de Marketplace, Energi Data Service), prices_today/prices_tomorrow (ENTSO-e), data (EPEX Spot), prices (Frank Energie) en forecasts (Amber). Nord Pool en Tibber uit Home Assistant zelf hebben geen prijslijst – gebruik dan EPEX Spot of Nord Pool uit de Marketplace. De prijzen gelden in de eenheid van de lijst.",
+              "pl_attribut": "Leeg = automatisch herkennen. Voor een eigen sjabloon: een lijst van items met start (tijd met tijdzone), optioneel end, en value.",
+              "pl_prognose_heute": "Alleen nodig als het tijdvenster na middernacht begint. De functie wacht dan hoogstens een uur tot de sensor de nieuwe dag meldt.",
+              "pl_prognose_morgen": "Alleen nodig als het tijdvenster vóór middernacht begint (standaard 22:00)."
+            }
+          },
+          "einstellungen": {
+            "name": "Tijdvenster en grenzen",
+            "data": {
+              "pl_von": "Tijdvenster van",
+              "pl_bis": "Tijdvenster tot",
+              "pl_stunden": "Aaneengesloten laadtijd",
+              "pl_ziel": "Laden tot",
+              "pl_prognose_max": "Alleen laden bij een verwachting onder",
+              "pl_abstand": "Blok minstens zoveel goedkoper dan daarna",
+              "pl_preis_max": "Hoogste prijs (optioneel)"
+            },
+            "data_description": {
+              "pl_von": "In dit tijdvenster wordt één keer het goedkoopste blok gezocht.",
+              "pl_bis": "Einde van het tijdvenster; mag over middernacht heen gaan.",
+              "pl_stunden": "Lengte van het blok. Laden & vasthouden laadt tot het doel en houdt vast tot het einde van het blok.",
+              "pl_ziel": "Doel-SOC tijdens het blok.",
+              "pl_prognose_max": "PV-verwachting voor de dag na het tijdvenster.",
+              "pl_abstand": "Vergeleken met het gemiddelde van alle bekende prijzen na het blok. 20 % dekt ongeveer de laadverliezen.",
+              "pl_preis_max": "In de eenheid van de prijslijst. Leeg = maakt niet uit."
+            }
+          }
+        }
+      },
+      "netzziel": {
+        "title": "Netdoel",
+        "description": "Stelt op de netaansluiting tijdelijk een vaste waarde in. Twee taken, beide schakel je in de kaart:\n\n**Pieken afvlakken:** Raakt de batterij leeg, dan komt er gelijkmatig een paar honderd watt uit het net. Dat voorkomt hoge pieken.  \n**Terugleveren:** In een tijdvenster gaat een vast vermogen uit de batterij naar het net, tot de ingestelde laadtoestand is bereikt.\n\nBeide pauzeren als de batterijmodus niet op “Automatisch” staat, Laden & vasthouden loopt, een andere functie de batterij aanstuurt of je de optimalisatie van het eigen verbruik zelf omzet.\n\n**Je hebt nodig:** fronius_modbus met webtoegang (klantwachtwoord). **Eerst instellen:** “Batterijbesturing”.\n\n**Belangrijk:** De omvormer behoudt de waarde, ook als Home Assistant uitvalt of als je hier “Uit” of “Observeren” kiest. De batterij laadt dan verder uit het net of ontlaadt tot de noodstroomreserve. Zet daarom **eerst in de kaart** “Piekbelasting” en “Terugleveren” op “Uit” en wacht een minuut.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Cap peaks and feed in” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_nz}.",
+        "data": {
+          "netzziel_stufe": "Stand"
+        },
+        "sections": {
+          "wechselrichter": {
+            "name": "Omvormer (fronius_modbus met webtoegang)",
+            "data": {
+              "nz_optimierung": "Optimalisatie van het eigen verbruik",
+              "nz_einspeisung": "Doelwaarde teruglevering"
+            },
+            "data_description": {
+              "nz_optimierung": "Selectie met “auto” en “manual”.",
+              "nz_einspeisung": "Positief = teruglevering, negatief = netafname. Alleen bij “manual” leesbaar."
+            }
+          },
+          "sonne": {
+            "name": "Zonneverwachting (optioneel, alleen voor terugleveren)",
+            "data": {
+              "nz_prognose": "PV-verwachting voor morgen (kWh)",
+              "nz_prognose_min": "Alleen terugleveren bij een verwachting van minstens"
+            },
+            "data_description": {
+              "nz_prognose": "Leeg = terugleveren zonder verwachting.",
+              "nz_prognose_min": "De waarde in de kaart van de batterijbesturing (instellingen “Terugleveren”) gaat voor."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "nz_stufe_k": "Schakelaar “Piekbelasting” in de kaart (helper)",
+              "nz_werte_k": "Instellingen “Piekbelasting” (tekst, geschreven door de kaart)",
+              "nz_stufe_f": "Schakelaar “Terugleveren” in de kaart (helper)",
+              "nz_werte_f": "Instellingen “Terugleveren” (tekst, geschreven door de kaart)",
+              "nz_merker": "Markering “Netdoel” (intern)"
+            },
+            "data_description": {
+              "nz_stufe_k": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "nz_werte_k": "Leeg = de helper die de kaart aanmaakt.",
+              "nz_stufe_f": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "nz_werte_f": "Leeg = de helper die de kaart aanmaakt.",
+              "nz_merker": "Intern geheugen: onthoudt de ingestelde waarde, de stap en het tijdvenster. Leeg = de helper die de kaart aanmaakt."
+            }
+          }
+        }
+      },
+      "lastspitzen": {
+        "title": "Piekbelasting",
+        "description": "Voor tarieven waarbij je voor je piekvermogen betaalt. Houdt van elke maand het kwartier met de hoogste netafname bij en toont het in de kaart. Laadt de batterij uit het net, dan verlaagt de functie desgewenst het laadvermogen, zodat huis en batterij samen onder je grens blijven.\n\n**Eerst instellen:** “Batterijbesturing”. De stand en de grens stel je in de kaart in; de helpers daarvoor staan in het dialoogvenster “Netdoel”.\n\n**Twee schakelaars:** Staat het hier op “Actief”, dan wordt er geteld. Begrensd wordt er alleen als “Piekbelasting” in de kaart ook op “Actief” staat. Staat het hier op “Observeren”, dan telt de functie alleen bij wijze van proef en staat in het logboek wat ze zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Peak loads” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_ls}.",
+        "data": {
+          "lastspitzen_stufe": "Stand"
+        },
+        "sections": {
+          "netz": {
+            "name": "Net",
+            "data": {
+              "sp_zaehler": "Meter netafname",
+              "sp_netzleistung": "Netvermogen nu (W)"
+            },
+            "data_description": {
+              "sp_zaehler": "Telt steeds verder op (kWh, MWh of Wh), bijv. van de Fronius Smart Meter.",
+              "sp_netzleistung": "Netafname positief, teruglevering negatief, bijv. “Power” van de Fronius Smart Meter."
+            }
+          },
+          "entitaeten": {
+            "name": "Helpers",
+            "data": {
+              "sp_monate": "Maandpieken (tekst)",
+              "sp_merker": "Markering “Piekbelasting” (intern)"
+            },
+            "data_description": {
+              "sp_monate": "Alleen Piekbelasting schrijft hierin; de kaart toont de waarden. Leeg = de helper die de kaart aanmaakt.",
+              "sp_merker": "Intern geheugen: onthoudt het begin van het kwartier, de meterstand en het ingestelde vermogen. Leeg = de helper die de kaart aanmaakt."
+            }
+          }
+        }
+      },
+      "reserve": {
+        "title": "Meelopende reserve",
+        "description": "Voor de winter met weinig PV: onder de startwaarde houdt de batterij een reserve voor noodstroom vast. Het BMS verbruikt zelf wat stroom, daarom daalt de laadtoestand langzaam. De functie laat de reserve meezakken, steeds met 1 punt, zodat de omvormer niet uit het net bijlaadt. Lager dan de ondergrens gaat ze nooit. Laadt PV de batterij weer tot boven de startwaarde, dan stijgt ook de reserve.\n\nDe functie pauzeert als Laden & vasthouden, de ontlaadrem of de kalibratiehulp ingrijpt of als de batterijmodus niet op “Automatisch” staat.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan. Zet je de functie in de kaart op “Uit”, dan komt de vorige reserve terug.\n\n**Andere omvormers:** Ontwikkeld en geobserveerd op een Fronius GEN24, op andere nooit getest. Bij Sungrow, SMA en GoodWe is er hier geen “Actief”: een Sungrow laadt uit het net bij zodra de laadtoestand onder de reserve ligt – deze functie houdt de reserve echter bewust net boven de laadtoestand. SMA en GoodWe slaan de reserve permanent op in het apparaat en zijn niet gemaakt voor voortdurend schrijven. “Observeren” schrijft niets naar de omvormer.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Follow-down reserve” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_rn}.",
+        "data": {
+          "reserve_stufe": "Stand",
+          "rn_anderer_wr": "Andere omvormer: waarschuwing gelezen"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Reserve, laadtoestand en helpers",
+            "data": {
+              "rn_reserve": "Noodstroomreserve (omvormer)",
+              "rn_soc": "Laadtoestand (%)",
+              "rn_stufe": "Schakelaar in de kaart (helper)",
+              "rn_start": "Startwaarde (%)",
+              "rn_untergrenze": "Ondergrens (%)",
+              "rn_merker": "Markering “Meelopende reserve” (intern)",
+              "rn_werte": "Fijnafstelling (tekst, optioneel)"
+            },
+            "data_description": {
+              "rn_reserve": "Getal in % waaronder de omvormer niet ontlaadt (Fronius GEN24: “Backup reserve” van fronius_modbus; andere omvormers: het overeenkomstige getal van hun integratie, zie de waarschuwing hierboven). Leeg = die van Laden & vasthouden.",
+              "rn_soc": "De laadtoestand waarmee de omvormer rekent. Een andere sensor kan tot ~0,6 punt afwijken. Leeg = die uit de batterijbesturing.",
+              "rn_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "rn_start": "Tot hier wordt normaal ontladen; daaronder houdt de reserve de batterij vast. Leeg = de helper die de kaart aanmaakt.",
+              "rn_untergrenze": "Lager wordt de reserve nooit gezet. Leeg = de helper die de kaart aanmaakt.",
+              "rn_merker": "Intern geheugen (minstens 120 tekens): onthoudt de vorige reserve, de ingestelde reserve en de bevestigingstijden. Leeg = de helper die de kaart aanmaakt.",
+              "rn_werte": "Waarden uit de fijnafstelling van de kaart. Ze gaan vóór de instellingen hieronder."
+            }
+          },
+          "notstrom": {
+            "name": "Noodstroom",
+            "data": {
+              "rn_backup": "Noodstroom actief (binaire sensoren)",
+              "rn_netzstatus": "Netstatus (sensoren)"
+            },
+            "data_description": {
+              "rn_backup": "Staat er één op “Aan”, dan volgt de reserve meteen de laadtoestand (zonder bevestigingstijd). Leeg = die van Laden & vasthouden.",
+              "rn_netzstatus": "Staat er één op off_grid of off_grid_operating, dan volgt de reserve meteen de laadtoestand. Leeg = die van Laden & vasthouden."
+            }
+          },
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "rn_abstand": "Verlagen vanaf … onder de reserve",
+              "rn_bestaetigung": "Bevestigingstijd",
+              "rn_reserve_max": "Hoogste reserve"
+            },
+            "data_description": {
+              "rn_abstand": "Procentpunten (1 tot 1,5). Bij 1 wordt de reserve verlaagd zodra de laadtoestand er een heel punt onder ligt.",
+              "rn_bestaetigung": "Zo lang moet een toestand aanhouden voordat de reserve wordt gewijzigd (elke 5 minuten gecontroleerd).",
+              "rn_reserve_max": "Hoger zet Meelopende reserve de reserve nooit. Een Fronius GEN24 weigerde waarden boven 95 %; verhoog dit alleen als je eigen omvormer meer accepteert."
+            }
+          }
+        },
+        "data_description": {
+          "rn_anderer_wr": "Alleen nodig als de noodstroomreserve niet van fronius_modbus komt en de stand “Actief” is. De functie schrijft bij een HVS ongeveer 3 keer per dag. Neemt de omvormer de waarde niet aan, dan probeert de functie het 30 minuten lang elke 5 minuten, daarna één keer per uur."
+        }
+      },
+      "winter": {
+        "title": "Winterbescherming",
+        "description": "Voor de winter met weinig PV en een zwakke module: is de batterij bijna leeg en ligt de laagste cel vele uren onder de drempel, dan laadt de functie hem uit het net tot een doel en houdt hem daar een tijd vast. Daarna staat het doel weer zoals ervoor.\n\nDe functie wacht als Laden & vasthouden al loopt, de batterijmodus niet op “Automatisch” staat, de stroom is uitgevallen, de kalibratiehulp ingrijpt of Volledig laden toch al binnenkort laadt.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Winter care” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_ws}.",
+        "data": {
+          "winter_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Cel, laadtoestand en helpers",
+            "data": {
+              "ws_zelle_min": "Laagste celspanning (V)",
+              "ws_soc": "Laadtoestand (%)",
+              "ws_reserve": "Noodstroomreserve (omvormer)",
+              "ws_stufe": "Schakelaar in de kaart (helper)",
+              "ws_merker": "Markering “Winterbescherming” (intern)",
+              "ws_werte": "Fijnafstelling (tekst, optioneel)"
+            },
+            "data_description": {
+              "ws_zelle_min": "Ongeldige waarden tellen nooit mee. Leeg = die van de ontlaadrem (anders het kerncijfer “Laagste celspanning”).",
+              "ws_soc": "Leeg = die uit de batterijbesturing.",
+              "ws_reserve": "Wordt alleen gelezen: Winterbescherming start alleen zolang de reserve leesbaar is (Laden & vasthouden stelt de reserve in). Leeg = die van Laden & vasthouden.",
+              "ws_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "ws_merker": "Intern geheugen: onthoudt sinds wanneer de cel laag ligt, en het vorige doel. Leeg = de helper die de kaart aanmaakt.",
+              "ws_werte": "Waarden uit de fijnafstelling van de kaart. Ze gaan vóór de instellingen hieronder."
+            }
+          },
+          "notstrom": {
+            "name": "Noodstroom",
+            "data": {
+              "ws_backup": "Noodstroom actief (binaire sensoren)",
+              "ws_netzstatus": "Netstatus (sensoren)"
+            },
+            "data_description": {
+              "ws_backup": "Staat er één op “Aan”, dan pauzeert Winterbescherming. Leeg = die van Laden & vasthouden.",
+              "ws_netzstatus": "Staat er één op off_grid of off_grid_operating, dan pauzeert Winterbescherming. Leeg = die van Laden & vasthouden."
+            }
+          },
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "ws_spannung": "Laagste cel onder",
+              "ws_max_soc": "Alleen tot deze laadtoestand",
+              "ws_stunden": "Zo lang laag voordat er wordt geladen",
+              "ws_ziel": "Laden tot",
+              "ws_halten": "Daarna vasthouden"
+            },
+            "data_description": {
+              "ws_spannung": "Er wordt geteld als de rustspanning van de laagste cel onder deze waarde ligt (2,90 tot 3,20 V).",
+              "ws_max_soc": "Daarboven wordt er niet geteld – dan is de batterij niet “bijna leeg”.",
+              "ws_stunden": "Wordt elke 5 minuten gecontroleerd.",
+              "ws_ziel": "In stappen van 5 %, net als “Doel-SOC” in de kaart.",
+              "ws_halten": "Zo lang houdt Laden & vasthouden het doel vast; PV mag de batterij wel verder laden dan het doel."
+            }
+          }
+        }
+      },
+      "kalibrierhilfe": {
+        "title": "Kalibratiehulp",
+        "description": "Helpt het BMS om zijn laadtoestand nauwkeuriger bij te stellen. Daarvoor moet de laagste cel langzaam door bepaalde spanningen gaan. ’s Nachts en bij een lage laadtoestand begrenst de kalibratiehulp daarom het ontladen tot een kleine stroom. De rest van het verbruik komt zolang uit het net.\n\nNa minstens 2 uur en als de cel ver genoeg is ontladen, is een doorgang klaar. Daarna pauzeert de kalibratiehulp een paar dagen. Ze heft de begrenzing ook op aan het einde van het tijdvenster, bij het laden, tijdens Laden & vasthouden en als de batterijmodus niet op “Automatisch” staat.\n\n**Eerst instellen:** “Batterijbesturing”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Calibration aid” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_kh}.",
+        "data": {
+          "kalib_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Batterij, omvormer en helpers",
+            "data": {
+              "kh_leistung": "Batterijvermogen (W)",
+              "kh_zelle_min": "Laagste celspanning (V)",
+              "kh_spannung": "Batterijspanning (V)",
+              "kh_tuerme": "Aantal torens",
+              "kh_entladegrenze": "Ontlaadbegrenzing (omvormer)",
+              "kh_stufe": "Schakelaar in de kaart (helper)",
+              "kh_zuletzt": "Laatste volledige doorgang (helper)",
+              "kh_werte": "Fijnafstelling (tekst, optioneel)"
+            },
+            "data_description": {
+              "kh_leistung": "Positief = ontladen. Leeg = sensor.byd_power.",
+              "kh_zelle_min": "Leeg = die van de ontlaadrem (anders het kerncijfer “Laagste celspanning”).",
+              "kh_spannung": "Hieruit en uit het aantal torens berekent de kalibratiehulp de grens in watt. Leeg = sensor.byd_battery_voltage.",
+              "kh_tuerme": "Leeg = de sensor “Towers” van byd_hvs, ook met serienummer in de ID.",
+              "kh_entladegrenze": "Getalentiteit van fronius_modbus die het ontladen begrenst (W). Bij het vrijgeven gaat ze terug naar “Waarde bij het vrijgeven”.",
+              "kh_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "kh_zuletzt": "Intern geheugen: onthoudt de laatste volledige doorgang. Leeg = de helper die de kaart aanmaakt.",
+              "kh_werte": "Waarden uit de fijnafstelling van de kaart. Ze gaan vóór de instellingen hieronder."
+            }
+          },
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "kh_start": "Tijdvenster vanaf",
+              "kh_ende": "Tijdvenster tot",
+              "kh_start_soc": "Alleen onder deze laadtoestand",
+              "kh_strom": "Stroom per toren",
+              "kh_stopp": "Doorgang klaar onder",
+              "kh_tage": "Pauze daarna",
+              "kh_freigabe": "Waarde bij het vrijgeven",
+              "kh_opt_grenze": "Optie “Discharge Limit” van de opslagregelmodus",
+              "kh_skript": "Script na het vrijgeven (optioneel)"
+            },
+            "data_description": {
+              "kh_start": "De kalibratiehulp grijpt alleen tussen deze tijden in.",
+              "kh_strom": "Grens = stroom × torens × batterijspanning.",
+              "kh_stopp": "De doorgang is klaar als de laagste cel onder deze waarde ligt (op zijn vroegst na 2 uur).",
+              "kh_tage": "Op zijn vroegst zoveel dagen na de laatste volledige doorgang helpt de kalibratiehulp weer.",
+              "kh_freigabe": "Op deze waarde zet de kalibratiehulp de ontlaadbegrenzing bij het vrijgeven terug. Ligt het maximum van de getalentiteit lager (kleinere batterijen), dan gebruikt 2.0 dat maximum.",
+              "kh_opt_grenze": "Waarde van de opslagregelmodus waarmee fronius_modbus het ontladen begrenst.",
+              "kh_skript": "Wordt na elke vrijgave uitgevoerd."
+            }
+          }
+        }
+      },
+      "ausgleich": {
+        "title": "Vasthouden voor balanceren",
+        "description": "Geeft het BMS de tijd om de cellen gelijk te trekken. Een doorgang duurt één nacht: uit het net laden tot het bovenste doel, dan ontladen tot in het venster waarin het BMS balanceert, en daar vasthouden tot de eindtijd. Is de spreiding klein genoeg, dan eindigt de doorgang eerder.\n\nDe doorgang wordt afgebroken als een cel te hoog of te laag is, bij een te hoge laadtoestand, een stroomstoring, een ontlaadblokkade, een andere batterijmodus of als het bovenste doel niet wordt bereikt. Wijzig je iets met de hand, dan houdt de functie zich erbuiten. Na de doorgang staat het doel weer zoals ervoor en de kaart op “Observeren”. Voor de volgende doorgang kies je daar weer “Actief”.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Balancing hold” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_ag}.",
+        "data": {
+          "ausgleich_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Cellen, laadtoestand en helpers",
+            "data": {
+              "ag_zelle_min": "Laagste celspanning (V)",
+              "ag_zelle_max": "Hoogste celspanning (V)",
+              "ag_spreizung": "Celspreiding (mV)",
+              "ag_soc": "Laadtoestand (%)",
+              "ag_reserve": "Noodstroomreserve (omvormer)",
+              "ag_stufe": "Schakelaar in de kaart (helper)",
+              "ag_merker": "Markering “Vasthouden voor balanceren” (intern)"
+            },
+            "data_description": {
+              "ag_zelle_min": "Leeg = die van de ontlaadrem (anders het kerncijfer “Laagste celspanning”).",
+              "ag_zelle_max": "Leeg = die van de laadrem (anders het kerncijfer “Hoogste celspanning”).",
+              "ag_spreizung": "Leeg = het kerncijfer “Celspreiding”.",
+              "ag_soc": "Leeg = die uit de batterijbesturing.",
+              "ag_reserve": "Wordt alleen gelezen. Leeg = die van Laden & vasthouden.",
+              "ag_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
+              "ag_merker": "Intern geheugen: onthoudt de doorgang en het vorige doel. Leeg = de helper die de kaart aanmaakt."
+            }
+          },
+          "notstrom": {
+            "name": "Noodstroom",
+            "data": {
+              "ag_backup": "Noodstroom actief (binaire sensoren)",
+              "ag_netzstatus": "Netstatus (sensoren)"
+            },
+            "data_description": {
+              "ag_backup": "Staat een van de sensoren op “Aan”, dan wordt de doorgang afgebroken. Leeg = de sensoren van Laden & vasthouden.",
+              "ag_netzstatus": "Staat een van de sensoren op off_grid of off_grid_operating, dan wordt de doorgang afgebroken. Leeg = de sensoren van Laden & vasthouden."
+            }
+          },
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "ag_start": "Starttijd",
+              "ag_ende": "Eindtijd",
+              "ag_start_soc_max": "Alleen starten bij hoogstens deze laadtoestand",
+              "ag_oben": "Bovenste doel",
+              "ag_fenster": "Venster (doel voor het vasthouden)",
+              "ag_fenster_zelle": "Venster: laagste cel minstens",
+              "ag_fenster_spreizung": "Venster: spreiding minstens",
+              "ag_ende_spreizung": "Klaar bij spreiding onder",
+              "ag_ende_minuten": "Zo lang onder deze spreiding",
+              "ag_pruef_minuten": "Controleren na",
+              "ag_halte_zelle": "Vasthouden: laagste cel minstens",
+              "ag_zelle_abbruch": "Afbreken: hoogste cel vanaf",
+              "ag_soc_abbruch": "Afbreken: laadtoestand vanaf",
+              "ag_oben_stunden": "Bovenste doel bereiken binnen"
+            },
+            "data_description": {
+              "ag_ende": "Uiterlijk dan stopt het (minstens 6 uur na de starttijd).",
+              "ag_fenster_zelle": "Wordt deze waarde in het venster na de tijd bij “Controleren na” niet bereikt, dan eindigt de doorgang.",
+              "ag_fenster_spreizung": "Is de spreiding in het venster kleiner, dan valt er niets te balanceren – einde.",
+              "ag_halte_zelle": "Zakt de laagste cel tijdens het vasthouden onder deze waarde, dan wordt de doorgang afgebroken.",
+              "ag_oben_stunden": "Wordt het bovenste doel binnen deze tijd niet bereikt, dan wordt de doorgang afgebroken."
+            }
+          }
+        }
+      },
+      "knoepfe": {
+        "title": "Knoppen in meldingen",
+        "description": "Voor meldingen aan de app van Home Assistant: de aankondiging van het volledig laden krijgt de knop “Vandaag niet”, meldingen van Laden & vasthouden krijgen “Nu stoppen” (12 uur geldig). Vanaf het vergrendelscherm kun je alleen iets stoppen of overslaan, nooit iets starten.\n\n**Eerst instellen:** “Batterijbesturing” met een telefoon bij “Melding sturen naar”, en “Volledig laden”. Kies hieronder wie de knoppen mag gebruiken.\n\n**Observeren** verandert niets. In het logboek staat wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery – buttons in notifications” uit staat. Nog aan: {alte_kn}.",
+        "data": {
+          "knoepfe_stufe": "Stand",
+          "kn_personen": "Wie mag de knoppen gebruiken",
+          "kn_link": "Link in de melding (optioneel)"
+        },
+        "data_description": {
+          "kn_personen": "Alleen de gebruikers van deze personen. Als je niemand kiest, werken de knoppen voor niemand.",
+          "kn_link": "Pad van de pagina met de kaart voor de batterijbesturing, bijv. /lovelace/besturing. Tik je op een melding van Volledig laden of Laden & vasthouden, dan opent daar het bijbehorende deel. Er komt ook een knop “In de besturing bekijken” bij, bij het weekrapport “Controle openen”. Geldt ook als de stand hierboven “Uit” is."
+        }
+      },
+      "wochenbericht": {
+        "title": "Weekrapport",
+        "description": "Eén keer per week een melding over wat de batterij heeft meegemaakt: op hoeveel dagen elke functie heeft ingegrepen, hoe vaak het BMS heeft gekalibreerd en hoeveel er uit het net is geladen, met een stroomprijs ook de kosten. Is er niets gebeurd, dan komt er geen melding.\n\n**Eerst instellen:** “Batterijbesturing”. De link in de melding komt uit “Knoppen in meldingen”, op dit moment: {link}.\n\n**Observeren** verstuurt niets. In het logboek staat dan in het Engels “would notify: …”.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery – weekly report” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_wb}.",
+        "data": {
+          "woche_stufe": "Stand"
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Markering en sensoren",
+            "data": {
+              "wb_merker": "Markering “Weekrapport” (intern)",
+              "wb_kal": "Laatste kalibratie van het BMS (optioneel)",
+              "wb_stufen": "Standen van de functies",
+              "wb_pv": "PV-vermogen (W, optioneel)",
+              "wb_preis": "Stroomprijs voor afname (optioneel)"
+            },
+            "data_description": {
+              "wb_merker": "Intern geheugen: houdt de telling van de week bij. Leeg = de helper die de kaart aanmaakt.",
+              "wb_kal": "Elke wijziging telt als één kalibratie. Leeg = de sensor “Laatste kalibratie van het BMS” van deze integratie.",
+              "wb_stufen": "Welke functies in het rapport staan. Leeg = alle functies uit de kaart. Voeg eigen entiteiten alleen achteraan toe, anders klopt de telling van de lopende week niet.",
+              "wb_pv": "Onder 50 W geldt het als nacht: een stijgende laadtoestand telt dan als bijladen door de omvormer. Leeg = alleen de zonnestand telt.",
+              "wb_preis": "…/kWh of …/MWh. Leeg = geen kosten in het rapport."
+            }
+          },
+          "einstellungen": {
+            "name": "Tijdstip en nominale capaciteit",
+            "data": {
+              "wb_tag": "Dag van de week",
+              "wb_uhrzeit": "Tijd",
+              "wb_kapazitaet": "Nominale capaciteit"
+            },
+            "data_description": {
+              "wb_kapazitaet": "Voor de hoeveelheid: stijging van de laadtoestand × nominale capaciteit."
+            }
+          }
+        }
+      },
+      "aufraeumen": {
+        "title": "Opruimen na de overstap van 1.x",
+        "description": "{liste}",
+        "menu_options": {
+          "init": "Terug naar het menu"
+        }
+      },
+      "wechselrichter": {
+        "title": "Omvormer",
+        "description": "Voor **Fronius** blijft alles zoals het was.\n\n**SMA, Kostal of Sungrow (test):** 2.0 leest via Modbus TCP de laadtoestand en de vermogens uit en doet één keer een uitleestest. **Uit zichzelf schrijft de integratie niets** naar de omvormer, en de besturingsfuncties van 2.0 veranderen hierdoor niet (enige uitzondering: de apparaattest en het aansturen van SMA en Kostal, elk in een eigen dialoogvenster en alleen als je het daar toestaat). Een Sungrow kan 2.0 alleen uitlezen. Voor SMA en Kostal maakt 2.0 ook besturingsentiteiten aan. Vul je die in bij “Batterijbesturing” met de stand “Observeren”, dan toont het logboek welke registers 2.0 zou schrijven. Verander je de fabrikant of het adres, dan moet je het aansturen opnieuw toestaan. Modbus TCP moet op de omvormer ingeschakeld zijn (SMA: installateurstoegang; Kostal: in het webportaal “Modbus / SunSpec (TCP)”; Sungrow: het liefst via de LAN-aansluiting van de omvormer). Leest een ander programma de omvormer al via Modbus uit, dan kan dat storen.\n\nNa het opslaan wordt 2.0 opnieuw geladen. Het resultaat staat in de sensor **“…-uitleestest”** van de fabrikant (attributen). Herhalen doe je met de knop **“…-uitleestest starten”**.",
+        "data": {
+          "wr_typ": "Omvormer",
+          "wr_host": "Adres (IP of naam)",
+          "wr_port": "Poort",
+          "wr_geraet": "Modbus-apparaatnummer (unit-ID)"
+        },
+        "data_description": {
+          "wr_host": "Alleen nodig voor SMA, Kostal en Sungrow.",
+          "wr_port": "SMA en Sungrow: meestal 502. Kostal: 1502.",
+          "wr_geraet": "SMA: meestal 3. Kostal: meestal 71. Sungrow: meestal 1. Staan hier de waarden van een andere fabrikant, dan neemt 2.0 bij het opslaan de juiste."
+        }
+      },
+      "wr_steuern": {
+        "title": "{wr} aansturen",
+        "description": "**Het aansturen is nieuw en nog weinig beproefd.** Met de vinkjes mag 2.0 zelf naar de {wr} schrijven, maar alleen opdrachten waarvan de apparaattest op precies dit apparaat heeft laten zien dat ze werken.\n\n**Met alle vinkjes mag 2.0:** {belegt}\n\n**Maximaal vermogen:** {hoechstens}\n\n**Dit ontbreekt nog:**\n\n{fehlt}\n\nDe modi “PV-laadgrens”, “Ontlaadgrens” en “Laad- en ontlaadgrens” zijn hier nog niet beschikbaar.\n\n**Daarna:** met de hand stuur je aan via de keuzelijst “{wr} opslagregelmodus”. Zet de batterijbesturing daarvoor op “Observeren”. Op “Actief” controleert de batterijbesturing elke 5 minuten en beëindigt ze het laden of ontladen dat je zo hebt gestart. Moet de batterijbesturing zelf naar de {wr} schrijven, zet dan in het dialoogvenster “Batterijbesturing” de stand op “Actief”. Zodra je de eerste twee vinkjes zet of weghaalt, gaat de batterijbesturing van “Actief” terug naar “Observeren”. Laden & vasthouden, het tijdschema, volledig laden en de andere functies schrijven voorlopig niets naar de {wr}.\n\n**Meteen stoppen:** knop “{wr}-besturing onmiddellijk beëindigen”. Wat 2.0 op dit moment doet, toont de sensor “{wr}-besturing”.",
+        "data": {
+          "wr_steuern_erlaubt": "2.0 mag deze batterij aansturen",
+          "wr_steuern_allein": "Niets anders stuurt de batterij aan",
+          "wr_steuern_netz": "Netladen en ontladen naar het net zijn bij mij toegestaan"
+        },
+        "data_description": {
+          "wr_steuern_erlaubt": "Werkt alleen samen met het volgende vinkje. Zonder deze twee vinkjes stuurt 2.0 niets aan; al het andere werkt zoals voorheen.",
+          "wr_steuern_allein": "Uitgeschakeld zijn bijvoorbeeld evcc, eigen automatiseringen, andere Modbus-programma’s en het laden op basis van prognoses in de Sunny Home Manager.",
+          "wr_steuern_netz": "Vraag het bij twijfel aan je installateur. Zonder dit vinkje mag 2.0 alleen het laden of het ontladen blokkeren."
+        }
+      },
+      "kostal_geraetetest": {
+        "title": "Kostal-apparaattest (fase 4)",
+        "description": "**Test, alleen als je erbij bent.** Met een druk op de knop schrijft 2.0 voor het eerst kort naar de Kostal: per stap hoogstens **500 W** (deel 2 laadt met een eigen vinkje ook met 1500 en 3000 W) en alleen naar de registers 1034 (instelwaarde voor het batterijvermogen), 1038 en 1040 (laad- en ontlaadgrens) – nooit naar de minimale laadtoestand (1042) of instellingen. Stappen: laden blokkeren, ontladen blokkeren, grenzen 500 W, netladen 500 W, ontladen 500 W, terug naar automatisch. 2.0 meet daarbij het batterijvermogen (582) en schrijft een testverslag. De batterijbesturing moet daarbij op “Observeren” of “Uit” staan.\n\n**Vóór de test:** op de Kostal zelf moet de besturing van de batterij op “External via protocol (Modbus TCP)” staan (installateurstoegang in het webportaal). Vul de **wachttijd** van de externe besturing in die daar is ingesteld (“Timeout of ext. battery control [s]” direct daaronder, bijv. 180 s): na die tijd neemt de Kostal het weer zelf over. Niets anders mag tegelijk de batterij aansturen (evcc, een ander Modbus-programma, wijzigingen via de Kostal-integratie).\n\n**Start:** eerst **“Kostal-uitleestest starten”**, dan binnen 10 minuten **“Kostal-apparaattest starten”** (alleen beheerders). De test start alleen bij een laadtoestand van 30–80 % en alleen als de uitleestest de woordvolgorde heeft bevestigd. **“Kostal-apparaattest afbreken”** stopt meteen met schrijven. Het resultaat staat in de sensor **“Kostal-apparaattest”** (attributen) en in het logboek. Haal na de test het vinkje bij “Apparaattest toestaan” weer weg.\n\n**Deel 2** is een aparte test met de knop **“Kostal-apparaattest deel 2 starten”**. Die test controleert wat er gebeurt bij de overgang van de ene opdracht naar de volgende, bijvoorbeeld als er direct na netladen een ontlaadblokkade volgt. Met 120 s per stap en 180 s wachttijd duurt hij hoogstens ongeveer 35 minuten. Ook deze test start alleen bij een laadtoestand van 30–80 %, en die moet minstens **{soc_min} %** zijn. Nodig zijn “Netladen is bij mij toegestaan” en een batterij die vooraf al met minstens 800 W ontlaadt: start de test ’s avonds zonder zon en zet een verbruiker van minstens 1 kW aan.\n\n2.0 onthoudt de resultaten voor precies deze omvormer. De integratie mag later alleen opdrachten geven waarvan hier is aangetoond dat ze werken (dialoogvenster “Kostal aansturen”). Verandert de firmware, de UI-versie of het adres, dan worden de resultaten gewist en is de test opnieuw nodig.",
+        "data": {
+          "kt_erlaubt": "Apparaattest toestaan",
+          "kt_bestaetigt": "Ik ben bij de test aanwezig en niets anders stuurt de batterij aan",
+          "kt_ui": "Versie van de gebruikersinterface (UI) uit het webportaal",
+          "kt_wartezeit": "Wachttijd van de externe besturing (webportaal: “Timeout of ext. battery control [s]”)",
+          "kt_netzladen": "Netladen is bij mij toegestaan",
+          "kt_hoch": "Netladen met 1500 en 3000 W is bij mij toegestaan (alleen deel 2)",
+          "kt_schritt": "Duur per stap"
+        },
+        "data_description": {
+          "kt_ui": "Bijvoorbeeld 01.30.12092. De resultaten gelden alleen voor deze versie. Vul na een update hier de nieuwe versie in.",
+          "kt_wartezeit": "Zoals ingesteld in het webportaal van Kostal (seconden, minstens 30: 2.0 schrijft elke 10 s opnieuw). Voor deel 2 en voor het aansturen minstens 60 s. Na de laatste keer schrijven wacht 2.0 deze tijd plus 60 s en controleert dan of de Kostal weer zelf regelt.",
+          "kt_netzladen": "Zonder vinkje slaat 2.0 de stap “Netladen 500 W” over en start deel 2 niet.",
+          "kt_hoch": "Zonder vinkje slaat 2.0 deze twee stappen over.",
+          "kt_schritt": "Standaard 120 s, voor deel 2 en voor het aansturen minstens 60 s. 2.0 schrijft elke 10 s opnieuw en beoordeelt de tweede helft van elke stap. Onder 60 s wordt uit deel 1 minder onthouden."
+        }
+      },
+      "sma_geraetetest": {
+        "title": "SMA-apparaattest (fase 4)",
+        "description": "**Test, alleen als je erbij bent.** Met een druk op de knop schrijft 2.0 voor het eerst kort naar de SMA en legt daarbij hoogstens **500 W** op (deel 2 laadt met een eigen vinkje ook met 1500 en 3000 W). Er wordt alleen naar de bedrijfsmodus (41259) en de laad- en ontlaadgrenzen (40793–40801) geschreven, nooit naar de instelwaarde (40149/40151), de reserve of andere instellingen. Stappen: automatisch met open grenzen, ontladen blokkeren, laden blokkeren, grenzen 500 W, netladen 500 W, ontladen 500 W, terug naar automatisch, terugval zonder schrijven. 2.0 meet daarbij het batterijvermogen (31393/31395) en schrijft een testverslag. De batterijbesturing moet daarbij op “Observeren” of “Uit” staan.\n\n**Vóór de test:** schakel alles uit wat zelf naar de omvormer schrijft: eigen automatiseringen, een ander Modbus-programma en het laden op basis van prognoses in de Sunny Home Manager. Het resultaat is het duidelijkst als de batterij met ongeveer 1 kW ontlaadt, bijv. ’s avonds met een ventilatorkachel.\n\n**Start:** eerst **“SMA-uitleestest starten”**, dan binnen 10 minuten **“SMA-apparaattest starten”** (alleen beheerders). De test start alleen bij een laadtoestand van 30–80 % en duurt met de standaardwaarden hoogstens ongeveer 22 minuten. **“SMA-apparaattest afbreken”** stopt meteen. Het resultaat staat in de sensor **“SMA-apparaattest”** (attributen) en in het logboek. Haal na de test het vinkje bij “Apparaattest toestaan” weer weg en schakel je automatiseringen weer in.\n\n**Deel 2** is een aparte test met de knop **“SMA-apparaattest deel 2 starten”**. Die test controleert of de omvormer ook midden in het netladen en ontladen vanzelf weer gaat regelen als 2.0 niets meer schrijft. Met de standaardwaarden duurt hij hoogstens ongeveer 27 minuten. Nodig zijn “Netladen is bij mij toegestaan” en een batterij die vooraf al met minstens 800 W ontlaadt: start de test ’s avonds zonder zon en zet een verbruiker van minstens 1 kW aan.\n\n2.0 onthoudt de resultaten voor precies deze omvormer. De integratie mag later alleen opdrachten geven waarvan hier is aangetoond dat ze werken (dialoogvenster “SMA aansturen”). Verandert de firmware of het adres, dan worden de resultaten gewist en is de test opnieuw nodig.",
+        "data": {
+          "smt_erlaubt": "Apparaattest toestaan",
+          "smt_bestaetigt": "Ik ben bij de test aanwezig en niets anders schrijft naar de omvormer",
+          "smt_netzladen": "Netladen is bij mij toegestaan",
+          "smt_hoch": "Netladen met 1500 en 3000 W is bij mij toegestaan (alleen deel 2)",
+          "smt_entladen": "Ontladen met 500 W is bij mij toegestaan, ook naar het net",
+          "smt_rueckfall": "Terugvaltijd van de omvormer",
+          "smt_schritt": "Duur per stap"
+        },
+        "data_description": {
+          "smt_bestaetigt": "Eigen automatiseringen die schrijven, andere Modbus-programma’s en het laden op basis van prognoses in de Sunny Home Manager staan uit.",
+          "smt_netzladen": "Zonder vinkje slaat 2.0 de stap “Netladen 500 W” over en start deel 2 niet.",
+          "smt_hoch": "Zonder vinkje slaat 2.0 deze twee stappen over.",
+          "smt_entladen": "Heeft het huis minder dan 500 W nodig, dan gaat de rest naar het net. Zonder vinkje slaat 2.0 het ontladen in beide delen over.",
+          "smt_rueckfall": "Zoveel tijd na de laatste keer schrijven regelt de SMA weer zelf; bij één tester was dat na ongeveer 5 minuten. De laatste stap van deel 1 en twee stappen van deel 2 wachten hoogstens deze tijd plus 2 minuten en meten de werkelijke tijd.",
+          "smt_schritt": "Standaard 120 s, voor deel 2 en voor het aansturen minstens 60 s. 2.0 schrijft elke 10 s opnieuw en beoordeelt de tweede helft van elke stap. Onder 60 s wordt uit deel 1 minder onthouden."
+        }
+      }
+    },
+    "error": {
+      "too_low": "Minstens 10 s (of 0 = uit).",
+      "energy_both": "Kies beide meters (geladen en ontladen, twee verschillende sensoren) – of geen van beide.",
+      "energy_bad": "De meters passen niet bij het BMS. Verhouding van meter tot BMS (gecontroleerde dagen: {tage}): geladen {ein}, ontladen {eout}, in de tegengestelde richting {falsch}. Verwacht: ongeveer 1,0–1,1, in de tegengestelde richting hoogstens 0,3. Verwisseld of verkeerde sensor?",
+      "energy_error": "Meters niet te controleren: {fehler}",
+      "logs_bad": "Daglogs niet mogelijk: {fehler}",
+      "logs_pfad": "Daglogs: typ een volledig pad dat met / begint – bijv. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: pad in de container) of /config/byd_hvs_logger/tage.",
+      "logs_nur_hvs": "Daglogs niet mogelijk: het formaat van de BYD-Logger bestaat tot nu toe alleen voor HVS (hier {typ}).",
+      "logs_tuerme": "Daglogs niet mogelijk: het formaat van de BYD-Logger heeft plaats voor hoogstens {max} torens (hier {n}).",
+      "adresse_bad": "Vul alleen het IP-adres of de naam van de batterij in, bijvoorbeeld 192.168.16.254 – zonder http:// en zonder poort.",
+      "steuer_unvollstaendig": "Voor “Observeren” en “Actief” zijn de opslagregelmodus, het netlaadvermogen, het netontlaadvermogen en de laadtoestand nodig (en de helpers).",
+      "halten_unvollstaendig": "Voor “Observeren” en “Actief” zijn de noodstroomreserve, “Vasthouden tot” en de onthouden waarde van de noodstroomreserve nodig – en in het dialoogvenster “Batterijbesturing” de opslagregelmodus, de batterijmodus, de doel-SOC, de laadtoestand en de schakelaar “Laden & vasthouden”.",
+      "ladesperre_unvollstaendig": "Voor “Observeren” en “Actief” heeft de laadblokkade haar markering en de doel-SOC vóór de start nodig, in dit dialoogvenster de schakelaar “Laadblokkade” – en in het dialoogvenster “Batterijbesturing” de opslagregelmodus, de batterijmodus, de doel-SOC en de schakelaar “Laden & vasthouden”.",
+      "lade_bremse_unvollstaendig": "Laadrem: er ontbreekt een entiteit – nodig zijn de PV-laadbegrenzing en in het dialoogvenster “Batterijbesturing” de opslagregelmodus.",
+      "entlade_bremse_unvollstaendig": "Ontlaadrem: er ontbreekt een entiteit – nodig zijn de noodstroomreserve (hier of in “Laden & vasthouden”) en de helpers van de rem.",
+      "vollladen_unvollstaendig": "Volledig laden: er ontbreekt een entiteit – nodig zijn de helpers van volledig laden en de hoogste celspanning.",
+      "sanft_unvollstaendig": "Zacht laden uit net: er ontbreekt een entiteit – nodig zijn de helpers, de hoogste celspanning en in het dialoogvenster “Batterijbesturing” de batterijmodus, het laadvermogen, de opslagregelmodus en het netlaadvermogen.",
+      "zeitplan_unvollstaendig": "Tijdschema: er ontbreekt een entiteit – nodig zijn de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus, het doel, de laadtoestand en de schakelaar “Laden & vasthouden” en in “Laden & vasthouden” het veld “Vasthouden tot”, de onthouden waarde van de reserve en de noodstroomreserve.",
+      "netzziel_unvollstaendig": "Netdoel: er ontbreekt een entiteit – nodig zijn de optimalisatie van het eigen verbruik, de doelwaarde voor teruglevering en de helpers, en in het dialoogvenster “Batterijbesturing” de opslagregelmodus, de laadtoestand, de batterijmodus en de schakelaar “Laden & vasthouden”.",
+      "lastspitzen_unvollstaendig": "Piekbelasting: er ontbreekt een entiteit – nodig zijn de meter voor netafname, het netvermogen en de helpers, en in het dialoogvenster “Batterijbesturing” de opslagregelmodus en het netlaadvermogen.",
+      "reserve_unvollstaendig": "Meelopende reserve: er ontbreekt een entiteit – nodig zijn de noodstroomreserve, de laadtoestand en de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus en in “Laden & vasthouden” de onthouden waarde van de noodstroomreserve.",
+      "winter_unvollstaendig": "Winterbescherming: er ontbreekt een entiteit – nodig zijn de laagste cel, de laadtoestand, de noodstroomreserve en de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus, het doel en “Laden & vasthouden”, in “Laden & vasthouden” het veld “Vasthouden tot” en de onthouden waarde van de noodstroomreserve, en in “Remmen” de markering van de kalibratiehulp.",
+      "kalib_unvollstaendig": "Kalibratiehulp: er ontbreekt een entiteit – nodig zijn het batterijvermogen, de laagste cel, de batterijspanning, het aantal torens, de ontlaadbegrenzing, “Schakelaar in de kaart (helper)” en “Laatste volledige doorgang (helper)”, in het dialoogvenster “Batterijbesturing” de laadtoestand en de opslagregelmodus en in “Remmen” de markering van de kalibratiehulp.",
+      "ausgleich_unvollstaendig": "Vasthouden voor balanceren: er ontbreekt een entiteit – nodig zijn de cellen, de spreiding, de laadtoestand, de noodstroomreserve en de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus, het doel, “Laden & vasthouden” en de bijbehorende markering voor de ontlaadblokkade, in “Laden & vasthouden” het veld “Vasthouden tot” en in “Remmen” de markering van de kalibratiehulp.",
+      "knoepfe_unvollstaendig": "Knoppen in meldingen: er ontbreekt een entiteit – nodig zijn in het dialoogvenster “Batterijbesturing” de schakelaar “Laden & vasthouden” en in “Volledig laden” de helper “overslaan tot”.",
+      "woche_unvollstaendig": "Weekrapport: er ontbreekt een entiteit – nodig zijn de markering en in het dialoogvenster “Batterijbesturing” de batterijmodus en de laadtoestand.",
+      "lade_grenze_unvollstaendig": "Laadgrens: er ontbreekt een entiteit – nodig zijn de PV-laadbegrenzing en het batterijvermogen (onderdeel Laadrem) en in het dialoogvenster “Batterijbesturing” de opslagregelmodus.",
+      "preisladen_unvollstaendig": "Voor “Observeren” of “Actief” ontbreekt de stroomprijssensor, een PV-verwachting of een entiteit uit de dialoogvensters “Batterijbesturing” en “Laden & vasthouden”.",
+      "reserve_einheit": "Meelopende reserve: de noodstroomreserve moet een getal in % zijn.",
+      "reserve_wr_gefahr": "Meelopende reserve: de noodstroomreserve hoort bij {wr}. Daar is “Actief” niet mogelijk (zie “Andere omvormers” hierboven). “Observeren” kan wel.",
+      "reserve_anderer_wr": "Meelopende reserve: de noodstroomreserve komt niet van fronius_modbus. Lees voor “Actief” de waarschuwing “Andere omvormers” en zet “Andere omvormer: waarschuwing gelezen” aan.",
+      "wr_host": "Vul voor SMA, Kostal of Sungrow een geldig adres in (IP-adres of naam in het netwerk).",
+      "steuer_fremd": "Van de entiteiten van 2.0 passen hier alleen de besturingsentiteiten van Kostal of SMA, elk in de eigen rol.",
+      "steuer_trocken_aktiv": "“Actief” is hier niet mogelijk. {gruende}",
+      "steuer_gemischt": "“Actief” is alleen mogelijk als opslagregelmodus, netlaadvermogen en netontlaadvermogen alle drie van 2.0 zijn.",
+      "beide_haekchen": "Zet beide vinkjes of geen van beide: “2.0 mag deze batterij aansturen” en “Niets anders stuurt de batterij aan”.",
+      "wr_steuern_nur": "2.0 kan alleen een Kostal of SMA met een adres aansturen (dialoogvenster “Omvormer”).",
+      "kt_nicht_kostal": "De apparaattest werkt alleen met een Kostal met een adres (dialoogvenster “Omvormer”).",
+      "kt_bestaetigen": "Bevestig dat je erbij bent en dat niets anders de batterij aanstuurt.",
+      "kt_wartezeit": "Vul de wachttijd van de externe besturing uit het webportaal in.",
+      "kt_ui": "Vul de versie van de gebruikersinterface (UI) uit het webportaal in: minstens één cijfer, hoogstens 40 tekens.",
+      "smt_nicht_sma": "De apparaattest werkt alleen met een SMA met een adres (dialoogvenster “Omvormer”).",
+      "smt_bestaetigen": "Bevestig dat je erbij bent en dat niets anders naar de omvormer schrijft."
+    }
+  },
+  "issues": {
+    "byd_fehlt": {
+      "title": "byd_hvs is niet ingesteld",
+      "description": "De kaarten en deze integratie lezen de batterij uit via de integratie **byd_hvs**. Die is hier niet ingesteld, of ze is uitgeschakeld. Zonder byd_hvs zijn er geen celgegevens, blijft het dagarchief leeg en kan de integratie het BMS-log niet zelf lezen.\n\n**Zo los je het op:** installeer byd_hvs via de Marketplace, start Home Assistant opnieuw op en voeg byd_hvs daarna toe onder Instellingen → Apparaten en diensten. Schakel daar meteen “Aggregate cell data per module” in. [Handleiding, stap 1]({l_schritt2})\n\nDeze melding verdwijnt vanzelf zodra byd_hvs is ingesteld."
+    },
+    "module_fehlen": {
+      "title": "byd_hvs: modulesensoren ontbreken",
+      "description": "byd_hvs levert waarden, maar geen modulesensoren (bijvoorbeeld `sensor.byd_tower_1_module_1`). Zonder die sensoren toont de kaart “Batterijcellen” geen cellen en blijft het dagarchief leeg.\n\n**Zo los je het op:** [byd_hvs openen]({l_byd}) → “Configureer” → **Aggregate cell data per module** (aggregate_modules) inschakelen. [Meer hierover in de handleiding]({l_hilfe})\n\nDeze melding verdwijnt vanzelf zodra de sensoren er zijn."
+    },
+    "balancing_aus": {
+      "title": "byd_hvs: Balancing-sensor is uitgeschakeld",
+      "description": "Uitgeschakeld: `{sensoren}` (bij byd_hvs standaard zo). Zonder deze sensor tonen de kaarten niet welke cellen op dit moment worden gebalanceerd, en legt het dagarchief dat niet vast.\n\n**Zo los je het op:** [byd_hvs openen]({l_byd}) → Entiteiten → de sensor “Balancing Status” inschakelen, één per toren. [Meer hierover in de handleiding]({l_hilfe})\n\nNiet gewenst? Negeer dan deze melding. Anders verdwijnt ze vanzelf zodra de sensor actief is."
+    },
+    "adresse_fehlt": {
+      "title": "Adres van de batterij ontbreekt",
+      "description": "Deze integratie leest het BMS-log zelf uit de batterij. Daarvoor heeft ze het adres van de batterij nodig, en dat staat nog niet in haar instellingen. Tot die tijd wordt het BMS-log niet gelezen: het venster “BMS-log” van de kaart en de sensor “Laatste kalibratie van het BMS” worden niet bijgewerkt.\n\n**Zo los je het op:** [BYD HVS/HVM Manager openen]({l_eigen}) → “Configureer” → “Algemeen” → **Adres van de batterij** invullen (hetzelfde als in byd_hvs; is byd_hvs ingesteld, dan staat het daar al als voorstel) → dialoogvenster bevestigen.\n\nNiet gewenst? Zet daar dan “BMS-log lezen elke (h)” op “uit”. Deze melding verdwijnt vanzelf zodra het adres is ingevuld."
+    },
+    "kennzahl_verwaist": {
+      "title": "Sensoren met kerncijfers leveren geen waarden meer",
+      "description": "Deze sensoren bestaan alleen nog als oude vermelding en leveren geen waarden: {kennzahlen_links}. Ze zijn afkomstig van een eerdere installatie, bijv. van 1.x. Zolang de oude vermeldingen er zijn, kan de integratie haar eigen sensoren met deze naam niet aanmaken en krijgen de kaarten geen waarden.\n\n**Zo los je het op, voor elke genoemde sensor:**\n1. Tik hierboven op de sensor. De lijst met entiteiten opent met deze sensor (bij oudere versies van Home Assistant typ je de naam in het zoekveld).\n2. Open de vermelding → tandwiel → **Verwijder**.\n\nDe integratie maakt de sensor daarna vanzelf opnieuw aan, zonder herstart. Geschiedenis en statistieken lopen door.\n\n**Waarom is er geen knop om te verwijderen?** Een integratie mag alleen verwijderen wat ze zelf heeft aangemaakt. [Meer hierover in de handleiding]({l_hilfe})\n\nDeze melding verdwijnt vanzelf."
+    },
+    "kopf_aus": {
+      "title": "byd_hvs: sensoren voor torens of modules zijn uitgeschakeld",
+      "description": "In byd_hvs uitgeschakeld: {kopf_links}. Hieruit leidt de integratie af hoeveel torens, modules en cellen de batterij heeft. Zonder deze sensoren toont de besturingskaart geen nominale capaciteit, tenzij je die daar zelf invult. Bij meerdere torens wordt bovendien alleen het BMS-log van toren 1 gelezen en rekent de kalibratiehulp met één toren. De celwaarschuwing en de kerncijfers werken ook zonder deze sensoren.\n\n**Zo los je het op:** [byd_hvs openen]({l_byd}) → Entiteiten → de genoemde sensoren inschakelen. [Meer hierover in de handleiding]({l_hilfe})\n\nHeb je dit niet nodig, dan kun je deze melding negeren. Anders verdwijnt ze vanzelf zodra de sensoren actief zijn."
+    },
+    "push_fehlt": {
+      "title": "Waarschuwing is niet op je telefoon aangekomen",
+      "description": "De waarschuwing moest naar {ziel}, maar de dienst ontbreekt, heeft een fout gemeld of heeft niet geantwoord. De waarschuwing staat nu als melding in Home Assistant. Kies onder Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → Celwaarschuwing en vroegtijdige waarschuwing een andere ontvanger en controleer die daarna met de knop “Testmelding”."
+    },
+    "warn_doppelt": {
+      "title": "Oude waarschuwingsautomatisering staat nog aan",
+      "description": "De celwaarschuwing of de vroegtijdige waarschuwing van BYD HVS/HVM Manager staat op “Actief”, en deze automatiseringen staan nog aan: {warn_links}. Dan komt elke melding dubbel. Schakel de oude automatiseringen uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf.\n\nIn de lijst staan automatiseringen uit de waarschuwingsblueprints van 1.x en, voor de celwaarschuwing, automatiseringen zonder blueprint die de sensoren “Laagste celspanning” of “Celspreiding” lezen. Is een daarvan geen oude celwaarschuwing, negeer dan deze melding."
+    },
+    "steuer_doppelt": {
+      "title": "Oude automatisering “Battery control” staat nog aan",
+      "description": "De batterijbesturing van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen uit de blueprint “Battery control” van 1.x staan nog aan: {steuer_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de omvormer nooit vanaf twee plaatsen geschakeld. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "halten_doppelt": {
+      "title": "Oude automatisering “Charge & hold” staat nog aan",
+      "description": "Laden & vasthouden van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen uit de blueprint “Charge & hold” van 1.x staan nog aan: {halten_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de noodstroomreserve nooit vanaf twee plaatsen geschreven. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "halten_ohne_steuerung": {
+      "title": "Laden & vasthouden: er wordt niet uit het net geladen",
+      "description": "Laden & vasthouden staat op “Actief”, maar de batterijbesturing niet. Laden & vasthouden zet de batterijmodus dan wel op “Laden uit net”, maar de omvormer wordt niet omgeschakeld.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Batterijbesturing** op “Actief” zetten. Deze melding verdwijnt dan vanzelf."
+    },
+    "ladesperre_doppelt": {
+      "title": "Oude automatisering “Charge block while holding” staat nog aan",
+      "description": "De laadblokkade van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen uit de blueprint “Charge block while holding” van 1.x staan nog aan: {ladesperre_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de opslagregelmodus nooit vanaf twee plaatsen omgezet. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "lade_bremse_doppelt": {
+      "title": "Oude automatisering “Charge brake” staat nog aan",
+      "description": "De laadrem van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen schakelen nog dezelfde helpers of de PV-laadbegrenzing: {lade_bremse_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de omvormer nooit vanaf twee plaatsen begrensd. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "lade_bremse_haengt": {
+      "title": "Laadrem: de begrenzing wordt niet opgeheven",
+      "description": "De laadrem heeft het laden uit PV begrensd, maar staat nu niet op “Actief”. De begrenzing zou daarom blijven bestaan.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → “Remmen” openen en **Laadrem** op “Actief” zetten. De laadrem heft de begrenzing vanzelf op zodra de celspanning laag genoeg is.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "entlade_bremse_doppelt": {
+      "title": "Oude automatisering “Discharge brake” staat nog aan",
+      "description": "De ontlaadrem van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen schakelen nog dezelfde helpers: {entlade_bremse_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de noodstroomreserve nooit vanaf twee plaatsen gewijzigd. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "entlade_bremse_haengt": {
+      "title": "Ontlaadrem: de reserve wordt niet teruggezet",
+      "description": "De ontlaadrem heeft de noodstroomreserve verhoogd, maar staat nu niet op “Actief”. De reserve zou daarom hoog blijven.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → “Remmen” openen en **Ontlaadrem** op “Actief” zetten. De ontlaadrem zet de oude reserve vanzelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "vollladen_doppelt": {
+      "title": "Oude automatisering “Full charge” staat nog aan",
+      "description": "Volledig laden van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen schakelen nog dezelfde helpers: {vollladen_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt er nooit vanaf twee plaatsen uit het net geladen. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "vollladen_haengt": {
+      "title": "Volledig laden wordt niet beëindigd",
+      "description": "Volledig laden heeft doel, laadvermogen en maximale duur gewijzigd, maar staat nu niet op “Actief”. Deze waarden zouden daarom gewijzigd blijven.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Volledig laden** op “Actief” zetten. De functie zet alles vanzelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "sanft_doppelt": {
+      "title": "Oude automatisering “Gentle grid charging” staat nog aan",
+      "description": "Zacht laden uit net van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {sanft_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt het netlaadvermogen nooit vanaf twee plaatsen verlaagd. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "zeitplan_doppelt": {
+      "title": "Oude automatisering “Schedule” staat nog aan",
+      "description": "Het tijdschema van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {zeitplan_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt Laden & vasthouden nooit vanaf twee plaatsen gestart. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "netzziel_doppelt": {
+      "title": "Oude automatisering “Cap peaks and feed in” staat nog aan",
+      "description": "Netdoel van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {netzziel_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de omvormer nooit vanaf twee plaatsen ingesteld. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later) – maar zet vooraf in de kaart “Piekbelasting” en “Terugleveren” op “Uit” en wacht een minuut, anders behoudt de omvormer zijn waarde. Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "netzziel_haengt": {
+      "title": "Netdoel: de omvormer wordt niet teruggezet",
+      "description": "De omvormer staat nog op de vaste waarde van “Pieken afvlakken” of “Terugleveren”, maar Netdoel staat niet op “Actief”. De omvormer behoudt die waarde: bij pieken afvlakken blijft de batterij uit het net laden, bij terugleveren ontlaadt de batterij tot aan de noodstroomreserve.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Netdoel** op “Actief” zetten. Zet vooraf in de kaart “Piekbelasting” en “Terugleveren” op “Uit”. Dan zet Netdoel de omvormer vanzelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "lastspitzen_doppelt": {
+      "title": "Oude automatisering “Peak loads” staat nog aan",
+      "description": "Piekbelasting van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {lastspitzen_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt niets dubbel geteld of begrensd. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "lastspitzen_haengt": {
+      "title": "Piekbelasting: netlaadvermogen blijft begrensd",
+      "description": "Piekbelasting heeft het laadvermogen uit het net begrensd, maar staat nu niet op “Actief”. Het laden gaat daarom tot het einde met minder vermogen door.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Piekbelasting** op “Actief” zetten. Dan past de functie het vermogen weer doorlopend aan.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "lastspitzen_zaehlt_nicht": {
+      "title": "Piekbelasting: de maandpiek wordt niet geteld",
+      "description": "De kaart toont je maandpieken, maar “Piekbelasting” staat niet op “Actief”. Het hoogste kwartier wordt daarom niet meer geteld.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Piekbelasting** op “Actief” zetten.\n\nHeb je de maandpiek niet meer nodig, dan kun je deze melding negeren."
+    },
+    "reserve_doppelt": {
+      "title": "Oude automatisering “Follow-down reserve” staat nog aan",
+      "description": "Meelopende reserve van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {reserve_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de reserve niet dubbel ingesteld. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "reserve_haengt": {
+      "title": "Meelopende reserve: reserve blijft gewijzigd",
+      "description": "“Meelopende reserve” heeft de noodstroomreserve gewijzigd, maar staat nu niet op “Actief”. De reserve blijft daarom op deze waarde staan: ze volgt de laadtoestand niet meer, en “Uit” in de kaart zet haar niet terug.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Meelopende reserve** op “Actief” zetten. Daarna kun je de functie in de kaart op “Uit” zetten; dan komt de oude reserve terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "winter_doppelt": {
+      "title": "Oude automatisering “Winter care” staat nog aan",
+      "description": "De winterbescherming van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {winter_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt Laden & vasthouden niet dubbel gestart. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "winter_haengt": {
+      "title": "Winterbescherming: doel-SOC blijft verhoogd",
+      "description": "De winterbescherming heeft het doel voor Laden & vasthouden verhoogd. Dat is voorbij, maar de winterbescherming staat niet op “Actief” en zet het doel daarom niet terug.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Winterbescherming** op “Actief” zetten. Of zet het doel in de kaart zelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "kalib_doppelt": {
+      "title": "Oude automatisering “Calibration aid” staat nog aan",
+      "description": "De kalibratiehulp van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {kalib_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de ontlaadbegrenzing niet dubbel geschreven. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "kalib_haengt": {
+      "title": "Kalibratiehulp: ontladen blijft begrensd",
+      "description": "De kalibratiehulp heeft het ontladen begrensd, maar staat nu niet op “Actief”. De begrenzing zou daarom blijven bestaan.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Kalibratiehulp** op “Actief” zetten. Of zet de opslagregelmodus zelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "ausgleich_doppelt": {
+      "title": "Oude automatisering “Balancing hold” staat nog aan",
+      "description": "Vasthouden voor balanceren van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {ausgleich_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt Laden & vasthouden niet dubbel gestart. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "ausgleich_haengt": {
+      "title": "Vasthouden voor balanceren: doel-SOC blijft gewijzigd",
+      "description": "Er loopt nog een doorgang van Vasthouden voor balanceren, maar de functie staat niet op “Actief”. De doorgang wordt daarom niet afgemaakt en het doel wordt niet teruggezet.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Vasthouden voor balanceren** op “Actief” zetten. Of zet het doel in de kaart zelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "knoepfe_doppelt": {
+      "title": "Oude automatisering “Battery – buttons in notifications” staat nog aan",
+      "description": "De knoppen in meldingen van BYD HVS/HVM Manager staan op “Actief”, maar deze automatiseringen voeren de knoppen nog uit: {knoepfe_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo werkt een knop niet dubbel. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "woche_doppelt": {
+      "title": "Oude automatisering “Battery – weekly report” staat nog aan",
+      "description": "Het weekrapport van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen tellen en melden nog: {woche_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo komt het rapport niet dubbel. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "lade_grenze_doppelt": {
+      "title": "Oude automatisering “Charge limit” staat nog aan",
+      "description": "De laadgrens van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen schakelen nog dezelfde helpers: {lade_grenze_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de omvormer nooit vanaf twee plaatsen begrensd. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "lade_grenze_haengt": {
+      "title": "Laadgrens: de begrenzing wordt niet opgeheven",
+      "description": "De laadgrens heeft het laden uit PV begrensd, maar staat nu niet op “Actief”. De begrenzing zou daarom blijven bestaan.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → “Remmen” openen en **Laadgrens** op “Actief” zetten. De laadgrens heft de begrenzing dan vanzelf op.\n\nDeze melding verdwijnt vanzelf."
+    },
+    "alt2_entfernen": {
+      "title": "Oude versie “Fronius Battery Manager” verwijderen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Oude versie verwijderen",
+            "description": "BYD HVS/HVM Manager heeft alles overgenomen. Nog aanwezig: vermeldingen van de oude integratie (aantal: {eintraege}, uitgeschakeld), map: {ordner}.\n\nNa het bevestigen worden beide verwijderd. Entiteiten, geschiedenis, instellingen en dagarchief blijven bij BYD HVS/HVM Manager."
+          }
+        },
+        "abort": {
+          "alt2_laeuft": "De oude versie is weer ingeschakeld. Er is niets verwijderd. Schakel de oude versie eerst uit en probeer het dan opnieuw.",
+          "ordner_fremd": "De vermelding van de oude integratie is verwijderd. De map custom_components/fronius_battery_manager blijft staan: dat is niet de oude versie van deze integratie. Bekijk de map zelf."
+        }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "abfrageintervall": {
+        "name": "Pollinginterval"
+      },
+      "kostal_netz_laden": {
+        "name": "Kostal netlaadvermogen (test, schrijft niets)"
+      },
+      "kostal_netz_entladen": {
+        "name": "Kostal netontlaadvermogen (test, schrijft niets)"
+      },
+      "kostal_netz_laden_frei": {
+        "name": "Kostal netlaadvermogen"
+      },
+      "kostal_netz_entladen_frei": {
+        "name": "Kostal netontlaadvermogen"
+      },
+      "sma_netz_laden": {
+        "name": "SMA netlaadvermogen (test, schrijft niets)"
+      },
+      "sma_netz_entladen": {
+        "name": "SMA netontlaadvermogen (test, schrijft niets)"
+      },
+      "sma_netz_laden_frei": {
+        "name": "SMA netlaadvermogen"
+      },
+      "sma_netz_entladen_frei": {
+        "name": "SMA netontlaadvermogen"
+      }
+    },
+    "select": {
+      "bmslog_intervall": {
+        "name": "BMS-log lezen",
+        "state": {
+          "0": "uit",
+          "2": "elke 2 uur",
+          "3": "elke 3 uur",
+          "6": "elke 6 uur",
+          "12": "elke 12 uur",
+          "24": "elke 24 uur"
+        }
+      },
+      "zellwarnung_stufe": {
+        "name": "Celwaarschuwing",
+        "state": {
+          "aus": "Uit",
+          "beobachten": "Observeren",
+          "aktiv": "Actief"
+        }
+      },
+      "fruehwarnung_stufe": {
+        "name": "Vroegtijdige waarschuwing",
+        "state": {
+          "aus": "Uit",
+          "beobachten": "Observeren",
+          "aktiv": "Actief"
+        }
+      },
+      "preisladen_stufe": {
+        "name": "Netladen op prijs",
+        "state": {
+          "aus": "Uit",
+          "beobachten": "Observeren",
+          "aktiv": "Actief"
+        }
+      },
+      "kostal_steuermodus": {
+        "name": "Kostal opslagregelmodus (test, schrijft niets)",
+        "state": {
+          "auto": "Automatisch",
+          "pv_charge_limit": "PV-laadgrens",
+          "discharge_limit": "Ontlaadgrens",
+          "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+          "charge_from_grid": "Laden uit net",
+          "discharge_to_grid": "Ontladen naar het net",
+          "block_discharging": "Ontladen blokkeren",
+          "block_charging": "Laden blokkeren"
+        }
+      },
+      "kostal_steuermodus_frei": {
+        "name": "Kostal opslagregelmodus",
+        "state": {
+          "auto": "Automatisch",
+          "pv_charge_limit": "PV-laadgrens",
+          "discharge_limit": "Ontlaadgrens",
+          "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+          "charge_from_grid": "Laden uit net",
+          "discharge_to_grid": "Ontladen naar het net",
+          "block_discharging": "Ontladen blokkeren",
+          "block_charging": "Laden blokkeren"
+        }
+      },
+      "sma_steuermodus": {
+        "name": "SMA opslagregelmodus (test, schrijft niets)",
+        "state": {
+          "auto": "Automatisch",
+          "pv_charge_limit": "PV-laadgrens",
+          "discharge_limit": "Ontlaadgrens",
+          "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+          "charge_from_grid": "Laden uit net",
+          "discharge_to_grid": "Ontladen naar het net",
+          "block_discharging": "Ontladen blokkeren",
+          "block_charging": "Laden blokkeren"
+        }
+      },
+      "sma_steuermodus_frei": {
+        "name": "SMA opslagregelmodus",
+        "state": {
+          "auto": "Automatisch",
+          "pv_charge_limit": "PV-laadgrens",
+          "discharge_limit": "Ontlaadgrens",
+          "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+          "charge_from_grid": "Laden uit net",
+          "discharge_to_grid": "Ontladen naar het net",
+          "block_discharging": "Ontladen blokkeren",
+          "block_charging": "Laden blokkeren"
+        }
+      }
+    },
+    "sensor": {
+      "bmslog_naechster": {
+        "name": "Volgende uitlezing van het BMS-log"
+      },
+      "bmslog_zuletzt": {
+        "name": "Laatst gestarte uitlezing van het BMS-log"
+      },
+      "letzte_kalibrierung": {
+        "name": "Laatste kalibratie van het BMS"
+      },
+      "schwaechstes_modul": {
+        "name": "Zwakste module"
+      },
+      "nutzbare_kapazitaet": {
+        "name": "Bruikbare capaciteit"
+      },
+      "ausgleich_aufgeholt": {
+        "name": "Ingehaald door balanceren (experimenteel)"
+      },
+      "modul_rueckstand": {
+        "name": "Achterstand per module (experimenteel)"
+      },
+      "soc_sprung_unten": {
+        "name": "SOC-sprong bij bijna lege batterij"
+      },
+      "tagesarchiv": {
+        "name": "Dagarchief"
+      },
+      "zellen_spreizung": {
+        "name": "Celspreiding"
+      },
+      "schwaechste_zelle_abweichung": {
+        "name": "Afwijking van de zwakste cel"
+      },
+      "tiefste_zellspannung": {
+        "name": "Laagste celspanning"
+      },
+      "hoechste_zellspannung": {
+        "name": "Hoogste celspanning"
+      },
+      "zellwarnung": {
+        "name": "Laatste celwaarschuwing"
+      },
+      "fruehwarnung": {
+        "name": "Laatste vroegtijdige waarschuwing"
+      },
+      "sma_probe": {
+        "name": "SMA-uitleestest",
+        "state": {
+          "bestanden": "Geslaagd",
+          "nicht_bestanden": "Niet geslaagd",
+          "keine_verbindung": "Geen verbinding"
+        }
+      },
+      "sma_soc": {
+        "name": "SMA laadtoestand"
+      },
+      "sma_laden_w": {
+        "name": "SMA laadvermogen"
+      },
+      "sma_entladen_w": {
+        "name": "SMA ontlaadvermogen"
+      },
+      "sma_ac_w": {
+        "name": "SMA AC-vermogen"
+      },
+      "kostal_probe": {
+        "name": "Kostal-uitleestest",
+        "state": {
+          "bestanden": "Geslaagd",
+          "nicht_bestanden": "Niet geslaagd",
+          "keine_verbindung": "Geen verbinding"
+        }
+      },
+      "kostal_soc": {
+        "name": "Kostal laadtoestand"
+      },
+      "kostal_akku_w": {
+        "name": "Kostal batterijvermogen"
+      },
+      "kostal_netz_w": {
+        "name": "Kostal vermogen op de netmeter"
+      },
+      "kostal_ac_w": {
+        "name": "Kostal AC-vermogen"
+      },
+      "sungrow_probe": {
+        "name": "Sungrow-uitleestest",
+        "state": {
+          "bestanden": "Geslaagd",
+          "nicht_bestanden": "Niet geslaagd",
+          "keine_verbindung": "Geen verbinding"
+        }
+      },
+      "sungrow_soc": {
+        "name": "Sungrow laadtoestand"
+      },
+      "sungrow_akku_w": {
+        "name": "Sungrow batterijvermogen"
+      },
+      "sungrow_netz_w": {
+        "name": "Sungrow vermogen op de netmeter"
+      },
+      "sungrow_ac_w": {
+        "name": "Sungrow AC-vermogen"
+      },
+      "kostal_geraetetest": {
+        "name": "Kostal-apparaattest",
+        "state": {
+          "bereit": "Gereed",
+          "laeuft": "Bezig",
+          "fertig": "Voltooid",
+          "abgebrochen": "Afgebroken"
+        }
+      },
+      "kostal_steuerung": {
+        "name": "Kostal-besturing",
+        "state": {
+          "aus": "Uit",
+          "bereit": "Gereed",
+          "steuert": "Stuurt aan",
+          "wartet": "Wacht",
+          "gestoert": "Storing",
+          "gesperrt": "Vergrendeld"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modus",
+            "state": {
+              "auto": "Automatisch",
+              "pv_charge_limit": "PV-laadgrens",
+              "discharge_limit": "Ontlaadgrens",
+              "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+              "charge_from_grid": "Laden uit net",
+              "discharge_to_grid": "Ontladen naar het net",
+              "block_discharging": "Ontladen blokkeren",
+              "block_charging": "Laden blokkeren"
+            }
+          },
+          "leistung_w": {
+            "name": "Vermogen (W)"
+          },
+          "seit": {
+            "name": "Sinds"
+          },
+          "grund": {
+            "name": "Reden"
+          },
+          "grund_code": {
+            "name": "Reden (code)"
+          },
+          "sperre": {
+            "name": "Vergrendeling",
+            "state": {
+              "bis_automatik": "Tot “Automatisch” is gekozen",
+              "bis_freigabe": "Tot een beheerder de besturing weer vrijgeeft"
+            }
+          },
+          "gruende": {
+            "name": "Wat ontbreekt voor de besturing"
+          },
+          "gruende_codes": {
+            "name": "Wat ontbreekt voor de besturing (codes)"
+          },
+          "erlaubt": {
+            "name": "Toegestaan, hoogstens (W)"
+          },
+          "gesperrt": {
+            "name": "Vergrendelde opdrachten"
+          },
+          "gesperrt_codes": {
+            "name": "Vergrendelde opdrachten (codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Laatst geschreven"
+          },
+          "register": {
+            "name": "Laatst geschreven registers"
+          }
+        }
+      },
+      "sma_geraetetest": {
+        "name": "SMA-apparaattest",
+        "state": {
+          "bereit": "Gereed",
+          "laeuft": "Bezig",
+          "fertig": "Voltooid",
+          "abgebrochen": "Afgebroken"
+        }
+      },
+      "sma_steuerung": {
+        "name": "SMA-besturing",
+        "state": {
+          "aus": "Uit",
+          "bereit": "Gereed",
+          "steuert": "Stuurt aan",
+          "wartet": "Wacht",
+          "gestoert": "Storing",
+          "gesperrt": "Vergrendeld"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Modus",
+            "state": {
+              "auto": "Automatisch",
+              "pv_charge_limit": "PV-laadgrens",
+              "discharge_limit": "Ontlaadgrens",
+              "charge_and_discharge_limit": "Laad- en ontlaadgrens",
+              "charge_from_grid": "Laden uit net",
+              "discharge_to_grid": "Ontladen naar het net",
+              "block_discharging": "Ontladen blokkeren",
+              "block_charging": "Laden blokkeren"
+            }
+          },
+          "leistung_w": {
+            "name": "Vermogen (W)"
+          },
+          "seit": {
+            "name": "Sinds"
+          },
+          "grund": {
+            "name": "Reden"
+          },
+          "grund_code": {
+            "name": "Reden (code)"
+          },
+          "sperre": {
+            "name": "Vergrendeling",
+            "state": {
+              "bis_automatik": "Tot “Automatisch” is gekozen",
+              "bis_freigabe": "Tot een beheerder de besturing weer vrijgeeft"
+            }
+          },
+          "gruende": {
+            "name": "Wat ontbreekt voor de besturing"
+          },
+          "gruende_codes": {
+            "name": "Wat ontbreekt voor de besturing (codes)"
+          },
+          "erlaubt": {
+            "name": "Toegestaan, hoogstens (W)"
+          },
+          "gesperrt": {
+            "name": "Vergrendelde opdrachten"
+          },
+          "gesperrt_codes": {
+            "name": "Vergrendelde opdrachten (codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Laatst geschreven"
+          },
+          "register": {
+            "name": "Laatst geschreven registers"
+          }
+        }
+      }
+    },
+    "button": {
+      "bmslog_lesen": {
+        "name": "BMS-log nu lezen"
+      },
+      "archiv_schreiben": {
+        "name": "Dagarchief nu schrijven"
+      },
+      "tageslogs_heute": {
+        "name": "Daglogs van vandaag schrijven"
+      },
+      "test_push": {
+        "name": "Testmelding"
+      },
+      "sma_probe": {
+        "name": "SMA-uitleestest starten"
+      },
+      "kostal_probe": {
+        "name": "Kostal-uitleestest starten"
+      },
+      "sungrow_probe": {
+        "name": "Sungrow-uitleestest starten"
+      },
+      "zuruecksetzen": {
+        "name": "Alles resetten"
+      },
+      "kostal_geraetetest_start": {
+        "name": "Kostal-apparaattest starten"
+      },
+      "kostal_geraetetest_teil2": {
+        "name": "Kostal-apparaattest deel 2 starten"
+      },
+      "kostal_geraetetest_stopp": {
+        "name": "Kostal-apparaattest afbreken"
+      },
+      "kostal_steuerung_beenden": {
+        "name": "Kostal-besturing onmiddellijk beëindigen"
+      },
+      "kostal_steuerung_freigeben": {
+        "name": "Kostal-besturing weer vrijgeven"
+      },
+      "sma_geraetetest_start": {
+        "name": "SMA-apparaattest starten"
+      },
+      "sma_geraetetest_teil2": {
+        "name": "SMA-apparaattest deel 2 starten"
+      },
+      "sma_geraetetest_stopp": {
+        "name": "SMA-apparaattest afbreken"
+      },
+      "sma_steuerung_beenden": {
+        "name": "SMA-besturing onmiddellijk beëindigen"
+      },
+      "sma_steuerung_freigeben": {
+        "name": "SMA-besturing weer vrijgeven"
+      }
+    },
+    "text": {
+      "preisladen_merker": {
+        "name": "Markering van netladen op prijs"
+      }
+    }
+  },
+  "selector": {
+    "bmslog_quelle": {
+      "options": {
+        "intern": "Integratie (leest zelf)",
+        "skript": "Script uit 1.x (alleen bij de overstap)"
+      }
+    },
+    "archiv_quelle": {
+      "options": {
+        "intern": "Integratie (schrijft zelf)",
+        "skript": "Script uit 1.x (alleen bij de overstap)"
+      }
+    },
+    "stufe": {
+      "options": {
+        "aus": "Uit",
+        "beobachten": "Observeren (niets verzenden)",
+        "aktiv": "Actief"
+      }
+    },
+    "warn_ziel": {
+      "options": {
+        "seitenleiste": "Melding in Home Assistant"
+      }
+    },
+    "steuer_stufe": {
+      "options": {
+        "aus": "Uit",
+        "beobachten": "Observeren (niets schrijven)",
+        "aktiv": "Actief"
+      }
+    },
+    "lh_vorzeichen": {
+      "options": {
+        "discharge": "+ = ontladen (byd_hvs)",
+        "charge": "+ = laden"
+      }
+    },
+    "wochentag": {
+      "options": {
+        "0": "Maandag",
+        "1": "Dinsdag",
+        "2": "Woensdag",
+        "3": "Donderdag",
+        "4": "Vrijdag",
+        "5": "Zaterdag",
+        "6": "Zondag"
+      }
+    },
+    "wr_typ": {
+      "options": {
+        "fronius": "Fronius (zoals voorheen)",
+        "sma": "SMA (test)",
+        "kostal": "Kostal Plenticore (test)",
+        "sungrow": "Sungrow SH-RT/SH-RS – alleen lezen (test)"
+      }
+    },
+    "bmslog_h": {
+      "options": {
+        "0": "uit",
+        "2": "elke 2 uur",
+        "3": "elke 3 uur",
+        "6": "elke 6 uur",
+        "12": "elke 12 uur",
+        "24": "elke 24 uur"
+      }
+    }
+  },
+  "exceptions": {
+    "alt_aktiv": {
+      "message": "De begeleidende integratie uit 1.x (BYD HVS/HVM Logger) is actief. Beide zouden de batterij uitlezen en in dezelfde map schrijven, daarom start BYD HVS/HVM Manager niet. Schakel 1.x uit – niet verwijderen – en laad BYD HVS/HVM Manager daarna opnieuw."
+    },
+    "preisladen_unvollstaendig": {
+      "message": "Netladen op prijs is nog niet ingesteld: kies in het dialoogvenster “Netladen op prijs” de stroomprijssensor en een PV-verwachting; de noodstroomreserve en de overige entiteiten komen uit de dialoogvensters “Batterijbesturing” en “Laden & vasthouden”."
+    },
+    "alt2_aktiv": {
+      "message": "De oude versie “Fronius Battery Manager” is weer ingeschakeld. Beide zouden de batterij aansturen, daarom start BYD HVS/HVM Manager niet. Schakel de oude versie uit (Apparaten en diensten) en laad BYD HVS/HVM Manager daarna opnieuw."
+    },
+    "zuruecksetzen_laeuft": {
+      "message": "“Alles resetten” is al bezig. Wacht tot het klaar is (zie de attributen van de knop of het logboek)."
+    },
+    "zuruecksetzen_notstrom": {
+      "message": "Tijdens noodstroom niet mogelijk. Er is niets gewijzigd."
+    },
+    "zuruecksetzen_nur_admin": {
+      "message": "Alleen beheerders mogen alles resetten."
+    },
+    "geraetetest_nur_admin": {
+      "message": "Alleen beheerders kunnen de apparaattest starten."
+    },
+    "geraetetest_nicht_moeglich": {
+      "message": "De apparaattest start niet: {gruende}"
+    },
+    "wr_steuern_abgelehnt": {
+      "message": "Niet geaccepteerd: {grund}"
+    },
+    "wr_steuern_nur_admin": {
+      "message": "Alleen beheerders kunnen de besturing weer vrijgeven."
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Sensoren „BMS-Log nächster Lesevorgang“, „BMS-Log zuletzt angestoßen“, „letzte Kalibrierung (BMS)“, „Tagesarchiv“
+"""Sensoren „BMS-Log nächster Lesevorgang“, „BMS-Log zuletzt angestoßen“, „BMS letzte Kalibrierung“, „Tagesarchiv“
 und die Frühwarnung: „Schwächstes Modul“, „Nutzbare Kapazität“ (Tagesarchiv) und „SOC-Sprung unten“ (BMS-Log); dazu
 „Ausgleich aufgeholt“ (Tagesarchiv, wie 1.x Begleit-Integration 1.2.0, B-095) und „Rückstand je Modul“ (Recorder,
 modul_soc, wie 1.x 1.3.0, B-096).
@@ -13,12 +13,12 @@ from typing import Any
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfElectricPotential, UnitOfEnergy, UnitOfPower
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import modul_soc, sma_lesen
-from .entity import device_info
+from . import modul_soc, sma_lesen, steuern_kern
+from .entity import IdMixin, device_info
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -33,9 +33,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         async_add_entities([WrProbeSensor(entry, wr.typ), *(WrWertSensor(entry, wr.typ, k) for k in wr.modul.MESSEN)])
     if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Gerätetest Kostal/SMA (Stufe 4, Z-079)
         async_add_entities([GeraetetestSensor(entry, wr.typ)])
+    if wr is not None and wr.steuern is not None and wr.steuern.erlaubt:  # Kostal/SMA steuern (Stufe 5)
+        async_add_entities([WrSteuerungSensor(entry, wr.typ)])
 
 
-class BmsTimeSensor(SensorEntity):
+class BmsTimeSensor(IdMixin, SensorEntity):
     _attr_has_entity_name = True
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -62,7 +64,7 @@ _SUMMARY_ATTRS = ("letzte_kalibrierung_soc", "letzte_kalibrierung_umin_mv", "kal
                   "ereignisse_24h", "letzter_fehler", "akku_uhr_versatz_s", "letzter_lauf", "anzahl", "von", "bis")
 
 
-class BmsCalibrationSensor(SensorEntity):
+class BmsCalibrationSensor(IdMixin, SensorEntity):
     """Zeitpunkt der letzten SOC-Feinkalibrierung laut BMS-Ereignislog, dazu die Zusammenfassung als Attribute."""
 
     _attr_has_entity_name = True
@@ -138,7 +140,7 @@ def sprung_attribute(bms) -> dict[str, Any]:
             "mittel_letzte_5": s.get("sprung_unten_mittel_5"), "oben_punkte": o.get("punkte"), "oben_zeit": o.get("zeit")}
 
 
-class _HealthSensor(SensorEntity):
+class _HealthSensor(IdMixin, SensorEntity):
     _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
 
@@ -223,7 +225,7 @@ class BalancingGainSensor(_HealthSensor):
                                        "tage_7", "tage_30", "tage_90", "tage_unvollstaendig_30")}
 
 
-class SocJumpSensor(SensorEntity):
+class SocJumpSensor(IdMixin, SensorEntity):
     """Wie weit der Ladestand des BMS zuletzt unten danebenlag: Beim Erreichen von „leer“ (tiefste Zelle ≈ 2,85 V)
     zeigte es noch so viele Prozentpunkte mehr und setzte dann auf 1 % (BMS-Log, „Start end SOC calibration“)."""
 
@@ -251,7 +253,7 @@ class SocJumpSensor(SensorEntity):
         return sprung_attribute(self._entry.runtime_data.bms)
 
 
-class ArchivSensor(SensorEntity):
+class ArchivSensor(IdMixin, SensorEntity):
     """Neuester Tag im Tagesarchiv – gleich, wer schreibt (Integration oder Skript). Ist das nicht gestern, fehlt etwas.
     Das Attribut archiv_quelle sagt der Automation des Paketteils archiv, ob die Integration selbst schreibt."""
 
@@ -292,7 +294,7 @@ class ArchivSensor(SensorEntity):
                 "tageslogs_ordner": a.logs_dir, "tageslogs_heute": a.logs_today}
 
 
-class WarnSensor(SensorEntity):
+class WarnSensor(IdMixin, SensorEntity):
     """Zell- bzw. Frühwarnung (2.0): wann zuletzt gemeldet – bei „beobachten“: wann gemeldet worden wäre."""
 
     _attr_has_entity_name = True
@@ -327,7 +329,7 @@ class WarnSensor(SensorEntity):
         return out
 
 
-class ModuleLagSensor(SensorEntity):
+class ModuleLagSensor(IdMixin, SensorEntity):
     """Rückstand je Modul (ab 1.3.0, „A mit C“): wie viel Ladung ein Modul gegenüber dem Median der Module seines Turms
     weniger hat (Ah, + = weniger geladen). Gemessen beim Laden an der Stufe um 3,34 V, dazwischen mit den
     Ausgleichsminuten fortgeschrieben, mit Spanne. Den Widerstand je Zelle lernt die Integration selbst aus den
@@ -405,7 +407,7 @@ class ModuleLagSensor(SensorEntity):
                 "ausgleich_ma": [t["ausgleich_ma"] for t in tw]}
 
 
-class WrProbeSensor(SensorEntity):
+class WrProbeSensor(IdMixin, SensorEntity):
     """Ergebnis der Lese-Probe von SMA (Z-069) bzw. Kostal (Z-071): bestanden / nicht bestanden / keine Verbindung,
     Einzelheiten als Attribute. Kennung und Name je Hersteller (``sma_probe`` bleibt wie in b12)."""
 
@@ -441,9 +443,10 @@ class WrProbeSensor(SensorEntity):
         return {**a, "fehler": p["fehler"], "byd_soc": p["byd_soc"], **{f"wert_{k}": v for k, v in p["werte"].items()}}
 
 
-class GeraetetestSensor(SensorEntity):
-    """Gerätetest von Kostal oder SMA (Stufe 4, Z-079): bereit / läuft / fertig / abgebrochen; Schritt, Gründe und
-    Protokoll als Attribute (ohne Adresse, ohne Seriennummer). Das Logbuch hängt an diesem Sensor."""
+class GeraetetestSensor(IdMixin, SensorEntity):
+    """Gerätetest von Kostal oder SMA (Stufe 4, Z-079): bereit / läuft / fertig / abgebrochen; Schritt, Gründe,
+    Protokoll und gespeicherte Ergebnisse als Attribute (ohne Adresse, ohne Seriennummer). Das Logbuch hängt an diesem
+    Sensor."""
 
     _attr_has_entity_name = True
     _attr_icon = "mdi:clipboard-pulse-outline"
@@ -451,6 +454,8 @@ class GeraetetestSensor(SensorEntity):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["bereit", "laeuft", "fertig", "abgebrochen"]
     _attr_should_poll = False
+    # Mehr als 16 KB Attribute speichert der Recorder nicht, und zwar dann gar keine; das Protokoll von Teil 2 ist zu lang
+    _unrecorded_attributes = frozenset({"ergebnisse", "protokoll"})
 
     def __init__(self, entry: ConfigEntry, typ: str) -> None:
         self._entry = entry
@@ -472,6 +477,46 @@ class GeraetetestSensor(SensorEntity):
         return self._entry.runtime_data.wr.geraetetest.attribute()
 
 
+class WrSteuerungSensor(IdMixin, SensorEntity):
+    """„Kostal-Steuerung“/„SMA-Steuerung“ (Stufe 5): was 2.0 gerade am Wechselrichter stellt, und warum nicht. Das Logbuch
+    hängt an diesem Sensor."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:battery-sync"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(steuern_kern.ZUSTAENDE)
+    _attr_should_poll = False
+    _unrecorded_attributes = frozenset({"letztes_schreiben", "register"})
+    TAKT_S = 30  # so oft höchstens, wenn sich nur ``letztes_schreiben`` geändert hat
+
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
+        self._steuern = entry.runtime_data.wr.steuern
+        self._attr_translation_key = f"{typ}_steuerung"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_steuerung"
+        self._attr_device_info = device_info(entry)
+        self._gezeigt: tuple[Any, ...] = ()
+        self._zeit = 0.0
+
+    async def async_added_to_hass(self) -> None:
+        self._steuern.sensor(self.entity_id)
+        self._lesen()
+        self.async_on_remove(self._steuern.add_listener(self._nachsehen))
+
+    def _lesen(self) -> bool:
+        """→ Hat sich mehr geändert als die Uhrzeit des letzten Schreibens?"""
+        self._attr_native_value, self._attr_extra_state_attributes = self._steuern.zustand, self._steuern.attribute()
+        rest = {k: v for k, v in self._attr_extra_state_attributes.items() if k != "letztes_schreiben"}
+        alt, self._gezeigt = self._gezeigt, (self._attr_native_value, rest)
+        return self._gezeigt != alt
+
+    @callback
+    def _nachsehen(self) -> None:
+        jetzt = self.hass.loop.time()
+        if self._lesen() or jetzt - self._zeit >= self.TAKT_S or not self._steuern.beschaeftigt:
+            self._zeit = jetzt
+            self.async_write_ha_state()
+
+
 _WR_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → Einheit, Geräteklasse, Symbol
     "soc": (PERCENTAGE, SensorDeviceClass.BATTERY, "mdi:battery"),
     "laden_w": (UnitOfPower.WATT, SensorDeviceClass.POWER, "mdi:battery-arrow-up"),
@@ -482,7 +527,7 @@ _WR_WERTE: dict[str, tuple[str | None, str | None, str]] = {  # Schlüssel → E
 }
 
 
-class WrWertSensor(SensorEntity):
+class WrWertSensor(IdMixin, SensorEntity):
     """Ein laufend gelesener Wert von SMA (Z-069) bzw. Kostal (Z-071). Nicht gelesen = unbekannt, nie der alte Wert."""
 
     _attr_has_entity_name = True

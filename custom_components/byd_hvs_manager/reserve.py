@@ -184,7 +184,7 @@ class ReserveTreiber(AusloeserTreiber):
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:
-        return (self.kern.t["log"], self.kern.r.stufe) if self.kern else (self.NAME, None)
+        return (self.kern.tl["log"], self.kern.r.stufe) if self.kern else (self.NAME, None)
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         # Probelauf: der Merker still in den Schatten (Buchhaltung, kein Eingriff)

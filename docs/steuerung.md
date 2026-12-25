@@ -73,6 +73,7 @@ Meldungen und Wochenbericht.
 - Die Integration **Fronius Modbus** von callifo ([`fronius_modbus`](https://github.com/callifo/fronius_modbus)):
   **Marketplace** → „Fronius Modbus“ → **Installieren**, dann unter Geräte & Dienste hinzufügen. Getestet mit 1.4.2. Die
   eingebaute Integration „Fronius“ reicht nicht: Ihr fehlt zum Beispiel die Notstromreserve.
+  Du hast noch die von redpomodoro? Lösch sie nicht, siehe [Umstieg](#umstieg-von-redpomodoro).
 - **Mit Web-Zugang:** In fronius_modbus Benutzer und Passwort der Fronius-Oberfläche eintragen. Nur dann gibt es die
   **Notstromreserve**. Die braucht Laden & Halten, und mit ihm viele andere Funktionen.
 - **Firmware des Wechselrichters:** am besten 1.40.7-1 oder neuer. Fronius Modbus ist nur mit neuer Firmware getestet und
@@ -85,13 +86,59 @@ Meldungen und Wochenbericht.
   Notstrom darunter. Mit PV Point hielt er sie die ganze Nacht. Gesehen an einer Anlage; dabei wurde auch der SoC-Modus
   umgestellt.
 
-**Kostal oder SMA (Test):** Statt fronius_modbus nimmt die Steuerung drei Entitäten von 2.0, die nichts schreiben.
-Dann geht nur „Nur beobachten“. Einrichten: Anleitung → [SMA](anleitung.md#sma) bzw.
-[Kostal](anleitung.md#akku-steuerung-nur-beobachten-test).
+**Kostal oder SMA (Test):** Statt fronius_modbus nimmt die Steuerung drei Entitäten von 2.0. Ab Werk schreiben sie nichts,
+und es geht nur „Nur beobachten“. Einrichten: Anleitung → [SMA](anleitung.md#sma) bzw.
+[Kostal](anleitung.md#akku-steuerung-nur-beobachten-test). Nach dem Gerätetest kannst du 2.0 mit Häkchen erlauben, wirklich
+zu schreiben. Dann gehen **Laden aus Netz** und **Entladen** von Hand, bisher nur an nachgebauten Geräten ausprobiert
+([Kostal oder SMA steuern](anleitung.md#kostal-oder-sma-steuern-von-hand-test)). Die anderen Funktionen auf dieser Seite
+schreiben dort weiter nichts.
 
 > **Nur eine Steuerung.** Kein zweites Programm darf den Speicher über Modbus steuern, z. B. evcc oder die
 > Ladeleistungsbegrenzung des BYD-Loggers. Auch kein Zeitplan im Wechselrichter. Sonst überschreiben sie sich
 > gegenseitig.
+
+### Umstieg von redpomodoro
+
+Hast du noch die alte Integration „Fronius Modbus“ von **redpomodoro**? Dann steig auf die von callifo um, statt neu
+anzufangen. So bleiben fast alle Entitäten und ihr Verlauf erhalten:
+
+1. Lösche die Integration **nicht** unter Geräte & Dienste, auch wenn sie nicht mehr lädt oder eine Meldung dich dazu
+   auffordert.
+2. Schalte Automationen aus, die den Akku steuern. Läuft die alte Integration noch, stell „Storage control mode“ auf
+   „Auto“. Sonst läuft ein Laden oder eine Sperre während des Umstiegs weiter.
+3. Mach eine Sicherung und bring Home Assistant auf 2026.9 oder neuer. Die alte Integration lädt danach nicht mehr, das ist
+   normal. Installiere **keine** Fassung 0.3.x als Zwischenschritt: Dabei gehen die meisten alten Entitäten endgültig
+   verloren.
+4. Tausche die Integration aus:
+   - **Im Marketplace** (ab Home Assistant 2026.11): Eine Reparatur-Meldung fordert dich auf, die alte zu deinstallieren.
+     Mach das nicht, sondern folge [callifos Anleitung](https://github.com/callifo/fronius_modbus/wiki/Migration#switch-to-this-repository)
+     (auf Englisch).
+   - **In HACS** (2026.9 und 2026.10): zuerst das alte Repository entfernen, dann „Fronius Modbus“ von callifo laden, dann
+     Home Assistant neu starten. Andersherum löscht HACS die neuen Dateien. Will HACS, dass du vorher die Konfiguration
+     löschst, wähle „Ignorieren“ („Ignore“).
+
+   Meldet Home Assistant dabei „Integration fronius_modbus nicht gefunden“, wähle **nicht** „Vorherige Konfigurationen
+   entfernen“. Das löscht den alten Eintrag. Richte „Fronius Modbus“ am Ende auch nicht neu ein, der alte Eintrag geht
+   weiter.
+5. Fragt Home Assistant danach nach der Anmeldung, wähle die Rolle und gib das Passwort der Fronius-Oberfläche ein. Sonst
+   fehlt die Notstromreserve.
+6. Wähle Sensoren mit neuer Entitäts-ID neu. Das sind die der PV-Stränge: Aus MPPT1 wird „MPPT-Modul 0“, aus MPPT2
+   „MPPT-Modul 1“. Steht Home Assistant auf Deutsch oder hast du das Gerät des Wechselrichters oder diese
+   Entitäten umbenannt, sind es auch Leistung und Energiezähler fürs Laden und Entladen des Akkus. Sieh hier nach:
+   - **Einstellungen → Dashboards → Energie**. Daraus rechnen auch die Karten.
+   - In 2.0 unter **Konfigurieren → Allgemein**, falls dort schon
+     [Energiezähler](anleitung.md#archiv-bms-log-und-zähler) stehen.
+   - In deinen Automationen und Dashboards. Auch alle Optionen und Zustände heißen neu, zum Beispiel beim Steuermodus
+     `charge_from_grid` statt „Charge from Grid“. „Storage power“ fällt weg, dafür gibt es Lade- und Entladeleistung
+     einzeln. Schalte die Automationen erst danach wieder ein.
+
+**Schon gelöscht?** Lies [diesen Abschnitt](https://github.com/callifo/fronius_modbus/wiki/Migration#if-you-already-deleted-019),
+bevor du neu einrichtest. Die alten Entitäten kommen nur beim ersten Einrichten zurück und nur bis 30 Tage nach dem Löschen.
+**Schon über 0.3.x gegangen?** Dann lässt sich der Verlauf noch
+[auf die neuen Entitäten kopieren](https://github.com/callifo/fronius_modbus/wiki/Migration#if-you-already-went-through-03x).
+
+Stand Dezember 2026, nach callifos Beschreibung (auf Englisch) und dem Quelltext. Wir haben den Umstieg nicht selbst
+ausprobiert.
 
 ## Einrichten
 
@@ -139,7 +186,7 @@ sind am Anfang leer:
 
 | Menü | Feld auswählen |
 |---|---|
-| Laden & Halten | **Notstromreserve**. Nicht „Modbus Speicherreserve“ und nicht „SoC-Minimum“. |
+| Laden & Halten | **Notstromreserve**. Nicht „Modbus-Speicherreserve“ und nicht „SoC-Minimum (Web-API)“. |
 | Bremsen | **PV-Ladebegrenzung** (Lade-Bremse und Lade-Grenze) |
 | Kalibrierhilfe | **Entladebegrenzung** |
 | Netzziel | **Eigenverbrauchs-Optimierung** und **Ziel-Einspeisung** |
@@ -167,7 +214,7 @@ fronius_modbus. Nicht „Netzverbindung“: Die meldet auch nachts „getrennt�
   Menü ein. Die Karte nennt nur den Weg dorthin. Stehen aus 1.x noch Werte im Helfer der Funktion, gehen sie vor. Dann
   nennt die Karte Helfer und Werte. Lösche sie im Helfer, wenn das Menü gelten soll.
 - **Prüfstand:** was jede Funktion in den letzten Tagen getan hat. Grün = eingegriffen, orange = hätte eingegriffen,
-  rot = Warnung. „Entscheiden“ heißt: lange genug beobachtet, jetzt „Aktiv“ oder „Aus“ wählen.
+  rot = Warnung. Steht dort „entscheiden“: lange genug beobachtet, jetzt „Aktiv“ oder „Aus“ wählen.
 
 ![Prüfstand](bilder/de/22-pruefstand.png)
 

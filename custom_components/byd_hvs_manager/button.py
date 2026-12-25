@@ -1,6 +1,6 @@
 """Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“,
-„Alles zurücksetzen“ (Z-046) und – nur mit Kostal oder SMA und dem Häkchen im Dialog – „Gerätetest starten/abbrechen“
-(Z-079)."""
+„Alles zurücksetzen“ (Z-046) und – nur mit Kostal oder SMA und dem Häkchen im Dialog – „Gerätetest starten/abbrechen“ und
+„Gerätetest Teil 2 starten“ (Z-079), „Steuerung sofort beenden“ und „Steuerung wieder freigeben“ (Stufe 5)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .ablauf import sprache
 from .const import DOMAIN
-from .entity import device_info
+from .entity import IdMixin, device_info
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -23,10 +23,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if wr is not None and wr.aktiv:  # SMA bzw. Kostal nur lesen (Z-069, Z-071)
         async_add_entities([WrProbeButton(entry, wr.typ)])
     if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Stufe 4 (Z-079)
-        async_add_entities([GeraetetestStartButton(entry, wr.typ), GeraetetestStoppButton(entry, wr.typ)])
+        async_add_entities([GeraetetestStartButton(entry, wr.typ), GeraetetestStartButton(entry, wr.typ, teil=2),
+                            GeraetetestStoppButton(entry, wr.typ)])
+    if wr is not None and wr.steuern is not None and wr.steuern.erlaubt:  # Kostal/SMA steuern (Stufe 5)
+        async_add_entities([WrSteuerungBeendenButton(entry, wr.typ), WrSteuerungFreigebenButton(entry, wr.typ)])
 
 
-class BmsReadButton(ButtonEntity):
+class BmsReadButton(IdMixin, ButtonEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "bmslog_lesen"
     _attr_icon = "mdi:database-refresh-outline"
@@ -48,7 +51,7 @@ class BmsReadButton(ButtonEntity):
         self._entry.async_create_background_task(self.hass, bms.async_run(), f"{DOMAIN} BMS-Log lesen")
 
 
-class ArchivWriteButton(ButtonEntity):
+class ArchivWriteButton(IdMixin, ButtonEntity):
     """Fehlende Tage der letzten 9 Tage jetzt ins Tagesarchiv schreiben (selbst oder über die Aktion des Paketteils)."""
 
     _attr_has_entity_name = True
@@ -69,7 +72,7 @@ class ArchivWriteButton(ButtonEntity):
         self._entry.async_create_background_task(self.hass, archiv.async_run(), f"{DOMAIN} Tagesarchiv schreiben")
 
 
-class LogsTodayButton(ButtonEntity):
+class LogsTodayButton(IdMixin, ButtonEntity):
     """Den laufenden Tag „bis jetzt“ als Dateien im Format des BYD-Loggers schreiben (der Nachtlauf ersetzt sie später
     durch den ganzen Tag). Nur verfügbar, wenn ein Ordner für die Tageslogs eingestellt ist und die Integration schreibt."""
 
@@ -97,7 +100,7 @@ class LogsTodayButton(ButtonEntity):
             raise HomeAssistantError(result)
 
 
-class TestPushButton(ButtonEntity):
+class TestPushButton(IdMixin, ButtonEntity):
     """Eine Probemeldung auf demselben Weg wie die Warnungen (gewählter Dienst, sonst Meldung in HA)."""
 
     _attr_has_entity_name = True
@@ -113,7 +116,7 @@ class TestPushButton(ButtonEntity):
         await self._entry.runtime_data.warnungen.async_test()
 
 
-class WrProbeButton(ButtonEntity):
+class WrProbeButton(IdMixin, ButtonEntity):
     """Lese-Probe von SMA (Z-069) bzw. Kostal (Z-071) jetzt wiederholen. Liest nur; Ergebnis im Sensor „…-Lese-Probe“."""
 
     _attr_has_entity_name = True
@@ -126,21 +129,24 @@ class WrProbeButton(ButtonEntity):
         self._attr_device_info = device_info(entry)
 
     async def async_press(self) -> None:
-        await self._entry.runtime_data.wr.async_probe()
+        wr = self._entry.runtime_data.wr
+        if wr.steuern is not None and (fehler := wr.steuern.probe_abgelehnt()) is not None:
+            raise fehler
+        await wr.async_probe()
 
 
-class GeraetetestStartButton(ButtonEntity):
-    """Gerätetest von Kostal oder SMA (Stufe 4, Z-079) starten: prüft die Vorbedingungen, dann schreibt 2.0 kurz an den
-    Wechselrichter.
+class GeraetetestStartButton(IdMixin, ButtonEntity):
+    """Gerätetest von Kostal oder SMA (Stufe 4, Z-079) starten, je Teil ein Knopf: prüft die Vorbedingungen, dann schreibt
+    2.0 kurz an den Wechselrichter.
     Nur Admins; ohne Benutzer (Automation) nicht – der Tester soll dabei sein."""
 
     _attr_has_entity_name = True
     _attr_icon = "mdi:play-circle-outline"
 
-    def __init__(self, entry: ConfigEntry, typ: str) -> None:
-        self._entry = entry
-        self._attr_translation_key = f"{typ}_geraetetest_start"
-        self._attr_unique_id = f"{entry.entry_id}_{typ}_geraetetest_start"
+    def __init__(self, entry: ConfigEntry, typ: str, teil: int = 1) -> None:
+        self._entry, self._teil = entry, teil
+        self._attr_translation_key = f"{typ}_geraetetest_{'start' if teil == 1 else 'teil2'}"
+        self._attr_unique_id = f"{entry.entry_id}_{self._attr_translation_key}"
         self._attr_device_info = device_info(entry)
 
     async def async_press(self) -> None:
@@ -149,15 +155,15 @@ class GeraetetestStartButton(ButtonEntity):
         if user is None or not user.is_admin:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nur_admin")
         wr = self._entry.runtime_data.wr
-        gruende = await wr.geraetetest.async_starten()
+        gruende = await wr.geraetetest.async_starten(teil=self._teil)
         if gruende:
-            de = sprache(self.hass.config.language) == "de"
+            sp = sprache(self.hass.config.language)
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nicht_moeglich",
-                                         translation_placeholders={"gruende": "; ".join(wr.geraetetest_text(g, de)
-                                                                                        for g in gruende)})
+                                         translation_placeholders={"gruende": "; ".join(
+                                             wr.geraetetest_text(g, sp, self._teil) for g in gruende)})
 
 
-class GeraetetestStoppButton(ButtonEntity):
+class GeraetetestStoppButton(IdMixin, ButtonEntity):
     """Gerätetest sofort abbrechen: 2.0 hört auf zu schreiben (danach höchstens einmal der Rückweg der Art).
     Jeder darf das, auch eine Automation."""
 
@@ -174,7 +180,45 @@ class GeraetetestStoppButton(ButtonEntity):
         await self._entry.runtime_data.wr.geraetetest.async_abbrechen("knopf")
 
 
-class ZuruecksetzenButton(ButtonEntity):
+class WrSteuerungBeendenButton(IdMixin, ButtonEntity):
+    """Kostal bzw. SMA: den Befehl sofort beenden und sperren, bis ein Admin wieder freigibt. Jeder darf das, auch eine
+    Automation."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:stop-circle-outline"
+
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
+        self._entry = entry
+        self._attr_translation_key = f"{typ}_steuerung_beenden"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_steuerung_beenden"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        await self._entry.runtime_data.wr.steuern.async_beenden("knopf")
+
+
+class WrSteuerungFreigebenButton(IdMixin, ButtonEntity):
+    """Kostal bzw. SMA: nach einer Sperre wieder steuern lassen. Nur Admins; ohne Benutzer (Automation) nicht – vorher soll
+    jemand nachsehen, was war."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:lock-open-check-outline"
+
+    def __init__(self, entry: ConfigEntry, typ: str) -> None:
+        self._entry = entry
+        self._attr_translation_key = f"{typ}_steuerung_freigeben"
+        self._attr_unique_id = f"{entry.entry_id}_{typ}_steuerung_freigeben"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        user_id = self._context.user_id if self._context else None
+        user = await self.hass.auth.async_get_user(user_id) if user_id is not None else None
+        if user is None or not user.is_admin:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="wr_steuern_nur_admin")
+        await self._entry.runtime_data.wr.steuern.async_freigeben()
+
+
+class ZuruecksetzenButton(IdMixin, ButtonEntity):
     """„Alles zurücksetzen“ (Z-046): beendet, was läuft, Stufen „Aktiv“ → „Aus“, Wechselrichter zurück auf Automatik.
     Bremsen und Lade-Grenze bleiben. Nur Admins (wie der Knopf der Karte von 1.x); ohne Benutzer (Automation) erlaubt.
     Der Stand steht in den Attributen."""

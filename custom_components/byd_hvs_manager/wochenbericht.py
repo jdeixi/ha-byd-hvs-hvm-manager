@@ -36,6 +36,7 @@ from .const import (CONF_KNOEPFE_LINK, CONF_WOCHE_STUFE, DOMAIN, STEUER_ROLLEN, 
                     WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
 from .entlade_bremse import _liste
 from .kalibrierhilfe import _zeit
+from .sprachen import logsprache
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ def vorgabe_gemeinsam(opt: str) -> str | None:
 
 
 def eigene_kalibrierung(hass: HomeAssistant, entry_id: str) -> str | None:
-    """Der Sensor „letzte Kalibrierung (BMS)“ dieser Integration (None, wenn es ihn nicht gibt)."""
+    """Der Sensor „BMS letzte Kalibrierung“ dieser Integration (None, wenn es ihn nicht gibt)."""
     try:
         return er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry_id}_letzte_kalibrierung")
     except Exception:  # noqa: BLE001 – eine Vorgabe darf nie scheitern
@@ -140,7 +141,7 @@ class WochenberichtTreiber(AusloeserTreiber):
         return True
 
     def _log_ziel(self) -> tuple[str, str | None]:
-        name = _LOG[sprache(self.hass.config.language)]
+        name = _LOG[logsprache(self.hass.config.language)]
         return (name, self.kern.r.merker) if self.kern else (name, None)
 
     def _ereignis_daten(self, event: Event) -> dict[str, Any]:

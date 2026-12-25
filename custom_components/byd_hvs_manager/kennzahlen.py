@@ -62,7 +62,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.start import async_at_started
 
 from .const import BYD_DOMAIN, DOMAIN, KENNZAHL_IDS
-from .entity import device_info
+from .entity import IdMixin, device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -395,7 +395,7 @@ class Kennzahlen:
         return {"sensoren": dict(self.stand), "quelle": dict(self.quelle), "geraet": self.geraet}
 
 
-class KennzahlSensor(SensorEntity):
+class KennzahlSensor(IdMixin, SensorEntity):
     """Eine der vier Kennzahlen – unter der festen Entitäts-ID des Pakets."""
 
     _attr_has_entity_name = True

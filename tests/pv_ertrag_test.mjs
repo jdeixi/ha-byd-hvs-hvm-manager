@@ -134,15 +134,16 @@ const P1 = [{ name: "Süd", stat: "s", kwp: 5 }], VJ = (k) => (k < "2026-01-01" 
 // ---- 8) Zahlen und Daten je Sprache ----
 const ort = (language, country, cfg = {}) => X.pveOrt({ locale: { language }, config: { country } }, cfg);
 {
-  const Z = { AT: ort("de", "AT"), DE: ort("de", "DE"), en: ort("en", "US"), gb: ort("en-GB", "GB"), fr: ort("fr", "FR") };
-  gleich("Sprachen für Text, Zahl, Datum und Satz", Object.values(Z).map((z) => [z.l, z.z, z.d, z.s]), [["de", "de", "de-AT", "de-AT"], ["de", "de", "de", "de"], ["en", "en", "en", "en"], ["en", "en-GB", "en-GB", "en-GB"], ["en", "fr", "fr", "en"]]);
+  const Z = { AT: ort("de", "AT"), DE: ort("de", "DE"), en: ort("en", "US"), gb: ort("en-GB", "GB"), sv: ort("sv", "SE") };
+  gleich("Sprachen für Text, Zahl, Datum und Satz", Object.values(Z).map((z) => [z.l, z.z, z.d, z.s]), [["de", "de", "de-AT", "de-AT"], ["de", "de", "de", "de"], ["en", "en", "en", "en"], ["en", "en-GB", "en-GB", "en-GB"], ["en", "sv", "sv", "en"]]);
   gleich("in der Karte eingestellte Sprache gilt auch für Monate", [ort("de", "AT", { language: "en" }), ort("en", "AT", { language: "de" })].map((z) => [z.l, z.z, z.d, z.s]), [["en", "de", "en", "en"], ["de", "en", "de-AT", "de-AT"]]);
   gleich("Prüfsprache und unlesbare Codes rechnen mit en", [ort("qps", "AT"), ort("de_AT!", "AT"), ort("zz", "AT")].map((z) => [z.l, z.z]), [["qps", "en"], ["en", "en"], ["en", "en"]]);
   gleich("Zahlen", [X.pveN(1234.56, 1, Z.AT.z), X.pveN(1234.56, 1, Z.en.z), X.pveN(-0.5, 1, "de"), X.pveN(null), X.pveN(NaN)], ["1.234,6", "1,234.6", "−0,5", "–", "–"]);
-  gleich("Französisch schreibt Zahlen auf Französisch", X.pveN(1234.5, 1, Z.fr.z).replace(/\s/g, " "), "1 234,5");
+  const zahl = X.pveN(1234.5, 1, Z.sv.z).replace(/\s/g, " ");
+  gleich("Zahlen folgen Home Assistant, auch wenn es die Texte nur auf Englisch gibt", zahl, "1 234,5");
   gleich("Prozent", [X.pvePct(4.6, "de"), X.pvePct(-19.4, "de"), X.pvePct(0.2, "de"), X.pvePct(-19.4, "en"), X.pvePct(1234, "de")], ["+5 %", "−19 %", "±0 %", "−19%", "+1234 %"]);
   gleich("Monate kurz in Österreich", [...Array(12).keys()].map((m) => X.pveMonS(`2026-${String(m + 1).padStart(2, "0")}`, "de-AT")), ["Jän", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"]);
-  gleich("Jänner nur in Österreich", [X.pveMonth("2026-01", Z.AT.s), X.pveMonth("2026-01", Z.DE.s), X.pveMonth("2026-01", Z.en.s), X.pveMonth("2026-11", Z.fr.s)], ["Jänner", "Januar", "January", "November"]);
+  gleich("Jänner nur in Österreich", [X.pveMonth("2026-01", Z.AT.s), X.pveMonth("2026-01", Z.DE.s), X.pveMonth("2026-01", Z.en.s), X.pveMonth("2026-11", Z.sv.s)], ["Jänner", "Januar", "January", "November"]);
   gleich("Monat mit Jahr", [X.pveMonLabel("2026-12", "de-AT"), X.pveMonLabel("2026-12", "en"), X.pveMonthYear("2027-10", "de-AT"), X.pveMonthYear("2027-10", "en")], ["Dez 2026", "Dec 2026", "Oktober 2027", "October 2027"]);
   gleich("Tag", [X.pveDayLabel("2026-12-01", "de-AT"), X.pveDayLabel("2026-12-01", "en"), X.pveDate("2026-12-01", "de-AT"), X.pveDate("2026-12-01", "en"), X.pveDate("2026-12-01", "en-GB")], ["Di 1.12.", "Tue, Dec 1", "1.12.2026", "Dec 1, 2026", "1 Dec 2026"]);
   // Persisch rechnet sonst im eigenen Kalender: „Aban“ geht vom 23. Oktober bis 21. November. Thailändisch hat unsere Monate, nur die Jahre zählen anders
@@ -266,7 +267,7 @@ const DREI = { "sensor.test_strahlung": reihe("2024-10-10", "2026-12-17", "mean"
   gleich("kein Text ohne Verwendung", de.filter((k) => !genannt(k) && !stamm(k)), []);
   const benutzt = [...teile.matchAll(/(?:\bT|_T|_E|_t|fehler)\("([a-z0-9_.]+)"/g)].map((m) => m[1]); gleich("jeder benutzte Text ist da", [...new Set(benutzt)].filter((k) => !de.includes(k)), []);
   check("kein HTML und kein Ausrufezeichen in den Texten", ![...Object.values(PVE_T.de), ...Object.values(PVE_T.en)].some((t) => /[<>!]|&\w+;/.test(t)));
-  gleich("andere Sprachen bekommen Englisch", [X.pveText("fr", "m.title"), X.pveSprache({ locale: { language: "fr" } }, null), X.pveSprache({ locale: { language: "de-CH" } }, {}), X.pveSprache({ language: "de" }, { language: "en" }), X.pveSprache({ language: "de" }, { language: "auto" })], ["Months", "en", "de", "en", "de"]);
+  gleich("Sprachen, die es nicht gibt, bekommen Englisch", [X.pveText("sv", "m.title"), X.pveSprache({ locale: { language: "sv" } }, null), X.pveSprache({ locale: { language: "de-CH" } }, {}), X.pveSprache({ language: "de" }, { language: "en" }), X.pveSprache({ language: "de" }, { language: "auto" })], ["Months", "en", "de", "en", "de"]);
   // Prüfsprache: außerhalb der Klammern dürfen nur Namen, Einheiten, Zahlen und Daten stehen
   const PR = { ...PREFS, energy_sources: PREFS.energy_sources.slice(1, 3) }, st = (von) => ({ ...DREI, "sensor.test_strahlung": reihe(von, "2026-12-17", "mean", (k) => (k === "2026-11-20" ? null : 100)) }), eigen = { planes: [{ stat: "sensor.test_pv_a", kwp: 5 }, { stat: "sensor.test_pv_b" }], radiation_alt: "sensor.test_dach" };
   const faelle = { voll: [{}, { stat: st("2024-10-10"), prefs: PR }], gemischt: [eigen, { stat: st("2024-10-10"), prefs: PR }], jung: [{}, { stat: st("2026-11-10"), prefs: PR }], leer: [{}, { states: {} }], keine: [{}, { prefs: PR }], fehler: [{}, { prefs: PR, fehler: { stat: {} } }], klasse: [{ radiation: "sensor.test_g" }, { prefs: PR, states: { ...ZUST, "sensor.test_g": strahl("G", { state_class: undefined }) } }] };

@@ -2,9 +2,8 @@
 
 Teil der [Anleitung](anleitung.md) · English: [cards.md](cards.md)
 
-Alle Karten kommen mit der Integration. Sie sprechen zwölf Sprachen und nehmen die von Home Assistant. Nur Deutsch und
-Englisch können der [Energiefluss](#energiefluss), die Karten [Verbraucher, Grundlast und
-Einstrahlung](#verbraucher-grundlast-und-einstrahlung) und die Ansicht [Neo 3](#neo-3-neu-und-klassisch).
+Alle Karten kommen mit der Integration. Sie sprechen [zwölf Sprachen](anleitung.md#sprachen) und nehmen die von Home
+Assistant. Der Daten-Import spricht nur Deutsch und Englisch.
 
 **Inhalt**
 
@@ -65,7 +64,7 @@ Im Energie-Dashboard lohnt sich:
 
 ![Energiefluss in der Nacht](bilder/de/59-energiefluss-nacht.png)
 
-Die Karte schaltet nichts von selbst und spricht Deutsch und Englisch.
+Die Karte schaltet nichts von selbst.
 
 ### Ansicht Neo2 oder Neo3
 
@@ -409,7 +408,8 @@ zwei Wochen mindestens drei helle Tage, heißt „zu wenig“:
 - An mindestens einem davon lag die Fläche unter 60 % vom Soll.
 - Oder sie lag im Schnitt unter 90 %, und der letzte ganze oder der laufende Monat brachte über 10 % weniger als im Vorjahr.
 
-Waren es weniger helle Tage, zählt nur der letzte ganze Monat. „Zu wenig“ heißt dann: über 10 % weniger als im Vorjahr.
+Waren es weniger helle Tage, zählt nur der letzte ganze Monat. Das Urteil „zu wenig“ heißt dann: über 10 % weniger als
+im Vorjahr.
 
 Hell ist ein Tag ab 1 kWh/m² Einstrahlung. Diese Grenze und die 60 % kannst du
 [ändern](#verbraucher-grundlast-und-einstrahlung-einstellen). Im ersten Jahr fehlt der Vergleich mit dem Vorjahr, dann steht
@@ -426,7 +426,7 @@ mit. „Ausblenden“ nimmt sie auf diesem Gerät weg. „Neu“ und „Klassisc
 
 <img src="bilder/de/74-neo3-handy.png" width="720" alt="Akku, Steuerung und Einstrahlung in Neo 3 am Handy">
 
-- **Sprachen:** nur Deutsch und Englisch. In jeder anderen Sprache sind die drei Reiter Englisch.
+- **Sprachen:** dieselben [zwölf](anleitung.md#sprachen) wie die anderen Karten.
 - **Geräte:** Geprüft ist Neo 3 in Chrome am Computer, auch in Handybreite. Eine frühere Fassung lief auf einem iPad. Auf echten Handys,
   in den Apps und auf Wanddisplays ist es noch nicht gezielt geprüft. Passt dort etwas nicht, schalte auf „Neu“ zurück.
 - **„Neo 3 passt nicht zu der Kartenfassung …“:** Unter diesem Hinweis steht die gewohnte Karte. Lade die Seite einmal ganz
@@ -554,8 +554,7 @@ Bei den **PV-Karten**:
 | Heatmap | `string_names: [Süd, West]` | eigene Namen |
 | Sonnen-Vorschau | `appliances` | eigene Geräte: `[{ name: Waschmaschine, power_w: 750, duration_h: 1 }]` |
 
-In jeder Karte legt `language: de` die Sprache fest. Die Übersetzungen außer Deutsch und Englisch sind maschinell
-erstellt. Der Daten-Import spricht nur Deutsch und Englisch.
+In jeder Karte legt `language: de` die [Sprache](anleitung.md#sprachen) fest.
 
 ## Energiefluss einstellen
 

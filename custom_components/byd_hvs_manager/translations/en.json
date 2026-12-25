@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "BYD HVS/HVM Manager",
-        "description": "Shows your BYD battery down to the single cell, warns you and controls it if you like. The values come from the integration **byd_hvs**.\n\nAfter setup the cards, the daily archive and the BMS log are running. You switch on messages to your phone and the battery control afterwards under “Configure”.\n\n**Preview version:** not yet tested on a real system.\n\n**Is everything there?**\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors are there (“Aggregate modules” in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} Home Assistant's database is running (for the daily archive)\n\n✓ found · ✗ missing · – cannot be checked yet. You can continue with ✗ as well. Home Assistant then reminds you under Settings → Repairs. [What to do about ✗?]({l_hilfe})",
+        "description": "Shows your BYD battery down to the single cell, warns you and controls it if you like. The values come from the integration **byd_hvs**.\n\nAfter setup the cards, the daily archive and the BMS log are running. You switch on messages to your phone and the battery control afterwards under “Configure”.\n\n**Preview version:** not yet tested on a real system.\n\n**Is everything there?**\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors are there (“Aggregate cell data per module” in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} Home Assistant's database is running (for the daily archive)\n\n✓ found · ✗ missing · – cannot be checked yet. You can continue with ✗ as well. Home Assistant then reminds you under Settings → Repairs. [What to do about ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Polling interval (s)",
           "bmslog_h": "Read BMS log every (h)",
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Switch over from “Fronius Battery Manager”",
-        "description": "Up to 2.0.0b10 this integration was called **{alt}** (“{titel}”). It is still set up here. After you confirm, BYD HVS/HVM Manager takes over everything:\n\n- **Settings:** all functions and stages, exactly as before\n- **State:** BMS log, daily archive, lag per module, warnings\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Device:** area, name and device automations stay\n\nThe old entry is switched off for this, not deleted. The daily archive and the BMS log files stay where they are. Afterwards a hint under **Repairs** removes the old version."
+        "description": "Up to 2.0.0b10 this integration was called **{alt}** (“{titel}”). It is still set up here. After you confirm, BYD HVS/HVM Manager takes over everything:\n\n- **Settings:** all functions and stages, exactly as before\n- **State:** BMS log, daily archive, lag per module, warnings\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Device:** area, name and device automations stay\n\nThe old entry is switched off for this, not deleted. The daily archive and the BMS log files stay where they are. Afterwards a notice under **Repairs** lets you remove the old version."
       }
     },
     "error": {
@@ -65,7 +65,8 @@
           "ausgleich": "Balancing hold (balance the cells overnight)",
           "knoepfe": "Buttons in notifications (stop or skip on your phone)",
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
-          "wechselrichter": "Inverter (Fronius; other makes read-only – test)",
+          "wechselrichter": "Inverter (Fronius; other makes – test)",
+          "wr_steuern": "Control {wr} (new – only after the device test)",
           "kostal_geraetetest": "Kostal device test (stage 4: writes briefly – test)",
           "sma_geraetetest": "SMA device test (stage 4: writes briefly – test)",
           "aufraeumen": "Clean-up after the move from 1.x (overview only)"
@@ -73,7 +74,7 @@
       },
       "allgemein": {
         "title": "General",
-        "description": "**Is everything there?**\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors are there (“Aggregate modules” in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} Home Assistant's database is running (for the daily archive)\n\n✓ found · ✗ missing · – cannot be checked yet. [What to do about ✗?]({l_hilfe})",
+        "description": "**Is everything there?**\n\n{p_byd} byd_hvs is set up  \n{p_werte} byd_hvs delivers values  \n{p_module} Module sensors are there (“Aggregate cell data per module” in byd_hvs)  \n{p_balancing} Balancing sensor is enabled  \n{p_db} Home Assistant's database is running (for the daily archive)\n\n✓ found · ✗ missing · – cannot be checked yet. [What to do about ✗?]({l_hilfe})",
         "data": {
           "abfrage_s": "Polling interval (s)",
           "bmslog_h": "Read BMS log every (h)",
@@ -89,17 +90,17 @@
           "abfrage_s": "How often the values are fetched from the battery. Recommended: 30. Possible are 10 to 600 seconds. Leave the interval in byd_hvs itself at its default (600 s), otherwise the battery is polled twice. With 0 only the interval of byd_hvs applies.",
           "bmslog_h": "The battery keeps its own event log: charging, balancing, calibration, errors. Recommended: every 3 h.",
           "bmslog_quelle": "New here? Then “Integration”. It needs the address in the next field. “Script from 1.x” is only for moving over: it then calls shell_command.byd_bmslog_lesen. An existing database /config/byd_bmslog.db stays in use.",
-          "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. The integration uses it to read the BMS log. If the field is empty, the address from byd_hvs is suggested. It is only saved when you submit the dialog. If the battery gets a new address, change it here and in byd_hvs.",
+          "akku_adresse": "IP address or name of the battery in your network, the same as in byd_hvs. The integration uses it to read the BMS log. If the field is empty, the address from byd_hvs is suggested. It is only saved once you press “Submit”. If the battery gets a new address, change it here and in byd_hvs.",
           "akku_port": "Default 8080.",
           "archiv_quelle": "New here? Then “Integration”. Every night from 00:20 it writes the previous day from Home Assistant's database to the archive and catches up on missing days of the last 9 days after a restart. “Script from 1.x” is only for moving over: its automation then keeps writing, and the button calls shell_command.akku_archiv.",
           "akku_energie_laden": "Optional, only together with the next field. The archive then takes the charged and discharged energy from the inverter instead of the BMS. That is more accurate, because the BMS can report too little current at low load. Fronius: “Storage charging lifetime energy” here and “Storage discharging lifetime energy” in the next field, both from fronius_modbus. All days in the archive are recalculated once. Only works when the integration writes the archive.",
           "akku_energie_entladen": "The meter for the discharged energy. Both fields empty = energy from the BMS.",
-          "tageslogs_ordner": "Optional, empty = off. Only needed if you want files in the format of the “BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Every night the integration then writes the previous day there with every poll: YYYYMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log and …_BYD_BMS1_HA.log with extra values. About 6 MB per day, only for HVS with 1 to 3 towers. Type the full path, the folder must exist: with Home Assistant OS e.g. a network share (/share/…), with Docker a subfolder in a mounted volume (e.g. /media/akkulogs/byd). /config/byd_hvs_logger/tage works too, but ends up in every backup. Missing days of the last 9 days are written right after saving. Files from elsewhere are never overwritten. Only works when the integration writes the archive."
+          "tageslogs_ordner": "Optional, empty = off. Only needed if you want files in the format of the “BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Every night the integration then writes the previous day there with all its polls: YYYYMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log and …_BYD_BMS1_HA.log with extra values. About 6 MB per day, only for HVS with 1 to 3 towers. Type the full path, the folder must exist: with Home Assistant OS e.g. a network share (/share/…), with Docker a subfolder in a mounted volume (e.g. /media/akkulogs/byd). /config/byd_hvs_logger/tage works too, but ends up in every backup. Missing days of the last 9 days are written right after saving. Files from elsewhere are never overwritten. Only works when the integration writes the archive."
         }
       },
       "warnungen": {
         "title": "Cell and early warning",
-        "description": "**Cell warning:** tells you when a cell drops too low, the cells drift too far apart or the BMS has an error.\n\n**Early warning:** checks once a day whether a module is getting weaker or the battery is losing capacity.\n\n**Observe** sends nothing. The sensors show what would have been sent. Only **Active** sends messages. Then try the button “Test push” on the device.\n\n**Only when moving from 1.x:** Switch off the old automations “BYD battery – cell warning” and “– early warning” first. Otherwise every message arrives twice.",
+        "description": "**Cell warning:** tells you when a cell drops too low, the cells drift too far apart or the BMS has an error.\n\n**Early warning:** checks once a day whether a module is getting weaker or the battery is losing capacity.\n\n**Observe** sends nothing. The sensors show what would have been sent. Only **Active** sends messages. Then try the button “Test push” on the device page.\n\n**Only when moving from 1.x:** Switch off the old automations “BYD battery – cell warning” and “– early warning” first. Otherwise every message arrives twice.",
         "data": {
           "zellwarnung_stufe": "Cell warning",
           "fruehwarnung_stufe": "Early warning",
@@ -118,7 +119,7 @@
               "zell_min_dauer": "… for (minutes)",
               "zell_spreizung_mv": "Spread too large above",
               "zell_spreizung_dauer": "… for (minutes)",
-              "zell_fehler_dauer": "BMS error pending for (minutes)",
+              "zell_fehler_dauer": "BMS error present for (minutes)",
               "zell_sperre_h": "Pause between two messages (hours)"
             },
             "data_description": {
@@ -150,13 +151,13 @@
       },
       "steuerung": {
         "title": "Battery control",
-        "description": "The basis of the control: **Automatic**, **Charge from grid** and **Discharge** via the integration fronius_modbus. At the target or after the maximum duration it goes back to Automatic by itself. Every 5 minutes it checks that the inverter does what it should.\n\n**New here?** Create the helpers first: dashboard “BYD battery” → tab “Control” → **Show** → **Create**. Then select the storage control mode, grid charge power and grid discharge power here and set the stage to **Active**.\n\n**Kostal or SMA (test):** The three fields are prefilled with entities of that make that write nothing. Only **Observe only** is possible, the logbook shows what 2.0 would write.\n\n**Observe only** changes nothing. The logbook shows what the control would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Battery control” is off. Still on: {alte}. Your old settings are already filled in.",
+        "description": "The basis of the control: **Automatic**, **Charge from grid** and **Discharge** via the integration fronius_modbus. At the target or after the maximum duration it goes back to Automatic by itself. Every 5 minutes it checks that the inverter does what it should.\n\n**New here?** Create the helpers first: dashboard “BYD battery” → tab “Control” → **Show** → **Create**. Then select the storage control mode, grid charge power and grid discharge power here and set the stage to **Active**.\n\n**Kostal or SMA (test):** The three fields are prefilled with the entities of 2.0. With **Observe only** the logbook shows what 2.0 would write. **Active** is new and only works after the device test and with the ticks in the dialog “Control Kostal” or “Control SMA”.\n\n**Observe only** changes nothing. The logbook shows what the control would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Battery control” is off. Still on: {alte}. Your old settings are already filled in.",
         "data": {
           "steuerung_stufe": "Stage",
           "steuerung_ziel": "Notify"
         },
         "data_description": {
-          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and blocked changes. If the phone is missing, the message appears in Home Assistant."
+          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and reverted changes by other users. If the phone is missing, the message appears in Home Assistant."
         },
         "sections": {
           "wechselrichter": {
@@ -168,7 +169,7 @@
               "st_soc": "State of charge"
             },
             "data_description": {
-              "st_steuermodus": "Select entity of fronius_modbus. Kostal or SMA (test): “Kostal storage control mode” or “SMA storage control mode” of 2.0 – only “Observe only”, writes nothing.",
+              "st_steuermodus": "Select entity of fronius_modbus. Kostal or SMA (test): “Kostal storage control mode” or “SMA storage control mode” of 2.0.",
               "st_soc": "For the target. The state of charge sensor of fronius_modbus works too."
             }
           },
@@ -181,29 +182,29 @@
               "st_dauer": "Maximum duration (h)",
               "st_ende": "End (set by the control)",
               "st_halten": "Switch “Charge & hold”",
-              "st_merker": "Marker “holding via discharge block”",
-              "st_bremse": "Marker “charge brake active”",
+              "st_merker": "Flag “holding via discharge block” (internal)",
+              "st_bremse": "Flag “charge brake active” (internal)",
               "st_handbetrieb": "Manual mode until (optional)"
             },
             "data_description": {
               "st_modus": "Nothing to change here. Empty = the helper the card creates.",
-              "st_halten": "If “Charge & hold” holds via the discharge block, the control switches directly to “block discharging” when charging from grid ends.",
-              "st_handbetrieb": "Until this time the control does not reset the control mode or the grid charge/discharge power, so you can try things by hand. Battery mode, target, maximum duration and the other functions keep running. Without the helper there is no manual mode."
+              "st_halten": "If “Charge & hold” holds via the discharge block, the control switches directly to “Block discharging” when “Charge from grid” ends.",
+              "st_handbetrieb": "Until this time the control does not reset the storage control mode or the grid charge/discharge power, so you can try things by hand. Battery mode, target, maximum duration and the other functions keep running. Without the helper there is no manual mode."
             }
           },
           "erweitert": {
             "name": "Advanced",
             "data": {
-              "st_opt_auto": "Option “automatic” of the control mode",
-              "st_opt_laden": "Option “charge from grid”",
-              "st_opt_entladen": "Option “discharge to grid”",
-              "st_opt_sperren": "Option “block discharging”",
+              "st_opt_auto": "Option “Automatic” of the storage control mode",
+              "st_opt_laden": "Option “Charge from grid”",
+              "st_opt_entladen": "Option “Discharge to grid”",
+              "st_opt_sperren": "Option “Block discharging”",
               "steuerung_erlaubt": "Allowed user IDs (optional)",
-              "steuerung_skript": "Script after “automatic” (optional)"
+              "steuerung_skript": "Script after “Automatic” (optional)"
             },
             "data_description": {
               "st_opt_auto": "Change only if fronius_modbus uses other option names.",
-              "steuerung_erlaubt": "Comma-separated. If another user changes mode, power, target, maximum duration or the control mode, the control reverts it. Anyone may cancel (Automatic). Empty = no lock.",
+              "steuerung_erlaubt": "Comma-separated. If another user changes mode, power, target, maximum duration or the storage control mode, the control reverts it. Anyone may cancel (Automatic). Empty = no lock.",
               "steuerung_skript": "Runs 3 s after switching to “auto”, e.g. one that resets the charge/discharge rates to 100 %."
             }
           }
@@ -211,7 +212,7 @@
       },
       "laden_halten": {
         "title": "Charge & hold",
-        "description": "Charges the battery from the grid to the target and holds it until a given time, e.g. before an announced power cut. To hold, it raises the backup reserve of the inverter. Under “Advanced” it can also use the discharge block.\n\n**Set up first:** “Battery control”. Target, state of charge and where messages go come from there.\n\n**Observe only** changes nothing. The logbook shows what the function would have done.\n\n**Charge block while holding** (own section, own stage): while charge & hold is running and the switch “charge block” is on, the battery does not charge. This helps when you add a module and need to hold the state of charge.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automations are off. “Charge & hold” still on: {alte}. “Charge block while holding” still on: {alte_ls}.",
+        "description": "Charges the battery from the grid to the target and holds it until a given time, e.g. before an announced power cut. To hold, it raises the backup reserve of the inverter. Under “Advanced” it can also use the discharge block.\n\n**Set up first:** “Battery control”. Target, state of charge and where messages go come from there.\n\n**Observe only** changes nothing. The logbook shows what the function would have done.\n\n**Charge block while holding** (own section, own stage): while charge & hold is running and the switch “Charge block” is on, the battery does not charge. This helps when you add a module and need to hold the state of charge.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automations are off. “Charge & hold” still on: {alte}. “Charge block while holding” still on: {alte_ls}.",
         "data": {
           "halten_stufe": "Stage"
         },
@@ -222,14 +223,14 @@
               "lh_reserve": "Backup reserve",
               "lh_bis": "Hold until",
               "lh_vorher": "Remembered backup reserve",
-              "lh_ladesperre": "Switch “charge block”",
+              "lh_ladesperre": "Switch “Charge block”",
               "lh_werte": "Fine settings (text)",
               "lh_leistung": "Battery power (W)"
             },
             "data_description": {
-              "lh_reserve": "Number entity “backup reserve” of fronius_modbus (web access) – not “Modbus storage reserve” and not “SoC minimum”.",
+              "lh_reserve": "Number entity “Backup reserve” of fronius_modbus (web access) – not “Modbus storage reserve” and not “SoC Minimum (Web API)”.",
               "lh_vorher": "Internal memory: remembers the reserve from before. Empty = the helper the card creates.",
-              "lh_leistung": "Only for “hold via discharge block”: detects when the battery discharges despite the block."
+              "lh_leistung": "Only for “Hold via discharge block”: detects when the battery discharges despite the block."
             }
           },
           "notstrom": {
@@ -239,8 +240,8 @@
               "lh_netzstatus": "Grid status (off_grid)"
             },
             "data_description": {
-              "lh_backup": "Binary sensors that are “on” in backup operation.",
-              "lh_netzstatus": "Sensors that report “off_grid” in backup operation, e.g. “grid status” of fronius_modbus. Holding ends after 30 s."
+              "lh_backup": "Binary sensors that show “On” in backup operation.",
+              "lh_netzstatus": "Sensors that report “off_grid” in backup operation, e.g. “Grid status” of fronius_modbus. Holding ends after 30 s."
             }
           },
           "erweitert": {
@@ -263,7 +264,7 @@
               "ladesperre_stufe": "Stage",
               "ls_merker": "Flag “charge block active” (internal)",
               "ls_ziel_vorher": "Target state of charge before the start",
-              "ls_opt_sperren": "Option “block charging”"
+              "ls_opt_sperren": "Option “Block charging”"
             },
             "data_description": {
               "ls_merker": "Empty = the helper the card creates.",
@@ -275,7 +276,7 @@
       },
       "bremsen": {
         "title": "Brakes",
-        "description": "Three functions, each with its own stage:\n\n**Charge brake:** when the highest cell rises above the start value while charging, it lowers the PV charging power to 80 % and further every 30 seconds, never below the minimum power. It releases when the cell drops below the release value, the battery is full or no longer charges.\n\n**Discharge brake:** when the lowest cell stays below the threshold for a minute while discharging, it raises the backup reserve to the current state of charge. The battery then stops discharging. 3 points above that, or on a power outage, the old reserve comes back. Every few days the battery may run empty once so that the BMS can calibrate.\n\n**Charge limit:** the battery charges from PV with at most the power set in the card, from a state of charge or always (default 5 kW from 80 %). The charge brake has priority.\n\n**Set up first:** “Battery control”. All three also release when the battery mode is not “Automatic”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation (or one you wrote yourself with the same helpers) is off. Still on: charge brake {alte_lb} · discharge brake {alte_eb} · charge limit {alte_lg}.",
+        "description": "Three functions, each with its own stage:\n\n**Charge brake:** when the highest cell rises above the start value while charging, it lowers the PV charging power to 80 % and further every 30 seconds, never below the minimum power. It releases when the cell drops below the release value, the battery is full or no longer charges.\n\n**Discharge brake:** when the lowest cell stays below the threshold for a minute while discharging, it raises the backup reserve to the current state of charge. The battery then stops discharging. When the state of charge rises 3 points above this reserve, or the power is out, the old reserve comes back. Every few days the battery may run empty once so that the BMS can calibrate.\n\n**Charge limit:** the battery charges from PV with at most the power set in the card, from a state of charge or always (default 5 kW from 80 %). The charge brake has priority.\n\n**Set up first:** “Battery control”. All three also release when the battery mode is not “Automatic”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation (or one you wrote yourself with the same helpers) is off. Still on: charge brake {alte_lb} · discharge brake {alte_eb} · charge limit {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Charge brake",
@@ -292,7 +293,7 @@
               "lb_mindest": "Minimum power",
               "lb_grenze": "Current limit",
               "lb_freigabe": "Release power",
-              "lb_opt_pv": "Option “PV charge limit”",
+              "lb_opt_pv": "Option “PV Charge Limit”",
               "lb_skript": "Script after releasing"
             },
             "data_description": {
@@ -333,7 +334,7 @@
               "eb_reserve": "Number entity of fronius_modbus. Empty = the one from “Charge & hold”.",
               "eb_zelle_nr": "Optional, for the logbook (e.g. M2.8).",
               "eb_zellen": "Optional; without it 32 cells per module are assumed.",
-              "eb_leer": "Sensor with the attribute “zeit”. Empty = the own sensor “SOC jump bottom”.",
+              "eb_leer": "Sensor with the attribute “zeit”. Empty = this integration's own sensor “SOC jump at empty”.",
               "eb_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "eb_merker": "Internal memory: remembers the old reserve. Empty = the helper the card creates.",
               "eb_werte": "Optional: values set on the card (threshold, state of charge, days) override the three numbers below.",
@@ -356,7 +357,7 @@
             },
             "data_description": {
               "lg_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates. The charge brake reads it too.",
-              "lg_werte": "Power, state of charge, “always” and “per tower” from the card. Without it: 5 kW from 80 %. Empty = the helper the card creates.",
+              "lg_werte": "Power, state of charge, “Always limit” and “Limit per tower” from the card. Without it: 5 kW from 80 %. Empty = the helper the card creates.",
               "lg_merker": "Internal memory: remembers whether the charge limit is limiting right now. The charge brake reads it too. Empty = the helper the card creates.",
               "lg_tuerme": "Only for “Limit per tower” (card). Without a valid value (1 to 4) one tower applies. Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID. If 2.0 does not find it, enter it here.",
               "lg_backup": "Empty = the ones from “Charge & hold”.",
@@ -368,7 +369,7 @@
       },
       "vollladen": {
         "title": "Full charge",
-        "description": "Charges the battery completely full every few weeks so that the BMS can keep its state of charge accurate. If it has not been full for longer than set in the card, it charges from the grid to 100 % at the check time. Afterwards target, power and maximum duration are back as before.\n\nIf a cell gets too high, the power drops first, then charging ends. An announcement comes a few hours earlier. You can skip the next charge in the card.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card: “Remind” only sends a message, “Active” also charges. With Kostal, SMA or Sungrow 2.0 cannot charge, so “Active” only reminds you there. With “Observe only” here nothing happens, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “full-charge guard” (or one you wrote yourself with the same helpers) is off. Still on: {alte_vl}.",
+        "description": "Charges the battery completely full every few weeks so that the BMS can keep its state of charge accurate. If it has not been full for longer than set in the card, it charges from the grid to 100 % at the check time. Afterwards target, power and maximum duration are back as before.\n\nIf a cell gets too high, the power drops first, then charging ends. An announcement comes a few hours before the full charge. You can skip the next charge in the card.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card: “Remind” only sends a message, “Active” also charges. With Kostal, SMA or Sungrow the full charge cannot charge yet, so “Active” only reminds you there. With “Observe only” here nothing happens, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “full-charge guard” (or one you wrote yourself with the same helpers) is off. Still on: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stage"
         },
@@ -388,8 +389,8 @@
               "vl_kapazitaet": "Capacity (for the notification)"
             },
             "data_description": {
-              "vl_hoechstdauer": "Never longer than the maximum of the helper “maximum duration”.",
-              "vl_ankuendigen": "Hours before the check time; 0 = no preview.",
+              "vl_hoechstdauer": "Never longer than the maximum of the helper “Maximum duration”.",
+              "vl_ankuendigen": "Hours before the check time; 0 = no announcement.",
               "vl_neuer_versuch": "After an attempt that did not reach 100 %."
             }
           },
@@ -410,7 +411,7 @@
               "vl_stufe": "This is your everyday switch: Off / Remind / Active. Empty = the helper the card creates.",
               "vl_zuletzt": "The full charge writes it when the battery is full.",
               "vl_merker": "Internal memory: remembers target, power, duration and the last attempt. Empty = the helper the card creates.",
-              "vl_sanft": "Optional: if “Active”, the full charge does not lower the power itself.",
+              "vl_sanft": "Optional: if it is on “Active”, “Gentle grid charging” lowers the power and not the full charge.",
               "vl_werte": "Optional: values set on the card (time, power, voltages, days) override the settings.",
               "vl_aussetzen": "Optional."
             }
@@ -419,7 +420,7 @@
       },
       "netzladen_sanft": {
         "title": "Gentle grid charging",
-        "description": "When the battery charges from the grid, it lowers the power in two steps at the end, before the highest cell rises steeply (default: 1,200 W from 3.40 V, 600 W from 3.41 V, each after 30 seconds). A step once reached stays until the charge ends. It never ends the charge itself.\n\n**Set up first:** “Battery control”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Gentle grid charging” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ns}.",
+        "description": "When the battery charges from the grid, the function lowers the power in two steps at the end, before the highest cell rises steeply (default: 1,200 W from 3.40 V, 600 W from 3.41 V, each after 30 seconds). A step once reached stays until the charge ends. It never ends the charge itself.\n\n**Set up first:** “Battery control”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Gentle grid charging” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ns}.",
         "data": {
           "sanft_stufe": "Stage"
         },
@@ -432,12 +433,12 @@
               "ns_stufe2_spannung": "Step 2 from highest cell",
               "ns_stufe2_leistung": "Step 2 – power",
               "ns_hinweis": "Note if less than this is left until the maximum duration",
-              "ns_je_turm": "Powers per tower"
+              "ns_je_turm": "Power per tower"
             },
             "data_description": {
               "ns_stufe2_spannung": "Preliminary – based on few charges at about 1.2 kW.",
               "ns_hinweis": "Checked when step 1 is reached – with less power the rest takes longer. 0 = no note.",
-              "ns_je_turm": "On: the powers of the steps apply per tower (times the number of towers). Off: for the whole battery. The card can switch it."
+              "ns_je_turm": "On: the powers of the steps apply per tower (times the number of towers). Off: for the whole battery. You can also switch this in the card."
             }
           },
           "entitaeten": {
@@ -456,14 +457,14 @@
               "ns_zellen": "Optional; without a valid value 32 cells per module apply.",
               "ns_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "ns_merker": "Internal memory: remembers the step reached. Empty = the helper the card creates.",
-              "ns_tuerme": "Only for “Powers per tower”. Without a valid value (1 to 4) one tower applies. Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID. If 2.0 does not find it, enter it here."
+              "ns_tuerme": "Only for “Power per tower”. Without a valid value (1 to 4) one tower applies. Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID. If 2.0 does not find it, enter it here."
             }
           }
         }
       },
       "zeitplan": {
         "title": "Schedule",
-        "description": "Starts “Charge & hold” at fixed times, e.g. every night in the cheap hours: charge from the grid to the target and hold until the end, or just hold. Afterwards the target is back as before. You set the times in the card.\n\nA time slot is skipped when the battery mode is not “Automatic”, charge & hold is already running, a full charge is due at that time or less than 15 minutes are left. Holding only needs a state of charge of at least 10 %.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Schedule” (or one you wrote yourself with the same helpers) is off. Still on: {alte_zp}.",
+        "description": "Starts “Charge & hold” at fixed times, e.g. every night in the cheap hours: charge from the grid to the target and hold until the end, or just hold. Afterwards the target is back as before. You set the times in the card.\n\nA time slot is skipped when the battery mode is not “Automatic”, charge & hold is already running, a full charge is due at that time or less than 15 minutes are left. Holding without charging needs a state of charge of at least 10 %.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Schedule” (or one you wrote yourself with the same helpers) is off. Still on: {alte_zp}.",
         "data": {
           "zeitplan_stufe": "Stage"
         },
@@ -518,7 +519,7 @@
             },
             "data_description": {
               "pl_von": "The cheapest block is looked up once in this window.",
-              "pl_bis": "End of the window; may pass midnight.",
+              "pl_bis": "End of the window; it may run past midnight.",
               "pl_stunden": "Length of the block. Charge & hold charges to the target and holds until the end of the block.",
               "pl_ziel": "Target state of charge during the block.",
               "pl_prognose_max": "PV forecast for the day after the window.",
@@ -578,7 +579,7 @@
       },
       "lastspitzen": {
         "title": "Peak loads",
-        "description": "For tariffs with a demand charge. Counts the highest quarter-hour of grid import of each month and shows it in the card. If you like, it lowers the power while the battery charges from the grid, so that house and battery together stay below your limit.\n\n**Set up first:** “Battery control”. The stage in the card and the limit belong to the dialog “Grid target”.\n\n**Two switches:** On “Active” here it counts. It only limits when “Peak loads” in the card is on “Active” as well. With “Observe only” here it only counts for show, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Peak loads” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ls}.",
+        "description": "For tariffs with a demand charge. Counts the highest quarter-hour of grid import of each month and shows it in the card. If you like, it lowers the power while the battery charges from the grid, so that house and battery together stay below your limit.\n\n**Set up first:** “Battery control”. You set the stage and the limit in the card; the helpers for them are in the dialog “Grid target”.\n\n**Two switches:** On “Active” here it counts. It only limits when “Peak loads” in the card is on “Active” as well. With “Observe only” here it only counts for show, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Peak loads” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ls}.",
         "data": {
           "lastspitzen_stufe": "Stage"
         },
@@ -591,7 +592,7 @@
             },
             "data_description": {
               "sp_zaehler": "Always counts up (kWh, MWh or Wh), e.g. from the Fronius Smart Meter.",
-              "sp_netzleistung": "Import positive, feed-in negative, e.g. “active power” of the Fronius Smart Meter."
+              "sp_netzleistung": "Import positive, feed-in negative, e.g. “Power” of the Fronius Smart Meter."
             }
           },
           "entitaeten": {
@@ -609,7 +610,7 @@
       },
       "reserve": {
         "title": "Follow-down reserve",
-        "description": "For winter with little PV: below the start value the battery keeps a reserve for backup power. The BMS itself needs a little power, so the state of charge sinks slowly. The function lowers the reserve along with it, always by 1 point, so that the inverter does not charge from the grid. It never goes below the floor. When PV charges the battery above the start value again, the reserve rises too.\n\nIt pauses when charge & hold, the discharge brake or the calibration aid are acting or the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done. If you switch it “Off” in the card, the reserve from before comes back.\n\n**Other inverters:** Developed and observed on a Fronius GEN24, never tested on other inverters. On Sungrow, SMA and GoodWe there is no “Active” here: a Sungrow recharges from the grid as soon as the state of charge is below the reserve – but this function deliberately keeps the reserve just above it. SMA and GoodWe store the reserve permanently in the device and do not intend it for continuous writing. “Observe” writes nothing to the inverter.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Follow-down reserve” (or one you wrote yourself with the same helpers) is off. Still on: {alte_rn}.",
+        "description": "For winter with little PV: below the start value the battery keeps a reserve for backup power. The BMS itself needs a little power, so the state of charge sinks slowly. The function lowers the reserve along with it, always by 1 point, so that the inverter does not charge from the grid. It never goes below the floor. When PV charges the battery above the start value again, the reserve rises too.\n\nIt pauses when charge & hold, the discharge brake or the calibration aid are acting or the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done. If you switch it “Off” in the card, the reserve from before comes back.\n\n**Other inverters:** Developed and observed on a Fronius GEN24, never tested on other inverters. On Sungrow, SMA and GoodWe there is no “Active” here: a Sungrow recharges from the grid as soon as the state of charge is below the reserve – but this function deliberately keeps the reserve just above the state of charge. SMA and GoodWe store the reserve permanently in the device and do not intend it for continuous writing. “Observe only” writes nothing to the inverter.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Follow-down reserve” (or one you wrote yourself with the same helpers) is off. Still on: {alte_rn}.",
         "data": {
           "reserve_stufe": "Stage",
           "rn_anderer_wr": "Other inverter: warning read"
@@ -627,7 +628,7 @@
               "rn_werte": "Fine settings (text, optional)"
             },
             "data_description": {
-              "rn_reserve": "Number in % below which the inverter does not discharge (Fronius GEN24: “backup reserve” of fronius_modbus; other inverters: the matching number of their integration, see the warning above). Empty = the one of charge & hold.",
+              "rn_reserve": "Number in % below which the inverter does not discharge (Fronius GEN24: “Backup reserve” of fronius_modbus; other inverters: the matching number of their integration, see the warning above). Empty = the one of charge & hold.",
               "rn_soc": "The state of charge the inverter works with. Another sensor can differ by up to ~0.6 points. Empty = the one from battery control.",
               "rn_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "rn_start": "Down to here the battery discharges normally; below it the reserve holds. Empty = the helper the card creates.",
@@ -643,7 +644,7 @@
               "rn_netzstatus": "Grid status (sensors)"
             },
             "data_description": {
-              "rn_backup": "If one is “on”, the reserve follows the state of charge at once (no confirmation time). Empty = the ones of charge & hold.",
+              "rn_backup": "If one shows “On”, the reserve follows the state of charge at once (no confirmation time). Empty = the ones of charge & hold.",
               "rn_netzstatus": "If one is off_grid or off_grid_operating, the reserve follows the state of charge at once. Empty = the ones of charge & hold."
             }
           },
@@ -683,7 +684,7 @@
               "ws_werte": "Fine settings (text, optional)"
             },
             "data_description": {
-              "ws_zelle_min": "Invalid values never count. Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
+              "ws_zelle_min": "Invalid values never count. Empty = the one of the discharge brake (else the key figure “Lowest cell voltage”).",
               "ws_soc": "Empty = the one from battery control.",
               "ws_reserve": "Only read: winter care only starts while it is readable (charge & hold sets it). Empty = the one of charge & hold.",
               "ws_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
@@ -698,7 +699,7 @@
               "ws_netzstatus": "Grid status (sensors)"
             },
             "data_description": {
-              "ws_backup": "If one is “on”, winter care skips. Empty = the ones of charge & hold.",
+              "ws_backup": "If one shows “On”, winter care skips. Empty = the ones of charge & hold.",
               "ws_netzstatus": "If one is off_grid or off_grid_operating, it skips. Empty = the ones of charge & hold."
             }
           },
@@ -712,10 +713,10 @@
               "ws_halten": "Then hold for"
             },
             "data_description": {
-              "ws_spannung": "Resting voltage of the lowest cell from which counting starts (2.90 to 3.20 V).",
+              "ws_spannung": "It counts when the resting voltage of the lowest cell is below this value (2.90 to 3.20 V).",
               "ws_max_soc": "Above it nothing is counted – then the battery is not “almost empty”.",
               "ws_stunden": "Checked every 5 minutes.",
-              "ws_ziel": "In steps of 5 % like the helper “target state of charge”.",
+              "ws_ziel": "In steps of 5 % like “Target SOC” in the card.",
               "ws_halten": "Charge & hold keeps the target this long; PV may still charge above it."
             }
           }
@@ -723,7 +724,7 @@
       },
       "kalibrierhilfe": {
         "title": "Calibration aid",
-        "description": "Helps the BMS to correct its state of charge. For that, the lowest cell has to pass slowly through certain voltages. At night and at a low state of charge the calibration aid therefore limits discharging to a small current. Meanwhile the grid covers the rest of the consumption.\n\nA run is complete after at least 2 hours and once the cell is low enough. Then it pauses for some days. It also releases at the end of the time window, when charging, during charge & hold and when the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Calibration aid” (or one you wrote yourself with the same helpers) is off. Still on: {alte_kh}.",
+        "description": "Helps the BMS to correct its state of charge. For that, the lowest cell has to pass slowly through certain voltages. At night and at a low state of charge the calibration aid therefore limits discharging to a small current. Meanwhile the grid covers the rest of the consumption.\n\nA run is complete after at least 2 hours and once the cell is low enough. Then it pauses for some days. It also lifts the limit at the end of the time window, when charging, during charge & hold and when the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Calibration aid” (or one you wrote yourself with the same helpers) is off. Still on: {alte_kh}.",
         "data": {
           "kalib_stufe": "Stage"
         },
@@ -742,7 +743,7 @@
             },
             "data_description": {
               "kh_leistung": "Positive = discharging. Empty = sensor.byd_power.",
-              "kh_zelle_min": "Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
+              "kh_zelle_min": "Empty = the one of the discharge brake (else the key figure “Lowest cell voltage”).",
               "kh_spannung": "With the towers it gives the limit in watts. Empty = sensor.byd_battery_voltage.",
               "kh_tuerme": "Empty = the “Towers” sensor of byd_hvs, also with a serial number in its ID.",
               "kh_entladegrenze": "Number entity of fronius_modbus that limits discharging (W). On release it goes back to “Release value”.",
@@ -761,13 +762,13 @@
               "kh_stopp": "Run complete below",
               "kh_tage": "Pause afterwards",
               "kh_freigabe": "Release value",
-              "kh_opt_grenze": "Option “discharge limit” of the control mode",
+              "kh_opt_grenze": "Option “Discharge Limit” of the storage control mode",
               "kh_skript": "Script after releasing (optional)"
             },
             "data_description": {
               "kh_start": "It only intervenes between these times.",
               "kh_strom": "Limit = current × towers × battery voltage.",
-              "kh_stopp": "Lowest cell from which the run (after at least 2 hours) is complete.",
+              "kh_stopp": "The run is complete when the lowest cell is below this value (after 2 hours at the earliest).",
               "kh_tage": "It helps again at the earliest this many days after the last complete run.",
               "kh_freigabe": "The discharge limit is set back to this value when releasing. If the number's maximum is lower (smaller batteries), 2.0 uses the maximum.",
               "kh_opt_grenze": "Value of the storage control mode with which fronius_modbus limits discharging.",
@@ -778,7 +779,7 @@
       },
       "ausgleich": {
         "title": "Balancing hold",
-        "description": "Gives the BMS time to balance the cells. A run takes one night: charge from the grid to the top target, then discharge into the window in which the BMS balances, and hold there until the end time. If the spread is small enough, it ends earlier.\n\nIt aborts if a cell is too high or too low, the state of charge is too high, the power is out, the discharge block is on, the battery mode changes or the top target is not reached. If you change something by hand, it stays out. Afterwards the target is as before and the card is on “Observe”. For the next run choose “Active” there again.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Balancing hold” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ag}.",
+        "description": "Gives the BMS time to balance the cells. A run takes one night: charge from the grid to the top target, then discharge into the window in which the BMS balances, and hold there until the end time. If the spread is small enough, it ends earlier.\n\nIt aborts if a cell is too high or too low, the state of charge is too high, the power is out, the discharge block is on, the battery mode changes or the top target is not reached. If you change something by hand, it stays out. After the run the target is as before and the card is on “Observe”. For the next run choose “Active” there again.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Balancing hold” (or one you wrote yourself with the same helpers) is off. Still on: {alte_ag}.",
         "data": {
           "ausgleich_stufe": "Stage"
         },
@@ -795,9 +796,9 @@
               "ag_merker": "Memo “Balancing hold” (internal)"
             },
             "data_description": {
-              "ag_zelle_min": "Empty = the one of the discharge brake (else the key figure “lowest cell voltage”).",
-              "ag_zelle_max": "Empty = the one of the charge brake (else the key figure “highest cell voltage”).",
-              "ag_spreizung": "Empty = the key figure “cell spread”.",
+              "ag_zelle_min": "Empty = the one of the discharge brake (else the key figure “Lowest cell voltage”).",
+              "ag_zelle_max": "Empty = the one of the charge brake (else the key figure “Highest cell voltage”).",
+              "ag_spreizung": "Empty = the key figure “Cell spread”.",
               "ag_soc": "Empty = the one from battery control.",
               "ag_reserve": "Only read. Empty = the one of charge & hold.",
               "ag_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
@@ -811,7 +812,7 @@
               "ag_netzstatus": "Grid status (sensors)"
             },
             "data_description": {
-              "ag_backup": "If one is “on”, it aborts. Empty = the ones of charge & hold.",
+              "ag_backup": "If one shows “On”, it aborts. Empty = the ones of charge & hold.",
               "ag_netzstatus": "If one is off_grid or off_grid_operating, it aborts. Empty = the ones of charge & hold."
             }
           },
@@ -874,7 +875,7 @@
             },
             "data_description": {
               "wb_merker": "Internal memory: counts the week. Empty = the helper the card creates.",
-              "wb_kal": "Every change counts as one calibration. Empty = the sensor “last calibration (BMS)” of this integration.",
+              "wb_kal": "Every change counts as one calibration. Empty = the sensor “BMS last calibration” of this integration.",
               "wb_stufen": "Which functions appear in the report. Empty = all from the card. Only append your own entries at the end, otherwise the count of the current week is wrong.",
               "wb_pv": "Below 50 W counts like night: a rising state of charge then counts as recharging by the inverter. Empty = only the sun.",
               "wb_preis": "…/kWh or …/MWh. Empty = no cost in the report."
@@ -902,7 +903,7 @@
       },
       "wechselrichter": {
         "title": "Inverter",
-        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test, read-only):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **It writes nothing** to the inverter, and the control functions of 2.0 do not change (only exception: the device tests for SMA and Kostal, stage 4, each in its own dialog and only when you start them). Kostal and SMA, test stage 3: 2.0 also creates control entities that write nothing; set in “Battery control” with “Observe only”, the logbook shows which registers 2.0 would write. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
+        "description": "For **Fronius** nothing changes.\n\n**SMA, Kostal or Sungrow (test):** 2.0 reads state of charge and power over Modbus TCP and runs a read probe once. **On its own it writes nothing** to the inverter, and the control functions of 2.0 do not change (only exception: device test and control for SMA and Kostal, each in its own dialog and only if you allow it there). 2.0 can only read a Sungrow. For SMA and Kostal 2.0 also creates control entities. If you select them in “Battery control” with “Observe only”, the logbook shows which registers 2.0 would write. After changing the make or the address you have to allow the control again. Modbus TCP must be on at the inverter (SMA: installer access; Kostal: web portal “Modbus / SunSpec (TCP)”; Sungrow: best use the inverter's LAN port). If another program already polls the inverter over Modbus, that may interfere.\n\nAfter saving, 2.0 reloads. The result is in the maker's sensor **“… read probe”** (attributes). Repeat it with the button **“Start … read probe”**.",
         "data": {
           "wr_typ": "Inverter",
           "wr_host": "Address (IP or name)",
@@ -915,79 +916,103 @@
           "wr_geraet": "SMA: usually 3. Kostal: usually 71. Sungrow: usually 1. If the values of another make are here, 2.0 takes the right ones when saving."
         }
       },
+      "wr_steuern": {
+        "title": "Control {wr}",
+        "description": "**Controlling is new and has hardly been tried out yet.** With the ticks 2.0 may write to the {wr} by itself, but only commands that the device test has shown on exactly this device.\n\n**With all ticks 2.0 may:** {belegt}\n\n**Highest power:** {hoechstens}\n\n**Still missing:**\n\n{fehlt}\n\nThe modes “PV charge limit”, “Discharge limit” and “Charge and discharge limit” are not available here yet.\n\n**Afterwards:** By hand you control with the selection “{wr} storage control mode”. Set battery control to “Observe only” for this. On “Active” it checks every 5 minutes and ends such charging or discharging again. If battery control itself should write to the {wr}, set the stage in the dialog “Battery control” to “Active”. As soon as you set or remove the first two ticks, it goes back from “Active” to “Observe only”. Charge & hold, the schedule, full charging and the other functions write nothing to the {wr} for now.\n\n**Stop at once:** button “Stop {wr} control now”. The sensor “{wr} control” shows what 2.0 is doing.",
+        "data": {
+          "wr_steuern_erlaubt": "2.0 may control this battery",
+          "wr_steuern_allein": "Nothing else controls the battery",
+          "wr_steuern_netz": "Grid charging and discharging to the grid are allowed for me"
+        },
+        "data_description": {
+          "wr_steuern_erlaubt": "Only works together with the next tick. Without the two, 2.0 does not control and everything else runs as before.",
+          "wr_steuern_allein": "For example evcc, your own automations, other Modbus programs and forecast-based charging in the Sunny Home Manager are off.",
+          "wr_steuern_netz": "If in doubt, ask your installer. Without the tick 2.0 may only block charging or discharging."
+        }
+      },
       "kostal_geraetetest": {
         "title": "Kostal device test (stage 4)",
-        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the Kostal for the first time: per step at most **500 W**, only registers 1034 (battery power setpoint), 1038 and 1040 (charge and discharge limit) – never the minimum state of charge (1042) or settings. Steps: block charging, block discharging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic. 2.0 measures the battery power (582) and writes a log. Battery control stays on “Observe only”.\n\n**Before the test:** At the Kostal, battery control must be set to “external via protocol (Modbus TCP)” (installer access in the web portal). Enter the **timeout** of the external control set there (“Timeout of ext. battery control [s]” right below it, e.g. 180 s): after it, the Kostal takes over again. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal integration).\n\n**Start:** first press **“Start Kostal read probe”**, then within 10 minutes **“Start Kostal device test”** (admins only). It only starts with state of charge 30–80 % and a confirmed word order. **“Abort Kostal device test”** stops writing immediately. The result is in the sensor **“Kostal device test”** (attributes) and in the logbook. Untick “Allow” after the test.",
+        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the Kostal for the first time: per step at most **500 W** (with its own tick, part 2 also charges at 1500 and 3000 W), only registers 1034 (battery power setpoint), 1038 and 1040 (charge and discharge limit) – never the minimum state of charge (1042) or settings. Steps: block charging, block discharging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic. 2.0 measures the battery power (582) and writes a log. Battery control must be on “Observe only” or “Off” meanwhile.\n\n**Before the test:** At the Kostal, battery control must be set to “External via protocol (Modbus TCP)” (installer access in the web portal). Enter the **timeout** of the external control set there (“Timeout of ext. battery control [s]” right below it, e.g. 180 s): after it, the Kostal takes over again. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal integration).\n\n**Start:** first press **“Start Kostal read probe”**, then within 10 minutes **“Start Kostal device test”** (admins only). It only starts with a state of charge of 30–80 % and only if the read probe has confirmed the word order. **“Abort Kostal device test”** stops writing immediately. The result is in the sensor **“Kostal device test”** (attributes) and in the logbook. Untick “Allow the device test” after the test.\n\n**Part 2** is a separate run with the button **“Start Kostal device test part 2”**. It checks what happens when one command follows another, for example a discharge block right after grid charging. With 120 s per step and a timeout of 180 s it takes at most about 35 minutes. It also starts only at a state of charge of 30–80 %, and it has to be at least **{soc_min} %**. It needs “Grid charging is allowed for me” and a battery that is already discharging at 800 W or more: start it in the evening without sun and switch on an appliance of at least 1 kW.\n\n2.0 remembers the results for exactly this inverter. Later it may only control what has been shown here (dialog “Control Kostal”). If the firmware, the UI version or the address changes, it deletes them and the test is needed again.",
         "data": {
           "kt_erlaubt": "Allow the device test",
           "kt_bestaetigt": "I am there during the test, and nothing else controls the battery",
+          "kt_ui": "Version of the user interface (UI) from the web portal",
           "kt_wartezeit": "Timeout of the external control (web portal: “Timeout of ext. battery control [s]”)",
           "kt_netzladen": "Grid charging is allowed for me",
+          "kt_hoch": "Grid charging at 1500 and 3000 W is allowed for me (part 2 only)",
           "kt_schritt": "Duration per step"
         },
         "data_description": {
-          "kt_wartezeit": "As set in the Kostal web portal (seconds, at least 30: 2.0 writes again every 10 s). After the last write, 2.0 waits this long plus 60 s and then checks that the Kostal regulates by itself again.",
-          "kt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
-          "kt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
+          "kt_ui": "For example 01.30.12092. The results only apply to this version. After an update, enter the new one here.",
+          "kt_wartezeit": "As set in the Kostal web portal (seconds, at least 30: 2.0 writes again every 10 s). For part 2 and for controlling at least 60 s. After the last write, 2.0 waits this long plus 60 s and then checks that the Kostal regulates by itself again.",
+          "kt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”, and part 2 does not start.",
+          "kt_hoch": "Without the tick, 2.0 skips these two steps.",
+          "kt_schritt": "Default 120 s, for part 2 and for controlling at least 60 s. 2.0 writes again every 10 s and judges the second half of each step. Below 60 s, part 1 saves less."
         }
       },
       "sma_geraetetest": {
         "title": "SMA device test (stage 4)",
-        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the SMA for the first time and forces at most **500 W**. It only writes the operating mode (41259) and the charge and discharge limits (40793–40801), never the setpoint (40149/40151), the reserve or other settings. Steps: automatic with open limits, block discharging, block charging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic, fallback without writing. 2.0 measures the battery power (31393/31395) and writes a log. Battery control stays on “Observe only”.\n\n**Before the test:** Switch off everything that writes to the inverter itself: your own automations, another Modbus program and forecast-based charging in the Sunny Home Manager. The result is clearest while the battery discharges at about 1 kW, e.g. in the evening with a fan heater.\n\n**Start:** first press **“Start SMA read probe”**, then within 10 minutes **“Start SMA device test”** (admins only). It only starts with state of charge 30–80 % and takes at most about 22 minutes with the defaults. **“Abort SMA device test”** stops immediately. The result is in the sensor **“SMA device test”** (attributes) and in the logbook. After the test, untick “Allow” and switch your automations back on.",
+        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the SMA for the first time and forces at most **500 W** (with its own tick, part 2 also charges at 1500 and 3000 W). It only writes the operating mode (41259) and the charge and discharge limits (40793–40801), never the setpoint (40149/40151), the reserve or other settings. Steps: automatic with open limits, block discharging, block charging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic, fallback without writing. 2.0 measures the battery power (31393/31395) and writes a log. Battery control must be on “Observe only” or “Off” meanwhile.\n\n**Before the test:** Switch off everything that writes to the inverter itself: your own automations, another Modbus program and forecast-based charging in the Sunny Home Manager. The result is clearest while the battery discharges at about 1 kW, e.g. in the evening with a fan heater.\n\n**Start:** first press **“Start SMA read probe”**, then within 10 minutes **“Start SMA device test”** (admins only). It only starts with state of charge 30–80 % and takes at most about 22 minutes with the defaults. **“Abort SMA device test”** stops immediately. The result is in the sensor **“SMA device test”** (attributes) and in the logbook. After the test, untick “Allow the device test” and switch your automations back on.\n\n**Part 2** is a separate run with the button **“Start SMA device test part 2”**. It checks whether the inverter also regulates by itself again in the middle of grid charging and discharging once 2.0 stops writing. With the defaults it takes at most about 27 minutes. It needs “Grid charging is allowed for me” and a battery that is already discharging at 800 W or more: start it in the evening without sun and switch on an appliance of at least 1 kW.\n\n2.0 remembers the results for exactly this inverter. Later it may only control what has been shown here (dialog “Control SMA”). If the firmware or the address changes, it deletes them and the test is needed again.",
         "data": {
           "smt_erlaubt": "Allow the device test",
           "smt_bestaetigt": "I am there during the test, and nothing else writes to the inverter",
           "smt_netzladen": "Grid charging is allowed for me",
+          "smt_hoch": "Grid charging at 1500 and 3000 W is allowed for me (part 2 only)",
           "smt_entladen": "Discharging at 500 W is allowed for me, also into the grid",
           "smt_rueckfall": "Fallback time of the inverter",
           "smt_schritt": "Duration per step"
         },
         "data_description": {
           "smt_bestaetigt": "Your own writing automations, other Modbus programs and forecast-based charging in the Sunny Home Manager are off.",
-          "smt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”.",
-          "smt_entladen": "If the house needs less than 500 W, the rest goes into the grid. Without the tick, 2.0 skips the step “Discharging 500 W”.",
-          "smt_rueckfall": "This long after the last write, the SMA regulates by itself again, about 5 minutes for one tester. The last step waits at most this long plus 2 minutes and measures the real time.",
-          "smt_schritt": "Default 120 s. 2.0 writes again every 10 s and judges the second half of each step."
+          "smt_netzladen": "Without the tick, 2.0 skips the step “Grid charging 500 W”, and part 2 does not start.",
+          "smt_hoch": "Without the tick, 2.0 skips these two steps.",
+          "smt_entladen": "If the house needs less than 500 W, the rest goes into the grid. Without the tick, 2.0 skips discharging in both parts.",
+          "smt_rueckfall": "This long after the last write, the SMA regulates by itself again, about 5 minutes for one tester. The last step of part 1 and two steps of part 2 wait at most this long plus 2 minutes and measure the real time.",
+          "smt_schritt": "Default 120 s, for part 2 and for controlling at least 60 s. 2.0 writes again every 10 s and judges the second half of each step. Below 60 s, part 1 saves less."
         }
       }
     },
     "error": {
       "too_low": "At least 10 s (or 0 = off).",
       "energy_both": "Choose both counters (charged and discharged, two different sensors) – or neither.",
-      "energy_bad": "The counters do not match the BMS (last {tage} days: charged {ein}, discharged {eout}; counted in the wrong direction {falsch}). Expected about 1.0–1.1 and at most 0.3 – swapped or wrong sensor?",
+      "energy_bad": "The counters do not match the BMS. Ratio of counter to BMS (days checked: {tage}): charged {ein}, discharged {eout}, in the opposite direction {falsch}. Expected: about 1.0–1.1, in the opposite direction at most 0.3. Swapped or wrong sensor?",
       "energy_error": "Counters cannot be checked: {fehler}",
       "logs_bad": "Daily logs are not possible: {fehler}",
       "logs_pfad": "Daily logs: please type a full path starting with / – e.g. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: the path inside the container) or /config/byd_hvs_logger/tage.",
       "logs_nur_hvs": "Daily logs are not possible: the BYD logger format exists only for HVS so far (here {typ}).",
       "logs_tuerme": "Daily logs are not possible: the BYD logger format has room for at most {max} towers (here {n}).",
       "adresse_bad": "Enter only the IP address or host name of the battery, for example 192.168.16.254 – without http:// and without a port.",
-      "steuer_unvollstaendig": "“Observe only” and “Active” need the control mode, grid charge and discharge power and the state of charge (and the helpers).",
-      "halten_unvollstaendig": "“Observe only” and “Active” need the backup reserve, “hold until” and the remembered backup reserve – and in the “Battery control” dialog the storage control mode, battery mode, target state of charge, state of charge and the “charge & hold” switch.",
-      "ladesperre_unvollstaendig": "“Observe only” and “Active” of the charge block need its flag and the target before the start, the “charge block” switch in this dialog – and in the “Battery control” dialog the storage control mode, battery mode, target state of charge and the “charge & hold” switch.",
+      "steuer_unvollstaendig": "“Observe only” and “Active” need the storage control mode, grid charge and discharge power and the state of charge (and the helpers).",
+      "halten_unvollstaendig": "“Observe only” and “Active” need the backup reserve, “Hold until” and the remembered backup reserve – and in the “Battery control” dialog the storage control mode, battery mode, target state of charge, state of charge and the “Charge & hold” switch.",
+      "ladesperre_unvollstaendig": "“Observe only” and “Active” of the charge block need its flag and the target before the start, the “Charge block” switch in this dialog – and in the “Battery control” dialog the storage control mode, battery mode, target state of charge and the “Charge & hold” switch.",
       "lade_bremse_unvollstaendig": "Charge brake: an entity is missing – the PV charge limit and, in the “Battery control” dialog, the storage control mode are needed.",
       "entlade_bremse_unvollstaendig": "Discharge brake: an entity is missing – the backup reserve (here or in “Charge & hold”) and the helpers of the brake are needed.",
       "vollladen_unvollstaendig": "Full charge: an entity is missing – the helpers of the full charge and the highest cell voltage are needed.",
       "sanft_unvollstaendig": "Gentle grid charging: an entity is missing – the helpers, the highest cell voltage, and in the dialog “Battery control” the battery mode, charging power, storage control mode and grid charge power are needed.",
-      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “Charge & hold”, and in “Charge & hold” “hold until”, the remembered reserve and the backup reserve are needed.",
+      "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “Charge & hold”, and in “Charge & hold” “Hold until”, the remembered reserve and the backup reserve are needed.",
       "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “Charge & hold”.",
       "lastspitzen_unvollstaendig": "Peak loads: an entity is missing – grid import meter, grid power and the helpers are needed, and in the dialog “Battery control” storage control mode and grid charging power.",
-      "reserve_unvollstaendig": "Follow-down reserve: an entity is missing – backup reserve, state of charge and the helpers are needed, and the battery mode in the dialog “Battery control” and the reserve from before in “Charge & hold”.",
-      "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the reserve from before, and in “Brakes” the memo of the calibration aid.",
-      "kalib_unvollstaendig": "Calibration aid: an entity is missing – battery power, lowest cell, battery voltage, towers, discharge limit and the helpers stage and last run are needed, and in the dialog “Battery control” state of charge and storage control mode, and in “Brakes” the memo of the calibration aid.",
-      "ausgleich_unvollstaendig": "Balancing hold: an entity is missing – cells, spread, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target, “Charge & hold” and its memo for the discharge block, in “Charge & hold” “Hold until” and in “Brakes” the memo of the calibration aid.",
+      "reserve_unvollstaendig": "Follow-down reserve: an entity is missing – backup reserve, state of charge and the helpers are needed, and the battery mode in the dialog “Battery control” and the remembered backup reserve in “Charge & hold”.",
+      "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the remembered backup reserve, and in “Brakes” the flag of the calibration aid.",
+      "kalib_unvollstaendig": "Calibration aid: an entity is missing – battery power, lowest cell, battery voltage, towers, discharge limit, “Switch in the card (helper)” and “Last complete run (helper)” are needed, and in the dialog “Battery control” state of charge and storage control mode, and in “Brakes” the flag of the calibration aid.",
+      "ausgleich_unvollstaendig": "Balancing hold: an entity is missing – cells, spread, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target, “Charge & hold” and its flag for the discharge block, in “Charge & hold” “Hold until” and in “Brakes” the flag of the calibration aid.",
       "knoepfe_unvollstaendig": "Buttons in notifications: an entity is missing – needed are the switch “Charge & hold” in the dialog “Battery control” and the helper “skip until” in “Full charge”.",
       "woche_unvollstaendig": "Weekly report: an entity is missing – needed are the memo and, in the dialog “Battery control”, battery mode and state of charge.",
       "lade_grenze_unvollstaendig": "Charge limit: an entity is missing – the PV charge limit and the battery power (charge brake section) and, in the “Battery control” dialog, the storage control mode are needed.",
-      "preisladen_unvollstaendig": "For “Observe” or “Active” the price sensor, a PV forecast or entities from the dialogs “Battery control” and “Charge & hold” are missing.",
+      "preisladen_unvollstaendig": "For “Observe only” or “Active” the price sensor, a PV forecast or entities from the dialogs “Battery control” and “Charge & hold” are missing.",
       "reserve_einheit": "Follow-down reserve: the backup reserve must be a number in %.",
-      "reserve_wr_gefahr": "Follow-down reserve: the backup reserve belongs to {wr}. “Active” is not possible there (see “Other inverters” above). “Observe” works.",
+      "reserve_wr_gefahr": "Follow-down reserve: the backup reserve belongs to {wr}. “Active” is not possible there (see “Other inverters” above). “Observe only” works.",
       "reserve_anderer_wr": "Follow-down reserve: the backup reserve does not come from fronius_modbus. For “Active”, read the warning “Other inverters” and switch on “Other inverter: warning read”.",
       "wr_host": "For SMA, Kostal or Sungrow, enter a valid address (IP address or network name).",
       "steuer_fremd": "Of 2.0's own entities, only the Kostal or SMA control entities fit here, each in its role.",
-      "steuer_trocken_aktiv": "With the Kostal or SMA control entities only “Observe only” works for now (test stage 3: 2.0 writes nothing to the inverter).",
+      "steuer_trocken_aktiv": "“Active” is not possible here. {gruende}",
+      "steuer_gemischt": "“Active” only works if storage control mode, grid charge power and grid discharge power are all three from 2.0.",
+      "beide_haekchen": "Set both ticks or neither: “2.0 may control this battery” and “Nothing else controls the battery”.",
+      "wr_steuern_nur": "2.0 can only control a Kostal or SMA with an address (dialog “Inverter”).",
       "kt_nicht_kostal": "The device test only works with a Kostal with an address (dialog “Inverter”).",
       "kt_bestaetigen": "Please confirm that you are there and that nothing else controls the battery.",
       "kt_wartezeit": "Please enter the timeout of the external control from the web portal.",
+      "kt_ui": "Please enter the version of the user interface (UI) from the web portal: at least one digit, at most 40 characters.",
       "smt_nicht_sma": "The device test only works with an SMA with an address (dialog “Inverter”).",
       "smt_bestaetigen": "Please confirm that you are there and that nothing else writes to the inverter."
     }
@@ -995,11 +1020,11 @@
   "issues": {
     "byd_fehlt": {
       "title": "byd_hvs is not set up",
-      "description": "The cards and this integration read the battery through the **byd_hvs** integration. It is not set up here, or it is disabled. Without it there is no cell data, the daily archive stays empty, and the integration cannot read the BMS log itself.\n\n**How to fix it:** install byd_hvs from the Marketplace, restart Home Assistant, then add it under Settings → Devices & services. Switch on “Aggregate modules” right there. [Guide, step 1]({l_schritt2})\n\nThis notice disappears by itself as soon as byd_hvs is set up."
+      "description": "The cards and this integration read the battery through the **byd_hvs** integration. It is not set up here, or it is disabled. Without it there is no cell data, the daily archive stays empty, and the integration cannot read the BMS log itself.\n\n**How to fix it:** install byd_hvs from the Marketplace, restart Home Assistant, then add it under Settings → Devices & services. Switch on “Aggregate cell data per module” right there. [Guide, step 1]({l_schritt2})\n\nThis notice disappears by itself as soon as byd_hvs is set up."
     },
     "module_fehlen": {
       "title": "byd_hvs: module sensors are missing",
-      "description": "byd_hvs delivers values, but no module sensors (for example `sensor.byd_tower_1_module_1`). Without them the “Battery cells” card shows no cells and the daily archive stays empty.\n\n**How to fix it:** [open byd_hvs]({l_byd}) → “Configure” → switch on **Aggregate modules** (aggregate_modules). [More in the guide]({l_hilfe})\n\nThis notice disappears by itself as soon as the sensors are there."
+      "description": "byd_hvs delivers values, but no module sensors (for example `sensor.byd_tower_1_module_1`). Without them the “Battery cells” card shows no cells and the daily archive stays empty.\n\n**How to fix it:** [open byd_hvs]({l_byd}) → “Configure” → switch on **Aggregate cell data per module** (aggregate_modules). [More in the guide]({l_hilfe})\n\nThis notice disappears by itself as soon as the sensors are there."
     },
     "balancing_aus": {
       "title": "byd_hvs: balancing sensor is disabled",
@@ -1007,7 +1032,7 @@
     },
     "adresse_fehlt": {
       "title": "Battery address is missing",
-      "description": "This integration reads the BMS log from the battery itself. For that it needs the battery's address, and its settings do not have one yet. Until then the BMS log is not read: the “BMS log” window of the card and the “BMS last calibration” sensor stay as they are.\n\n**How to fix it:** [open BYD HVS/HVM Manager]({l_eigen}) → “Configure” → enter the **Battery address** (the same as in byd_hvs; if byd_hvs is set up, it is already suggested there) → confirm the dialog.\n\nNot needed? Then set “Read BMS log every (h)” to 0 there. This notice disappears by itself as soon as the address is entered."
+      "description": "This integration reads the BMS log from the battery itself. For that it needs the battery's address, and its settings do not have one yet. Until then the BMS log is not read: the “BMS log” window of the card and the “BMS last calibration” sensor stay as they are.\n\n**How to fix it:** [open BYD HVS/HVM Manager]({l_eigen}) → “Configure” → “General” → enter the **Battery address** (the same as in byd_hvs; if byd_hvs is set up, it is already suggested there) → confirm the dialog.\n\nNot needed? Then set “Read BMS log every (h)” to “off” there. This notice disappears by itself as soon as the address is entered."
     },
     "kennzahl_verwaist": {
       "title": "Key-figure sensors no longer deliver values",
@@ -1019,19 +1044,19 @@
     },
     "push_fehlt": {
       "title": "Warning did not reach the phone",
-      "description": "The warning should have gone to {ziel}, but the service is missing, reported an error or did not answer. It is shown as a notification in Home Assistant. Choose another target under Settings → BYD HVS/HVM Manager → Cell and early warning, then check with the “Test push” button."
+      "description": "The warning should have gone to {ziel}, but the service is missing, reported an error or did not answer. It is shown as a notification in Home Assistant. Choose another target under Settings → Devices & services → BYD HVS/HVM Manager → Configure → Cell and early warning, then check with the “Test push” button."
     },
     "warn_doppelt": {
       "title": "Old warning automation is still running",
-      "description": "The cell warning or the early warning of BYD HVS/HVM Manager is set to “Active”, and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors “lowest cell voltage” or “cell spread”. If one of them is not an old cell warning, ignore this notice."
+      "description": "The cell warning or the early warning of BYD HVS/HVM Manager is set to “Active”, and these automations are still switched on: {warn_links}. Then every message arrives twice. Switch the old ones off under Settings → Automations & scenes (delete them later if you like). Nothing is changed for you; this notice disappears by itself.\n\nListed are automations from the 1.x warning blueprints and, for the cell warning, automations without a blueprint that read the sensors “Lowest cell voltage” or “Cell spread”. If one of them is not an old cell warning, ignore this notice."
     },
     "steuer_doppelt": {
       "title": "Old “Battery control” automation is still running",
-      "description": "The battery control of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Battery control” are still switched on: {steuer_links}. So that never two places switch the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The battery control of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Battery control” are still switched on: {steuer_links}. So that the inverter is never switched from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "halten_doppelt": {
       "title": "Old “Charge & hold” automation is still running",
-      "description": "Charge & hold of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge & hold” are still switched on: {halten_links}. So that never two places write the backup reserve, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "Charge & hold of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge & hold” are still switched on: {halten_links}. So that the backup reserve is never written from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "halten_ohne_steuerung": {
       "title": "Charge & hold: nobody charges from the grid",
@@ -1039,27 +1064,27 @@
     },
     "ladesperre_doppelt": {
       "title": "Old “Charge block while holding” automation is still running",
-      "description": "The charge block of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge block while holding” are still switched on: {ladesperre_links}. So that never two places switch the storage control mode, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge block of BYD HVS/HVM Manager is set to “Active”, but these automations from the 1.x blueprint “Charge block while holding” are still switched on: {ladesperre_links}. So that the storage control mode is never switched from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_bremse_doppelt": {
       "title": "Old “Charge brake” automation is still running",
-      "description": "The charge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers or the PV charge limit: {lade_bremse_links}. So that never two places limit the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers or the PV charge limit: {lade_bremse_links}. So that the inverter is never limited from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_bremse_haengt": {
       "title": "Charge brake: nobody releases the brake",
-      "description": "The charge brake has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **charge brake** to “Active”. It releases the limit by itself as soon as the cell is low enough.\n\nThis notice disappears by itself."
+      "description": "The charge brake has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set **Charge brake** to “Active”. It releases the limit by itself as soon as the cell is low enough.\n\nThis notice disappears by itself."
     },
     "entlade_bremse_doppelt": {
       "title": "Old “Discharge brake” automation is still running",
-      "description": "The discharge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {entlade_bremse_links}. So that never two places change the backup reserve, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The discharge brake of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {entlade_bremse_links}. So that the backup reserve is never changed from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "entlade_bremse_haengt": {
       "title": "Discharge brake: nobody restores the reserve",
-      "description": "The discharge brake has raised the backup reserve, but is not on “Active” now. The reserve would therefore stay raised.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **discharge brake** to “Active”. It restores the old reserve by itself.\n\nThis notice disappears by itself."
+      "description": "The discharge brake has raised the backup reserve, but is not on “Active” now. The reserve would therefore stay raised.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set **Discharge brake** to “Active”. It restores the old reserve by itself.\n\nThis notice disappears by itself."
     },
     "vollladen_doppelt": {
       "title": "Old “Full charge” automation is still running",
-      "description": "The full charge of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {vollladen_links}. So that never two places charge from the grid, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The full charge of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {vollladen_links}. So that charging from the grid is never started from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "vollladen_haengt": {
       "title": "Full charge: nobody ends it",
@@ -1135,11 +1160,11 @@
     },
     "lade_grenze_doppelt": {
       "title": "Old “Charge limit” automation is still running",
-      "description": "The charge limit of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {lade_grenze_links}. So that never two places limit the inverter, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
+      "description": "The charge limit of BYD HVS/HVM Manager is set to “Active”, but these automations still switch the same helpers: {lade_grenze_links}. So that the inverter is never limited from two places, BYD HVS/HVM Manager only observes until then. Switch the old one off under Settings → Automations & scenes (delete it later if you like). Nothing is changed for you; this notice disappears by itself."
     },
     "lade_grenze_haengt": {
       "title": "Charge limit: nobody releases the limit",
-      "description": "The charge limit has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set the **charge limit** to “Active”. It then releases the limit by itself.\n\nThis notice disappears by itself."
+      "description": "The charge limit has limited charging from PV, but is not on “Active” now. The limit would therefore stay.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open “Brakes” and set **Charge limit** to “Active”. It then releases the limit by itself.\n\nThis notice disappears by itself."
     },
     "alt2_entfernen": {
       "title": "Remove the old version “Fronius Battery Manager”",
@@ -1147,7 +1172,7 @@
         "step": {
           "confirm": {
             "title": "Remove the old version",
-            "description": "BYD HVS/HVM Manager has taken over everything. Still left: old entries {eintraege} (switched off), folder {ordner}.\n\nAfter you confirm, both are removed. Entities, history, settings and the daily archive stay with BYD HVS/HVM Manager."
+            "description": "BYD HVS/HVM Manager has taken over everything. Still left – old entries: {eintraege} (switched off), folder: {ordner}.\n\nAfter you confirm, both are removed. Entities, history, settings and the daily archive stay with BYD HVS/HVM Manager."
           }
         },
         "abort": {
@@ -1168,11 +1193,23 @@
       "kostal_netz_entladen": {
         "name": "Kostal grid discharge power (test, writes nothing)"
       },
+      "kostal_netz_laden_frei": {
+        "name": "Kostal grid charge power"
+      },
+      "kostal_netz_entladen_frei": {
+        "name": "Kostal grid discharge power"
+      },
       "sma_netz_laden": {
         "name": "SMA grid charge power (test, writes nothing)"
       },
       "sma_netz_entladen": {
         "name": "SMA grid discharge power (test, writes nothing)"
+      },
+      "sma_netz_laden_frei": {
+        "name": "SMA grid charge power"
+      },
+      "sma_netz_entladen_frei": {
+        "name": "SMA grid discharge power"
       }
     },
     "select": {
@@ -1224,8 +1261,34 @@
           "block_charging": "Block charging"
         }
       },
+      "kostal_steuermodus_frei": {
+        "name": "Kostal storage control mode",
+        "state": {
+          "auto": "Automatic",
+          "pv_charge_limit": "PV charge limit",
+          "discharge_limit": "Discharge limit",
+          "charge_and_discharge_limit": "Charge and discharge limit",
+          "charge_from_grid": "Charge from grid",
+          "discharge_to_grid": "Discharge to grid",
+          "block_discharging": "Block discharging",
+          "block_charging": "Block charging"
+        }
+      },
       "sma_steuermodus": {
         "name": "SMA storage control mode (test, writes nothing)",
+        "state": {
+          "auto": "Automatic",
+          "pv_charge_limit": "PV charge limit",
+          "discharge_limit": "Discharge limit",
+          "charge_and_discharge_limit": "Charge and discharge limit",
+          "charge_from_grid": "Charge from grid",
+          "discharge_to_grid": "Discharge to grid",
+          "block_discharging": "Block discharging",
+          "block_charging": "Block charging"
+        }
+      },
+      "sma_steuermodus_frei": {
+        "name": "SMA storage control mode",
         "state": {
           "auto": "Automatic",
           "pv_charge_limit": "PV charge limit",
@@ -1353,6 +1416,72 @@
           "abgebrochen": "Aborted"
         }
       },
+      "kostal_steuerung": {
+        "name": "Kostal control",
+        "state": {
+          "aus": "Off",
+          "bereit": "Ready",
+          "steuert": "Controlling",
+          "wartet": "Waiting",
+          "gestoert": "Fault",
+          "gesperrt": "Locked"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Mode",
+            "state": {
+              "auto": "Automatic",
+              "pv_charge_limit": "PV charge limit",
+              "discharge_limit": "Discharge limit",
+              "charge_and_discharge_limit": "Charge and discharge limit",
+              "charge_from_grid": "Charge from grid",
+              "discharge_to_grid": "Discharge to grid",
+              "block_discharging": "Block discharging",
+              "block_charging": "Block charging"
+            }
+          },
+          "leistung_w": {
+            "name": "Power (W)"
+          },
+          "seit": {
+            "name": "Since"
+          },
+          "grund": {
+            "name": "Reason"
+          },
+          "grund_code": {
+            "name": "Reason (code)"
+          },
+          "sperre": {
+            "name": "Lock",
+            "state": {
+              "bis_automatik": "Until “Automatic” is selected",
+              "bis_freigabe": "Until an administrator re-enables it"
+            }
+          },
+          "gruende": {
+            "name": "Missing for control"
+          },
+          "gruende_codes": {
+            "name": "Missing for control (codes)"
+          },
+          "erlaubt": {
+            "name": "Allowed, at most (W)"
+          },
+          "gesperrt": {
+            "name": "Locked commands"
+          },
+          "gesperrt_codes": {
+            "name": "Locked commands (codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Last written"
+          },
+          "register": {
+            "name": "Registers last written"
+          }
+        }
+      },
       "sma_geraetetest": {
         "name": "SMA device test",
         "state": {
@@ -1360,6 +1489,72 @@
           "laeuft": "Running",
           "fertig": "Finished",
           "abgebrochen": "Aborted"
+        }
+      },
+      "sma_steuerung": {
+        "name": "SMA control",
+        "state": {
+          "aus": "Off",
+          "bereit": "Ready",
+          "steuert": "Controlling",
+          "wartet": "Waiting",
+          "gestoert": "Fault",
+          "gesperrt": "Locked"
+        },
+        "state_attributes": {
+          "modus": {
+            "name": "Mode",
+            "state": {
+              "auto": "Automatic",
+              "pv_charge_limit": "PV charge limit",
+              "discharge_limit": "Discharge limit",
+              "charge_and_discharge_limit": "Charge and discharge limit",
+              "charge_from_grid": "Charge from grid",
+              "discharge_to_grid": "Discharge to grid",
+              "block_discharging": "Block discharging",
+              "block_charging": "Block charging"
+            }
+          },
+          "leistung_w": {
+            "name": "Power (W)"
+          },
+          "seit": {
+            "name": "Since"
+          },
+          "grund": {
+            "name": "Reason"
+          },
+          "grund_code": {
+            "name": "Reason (code)"
+          },
+          "sperre": {
+            "name": "Lock",
+            "state": {
+              "bis_automatik": "Until “Automatic” is selected",
+              "bis_freigabe": "Until an administrator re-enables it"
+            }
+          },
+          "gruende": {
+            "name": "Missing for control"
+          },
+          "gruende_codes": {
+            "name": "Missing for control (codes)"
+          },
+          "erlaubt": {
+            "name": "Allowed, at most (W)"
+          },
+          "gesperrt": {
+            "name": "Locked commands"
+          },
+          "gesperrt_codes": {
+            "name": "Locked commands (codes)"
+          },
+          "letztes_schreiben": {
+            "name": "Last written"
+          },
+          "register": {
+            "name": "Registers last written"
+          }
         }
       }
     },
@@ -1391,14 +1586,32 @@
       "kostal_geraetetest_start": {
         "name": "Start Kostal device test"
       },
+      "kostal_geraetetest_teil2": {
+        "name": "Start Kostal device test part 2"
+      },
       "kostal_geraetetest_stopp": {
         "name": "Abort Kostal device test"
+      },
+      "kostal_steuerung_beenden": {
+        "name": "Stop Kostal control now"
+      },
+      "kostal_steuerung_freigeben": {
+        "name": "Re-enable Kostal control"
       },
       "sma_geraetetest_start": {
         "name": "Start SMA device test"
       },
+      "sma_geraetetest_teil2": {
+        "name": "Start SMA device test part 2"
+      },
       "sma_geraetetest_stopp": {
         "name": "Abort SMA device test"
+      },
+      "sma_steuerung_beenden": {
+        "name": "Stop SMA control now"
+      },
+      "sma_steuerung_freigeben": {
+        "name": "Re-enable SMA control"
       }
     },
     "text": {
@@ -1459,8 +1672,8 @@
     "wr_typ": {
       "options": {
         "fronius": "Fronius (as before)",
-        "sma": "SMA – read-only (test)",
-        "kostal": "Kostal Plenticore – read-only (test)",
+        "sma": "SMA (test)",
+        "kostal": "Kostal Plenticore (test)",
         "sungrow": "Sungrow SH-RT/SH-RS – read-only (test)"
       }
     },
@@ -1499,6 +1712,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "The device test does not start: {gruende}"
+    },
+    "wr_steuern_abgelehnt": {
+      "message": "Not accepted: {grund}"
+    },
+    "wr_steuern_nur_admin": {
+      "message": "Only administrators can re-enable the control."
     }
   }
 }

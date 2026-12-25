@@ -15,14 +15,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .sprachen import logsprache, satz
+
 MODI = ("auto", "pv_charge_limit", "discharge_limit", "charge_and_discharge_limit", "charge_from_grid",
         "discharge_to_grid", "block_discharging", "block_charging")
 
 # Hinweise einer Vorgabe (sprachneutral) → Text
 HINWEISE = {
     "steuerung_nicht_modbus": ("der Wechselrichter würde das ignorieren, seine Batteriesteuerung steht nicht auf "
-                               "„extern über Modbus“",
-                               "the inverter would ignore it, its battery control is not set to “external via Modbus”"),
+                               "„Extern über Protokoll (Modbus TCP)“",
+                               "the inverter would ignore it, its battery control is not set to “External via protocol "
+                               "(Modbus TCP)”"),
     "grenze_fehlt": ("dafür fehlt die Grenze in Watt, nichts geschrieben", "the limit in watts is missing, nothing written"),
     "unbekannter_modus": ("unbekannter Modus, nichts geschrieben", "unknown mode, nothing written"),
     # SMA (sma_befehle)
@@ -49,20 +52,24 @@ def _zahl(x: float) -> str:
     return f"−{-n}" if n < 0 else str(n)
 
 
-def beschreiben(v: Vorgabe, name: str, einheiten: dict[int, str], de: bool = True) -> str:
-    """Logbuch-Text, z. B. „Kostal: würde 1034 = −500 W schreiben, alle 10 s neu“."""
+def beschreiben(v: Vorgabe, name: str, einheiten: dict[int, str], sprache: str | None) -> str:
+    """Logbuch-Text, z. B. „Kostal: würde 1034 = −500 W, 1038 = 5000 W, 1040 = 5000 W schreiben, alle 15 s neu“. Er hängt an
+    der Zeile „Nur beobachten – würde …“ einer Automatik: Deutsch oder Englisch, nie eine andere Sprache."""
     if v.schreiben:
         regs = ", ".join(f"{reg} = {_zahl(wert)}{' ' + einheiten[reg] if einheiten.get(reg) else ''}"
                          for reg, _typ, wert in v.schreiben)
         alle = ""
         if v.nachschreiben_s:
-            alle = f", alle {v.nachschreiben_s} s neu" if de else f", every {v.nachschreiben_s} s"
-        text = f"{name}: würde {regs} schreiben{alle}" if de else f"{name}: would write {regs}{alle}"
+            alle = satz((", alle {s} s neu", ", every {s} s"), __name__, logsprache(sprache)).format(s=v.nachschreiben_s)
+        text = satz(("{wr}: würde {regs} schreiben{alle}", "{wr}: would write {regs}{alle}"), __name__,
+                    logsprache(sprache)).format(wr=name, regs=regs, alle=alle)
     elif v.hinweis:  # geht nicht (grenze_fehlt, unbekannter_modus, SMA-Gründe): nichts geschrieben
-        text = f"{name}: würde nichts schreiben" if de else f"{name}: would write nothing"
+        text = satz(("{wr}: würde nichts schreiben", "{wr}: would write nothing"), __name__,
+                    logsprache(sprache)).format(wr=name)
     else:
-        text = (f"{name}: würde nichts mehr schreiben, der Wechselrichter regelt nach seiner Wartezeit selbst" if de
-                else f"{name}: would stop writing, the inverter takes over after its timeout")
+        text = satz(("{wr}: würde nichts mehr schreiben, der Wechselrichter regelt nach seiner Wartezeit selbst",
+                     "{wr}: would stop writing, the inverter takes over after its timeout"), __name__,
+                    logsprache(sprache)).format(wr=name)
     if v.hinweis in HINWEISE:
-        text += f" ({HINWEISE[v.hinweis][0 if de else 1]})"
+        text += f" ({satz(HINWEISE[v.hinweis], __name__, logsprache(sprache))})"
     return text

@@ -30,6 +30,7 @@ from datetime import timedelta
 import numbers
 
 from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
+from .sprachen import IM_CODE, logsprache, sprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
@@ -37,6 +38,7 @@ LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
 TEXTE = {
     "de": {
         "name": "Akku-Steuerung",
+        "modi": {AUTOMATIK: "Automatik", LADEN: "Laden aus Netz", ENTLADEN: "Entladen"},
         "wer": "Ein nicht freigegebener Benutzer",
         "gesperrt_titel": "Akku-Steuerung gesperrt",
         "gesperrt": "{wer} wollte {name} auf „{neu}“ stellen. Nur freigegebene Benutzer dürfen den Akku steuern – zurückgesetzt.",
@@ -71,6 +73,7 @@ TEXTE = {
     },
     "en": {
         "name": "Battery control",
+        "modi": {AUTOMATIK: "Automatic", LADEN: "Charge from grid", ENTLADEN: "Discharge"},
         "wer": "A user without permission",
         "gesperrt_titel": "Battery control locked",
         "gesperrt": "{wer} tried to set {name} to “{neu}”. Only approved users may control the battery – reset.",
@@ -159,8 +162,15 @@ class Grundsteuerung:
         self.r = rollen
         self.o = optionen or SteuerOptionen()
         self.e = einstellungen or SteuerEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
+        # Der Helfer kennt den Modus nur auf Deutsch. Deutsch und Englisch nennen ihn wie 1.x, die übrigen Sprachen übersetzt.
+        self.modi = {} if sprache(self.e.sprache) in IM_CODE else self.t["modi"]
         self._vorlagen = [False, False]
+
+    def _modus(self, x: dict, modus: str | None) -> str | None:
+        """So heißt der Akku-Modus im Text ``x`` (die Logbuch-Zeile nennt den Wert des Helfers)."""
+        return self.modi.get(modus, modus) if x is self.t else modus
 
     # ---- Auslöser ---------------------------------------------------------------------------------------------------
 
@@ -217,16 +227,17 @@ class Grundsteuerung:
         o = self.o
         return w.zustand(self.r.steuermodus) == {AUTOMATIK: o.auto, LADEN: o.laden, ENTLADEN: o.entladen}.get(w.zustand(self.r.modus))
 
-    def _melde(self, anlass: str, titel: str, text: str) -> Meldung:
-        return Meldung(anlass, titel, text)
+    def _melde(self, anlass: str, titel: str, text: str, log_text: str) -> Meldung:
+        """Meldung in der ganzen Sprache, dazu dasselbe fürs Logbuch. ``titel``: Schlüssel in ``TEXTE``."""
+        return Meldung(anlass, self.t[titel], text, log=(self.tl[titel], log_text))
 
     def _log(self, text: str) -> Logbuch:
-        return Logbuch(self.t["name"], text, self.r.modus)
+        return Logbuch(self.tl["name"], text, self.r.modus)
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint Schritt für Schritt
-        r, o, t = self.r, self.o, self.t
+        r, o, t, tl = self.r, self.o, self.t, self.tl
         erlaubt = self.e.erlaubt
         # Handbetrieb (ab 1.56.0, B-118): bis „Handbetrieb bis“ keine Korrektur durch Prüfung und Neustart
         hb_ts = w.attribut(r.handbetrieb, "timestamp") if r.handbetrieb else None
@@ -238,7 +249,7 @@ class Grundsteuerung:
         modus = w.zustand(r.modus)
         if gesperrt:
             # Sperre: Änderung eines nicht erlaubten Benutzers zurücknehmen
-            wer = w.person(a.user_id) or t["wer"]
+            person = w.person(a.user_id)
             eid = a.entity_id or ""
             alt_ok = a.alt is not None and a.alt not in FEHLT
             if eid.startswith("input_select."):
@@ -249,7 +260,8 @@ class Grundsteuerung:
                 yield Aufruf("select.select_option", eid, {"option": a.alt})
             elif eid.startswith("number.") and alt_ok:
                 yield Aufruf("number.set_value", eid, {"value": float(a.alt)})
-            yield self._melde("sperre", t["gesperrt_titel"], t["gesperrt"].format(wer=wer, name=a.name, neu=a.neu))
+            yield self._melde("sperre", "gesperrt_titel", *(
+                x["gesperrt"].format(wer=person or x["wer"], name=a.name, neu=self._modus(x, a.neu)) for x in (t, tl)))
         elif a.id == "modus" and modus in (LADEN, ENTLADEN):
             # Laden aus Netz / Entladen starten: Ende = jetzt + Höchstdauer
             ende = w.jetzt() + timedelta(hours=zahl(w.zustand(r.dauer), 3))
@@ -261,7 +273,7 @@ class Grundsteuerung:
                    or self._ziel_erreicht(w))):
             # Ziel erreicht, Höchstdauer abgelaufen oder (Neustart, Prüfung) inzwischen abgelaufen → Automatik
             ziel_erreicht = self._ziel_erreicht(w)
-            grund = t["grund_ziel"] if a.id == "ziel" or (a.id != "ende" and ziel_erreicht) else t["grund_dauer"]
+            grund = "grund_ziel" if a.id == "ziel" or (a.id != "ende" and ziel_erreicht) else "grund_dauer"
             war = w.zustand(r.modus)
             # ab 1.38.0 (B-038): Hält „Laden & Halten“ über die Entladesperre, gleich auf „Entladen sperren“
             sperre_direkt = (war == LADEN and self._an(w, r.halten) and self._an(w, r.merker) and not self._an(w, r.bremse)
@@ -270,9 +282,9 @@ class Grundsteuerung:
             if sperre_direkt:
                 yield from self._sperre_setzen(w)
                 if w.zustand(r.steuermodus) == o.sperren:
-                    yield self._log(t["direkt_ok"].format(opt=o.sperren))
+                    yield self._log(tl["direkt_ok"].format(opt=o.sperren))
                 else:
-                    yield self._log(t["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
+                    yield self._log(tl["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
             yield Aufruf("input_select.select_option", r.modus, {"option": AUTOMATIK})
             # ab 1.73.2 (B-175): den Steuermodus gleich hier auf „auto“, vor der Meldung. Der Abgleich nach dem Wechsel auf
             # „Automatik“ ist ein eigener Lauf und wartet, bis dieser fertig ist – so lange lüde oder entlüde der Akku weiter.
@@ -284,9 +296,9 @@ class Grundsteuerung:
                     or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not haelt())):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)
             direkt_gesperrt = sperre_direkt and w.zustand(r.steuermodus) == o.sperren and haelt()
-            text = t["ende"].format(war=war, grund=grund, soc=runden(w.zustand(r.soc), "?"),
-                                    rest=t["ende_gesperrt"] if direkt_gesperrt else t["ende_auto"])
-            yield self._melde("ende", t["ende_titel"], text)
+            yield self._melde("ende", "ende_titel", *(
+                x["ende"].format(war=self._modus(x, war), grund=x[grund], soc=runden(w.zustand(r.soc), "?"),
+                                 rest=x["ende_gesperrt"] if direkt_gesperrt else x["ende_auto"]) for x in (t, tl)))
 
         # ---- ab 1.47.0 (B-073): Stand vor dem Abgleich, für den Rückfall-Hinweis am Ende ----
         # rf_korrektur ist dieselbe Bedingung wie „korrektur“ im Abgleich (dort zusätzlich „ist“ verfügbar – das folgt hier
@@ -329,7 +341,7 @@ class Grundsteuerung:
                                 and seit is not None and gestellt is not None and gestellt > seit)
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
             if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
-                yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=ist, modus=modus))
+                yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=ist, modus=modus))
             if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt:
                 # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
                 i = 0
@@ -344,19 +356,20 @@ class Grundsteuerung:
                 if w.zustand(r.steuermodus) == soll:
                     # die Leistung schreibt ab 1.44.6 der Block „Leistung“ unten (mit Kontrolle und Wiederholung)
                     if korrektur:
-                        text = t["korrektur"].format(ist=ist, modus=modus, soll=soll)
-                        yield self._log(text)
-                        yield self._melde("korrektur", t["korrektur_titel"], text)
+                        text, log_text = (x["korrektur"].format(ist=ist, modus=self._modus(x, modus), soll=soll) for x in (t, tl))
+                        yield self._log(log_text)
+                        yield self._melde("korrektur", "korrektur_titel", text, log_text)
                     if modus == AUTOMATIK:
                         yield Pause(3)
                         if self.e.skript:
                             yield Aufruf(self.e.skript)
                 else:
-                    text = t["fehler"].format(soll=soll, ist=w.zustand(r.steuermodus), modus=modus)
-                    yield self._log(text)
+                    text, log_text = (x["fehler"].format(soll=soll, ist=w.zustand(r.steuermodus), modus=self._modus(x, modus))
+                                      for x in (t, tl))
+                    yield self._log(log_text)
                     # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
                     if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
-                        yield self._melde("fehler", t["fehler_titel"], text)
+                        yield self._melde("fehler", "fehler_titel", text, log_text)
 
         # B-073: Hat die Korrektur gegriffen? Nur dann gilt ein Wechsel zurück auf den alten Wert unten als Rückfall – sonst
         # (alle Versuche gescheitert) bleibt es bei der Warnung „ließ sich nicht stellen“
@@ -370,16 +383,17 @@ class Grundsteuerung:
             rest = 60 - (w.jetzt().timestamp() - rf_start)
             yield Warte(lambda: w.zustand(r.steuermodus) != rf_soll or w.zustand(r.modus) != rf_modus, int(round(max(rest, 1))))
             if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:
-                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)
-                yield self._log(text)
+                text, log_text = (x["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=self._modus(x, rf_modus))
+                                  for x in (t, tl))
+                yield self._log(log_text)
                 # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
                 if rf_melden:
-                    yield self._melde("fehler", t["fehler_titel"], text)
+                    yield self._melde("fehler", "fehler_titel", text, log_text)
 
     def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool, hand: bool = False) -> Lauf:
         """Nach Moduswechsel und geänderter Leistung immer; bei Prüfung und Start nur, wenn sie sichtbar nicht passt (0 W
         oder mehr als eingestellt). Weniger bleibt (Sanftes Netzladen, Lastspitzen). Nur wenn der Steuermodus passt."""
-        r, o, t = self.r, self.o, self.t
+        r, o, t, tl = self.r, self.o, self.t, self.tl
         l_modus = w.zustand(r.modus)
         l_ent = r.netz_laden if l_modus == LADEN else r.netz_entladen if l_modus == ENTLADEN else ""
         l_steuer = o.laden if l_modus == LADEN else o.entladen if l_modus == ENTLADEN else ""
@@ -415,17 +429,19 @@ class Grundsteuerung:
             if ok() or i >= 3:
                 break
         l_ok = ok()
-        art = t["art_laden"] if l_modus == LADEN else t["art_entladen"]
+        art = "art_laden" if l_modus == LADEN else "art_entladen"
         if l_ok and l_korrektur and not l_frisch and l_ist is not None:
-            text = t["l_korrektur"].format(art=art, ist=runden(l_ist), soll=l_soll)
-            yield self._log(text)
-            yield self._melde("korrektur", t["korrektur_titel"], text)
+            text, log_text = (x["l_korrektur"].format(art=x[art], ist=runden(l_ist), soll=l_soll) for x in (t, tl))
+            yield self._log(log_text)
+            yield self._melde("korrektur", "korrektur_titel", text, log_text)
         if not l_ok:
-            text = t["l_fehler"].format(art=art, soll=l_soll, jetzt=w.zustand(l_ent), modus=l_modus)
-            yield self._log(text)
+            text, log_text = (x["l_fehler"].format(art=x[art], soll=l_soll, jetzt=w.zustand(l_ent),
+                                                   modus=self._modus(x, l_modus))
+                              for x in (t, tl))
+            yield self._log(log_text)
             # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
             if a.id != "pruefung" or w.jetzt().minute % 30 < 5:
-                yield self._melde("fehler", t["fehler_titel"], text)
+                yield self._melde("fehler", "fehler_titel", text, log_text)
 
     def _sperre_setzen(self, w: Welt) -> Lauf:
         """Bis zu 3 Versuche „Entladen sperren“; Schluss, sobald Laden & Halten endet."""

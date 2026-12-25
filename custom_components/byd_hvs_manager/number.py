@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_POLL, POLL_MAX, POLL_MIN
-from .entity import device_info
+from .entity import IdMixin, device_info
 from .uebersetzer import TrockeneLeistung
 
 
@@ -22,7 +22,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                             if r in wr.art.steuer_rollen])
 
 
-class PollNumber(NumberEntity):
+class PollNumber(IdMixin, NumberEntity):
     """0 = aus (Intervall von byd_hvs), sonst Abstand in Sekunden, in dem byd_hvs angestoßen wird."""
 
     _attr_has_entity_name = True

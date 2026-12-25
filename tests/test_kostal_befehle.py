@@ -4,7 +4,8 @@
 
 Prüft: jeder der acht Modi gibt die richtigen Register und Vorzeichen (minus = laden), nur Register aus ``ERLAUBT``,
 „auto“ = nichts schreiben, fehlende Grenze = nichts (nie 0), unbekannter Modus = nichts, Hinweis bei 1080 ≠ 2, Text fürs
-Logbuch auf Deutsch und Englisch. ``FBM_KOMPONENTE`` zeigt auf eine andere Kopie (Fehlerprobe).
+Logbuch auf Deutsch und Englisch, Takt und offene Grenzen wie beim Steuern. ``FBM_KOMPONENTE`` zeigt auf eine andere Kopie
+(Fehlerprobe).
 """
 
 from __future__ import annotations
@@ -23,11 +24,14 @@ if "fbm" not in sys.modules:
     _pkg.__path__ = [str(_ORDNER)]
     sys.modules["fbm"] = _pkg
 KB = importlib.import_module("fbm.kostal_befehle")
+SK = importlib.import_module("fbm.steuern_kern")
 WB = importlib.import_module("fbm.wr_befehle")
 
 W = {"netz_laden": 500, "netz_entladen": 700}
 PROBE_EXTERN = {"werte": {"steuerung": 2}}
 PROBE_INTERN = {"werte": {"steuerung": 0}}
+# die Lese-Probe kennt auch beide Grenzen, der Ladestand mit Kommastelle bestätigt die Wortfolge
+GELESEN = {"steuerung": 2, "soc": 57, "soc_genau": 57.3, "lade_max_w": 6900.4, "entlade_max_w": 6500.0}
 
 
 class KostalBefehle(unittest.TestCase):
@@ -37,12 +41,35 @@ class KostalBefehle(unittest.TestCase):
     def test_netz_laden_entladen(self):
         v = self.b("charge_from_grid")
         self.assertEqual(v.schreiben, [(1034, "f32", -500.0)])  # minus = laden
-        self.assertEqual((v.nachschreiben_s, v.hinweis), (10, None))
+        self.assertEqual((v.nachschreiben_s, v.hinweis), (15, None))
         self.assertEqual(self.b("discharge_to_grid").schreiben, [(1034, "f32", 700.0)])
 
     def test_sperren(self):
         self.assertEqual(self.b("block_charging").schreiben, [(1038, "f32", 0.0)])
         self.assertEqual(self.b("block_discharging").schreiben, [(1040, "f32", 0.0)])
+
+    def test_takt_wie_beim_steuern(self):
+        self.assertEqual(self.b("charge_from_grid").nachschreiben_s, SK.WERTE_KOSTAL.schreiben_s)
+
+    def test_grenzen_offen_mitgeschrieben(self):
+        """Wie beim Steuern (``test_texte_wechselrichter``): Zum Sollwert gehören immer beide Grenzen, bei einer Sperre die
+        andere."""
+        probe = {"werte": GELESEN}
+        lade, entlade = (1038, "f32", 6900.0), (1040, "f32", 6500.0)
+        soll = {"charge_from_grid": [(1034, "f32", -500.0), lade, entlade], "block_charging": [(1038, "f32", 0.0), entlade],
+                "discharge_to_grid": [(1034, "f32", 700.0), lade, entlade], "block_discharging": [lade, (1040, "f32", 0.0)]}
+        for modus, liste in soll.items():
+            self.assertEqual(self.b(modus, probe=probe).schreiben, liste, modus)
+        self.assertEqual(self.b("auto", probe=probe), WB.Vorgabe([], None, None))
+        self.assertEqual(self.b("pv_charge_limit", {"pv_grenze": 1500}, probe).schreiben, [(1038, "f32", 1500.0)])
+
+    def test_grenzen_unbekannt(self):
+        """Was die Probe nicht sicher weiß, steht nicht im Text."""
+        nur = [(1034, "f32", -500.0)]
+        for aenderung in ({"soc_genau": 12.0}, {"soc_genau": None}, {"lade_max_w": 0.0}, {"entlade_max_w": None},
+                          {"lade_max_w": float("nan")}, {"entlade_max_w": float("inf")}, {"lade_max_w": -1.0}):
+            v = self.b("charge_from_grid", probe={"werte": {**GELESEN, **aenderung}})
+            self.assertEqual((v.schreiben, v.nachschreiben_s), (nur, 15), aenderung)
 
     def test_grenzen(self):
         g = {"pv_grenze": 1500, "entladegrenze": 2000}
@@ -83,17 +110,20 @@ class KostalBefehle(unittest.TestCase):
         self.assertIsNone(self.b("charge_from_grid", probe={"werte": {}}).hinweis)  # 1080 nicht lesbar: kein Hinweis
 
     def test_text(self):
-        t = lambda v, de=True: WB.beschreiben(v, "Kostal", KB.EINHEITEN, de)  # noqa: E731
-        self.assertEqual(t(self.b("charge_from_grid")), "Kostal: würde 1034 = −500 W schreiben, alle 10 s neu")
-        self.assertEqual(t(self.b("charge_from_grid"), False), "Kostal: would write 1034 = −500 W, every 10 s")
-        self.assertEqual(t(self.b("discharge_to_grid")), "Kostal: würde 1034 = 700 W schreiben, alle 10 s neu")
-        self.assertEqual(t(self.b("charge_from_grid", {})), "Kostal: würde 1034 = 0 W schreiben, alle 10 s neu")
+        t = lambda v, sp="de": WB.beschreiben(v, "Kostal", KB.EINHEITEN, sp)  # noqa: E731
+        self.assertEqual(t(self.b("charge_from_grid")), "Kostal: würde 1034 = −500 W schreiben, alle 15 s neu")
+        self.assertEqual(t(self.b("charge_from_grid"), "en"), "Kostal: would write 1034 = −500 W, every 15 s")
+        v = self.b("charge_from_grid", probe={"werte": GELESEN})
+        self.assertEqual(t(v), "Kostal: würde 1034 = −500 W, 1038 = 6900 W, 1040 = 6500 W schreiben, alle 15 s neu")
+        self.assertEqual(t(v, "en"), "Kostal: would write 1034 = −500 W, 1038 = 6900 W, 1040 = 6500 W, every 15 s")
+        self.assertEqual(t(self.b("discharge_to_grid")), "Kostal: würde 1034 = 700 W schreiben, alle 15 s neu")
+        self.assertEqual(t(self.b("charge_from_grid", {})), "Kostal: würde 1034 = 0 W schreiben, alle 15 s neu")
         self.assertEqual(t(self.b("auto")),
                          "Kostal: würde nichts mehr schreiben, der Wechselrichter regelt nach seiner Wartezeit selbst")
-        self.assertIn("„extern über Modbus“", t(self.b("charge_from_grid", probe=PROBE_INTERN)))
+        self.assertIn("„Extern über Protokoll (Modbus TCP)“", t(self.b("charge_from_grid", probe=PROBE_INTERN)))
         self.assertEqual(t(self.b("pv_charge_limit", {})),
                          "Kostal: würde nichts schreiben (dafür fehlt die Grenze in Watt, nichts geschrieben)")
-        self.assertIn("would stop writing", t(self.b("auto"), False))
+        self.assertIn("would stop writing", t(self.b("auto"), "en"))
 
 
 if __name__ == "__main__":

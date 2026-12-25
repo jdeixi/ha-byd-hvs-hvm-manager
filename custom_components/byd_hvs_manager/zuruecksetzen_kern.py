@@ -24,6 +24,8 @@ import json
 import re
 from typing import Any, Callable
 
+from .sprachen import texte
+
 AKTIV, AUS = "Aktiv", "Aus"
 AUTOMATIK = "Automatik"
 MODI_LAUFEN = ("Laden aus Netz", "Entladen")
@@ -49,7 +51,7 @@ NAMEN = {
            "charge_cap": "Lade-Grenze", "dis": "Entlade-Bremse", "lock": "Sperre von Laden & Halten",
            "vorher": "Notstromreserve von Laden & Halten", "inv": "Wechselrichter"},
     "en": {"charge": "Battery mode “{modus}”", "hold": "Charge & hold", "zp": "Schedule", "full": "Full charge",
-           "res": "Follow reserve", "gr": "Gentle grid charging", "cal": "Calibration aid", "peaks": "Peak shaving",
+           "res": "Follow-down reserve", "gr": "Gentle grid charging", "cal": "Calibration aid", "peaks": "Cap peaks",
            "feed_in": "Feed-in", "winter": "Winter care", "balance": "Balancing hold",
            "eig": "Self-consumption manual", "preis": "Grid charging by price", "brk": "Charge brake",
            "charge_cap": "Charge limit", "dis": "Discharge brake", "lock": "Lock of charge & hold",
@@ -212,12 +214,12 @@ def offen(z: Zustand, r: Rollen) -> tuple[list[str], list[str]]:
 
 
 def name(k: str, sprache: str, modus: str | None = None) -> str:
-    n = NAMEN["de" if sprache == "de" else "en"]
+    n = texte(NAMEN, __name__, sprache)
     return n[k].format(modus=modus or "") if k in n else k
 
 
 def liste(keys: list[str], sprache: str, modus: str | None = None) -> str:
-    return ", ".join(name(k, sprache, modus) for k in keys) or TEXTE["de" if sprache == "de" else "en"]["nichts"]
+    return ", ".join(name(k, sprache, modus) for k in keys) or texte(TEXTE, __name__, sprache)["nichts"]
 
 
 @dataclass

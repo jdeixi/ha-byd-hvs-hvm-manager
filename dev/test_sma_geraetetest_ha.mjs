@@ -82,8 +82,10 @@ if (TEIL.includes("dialog")) {
   check("ohne Häkchen: keine Knöpfe, kein Sensor", !(await id("sma_geraetetest_start")) && !(await id("sma_geraetetest")));
   const f = await dialog("sma_geraetetest");
   const vor = Object.fromEntries((f.data_schema || []).map((x) => [x.name, x.default]));
-  check("Dialog: ab Werk alles aus, Rückfall 300 s, Schritt 120 s", J(vor) === J({ smt_erlaubt: false, smt_bestaetigt: false, smt_netzladen: false,
-    smt_entladen: false, smt_rueckfall: 300, smt_schritt: 120 }), J(vor));
+  const sortiert = (o) => J(Object.entries(o).sort());
+  check("Dialog: ab Werk alles aus, Rückfall 300 s, Schritt 120 s", sortiert(vor) === sortiert({
+    smt_erlaubt: false, smt_bestaetigt: false, smt_netzladen: false, smt_entladen: false, smt_hoch: false,
+    smt_rueckfall: 300, smt_schritt: 120 }), J(vor));
   r = await dialog("sma_geraetetest", { ...SMT, smt_bestaetigt: false });
   check("Dialog: ohne Bestätigung abgelehnt", r.type === "form" && r.errors?.smt_bestaetigt === "smt_bestaetigen", J(r.errors));
   r = await dialog("sma_geraetetest", { ...SMT, smt_rueckfall: 20 });
@@ -127,6 +129,22 @@ async function still(name) { // danach darf nichts mehr geschrieben werden (auch
   await sleep(25000);
   const n2 = await nachbau();
   check(`${name}: danach nichts mehr geschrieben`, n2.schreiben === n.schreiben, `${n.schreiben} → ${n2.schreiben}`);
+}
+const WARTET = /ab \d\d:\d\d Uhr neu starten|start again from \d\d:\d\d/;
+/** Kam der Rückweg nicht an oder bricht Schritt 1 ab, hält der Wechselrichter vielleicht noch den Befehl: So lange (60 s
+ * Rückfallzeit, oder was der Teil „lauf“ länger gemessen hat, + 60 s) startet kein neuer Lauf. Danach wieder. */
+async function nachlauf(name) {
+  let x = await starten();
+  check(`${name}: neuer Start abgelehnt, mit der Uhrzeit, ab der es geht`, x && WARTET.test(grund(x)),
+    x ? grund(x) : "nicht abgelehnt");
+  const t = Date.now();
+  while (x && WARTET.test(grund(x)) && Date.now() - t < 240000) { await sleep(10000); x = await starten(); }
+  check("… danach nicht mehr", !x || !WARTET.test(grund(x)),
+    `nach ${Math.round((Date.now() - t) / 1000)} s ${x ? grund(x) : ""}`);
+  if (!x) { // er läuft: im Vorlauf wieder abbrechen
+    await dienst("button", "press", { entity_id: STOPP });
+    await ende(30000);
+  }
 }
 
 if (TEIL.includes("dialog")) {
@@ -215,13 +233,15 @@ if (TEIL.includes("frueh")) {
   check("… kein Rückweg, nur „Automatik offen“ geschrieben", p.rueckweg === "gesperrt" && J(n.geschrieben_werte.slice(-6)) === J(OFFEN) &&
     n.geschrieben_werte.length === 6 * OFFEN.length / 2, `${p.rueckweg} ${saetze(n)}`);
   await still("offene Grenze wirkt als 0");
+  await nachlauf("offene Grenze wirkt als 0");
   // „offen“ wird abgelehnt
   await lauf({ ablehnen_ab: FREI });
   s = await ende(120000);
   n = await nachbau(); p = letzter(s);
   check("offene Grenze abgelehnt: abgebrochen, Register genannt, kein Rückweg", s?.state === "abgebrochen" && p.grund === "schreiben_abgelehnt" &&
-    /^40795: Ausnahme 3/.test(p.info) && p.rueckweg === "nicht_noetig" && n.schreiben === 4 && n.geschrieben_werte.length === 3, `${J(p)} ${n.schreiben}`);
+    /^40795: Modbus 3/.test(p.info) && p.rueckweg === "nicht_noetig" && n.schreiben === 4 && n.geschrieben_werte.length === 3, `${J(p)} ${n.schreiben}`);
   await still("offene Grenze abgelehnt");
+  await nachlauf("offene Grenze abgelehnt");
   // Knopf in Schritt 1
   await lauf();
   await inSatz(1);
@@ -229,6 +249,7 @@ if (TEIL.includes("frueh")) {
   s = await ende(30000);
   n = await nachbau(); p = letzter(s);
   check("Knopf in Schritt 1: abgebrochen, kein Rückweg nötig", s?.state === "abgebrochen" && p.grund === "knopf" && p.rueckweg === "nicht_noetig", `${J(p)} ${saetze(n)}`);
+  await nachlauf("Knopf in Schritt 1");  // niemand hat belegt, dass „Automatik offen“ hier nichts sperrt
   // Knopf in Schritt 2: genau einmal zurück
   await lauf();
   await inSchritt(2);
@@ -257,7 +278,8 @@ if (TEIL.includes("frueh")) {
   check("Wechselrichter lehnt 1438 plötzlich ab: Abbruch, Rückweg hört beim ersten Nein auf", p.grund === "schreiben_abgelehnt" && p.rueckweg === "abgelehnt" &&
     /^41259/.test(p.rueckweg_info) && n.schreiben - n.geschrieben_werte.length === 2, `${J(p)} ${n.schreiben - n.geschrieben_werte.length}`);
   await still("Rückweg abgelehnt");
-  // Verbindung hängt
+  await nachlauf("Rückweg abgelehnt");
+  // Verbindung hängt. Die Läufe davor haben belegt, dass „Automatik offen“ hier nichts sperrt: Der nächste startet gleich
   await lauf({ stumm_nach: 2 });
   s = await ende(180000); p = letzter(s);
   check("Verbindung hängt in Schritt 1: abgebrochen „lesefehler“", p.grund === "lesefehler" && p.rueckweg === "nicht_noetig", J(p));
@@ -297,7 +319,7 @@ if (TEIL.includes("spaet")) {
   await lauf({ ablehnen: { 41259: [2290] } });
   s = await ende(400000);
   let n = await nachbau(), p = letzter(s);
-  check("2290 abgelehnt: abgebrochen in „Entladen“, einmal „Automatik offen“", s?.state === "abgebrochen" && p.schritt === "entladen" && /^41259: Ausnahme 3/.test(p.info) &&
+  check("2290 abgelehnt: abgebrochen in „Entladen“, einmal „Automatik offen“", s?.state === "abgebrochen" && p.schritt === "entladen" && /^41259: Modbus 3/.test(p.info) &&
     p.rueckweg === "geschrieben" && J(n.geschrieben_werte.slice(-6)) === J(OFFEN), J(p));
   check("… vor 2290 stand schon die Grenze 500 W, nie mehr erzwungen", n.zwang_max_w === 500, `${n.zwang_max_w} W`);
   await still("2290 abgelehnt");

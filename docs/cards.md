@@ -2,10 +2,8 @@
 
 Part of the [guide](guide.md) · Deutsch: [karten.md](karten.md)
 
-All cards come with the integration. They speak twelve languages and use the one set in Home Assistant.
-Only the [energy flow](#energy-flow), the cards [consumers, base load and
-irradiance](#consumers-base-load-and-irradiance) and the [Neo 3](#neo-3-new-and-classic) view are limited to German and
-English.
+All cards come with the integration. They speak [twelve languages](guide.md#languages) and use the one set in Home
+Assistant. The data import only speaks German and English.
 
 **Contents**
 
@@ -66,7 +64,7 @@ In the energy dashboard it pays to:
 
 ![Energy flow at night](bilder/en/59-energy-flow-night.png)
 
-The card switches nothing on its own and speaks German and English.
+The card switches nothing on its own.
 
 ### Neo2 or Neo3
 
@@ -413,8 +411,8 @@ bright days in the last two weeks, "too little" means:
 - Or it was below 90 % on average, and the last full month or the current one brought more than 10 % less than in the
   previous year.
 
-If there were fewer bright days, only the last full month counts. "Too little" then means: more than 10 % less than in the
-previous year.
+If there were fewer bright days, only the last full month counts. The verdict "too little" then means: more than 10 %
+less than in the previous year.
 
 A day is bright from 1 kWh/m² of irradiance. You can [change](#configure-consumers-base-load-and-irradiance) this limit and
 the 60 %. In the first year there is no previous year to compare with, then it says "no verdict".
@@ -429,7 +427,7 @@ anywhere. "Hide" removes them on this device. "New" and "Classic" do not show th
 
 <img src="bilder/en/74-neo3-phone.png" width="720" alt="Battery, control and irradiance in Neo 3 on the phone">
 
-- **Languages:** German and English only. In any other language the three tabs are in English.
+- **Languages:** the same [twelve](guide.md#languages) as the other cards.
 - **Devices:** Neo 3 has been checked in Chrome on a computer, also at phone width. An earlier version ran on an iPad. It
   has not been checked specifically on real phones, in the apps and on wall displays yet. If something does not fit there,
   switch back to "New".
@@ -558,8 +556,7 @@ For the **PV cards**:
 | Heatmap | `string_names: [South, West]` | names of your own |
 | Solar outlook | `appliances` | appliances of your own: `[{ name: Washing machine, power_w: 750, duration_h: 1 }]` |
 
-In every card `language: en` fixes the language. Translations other than German and English are machine-made. The data
-import only speaks German and English.
+In every card `language: en` fixes the [language](guide.md#languages).
 
 ## Configure the energy flow
 

@@ -622,12 +622,17 @@ WR_LESEN_TYPEN = (WR_TYP_SMA, WR_TYP_KOSTAL, WR_TYP_SUNGROW)  # nur lesen, mit A
 WR_VORGABEN = {WR_TYP_SMA: (502, 3), WR_TYP_KOSTAL: (1502, 71), WR_TYP_SUNGROW: (502, 1)}  # Port, Gerät (Unit-ID)
 WR_PORT_DEFAULT, WR_GERAET_DEFAULT = WR_VORGABEN[WR_TYP_SMA]
 WR_TAKT_S = 30  # laufendes Lesen
+# Zufallszahl für „dieser Wechselrichter an dieser Adresse“, neu bei jeder Änderung im Dialog „Wechselrichter“. Nur damit
+# erkennt der Speicher der Gerätetests einen anderen Wechselrichter, ohne die Adresse zu kennen (testergebnisse.py).
+CONF_WR_ANLAGE = "wr_anlage"
 # Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): Dialog „Kostal-Gerätetest“, nur mit Kostal und Adresse. Ohne beide
 # Häkchen und Wartezeit legt 2.0 weder Knöpfe noch Sensor an und schreibt nie (geraetetest.py, kostal_schreiben.py).
 CONF_KT_ERLAUBT, CONF_KT_BESTAETIGT, CONF_KT_NETZLADEN = "kt_erlaubt", "kt_bestaetigt", "kt_netzladen"
 CONF_KT_WARTEZEIT, CONF_KT_SCHRITT = "kt_wartezeit", "kt_schritt"
+CONF_KT_UI, CONF_KT_HOCH = "kt_ui", "kt_hoch"  # Version der Oberfläche (Web-Portal); Netzladen 1500/3000 W in Teil 2
 # SMA-Gerätetest (Stufe 4 des Testplans): Dialog „SMA-Gerätetest“, nur mit SMA und Adresse. Ohne beide Häkchen legt 2.0 weder
 # Knöpfe noch Sensor an und schreibt nie (geraetetest_sma.py, sma_schreiben.py).
 CONF_SMT_ERLAUBT, CONF_SMT_BESTAETIGT = "smt_erlaubt", "smt_bestaetigt"
 CONF_SMT_NETZLADEN, CONF_SMT_ENTLADEN = "smt_netzladen", "smt_entladen"
 CONF_SMT_RUECKFALL, CONF_SMT_SCHRITT = "smt_rueckfall", "smt_schritt"
+CONF_SMT_HOCH = "smt_hoch"  # Netzladen mit 1500/3000 W in Teil 2

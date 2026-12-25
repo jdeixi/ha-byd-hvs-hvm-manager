@@ -2,15 +2,15 @@
 
   python3 dev/test_aufraeumen_tabelle.py
 """
-import importlib.util
+import importlib
 from pathlib import Path
 import sys
+import types
 
 P = Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager" / "aufraeumen.py"
-spec = importlib.util.spec_from_file_location("aufraeumen", P)
-A = importlib.util.module_from_spec(spec)
-sys.modules["aufraeumen"] = A  # dataclasses sucht das Modul dort
-spec.loader.exec_module(A)
+sys.modules["fbm"] = types.ModuleType("fbm")  # die Integration ohne ihr __init__ (das Home Assistant braucht)
+sys.modules["fbm"].__path__ = [str(P.parent)]
+A = importlib.import_module("fbm.aufraeumen")
 
 ok = fehler = 0
 

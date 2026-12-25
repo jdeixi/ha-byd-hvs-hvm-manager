@@ -22,6 +22,8 @@ import threading
 import time
 from typing import Any
 
+from .meldetexte import Meldetext
+
 WARTEN_S = 300  # höchstens so lange auf eine Abfrage warten (große Datenbank, Recorder beschäftigt)
 
 Ausfuehren = Callable[[str, dict[str, Any]], Sequence[Sequence[Any]]]
@@ -98,7 +100,7 @@ def fuer_recorder(hass: Any, stop: threading.Event, warten_s: float = WARTEN_S) 
             from homeassistant.helpers.recorder import get_instance, session_scope  # noqa: PLC0415 – nur in HA
             from sqlalchemy import text  # noqa: PLC0415 – kommt mit dem Recorder
         except ImportError as err:
-            raise LeseFehler(f"Recorder nicht verfügbar ({err})") from err
+            raise LeseFehler(Meldetext("recorder_fehlt", fehler=str(err))) from err
 
         def abfrage() -> list[tuple]:  # im Datenbank-Executor des Recorders
             with session_scope(hass=hass, read_only=True) as sitzung:
@@ -108,13 +110,13 @@ def fuer_recorder(hass: Any, stop: threading.Event, warten_s: float = WARTEN_S) 
             return await get_instance(hass).async_add_executor_job(abfrage)
 
         if stop.is_set():
-            raise LeseFehler("abgebrochen (Integration entladen oder Home Assistant fährt herunter)")
+            raise LeseFehler(Meldetext("abgebrochen"))
         coro = auftrag()
         try:
             fut = asyncio.run_coroutine_threadsafe(coro, hass.loop)
         except RuntimeError as err:  # Ereignisschleife zu
             coro.close()
-            raise LeseFehler(f"Home Assistant nimmt keine Aufträge mehr an ({err})") from err
+            raise LeseFehler(Meldetext("db_ha_zu", fehler=str(err))) from err
         ende = time.monotonic() + warten_s
         while not fut.done():
             concurrent.futures.wait([fut], timeout=1)
@@ -122,16 +124,16 @@ def fuer_recorder(hass: Any, stop: threading.Event, warten_s: float = WARTEN_S) 
                 break
             if stop.is_set():
                 fut.cancel()
-                raise LeseFehler("abgebrochen (Integration entladen oder Home Assistant fährt herunter)")
+                raise LeseFehler(Meldetext("abgebrochen"))
             if time.monotonic() > ende:
                 fut.cancel()
-                raise LeseFehler(f"Datenbank antwortet nicht (über {int(warten_s)} s)")
+                raise LeseFehler(Meldetext("db_stumm", n=int(warten_s)))
         try:
             return fut.result()
         except LeseFehler:
             raise
         except concurrent.futures.CancelledError as err:
-            raise LeseFehler("Abfrage abgebrochen") from err
+            raise LeseFehler(Meldetext("db_abgebrochen")) from err
         except Exception as err:  # noqa: BLE001 – SQLAlchemy, Recorder nicht bereit … → ein Fehler für archiv_core
             raise LeseFehler(f"{type(err).__name__}: {err}") from err
 

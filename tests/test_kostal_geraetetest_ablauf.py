@@ -116,7 +116,7 @@ class Abgerissen(unittest.TestCase):
         self.assertEqual((letzter["ergebnis"], letzter["grund"]), (KG.ABGEBROCHEN, "lesefehler"))
         self.assertEqual(letzter["rueckweg_fehler"], "IncompleteReadError")
         self.assertNotIn("rueckweg", letzter)
-        self.assertIn("Rückweg nicht geschrieben – der Kostal übernimmt nach seiner Wartezeit", LOGBUCH[-1])
+        self.assertIn("Rückweg nicht ganz geschrieben. Der Wechselrichter sollte nach seiner Wartezeit", LOGBUCH[-1])
 
     def test_knopf_und_rueckweg_abgerissen_mit_eintrag(self):
         async def stopp(gt, nb):

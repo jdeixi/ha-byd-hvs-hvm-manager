@@ -49,9 +49,10 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
 
-from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte, sprache
+from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
 from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 from .push import FRIST_LAUF_S, async_push
+from .sprachen import logsprache, satz
 
 _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
@@ -233,6 +234,7 @@ class Treiber:
 
     NAME = "Akku-Steuerung"  # für das Protokoll
     MELDUNG = "akku_steuerung"  # Kennung der Meldung in der Seitenleiste; Fehler: …_fehler
+    WR_FREI = False  # darf dieser Ablauf Kostal/SMA steuern, sobald 2.0 dort freigegeben ist (wr_steuern)?
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund) -> None:
         self.hass = hass
@@ -322,7 +324,9 @@ class Treiber:
 
     def _trocken(self) -> bool:
         """Arbeitet dieser Treiber mit einer trockenen Steuer-Entität (Rolle oder beobachtet)? Nur dann bleibt er bei
-        „Nur beobachten“ – Treiber ohne sie (Wochenbericht, Knöpfe …) laufen wie eingestellt."""
+        „Nur beobachten“ – Treiber ohne sie (Wochenbericht, Knöpfe …) laufen wie eingestellt. Für die Akku-Steuerung
+        (``WR_FREI``) sind sie nicht mehr trocken, sobald 2.0 diesen Wechselrichter steuern darf und alle drei Rollen auf
+        ihn zeigen; für alle anderen bleiben sie es."""
         wr = self._wr()
         if wr is None or self.kern is None:
             return False
@@ -331,7 +335,11 @@ class Treiber:
             return False
         r = getattr(self.kern, "r", None)
         rollen = ({getattr(r, f.name, None) for f in fields(r)} if r is not None and is_dataclass(r) else set())
-        return bool(trockene & (set(self.beobachtet) | rollen))
+        if not trockene & (set(self.beobachtet) | rollen):
+            return False
+        return not (self.WR_FREI and getattr(getattr(wr, "steuern", None), "frei", False) is True
+                    and {k: getattr(r, k, None) for k in ("steuermodus", "netz_laden", "netz_entladen")}
+                    == wr.steuer_entitaeten())
 
     def sieht_schatten(self) -> bool:
         return self.kern is not None and self.wirksam() != STUFE_AKTIV
@@ -590,17 +598,18 @@ class Treiber:
         task.add_done_callback(fertig)
 
     def _wuerde(self, s: Aufruf) -> str:
-        de = sprache(self.hass.config.language) == "de"
+        sp = logsprache(self.hass.config.language)  # Logbuch: Deutsch oder Englisch, nie die ganze Sprache
         name = self._name(s.entity_id) if s.entity_id else s.dienst
         wert = s.daten.get("option", s.daten.get("value"))
         if s.dienst == "input_datetime.set_datetime":
             wert = dt_util.as_local(dt_util.utc_from_timestamp(float(s.daten["timestamp"]))).strftime("%d.%m. %H:%M:%S")
         elif s.dienst in ("input_boolean.turn_on", "input_boolean.turn_off"):
-            wert = ("an" if de else "on") if s.dienst.endswith("_on") else ("aus" if de else "off")
+            wert = satz(("an", "on") if s.dienst.endswith("_on") else ("aus", "off"), __name__, sp)
         if s.dienst.startswith("script."):
-            return f"Nur beobachten – würde {name} ausführen" if de else f"Observe only – would run {name}"
-        text = (f"Nur beobachten – würde {name} auf „{wert}“ stellen" if de
-                else f"Observe only – would set {name} to “{wert}”")
+            return satz(("Nur beobachten – würde {name} ausführen", "Observe only – would run {name}"),
+                        __name__, sp).format(name=name)
+        text = satz(("Nur beobachten – würde {name} auf „{wert}“ stellen", "Observe only – would set {name} to “{wert}”"),
+                    __name__, sp).format(name=name, wert=wert)
         # Übersetzer (Kostal/SMA, Stufe 3): was er an den Wechselrichter schreiben würde – aus der Sicht dieses Treibers
         if (wr := self._wr()) is not None and (u := wr.uebersetzen(s.entity_id, s.daten, self.welt.zustand)):
             text += f" – {u}"
@@ -634,10 +643,11 @@ class Treiber:
 
     async def _melde(self, m: Meldung) -> None:
         if self.wirksam() != STUFE_AKTIV:
-            de = sprache(self.hass.config.language) == "de"
             name, ent = self._log_ziel()
-            self._log(name, (f"Nur beobachten – würde melden: {m.titel}: {m.text}" if de
-                             else f"Observe only – would notify: {m.titel}: {m.text}"), ent)
+            titel, text = m.log or (m.titel, m.text)  # die Meldung in der Sprache des Logbuchs
+            zeile = satz(("Nur beobachten – würde melden: {titel}: {text}", "Observe only – would notify: {titel}: {text}"),
+                         __name__, logsprache(self.hass.config.language))
+            self._log(name, zeile.format(titel=titel, text=text), ent)
             return
         ziel = str(self.entry.options.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
         if ziel != WARN_SEITENLEISTE and self.hass.services.has_service("notify", ziel):

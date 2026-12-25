@@ -32,6 +32,7 @@ import re
 from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Stufen-Helfers (auch englisch)
 LADEN_AUS_NETZ = "Laden aus Netz"  # Wert des Akku-Modus (auch englisch)
@@ -115,7 +116,8 @@ class Lastspitzen:
     def __init__(self, rollen: LastspitzenRollen, einstellungen: LastspitzenEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or LastspitzenEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 1)]
@@ -157,7 +159,7 @@ class Lastspitzen:
         return _nativ(float(v) * f)
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         jetzt = int(w.jetzt().timestamp())
         q = jetzt // 900 * 900  # Beginn der laufenden Viertelstunde (die Uhr-Viertelstunde, wie beim Netzbetreiber)

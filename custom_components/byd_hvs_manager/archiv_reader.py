@@ -2,7 +2,8 @@
 
 Wie bmslog_reader: `run` kehrt immer mit einem Ergebnis zurück und lässt nie eine Ausnahme heraus – die Archiv-Logik
 (archiv_core, erzeugt aus dem Paket-Skript archiv/akku_archiv.py) meldet Fehler mit SystemExit. Dazu die Zeitplan-Regel
-`due`, ohne Home Assistant, damit sie sich für sich prüfen lässt.
+`due`, ohne Home Assistant, damit sie sich für sich prüfen lässt. Die Texte sind Meldetexte (meldetexte.py): Übersetzt
+werden sie erst beim Anzeigen.
 
 Ab 1.0.0 liest archiv_core nur über `con` (archiv_core.CONNECT): In HA ist das die Recorder-Sitzung
 (recorder_lesen.fuer_recorder – SQLite, MariaDB, PostgreSQL), in den Tests eine eigene. Ohne `con` kein Lesen.
@@ -17,6 +18,7 @@ import logging
 import threading
 
 from . import archiv_core as core
+from .meldetexte import Meldetext, aus_fehler, mit_art
 from .recorder_lesen import LeseFehler
 
 # Lesefehler der Recorder-Verbindung zählen in archiv_core wie Datenbankfehler (Tageslogs, Akku-Zähler: weiter mit dem Rest)
@@ -47,6 +49,14 @@ class _mit:
         core.CONNECT = self.alt
 
 
+def _fehler(text: str) -> Meldetext:
+    return Meldetext("fehler", fehler=text)
+
+
+def _db_fehler(err: LeseFehler) -> Meldetext:
+    return Meldetext("db_lesen", fehler=aus_fehler(err))
+
+
 def run(db_path: str, out_dir: str, tz_name: str, catchup: int, energy: tuple[str, str] | None = None,
         logs: str | None = None, live: dict | None = None, con: Callable | None = None) -> dict:
     """Ein Lauf wie `akku_archiv.py --catchup N [--energy-in … --energy-out …] [--logs ORDNER]`.
@@ -55,7 +65,7 @@ def run(db_path: str, out_dir: str, tz_name: str, catchup: int, energy: tuple[st
     con: Lese-Verbindung (archiv_core.CONNECT), siehe oben.
     Ergebnis: ok, skipped, result (Text), done (Tage), filled, logs (Tage mit Tageslogs)."""
     if not _RUN.acquire(blocking=False):
-        return {"ok": True, "skipped": True, "result": "übersprungen – es läuft schon ein Lauf", "done": [], "filled": 0, "logs": []}
+        return {"ok": True, "skipped": True, "result": Meldetext("archiv_laeuft"), "done": [], "filled": 0, "logs": []}
     m = _mit(con)
     try:
         r = core.run(out_dir, db_path, tzname=tz_name, catchup=catchup, energy=energy, logs=logs or None, logs_live=live)
@@ -64,12 +74,12 @@ def run(db_path: str, out_dir: str, tz_name: str, catchup: int, energy: tuple[st
         return {"ok": not r.get("warn"), "skipped": r["skipped"], "result": r["text"], "done": r["done"], "filled": r["filled"],
                 "logs": r.get("logs", [])}
     except SystemExit as err:  # Datenbank nicht lesbar, keine Modul-Sensoren … – normaler Ausgang, kein Absturz
-        return {"ok": False, "skipped": False, "result": f"Fehler: {err}", "done": [], "filled": 0, "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(aus_fehler(err)), "done": [], "filled": 0, "logs": []}
     except LeseFehler as err:  # Recorder/Datenbank – erwartet, ohne Ablaufverfolgung
-        return {"ok": False, "skipped": False, "result": f"Fehler: Datenbank nicht lesbar ({err})", "done": [], "filled": 0, "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(_db_fehler(err)), "done": [], "filled": 0, "logs": []}
     except Exception as err:  # noqa: BLE001 – nie mit einer Ausnahme aus dem Thread
         _LOGGER.exception("Tagesarchiv schreiben")
-        return {"ok": False, "skipped": False, "result": f"Fehler: {type(err).__name__}: {err}", "done": [], "filled": 0, "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(mit_art(err)), "done": [], "filled": 0, "logs": []}
     finally:
         m.zurueck()
         _RUN.release()
@@ -78,18 +88,18 @@ def run(db_path: str, out_dir: str, tz_name: str, catchup: int, energy: tuple[st
 def logs_today(db_path: str, out_dir: str, tz_name: str, logs: str, live: dict | None = None, con: Callable | None = None) -> dict:
     """Den laufenden Tag „bis jetzt“ als Tageslogs schreiben (Knopf). Ergebnis: ok, skipped, result (Text), logs."""
     if not _RUN.acquire(blocking=False):
-        return {"ok": True, "skipped": True, "result": "übersprungen – es läuft schon ein Lauf", "logs": []}
+        return {"ok": True, "skipped": True, "result": Meldetext("archiv_laeuft"), "logs": []}
     m = _mit(con)
     try:
         r = core.logs_today(out_dir, db_path, logs, tzname=tz_name, live=live)
         return {"ok": not r.get("warn"), "skipped": r["skipped"], "result": r["text"], "logs": r["done"]}
     except SystemExit as err:
-        return {"ok": False, "skipped": False, "result": f"Fehler: {err}", "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(aus_fehler(err)), "logs": []}
     except LeseFehler as err:
-        return {"ok": False, "skipped": False, "result": f"Fehler: Datenbank nicht lesbar ({err})", "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(_db_fehler(err)), "logs": []}
     except Exception as err:  # noqa: BLE001 – nie mit einer Ausnahme aus dem Thread
         _LOGGER.exception("Tageslogs schreiben")
-        return {"ok": False, "skipped": False, "result": f"Fehler: {type(err).__name__}: {err}", "logs": []}
+        return {"ok": False, "skipped": False, "result": _fehler(mit_art(err)), "logs": []}
     finally:
         m.zurueck()
         _RUN.release()
@@ -100,24 +110,24 @@ def logs_check(db_path: str, out_dir: str, logs: str) -> str | None:
     try:
         return core.logs_target(logs, out_dir, db_path)[1]
     except Exception as err:  # noqa: BLE001
-        return f"{type(err).__name__}: {err}"
+        return mit_art(err)
 
 
 def check(db_path: str, out_dir: str, energy: tuple[str, str], tz_name: str, con: Callable | None = None) -> dict:
     """Akku-Zähler prüfen wie `akku_archiv.py --energy-check` (30 Archivtage). Ergebnis wie archiv_core.energy_check
     oder {"fehler": Text}. Wartet höchstens 60 s auf einen laufenden Lauf (archiv_core hält die Zeitzone global)."""
     if not _RUN.acquire(timeout=60):
-        return {"fehler": "Das Tagesarchiv wird gerade geschrieben – bitte gleich noch einmal speichern."}
+        return {"fehler": Meldetext("archiv_nochmal")}
     m = _mit(con)
     try:
         return core.energy_check(out_dir, db_path, energy, tz_name)
     except SystemExit as err:
-        return {"fehler": str(err)}
+        return {"fehler": aus_fehler(err)}
     except LeseFehler as err:
-        return {"fehler": f"Datenbank nicht lesbar ({err})"}
+        return {"fehler": _db_fehler(err)}
     except Exception as err:  # noqa: BLE001 – nie mit einer Ausnahme aus dem Thread
         _LOGGER.exception("Akku-Zähler prüfen")
-        return {"fehler": f"{type(err).__name__}: {err}"}
+        return {"fehler": mit_art(err)}
     finally:
         m.zurueck()
         _RUN.release()

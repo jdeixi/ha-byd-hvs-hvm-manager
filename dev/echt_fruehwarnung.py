@@ -6,12 +6,13 @@ Blueprint gemeldet hat, und Fälle fürs Text-Orakel (ECHT=… node dev/test_war
 
 Ergebnisse mit echten Daten stehen nicht hier, sondern im Backlog 2.0 (Z-020, außerhalb des Repositorys).
 """
-import json, sys, datetime, importlib.util
+import json, sys, datetime, importlib, types
 from zoneinfo import ZoneInfo
 S = sys.argv[1]  # Ordner mit den Daten (außerhalb des Repositorys)
 R = str(__import__("pathlib").Path(__file__).resolve().parents[1])
-spec = importlib.util.spec_from_file_location("warnungen_kern", R + "/custom_components/byd_hvs_manager/warnungen_kern.py")
-K = importlib.util.module_from_spec(spec); sys.modules["warnungen_kern"] = K; spec.loader.exec_module(K)
+sys.modules["fbm"] = types.ModuleType("fbm")  # die Integration ohne ihr __init__ (das Home Assistant braucht)
+sys.modules["fbm"].__path__ = [R + "/custom_components/byd_hvs_manager"]
+K = importlib.import_module("fbm.warnungen_kern")
 TZ = ZoneInfo(sys.argv[2])  # Zeitzone des HA (wie in den Einstellungen), z. B. Europe/Berlin
 h = json.load(open(f"{S}/echt_verlauf.json"))
 M, J, C = ("sensor.byd_hvs_hvm_logger_" + x for x in ("schwachstes_modul", "soc_sprung_unten", "nutzbare_kapazitat"))

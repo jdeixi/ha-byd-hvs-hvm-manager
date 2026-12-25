@@ -53,6 +53,7 @@ from .ablauf import (AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Log
                      zahl)
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .lastspitzen_kern import _json, _nativ
+from .sprachen import komma, logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Stufen-Helfers (auch englisch)
 PAUSE_MODI = ("Laden aus Netz", "Entladen")  # Werte des Akku-Modus (auch englisch)
@@ -204,7 +205,8 @@ class Reserve:
     def __init__(self, rollen: ReserveRollen, einstellungen: ReserveEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or ReserveEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
         self.haelt_echt: Callable[[], bool] = lambda: True  # setzt der Treiber: False im Probelauf (keine Leck-Prüfung)
 
     # ---- Auslöser (Reihenfolge wie im Blueprint) --------------------------------------------------------------------
@@ -241,9 +243,9 @@ class Reserve:
     def _st(self, w: Welt, e: str | None) -> str:
         return w.zustand(e) if e else "unknown"
 
-    def _soc_text(self, soc: float) -> str:
+    def _soc_text(self, soc: float, sprache: str) -> str:
         t = "%.1f" % soc  # noqa: UP031 – wie ``'%.1f' | format(soc)``
-        return (t.replace(".", ",").replace(",0", "") if self.e.sprache == "de" else t.replace(".0", "")) + " %"
+        return (t.replace(".", ",").replace(",0", "") if komma(sprache) else t.replace(".0", "")) + " %"
 
     def _reserve_ist(self, w: Welt) -> int:
         """``states(reserve_entity) | float(-1) | round(0) | int``"""
@@ -262,7 +264,7 @@ class Reserve:
         return m_w
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
-        r, t, st = self.r, self.t, lambda e: self._st(w, e)
+        r, t, st = self.r, self.tl, lambda e: self._st(w, e)
         margin, confirm_minutes = a.daten if a.daten is not None else (self.e.abstand, self.e.bestaetigung)
 
         # ---- Variablen (je ausgeben und wieder lesen) ----
@@ -271,7 +273,7 @@ class Reserve:
         beob = stufe == BEOBACHTEN
         soc = _nativ(zahl(st(r.soc), None))
         soc_ok = _nummer(soc) and 0 <= soc <= 100
-        soc_txt = _nativ(self._soc_text(soc) if soc_ok else "–")
+        soc_txt = _nativ(self._soc_text(soc, logsprache(self.e.sprache)) if soc_ok else "–")
         fs = _unten(soc) if soc_ok else None
         x = zahl(st(r.reserve), None)
         res = _nativ(_rund(x) if _nummer(x) else None)
@@ -433,7 +435,8 @@ class Reserve:
             if leck:  # nur warnen – die Reserve folgt weiter
                 werte = {"soc": soc_txt, "res": _rund(zahl(st(r.reserve), cur)), "start": start, "unter": unter}
                 yield log(t["leck_log"].format(**werte))
-                yield Meldung("", t["titel"], t["leck"].format(**werte))
+                text = self.t["leck"].format(**{**werte, "soc": self._soc_text(soc, self.e.sprache)})
+                yield Meldung("", self.t["titel"], text, log=(t["titel"], t["leck"].format(**werte)))
 
         # ---------- Pause: laufende Prüfung „entlädt trotz Reserve“ vergessen (danach beginnt sie neu) ----------
         elif pause and aktiv and m_m == "a" and _ist_w(m_w) and m_w[2] != 2:

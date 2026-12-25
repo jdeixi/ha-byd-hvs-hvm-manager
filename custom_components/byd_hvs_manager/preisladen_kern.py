@@ -39,6 +39,7 @@ from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
+from .sprachen import komma, logsprache, texte
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 
 AUTOMATIK = "Automatik"
@@ -307,18 +308,18 @@ def guenstigster_block(slots: list[Slot], von: int, bis: int, sekunden: int,
     return best
 
 
-def preis_text(p: float, einheit: str | None, de: bool) -> str:
+def preis_text(p: float, einheit: str | None, mit_komma: bool) -> str:
     t = f"{p:.3f}" if abs(p) < 1 else f"{p:.2f}" if abs(p) < 100 else f"{p:.0f}"
-    if de:
+    if mit_komma:
         t = t.replace(".", ",")
     return f"{t} {einheit}" if einheit else t
 
 
-def _zahl_text(x: float, de: bool, stellen: int = 1) -> str:
+def _zahl_text(x: float, mit_komma: bool, stellen: int = 1) -> str:
     t = f"{x:.{stellen}f}"
     if "." in t:
         t = t.rstrip("0").rstrip(".")
-    return t.replace(".", ",") if de else t
+    return t.replace(".", ",") if mit_komma else t
 
 
 # ---- Rollen, Einstellungen, Merker -------------------------------------------------------------------------------------
@@ -391,8 +392,9 @@ class Preisladen:
     def __init__(self, rollen: PreisRollen, einstellungen: PreisEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or PreisEinstellungen()
-        self.de = self.e.sprache == "de"
-        self.t = TEXTE["de" if self.de else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
+        self.komma = komma(logsprache(self.e.sprache))  # Zahlen stehen nur im Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 0, sekunden=60, versatz=50)]
@@ -483,14 +485,14 @@ class Preisladen:
         r, j = self.r, w.jetzt()
         tag = datetime.fromtimestamp(ende - 1, j.tzinfo).date()
         if tag == j.date():
-            eid, name = r.prognose_heute, self.t["heute"]
+            eid, name = r.prognose_heute, self.tl["heute"]
             if eid and ist_zahl(w.zustand(eid)):
                 mitternacht = datetime.combine(j.date(), dtime(0), j.tzinfo)
                 g = w.gemeldet(eid)
                 if g is not None and g < mitternacht:
                     return None, "prognose_alt"
         elif tag == j.date() + timedelta(days=1):
-            eid, name = r.prognose_morgen, self.t["morgen"]
+            eid, name = r.prognose_morgen, self.tl["morgen"]
         else:
             return None, "prognose"
         if not eid or not ist_zahl(w.zustand(eid)):
@@ -499,11 +501,11 @@ class Preisladen:
 
     def _grund(self, key: str, **kw: Any) -> str:
         if key.startswith("prognose:"):
-            return self.t["gruende"]["prognose"].format(tag=key.split(":", 1)[1])
-        return self.t["gruende"][key].format(**kw)
+            return self.tl["gruende"]["prognose"].format(tag=key.split(":", 1)[1])
+        return self.tl["gruende"][key].format(**kw)
 
     def _log(self, text: str) -> Logbuch:
-        return Logbuch(self.t["log"], (self.t["beob"] if self.e.beobachten else "") + text, self.r.merker)
+        return Logbuch(self.tl["log"], (self.tl["beob"] if self.e.beobachten else "") + text, self.r.merker)
 
     def _merker(self, d: dict) -> Aufruf:
         return Aufruf("text.set_value", self.r.merker, {"value": _json(d)})
@@ -511,7 +513,7 @@ class Preisladen:
     # ---- Ablauf ------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         j = w.jetzt()
         jetzt = int(j.timestamp())
         halten = w.zustand(r.halten)
@@ -573,7 +575,7 @@ class Preisladen:
                 modus = w.zustand(r.modus)
                 yield self._merker({**m, "s": "aus", "w": grund})
                 yield self._log(t["aussetzen"].format(grund=self._grund(
-                    grund, modus=modus, soc=_zahl_text(zahl(w.zustand(r.soc), 0), self.de))))
+                    grund, modus=modus, soc=_zahl_text(zahl(w.zustand(r.soc), 0), self.komma))))
                 return
             vorher_ziel = zahl(w.zustand(r.ziel), 80)
             yield self._merker({**m, "s": "an", "z": vorher_ziel, "g": ziel})
@@ -581,7 +583,7 @@ class Preisladen:
             yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": m_e})
             yield Aufruf("input_boolean.turn_on", r.halten, {})
             yield self._log(t["wuerde_starten" if self.e.beobachten else "startet"].format(
-                ziel=ziel, bis=zeit_text(w, m_e, "%H:%M"), soc=_zahl_text(soc, self.de)))
+                ziel=ziel, bis=zeit_text(w, m_e, "%H:%M"), soc=_zahl_text(soc, self.komma)))
             return
 
         # ---------- 3) Neues Fenster: einmal planen ----------
@@ -601,7 +603,7 @@ class Preisladen:
         if pg:
             grund = pg
         elif prog is not None and prog >= self.e.prognose_max:
-            grund, kw = "sonnig", {"prog": _zahl_text(prog, self.de), "max": _zahl_text(self.e.prognose_max, self.de)}
+            grund, kw = "sonnig", {"prog": _zahl_text(prog, self.komma), "max": _zahl_text(self.e.prognose_max, self.komma)}
         elif self._voll(w, jetzt, f_e):
             grund = "voll"
         if not grund:
@@ -618,7 +620,7 @@ class Preisladen:
                 sek = int(round(self.e.stunden * 3600))
                 frei = guenstigster_block(slots, jetzt, f_e, sek)
                 block = guenstigster_block(slots, jetzt, f_e, sek, self._zeitplan(w, jetzt, f_e)) if frei else None
-                h = _zahl_text(self.e.stunden, self.de, 2)
+                h = _zahl_text(self.e.stunden, self.komma, 2)
                 if frei is None:
                     grund, kw = "luecke", {"h": h}
                 elif block is None:
@@ -630,13 +632,15 @@ class Preisladen:
                         grund = "vergleich"
                     else:
                         proz = (mittel - block.p) / abs(mittel) * 100 if mittel else 0.0
-                        kw = {"preis": preis_text(block.p, einheit, self.de), "mittel": preis_text(mittel, einheit, self.de),
-                              "proz": _zahl_text(max(proz, 0), self.de, 0), "min": _zahl_text(self.e.abstand, self.de, 0)}
+                        kw = {"preis": preis_text(block.p, einheit, self.komma),
+                              "mittel": preis_text(mittel, einheit, self.komma),
+                              "proz": _zahl_text(max(proz, 0), self.komma, 0),
+                              "min": _zahl_text(self.e.abstand, self.komma, 0)}
                         if block.p > mittel - abs(mittel) * self.e.abstand / 100:
                             grund = "abstand"
                         elif self.e.preis_max is not None and block.p > self.e.preis_max:
                             grund = "teuer"
-                            kw["max"] = preis_text(self.e.preis_max, einheit, self.de)
+                            kw["max"] = preis_text(self.e.preis_max, einheit, self.komma)
                         else:
                             neu.update({"s": "plan", "a": block.a, "e": block.e, "g": int(self.e.ziel),
                                         "p": round(block.p, 6)})
@@ -644,7 +648,7 @@ class Preisladen:
                             yield self._log(t["plant"].format(
                                 von=zeit_text(w, block.a, "%H:%M"), bis=zeit_text(w, block.e, "%H:%M"),
                                 ziel=int(self.e.ziel), preis=kw["preis"], proz=kw["proz"],
-                                prog=_zahl_text(prog or 0, self.de)))
+                                prog=_zahl_text(prog or 0, self.komma)))
                             return
         yield self._merker({**neu, "s": "aus", "w": grund.split(":")[0]})
         yield self._log(t["aussetzen"].format(grund=self._grund(grund, **kw)))

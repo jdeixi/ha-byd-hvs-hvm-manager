@@ -135,7 +135,7 @@ class Urteil(unittest.TestCase):
         for name in SG.SCHRITTE[:7]:
             if name not in mediane:
                 continue
-            e, g, m = SG.urteil(name, vorher, [mediane[name]], mitten)
+            e, g, m = SG.urteil(name, vorher, [mediane[name]] * 3, mitten)
             mitten[name], erg[name] = m, (e, g)
             if g in ("offen_null", "offen_klein"):
                 break
@@ -172,6 +172,21 @@ class Urteil(unittest.TestCase):
         self.assertEqual(self.lauf(300, automatik=290)["automatik"], ("nicht_pruefbar", "last_klein"))
         self.assertEqual(self.lauf(0, automatik=0)["automatik"], ("nicht_pruefbar", "last_klein"))
         self.assertEqual(self.lauf(0, automatik=1200)["automatik"], ("folgt", None))  # Last kam dazu
+
+    def test_offen_klein_nur_wenn_er_dort_festliegt(self):
+        """Sonst sperrte ein Backofen, der gerade abschaltet, ein gesundes Gerät bis zum nächsten Teil 1."""
+        klein, gefallen = ("folgt_nicht", "offen_klein"), ("nicht_pruefbar", "gefallen")
+        for alle, erwartet in (
+                ([1000, 1000, 1000, *[440] * 9], klein),  # die ersten drei gehören noch zu vorher
+                ([1000, 1000, 1000, 1000, *[440] * 8], gefallen),
+                ([440] * 12, klein), ([430, 490] * 6, klein), ([430, 491] * 6, gefallen),
+                ([440, 440, 440, 650, *[440] * 8], gefallen), ([429] * 12, gefallen), ([531] * 12, gefallen),
+                ([1000, 440, 440], klein), ([1000, 440, 540], gefallen),  # 30 s je Schritt
+                ([440, 440], klein), ([440], gefallen)):
+            for vz in (1, -1):
+                w = [float(vz * x) for x in alle]
+                e = SG.urteil("automatik", vz * 1000.0, w[len(w) // 2:], {}, w)
+                self.assertEqual(e, (*erwartet, SG.mitte(w[len(w) // 2:])), alle)
 
     def test_last_weg(self):  # Last fällt während „Entladen sperren“ weg
         e = self.lauf(1000, automatik=1000, entladen_sperren=0, laden_sperren=10, grenzen=5)

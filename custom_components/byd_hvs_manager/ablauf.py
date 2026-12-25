@@ -24,6 +24,8 @@ from datetime import datetime
 import math
 from typing import Any, Protocol
 
+from .sprachen import sprache  # noqa: F401 – die Treiber holen sie von hier
+
 FEHLT = ("unavailable", "unknown")
 
 
@@ -76,6 +78,8 @@ class Meldung:
     # Knöpfe der Push-Meldung (Companion-App, ab Baustein 5): ({"action": "AKKU_…", "title": "…"}, {"action": "URI", …})
     knoepfe: tuple = ()
     link: str = ""  # Seite, die ein Tippen auf die Meldung öffnet (ab Baustein 5)
+    # Titel und Text in der Sprache des Logbuchs („Nur beobachten – würde melden: …“); leer = wie oben
+    log: tuple[str, str] | tuple[()] = ()
 
 
 @dataclass(frozen=True)
@@ -241,7 +245,3 @@ def ist_zahl(wert: Any) -> bool:
 def zeit_text(w: Welt, ts: float, fmt: str) -> str:
     """Filter ``timestamp_custom(fmt)`` (Ortszeit wie ``now()``)."""
     return datetime.fromtimestamp(float(ts), w.jetzt().tzinfo).strftime(fmt)
-
-
-def sprache(code: str | None) -> str:
-    return "de" if str(code or "").lower().startswith("de") else "en"

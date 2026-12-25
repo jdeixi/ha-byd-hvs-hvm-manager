@@ -31,6 +31,8 @@ from numbers import Number
 import sys
 from typing import Any
 
+from .sprachen import texte
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Werte wie in Vorlagen
 
@@ -253,14 +255,10 @@ ZELL_TEXTE = {
 }
 
 
-def sprache(code: str | None) -> str:
-    return "de" if str(code or "").lower().startswith("de") else "en"
-
-
 def zell_meldung(grund: str, lang: str, *, zelle: str, tief: str, spreizung: str, abweichung: str, soc: str,
                  fehler: str, fehler_text: str) -> tuple[str, str]:
     """Titel und Text. Alle Werte als Zustands-Text (wie ``states(…)``)."""
-    t = ZELL_TEXTE[sprache(lang)]
+    t = texte(ZELL_TEXTE, __name__, lang)
     titel = t["titel_fehler"] if grund == FEHLER else t["titel"]
     return titel, t[grund].format(zelle=zelle, tief=tief, spreizung=spreizung, abweichung=abweichung, soc=soc,
                                   fehler=fehler, fehler_text=fehler_text)
@@ -302,6 +300,7 @@ FRUEH_TEXTE = {
                   "(zuletzt {vorher} → {ziel} % am {tag}).",
         "kapazitaet": "Nutzbar zuletzt {kwh} kWh = {p} % von {nenn} kWh Nennkapazität ({richtung} am {tag}; geladen leer → "
                       "voll zuletzt {geladen} kWh).",
+        "richtung": {"geladen": "geladen", "sonst": "{r}"},  # „entnommen“, wie es im Attribut steht
         "verlauf": "\n\nVerlauf: Akku-Zellen-Karte → Akku-Info → Verlauf & Bericht",
     },
     "en": {
@@ -313,6 +312,7 @@ FRUEH_TEXTE = {
                   "the last five times (last {vorher} → {ziel} % on {tag}).",
         "kapazitaet": "Last usable {kwh} kWh = {p} % of {nenn} kWh nominal capacity ({richtung} on {tag}; last charged "
                       "empty → full {geladen} kWh).",
+        "richtung": {"geladen": "charged", "sonst": "discharged"},
         "verlauf": "\n\nHistory: battery cells card → Battery info → History & report",
     },
 }
@@ -325,7 +325,7 @@ def _zahl(x: Any) -> bool:
 
 def frueh_befunde(q: FruehQuellen, e: FruehEinstellungen, jetzt: datetime, lang: str) -> list[str]:
     """Die Variable ``befunde`` des Blueprints: je ausgelöster Prüfung ein Satz."""
-    t = FRUEH_TEXTE[sprache(lang)]
+    t = texte(FRUEH_TEXTE, __name__, lang)
     aus: list[str] = []
     ab = (jetzt - timedelta(days=ganzzahl(e.max_age_days, 45))).strftime("%Y-%m-%d")
     mv = kommazahl(q.modul_zustand)
@@ -350,17 +350,16 @@ def frueh_befunde(q: FruehQuellen, e: FruehEinstellungen, jetzt: datetime, lang:
     cd = text(q.kapazitaet.get("gemessen_am") or "")
     cl = kommazahl(e.capacity_limit_pct, 0)
     if cl > 0 and _zahl(p) and p < cl and cd[:10] >= ab:
-        richtung = q.kapazitaet.get("richtung")
-        if sprache(lang) == "en":
-            richtung = "charged" if richtung == "geladen" else "discharged"
+        r = text(q.kapazitaet.get("richtung"))
+        richtung = t["richtung"].get(r, t["richtung"]["sonst"]).format(r=r)
         aus.append(t["kapazitaet"].format(kwh=q.kapazitaet_zustand, p=text(p), nenn=text(q.kapazitaet.get("nenn_kwh")),
-                                          richtung=text(richtung), tag=cd,
+                                          richtung=richtung, tag=cd,
                                           geladen=text(q.kapazitaet.get("geladen_kwh") or "–")))
     return aus
 
 
 def frueh_meldung(befunde: list[str], url: str, lang: str) -> tuple[str, str]:
-    t = FRUEH_TEXTE[sprache(lang)]
+    t = texte(FRUEH_TEXTE, __name__, lang)
     return t["titel"], "\n".join(befunde) + t["verlauf"] + ((" – " + url) if url else "")
 
 

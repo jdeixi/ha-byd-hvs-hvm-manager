@@ -22,6 +22,14 @@ Schalter für Geräte, die sich anders verhalten: ``folgt_nicht`` (nimmt alles a
 angenommenen Schreib-Anfragen keine Antwort mehr), ``stoss_w`` (Spitze für ``STOSS_S`` Sekunden nach 2290 → 1438),
 ``zu_viel_w`` (hält sich beim Zwingen nicht an die Leistung).
 
+Dazu für Teil 2 des Gerätetests: ``zwang_bleibt`` (aus 2289/2290 kein Rückfall, aus 1438 schon), ``laedt_nach_sperre`` (nach
+2289 lädt er in der Automatik mit gesperrtem Entladen weiter wie zuvor, bis ein Satz mit offener Entladegrenze kommt),
+``entladen_nur_grenze`` (2290 begrenzt nur, erzwingt nichts), ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal).
+
+Die AC-Leistung (30775, minus = Bezug aus dem Netz) steht ab Werk fest auf 1234. Solange das Fenster gilt, ist sie die
+Akku-Leistung plus ``sonne_w`` (PV-Leistung, ab Werk 0 = Abend); mit ``sonne_w`` immer. So lässt sich nachstellen, dass der
+Akku aus der Sonne lädt statt aus dem Netz.
+
 Einstellbar: ``versatz`` (−1 = das Gerät erwartet Register − 1, wie manche Quellen), ``geraet`` (Gerätenummer),
 ``nur_04`` (Register, die nur mit Funktion 04 antworten), ``still`` (Register ohne jede Antwort, wie ein Gerät,
 das ein Register nicht kennt und schweigt), ``stumm`` (gar keine Antwort).
@@ -45,6 +53,7 @@ def vorgaben() -> dict[int, int]:
     """Register → 32-Bit-Rohwert (Testwerte, keine echten Messwerte)."""
     return {30051: 8009, 30053: 19048, 30059: 0x03270052, 30775: 1234, 30845: 57, 30849: 215, 30851: 40210,
             31061: 1129, 31393: 800, 31395: 0, 41193: 2507, 41195: 600, 41215: 0,
+            40073: 10, 40723: 15, 30217: 51,  # nur lesen: untere Entladegrenze %, Notstromreserve %, Netzrelais
             40149: NAN_S32, 40151: NAN_ENUM}
 
 
@@ -76,10 +85,15 @@ class Nachbau:
         self.geschrieben_zeit: list[float] = []  # dazu die Zeit (monotonic)
         self.zwang_max_w = 0.0  # höchste erzwungene Leistung, die je anlag
         self._stoss_bis = 0.0
+        self.zwang_bleibt = self.laedt_nach_sperre = self.entladen_nur_grenze = False
+        self.laden_hoechstens_w = 0.0
+        self.sonne_w = 0.0
+        self._laedt_noch = 0.0  # Ladeleistung, die nach 2289 → 1438 bleibt (nur mit laedt_nach_sperre)
 
     def fenster_gilt(self) -> bool:
-        if self.fenster and not self.kein_rueckfall and time.monotonic() - self.geschrieben_zeit[-1] >= self.rueckfall_s:
-            self.fenster = {}
+        bleibt = self.kein_rueckfall or (self.zwang_bleibt and self.fenster.get(ART) in (LADEN, ENTLADEN))
+        if self.fenster and not bleibt and time.monotonic() - self.geschrieben_zeit[-1] >= self.rueckfall_s:
+            self.fenster, self._laedt_noch = {}, 0.0
         return bool(self.fenster)
 
     def _grenze(self, register: int) -> float:
@@ -101,9 +115,14 @@ class Nachbau:
         if art == LADEN:
             if self.kein_netzladen:
                 return min(0.0, selbst)
-            return -(self.zu_viel_w or self._grenze(LADEN_MAX))
+            w = self.zu_viel_w or self._grenze(LADEN_MAX)
+            return -(min(w, self.laden_hoechstens_w) if self.laden_hoechstens_w else w)
+        if art == ENTLADEN and self.entladen_nur_grenze:
+            return min(selbst, self._grenze(ENTLADEN_MAX))
         if art == ENTLADEN:
             return self.zu_viel_w or self._grenze(ENTLADEN_MAX)
+        if self._laedt_noch and self.fenster.get(ENTLADEN_MAX) == 0:
+            return -self._laedt_noch
         if selbst < 0:
             return -min(max(-selbst, self._grenze(LADEN_MIN)), self._grenze(LADEN_MAX))
         return min(max(selbst, self._grenze(ENTLADEN_MIN)), self._grenze(ENTLADEN_MAX))
@@ -124,6 +143,10 @@ class Nachbau:
         self.fenster_gilt()
         if register == ART and self.fenster.get(ART) == ENTLADEN and wert == AUTOMATIK and self.stoss_w:
             self._stoss_bis = time.monotonic() + STOSS_S
+        if self.laedt_nach_sperre and register == ART and wert == AUTOMATIK and self.fenster.get(ART) == LADEN:
+            self._laedt_noch = max(0.0, -self.akku_w())
+        elif (register == ENTLADEN_MAX and wert > 0) or (register == ART and wert != AUTOMATIK):
+            self._laedt_noch = 0.0
         self.geschrieben_werte.append((register, wert))
         self.geschrieben_zeit.append(time.monotonic())
         self.fenster[register] = wert
@@ -176,6 +199,8 @@ class Nachbau:
         if register in (31393, 31395) and self.fenster_gilt():
             w = self.akku_w()
             roh = int(round(max(0.0, w if register == 31395 else -w)))
+        elif register == 30775 and roh != NAN_S32 and (self.sonne_w or self.fenster_gilt()):
+            roh = int(round(self.akku_w() + self.sonne_w)) & 0xFFFFFFFF
         return struct.pack(">BBHH", funktion, 4, roh >> 16, roh & 0xFFFF)
 
     async def _verbindung(self, r: asyncio.StreamReader, w: asyncio.StreamWriter) -> None:

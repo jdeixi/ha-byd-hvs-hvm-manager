@@ -80,8 +80,10 @@ M = [
  ('if w.zustand(r.steuermodus) == e.opt_auto or i >= 3:', 'if w.zustand(r.steuermodus) == e.opt_auto or i >= 2:'),
  ('yield Pause(3)\n                if e.skript:', 'if e.skript:'),
  ('{"value": _json({**merker, "s": "an", "f": jetzt if warnen else m_f})}', '{"value": _json({"s": "an", "f": jetzt if warnen else m_f})}'),
- ('                if warnen:\n                    yield Logbuch(t["log"], text, r.stufe)\n                    yield Meldung("", t["titel"], text)\n            return\n\n        # 3)',
-  '                yield Logbuch(t["log"], text, r.stufe)\n                yield Meldung("", t["titel"], text)\n            return\n\n        # 3)'),
+ ('                if warnen:\n                    yield Logbuch(t["log"], log_text, r.stufe)\n                    yield '
+  'Meldung("", self.t["titel"], text, log=(t["titel"], log_text))\n            return\n\n        # 3)',
+  '                yield Logbuch(t["log"], log_text, r.stufe)\n                yield Meldung("", self.t["titel"], '
+  'text)\n            return\n\n        # 3)'),
  # 3) Grenze steht
  ('q_neu = (m_q if m_q > 0 else jetzt) if laden < 50 else 0', 'q_neu = jetzt if laden < 50 else 0'),
  ('q_neu = (m_q if m_q > 0 else jetzt) if laden < 50 else 0', 'q_neu = (m_q if m_q > 0 else jetzt) if laden < 100 else 0'),
@@ -129,7 +131,8 @@ M = [
  ('or (m_s == "beob" and stufe != BEOBACHTEN)):', '):'),
  ('if m_s == "an":\n                text = t["pause"]', 'if True:\n                text = t["pause"]'),
  # Texte
- ('return s.replace(".", ",").replace(",0", "") if self.de else s.replace(".0", "")', 'return s.replace(".", ",") if self.de else s'),
+ ('return s.replace(".", ",").replace(",0", "") if self.komma else s.replace(".0", "")',
+  'return s.replace(".", ",") if self.komma else s'),
  ('"lage": "lädt {kw} kW · Ladestand {soc} %"', '"lage": "lädt {kw} kW · Ladestand {soc}%"'),
  ('"l_soc": "state of charge below {soc} %"', '"l_soc": "state of charge under {soc} %"'),
  ('"l_stufe": "Stufe „{stufe}“"', '"l_stufe": "Stufe {stufe}"'),

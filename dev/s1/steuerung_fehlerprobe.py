@@ -67,17 +67,21 @@ M = [
  ('            if ok() or i >= 3:\n', '            if ok() or i >= 2:\n'),
  ('            if ok() or i >= 3:\n', '            if i >= 3:\n'),
  # melden
- ('art = t["art_laden"] if l_modus == LADEN else t["art_entladen"]', 'art = t["art_laden"]'),
+ ('art = "art_laden" if l_modus == LADEN else "art_entladen"', 'art = "art_laden"'),
  ('if l_ok and l_korrektur and not l_frisch and l_ist is not None:', 'if l_ok and l_korrektur and not l_frisch:'),
  ('if l_ok and l_korrektur and not l_frisch and l_ist is not None:', 'if l_ok and l_korrektur and l_ist is not None:'),
  ('if l_ok and l_korrektur and not l_frisch and l_ist is not None:', 'if l_korrektur and not l_frisch and l_ist is not None:'),
- ('text = t["l_korrektur"].format(art=art, ist=runden(l_ist), soll=l_soll)', 'text = t["l_korrektur"].format(art=art, ist=l_ist, soll=l_soll)'),
- ('text = t["l_fehler"].format(art=art, soll=l_soll, jetzt=w.zustand(l_ent), modus=l_modus)',
-  'text = t["l_fehler"].format(art=art, soll=l_soll, jetzt=runden(w.zustand(l_ent)), modus=l_modus)'),
- ('            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:\n                yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre',
-  '            if a.id != "pruefung" or w.jetzt().minute % 15 < 5:\n                yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre'),
- ('            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:\n                yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre',
-  '            yield self._melde("fehler", t["fehler_titel"], text)\n\n    def _sperre'),
+ ('x["l_korrektur"].format(art=x[art], ist=runden(l_ist), soll=l_soll)',
+  'x["l_korrektur"].format(art=x[art], ist=l_ist, soll=l_soll)'),
+ ('x["l_fehler"].format(art=x[art], soll=l_soll, jetzt=w.zustand(l_ent),',
+  'x["l_fehler"].format(art=x[art], soll=l_soll, jetzt=runden(w.zustand(l_ent)),'),
+ ('            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:\n                yield self._melde("fehler", '
+  '"fehler_titel", text, log_text)\n\n    def _sperre',
+  '            if a.id != "pruefung" or w.jetzt().minute % 15 < 5:\n                yield self._melde("fehler", '
+  '"fehler_titel", text, log_text)\n\n    def _sperre'),
+ ('            if a.id != "pruefung" or w.jetzt().minute % 30 < 5:\n                yield self._melde("fehler", '
+  '"fehler_titel", text, log_text)\n\n    def _sperre',
+  '            yield self._melde("fehler", "fehler_titel", text, log_text)\n\n    def _sperre'),
  # Aufruf am Ende des Laufs
  ('        yield from self._leistung(w, a, gesperrt, hand)\n', '        yield from self._leistung(w, a, False, hand)\n'),
  # ---- ab 1.47.0 (B-073): Rückfall-Hinweis ----
@@ -108,14 +112,14 @@ M = [
  ('if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:', 'if w.zustand(r.steuermodus) == rf_vorher:'),
  ('if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) == rf_vorher:',
   'if w.zustand(r.modus) == rf_modus and w.zustand(r.steuermodus) != rf_soll:'),
- ('text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)',
-  'text = t["rueckfall"].format(vorher=rf_soll, soll=rf_vorher, modus=rf_modus)'),
- ('                if rf_melden:\n                    yield self._melde("fehler", t["fehler_titel"], text)',
-  '                if rf_melden:\n                    yield self._melde("korrektur", t["fehler_titel"], text)'),
- ('                if rf_melden:\n                    yield self._melde("fehler", t["fehler_titel"], text)',
-  '                yield self._melde("fehler", t["fehler_titel"], text)'),
- ('                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n                yield self._log(text)\n',
-  '                text = t["rueckfall"].format(vorher=rf_vorher, soll=rf_soll, modus=rf_modus)\n'),
+ ('x["rueckfall"].format(vorher=rf_vorher, soll=rf_soll,', 'x["rueckfall"].format(vorher=rf_soll, soll=rf_vorher,'),
+ ('                if rf_melden:\n                    yield self._melde("fehler", "fehler_titel", text, log_text)',
+  '                if rf_melden:\n                    yield self._melde("korrektur", "fehler_titel", text, log_text)'),
+ ('                if rf_melden:\n                    yield self._melde("fehler", "fehler_titel", text, log_text)',
+  '                yield self._melde("fehler", "fehler_titel", text, log_text)'),
+ ('modus=self._modus(x, rf_modus))\n                                  for x in (t, tl))\n'
+  '                yield self._log(log_text)\n',
+  'modus=self._modus(x, rf_modus))\n                                  for x in (t, tl))\n'),
  # B-118 Handbetrieb
  ('hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()', 'hand = False'),
  ('hand = isinstance(hb_ts, numbers.Number) and hb_ts > w.jetzt().timestamp()',
@@ -132,8 +136,8 @@ M = [
   'if False:'),
  ('if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):',
   'if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 10):'),
- ('yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=ist, modus=modus))',
-  'yield self._log(t["hand"].format(bis=zeit_text(w, hb_ts, t["hand_zeit"]), ist=soll, modus=modus))'),
+ ('yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=ist, modus=modus))',
+  'yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=soll, modus=modus))'),
  ('yield from self._leistung(w, a, gesperrt, hand)', 'yield from self._leistung(w, a, gesperrt)'),
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
  # B-175 (ab 1.73.2): „auto“ vor der Meldung, nur solange der beendete Modus noch eingestellt ist

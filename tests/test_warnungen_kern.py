@@ -8,16 +8,20 @@ Die Texte selbst prüft zusätzlich ``dev/test_warnungen_vorlagen.mjs`` gegen di
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-import importlib.util
-import sys
+import importlib
+import os
 from pathlib import Path
+import sys
+import types
 import unittest
 
-_PFAD = Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager" / "warnungen_kern.py"
-_spec = importlib.util.spec_from_file_location("warnungen_kern", _PFAD)
-K = importlib.util.module_from_spec(_spec)
-sys.modules["warnungen_kern"] = K  # sonst findet dataclasses das Modul nicht
-_spec.loader.exec_module(K)
+_ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or Path(__file__).resolve().parents[1] / "custom_components"
+               / "byd_hvs_manager")
+if "fbm" not in sys.modules:  # die Integration ohne ihr __init__ (das Home Assistant braucht)
+    _pkg = types.ModuleType("fbm")
+    _pkg.__path__ = [str(_ORDNER)]
+    sys.modules["fbm"] = _pkg
+K = importlib.import_module("fbm.warnungen_kern")
 
 T0 = datetime(2026, 12, 9, 12, 0, 0)
 

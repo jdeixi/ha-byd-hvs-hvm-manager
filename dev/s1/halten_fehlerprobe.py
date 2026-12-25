@@ -16,7 +16,7 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "custom_components" / "byd_hvs_manager"
-GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt",
+GLEICHWERTIG = {"w.jetzt().minute % 30 < 5:\n                def ende(",
                 'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
                 # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
                 # spiegelt nur den Blueprint (t_brake not in ['', none])
@@ -29,7 +29,7 @@ M = [
  ('fall = "laden"', 'fall = "abgleich"'),
  ('if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:', 'if w.zustand(r.steuermodus) == e.opt_sperren and i < 4:'),
  ('yield Pause(i * 10)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5', 'yield Pause(i * 5)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5'),
- ('w.jetzt().minute % 30 < 5:\n                if frei and nachgeholt', 'w.jetzt().minute % 30 < 4:\n                if frei and nachgeholt'),
+ ('w.jetzt().minute % 30 < 5:\n                def ende(', 'w.jetzt().minute % 30 < 4:\n                def ende('),
  ('if m_bis <= w.jetzt().timestamp() + 300:', 'if m_bis <= w.jetzt().timestamp() + 200:'),
  ('yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 20)', 'yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 15)'),
  ('(w.jetzt() - seit).total_seconds() > 120', '(w.jetzt() - seit).total_seconds() > 100'),
@@ -44,7 +44,14 @@ M = [
  ('yield Pause(20)\n        # Während des Wartens', 'yield Pause(25)\n        # Während des Wartens'),
  ('yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)', 'yield Warte(lambda: self._reserve_gleich(w, s.vorher), 60)'),
  ('if a.id != "nachholen" or ok:', 'if True:'),
- ('hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest', 'hoch = not ok and halten > 94 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), ganz(s.soc if s.soc >= 0 else s.ziel))\n        if ok:\n            rest'),
+ ('hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), '
+  'ganz(s.soc if s.soc >= 0 else s.ziel))\n\n        def text(t: Any) -> str:\n            if not ok:\n                '
+  'return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),\n                                           '
+  'hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])\n',
+  'hoch = not ok and halten > 94 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), '
+  'ganz(s.soc if s.soc >= 0 else s.ziel))\n\n        def text(t: Any) -> str:\n            if not ok:\n                '
+  'return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),\n                                           '
+  'hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])\n'),
  ('if ok or a.id not in ("nachholen", "start"):', 'if True:'),
  ('reserve_max = min(max(ganz(zahl(x, 95)), 50), 100)', 'reserve_max = min(max(ganz(zahl(x, 95)), 40), 100)'),
  ('AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 30)', 'AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 20)'),
@@ -53,7 +60,8 @@ M = [
  ('AufTakt("nachholen", 15)', 'AufTakt("nachholen", 10)'),
  ('if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen", "bremse_frei") and not s.merker_an:', 'if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "bremse_frei") and not s.merker_an:'),
  ('max_tage = min(max(float(v), 1), 14)', 'max_tage = min(max(float(v), 2), 14)'),
- ('yield self._melde("halten" if ok else "fehler", t["titel"], text, s)\n\n    # ---------- Laden beendet', 'yield self._melde("halten", t["titel"], text, s)\n\n    # ---------- Laden beendet'),
+ ('yield self._melde("halten" if ok else "fehler", "titel", text, s)\n\n    # ---------- Laden beendet',
+  'yield self._melde("halten", "titel", text, s)\n\n    # ---------- Laden beendet'),
  ('vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""', 'vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 1 else ""'),
  ('"s_bremse": "wartet mit der Entladesperre', '"s_bremse": "wartet auf die Entladesperre'),
  ('yield Pause(3)\n                    yield from self._skript()\n            if (m_merker', 'yield Pause(2)\n                    yield from self._skript()\n            if (m_merker'),
@@ -63,14 +71,15 @@ M = [
  ('if a.id == "bis" and s.an and s.bis_ts > s.grenze_ts:\n            yield self._bis_setzen(s.grenze_ts)', 'if a.id == "bis" and s.an and s.bis_ts > s.grenze_ts + 1e9:\n            yield self._bis_setzen(s.grenze_ts)'),
  ('"r_bei": " at {max} % (highest backup reserve)"', '"r_bei": " at {max} % (highest reserve)"'),
  ('"datum": "%d %b %H:%M"', '"datum": "%d.%m. %H:%M"'),
- ('return Logbuch(self.t["log"], text, self.r.halten)', 'return Logbuch(self.t["log"], text, self.r.modus)'),
+ ('return Logbuch(self.tl["log"], text, self.r.halten)', 'return Logbuch(self.tl["log"], text, self.r.modus)'),
  ('return r.steuermodus in ("", None) or w.zustand(r.steuermodus) not in ("charge_from_grid", "discharge_to_grid", *FEHLT)', 'return r.steuermodus in ("", None) or w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)'),
  ('halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max))', 'halten_soll=max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max)) + 1'),
  ('if not WERTE_MUSTER.match(t):', 'if False:'),
  ('netzladen = _schalter(werte.get("n"), e.netzladen)', 'netzladen = e.netzladen'),
  ('sperre=_schalter(werte.get("s"), e.sperre)', 'sperre=e.sperre'),
  ('yield Aufruf("input_number.set_value", r.vorher, {"value": max(5, ganz(zahl(w.zustand(r.reserve), 5), 5))})', 'yield Aufruf("input_number.set_value", r.vorher, {"value": max(5, ganz(zahl(w.zustand(r.reserve), 5), 5)) + 1})'),
- ('bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else ""', 'bei = t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) >= s.reserve_max else ""'),
+ ('bei=t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) > s.reserve_max else ""',
+  'bei=t["r_bei"].format(max=s.reserve_max) if ganz(s.ziel) >= s.reserve_max else ""'),
  ('yield Warte(lambda: self._steuermodus_fertig(w), 180)\n            yield Pause(20)\n            if w.zustand(r.halten) != "on":', 'yield Warte(lambda: self._steuermodus_fertig(w), 150)\n            yield Pause(20)\n            if w.zustand(r.halten) != "on":'),
  ('if m_wr_da and not m_ausfall and (umgestellt or a.id in ("geladen", "entladen")):', 'if m_wr_da and (umgestellt or a.id in ("geladen", "entladen")):'),
  ('if bremse:\n            if ist != e.opt_sperren:', 'if bremse:\n            if True:'),

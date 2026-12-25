@@ -32,6 +32,7 @@ from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Wel
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Ausgleichs-Halten“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -205,7 +206,8 @@ class Ausgleich:
     def __init__(self, rollen: AusgleichRollen, einstellungen: AusgleichEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or AusgleichEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         zeit = dtime.fromisoformat(str(self.e.start)).strftime("%H:%M:%S")  # „17:00“ wie „17:00:00“
@@ -370,7 +372,7 @@ class Ausgleich:
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
-        r, e, t, s = self.r, self.e, self.t, a.daten
+        r, e, t, s = self.r, self.e, self.tl, a.daten
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         lage = t["lage"].format(soc=_rund0(s["soc"]) if _zahl(s["soc"]) else "–", umin=_f3(s["umin"]) if s["umin_ok"] else "–",
                                 umax=_f3(s["umax"]) if s["umax_ok"] else "–",

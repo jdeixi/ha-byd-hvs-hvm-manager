@@ -144,14 +144,14 @@ const nameOf = (id) => ({ "sensor.test_boiler": "Boiler", "sensor.test_kuehl": "
 // ---- 7) Texte, Zahlen, Geld, Datum ----
 gleich("Deutsch und Englisch haben dieselben Schlüssel", Object.keys(VB_T.de).sort(), Object.keys(VB_T.en).sort());
 gleich("Gleiche Platzhalter in beiden Sprachen", Object.keys(VB_T.de).filter((x) => { const p = (s) => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join(); return p(VB_T.de[x]) !== p(VB_T.en[x]); }), []);
-check("Keine leeren Texte, kein Ausrufezeichen", Object.values(VB_T).every((D) => Object.values(D).every((t) => t.trim() && !t.includes("!"))));
-gleich("Sprache", [[{ locale: { language: "de" } }], [{ language: "fr" }], [{ language: "de" }, { language: "en" }], [{ language: "en" }, { language: "auto" }], [{ language: "de" }, { language: "auto" }], [{ language: "en" }, { language: "qps" }]].map((a) => vbSprache(...a)), ["de", "en", "en", "en", "de", "qps"]);
+check("Keine leeren Texte, kein Ausrufezeichen", Object.values(VB_T).every((D) => Object.values(D).flatMap((t) => (typeof t === "string" ? t : Object.values(t))).every((t) => t.trim() && !t.includes("!"))));
+gleich("Sprache", [[{ locale: { language: "de" } }], [{ language: "sv" }], [{ language: "de" }, { language: "en" }], [{ language: "en" }, { language: "auto" }], [{ language: "de" }, { language: "auto" }], [{ language: "en" }, { language: "qps" }]].map((a) => vbSprache(...a)), ["de", "en", "en", "en", "de", "qps"]);
 gleich("Zahlen deutsch wie bisher", [vbKwh(1234.56, O()), vbKwh(12.34, O()), vbKwh(0, O()), vbWatt(9.94, O()), vbWatt(312.4, O()), vbPct(0.434, O()), vbPct(0.021, O()), vbKwh(null, O())].map(glatt), ["1.235 kWh", "12,3 kWh", "0 kWh", "9,9 W", "312 W", "43 %", "2,1 %", "–"]);
 gleich("Zahlen englisch", [vbKwh(1234.56, O("en")), vbPct(0.434, O("en"))].map(glatt), ["1,235 kWh", "43%"]);
 gleich("Geld: Euro, Pfund, Franken, unbekannte Währung", [vbGeld(12.34, O()), vbGeld(1234.5, O("en", { currency: "GBP" })), vbGeld(3, O("de", { currency: "CHF" })), vbGeld(3, O("en", { currency: "XX" }))].map(glatt), ["12,34 €", "£1,234.50", "3,00 CHF", "3.00 XX"]);
 gleich("Preis je kWh", [vbJeKwh(0.2788, O()), vbJeKwh(0.2788, O("en")), vbJeKwh(0.2788, O("en", { currency: "USD" })), vbJeKwh(4.1, O("en", { currency: "CZK" }))].map(glatt), ["27,88 ct", "27.88 ct", "$0.2788", "CZK 4.10"]);
 { const m = (o, s) => [0, 2, 5, 8, 11].map((i) => vbMonat(i, o, s)); gleich("Monate: Österreich, Deutschland, Englisch", [m(O()), m(O("de", { country: "DE" }))[0], m(O(), true), m(O("en"), true).slice(0, 3)], [["Jänner", "März", "Juni", "September", "Dezember"], "Januar", ["Jän", "März", "Juni", "Sep", "Dez"], ["Jan", "Mar", "Jun"]]); }
-gleich("Datum je Sprache; andere Sprachen bekommen englische Texte und englische Monate", ["de", "en", "en-GB", "fr"].map((l) => vbTag(tag(2026, 12, 1), TZ, O(l))), ["1.12.", "Dec 1", "1 Dec", "Dec 1"]);
+gleich("Datum je Sprache; Sprachen, die es nicht gibt, bekommen englische Texte und englische Monate", ["de", "en", "en-GB", "sv"].map((l) => vbTag(tag(2026, 12, 1), TZ, O(l))), ["1.12.", "Dec 1", "1 Dec", "Dec 1"]);
 {
   const C = { a: vbClean(reihe(2026, 1, 1, 2026, 12, 10, 2), 150), h: vbClean(reihe(2026, 1, 1, 2026, 12, 10, 5)) }, dev = [{ id: "a", name: "Boiler", parent: null, group: "" }];
   const s = (l, P, haus, price) => { const R = vbRank(dev, C, P, haus ? vbEntry(["h"], C, P).kwh : null, price), x = vbSentence(R, P, O(l)); return [x.big, x.sub].map(glatt); }, JR = vbPeriod(k(2026, 12), "year", TZ, NOW, k(2026, 1));

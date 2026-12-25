@@ -155,14 +155,15 @@ const pG = (await pushes()).slice(vorG);
 check(`G: Frühwarnung prüft um ${zeit} und schickt einmal`, !!fG && pG.length === 1, fG ? J(pG) : "nicht geprüft");
 if (fG && pG.length === 1) {
   const q = { modul: await quelle("schwaechstes_modul"), sprung: await quelle("soc_sprung_unten"), kap: await quelle("nutzbare_kapazitaet") };
-  const py = `import json,sys,importlib.util,datetime
-spec=importlib.util.spec_from_file_location("warnungen_kern",sys.argv[1]); K=importlib.util.module_from_spec(spec); sys.modules["warnungen_kern"]=K; spec.loader.exec_module(K)
+  const py = `import json,sys,importlib,types,datetime
+p=types.ModuleType("fbm"); p.__path__=[sys.argv[1]]; sys.modules["fbm"]=p; K=importlib.import_module("fbm.warnungen_kern")
 d=json.load(sys.stdin); weg={"friendly_name","icon","unit_of_measurement","device_class","state_class"}
 a=lambda x:{k:v for k,v in x["a"].items() if k not in weg}
 q=K.FruehQuellen(modul_zustand=d["modul"]["s"],modul=a(d["modul"]),sprung=a(d["sprung"]),kapazitaet_zustand=d["kap"]["s"],kapazitaet=a(d["kap"]))
 b=K.frueh_befunde(q,K.FruehEinstellungen(),datetime.datetime.now(),"de")
 print(json.dumps({"befunde":b,"meldung":K.frueh_meldung(b,"/lovelace/akku","de")},ensure_ascii=False))`;
-  const kern = JSON.parse(execFileSync("python3", ["-c", py, path.resolve("custom_components/byd_hvs_manager/warnungen_kern.py")], { input: J(q) }).toString());
+  const komponente = path.resolve("custom_components/byd_hvs_manager");
+  const kern = JSON.parse(execFileSync("python3", ["-c", py, komponente], { input: J(q) }).toString());
   check("G: zwei Befunde (Grenze und Verschlechterung)", fG.attributes.befunde_letzte_pruefung.length === 2, J(fG.attributes.befunde_letzte_pruefung));
   check("G: Befunde gleich wie der Kern auf den Sensorwerten", J(fG.attributes.befunde_letzte_pruefung) === J(kern.befunde), J({ ha: fG.attributes.befunde_letzte_pruefung, kern: kern.befunde }));
   check("G: Push-Text gleich wie der Kern", pG[0].title === kern.meldung[0] && pG[0].message === kern.meldung[1], J({ push: pG[0], kern: kern.meldung }));

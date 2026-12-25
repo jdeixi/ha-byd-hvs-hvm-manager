@@ -132,9 +132,9 @@ M = [
  ('            if fertig:\n                jetzt = w.jetzt()', '            if durch_fenster:\n                jetzt = w.jetzt()'),
  ('ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)', 'ts = int(jetzt.timestamp())'),
  ('ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)', 'ts = int(j.timestamp())'),
- ('text = t["meldung"].format(h=round(merker_s / 3600, 1)', 'text = t["meldung"].format(h=round(merker_s / 3600))'),
- ('wie=t["fenster"] if durch_fenster else t["reserve"]', 'wie=t["fenster"]'),
- ('yield Meldung("", t["titel"], text)', 'yield Meldung("kalibrierhilfe", t["titel"], text)'),
+ ('(x["meldung"].format(h=round(merker_s / 3600, 1)', '(x["meldung"].format(h=round(merker_s / 3600)'),
+ ('wie=x["fenster"] if durch_fenster else x["reserve"]', 'wie=x["fenster"]'),
+ ('yield Meldung("", self.t["titel"], text', 'yield Meldung("kalibrierhilfe", self.t["titel"], text'),
  ('t["geloest"].format(grund=grund, soc=runden(soc), umin=_v3(umin))', 't["geloest"].format(grund=grund, soc=soc, umin=_v3(umin))'),
  # Begrenzen
  ('unter = soc <= zahl(s.start_soc, 30) and umin >= stopp and ubat > 0', 'unter = soc < zahl(s.start_soc, 30) and umin >= stopp and ubat > 0'),

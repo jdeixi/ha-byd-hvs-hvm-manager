@@ -21,6 +21,7 @@ from dataclasses import dataclass, replace
 import re
 
 from .ablauf import AufEreignis, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, zahl, zeit_text
+from .sprachen import logsprache, texte
 
 EREIGNIS = "mobile_app_notification_action"
 VOLL = re.compile(r"^AKKU_VOLL_AUSSETZEN_[0-9]+$")
@@ -43,17 +44,17 @@ def adresse(link: str, aks: str) -> str:
 
 def knopf_link(url: str, sprache: str) -> tuple:
     """Knopf, der die Seite öffnet (nur mit Link)."""
-    return ({"action": "URI", "title": KNOPF[sprache]["link"], "uri": url},) if url else ()
+    return ({"action": "URI", "title": texte(KNOPF, __name__, sprache)["link"], "uri": url},) if url else ()
 
 
 def knopf_voll(pruef_ts: float, sprache: str) -> dict:
     """„Heute nicht“ trägt die angekündigte Prüfzeit."""
-    return {"action": f"AKKU_VOLL_AUSSETZEN_{int(pruef_ts)}", "title": KNOPF[sprache]["voll"]}
+    return {"action": f"AKKU_VOLL_AUSSETZEN_{int(pruef_ts)}", "title": texte(KNOPF, __name__, sprache)["voll"]}
 
 
 def knopf_halten(ts: float, sprache: str) -> dict:
     """„Jetzt beenden“ trägt die Zeit der Meldung (gilt 12 h)."""
-    return {"action": f"AKKU_HALTEN_BEENDEN_{int(ts)}", "title": KNOPF[sprache]["halten"]}
+    return {"action": f"AKKU_HALTEN_BEENDEN_{int(ts)}", "title": texte(KNOPF, __name__, sprache)["halten"]}
 
 
 TEXTE = {
@@ -94,7 +95,8 @@ class Knoepfe:
     def __init__(self, rollen: KnoepfeRollen, einstellungen: KnoepfeEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or KnoepfeEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufEreignis("knopf", EREIGNIS)]
@@ -122,7 +124,7 @@ class Knoepfe:
     # ---- Ablauf ---------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
-        r, t, s = self.r, self.t, a.daten
+        r, t, s = self.r, self.tl, a.daten
         if s.art == "voll":
             # „Heute nicht“: genau die angekündigte Prüfzeit aussetzen (eine Minute danach wieder frei)
             if zahl(w.attribut(r.aussetzen, "timestamp"), 0) < s.knopf_ts + 60:

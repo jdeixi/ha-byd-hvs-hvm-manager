@@ -41,6 +41,7 @@ from .ablauf import Aufruf, sprache
 from .const import (CONF_PREISLADEN_STUFE, CONF_STEUER_SKRIPT, DOMAIN, HALTEN_LISTEN, ROLLEN_TABELLEN, STUFE_AKTIV,
                     STUFE_AUS)
 from .halten import _liste
+from .sprachen import texte
 from .treiber import Treiber
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,6 +111,9 @@ class Zuruecksetzen:
         gt = getattr(getattr(self.entry.runtime_data, "wr", None), "geraetetest", None)
         if gt is not None and gt.laeuft:  # Gerätetest Kostal/SMA (Z-079): immer zuerst aufhören zu schreiben, auch bei Notstrom
             self.hass.async_create_task(gt.async_abbrechen("zuruecksetzen"))
+        st = getattr(getattr(self.entry.runtime_data, "wr", None), "steuern", None)
+        if getattr(st, "laeuft", False) is True:  # Kostal/SMA steuern (Stufe 5): ebenso
+            self.hass.async_create_task(st.async_beenden("zuruecksetzen"))
         r = rollen(self.hass, self.entry)
         an, quelle = ZK.notstrom(self._z, r, self.hass.states.async_entity_ids("binary_sensor"))
         if an:
@@ -140,7 +144,7 @@ class Zuruecksetzen:
         return sprache(self.hass.config.language)
 
     def _t(self, key: str, **kw: Any) -> str:
-        return ZK.TEXTE["de" if self._sprache() == "de" else "en"][key].format(**kw)
+        return texte(ZK.TEXTE, ZK.__name__, self._sprache())[key].format(**kw)
 
     def _log(self, text: str) -> None:
         async_log_entry(self.hass, self._t("titel"), text, DOMAIN, self._log_eid)
@@ -204,10 +208,10 @@ class Zuruecksetzen:
         lief = ZK.laeuft(self._z, r)
         stufen = ZK.zu_stellen(self._z, self._a, r)
         preis_aktiv = self.entry.options.get(CONF_PREISLADEN_STUFE) == STUFE_AKTIV
-        vorher = [ZK.TEXTE["de" if sp == "de" else "en"]["stufe"].format(name=ZK.name(k, sp), stufe=self._z(eid))
+        vorher = [self._t("stufe", name=ZK.name(k, sp), stufe=self._z(eid))
                   for k, eid in {**r.stufen, **r.bleiben}.items() if eid and self._z(eid) not in (None, "unavailable")]
         if preis_aktiv:
-            vorher.append(ZK.TEXTE["de" if sp == "de" else "en"]["stufe"].format(name=ZK.name("preis", sp), stufe=STUFE_AKTIV))
+            vorher.append(self._t("stufe", name=ZK.name("preis", sp), stufe=STUFE_AKTIV))
         sperre = ZK.sperre(self._z, r)
         was = [ZK.name(k, sp, modus) for k in lief] + ([ZK.name("lock", sp)] if sperre and "hold" not in lief else [])
         if ZK.wr_weicht_ab(self._z, r):

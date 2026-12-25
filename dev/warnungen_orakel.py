@@ -7,16 +7,15 @@ module, tuerme, je_turm}]}. Ausgabe: {"frueh": [{befunde, titel, text}], "zell":
 from __future__ import annotations
 
 from datetime import datetime
-import importlib.util
+import importlib
 import json
 from pathlib import Path
 import sys
+import types
 
-_PFAD = Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager" / "warnungen_kern.py"
-_spec = importlib.util.spec_from_file_location("warnungen_kern", _PFAD)
-K = importlib.util.module_from_spec(_spec)
-sys.modules["warnungen_kern"] = K
-_spec.loader.exec_module(K)
+sys.modules["fbm"] = types.ModuleType("fbm")  # die Integration ohne ihr __init__ (das Home Assistant braucht)
+sys.modules["fbm"].__path__ = [str(Path(__file__).resolve().parents[1] / "custom_components" / "byd_hvs_manager")]
+K = importlib.import_module("fbm.warnungen_kern")
 
 ein = json.load(sys.stdin)
 jetzt = datetime.fromisoformat(ein["jetzt"])

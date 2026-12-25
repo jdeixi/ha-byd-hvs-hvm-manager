@@ -44,7 +44,7 @@
         "_nt": { "felder": "ok pv" },
         "_owners": { "felder": "cls k l o v" }
       },
-      "texte": "chk.ready_w fp.nofc pg.cells pg.grid pg.grid_charge pg.load pg.reserve stage.Aktiv stage.Aus d.zp d.full d.res d.brk d.charge_cap d.gr d.dis d.cal d.winter d.balance d.peaks d.feed_in",
+      "texte": "cal.st_observe chk.ready_w dis.st_off grid.st_off hold.st_off res.st_off zp.st_off fp.nofc pg.cells pg.grid pg.grid_charge pg.load pg.reserve stage.Aktiv stage.Aus d.zp d.full d.res d.brk d.charge_cap d.gr d.dis d.cal d.winter d.balance d.peaks d.feed_in",
       "funktionen": { "AKS_FN": "balance brk cal charge charge_cap dis eig feed_in full gr hold peaks res rev winter zp" },
       "ohne_thema": "charge eig hold rev",
       "setzt": { "layout": "page" },

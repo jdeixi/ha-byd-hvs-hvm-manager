@@ -1,0 +1,626 @@
+{
+ "quellen": {
+  "2.0 darf diesen Akku steuern": "dialog:options/step/wr_steuern/data/wr_steuern_erlaubt",
+  "30° geneigt, Süden": "frei",
+  "Adresse des Akkus": "dialog:options/step/allgemein/data/akku_adresse",
+  "Akku – Knöpfe in Meldungen": {
+   "fest": "Battery – buttons in notifications"
+  },
+  "Akku – Wochenbericht": {
+   "fest": "Battery – weekly report"
+  },
+  "Akku-Info": "1x:akku-zellen-card:info.btn",
+  "Akku-Modus": "dialog:options/step/steuerung/sections/helfer/data/st_modus",
+  "Akku-Steuerung": "dialog:options/step/steuerung/title",
+  "Akku-Zellen": "1x:akku-zellen-card:title",
+  "Aktiv": "dialog:selector/stufe/options/aktiv",
+  "Alles zurücksetzen": "dialog:entity/button/zuruecksetzen/name",
+  "Allgemein": "dialog:options/step/allgemein/title",
+  "Ein": "ha:Ein (Zustand)",
+  "Andere Wechselrichter": {
+   "quelle": "dialog:options/step/reserve/description",
+   "fett": 3
+  },
+  "Anderer Wechselrichter: Warnung gelesen": "dialog:options/step/reserve/data/rn_anderer_wr",
+  "Anlegen": "1x:akku-steuerung-card:help.go",
+  "Ansehen": "1x:akku-steuerung-card:bp.show",
+  "Aus": "dialog:selector/stufe/options/aus",
+  "Ausgleichs-Halten": "dialog:options/step/ausgleich/title",
+  "aussetzen bis": {
+   "quelle": "dialog:options/step/vollladen/sections/entitaeten/data/vl_aussetzen",
+   "zitat": 1
+  },
+  "auto": "wert",
+  "Automatik": "dialog:entity/select/kostal_steuermodus/state/auto",
+  "Automatik mit offenen Grenzen": "python:sma_geraetetest:Automatic with open limits",
+  "Automationen & Szenen": "ha:Automationen & Szenen",
+  "Automatisch": "1x:akku-steuerung-card:eig.auto",
+  "Balancing Status": {
+   "fest": "Balancing Status"
+  },
+  "Beobachten": "dialog:entity/select/zellwarnung_stufe/state/beobachten",
+  "Beobachten (nichts senden)": "dialog:selector/stufe/options/beobachten",
+  "bisher": "karte:pv-ertrag-card:r.run",
+  "Blueprint-Dateien von 1.x": "frei",
+  "BMS letzte Kalibrierung": "dialog:entity/sensor/letzte_kalibrierung/name",
+  "BMS-Log": "1x:akku-zellen-card:bms.btn",
+  "BMS-Log lesen alle (h)": "dialog:options/step/allgemein/data/bmslog_h",
+  "BMS-Log lesen durch": "dialog:options/step/allgemein/data/bmslog_quelle",
+  "Bremsen": "dialog:options/step/bremsen/title",
+  "BYD Akku": "1x:byd-akku-dashboard-card:name",
+  "BYD HVS/HVM Manager": {
+   "fest": "BYD HVS/HVM Manager"
+  },
+  "BYD-Akku – Zellwarnung": {
+   "fest": "BYD battery – cell warning"
+  },
+  "BYD-Logger mit Ladeleistungsbegrenzung": "wert",
+  "byd_hvs": {
+   "fest": "byd_hvs"
+  },
+  "Danach": "frei",
+  "Das fehlt noch": "frei",
+  "Das Steuern ist neu und noch wenig erprobt": "frei",
+  "Dashboards": "ha:Dashboards",
+  "Dauer je Schritt": "dialog:options/step/kostal_geraetetest/data/kt_schritt",
+  "Diagnosedaten herunterladen": "ha:Diagnosedaten herunterladen",
+  "Du brauchst": "frei",
+  "Einspeisen": "1x:akku-steuerung-card:feed_in.title",
+  "Einstellungen": "ha:Einstellungen",
+  "Einzelne elektrische Geräte": "ha:Einzelne elektrische Geräte",
+  "Einzelne Geräte": "ha:Einzelne Geräte",
+  "Energie": "ha:Energie",
+  "Entitäten": "ha:Entitäten",
+  "Entlade-Bremse": "dialog:options/step/bremsen/sections/entlade_bremse/name",
+  "Entladebegrenzung": {
+   "fest": "Discharge Limit"
+  },
+  "Entladegrenze": "dialog:entity/select/kostal_steuermodus/state/discharge_limit",
+  "Entladen": "1x:akku-steuerung-card:mode.Entladen",
+  "Entladen ins Netz": "dialog:entity/select/kostal_steuermodus/state/discharge_to_grid",
+  "Entladen mit 500 W ist bei mir erlaubt, auch ins Netz": "dialog:options/step/sma_geraetetest/data/smt_entladen",
+  "Entladen sperren": "dialog:entity/select/kostal_steuermodus/state/block_discharging",
+  "Erinnern": "1x:akku-steuerung-card:stage.Nur erinnern",
+  "Erweitert": "dialog:options/step/steuerung/sections/erweitert/name",
+  "Extern über Protokoll (Modbus TCP)": {
+   "fest": "External via protocol (Modbus TCP)"
+  },
+  "fast leer": "frei",
+  "Freigabe beim Lösen": "dialog:options/step/kalibrierhilfe/sections/einstellungen/data/kh_freigabe",
+  "Fronius": {
+   "fest": "Fronius"
+  },
+  "Fronius Battery Manager": {
+   "fest": "Fronius Battery Manager"
+  },
+  "Frühwarnung": "dialog:options/step/warnungen/data/fruehwarnung_stufe",
+  "Gerät": "frei",
+  "Geräte & Dienste": "ha:Geräte & Dienste",
+  "Gerätetest erlauben": "dialog:options/step/kostal_geraetetest/data/kt_erlaubt",
+  "Grenze je Turm": "1x:akku-steuerung-card:charge_cap.t",
+  "Halten bis": "dialog:options/step/laden_halten/sections/entitaeten/data/lh_bis",
+  "Halten über Entladesperre": "1x:akku-steuerung-card:fine.hold.s",
+  "Helfer anlegen": "1x:akku-steuerung-card:help.title",
+  "heute": "karte:pv-energiefluss-card:today",
+  "Heute nicht": "python:knoepfe_kern:Not tonight",
+  "hält über Entladesperre": {
+   "quelle": "dialog:options/step/steuerung/sections/helfer/data/st_merker",
+   "zitat": 1
+  },
+  "Höchstdauer": "dialog:options/step/vollladen/sections/einstellungen/data/vl_hoechstdauer",
+  "Höchste Leistung": "frei",
+  "Höchste Notstromreserve": "dialog:options/step/laden_halten/sections/erweitert/data/lh_reserve_max",
+  "Höchste Zellspannung": "dialog:entity/sensor/hoechste_zellspannung/name",
+  "Immer begrenzen": "1x:akku-steuerung-card:charge_cap.a",
+  "In der Steuerung ansehen": "python:knoepfe_kern:Show in battery control",
+  "Integration": "dialog:selector/bmslog_quelle/options/intern",
+  "Ist alles da?": "frei",
+  "Jetzt beenden": "1x:akku-steuerung-card:btn.stop",
+  "Kalibrierhilfe": "dialog:options/step/kalibrierhilfe/title",
+  "Karte bearbeiten": "ha:Karte bearbeiten",
+  "Karten-Paket von 1.x": "frei",
+  "Knöpfe in Meldungen": "dialog:options/step/knoepfe/title",
+  "Konfigurieren": "ha:Konfigurieren",
+  "Kostal oder SMA (Test)": "frei",
+  "Kostal Speicher-Steuermodus": "dialog:entity/select/kostal_steuermodus_frei/name",
+  "Kostal steuern": {
+   "quelle": "dialog:options/step/wr_steuern/title",
+   "ersetzen": {
+    "{wr}": "Kostal"
+   }
+  },
+  "Kostal-Gerätetest": "dialog:entity/sensor/kostal_geraetetest/name",
+  "Kostal-Gerätetest abbrechen": "dialog:entity/button/kostal_geraetetest_stopp/name",
+  "Kostal-Gerätetest starten": "dialog:entity/button/kostal_geraetetest_start/name",
+  "Kostal-Gerätetest Teil 2 starten": "dialog:entity/button/kostal_geraetetest_teil2/name",
+  "Kostal-Lese-Probe starten": "dialog:entity/button/kostal_probe/name",
+  "Lade- und Entladegrenze": "dialog:entity/select/kostal_steuermodus/state/charge_and_discharge_limit",
+  "Lade-Bremse": "dialog:options/step/bremsen/sections/lade_bremse/name",
+  "Lade-Grenze": "dialog:options/step/bremsen/sections/lade_grenze/name",
+  "Laden & Halten": "dialog:options/step/laden_halten/title",
+  "Laden aus Netz": "dialog:entity/select/kostal_steuermodus/state/charge_from_grid",
+  "Laden sperren": "dialog:entity/select/kostal_steuermodus/state/block_charging",
+  "Ladesperre": {
+   "quelle": "1x:akku-steuerung-card:own.lock",
+   "ersetzen": {
+    "Charge lock": "Charge block"
+   }
+  },
+  "Ladesperre beim Halten": "dialog:options/step/laden_halten/sections/ladesperre/name",
+  "Ladestand": "dialog:options/step/reserve/sections/entitaeten/data/rn_soc",
+  "Lastspitzen": "dialog:options/step/lastspitzen/title",
+  "leer": "frei",
+  "Leistung je Turm": "dialog:options/step/netzladen_sanft/sections/einstellungen/data/ns_je_turm",
+  "Löschen": "ha:Löschen",
+  "manual": "wert",
+  "Meldung an": "dialog:options/step/steuerung/data/steuerung_ziel",
+  "Mit allen Häkchen darf 2.0": "frei",
+  "Modbus / SunSpec (TCP)": {
+   "fest": "Modbus / SunSpec (TCP)"
+  },
+  "Modbus-Speicherreserve": {
+   "fest": "Modbus storage reserve"
+  },
+  "Netzladen 500 W": "python:kostal_geraetetest:Grid charging 500 W",
+  "Netzladen ist bei mir erlaubt": "dialog:options/step/kostal_geraetetest/data/kt_netzladen",
+  "Netzladen nach Strompreis": "dialog:options/step/preisladen/title",
+  "Netzladen und Entladen ins Netz sind bei mir erlaubt": "dialog:options/step/wr_steuern/data/wr_steuern_netz",
+  "Netzstatus": {
+   "fest": "Grid status"
+  },
+  "Netzziel": "dialog:options/step/netzziel/title",
+  "Neu hier?": "frei",
+  "Nichts anderes steuert den Akku": "dialog:options/step/wr_steuern/data/wr_steuern_allein",
+  "Noch an keiner Anlage erprobt": "frei",
+  "Notstromreserve": {
+   "fest": "Backup reserve"
+  },
+  "Nur beim Umzug von 1.x": "frei",
+  "Nur beobachten": "dialog:entity/select/preisladen_stufe/state/beobachten",
+  "Nächste Ladung aussetzen": "1x:akku-steuerung-card:full.skip",
+  "off_grid": "wert",
+  "offen": "frei",
+  "OK": "ha:OK",
+  "Protokolle": "ha:Protokolle",
+  "Prüfen nach": "dialog:options/step/ausgleich/sections/einstellungen/data/ag_pruef_minuten",
+  "Prüfstand öffnen": "python:wochenbericht_kern:Open check-up",
+  "PV-Ladebegrenzung": "1x:akku-steuerung-card:setup.role.r7",
+  "PV-Ladegrenze": "dialog:entity/select/kostal_steuermodus/state/pv_charge_limit",
+  "PV-Module": "ha:PV-Module",
+  "reicht bis …": {
+   "quelle": "karte:pv-energiefluss-card:bat.empty",
+   "ersetzen": {
+    "{t}": "…"
+   }
+  },
+  "Reparaturen": "ha:Reparaturen",
+  "Reserve nachführen": "dialog:options/step/reserve/title",
+  "Ressourcen": "ha:Ressourcen",
+  "Sanftes Netzladen": "dialog:options/step/netzladen_sanft/title",
+  "Skript aus 1.x": "dialog:selector/bmslog_quelle/options/skript",
+  "SMA Speicher-Steuermodus": "dialog:entity/select/sma_steuermodus_frei/name",
+  "SMA steuern": {
+   "quelle": "dialog:options/step/wr_steuern/title",
+   "ersetzen": {
+    "{wr}": "SMA"
+   }
+  },
+  "SMA, Kostal oder Sungrow (Test)": "frei",
+  "SMA-Gerätetest": "dialog:entity/sensor/sma_geraetetest/name",
+  "SMA-Gerätetest abbrechen": "dialog:entity/button/sma_geraetetest_stopp/name",
+  "SMA-Gerätetest starten": "dialog:entity/button/sma_geraetetest_start/name",
+  "SMA-Gerätetest Teil 2 starten": "dialog:entity/button/sma_geraetetest_teil2/name",
+  "SMA-Lese-Probe starten": "dialog:entity/button/sma_probe/name",
+  "So geht es": "frei",
+  "So geht es, für jeden genannten Sensor": "frei",
+  "SOC calibration fine": {
+   "fest": "SOC calibration fine"
+  },
+  "SoC-Minimum (Web-API)": {
+   "fest": "SoC Minimum (Web API)"
+  },
+  "SOC-Sprung unten": "dialog:entity/sensor/soc_sprung_unten/name",
+  "Sofort aufhören": "frei",
+  "Speicher-Entladeenergie gesamt": {
+   "fest": "Storage discharging lifetime energy"
+  },
+  "Speicher-Ladeenergie gesamt": {
+   "fest": "Storage charging lifetime energy"
+  },
+  "Speicher-Steuermodus": "dialog:options/step/steuerung/sections/wechselrichter/data/st_steuermodus",
+  "Spitzen kappen": "1x:akku-steuerung-card:peaks.ka",
+  "Spitzen kappen und Einspeisen": {
+   "fest": "Cap peaks and feed in"
+  },
+  "Start": "frei",
+  "Steckt in": "karte:haus-verbraucher-card:ed.part_of",
+  "Steuerung": "1x:byd-akku-dashboard-card:ed.tab_steuerung",
+  "System": "ha:System",
+  "Tagesarchiv schreiben durch": "dialog:options/step/allgemein/data/archiv_quelle",
+  "Tageslogs – Ordner": "dialog:options/step/allgemein/data/tageslogs_ordner",
+  "Teil 2": "frei",
+  "Test, nur wenn du dabei bist": "frei",
+  "Test-Push": "dialog:entity/button/test_push/name",
+  "Tiefste Zellspannung": "dialog:entity/sensor/tiefste_zellspannung/name",
+  "Timeout ext. Batteriesteuerung [s]": {
+   "fest": "Timeout of ext. battery control [s]"
+  },
+  "Towers": {
+   "fest": "Towers"
+  },
+  "Verlauf & Bericht": "1x:akku-zellen-card:hist.title",
+  "Version der Oberfläche (UI) aus dem Web-Portal": "dialog:options/step/kostal_geraetetest/data/kt_ui",
+  "voll …": {
+   "quelle": "karte:pv-energiefluss-card:bat.full",
+   "ersetzen": {
+    "{t}": "…"
+   }
+  },
+  "Vollladen": "dialog:options/step/vollladen/title",
+  "Vollladen-Wächter": {
+   "fest": "full-charge guard"
+  },
+  "Von sich aus schreibt es nichts": "frei",
+  "Vor dem Test": "frei",
+  "Vorabversion": "frei",
+  "Vorher einrichten": "frei",
+  "Warnungen": "frei",
+  "Wartezeit": "frei",
+  "Wartezeit der externen Steuerung": "dialog:options/step/kostal_geraetetest/data/kt_wartezeit",
+  "Warum kein Knopf zum Löschen?": "frei",
+  "Wechselrichter": "dialog:options/step/wechselrichter/title",
+  "Wichtig": "frei",
+  "Winter-Schonung": "dialog:options/step/winter/title",
+  "Wirkleistung": {
+   "fest": "Power"
+  },
+  "Wochenbericht": "dialog:options/step/wochenbericht/title",
+  "würde melden: …": "frei",
+  "zeit": "wert",
+  "Zeitplan": "dialog:options/step/zeitplan/title",
+  "Zell- und Frühwarnung": "dialog:options/step/warnungen/title",
+  "Zelldaten pro Modul aggregieren": {
+   "fest": "Aggregate cell data per module"
+  },
+  "Zellen-Spreizung": "dialog:entity/sensor/zellen_spreizung/name",
+  "Zellwarnung": "dialog:options/step/warnungen/data/zellwarnung_stufe",
+  "Ziel-Ladestand": "1x:akku-steuerung-card:sl.target",
+  "zuerst in der Karte": "frei",
+  "Zustand": "frei",
+  "Zwei Schalter": "frei",
+  "{anzahl} Entitäten mit denselben IDs": "frei",
+  "{wr} Netz-Entladeleistung": {
+   "quelle": "dialog:entity/number/kostal_netz_entladen_frei/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr} Netz-Ladeleistung": {
+   "quelle": "dialog:entity/number/kostal_netz_laden_frei/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr} Speicher-Steuermodus": {
+   "quelle": "dialog:entity/select/kostal_steuermodus_frei/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr} steuern": "dialog:options/step/wr_steuern/title",
+  "{wr}-Gerätetest": {
+   "quelle": "dialog:entity/sensor/kostal_geraetetest/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Gerätetest abbrechen": {
+   "quelle": "dialog:entity/button/kostal_geraetetest_stopp/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Gerätetest starten": {
+   "quelle": "dialog:entity/button/kostal_geraetetest_start/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Gerätetest Teil 2 starten": {
+   "quelle": "dialog:entity/button/kostal_geraetetest_teil2/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Lese-Probe starten": {
+   "quelle": "dialog:entity/button/kostal_probe/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Steuerung": {
+   "quelle": "dialog:entity/sensor/kostal_steuerung/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Steuerung sofort beenden": {
+   "quelle": "dialog:entity/button/kostal_steuerung_beenden/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "{wr}-Steuerung wieder freigeben": {
+   "quelle": "dialog:entity/button/kostal_steuerung_freigeben/name",
+   "ersetzen": {
+    "Kostal": "{wr}"
+   }
+  },
+  "– Frühwarnung": {
+   "fest": "– early warning"
+  },
+  "…-Lese-Probe": "frei",
+  "…-Lese-Probe starten": "frei",
+  "⏱ Abfrage": "1x:akku-zellen-card:poll.btn",
+  "Schalter in der Karte (Helfer)": "dialog:options/step/kalibrierhilfe/sections/entitaeten/data/kh_stufe",
+  "Zuletzt vollständig (Helfer)": "dialog:options/step/kalibrierhilfe/sections/entitaeten/data/kh_zuletzt"
+ },
+ "an_stelle": {
+  "dialog:options/step/steuerung/description": {
+   "Akku-Steuerung": {
+    "fest": "Battery control"
+   }
+  },
+  "dialog:options/step/netzladen_sanft/description": {
+   "Sanftes Netzladen": {
+    "fest": "Gentle grid charging"
+   }
+  },
+  "dialog:options/step/zeitplan/description": {
+   "Zeitplan": {
+    "fest": "Schedule"
+   }
+  },
+  "dialog:options/step/lastspitzen/description": {
+   "Lastspitzen": [
+    "dialog:options/step/lastspitzen/title",
+    {
+     "fest": "Peak loads"
+    }
+   ]
+  },
+  "dialog:options/step/reserve/description": {
+   "Andere Wechselrichter": "frei",
+   "Reserve nachführen": {
+    "fest": "Follow-down reserve"
+   }
+  },
+  "dialog:options/step/winter/description": {
+   "Winter-Schonung": {
+    "fest": "Winter care"
+   }
+  },
+  "dialog:options/step/kalibrierhilfe/description": {
+   "Kalibrierhilfe": {
+    "fest": "Calibration aid"
+   }
+  },
+  "dialog:options/step/ausgleich/description": {
+   "Ausgleichs-Halten": {
+    "fest": "Balancing hold"
+   }
+  },
+  "dialog:options/step/laden_halten/description": {
+   "Laden & Halten": {
+    "fest": "Charge & hold"
+   },
+   "Ladesperre beim Halten": [
+    {
+     "fest": "Charge block while holding"
+    },
+    "dialog:options/step/laden_halten/sections/ladesperre/name"
+   ]
+  },
+  "dialog:config/step/umzug/description": {
+   "Zellwarnung": {
+    "fest": "Cell warning"
+   },
+   "Frühwarnung": {
+    "fest": "Early warning"
+   },
+   "Einstellungen:": "frei"
+  },
+  "dialog:config/step/umzug2/description": {
+   "Einstellungen:": "frei"
+  },
+  "dialog:issues/steuer_doppelt/title": {
+   "Akku-Steuerung": {
+    "fest": "Battery control"
+   }
+  },
+  "dialog:issues/steuer_doppelt/description": {
+   "Akku-Steuerung": {
+    "fest": "Battery control"
+   }
+  },
+  "dialog:issues/halten_doppelt/title": {
+   "Laden & Halten": {
+    "fest": "Charge & hold"
+   }
+  },
+  "dialog:issues/halten_doppelt/description": {
+   "Laden & Halten": {
+    "fest": "Charge & hold"
+   }
+  },
+  "dialog:issues/ladesperre_doppelt/title": {
+   "Ladesperre beim Halten": {
+    "fest": "Charge block while holding"
+   }
+  },
+  "dialog:issues/ladesperre_doppelt/description": {
+   "Ladesperre beim Halten": {
+    "fest": "Charge block while holding"
+   }
+  },
+  "dialog:issues/lade_bremse_doppelt/title": {
+   "Lade-Bremse": {
+    "fest": "Charge brake"
+   }
+  },
+  "dialog:issues/lade_bremse_doppelt/description": {
+   "Lade-Bremse": {
+    "fest": "Charge brake"
+   }
+  },
+  "dialog:issues/entlade_bremse_doppelt/title": {
+   "Entlade-Bremse": {
+    "fest": "Discharge brake"
+   }
+  },
+  "dialog:issues/entlade_bremse_doppelt/description": {
+   "Entlade-Bremse": {
+    "fest": "Discharge brake"
+   }
+  },
+  "dialog:issues/vollladen_doppelt/title": {
+   "Vollladen": {
+    "fest": "Full charge"
+   }
+  },
+  "dialog:issues/vollladen_doppelt/description": {
+   "Vollladen": {
+    "fest": "Full charge"
+   }
+  },
+  "dialog:issues/sanft_doppelt/title": {
+   "Sanftes Netzladen": {
+    "fest": "Gentle grid charging"
+   }
+  },
+  "dialog:issues/zeitplan_doppelt/title": {
+   "Zeitplan": {
+    "fest": "Schedule"
+   }
+  },
+  "dialog:issues/zeitplan_doppelt/description": {
+   "Zeitplan": {
+    "fest": "Schedule"
+   }
+  },
+  "dialog:issues/lastspitzen_doppelt/title": {
+   "Lastspitzen": {
+    "fest": "Peak loads"
+   }
+  },
+  "dialog:issues/lastspitzen_doppelt/description": {
+   "Lastspitzen": {
+    "fest": "Peak loads"
+   }
+  },
+  "dialog:issues/reserve_doppelt/title": {
+   "Reserve nachführen": {
+    "fest": "Follow-down reserve"
+   }
+  },
+  "dialog:issues/reserve_doppelt/description": {
+   "Reserve nachführen": {
+    "fest": "Follow-down reserve"
+   }
+  },
+  "dialog:issues/winter_doppelt/title": {
+   "Winter-Schonung": {
+    "fest": "Winter care"
+   }
+  },
+  "dialog:issues/winter_doppelt/description": {
+   "Winter-Schonung": {
+    "fest": "Winter care"
+   }
+  },
+  "dialog:issues/kalib_doppelt/title": {
+   "Kalibrierhilfe": {
+    "fest": "Calibration aid"
+   }
+  },
+  "dialog:issues/kalib_doppelt/description": {
+   "Kalibrierhilfe": {
+    "fest": "Calibration aid"
+   }
+  },
+  "dialog:issues/ausgleich_doppelt/title": {
+   "Ausgleichs-Halten": {
+    "fest": "Balancing hold"
+   }
+  },
+  "dialog:issues/ausgleich_doppelt/description": {
+   "Ausgleichs-Halten": {
+    "fest": "Balancing hold"
+   }
+  },
+  "dialog:issues/lade_grenze_doppelt/title": {
+   "Lade-Grenze": {
+    "fest": "Charge limit"
+   }
+  },
+  "dialog:issues/lade_grenze_doppelt/description": {
+   "Lade-Grenze": {
+    "fest": "Charge limit"
+   }
+  },
+  "dialog:options/step/steuerung/sections/helfer/data/st_merker": {
+   "hält über Entladesperre": "frei"
+  },
+  "dialog:options/step/steuerung/sections/helfer/data/st_bremse": {
+   "Lade-Bremse greift ein": "frei"
+  },
+  "dialog:options/step/bremsen/sections/entlade_bremse/data/eb_eingriff": {
+   "Entlade-Bremse greift ein": "frei"
+  },
+  "dialog:options/step/bremsen/sections/entlade_bremse/data/eb_kalib": {
+   "Kalibrierhilfe greift ein": "frei"
+  },
+  "dialog:options/step/vollladen/sections/entitaeten/data/vl_tage": {
+   "spätestens alle … Tage voll": "frei"
+  },
+  "dialog:options/step/vollladen/sections/entitaeten/data/vl_zuletzt": {
+   "zuletzt voll": "frei"
+  },
+  "dialog:options/step/vollladen/sections/entitaeten/data/vl_eingriff": {
+   "Vollladen greift ein": "frei"
+  },
+  "dialog:options/step/vollladen/sections/entitaeten/data/vl_aussetzen": {
+   "aussetzen bis": "frei"
+  },
+  "dialog:options/step/laden_halten/sections/ladesperre/data/ls_merker": {
+   "Ladesperre Eingriff": "frei"
+  },
+  "dialog:options/step/bremsen/sections/lade_bremse/data/lb_opt_pv": {
+   "PV-Ladebegrenzung": {
+    "fest": "PV Charge Limit"
+   }
+  },
+  "dialog:issues/adresse_fehlt/description": {
+   "aus": "dialog:selector/bmslog_h/options/0"
+  }
+ },
+ "vorgaben": {
+  "dialog:entity/select/preisladen_stufe/state/beobachten": "dialog:entity/select/zellwarnung_stufe/state/beobachten",
+  "python:aufraeumen:Observe only": "dialog:entity/select/zellwarnung_stufe/state/beobachten",
+  "karte:pv-auswertung-neo3-card:st.g_obs": {
+   "quelle": "1x:akku-steuerung-card:cal.st_observe",
+   "bis": " – "
+  },
+  "python:zuruecksetzen_kern:Follow-down reserve": "dialog:options/step/reserve/title",
+  "python:zuruecksetzen_kern:Cap peaks": "1x:akku-steuerung-card:peaks.ka"
+ },
+ "pfad_frei": [
+  "leer",
+  "voll",
+  "Den Eintrag öffnen",
+  "Zahnrad",
+  "Dialog bestätigen",
+  "die genannten Sensoren aktivieren",
+  "Akku-Zellen-Karte"
+ ]
+}

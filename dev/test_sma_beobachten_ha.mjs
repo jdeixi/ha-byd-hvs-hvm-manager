@@ -4,9 +4,9 @@
 //   OHNE_FM=1 SMA_WR=1 HA_CONTAINER=sma-test-ha HA_PORT=8210 sh dev/wegwerf_ha.sh <Ordner> start
 //   HA_CONTAINER=sma-test-ha HA_TEST_URL=http://127.0.0.1:8210 node dev/test_sma_beobachten_ha.mjs <Ordner>
 // Prüft: trockene SMA-Entitäten (IDs wie bei fronius_modbus), Dialog schlägt sie vor und lehnt „Aktiv“ ab; Logbuch
-// „SMA: würde 40151 = 802, 40149 = −500 W schreiben, alle 30 s neu“ (41193 = 2507), am Ziel „40151 = 803, 41259 = 1438, …“
-// einmal; von Hand das Fenster (Entladen sperren, Automatik 1438); 41193 = 2506 → Netzladen über das Fenster (41259 = 2289,
-// kleinste = größte Leistung), auto einmal Automatik mit offenen Grenzen; 31061 = 1130 → nichts mit
+// „SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, … schreiben, alle 60 s neu“ (Netzladen mit kleinster = größter
+// Leistung), am Ziel „41259 = 1438, …“ einmal (Automatik mit offenen Grenzen); von Hand Entladen sperren (Automatik 1438);
+// 41193 = 2506 statt 2507 ändert daran nichts, der Sollwert (40151/40149) steht nie im Logbuch; 31061 = 1130 → nichts mit
 // Grund; Wechsel auf Fronius räumt Entitäten und Verweise weg – und über den ganzen Test keine einzige Schreib-Anfrage am
 // Nachbau. Den Neustart und andere Funktionen auf „Aktiv“ prüft schon test_kostal_beobachten_ha.mjs (gleiches Gerüst).
 // Nur Testdaten.
@@ -133,29 +133,31 @@ const diag = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config
 let d = await diag();
 check("Steuerung läuft, wirksam „beobachten“", d && d.laeuft && d.wirksam === "beobachten", J(d));
 
-// ---- Laden aus Netz 500 W bis 60 % (Sollwert, weil 41193 = 2507) ----
+// ---- Laden aus Netz 500 W bis 60 % ----
 const t1 = await haJetzt();
 await dienst("input_select", "select_option", { entity_id: MODUS, option: "Laden aus Netz" });
 await sleep(6000);
 let texte = (await logbuch(t1)).filter((m) => m.includes("Nur beobachten"));
-check("Logbuch: würde Steuermodus auf „charge_from_grid“ – SMA: würde 40151 = 802 … schreiben",
-  texte.some((m) => m.includes("„charge_from_grid“") && m.includes("SMA: würde 40151 = 802, 40149 = ")), J(texte));
+check("Logbuch: würde Steuermodus auf „charge_from_grid“ – SMA: würde 41259 = 2289 … schreiben",
+  texte.some((m) => m.includes("„charge_from_grid“") && m.includes("SMA: würde 41259 = 2289, 40793 = ")), J(texte));
 const sma = texte.filter((m) => m.includes("SMA: "));
-check("zuletzt: SMA: würde 40151 = 802, 40149 = −500 W schreiben, alle 30 s neu",
-  sma.length > 0 && sma[sma.length - 1].includes("SMA: würde 40151 = 802, 40149 = −500 W schreiben, alle 30 s neu"), J(sma.slice(-1)));
+check("zuletzt: SMA: würde 41259 = 2289, 40793 = 40795 = 500 W … schreiben, alle 60 s neu",
+  sma.length > 0 && sma[sma.length - 1].includes("SMA: würde 41259 = 2289, 40793 = 500 W, 40795 = 500 W, 40797 = 0 W, " +
+    "40799 = 10000 W, 40801 = 0 W schreiben, alle 60 s neu"), J(sma.slice(-1)));
 check("trockene Entitäten unberührt (auto, 0)", (await wert(SM)) === "auto" && Number(await wert(NL)) === 0, `${await wert(SM)} ${await wert(NL)}`);
 await dienst("byd_hvs", "nachbau_setzen", { werte: { soc: 61 } });
 await sleep(8000);
 texte = (await logbuch(t1)).filter((m) => m.includes("Nur beobachten"));
-check("am Ziel: würde „auto“ – SMA: würde 40151 = 803, 41259 = 1438, … schreiben (einmal)",
-  texte.some((m) => m.includes("„auto“") && m.endsWith("SMA: würde 40151 = 803, 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 10000 W, 40801 = 0 W schreiben")), J(texte.slice(-4)));
+check("am Ziel: würde „auto“ – SMA: würde 41259 = 1438, … schreiben (einmal)",
+  texte.some((m) => m.includes("„auto“") && m.endsWith("SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, " +
+    "40797 = 0 W, 40799 = 10000 W, 40801 = 0 W schreiben")), J(texte.slice(-4)));
 let n = await nachbau();
 check("keine Schreib-Anfrage am Nachbau", n.schreiben === 0, J(n));
 await dienst("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
 await dienst("byd_hvs", "nachbau_setzen", { werte: { soc: 55 } });
 await sleep(2000);
 
-// ---- von Hand: das Fenster (Entladen sperren), dieselbe Zeile im Logbuch, nichts geschrieben ----
+// ---- von Hand: Entladen sperren, dieselbe Zeile im Logbuch, nichts geschrieben ----
 const vonHand = async (dom, data) => {
   const t = await haJetzt();
   await dienst(dom, dom === "select" ? "select_option" : "set_value", data);
@@ -163,12 +165,12 @@ const vonHand = async (dom, data) => {
   return (await logbuch(t)).filter((m) => m.startsWith("SMA: "));
 };
 texte = await vonHand("select", { entity_id: SM, option: "block_discharging" });
-check("von Hand Entladen sperren: SMA: würde 40151 = 803, 41259 = 1438, … 40799 = 0 W … schreiben, alle 30 s neu",
-  texte.some((m) => m === "SMA: würde 40151 = 803, 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, " +
-    "40801 = 0 W schreiben, alle 30 s neu – Stufe 3, nichts geschrieben"), J(texte));
+check("von Hand Entladen sperren: SMA: würde 41259 = 1438, … 40799 = 0 W … schreiben, alle 60 s neu",
+  texte.some((m) => m === "SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, " +
+    "40801 = 0 W schreiben, alle 60 s neu – Stufe 3, nichts geschrieben"), J(texte));
 check("von Hand: Zustand übernommen", (await wert(SM)) === "block_discharging");
 
-// ---- 41193 = 2506 (behält den letzten Wert): kein Sollwert, Netzladen über das Fenster ----
+// ---- 41193 = 2506 (behält den letzten Sollwert): genau dieselben Befehle, 2.0 nutzt den Sollwert nie ----
 await dienst("sma_wr", "setzen", { werte: { 41193: 2506, 30059: 0x04082704 } });  // Firmware wie beim Tester
 await dienst("button", "press", { entity_id: knopf });
 probe = await probeMit(["rueckfall_bleibt"]);
@@ -178,14 +180,14 @@ check("Probe: Firmware lesbar 4.08.39.R, roh 0x04082704", fw.firmware === "4.08.
   `${fw.firmware} ${fw.wert_firmware}`);
 await vonHand("number", { entity_id: NL, value: 800 });
 texte = await vonHand("select", { entity_id: SM, option: "charge_from_grid" });
-check("41193 = 2506: Netzladen über das Fenster (41259 = 2289, 40793 = 40795 = 800 W), ohne 40151",
+check("41193 = 2506: Netzladen wie sonst (41259 = 2289, 40793 = 40795 = 800 W)",
   texte.some((m) => m === "SMA: würde 41259 = 2289, 40793 = 800 W, 40795 = 800 W, 40797 = 0 W, 40799 = 10000 W, " +
-    "40801 = 0 W schreiben, alle 30 s neu – Stufe 3, nichts geschrieben"), J(texte));
+    "40801 = 0 W schreiben, alle 60 s neu – Stufe 3, nichts geschrieben"), J(texte));
 texte = await vonHand("select", { entity_id: SM, option: "block_charging" });
-check("41193 = 2506: Fenster ohne 40151 (Sollwert nie benutzt)",
+check("41193 = 2506: Laden sperren wie sonst",
   texte.some((m) => m.startsWith("SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 0 W, ")), J(texte));
 texte = await vonHand("select", { entity_id: SM, option: "auto" });
-check("41193 = 2506: auto – einmal Automatik mit offenen Grenzen, ohne 40151",
+check("41193 = 2506: auto – einmal Automatik mit offenen Grenzen",
   texte.some((m) => m === "SMA: würde 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 10000 W, 40801 = 0 W schreiben – Stufe 3, nichts geschrieben"), J(texte));
 
 // ---- 31061 = 1130 (Steuerung nicht verfügbar): nichts, mit Grund ----
@@ -201,6 +203,7 @@ await dienst("button", "press", { entity_id: knopf });
 await probeMit([]);
 await dienst("select", "select_option", { entity_id: SM, option: "auto" });
 await dienst("number", "set_value", { entity_id: NL, value: 0 });
+check("der Sollwert (40151, 40149) steht nie im Logbuch", !(await logbuch(t1)).some((m) => /40151|40149/.test(m)));
 n = await nachbau();
 check("auch von Hand: keine Schreib-Anfrage", n.schreiben === 0, J(n));
 

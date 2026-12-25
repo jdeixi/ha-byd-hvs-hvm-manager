@@ -31,6 +31,7 @@ from .ablauf import AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logb
 from .lade_bremse_kern import hoechstens_max
 from .laden_halten_kern import WERTE_MUSTER
 from .winter_schonung_kern import _begrenzt
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Helfers „Akku Kalibrierhilfe“ (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -171,7 +172,8 @@ class Kalibrierhilfe:
     def __init__(self, rollen: KalibRollen, einstellungen: KalibEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or KalibEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 1), AufZustand("einstellung", (self.r.stufe,)), AufStart("start")]
@@ -210,7 +212,7 @@ class Kalibrierhilfe:
     # ---- Ablauf ---------------------------------------------------------------------------------------------------------
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
-        r, e, t, s = self.r, self.e, self.t, a.daten
+        r, e, t, s = self.r, self.e, self.tl, a.daten
         j = w.jetzt()
         stufe = self._st(w, r.stufe)
         soc = zahl(self._st(w, r.soc), 100)
@@ -277,9 +279,10 @@ class Kalibrierhilfe:
                 jetzt = w.jetzt()
                 ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)
                 yield Aufruf("input_datetime.set_datetime", r.zuletzt, {"timestamp": ts})
-                text = t["meldung"].format(h=round(merker_s / 3600, 1), w=limit_w, wie=t["fenster"] if durch_fenster else t["reserve"],
-                                           umin=_v3(umin))
-                yield Meldung("", t["titel"], text)
+                text, log_text = (x["meldung"].format(h=round(merker_s / 3600, 1), w=limit_w, umin=_v3(umin),
+                                                      wie=x["fenster"] if durch_fenster else x["reserve"])
+                                  for x in (self.t, t))
+                yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
             return
 
         # ---------- 2) begrenzen (Stufe Aktiv) ----------

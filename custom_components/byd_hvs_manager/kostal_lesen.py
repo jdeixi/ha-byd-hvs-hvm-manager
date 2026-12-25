@@ -92,7 +92,10 @@ F32 = tuple(n for n, (_r, t, _c) in REGISTER.items() if t == "f32")
 def wortfolge_geprueft(werte: dict[str, Any]) -> bool:
     """Passt der Ladestand mit Kommastelle (210, Float32) zum ganzen (514, U16)? Nur dann stimmt die Wortfolge sicher."""
     soc, genau = werte.get("soc"), werte.get("soc_genau")
-    return soc is not None and genau is not None and abs(genau - soc) <= SOC_TOLERANZ
+    try:
+        return soc is not None and genau is not None and abs(genau - soc) <= SOC_TOLERANZ
+    except OverflowError:  # eine ganze Zahl, die in keine Kommazahl passt
+        return False
 
 
 def veroeffentlichen(werte: dict[str, Any], geprueft: bool) -> dict[str, Any]:

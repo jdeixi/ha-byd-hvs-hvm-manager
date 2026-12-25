@@ -37,6 +37,7 @@ import re
 from typing import Any
 
 from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Meldung, Warte, Welt, ganz, ist_zahl, runden, zahl
+from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte der Stufen-Helfer (auch englisch)
 STUFEN = (AUS, BEOBACHTEN, AKTIV)
@@ -143,7 +144,8 @@ class Netzziel:
     def __init__(self, rollen: NetzzielRollen, einstellungen: NetzzielEinstellungen | None = None) -> None:
         self.r = rollen
         self.e = einstellungen or NetzzielEinstellungen()
-        self.t = TEXTE["de" if self.e.sprache == "de" else "en"]
+        self.t = texte(TEXTE, __name__, self.e.sprache)
+        self.tl = texte(TEXTE, __name__, logsprache(self.e.sprache))  # fürs Logbuch
 
     def ausloeser(self) -> list:
         return [AufTakt("takt", 1)]
@@ -212,7 +214,7 @@ class Netzziel:
         return out
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912, PLR0915 – folgt dem Blueprint
-        r, t = self.r, self.t
+        r, t = self.r, self.tl
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
         jetzt = int(w.jetzt().timestamp())
         s_k = w.zustand(r.stufe_k)
@@ -330,5 +332,6 @@ class Netzziel:
                 yield Logbuch(name_m, t["beendet"], ent_m)
             elif m_r > 1 and jetzt - m_r >= 600:
                 # klappt es 10 Minuten lang nicht, einmal melden (versucht wird es jede Minute weiter)
-                yield Meldung("", t["titel"], t["meldung"].format(w=m_w))
+                yield Meldung("", self.t["titel"], self.t["meldung"].format(w=m_w),
+                              log=(t["titel"], t["meldung"].format(w=m_w)))
                 yield Aufruf("input_text.set_value", r.merker, {"value": _json({**neu, "r": 1})})

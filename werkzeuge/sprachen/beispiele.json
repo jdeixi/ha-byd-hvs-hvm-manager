@@ -1,0 +1,1068 @@
+{
+ "platzhalter": {
+  "abweichung": "−45",
+  "akku_w": "-480",
+  "alle": "alle 14 Tage",
+  "alt": "Fronius Battery Manager",
+  "alte": "keine",
+  "alte_ag": "keine",
+  "alte_eb": "keine",
+  "alte_kh": "keine",
+  "alte_kn": "–",
+  "alte_lb": "keine",
+  "alte_lg": "keine",
+  "alte_ls": "keine",
+  "alte_ns": "keine",
+  "alte_nz": "keine",
+  "alte_rn": "keine",
+  "alte_vl": "keine",
+  "alte_wb": "–",
+  "alte_ws": "keine",
+  "alte_zp": "keine",
+  "anzahl": "24",
+  "art": "Netz-Ladeleistung",
+  "ausgleich_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "begrenzt": " („Halten bis“ auf 3 Tage begrenzt.)",
+  "bei": " bei 95 % (höchste Notstromreserve)",
+  "belegt": "Laden aus Netz, Entladen sperren",
+  "bis": "14:30",
+  "d": "6",
+  "dauer_s": "189",
+  "e": "€",
+  "ein": "1,02",
+  "eintraege": "1",
+  "ende": "Ab 1000 W Endleistung, sobald die höchste Zelle hoch steigt.",
+  "entlade_bremse_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "eout": "0,97",
+  "falsch": "0,05 / 0,03",
+  "fehler": "3",
+  "fehler_text": "Zellspannung zu hoch",
+  "fehlt": "Nichts.",
+  "frist": "Wartezeit",
+  "gekappt": " Mehr nimmt der Wechselrichter nicht an.",
+  "geladen": "21,8",
+  "geloest": " Entladesperre gelöst.",
+  "grenze": "40",
+  "gruende": "Der Gerätetest fehlt noch.",
+  "grund": "„Halten bis“ erreicht",
+  "h": "6",
+  "halten_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "hand": "die Batteriesteuerung",
+  "hoch": " Neuer Versuch alle 15 Minuten.",
+  "hoechstens": "5 kW",
+  "ist": "Automatik",
+  "j5": "4,2",
+  "jetzt": "1000",
+  "k": "2",
+  "kalib_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "kennzahlen_links": "- [Tiefste Zellspannung](/config/entities)",
+  "knoepfe_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "kopf_links": "- Turm 1",
+  "kopie": " – dafür gibt es eine Kopie",
+  "kwh": "8",
+  "l_byd": "https://…",
+  "l_eigen": "https://…",
+  "l_hilfe": "https://…",
+  "l_logger": "https://…",
+  "l_schritt2": "https://…",
+  "lade_bremse_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "lade_grenze_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "ladesperre_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "lage": "Ladestand 62 % · tiefste Zelle 3,21 V",
+  "lastspitzen_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "lief": "Vollladen",
+  "link": "/lovelace/steuerung",
+  "liste": "Lade-Bremse, Zeitplan",
+  "max": "95",
+  "max_w": "500",
+  "merker": "input_boolean.akku_halten_sperre_eingriff",
+  "modus": "Laden aus Netz",
+  "mv": "45",
+  "n": "3",
+  "nach": "Laden vor dem Ziel beendet – ",
+  "name": "Modul 2 (Turm 1)",
+  "nenn": "22,1",
+  "netzziel_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "neu": "15",
+  "opt": "Entladen sperren",
+  "ordner": "custom_components/fronius_battery_manager",
+  "p": "2500",
+  "p_balancing": "–",
+  "p_byd": "✓",
+  "p_db": "✓",
+  "p_module": "✓",
+  "p_werte": "✓",
+  "paket": "1.73.2",
+  "pfad": "blueprints/automation/akku/fronius_akku_vollladen.yaml",
+  "res": "65",
+  "reserve_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "rest": "Danach hält er weiter.",
+  "richtung": "entnommen",
+  "sanft_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "schritt_s": "120",
+  "sensoren": "- Balancing Status Turm 1",
+  "soc": "62",
+  "soc_min": "15",
+  "soll": "Laden aus Netz",
+  "spreizung": "120",
+  "stand": "80",
+  "start": "20",
+  "steuer_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "stufen": "Vollladen Aktiv",
+  "t": " Tagen",
+  "tag": "12.12.",
+  "tage": "3 Tagen",
+  "tief": "3,02",
+  "titel": "Vollladen",
+  "turm": "1",
+  "typ": "HVM",
+  "uhr": "02:00",
+  "umin": "3,21",
+  "unter": "10",
+  "v": "3,42",
+  "vollladen_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "vor": "Nachgeholt: ",
+  "vorher": "12",
+  "w": "500",
+  "war": "Laden aus Netz",
+  "warn": "Bei Stromausfall löst die Sperre nur Home Assistant.",
+  "warn_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "warte_s": "180",
+  "was": "lädt der Akku aus dem Netz",
+  "wer": "Alex",
+  "wie": "die tiefste Zelle ist durch alle Kalibrierfenster gelaufen",
+  "winter_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "woche_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "wr": "Kostal",
+  "x": "3,20",
+  "zeit": "20.12. 14:30",
+  "zeitplan_links": "- [Akku Vollladen](/config/automation/edit/…)",
+  "zelle": "M2.8",
+  "ziel": "80"
+ },
+ "je_gruppe": {
+  "karte:haus-grundlast-card": {
+   "n": "30",
+   "a": "4,2 kWh",
+   "b": "310 W",
+   "g": "0,3 kWh",
+   "w": "0:00–5:00 Uhr",
+   "v": "+6",
+   "d": "3. Mai",
+   "e": "Zeitüberschreitung",
+   "k": "consumers",
+   "x": "Hausverbrauch",
+   "c": "EUR"
+  },
+  "karte:haus-verbraucher-card": {
+   "n": "Wärmepumpe",
+   "t": "14:30",
+   "m": "März",
+   "k": "312 kWh",
+   "y": "2026",
+   "c": "78 €",
+   "d": "3.5.",
+   "p": "38 %",
+   "a": "312 kWh",
+   "b": "290 kWh",
+   "l": "Kühlschrank, Trockner",
+   "e": "sensor.strompreis",
+   "x": "0,28"
+  },
+  "karte:pv-auswertung-neo3-card": {
+   "name": "Südost",
+   "n": "3",
+   "m": "4",
+   "month": "November",
+   "list": "Südost, West",
+   "p": "96",
+   "w": "85",
+   "k": "2",
+   "chg": "+4 %",
+   "d": "15",
+   "day": "Mo 14.12.",
+   "g": "2,31",
+   "pos": "im Süden",
+   "e": "Zeitüberschreitung",
+   "v": "3,21",
+   "a": "18",
+   "b": "21",
+   "r": "15 %",
+   "t": "14:30",
+   "lab": "Heute",
+   "c": "8,4",
+   "typ": "BYD Battery-Box HVM",
+   "x": "sensor.einstrahlung",
+   "s": "total_increasing"
+  },
+  "karte:pv-energiefluss-card": {
+   "t": "13:17",
+   "p": "62",
+   "k": "15,8",
+   "a": "12,4",
+   "b": "18",
+   "w": "2,4 kW",
+   "l": "Netz, Akku",
+   "n": "Südost",
+   "x": "sensor.pv_leistung",
+   "s": "8,1",
+   "g": "0,3"
+  },
+  "karte:pv-ertrag-card": {
+   "n": "Südost",
+   "a": "0,84",
+   "m": "November",
+   "h": "Werte ab 3. Mai 2026",
+   "d": "3. Mai 2026",
+   "l": "Südost",
+   "e": "Zeitüberschreitung",
+   "k": "radiation",
+   "i": "0",
+   "s": "total_increasing",
+   "p": "15 %",
+   "c": "−18 %",
+   "z": "30",
+   "g": "1",
+   "t": "14:30",
+   "x": "sensor.einstrahlung"
+  },
+  "karte:dashboard-energiefluss": {
+   "n": "Energiefluss",
+   "k": "grundlast"
+  },
+  "python:laden_halten_kern": {
+   "soc": "62",
+   "v": "15",
+   "ist": "Automatik",
+   "grund": "Uhrzeit erreicht"
+  },
+  "python:ladesperre_kern": {
+   "v": "80",
+   "opt": "Laden sperren"
+  },
+  "python:steuerung_kern": {
+   "grund": "Ziel-Ladestand erreicht",
+   "name": "Akku-Modus",
+   "neu": "Entladen",
+   "ist": "Automatik",
+   "soll": "Laden aus Netz",
+   "rest": "zurück auf Automatik."
+  },
+  "python:reserve_kern": {
+   "soc": "62 %",
+   "neu": "20",
+   "res": "62"
+  },
+  "python:zuruecksetzen_kern": {
+   "name": "„Lade-Bremse greift ein“",
+   "liste": "Reserve auf 15 %"
+  },
+  "python:lade_grenze_kern": {
+   "opt": "PV-Ladegrenze"
+  },
+  "python:aufraeumen": {
+   "v": "1.73.2",
+   "n": "2",
+   "liste": "sensor.beispiel"
+  },
+  "python:kalibrierhilfe_kern": {
+   "h": "2,4",
+   "w": "500"
+  },
+  "python:warnungen_kern": {
+   "p": "91",
+   "vorher": "8",
+   "ziel": "5",
+   "kwh": "20,1"
+  },
+  "python:wr_steuern": {
+   "wr": "Kostal",
+   "name": "Kostal-Steuerung"
+  },
+  "python:meldetexte": {
+   "fehler": "TimeoutError",
+   "liste": "2026-12-20, 2026-12-21",
+   "tag": "2026-12-20",
+   "n": "3",
+   "alle": "14",
+   "typ": "HVM",
+   "sensoren": "sensor.byd_tower_<t>_module_<m>",
+   "pfad": "/share/nas/akkulogs",
+   "name": "sensor.akku_geladen",
+   "max": "3",
+   "zeit": "2026-12-20 14:30",
+   "d": "12",
+   "was": "1005a0"
+  }
+ },
+ "je_text": {
+  "karte:pv-energiefluss-card:own": {
+   "p": "100"
+  },
+  "karte:pv-energiefluss-card:sun_own": {
+   "p": "100"
+  },
+  "python:vollladen_kern:{n} days": {
+   "n": "3"
+  },
+  "python:vollladen_kern:every {n} days": {
+   "n": "14"
+  },
+  "python:vollladen_kern:{n} day": {
+   "n": "1"
+  },
+  "karte:haus-verbraucher-card:pct": {
+   "n": "38"
+  },
+  "karte:haus-verbraucher-card:ct": {
+   "n": "28"
+  },
+  "karte:haus-verbraucher-card:devn": {
+   "n": "12"
+  },
+  "karte:haus-verbraucher-card:bad.more": {
+   "n": "3",
+   "l": "2.5."
+  },
+  "karte:haus-verbraucher-card:bad.more1": {
+   "l": "2.5."
+  },
+  "karte:haus-verbraucher-card:cmp.same": {
+   "m": "Februar",
+   "a": "10,1"
+  },
+  "karte:haus-verbraucher-card:cmp.diff": {
+   "p": "+12 %",
+   "m": "Februar",
+   "a": "10,1",
+   "b": "9,0"
+  },
+  "karte:haus-verbraucher-card:foot.price": {
+   "p": "28 ct"
+  },
+  "karte:haus-verbraucher-card:house.none": {
+   "n": "Netz"
+  },
+  "karte:haus-verbraucher-card:ed.title_h": {
+   "x": "Verbraucher"
+  },
+  "karte:haus-verbraucher-card:ed.found": {
+   "x": "Wärmepumpe, Kühlschrank"
+  },
+  "karte:haus-verbraucher-card:ed.price_number_h": {
+   "x": "0,28"
+  },
+  "karte:haus-verbraucher-card:bad.1": {
+   "l": "2.5."
+  },
+  "karte:haus-verbraucher-card:bad.n": {
+   "l": "2.5., 3.5."
+  },
+  "karte:haus-verbraucher-card:noclass": {
+   "l": "sensor.waermepumpe"
+  },
+  "karte:haus-verbraucher-card:year_from": {
+   "y": "2026",
+   "m": "März"
+  },
+  "karte:haus-grundlast-card:win": {
+   "a": "0:00",
+   "b": "5:00"
+  },
+  "karte:haus-grundlast-card:tip_split": {
+   "a": "4,2 kWh",
+   "g": "0,3 kWh"
+  },
+  "karte:haus-grundlast-card:dev.sub": {
+   "n": "Kühlschrank"
+  },
+  "karte:haus-grundlast-card:dev.more": {
+   "n": "4"
+  },
+  "karte:haus-grundlast-card:dev.n": {
+   "n": "14"
+  },
+  "karte:haus-grundlast-card:dev.sum": {
+   "a": "180 W",
+   "b": "310 W"
+  },
+  "karte:haus-grundlast-card:dev.small": {
+   "n": "4",
+   "w": "0,5 W"
+  },
+  "karte:haus-grundlast-card:dev.old": {
+   "n": "14"
+  },
+  "karte:haus-grundlast-card:ft": {
+   "w": "0:00–5:00 Uhr",
+   "n": "sensor.hausverbrauch"
+  },
+  "karte:haus-grundlast-card:akku.weg": {
+   "n": "sensor.akku_entladen",
+   "d": "3. Mai"
+  },
+  "karte:haus-grundlast-card:akku.neu": {
+   "n": "sensor.akku_entladen",
+   "d": "3. Mai"
+  },
+  "karte:haus-grundlast-card:no.stat": {
+   "n": "sensor.hausverbrauch"
+  },
+  "karte:haus-grundlast-card:no.night": {
+   "n": "sensor.hausverbrauch"
+  },
+  "karte:haus-grundlast-card:no.night_h": {
+   "w": "0:00–5:00 Uhr",
+   "n": "7"
+  },
+  "karte:haus-grundlast-card:trend_ab": {
+   "n": "7"
+  },
+  "karte:haus-grundlast-card:ed.std": {
+   "x": "5 kWh"
+  },
+  "karte:pv-auswertung-neo3-card:missing": {
+   "name": "PV-Ertrag"
+  },
+  "karte:pv-auswertung-neo3-card:rk.now": {
+   "name": "PV-Ertrag"
+  },
+  "karte:pv-auswertung-neo3-card:es.warns": {
+   "n": "2"
+  },
+  "karte:pv-auswertung-neo3-card:es.base_days": {
+   "n": "5"
+  },
+  "karte:pv-auswertung-neo3-card:es.some_n": {
+   "n": "3",
+   "m": "4"
+  },
+  "karte:pv-auswertung-neo3-card:es.nodata": {
+   "list": "Südost, West"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_days_ok": {
+   "n": "5"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_days_month": {
+   "n": "5"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_days_low": {
+   "k": "2",
+   "n": "5",
+   "w": "85"
+  },
+  "karte:pv-auswertung-neo3-card:ak.v_spread": {
+   "v": "12"
+  },
+  "karte:pv-auswertung-neo3-card:ak.v_soh": {
+   "v": "98"
+  },
+  "karte:pv-auswertung-neo3-card:ak.r_peak": {
+   "v": "85",
+   "t": "14:30"
+  },
+  "karte:pv-auswertung-neo3-card:ak.m_ok_t": {
+   "w": "20"
+  },
+  "karte:pv-auswertung-neo3-card:ak.m_mean": {
+   "v": "24",
+   "name": "Modul 2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.m_one": {
+   "name": "Modul 2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.tip": {
+   "name": "Modul 2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.m_more": {
+   "n": "2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.m_cells": {
+   "n": "2",
+   "list": "8, 12"
+  },
+  "karte:pv-auswertung-neo3-card:ak.t_cells": {
+   "n": "2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.day": {
+   "lab": "Heute",
+   "c": "8,4",
+   "d": "6,2"
+  },
+  "karte:pv-auswertung-neo3-card:ak.tower": {
+   "t": "1"
+  },
+  "karte:pv-auswertung-neo3-card:st.who": {
+   "name": "Laden & Halten"
+  },
+  "karte:pv-auswertung-neo3-card:st.by_open": {
+   "name": "Laden & Halten"
+  },
+  "karte:pv-auswertung-neo3-card:ak.max": {
+   "v": "80"
+  },
+  "karte:pv-auswertung-neo3-card:es.plan_n": {
+   "n": "2"
+  },
+  "karte:pv-auswertung-neo3-card:es.plan_show": {
+   "n": "2"
+  },
+  "karte:pv-auswertung-neo3-card:ed.intro": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:ed.max": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:err.planes": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:err.max": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:ed.intro_own": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:ed.auto": {
+   "n": "8"
+  },
+  "karte:pv-auswertung-neo3-card:ak.in_14": {
+   "n": "14"
+  },
+  "karte:pv-auswertung-neo3-card:ak.sun_p": {
+   "p": "100"
+  },
+  "karte:pv-auswertung-neo3-card:ak.grid_p": {
+   "p": "100"
+  },
+  "karte:pv-auswertung-neo3-card:ak.lg_dev": {
+   "w": "40"
+  },
+  "karte:pv-auswertung-neo3-card:ak.nmod": {
+   "n": "4"
+  },
+  "karte:pv-auswertung-neo3-card:err.rad": {
+   "k": "radiation"
+  },
+  "karte:pv-auswertung-neo3-card:es.since": {
+   "d": "3. Mai 2026",
+   "m": "Mai 2027"
+  },
+  "karte:pv-auswertung-neo3-card:es.gone": {
+   "n": "2",
+   "list": "sensor.a, sensor.b"
+  },
+  "karte:pv-auswertung-neo3-card:es.class": {
+   "n": "Südost",
+   "s": "total_increasing"
+  },
+  "karte:pv-auswertung-neo3-card:es.days_n": {
+   "n": "14"
+  },
+  "karte:pv-auswertung-neo3-card:es.day_yield": {
+   "list": "Südost 4,1 kWh, West 3,2 kWh"
+  },
+  "karte:pv-auswertung-neo3-card:es.day_many": {
+   "list": "Südost 96 %, West 91 %"
+  },
+  "karte:pv-auswertung-neo3-card:ed.found": {
+   "x": "4 PV-Module"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_yield.kwp": {
+   "month": "November",
+   "a": "0,84"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_sofar.kwp": {
+   "month": "November",
+   "a": "0,84"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_yield.abs": {
+   "month": "November",
+   "a": "4,10"
+  },
+  "karte:pv-auswertung-neo3-card:es.t_sofar.abs": {
+   "month": "November",
+   "a": "4,10"
+  },
+  "karte:pv-energiefluss-card:bat.full": {
+   "t": "~13:17"
+  },
+  "karte:pv-energiefluss-card:bat.empty": {
+   "t": "~05:40"
+  },
+  "karte:pv-energiefluss-card:till": {
+   "t": "16:12"
+  },
+  "karte:pv-energiefluss-card:rp.yest": {
+   "t": "14:30"
+  },
+  "karte:pv-energiefluss-card:night_rise": {
+   "t": "07:41"
+  },
+  "karte:pv-energiefluss-card:nt.rise": {
+   "t": "07:41",
+   "k": "18"
+  },
+  "karte:pv-energiefluss-card:co2.fossil": {
+   "p": "12 %"
+  },
+  "karte:pv-energiefluss-card:err.obj": {
+   "k": "battery"
+  },
+  "karte:pv-energiefluss-card:err.list": {
+   "k": "planes"
+  },
+  "karte:pv-energiefluss-card:ed.kwp": {
+   "n": "Südost"
+  },
+  "karte:pv-energiefluss-card:expected": {
+   "p": "58"
+  },
+  "karte:pv-energiefluss-card:nt.sun_l": {
+   "p": "22"
+  },
+  "karte:pv-ertrag-card:plane": {
+   "n": "2"
+  },
+  "karte:pv-ertrag-card:ed.plane": {
+   "n": "2",
+   "x": "Südost"
+  },
+  "karte:pv-ertrag-card:e.soon": {
+   "n": "15"
+  },
+  "karte:pv-ertrag-card:m.few": {
+   "n": "15"
+  },
+  "karte:pv-ertrag-card:d.title": {
+   "n": "14"
+  },
+  "karte:pv-ertrag-card:d.none": {
+   "n": "5"
+  },
+  "karte:pv-ertrag-card:x.soll.kwp": {
+   "n": "15",
+   "g": "1"
+  },
+  "karte:pv-ertrag-card:x.soll.abs": {
+   "n": "15",
+   "g": "1"
+  },
+  "karte:pv-ertrag-card:m.gap": {
+   "l": "2. und 3. November"
+  },
+  "karte:pv-ertrag-card:m.gap1": {
+   "m": "November",
+   "n": "22",
+   "z": "30"
+  },
+  "karte:pv-ertrag-card:since": {
+   "d": "3. Mai 2026",
+   "m": "Mai 2027"
+  },
+  "karte:pv-ertrag-card:ed.stats_h": {
+   "n": "8"
+  },
+  "karte:pv-ertrag-card:src.one": {
+   "n": "sensor.einstrahlung",
+   "h": "Werte ab 3. Mai 2026"
+  },
+  "karte:pv-ertrag-card:ed.bright_kwh_h": {
+   "x": "1 kWh/m²"
+  },
+  "karte:pv-ertrag-card:ed.warn_percent_h": {
+   "x": "15 %"
+  },
+  "karte:pv-ertrag-card:e.class": {
+   "n": "sensor.einstrahlung",
+   "s": "total_increasing"
+  },
+  "karte:pv-ertrag-card:x.miss": {
+   "l": "sensor.einstrahlung"
+  },
+  "karte:pv-ertrag-card:r.now": {
+   "m": "November",
+   "a": "0,84"
+  },
+  "karte:pv-ertrag-card:r.run_now": {
+   "m": "Dezember",
+   "a": "0,61"
+  },
+  "dialog:options/error/logs_tuerme": {
+   "n": "3",
+   "max": "2"
+  },
+  "dialog:options/error/energy_bad": {
+   "tage": "30"
+  },
+  "dialog:options/error/energy_error": {
+   "fehler": "Statistik fehlt"
+  },
+  "dialog:options/step/aufraeumen/description": {
+   "liste": "- Vollladen: kann gelöscht werden"
+  },
+  "dialog:issues/push_fehlt/description": {
+   "ziel": "notify.mobile_app_handy"
+  },
+  "python:laden_halten_kern: (“Hold until” limited to {tage} days.)": {
+   "tage": "7"
+  },
+  "python:config_flow:minimum state of charge + {abstand}": {
+   "abstand": "10"
+  },
+  "python:geraetetest:Result not saved: {fehlt}": {
+   "fehlt": "Modell nicht lesbar"
+  },
+  "python:geraetetest:{register} = {gelesen} instead of {soll:.0f}": {
+   "register": "1034",
+   "gelesen": "-2000.0",
+   "soll": "-500"
+  },
+  "python:geraetetest:, way back written once: {ok}; refused: {nein} – nothing after that": {
+   "ok": "1034, 1038",
+   "nein": "1040"
+  },
+  "python:meldetexte:Action {name} is missing. Install the package part archiv or set “Write daily archive by” to Integration": {
+   "name": "shell_command.akku_archiv"
+  },
+  "python:meldetexte:Action {name} is missing. Install the package part bmslog or set “Read BMS log by” to Integration": {
+   "name": "shell_command.byd_bmslog_lesen"
+  },
+  "python:meldetexte:Daily logs: {liste}": {
+   "liste": "2026-12-20 (1440 Zeilen), 2026-12-21 (1440 Zeilen)"
+  },
+  "python:meldetexte:archived: {liste}": {
+   "liste": "2026-12-20 (144 Schritte, ha), 2026-12-21 (144 Schritte, ha)"
+  },
+  "python:meldetexte:{tag} ({n} steps, {typ})": {
+   "n": "144",
+   "typ": "ha"
+  },
+  "python:meldetexte:{tag} ({n} lines)": {
+   "n": "1440"
+  },
+  "python:meldetexte:{tag} ({n} lines so far)": {
+   "n": "1440"
+  },
+  "python:meldetexte:{tag}: no values from {liste}": {
+   "liste": "sensor.byd_power, sensor.byd_soc"
+  },
+  "python:meldetexte:Daily logs: sensors are missing (disabled in byd_hvs?): {liste}": {
+   "liste": "sensor.byd_power, sensor.byd_soc"
+  },
+  "python:meldetexte:Daily logs: the towers must be numbered from 1 without gaps (here {liste})": {
+   "liste": "1, 3"
+  },
+  "python:meldetexte:Daily logs: the towers have different numbers of modules ({liste}). The BYD logger format has no room for that": {
+   "liste": "4, 3"
+  },
+  "python:meldetexte:Daily logs: the BYD logger format has room for at most {max} towers (here {n})": {
+   "n": "4"
+  },
+  "python:meldetexte:Daily logs: the BYD logger format exists only for HVS so far (here {n} cells per module)": {
+   "n": "16"
+  },
+  "python:meldetexte:{name}: unknown unit {typ} (expected Wh, kWh or MWh).": {
+   "typ": "'MJ'"
+  },
+  "python:meldetexte:database does not respond (for over {n} s)": {
+   "n": "60"
+  },
+  "python:meldetexte:return code {n}": {
+   "n": "1"
+  },
+  "python:meldetexte:{zeit} skipped, the script is reading right now (PID {n})": {
+   "n": "4711"
+  },
+  "python:meldetexte:lock file {pfad} cannot be created": {
+   "pfad": "/config/byd_hvs_logger/archiv/.akku_archiv.lock"
+  },
+  "python:meldetexte:{pfad}: this database is from a preview version. Please delete it and read the log again": {
+   "pfad": "/config/byd_hvs_logger/bmslog/byd_bmslog.db"
+  },
+  "python:meldetexte:target folder {pfad} used to be on the mounted storage {name}, which is not there now (share not connected?), so nothing was written": {
+   "name": "/share/nas"
+  },
+  "python:meldetexte:target folder {pfad} is inside www, where anyone could open everything without logging in": {
+   "pfad": "/config/www/akkulogs"
+  },
+  "python:meldetexte:Modbus error {n} in reply to {was}": {
+   "n": "2"
+  },
+  "python:meldetexte:energy from the counter on {n} of {alle} days": {
+   "n": "13"
+  },
+  "python:meldetexte:target folder {pfad} is not writable ({fehler})": {
+   "fehler": "PermissionError"
+  },
+  "python:meldetexte:reading failed ({fehler})": {
+   "fehler": "Verbindung vom Akku beendet"
+  },
+  "python:steuerung_kern:The {art} was {ist} W, the setting is {soll} W – written again.": {
+   "ist": "2500",
+   "soll": "1200"
+  },
+  "python:laden_halten_kern:Warning: the backup reserve was not set to {h} % (it is {res} %). The battery is NOT being held right now{hoch} check the inverter or the web access of fronius_modbus.": {
+   "hoch": ". Möglicherweise nimmt dein Wechselrichter keinen Wert über 95 % an. Sonst"
+  },
+  "python:steuerung_kern:Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": {
+   "soll": "1200",
+   "jetzt": "2500"
+  },
+  "karte:pv-ertrag-card:s.lead.abs": {
+   "a": "312"
+  },
+  "karte:pv-ertrag-card:s.next.abs": {
+   "a": "312"
+  }
+ },
+ "stuecke": {
+  "python:aufraeumen: (as of {v})": "… Angezeigt werden die Karten aus 2.0 (Stand 1.73.2).",
+  "python:geraetetest:aborted: ": "abgebrochen: Knopf „abbrechen“ gedrückt, einmal 1034 = 0, 1038/1040 wie vorher geschrieben, danach nichts mehr",
+  "python:geraetetest:, the way back had already been written, nothing after that": "abgebrochen: keine Antwort, der Rückweg war schon geschrieben, danach nichts mehr",
+  "python:geraetetest:, wrote 1034 = 0 and 1038/1040 as before once, nothing after that": "abgebrochen: Knopf „abbrechen“ gedrückt, einmal 1034 = 0, 1038/1040 wie vorher geschrieben, danach nichts mehr",
+  "python:geraetetest:, could not write the whole way back": "abgebrochen: keine Antwort, Rückweg nicht ganz geschrieben",
+  "python:geraetetest:measured ": "Der Wechselrichter fällt nach seiner Wartezeit (gemessen 189 s) von selbst zurück, das ist gemessen: nur abwarten.",
+  "python:geraetetest:battery control": "Tut er es nicht, die Batteriesteuerung am Wechselrichter von Hand zurückstellen.",
+  "python:geraetetest:timeout": "Der Wechselrichter fällt nach seiner Wartezeit (gemessen 189 s) von selbst zurück, das ist gemessen: nur abwarten.",
+  "python:geraetetest_sma:aborted: ": "abgebrochen: Knopf „abbrechen“ gedrückt, danach nichts mehr geschrieben",
+  "python:geraetetest_sma:, once": "3/8 „Laden sperren“: 40149 = 0, einmal",
+  "python:geraetetest_teil2:, once": "3/8 „Netzladen 500 W, dann nicht mehr schreiben“: 1034 = −500, einmal",
+  "python:geraetetest_sma:, “Automatic with open limits” did not get through completely": "abgebrochen: keine Antwort, „Automatik mit offenen Grenzen“ kam nicht ganz an",
+  "python:geraetetest_sma:, wrote “Automatic with open limits” once, nothing after that": "abgebrochen: Knopf „abbrechen“ gedrückt, einmal „Automatik mit offenen Grenzen“ geschrieben, danach nichts mehr",
+  "python:geraetetest_sma:, nothing written after that": "abgebrochen: Knopf „abbrechen“ gedrückt, danach nichts mehr geschrieben",
+  "python:geraetetest_sma:, nothing more written": "abgebrochen: das Steuern ist gesperrt, nichts mehr geschrieben",
+  "python:geraetetest_teil2:: switch on at least 1 kW of consumption; if the battery still does not discharge, reset battery control on the inverter by hand": "der Akku regelt noch nicht wieder selbst (0 W): mindestens 1 kW Verbrauch einschalten; entlädt der Akku auch dann nicht, die Batteriesteuerung am Wechselrichter von Hand zurückstellen",
+  "python:laden_halten_kern: Discharge block released.": "Beendet (Uhrzeit erreicht). Entladesperre gelöst. Akku 62 %.",
+  "python:laden_halten_kern: (“Hold until” limited to {tage} days.)": "Lädt aus dem Netz bis 80 % und hält den Akku dann bis 14:30 bei 95 % (höchste Notstromreserve). („Halten bis“ auf 7 Tage begrenzt.) Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+  "python:laden_halten_kern: at {max} % (highest backup reserve)": "Lädt aus dem Netz bis 80 % und hält den Akku dann bis 14:30 bei 95 % (höchste Notstromreserve). („Halten bis“ auf 7 Tage begrenzt.) Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+  "python:laden_halten_kern:Charging ended before the target – ": "Laden vor dem Ziel beendet – Hält 62 % bis 14:30 (Notstromreserve). Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+  "python:laden_halten_kern:Caught up: ": "Nachgeholt: Hält 62 % bis 14:30 (Notstromreserve). Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+  "python:laden_halten_kern:. The inverter may not accept {h} % – in that case set the “Highest backup reserve” back to 95 % (fine settings of Charge & hold). Otherwise": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Möglicherweise nimmt der Wechselrichter 97 % nicht an – dann die „Höchste Notstromreserve“ wieder auf 95 % stellen (Feineinstellungen von Laden & Halten). Sonst Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen.",
+  "python:laden_halten_kern: Retrying every 15 minutes.": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen. Neuer Versuch alle 15 Minuten.",
+  "python:laden_halten_kern:switched off": "Beendet (ausgeschaltet). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:power outage detected": "Beendet (Stromausfall erkannt). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:“Entladen” selected": "Beendet („Entladen“ gewählt). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:time ran out during a restart": "Beendet (Zeit während eines Neustarts abgelaufen). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:time is up": "Beendet (Zeit abgelaufen). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:power outage detected – the inverter releases the battery in backup operation": "Beendet (Stromausfall erkannt – der Wechselrichter gibt den Akku im Notstrom frei). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:caught up": "Beendet (nachgeholt). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:ladesperre_kern: Target state of charge back to {v} %.": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Ziel-Ladestand wieder 80 %.",
+  "python:ladesperre_kern:charging from the grid": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade lädt der Akku aus dem Netz – der Ziel-Ladestand steht danach wieder auf 80 %.",
+  "python:ladesperre_kern:discharging": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade entlädt der Akku – der Ziel-Ladestand steht danach wieder auf 80 %.",
+  "python:vollladen_kern: Target, power and maximum duration of the battery control are back to what they were.": "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
+  "python:vollladen_kern: – about {kwh} kWh": "Um 02:00 lädt er aus dem Netz auf 100 % – etwa 8 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+  "python:vollladen_kern:about {kwh} kWh, ": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Ab 1000 W Endleistung, sobald die höchste Zelle hoch steigt.",
+  "python:vollladen_kern:{p} W final power as soon as the highest cell gets high.": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Ab 1000 W Endleistung, sobald die höchste Zelle hoch steigt.",
+  "python:vollladen_kern:Towards the end “gentle grid charging” lowers the power.": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",
+  "python:vollladen_kern:{n} day": "Der Akku war seit 1 Tag nicht voll. / Neuer Versuch frühestens in 1 Tag.",
+  "python:vollladen_kern:{n} days": "Der Akku war seit 15 Tagen nicht voll. / Neuer Versuch frühestens in 3 Tagen.",
+  "python:vollladen_kern:every day": "Der Akku war seit 2 Tagen nicht voll (eingestellt: jeden Tag).",
+  "python:vollladen_kern:every {n} days": "Der Akku war seit 15 Tagen nicht voll (eingestellt: alle 14 Tage).",
+  "python:warnungen_kern:Module ": "Modul 2 (Turm 1): tiefste Zelle 45 mV zum Turm-Median beim tiefsten Ladestand (Grenze 40 mV, Stand 12.12.).",
+  "python:warnungen_kern: (tower {turm})": "Modul 2 (Turm 1): tiefste Zelle 45 mV zum Turm-Median beim tiefsten Ladestand (Grenze 40 mV, Stand 12.12.).",
+  "python:warnungen_kern:charged": "Nutzbar zuletzt 20,1 kWh = 91 % von 22,1 kWh Nennkapazität (geladen am 12.12.; geladen leer → voll zuletzt 21,8 kWh).",
+  "python:warnungen_kern:discharged": "Nutzbar zuletzt 20,1 kWh = 91 % von 22,1 kWh Nennkapazität (entnommen am 12.12.; geladen leer → voll zuletzt 21,8 kWh).",
+  "python:warnungen_kern:\n\nHistory: battery cells card → Battery info → History & report": "(steht als eigener Absatz am Ende der Meldung) Verlauf: Akku-Zellen-Karte → Akku-Info → Verlauf & Bericht",
+  "python:wochenbericht_kern: day": "Lade-Bremse: an 1 Tag eingegriffen",
+  "python:wochenbericht_kern: days": "Lade-Bremse: an 3 Tagen eingegriffen",
+  "python:wochenbericht_kern:: stepped in on {n}{t} this week": "Lade-Bremse: an 3 Tagen eingegriffen",
+  "python:wochenbericht_kern:: would have stepped in on {n}{t} (observe only)": "Entlade-Bremse: hätte an 3 Tagen eingegriffen (nur beobachtet)",
+  "python:wochenbericht_kern:: warning on {n}{t}": "Zellwarnung: Warnung an 3 Tagen",
+  "python:steuerung_kern:back to automatic.": "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 80 %, zurück auf Automatik.",
+  "python:steuerung_kern:battery mode back to automatic, discharging stays blocked for charge & hold.": "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 80 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt.",
+  "python:steuerung_kern:Target state of charge reached": "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 80 %, zurück auf Automatik.",
+  "python:steuerung_kern:Maximum duration over": "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 80 %, zurück auf Automatik.",
+  "python:steuerung_kern:grid charge power": "Die Netz-Ladeleistung stand auf 1000 W, eingestellt sind 2500 W – neu geschrieben.",
+  "python:steuerung_kern:grid discharge power": "Die Netz-Entladeleistung stand auf 1000 W, eingestellt sind 2500 W – neu geschrieben.",
+  "python:aufraeumen:turn off: while it is on, 2.0 only observes": "- **Akku Vollladen** (an): ausschalten: solange sie an ist, beobachtet 2.0 nur",
+  "python:aufraeumen:turn off: while it is on, every warning arrives twice": "- **Akku Vollladen** (an): ausschalten: solange sie an ist, kommt jede Warnung doppelt",
+  "python:aufraeumen:still needed while 2.0 is not set to “Active”": "- **Akku Vollladen** (an): noch nötig, solange 2.0 nicht auf „Aktiv“ steht",
+  "python:aufraeumen:can be deleted": "- **Akku Vollladen** (an): kann gelöscht werden",
+  "python:aufraeumen:first save the dialog “{titel}” once (it shows its inputs; otherwise they are lost), then delete": "- **Akku Vollladen** (an): erst den Dialog „Vollladen“ einmal speichern (er zeigt ihre Eingaben, sonst gehen sie verloren), dann löschen",
+  "python:aufraeumen:the dialog “{titel}” holds other values than it does – compare yourself, then delete": "- **Akku Vollladen** (an): im Dialog „Vollladen“ stehen andere Werte als in ihr – selbst vergleichen, dann löschen",
+  "python:aufraeumen:several old automations – the dialog “{titel}” takes over none of them; compare their inputs yourself, then delete": "- **Akku Vollladen** (an): mehrere alte Automationen – der Dialog „Vollladen“ übernimmt keine; ihre Eingaben selbst vergleichen, dann löschen",
+  "python:aufraeumen:its inputs cannot be read – compare with the dialog “{titel}” yourself, then delete": "- **Akku Vollladen** (an): ihre Eingaben sind nicht lesbar – selbst mit dem Dialog „Vollladen“ vergleichen, dann löschen",
+  "python:aufraeumen:it names entities that are not set anywhere in 2.0 ({liste}) – check yourself, then delete": "- **Akku Vollladen** (an): sie nennt Entitäten, die in 2.0 nirgends eingetragen sind (sensor.beispiel) – selbst prüfen, dann löschen",
+  "python:aufraeumen:not from a 1.x blueprint – check yourself": "- **Akku Vollladen** (an): ohne Blueprint von 1.x – selbst prüfen",
+  "python:aufraeumen:on": "- **Akku Vollladen** (an): kann gelöscht werden",
+  "python:aufraeumen:off": "- **Akku Vollladen** (aus): kann gelöscht werden",
+  "python:aufraeumen:unavailable": "- **Akku Vollladen** (nicht verfügbar): kann gelöscht werden",
+  "python:kalibrierhilfe_kern:the lowest cell has passed all calibration windows": "2,4 h Entladen mit höchstens 500 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3,21 V.",
+  "python:kalibrierhilfe_kern:the battery is no longer discharging (reserve reached)": "2,4 h Entladen mit höchstens 500 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3,21 V.",
+  "python:zuruecksetzen_kern:marker {name} off": "Zurückgesetzt · nachgeholfen: Merker „Lade-Bremse greift ein“ aus",
+  "python:zuruecksetzen_kern:storage control mode to “auto”": "Zurückgesetzt · nachgeholfen: Steuermodus auf „auto“",
+  "python:zuruecksetzen_kern:script {name}": "Zurückgesetzt · nachgeholfen: Skript „Lade-Bremse greift ein“",
+  "python:zuruecksetzen_kern:self-consumption to automatic": "Zurückgesetzt · nachgeholfen: Eigenverbrauch auf Automatik",
+  "karte:pv-ertrag-card:s.lead.kwp": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp, vor einem Jahr 0,81 (+4 %). West: 0,79 kWh je kWp, noch ohne Vorjahr.",
+  "karte:pv-ertrag-card:s.lead.abs": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kW, vor einem Jahr 0,81 (+4 %).",
+  "karte:pv-ertrag-card:s.prev": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp, vor einem Jahr 0,81 (+4 %).",
+  "karte:pv-ertrag-card:s.low": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp, vor einem Jahr 1,02 (−18 %, auffällig).",
+  "karte:pv-ertrag-card:s.new": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp; ein Vorjahr zum Vergleich gibt es noch nicht.",
+  "karte:pv-ertrag-card:s.new2": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp; ein Vorjahr zum Vergleich gibt es noch nicht. West: 0,79 kWh je kWp, noch ohne Vorjahr.",
+  "karte:pv-ertrag-card:s.next": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp (+4 %). West: 0,79, noch ohne Vorjahr.",
+  "karte:pv-ertrag-card:s.next.kwp": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kWh je kWp (+4 %). West: 0,79 kWh je kWp, noch ohne Vorjahr.",
+  "karte:pv-ertrag-card:s.next.abs": "Im November holte Südost aus jeder kWh/m² Einstrahlung 0,84 kW (+4 %). West: 3,90 kWh, noch ohne Vorjahr.",
+  "karte:pv-ertrag-card:r.prev": "November: 0,84, ein Jahr zuvor 0,81",
+  "karte:pv-ertrag-card:r.now": "November: 0,84, ein Jahr zuvor 0,81",
+  "karte:pv-ertrag-card:m.gap1": "Die Einstrahlung fehlt an einzelnen Tagen (Nov. 2026: 22 von 30 Tagen, Dez. 2026: 14 von 20 Tagen und weitere).",
+  "karte:pv-ertrag-card:m.more": "Die Einstrahlung fehlt an einzelnen Tagen (Nov. 2026: 22 von 30 Tagen, Dez. 2026: 14 von 20 Tagen und weitere).",
+  "karte:haus-verbraucher-card:bad.more1": "Statistik fehlerhaft: 2.5. und 1 weiterer Tag zählen nicht mit.",
+  "karte:haus-verbraucher-card:bad.more": "Statistik fehlerhaft: 2.5. und 3 weitere Tage zählen nicht mit.",
+  "python:geraetetest:the battery operating mode": "Tut er es nicht, die Betriebsart des Akkus am Wechselrichter von Hand zurückstellen.",
+  "python:geraetetest:fallback time": "Der Wechselrichter fällt nach seiner Rückfallzeit (180 s) von selbst zurück, das ist gemessen: nur abwarten.",
+  "python:geraetetest:, battery {akku_w:.0f} W": "2/6 „Entladen sperren“: folgt, Akku 0 W; zurückgelesen 1038 = 5000, 1040 = 0",
+  "python:geraetetest:, way back written once: {ok}; refused: {nein} – nothing after that": "abgebrochen: der Knopf „abbrechen“ wurde gedrückt: für ein vollständiges Ergebnis neu starten, Rückweg einmal geschrieben: 1034, 1038; abgelehnt: 1040 – danach nichts mehr",
+  "python:geraetetest:. The battery now stands still until the {frist} ends. If it does not regulate itself again after that, reset battery control on the inverter by hand.": "abgebrochen: der Knopf „abbrechen“ wurde gedrückt: für ein vollständiges Ergebnis neu starten, einmal 1034 = 0, 1038/1040 wie vorher geschrieben, danach nichts mehr. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still. Regelt er danach nicht wieder selbst, die Batteriesteuerung am Wechselrichter von Hand zurückstellen.",
+  "python:geraetetest_sma:, battery {akku_w:.0f} W": "3/7 „Netzladen 500 W, dann nicht mehr schreiben“: folgt, Akku -500 W – fällt von selbst zurück, nach 109 s",
+  "python:geraetetest_sma:, after {dauer_s:.0f} s": "8/8 „Rückfall ohne Schreiben“: folgt, nach 109 s",
+  "python:geraetetest_sma:, then wait at most {dauer_s:.0f} s": "8/8 „Rückfall ohne Schreiben“: 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, 40801 = 0 W, einmal, dann höchstens 220 s warten",
+  "python:geraetetest_teil2:after {dauer_s} s": "4/11 „Nach dem Halten loslassen“: gemessen, Akku 1500 W – der Wechselrichter regelt danach wieder selbst, nach 97 s"
+ },
+ "mehrzahl": {
+  "python:vollladen_kern:{n} days": "n",
+  "python:vollladen_kern:every {n} days": "n",
+  "python:wochenbericht_kern: days": "n",
+  "karte:haus-grundlast-card:nights": "n",
+  "karte:haus-grundlast-card:avg_n": "n",
+  "karte:haus-grundlast-card:trend_ab": "n",
+  "karte:haus-grundlast-card:dev.more": "n",
+  "karte:haus-grundlast-card:dev.small": "n",
+  "karte:haus-grundlast-card:dev.old": "n",
+  "karte:haus-grundlast-card:no.night_h": "n",
+  "karte:haus-grundlast-card:dev.n": "n",
+  "karte:haus-verbraucher-card:devn": "n",
+  "karte:haus-verbraucher-card:bad.more": "n",
+  "karte:pv-ertrag-card:d.title": "n",
+  "karte:pv-ertrag-card:m.few": "n",
+  "karte:pv-ertrag-card:d.none": "n",
+  "karte:pv-ertrag-card:x.soll.kwp": "n",
+  "karte:pv-ertrag-card:x.soll.abs": "n",
+  "karte:pv-ertrag-card:e.soon": "n",
+  "karte:pv-auswertung-neo3-card:es.warns": "n",
+  "karte:pv-auswertung-neo3-card:es.base_days": "n",
+  "karte:pv-auswertung-neo3-card:ak.m_more": "n",
+  "karte:pv-auswertung-neo3-card:es.some_n": "n",
+  "karte:pv-auswertung-neo3-card:ak.in_14": "n",
+  "karte:pv-auswertung-neo3-card:es.scene": "n",
+  "karte:pv-auswertung-neo3-card:ed.intro": "n",
+  "karte:pv-auswertung-neo3-card:ed.max": "n",
+  "karte:pv-auswertung-neo3-card:err.planes": "n",
+  "karte:pv-auswertung-neo3-card:err.max": "n",
+  "karte:pv-auswertung-neo3-card:ed.intro_own": "n",
+  "python:laden_halten_kern: (“Hold until” limited to {tage} days.)": "tage",
+  "python:aufraeumen:- `{pfad}` – still used by {n} automation(s)": "n"
+ },
+ "laengen": {
+  "karte:pv-energiefluss-card:bat.empty": 18,
+  "karte:pv-energiefluss-card:bat.full": 18,
+  "karte:pv-energiefluss-card:own": 19,
+  "karte:pv-energiefluss-card:sun_own": 19,
+  "karte:pv-auswertung-neo3-card:ak.sun_p": 19,
+  "karte:pv-auswertung-neo3-card:ak.grid_p": 19,
+  "karte:pv-energiefluss-card:today": 8,
+  "karte:dashboard-energiefluss:energiefluss": 16,
+  "karte:dashboard-energiefluss:einstrahlung": 16,
+  "karte:dashboard-energiefluss:grundlast": 16
+ },
+ "eng": [
+  "karte:pv-energiefluss-card:import",
+  "karte:pv-energiefluss-card:export",
+  "karte:pv-energiefluss-card:bo.sun",
+  "karte:pv-energiefluss-card:bo.grid",
+  "karte:pv-energiefluss-card:nt.grid_s",
+  "karte:pv-energiefluss-card:nt.full",
+  "karte:haus-verbraucher-card:h.cost",
+  "karte:haus-verbraucher-card:h.share",
+  "karte:haus-verbraucher-card:h.power",
+  "karte:haus-verbraucher-card:month",
+  "karte:haus-verbraucher-card:year",
+  "karte:pv-ertrag-card:c.rad",
+  "karte:pv-ertrag-card:c.a",
+  "karte:pv-ertrag-card:c.chg",
+  "karte:pv-ertrag-card:c.soll",
+  "karte:pv-ertrag-card:c.pct",
+  "karte:haus-grundlast-card:nights",
+  "karte:haus-grundlast-card:day",
+  "karte:haus-grundlast-card:year",
+  "karte:pv-auswertung-neo3-card:es.w_ok",
+  "karte:pv-auswertung-neo3-card:es.w_warn",
+  "karte:pv-auswertung-neo3-card:es.w_none",
+  "karte:pv-auswertung-neo3-card:es.m_more",
+  "karte:pv-auswertung-neo3-card:es.m_less",
+  "karte:pv-auswertung-neo3-card:es.m_low",
+  "karte:pv-auswertung-neo3-card:es.m_shade",
+  "karte:pv-auswertung-neo3-card:es.m_run",
+  "karte:pv-auswertung-neo3-card:es.m_empty",
+  "karte:pv-auswertung-neo3-card:es.light",
+  "karte:pv-auswertung-neo3-card:es.yday",
+  "karte:pv-auswertung-neo3-card:es.src",
+  "karte:pv-auswertung-neo3-card:ak.t_ok",
+  "karte:pv-auswertung-neo3-card:ak.t_cells",
+  "karte:pv-auswertung-neo3-card:ak.t_none",
+  "karte:pv-auswertung-neo3-card:ak.t_bal",
+  "karte:pv-auswertung-neo3-card:ak.lg_lo",
+  "karte:pv-auswertung-neo3-card:ak.lg_cur",
+  "karte:pv-auswertung-neo3-card:ak.lg_hi",
+  "karte:pv-auswertung-neo3-card:st.now",
+  "karte:pv-auswertung-neo3-card:st.b_stage",
+  "karte:pv-auswertung-neo3-card:st.b_topic",
+  "karte:pv-auswertung-neo3-card:ak.lg_dev",
+  "karte:pv-auswertung-neo3-card:ak.lg_mid",
+  "karte:dashboard-energiefluss:energiefluss",
+  "karte:dashboard-energiefluss:verbraucher",
+  "karte:dashboard-energiefluss:grundlast",
+  "karte:dashboard-energiefluss:einstrahlung"
+ ],
+ "hinweise": {
+  "python:config_flow:%Y-%m-%d %H:%M": "Datumsmuster: nur die Zeichen aus dem deutschen Text (Zahlen, kein %b), Reihenfolge und Trennzeichen wie in der Sprache üblich.",
+  "python:laden_halten_kern:%d %b %H:%M": "Datumsmuster: nur die Zeichen aus dem deutschen Text (Zahlen, kein %b), Reihenfolge und Trennzeichen wie in der Sprache üblich.",
+  "karte:haus-verbraucher-card:big.house.month.run": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:big.house.month.end": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:big.sum.month.run": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:big.sum.month.end": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:year_from": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:d.max": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:cmp.none": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:cmp.zero": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:cmp.same": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:haus-verbraucher-card:cmp.diff": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-auswertung-neo3-card:es.base_month": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_days_month": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_month": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_month_shade": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_month_none": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.run": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.run_shade": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.since": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-auswertung-neo3-card:es.base_month_gap": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_yield.kwp": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_yield.abs": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_sofar.kwp": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_sofar.abs": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-auswertung-neo3-card:es.t_few": "{month} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{month}: …“.",
+  "karte:pv-ertrag-card:since": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:s.lead.kwp": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:s.lead.abs": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:s.none": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:r.now": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:r.run_now": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“.",
+  "karte:pv-ertrag-card:m.gap1": "{m} ist ein Monatsname in der Grundform und lässt sich nicht beugen. Braucht die Sprache dort einen anderen Fall, den Satz umstellen, z. B. mit Doppelpunkt: „{m}: …“. {z} sind die Tage des Monats, {n} die mit Werten; ohne Wort hinter der Zahl geht es ohne Mehrzahl, z. B. „{m}: {n}/{z}“.",
+  "python:vollladen_kern:{n} day": "Steht nur bei genau 1 da: Einzahl.",
+  "python:wochenbericht_kern: day": "Steht nur bei genau 1 da: Einzahl.",
+  "dialog:options/step/laden_halten/sections/erweitert/data/lh_sperre": "Beginnt wie die Beschriftung der Karte „Halten über Entladesperre (Modbus)“; andere Texte nennen sie so.",
+  "karte:pv-energiefluss-card:ed.capacity_h": "Die Karte zeigt „voll ~13:17“ und „reicht bis ~05:40“; so zitieren, wie bat.full und bat.empty heißen.",
+  "karte:haus-verbraucher-card:foot.price": "{p} ist schon ein Betrag je kWh.",
+  "karte:haus-grundlast-card:ed.hour": "Steht hinter der Stunde („22 Uhr“). Schreibt die Sprache dort nichts, bleibt der Text leer wie auf Englisch.",
+  "dialog:entity/select/bmslog_intervall/state/0": "Auswahl beim Intervall (statt einer Zahl von Minuten): „aus“ = das Protokoll wird nicht gelesen.",
+  "karte:pv-auswertung-neo3-card:ak.max": "höchster Punkt der letzten 24 Stunden, keine Obergrenze",
+  "karte:haus-verbraucher-card:d.since": "{d} endet in manchen Sprachen mit einem Punkt („3.5.“). Den Satz so bauen, dass {d} nicht direkt vor dem Satzende steht (Klammer, Strichpunkt oder umstellen).",
+  "karte:haus-verbraucher-card:sub.since": "{d} endet in manchen Sprachen mit einem Punkt („3.5.“). Den Satz so bauen, dass {d} nicht direkt vor dem Satzende steht (Klammer, Strichpunkt oder umstellen).",
+  "karte:haus-grundlast-card:akku.neu": "{d} endet in manchen Sprachen mit einem Punkt („3.5.“). Den Satz so bauen, dass {d} nicht direkt vor dem Satzende steht (Klammer, Strichpunkt oder umstellen).",
+  "karte:pv-ertrag-card:x.kwp": "Davor steht fett die Kennzahl, z. B. „kWh/kWp“. Passt dahinter kein Verb, mit Doppelpunkt anfangen („: so viele kWh …“).",
+  "karte:pv-ertrag-card:x.abs": "Davor steht fett die Kennzahl, z. B. „kWh/kWp“. Passt dahinter kein Verb, mit Doppelpunkt anfangen („: so viele kWh …“).",
+  "dialog:options/step/laden_halten/description": "„Ladesperre beim Halten“ in Anführungszeichen ist die alte Automation aus 1.x, fett ist es der Abschnitt in diesem Dialog.",
+  "dialog:options/step/lastspitzen/description": "„Lastspitzen“ an der ersten Stelle ist der Schalter in der Karte, an der zweiten die alte Automation aus 1.x.",
+  "karte:pv-auswertung-neo3-card:ed.sh_from": "Außer auf Deutsch erwartet das Feld Monat-Tag (z. B. 11-01). In Klammern dazuschreiben wie im Englischen.",
+  "karte:pv-auswertung-neo3-card:ed.sh_to": "Außer auf Deutsch erwartet das Feld Monat-Tag (z. B. 11-01). In Klammern dazuschreiben wie im Englischen."
+ }
+}

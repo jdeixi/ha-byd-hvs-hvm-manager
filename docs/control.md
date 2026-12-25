@@ -73,6 +73,7 @@ their stage only in the menu.
 - The **Fronius Modbus** integration by callifo ([`fronius_modbus`](https://github.com/callifo/fronius_modbus)):
   **Marketplace** → "Fronius Modbus" → **Install**, then add it under Devices & services. Tested with 1.4.2. The
   built-in "Fronius" integration is not enough: it has no backup reserve, for example.
+  Still have the one by redpomodoro? Don't delete it, see [Switching](#switching-from-redpomodoro).
 - **With web access:** enter user and password of the Fronius web interface in fronius_modbus. Only then is there a
   **backup reserve**. Charge & hold needs it, and many other functions with it.
 - **Inverter firmware:** preferably 1.40.7-1 or newer. Fronius Modbus is only tested on recent firmware and warns about
@@ -84,11 +85,53 @@ their stage only in the menu.
   also needs it to **hold the backup reserve**: on one system without backup power set up, the battery discharged below
   it. With PV Point it held the reserve all night. Seen on one system; the SoC mode was changed at the same time.
 
-**Kostal or SMA (test):** instead of fronius_modbus the control uses three entities of 2.0 that write nothing. Then
-only "Observe only" works. Setup: guide → [SMA](guide.md#sma) or [Kostal](guide.md#battery-control-observe-only-test).
+**Kostal or SMA (test):** instead of fronius_modbus the control uses three entities of 2.0. By default they write nothing,
+and only "Observe only" works. Setup: guide → [SMA](guide.md#sma) or [Kostal](guide.md#battery-control-observe-only-test).
+After the device test you can allow 2.0 with ticks to really write. Then **Charge from grid** and **Discharge** work by hand,
+so far only tried with simulated devices ([Control Kostal or SMA](guide.md#control-kostal-or-sma-by-hand-test)). The other
+functions on this page still write nothing there.
 
 > **Only one controller.** No second program may control the storage via Modbus, e.g. evcc or the charging power limit
 > of the BYD-Logger. No schedule in the inverter either. Otherwise they overwrite each other.
+
+### Switching from redpomodoro
+
+Do you still have the old "Fronius Modbus" integration by **redpomodoro**? Then switch to the one by callifo instead of
+starting over. This way you keep almost all entities and their history:
+
+1. Do **not** delete the integration under Devices & services, even if it no longer loads or a message asks you to.
+2. Turn off automations that control the battery. If the old integration still runs, set "Storage control mode" to "Auto".
+   Otherwise charging or a block keeps running during the switch.
+3. Take a backup and update Home Assistant to 2026.9 or newer. The old integration no longer loads after that; this is
+   normal. Do **not** install a 0.3.x version in between: most of the old entities would be lost for good.
+4. Swap the integration:
+   - **In the Marketplace** (Home Assistant 2026.11 or newer): a repair message asks you to uninstall the old one. Do not do
+     that, follow [callifo's guide](https://github.com/callifo/fronius_modbus/wiki/Migration#switch-to-this-repository) instead.
+   - **In HACS** (2026.9 and 2026.10): first remove the old repository, then download "Fronius Modbus" by callifo, then
+     restart Home Assistant. The other way round, HACS deletes the new files. If HACS wants you to delete the configuration
+     first, choose "Ignore".
+
+   If Home Assistant reports "Integration fronius_modbus not found" along the way, do **not** choose "Remove previous
+   configurations". That deletes the old entry. Do not add "Fronius Modbus" again at the end either, the old entry carries
+   on.
+5. If Home Assistant then asks you to log in, choose the role and enter the password of the Fronius web interface.
+   Otherwise the backup reserve is missing.
+6. Select sensors with a new entity ID again. These are the ones of the PV strings: MPPT1 becomes "MPPT module 0", MPPT2
+   becomes "MPPT module 1". If Home Assistant runs in German, or you renamed the inverter device or these
+   entities, the power sensors and energy counters for charging and discharging the battery change too. Check here:
+   - **Settings → Dashboards → Energy**. The cards use these settings as well.
+   - In 2.0 under **Configure → General**, if [energy counters](guide.md#archive-bms-log-and-meters) are already entered
+     there.
+   - In your automations and dashboards. All options and states have new names too, for example `charge_from_grid` instead
+     of "Charge from Grid" for the control mode. "Storage power" is gone; there are separate sensors for charging and
+     discharging power. Only then turn the automations on again.
+
+**Already deleted?** Read [this section](https://github.com/callifo/fronius_modbus/wiki/Migration#if-you-already-deleted-019)
+before you set it up again. The old entities only come back at the first setup, and only within 30 days of deleting.
+**Already went through 0.3.x?** Then the history can still be
+[copied to the new entities](https://github.com/callifo/fronius_modbus/wiki/Migration#if-you-already-went-through-03x).
+
+As of December 2026, according to callifo's description and the source code. We have not tried the switch ourselves.
 
 ## Setup
 
@@ -135,7 +178,7 @@ fields are empty at the start:
 
 | Menu | Field to choose |
 |---|---|
-| Charge & hold | **Backup reserve**. Not the Modbus storage reserve and not the SoC minimum. |
+| Charge & hold | **Backup reserve**. Not "Modbus storage reserve" and not "SoC Minimum (Web API)". |
 | Brakes | **PV charge limit** (charge brake and charge limit) |
 | Calibration aid | **Discharge limit** |
 | Grid target | **Self-consumption optimisation** and **Target feed-in** |
@@ -306,7 +349,7 @@ in winter often not for weeks.
 The charge brake does not act when charging from the grid. That is what this function is for: when the highest cell
 rises at the end, it lowers the power. From 3.40 V to 1,200 W, from 3.41 V to 600 W.
 
-With several towers you can switch on **Powers per tower** (dialog or card). Then the powers apply per tower, times the
+With several towers you can switch on **Power per tower** (dialog or card). Then the powers apply per tower, times the
 number of towers. At the end of charging one tower often switches off before the other; the other one then gets the
 whole power alone. 2.0 reads the number of towers from the “Towers” sensor of byd_hvs, also when its ID contains the
 serial number. If 2.0 does not find it, enter it in the dialog.
@@ -374,7 +417,7 @@ the house usually draws too much. So between 02:00 and 10:00 and below 30 % stat
 the discharging power to a few hundred watts. The house takes the rest from the grid.
 
 After a complete pass it pauses for 3 days. It **only helps**; the calibration cannot be forced. The BMS log shows
-whether it worked. The default of 3.14 V for "pass finished below" is for HVS. For **HVM enter 3.17 V**.
+whether it worked. The default of 3.14 V for "Run complete below" is for HVS. For **HVM enter 3.17 V**.
 
 Do you have a cell that already drops below 2.9 V? Then leave it off.
 
@@ -559,7 +602,7 @@ script:
 ```
 
 The addresses apply to the register format "int + SF". Compare them with the Modbus documentation of Fronius first.
-Enter the script in the dialog **Battery control → Advanced → Script after "automatic"**, for the brakes and the
+Enter the script in the dialog **Battery control → Advanced → Script after "Automatic"**, for the brakes and the
 calibration aid in the field for the script after releasing.
 
 ## Testing

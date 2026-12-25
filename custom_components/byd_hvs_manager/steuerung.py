@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from . import altbestand
 from . import steuerung_kern as SK
-from .ablauf import Aufruf, Ausloeser, sprache
+from .ablauf import Aufruf, Ausloeser, Meldung, sprache
 from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, DOMAIN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
 from .treiber import Treiber, Verbund
@@ -56,11 +56,13 @@ class Steuerung(Treiber):
 
     NAME = "Akku-Steuerung"
     MELDUNG = "akku_steuerung"
+    WR_FREI = True
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund | None = None) -> None:
         super().__init__(hass, entry, verbund or Verbund(hass))
         self._ende_ab = None
         self._erreicht: Ausloeser | None = None  # der Lauf „modus“, in dem der Steuermodus schon gepasst hat
+        self.abgelehnt = False  # den letzten Aufruf hat 2.0 selbst abgelehnt, und das meldet es auch; setzt ``wr_steuern``
 
     @property
     def stufe(self) -> str:
@@ -119,9 +121,17 @@ class Steuerung(Treiber):
             self._erreicht = a
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
+        self.abgelehnt = False
         ok = await super()._aufruf(s, ctx)
         self._steht()
         return ok
+
+    async def _melde(self, m: Meldung) -> None:
+        """Nach einer Ablehnung durch 2.0 steht der Akku-Modus wieder auf „Automatik“: „versucht es alle 5 Minuten wieder“
+        stimmte nicht, und warum es nicht ging, ist schon gemeldet."""
+        if m.anlass == "fehler" and self.abgelehnt:
+            return
+        await super()._melde(m)
 
     def _bauen(self) -> bool:
         o = self.entry.options
@@ -152,7 +162,7 @@ class Steuerung(Treiber):
         super().async_stop()
 
     def _log_ziel(self) -> tuple[str, str | None]:
-        return (self.kern.t["name"], self.kern.r.modus) if self.kern else (self.NAME, None)
+        return (self.kern.tl["name"], self.kern.r.modus) if self.kern else (self.NAME, None)
 
     # ---- Auslöser ---------------------------------------------------------------------------------------------------
 

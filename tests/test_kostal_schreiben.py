@@ -54,6 +54,21 @@ class Pruefen(unittest.TestCase):
                 KS.pruefen(1034, w)
         self.assertEqual(math.copysign(1.0, KS.pruefen(1034, -0.0)), 1.0)  # nie −0
 
+    def test_laden_darf_der_aufrufer_hoeher_zulassen(self):
+        """Nur Laden, nur bis zum Deckel; Entladen bleibt bei 500 W, die Grenzen (1038/1040) ändern sich nicht."""
+        self.assertEqual((KS.SOLLWERT_MAX_W, KS.SOLLWERT_DECKEL_W), (500.0, 3000.0))
+        self.assertEqual(KS.pruefen(1034, -1500, laden_max_w=1500), -1500.0)
+        self.assertEqual(KS.pruefen(1034, -3000, laden_max_w=3000), -3000.0)
+        self.assertEqual(KS.pruefen(1034, 500, laden_max_w=3000), 500.0)
+        for w, hoch in ((-1500.1, 1500), (-3000.1, 3000), (500.1, 3000), (3000, 3000), (-300, 200)):
+            with self.assertRaises(ValueError, msg=(w, hoch)):
+                KS.pruefen(1034, w, laden_max_w=hoch)
+        for hoch in (3000.1, 0, -500, float("nan"), float("inf"), True, None, "3000"):
+            with self.assertRaises(ValueError, msg=hoch):
+                KS.pruefen(1034, 0, laden_max_w=hoch)
+            with self.assertRaises(ValueError, msg=hoch):
+                KS.Schreiber(ADR, 1, 71, laden_max_w=hoch)
+
     def test_grenzen(self):
         self.assertEqual(KS.pruefen(1038, 0), 0.0)
         self.assertEqual(KS.pruefen(1040, 6848.57), 6848.57)
@@ -87,14 +102,14 @@ class Pruefen(unittest.TestCase):
 
 
 class GegenNachbau(unittest.TestCase):
-    def lauf(self, abcd_nb: bool, abcd: bool, erlaubt: bool, schritte):
+    def lauf(self, abcd_nb: bool, abcd: bool, erlaubt: bool, schritte, **mehr):
         async def innen():
             nb = N.Nachbau()
             nb.abcd, nb.schreiben_erlaubt = abcd_nb, erlaubt
             port = await nb.start(ADR, 0)
             erg = []
             try:
-                async with KS.Schreiber(ADR, port, 71, **SCHNELL) as s:
+                async with KS.Schreiber(ADR, port, 71, **SCHNELL, **mehr) as s:
                     for reg, wert in schritte:
                         try:
                             await s.schreiben(reg, wert, abcd)
@@ -133,10 +148,18 @@ class GegenNachbau(unittest.TestCase):
         self.assertEqual(erg, [("abgelehnt", None), ("abgelehnt", None)])
         self.assertEqual(nb.anfragen.get(16, 0), 0)
 
+    def test_hoehere_ladeleistung(self):
+        nb, erg = self.lauf(False, False, True, [(1034, -3000.0), (1034, 600.0)], laden_max_w=3000)
+        self.assertEqual(erg, [("ok", -3000.0), ("abgelehnt", None)])
+        self.assertEqual((nb.befehl[1034], nb.anfragen[16]), (-3000.0, 1))
+        nb, erg = self.lauf(False, False, True, [(1034, -3000.0)], laden_max_w=1500)
+        self.assertEqual((erg, nb.anfragen.get(16, 0)), ([("abgelehnt", None)], 0))
+
 
 class NurDerGeraetetest(unittest.TestCase):
     def test_wer_schreibt(self):
-        """``kostal_schreiben`` bindet nur der Gerätetest ein (der Plan nimmt nur die Register-Nummern daraus)."""
+        """Nur der Gerätetest und ``wr_steuern`` schreiben; der Plan des Tests und ``kostal_steuern`` nehmen nur
+        Register-Nummern und Grenzwerte."""
         nutzer, schreiber = set(), set()
         for p in _ORDNER.glob("*.py"):
             if p.name == "kostal_schreiben.py":
@@ -154,8 +177,8 @@ class NurDerGeraetetest(unittest.TestCase):
                     nutzer.add(p.name)
                 elif isinstance(k, ast.Attribute) and k.attr == "Schreiber":  # kostal_schreiben.Schreiber(…)
                     schreiber.add(p.name)
-        self.assertEqual(nutzer, {"geraetetest.py", "kostal_geraetetest.py"})
-        self.assertEqual(schreiber, {"geraetetest.py"})
+        self.assertEqual(nutzer, {"geraetetest.py", "kostal_geraetetest.py", "kostal_steuern.py", "wr_steuern.py"})
+        self.assertEqual(schreiber, {"geraetetest.py", "wr_steuern.py"})
 
     def test_sonst_keine_schreibfunktion(self):
         """Kein anderes Modul baut eine Modbus-Schreib-Anfrage (Funktion 5, 6, 15 oder 16). ``sma_schreiben`` ist die eine
