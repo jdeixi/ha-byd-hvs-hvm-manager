@@ -716,7 +716,6 @@
               "ws_spannung": "Šteje se, ko je napetost najnižje celice v mirovanju pod to vrednostjo (2,90 do 3,20 V).",
               "ws_max_soc": "Nad tem se ne šteje – takrat baterija ni „skoraj prazna“.",
               "ws_stunden": "Preverja se vsakih 5 minut.",
-              "ws_ziel": "V korakih po 5 % kot „Ciljni SOC“ v kartici.",
               "ws_halten": "Toliko časa „Napolni in zadrži“ zadrži cilj; iz FE se baterija lahko polni tudi nad cilj."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stanje napolnjenosti (%)",
               "ag_reserve": "Rezerva za izpad (razsmernik)",
               "ag_stufe": "Stikalo v kartici (pomočnik)",
-              "ag_merker": "Oznaka „Zadrževanje za izravnavo“ (interna)"
+              "ag_merker": "Oznaka „Zadrževanje za izravnavo“ (interna)",
+              "ag_werte": "Fine nastavitve (besedilo, neobvezno)"
             },
             "data_description": {
               "ag_zelle_min": "Prazno = senzor iz zavore praznjenja (sicer kazalnik „Najnižja napetost celice“).",
@@ -802,7 +802,8 @@
               "ag_soc": "Prazno = senzor iz upravljanja baterije.",
               "ag_reserve": "Samo za branje. Prazno = rezerva iz „Napolni in zadrži“.",
               "ag_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
-              "ag_merker": "Interni pomnilnik: zapomni si prehod in prejšnji cilj. Prazno = pomočnik, ki ga ustvari kartica."
+              "ag_merker": "Interni pomnilnik: zapomni si prehod in prejšnji cilj. Prazno = pomočnik, ki ga ustvari kartica.",
+              "ag_werte": "Vrednosti iz finih nastavitev kartice. Imajo prednost pred nastavitvami spodaj."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Najpozneje takrat se konča (vsaj 6 ur po času začetka).",
+              "ag_fenster": "Vsaj 5 % pod zgornjim ciljem. Če ste v dvomih, nekoliko višje: če je prenizko, BMS sploh ne izravnava več.",
               "ag_fenster_zelle": "Če v oknu po izteku časa „Preveri po“ ta vrednost ni dosežena, se prehod konča.",
               "ag_fenster_spreizung": "Če je razpon v oknu manjši, ni česa izravnavati – konec.",
               "ag_halte_zelle": "Če najnižja celica med zadrževanjem pade pod to vrednost, se prehod prekine.",

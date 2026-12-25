@@ -716,7 +716,6 @@
               "ws_spannung": "Počítá se, když je klidové napětí nejnižšího článku pod touto hodnotou (2,90 až 3,20 V).",
               "ws_max_soc": "Nad touto hodnotou se nepočítá – baterie pak není „téměř prázdná“.",
               "ws_stunden": "Kontroluje se každých 5 minut.",
-              "ws_ziel": "V krocích po 5 % jako „Cílový SOC“ v kartě.",
               "ws_halten": "Tak dlouho drží „Nabít a držet“ cíl; FV smí baterii nabíjet i nad něj."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stav nabití (%)",
               "ag_reserve": "Záložní rezerva (střídač)",
               "ag_stufe": "Přepínač v kartě (pomocník)",
-              "ag_merker": "Paměť „Držení pro vyrovnání“ (interní)"
+              "ag_merker": "Paměť „Držení pro vyrovnání“ (interní)",
+              "ag_werte": "Jemné nastavení (text, volitelné)"
             },
             "data_description": {
               "ag_zelle_min": "Prázdné = stejné jako u brzdy vybíjení (jinak ukazatel „Nejnižší napětí článku“).",
@@ -802,7 +802,8 @@
               "ag_soc": "Prázdné = stejný senzor jako v řízení baterie.",
               "ag_reserve": "Jen se čte. Prázdné = stejná jako v „Nabít a držet“.",
               "ag_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Sledovat / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
-              "ag_merker": "Interní paměť: pamatuje si průchod a předchozí cíl. Prázdné = pomocník, kterého vytvoří karta."
+              "ag_merker": "Interní paměť: pamatuje si průchod a předchozí cíl. Prázdné = pomocník, kterého vytvoří karta.",
+              "ag_werte": "Hodnoty z jemného nastavení v kartě. Mají přednost před nastavením níže."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Nejpozději tehdy průchod skončí (alespoň 6 hodin po čase spuštění).",
+              "ag_fenster": "Alespoň 5 % pod horním cílem. V případě pochybností o něco výš: je-li příliš nízko, BMS články vůbec nevyrovnává.",
               "ag_fenster_zelle": "Pokud toho v okně po uplynutí doby „Zkontrolovat po“ není dosaženo, průchod skončí.",
               "ag_fenster_spreizung": "Pokud je rozpětí v okně menší, není co vyrovnávat – konec.",
               "ag_halte_zelle": "Pokud nejnižší článek při držení klesne pod tuto hodnotu, průchod se přeruší.",

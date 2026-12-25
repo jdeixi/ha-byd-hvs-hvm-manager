@@ -32,12 +32,14 @@ BACKUP, NETZ = "binary_sensor.notstrom", "sensor.netzstatus"
 V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
 V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
 V_MERKER = "input_text.akku_vollladen_merker"
+WERTE = "input_text.akku_ausgleich_werte"  # Feineinstellungen der Karte (1.x 1.76.0): f = Fenster
 T0S = int(B.T0.timestamp())
 TAG, STD, MIN = 86400, 3600, 60
 MORGEN_12 = int(datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc).timestamp())  # Endzeit des Durchgangs ab 15:31
 MORGEN_01 = MORGEN_12 - 11 * 3600  # Prüfzeit des Vollladen-Wächters in der Nacht
 VORGABE = {"cell_min_entity": ZMIN, "cell_max_entity": ZMAX, "spread_entity": SPREAD, "soc_entity": SOC,
            "backup_entities": [BACKUP], "grid_status_entities": [NETZ], "stage_entity": STUFE, "memo_entity": MERKER,
+           "values_entity": WERTE,
            "hold_entity": HALTEN, "until_entity": BIS, "before_entity": VORHER, "target_entity": ZIEL,
            "hold_values_entity": HWERTE, "mode_entity": MODUS, "block_marker_entity": SPERRE, "cal_active_entity": KALIB,
            "reserve_entity": RES, "full_stage_entity": V_STUFE, "full_last_entity": V_ZULETZT, "full_days_entity": V_TAGE,
@@ -71,7 +73,7 @@ class Welt(B.Welt):
                  SPERRE: k.get("sperre", "off"), KALIB: k.get("kalib", "off"), RES: k.get("reserve", "5.0"),
                  BACKUP: k.get("backup", "off"), NETZ: k.get("netz", "on_grid"), V_STUFE: k.get("v_stufe", "Aus"),
                  V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", ""),
-                 V_MERKER: k.get("v_merker", "")}
+                 V_MERKER: k.get("v_merker", ""), WERTE: k.get("werte", "")}
         for e, v in werte.items():
             if e not in ohne:
                 self.set(e, v, None, init=True)
@@ -147,7 +149,7 @@ class Welt(B.Welt):
 def fabrik(e, sprache):
     e = {**VORGABE, **e}
     r = AG.AusgleichRollen(zelle_min=ZMIN, zelle_max=ZMAX, spreizung=SPREAD, soc=SOC, stufe=STUFE, merker=MERKER, halten=HALTEN,
-                           bis=BIS, ziel=ZIEL, modus=MODUS, sperre=SPERRE, kalib=KALIB, reserve=RES, halten_werte=HWERTE,
+                           bis=BIS, ziel=ZIEL, modus=MODUS, sperre=SPERRE, kalib=KALIB, reserve=RES, werte=WERTE, halten_werte=HWERTE,
                            backup=(BACKUP,), netzstatus=(NETZ,), voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
                            voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
                           voll_merker=V_MERKER)
@@ -285,10 +287,10 @@ def szenarien():  # noqa: C901, PLR0915
                     and len(logs(s, f"lädt bis {oben} %, senkt dann auf {fenster} %", f"charges to {oben} %, then lowers to {fenster} %")) == 1), \
                 f"Merker {m}, Logbuch {logs(s)}"
         return c
-    add_s("34 Eingabe oben 72 → 70, Fenster 70 → 65", 2, c_ziele(70, 65), eingaben={"top": 72}, lh=False)
+    add_s("34 Eingabe oben 72, Fenster 70 → 67 (ganze Prozent)", 2, c_ziele(72, 67), eingaben={"top": 72}, lh=False)
     add_s("35 Eingabe oben 90 → 85, Fenster 85 → 80", 2, c_ziele(85, 80), eingaben={"top": 90, "window": 85}, lh=False)
     add_s("36 Eingabe oben 50 → 60, Fenster 40 → 50", 2, c_ziele(60, 50), eingaben={"top": 50, "window": 40}, lh=False)
-    add_s("37 Eingabe Fenster 62 → 60", 2, c_ziele(80, 60), eingaben={"window": 62}, lh=False)
+    add_s("37 Eingabe Fenster 62 (ganze Prozent)", 2, c_ziele(80, 62), eingaben={"window": 62}, lh=False)
     add_s("38 Endzeit genau 6 h nach Start: heute", 2, c_ziele(80, 70, JETZT + 6 * STD), eingaben={"end_time": "21:31:30"}, lh=False)
     add_s("39 Endzeit 1 s weniger als 6 h nach Start: morgen", 2, c_ziele(80, 70, JETZT - 1 + 6 * STD + TAG),
         eingaben={"end_time": "21:31:29"}, lh=False)
@@ -365,8 +367,8 @@ def szenarien():  # noqa: C901, PLR0915
 
     def c55(s):
         m = merker(s)
-        return (m.get("n") == T0S + 60 and len(logs(s, "Spreizung unter 20 mV – bleibt sie 45 min darunter, endet der Durchgang. Das Ziel auf 65 %",
-                                                    "spread below 20 mV – if it stays below for 45 min, the run ends. Following the target down to 65 %")) == 1), \
+        return (m.get("n") == T0S + 60 and len(logs(s, "Spreizung unter 20 mV – bleibt sie 45 min darunter, endet der Durchgang · Ladestand",
+                                                    "spread below 20 mV – if it stays below for 45 min, the run ends · state of charge")) == 1), \
             f"Merker {m}, Logbuch {logs(s)}"
     add("55 geprüft, Spreizung 15 mV: merkt sich die Zeit", 2, c55, merker=fenster_merker(c=1), spread="15.0", **F)
     add("56 geprüft, Spreizung 20 mV: nichts", 2, c_nichts, merker=fenster_merker(c=1), spread="20.0", **F)
@@ -553,10 +555,6 @@ def szenarien():  # noqa: C901, PLR0915
     add("122 Ende, Ziel vorher genau 10 %: zurück auf 10", 1, c_beendet(True, True, "10"),
         merker=lauf_merker("ende", g=70, z=10.0, w="verfehlt"), ziel="70.0", **E)
 
-    def c123(s):
-        return (len(logs(s, "Das Ziel auf 50 % nachzuführen", "Following the target down to 50 %")) == 1), f"Logbuch {logs(s)}"
-    add("123 Fenster 50 %: Nachführen höchstens bis 50 % (Text)", 2, c123, merker=lauf_merker("fenster", g=50, f=T0S - TAG, c=1),
-        **{**F, "ziel": "50.0", "soc": "50.0", "reserve": "50.0", "spread": "15.0"}, eingaben={"window": 50})
     add_s("124 höchste Zelle 2,5 V: setzt aus (Sensoren)", 2, c_aus("Zell-Sensoren", "cell sensors", "sensor"), zmax="2.5")
     add("125 Eingabe 4 Stunden: nach 4 h noch nicht oben, bricht ab", 2,
         c_ende("bricht ab", "aborts", "nach 4 Stunden noch nicht bei 80 %", "after 4 hours still not at 80 %", "oben_nicht"),
@@ -699,6 +697,53 @@ def szenarien():  # noqa: C901, PLR0915
                                   "· stage back to “Observe” (choose “Active” again for a new run) · ")) == 1), f"Logbuch {logs(s)}"
     add("171 Laden & Halten endet nicht, dann Ende: beide Zeilen im Wortlaut", 3, c171, merker=lauf_merker(e=T0S - 540),
         ziel="80.0", halten="on", bis=T0S - 540, lh=False)
+
+    # 1.x 1.76.0 (B-212): ganze Prozent, Fenster aus den Feineinstellungen der Karte, im laufenden Abschnitt gilt das gemerkte Ziel
+    add_s("172 Karte: Fenster 74", 2, c_ziele(80, 74), werte='{"f":74}', lh=False)
+    add_s("173 Karte: Fenster als Text „71“", 2, c_ziele(80, 71), werte='{"f":"71"}', lh=False)
+    add_s("174 Karte: Fenster 90 → höchstens 5 unter dem oberen Ziel (75)", 2, c_ziele(80, 75), werte='{"f":90}', lh=False)
+    add_s("175 Karte: Fenster 90, oben 85: höchstens 80", 2, c_ziele(85, 80), werte='{"f":90}', eingaben={"top": 85}, lh=False)
+    add_s("176 Karte: Fenster 30 → 50", 2, c_ziele(80, 50), werte='{"f":30}', lh=False)
+    add_s("177 Karte geht der Eingabe vor", 2, c_ziele(80, 73), werte='{"f":73}', eingaben={"window": 72}, lh=False)
+    add_s("178 Karte: Fenster „true“ (Wahrheitswert): Eingabe 72", 2, c_ziele(80, 72), werte='{"f":true}', eingaben={"window": 72}, lh=False)
+    add_s("179 Karte: Fenster „abc“: Eingabe 72", 2, c_ziele(80, 72), werte='{"f":"abc"}', eingaben={"window": 72}, lh=False)
+    add_s("180 Karte: Helfer kaputt: Eingabe 72", 2, c_ziele(80, 72), werte="kaputt {", eingaben={"window": 72}, lh=False)
+    add_s("181 Karte: Helfer fehlt: Eingabe 72", 2, c_ziele(80, 72), ohne=[WERTE], eingaben={"window": 72}, lh=False)
+    add_s("182 krumme Werte 82,5 und 79,5: gerundet wie in 1.x (82 und 77)", 2, c_ziele(82, 77), eingaben={"top": 82.5, "window": 79.5}, lh=False)
+    add_s("183 krumme Werte 83,5 und 72,5 (84 und 72)", 2, c_ziele(84, 72), eingaben={"top": 83.5, "window": 72.5}, lh=False)
+    add_s("184 Karte: Fenster 71,6 → 72", 2, c_ziele(80, 72), werte='{"f":71.6}', lh=False)
+
+    def c_senken(oben, ziel):
+        def c(s):
+            m = merker(s)
+            return (m.get("s") == "senken" and m.get("g") == ziel and s.st[ZIEL] == str(float(ziel))
+                    and len(logs(s, f"hält oben ({oben} %): Ziel {ziel} %", f"holds at the top ({oben} %): target {ziel} %")) == 1), \
+                f"Merker {m}, Logbuch {logs(s)}"
+        return c
+    LD = dict(halten="on", bis=MORGEN_12, lh=False)
+    add("185 oberes Ziel beim Laden von 75 auf 77 geändert: 75 gilt weiter, senkt", 2, c_senken(75, 70), merker=lauf_merker(g=75),
+        ziel="75.0", soc="75.0", reserve="75.0", eingaben={"top": 77}, **LD)
+    add("186 oberes Ziel beim Laden von 80 auf 75 geändert: hält erst ab 79 oben", 2, c_nichts, merker=lauf_merker(), ziel="80.0",
+        soc="76.0", reserve="76.0", eingaben={"top": 75}, **LD)
+    add("187 Karte vor dem Senken geändert: gilt noch in diesem Durchgang", 2, c_senken(80, 74), merker=lauf_merker(), ziel="80.0",
+        soc="80.0", reserve="80.0", werte='{"f":74}', **LD)
+    add("188 Karte beim Senken auf 75 gestellt: dieser Durchgang bleibt bei 70", 2, c_nichts, merker=lauf_merker("senken", g=70),
+        ziel="70.0", soc="75.4", reserve="70.0", werte='{"f":75}', **LD)
+
+    def c189(s):
+        m = merker(s)
+        return (m.get("s") == "fenster" and m.get("g") == 70 and len(logs(s, "im Fenster (70 %)", "in the window (70 %)")) == 1), \
+            f"Merker {m}, Logbuch {logs(s)}"
+    add("189 Karte beim Senken auf 60 gestellt: kommt trotzdem ins Fenster (70)", 2, c189, merker=lauf_merker("senken", g=70),
+        ziel="70.0", soc="70.0", reserve="70.0", werte='{"f":60}', **LD)
+    add("189b Eingaben Ende 30 min unter 18 mV: merkt sich die Zeit mit diesen Zahlen", 2, lambda s: (
+        merker(s).get("n") == T0S + 60 and len(logs(s, "Spreizung unter 18 mV – bleibt sie 30 min darunter, endet der Durchgang · ",
+                                                    "spread below 18 mV – if it stays below for 30 min, the run ends · ")) == 1,
+        f"Merker {merker(s)}, Logbuch {logs(s)}"), merker=fenster_merker(c=1), spread="15.0", **F,
+        eingaben={"end_minutes": 30, "end_spread": 18})
+    add("190 Karte im Fenster geändert: hält weiter", 3, c_nichts, merker=fenster_merker(c=1), werte='{"f":60}', **F)
+    add("191 Senken ohne gemerktes Ziel (g 0): „von Hand geändert“ wie bisher", 2, c_hand("Ziel", "target"),
+        merker=lauf_merker("senken", g=0), ziel="70.0", soc="70.0", reserve="70.0", **LD)
     return R
 
 

@@ -1,7 +1,7 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) ohne Home Assistant – Baustein 4 (Z-035).
 
 Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
-``0633b8d`` (Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+``47cf212`` (Paket 1.76.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
 und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Liegt der Akku fast leer (Ladestand höchstens 5 %) und die tiefste Zelle dabei viele Stunden unter der Schwelle (3,00 V,
@@ -242,7 +242,7 @@ class WinterSchonung:
         frei = bool((halten == "on" or zahl(st(r.vorher), 0) < 5) and ist_zahl(st(r.reserve))
                     and st(r.modus) not in ("unavailable", "unknown"))
         bis_ts = _nativ(jetzt + int(zahl(halten_h, 24) * 3600))
-        ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))
+        ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10)), 10]), 100])))
         notstrom = (len([x for x in r.backup if st(x) == "on"]) > 0
                     or len([x for x in r.netzstatus if st(x) in NETZ_AUS]) > 0)
         voll = self._voll(w, pruefzeit, jetzt, bis_ts, neuer_versuch(vw, e.neuer_versuch))

@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
+const BP_COMMIT = process.env.BP_COMMIT || "47cf212"; // Paket 1.76.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -63,7 +63,7 @@ const SM = "select.nachbau_wr_speicher_steuermodus", NL = "number.nachbau_wr_net
 const ZMIN = "sensor.test_zelle_min", ZMAX = "sensor.test_zelle_max", SPREAD = "sensor.test_spreizung";
 const MODUS = "input_select.akku_modus", HALTEN = "input_boolean.akku_laden_halten", SPERRE = "input_boolean.akku_halten_sperre_eingriff";
 const ZIEL = "input_number.akku_ziel_ladestand", BIS = "input_datetime.akku_halten_bis", KALIB = "input_boolean.akku_kalibrierhilfe_eingriff";
-const STUFE = "input_select.akku_ausgleich", MERKER = "input_text.akku_ausgleich_merker";
+const STUFE = "input_select.akku_ausgleich", MERKER = "input_text.akku_ausgleich_merker", WERTE = "input_text.akku_ausgleich_werte";
 
 // ---- Vorbereitung: 1.x aus, Eintrag, Helfer wie in 1.x ----
 for (const alt of await ha.callWS({ type: "config_entries/get", domain: "byd_hvs_logger" })) {
@@ -78,7 +78,8 @@ const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
   ["input_select", { name: "akku_modus", options: ["Automatik", "Laden aus Netz", "Entladen"] }],
   ["input_select", { name: "akku_ausgleich", options: ["Aus", "Nur beobachten", "Aktiv"] }],
   ["input_text", { name: "akku_ausgleich_merker", max: 255 }],
-  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5, mode: "slider" }],
+  ["input_text", { name: "akku_ausgleich_werte", max: 255 }],
+  ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5, mode: "slider" }],  // Schritt 5 wie bei allen, die ihn vor 1.76.0 angelegt haben
   ["input_datetime", { name: "akku_halten_bis", has_date: true, has_time: true }],
   ["input_boolean", { name: "akku_laden_halten" }],
   ["input_boolean", { name: "akku_halten_sperre_eingriff" }],
@@ -130,6 +131,7 @@ async function ruhe() {  // Helfer „Aus“, Merker leer, Ziel 50, Ladestand un
   await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
   await sleep(1000);
   await svc("input_text", "set_value", { entity_id: MERKER, value: "" });
+  await svc("input_text", "set_value", { entity_id: WERTE, value: "" });
   await svc("input_boolean", "turn_off", { entity_id: HALTEN });
   await svc("input_boolean", "turn_off", { entity_id: SPERRE });
   await svc("input_boolean", "turn_off", { entity_id: KALIB });
@@ -168,16 +170,16 @@ check("Dialog zeigt sich (alte: –), Notstromreserve ohne Vorschlag, Zellen = K
   J({ p: f.description_placeholders, r: vorschlag(f.data_schema, "ag_reserve"), z: vorschlag(f.data_schema, "ag_zelle_max"), s: vorschlag(f.data_schema, "ag_soc") }));
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aktiv", entitaeten: {}, notstrom: {}, einstellungen: {} });
 check("Dialog: aktiv ohne Notstromreserve → Fehler „unvollständig“", f.type === "form" && f.errors?.base === "ausgleich_unvollstaendig", J(f.errors));
-const EINST = { ag_start: "18:30:00", ag_ende: "11:00:00", ag_start_soc_max: 40, ag_oben: 75, ag_fenster: 65, ag_fenster_zelle: 3.22,
+const EINST = { ag_start: "18:30:00", ag_ende: "11:00:00", ag_start_soc_max: 40, ag_oben: 77, ag_fenster: 68, ag_fenster_zelle: 3.22,
   ag_fenster_spreizung: 30, ag_ende_spreizung: 15, ag_ende_minuten: 60, ag_pruef_minuten: 25, ag_halte_zelle: 3.19, ag_zelle_abbruch: 3.6,
   ag_soc_abbruch: 90, ag_oben_stunden: 5 };
 check("Dialog: Stufe aus mit Entitäten und eigenen Einstellungen", (await ausgleich("aus", EIGEN, EINST)).type === "create_entry");
 f = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { next_step_id: "ausgleich" });
-const vs = Object.fromEntries(["ag_zelle_min", "ag_zelle_max", "ag_spreizung", "ag_soc", "ag_reserve", "ag_stufe", "ag_merker", ...Object.keys(EINST)]
+const vs = Object.fromEntries(["ag_zelle_min", "ag_zelle_max", "ag_spreizung", "ag_soc", "ag_reserve", "ag_stufe", "ag_merker", "ag_werte", ...Object.keys(EINST)]
   .map((k) => [k, vorschlag(f.data_schema, k)]));
 check("Dialog: gespeichert, Helfer mit Vorgabe", J(vs) === J({ ag_zelle_min: ZMIN, ag_zelle_max: ZMAX, ag_spreizung: SPREAD, ag_soc: SOC, ag_reserve: RES,
-  ag_stufe: STUFE, ag_merker: MERKER, ...EINST }), J(vs));
+  ag_stufe: STUFE, ag_merker: MERKER, ag_werte: WERTE, ...EINST }), J(vs));
 f = await ha.api(`/api/config/config_entries/options/flow/${f.flow_id}`, { ausgleich_stufe: "aus", entitaeten: EIGEN, notstrom: {},
   einstellungen: { ag_start: start1, ag_ende: "12:00:00", ag_start_soc_max: 45, ag_oben: 80, ag_fenster: 70, ag_fenster_zelle: 3.21,
     ag_fenster_spreizung: 25, ag_ende_spreizung: 20, ag_ende_minuten: 45, ag_pruef_minuten: 20, ag_halte_zelle: 3.2, ag_zelle_abbruch: 3.65,
@@ -222,6 +224,7 @@ async function ablauf(vorbereiten) {  // derselbe Ablauf für 2.0 und 1.x; gibt 
   const t0 = await haJetzt();
   const start = await startZeit();
   await vorbereiten(start);
+  await svc("input_text", "set_value", { entity_id: WERTE, value: J({ f: 72 }) });  // in der Karte: Fenster 72 % (der Helfer „Ziel“ hat Schritt 5)
   await svc("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
   await bisStart(start);
   const m1 = await merker();
@@ -232,7 +235,7 @@ async function ablauf(vorbereiten) {  // derselbe Ablauf für 2.0 und 1.x; gibt 
   await takt();
   const m2 = await merker();
   s.nach_oben = { ziel: await wert(ZIEL), s: m2?.s, g: m2?.g };
-  await lage(70, 70);  // das Haus hat ins Fenster entladen
+  await lage(72, 72);  // das Haus hat ins Fenster entladen
   await takt();
   const m3 = await merker();
   s.nach_fenster = { s: m3?.s, f: typeof m3?.f, ziel: await wert(ZIEL) };
@@ -256,14 +259,14 @@ check("startet: Merker laden, Ziel von vorher 50, oben 80, mindestens 6 h", J(s4
   J(s4.merker1));
 check("startet: Ziel 80, Laden & Halten an, „Halten bis“ wie im Merker", s4.nach_start.ziel === "80.0" && s4.nach_start.halten === "on" && s4.bis_passt,
   J({ ...s4.nach_start, bis: s4.bis_passt }));
-check("oben: Ziel 70, Merker senken", J(s4.nach_oben) === J({ ziel: "70.0", s: "senken", g: 70 }), J(s4.nach_oben));
-check("im Fenster: Merker fenster mit Zeit", J(s4.nach_fenster) === J({ s: "fenster", f: "number", ziel: "70.0" }), J(s4.nach_fenster));
+check("oben: Ziel 72 (Fenster aus der Karte), Merker senken", J(s4.nach_oben) === J({ ziel: "72.0", s: "senken", g: 72 }), J(s4.nach_oben));
+check("im Fenster: Merker fenster mit Zeit", J(s4.nach_fenster) === J({ s: "fenster", f: "number", ziel: "72.0" }), J(s4.nach_fenster));
 check("Zelle zu hoch: Merker ende (zelle_hoch), „Halten bis“ jetzt", J(s4.nach_abbruch) === J({ s: "ende", w: "zelle_hoch", bis_jetzt: true }), J(s4.nach_abbruch));
 check("Laden & Halten aus: Ziel wieder 50, Merker fertig, Stufe „Nur beobachten“", J(s4.nach_ende) === J({ ziel: "50.0", halten: "off",
   stufe: "Nur beobachten", s: "fertig", w: "zelle_hoch", t_gleich: true }), J(s4.nach_ende));
-check("Logbuch: fünf Zeilen in dieser Reihenfolge", s4.log.length === 5 && s4.log[0].startsWith("startet: lädt bis 80 %, senkt dann auf 70 % und hält bis <Zeit> · ")
-  && s4.log[1].startsWith("hält oben (80 %): Ziel 70 % – das Haus entlädt den Akku ins Fenster · ")
-  && s4.log[2].startsWith("im Fenster (70 %), hält bis <Zeit> · ") && s4.log[3].startsWith("bricht ab: eine Zelle über 3.65 V · ")
+check("Logbuch: fünf Zeilen in dieser Reihenfolge", s4.log.length === 5 && s4.log[0].startsWith("startet: lädt bis 80 %, senkt dann auf 72 % und hält bis <Zeit> · ")
+  && s4.log[1].startsWith("hält oben (80 %): Ziel 72 % – das Haus entlädt den Akku ins Fenster · ")
+  && s4.log[2].startsWith("im Fenster (72 %), hält bis <Zeit> · ") && s4.log[3].startsWith("bricht ab: eine Zelle über 3.65 V · ")
   && s4.log[4].startsWith("beendet · Ziel wieder 50 % · Stufe zurück auf „Nur beobachten“"), J(s4.log));
 await ruhe();
 
@@ -307,7 +310,7 @@ fs.mkdirSync(BP, { recursive: true });
 fs.writeFileSync(path.join(BP, "fronius_akku_ausgleich.yaml"), bp1x("fronius_akku_ausgleich.yaml"));
 await svc("automation", "reload");
 const EIN = (start) => ({ cell_min_entity: ZMIN, cell_max_entity: ZMAX, spread_entity: SPREAD, soc_entity: SOC, backup_entities: [],
-  grid_status_entities: [], stage_entity: STUFE, memo_entity: MERKER, hold_entity: HALTEN, until_entity: BIS, target_entity: ZIEL,
+  grid_status_entities: [], stage_entity: STUFE, memo_entity: MERKER, values_entity: WERTE, hold_entity: HALTEN, until_entity: BIS, target_entity: ZIEL,
   mode_entity: MODUS, block_marker_entity: SPERRE, cal_active_entity: KALIB, reserve_entity: RES, start_time: start });
 const ALT = "automation.test_alte_ausgleich";
 const alteAnlegen = async (start) => {

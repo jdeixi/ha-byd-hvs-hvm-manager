@@ -12,7 +12,11 @@ Neu:
   in bis zu zwölf Sprachen. Der Höchstwert steht dort jetzt in einer eigenen Zeile.
 - **Neo 3, Steuerung:** Am Tablet und am PC blieb unter „Automatiken“ viel Platz leer, vor allem „nach Thema“. Die Gruppen verteilen
   sich jetzt so auf die Spalten, dass die Liste deutlich kürzer wird. Am Handy bleibt alles, wie es war.
-- **Karten auf dem Stand des 1.x-Pakets 1.75.1:**
+- **Ausgleichs-Halten und Winter-Schonung in ganzen Prozent.** Bisher rundeten beide auf 5 %. Das Fenster des
+  Ausgleichs-Haltens liegt weiter mindestens 5 % unter dem oberen Ziel, die Vorgabe bleibt 70 %. Hast du einen krummen Wert
+  eingetragen, z. B. 72 %, gilt er jetzt genau so. Ist schon gesenkt, gilt eine Änderung erst beim nächsten Durchgang. Auch
+  der Regler „Ziel-Ladestand“ in der Karte geht in ganzen Prozent.
+- **Karten auf dem Stand des 1.x-Pakets 1.76.0:**
   - Hinter jeder Lade- und Entladeleistung des Akkus steht die C-Rate, z. B. „2,5 kW (0,20 C)“. Ausblenden mit
     `c_rate: false`.
   - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.

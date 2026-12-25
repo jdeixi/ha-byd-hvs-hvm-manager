@@ -716,7 +716,6 @@
               "ws_spannung": "Gezählt wird, wenn die Ruhespannung der tiefsten Zelle unter diesem Wert liegt (2,90 bis 3,20 V).",
               "ws_max_soc": "Darüber wird nicht gezählt – dann ist der Akku nicht „fast leer“.",
               "ws_stunden": "Geprüft alle 5 Minuten.",
-              "ws_ziel": "In 5-%-Schritten wie „Ziel-Ladestand“ in der Karte.",
               "ws_halten": "So lange hält Laden & Halten das Ziel; PV darf weiter darüber laden."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Ladestand (%)",
               "ag_reserve": "Notstromreserve (Wechselrichter)",
               "ag_stufe": "Schalter in der Karte (Helfer)",
-              "ag_merker": "Merker „Ausgleichs-Halten“ (intern)"
+              "ag_merker": "Merker „Ausgleichs-Halten“ (intern)",
+              "ag_werte": "Feineinstellungen (Text, freiwillig)"
             },
             "data_description": {
               "ag_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „Tiefste Zellspannung“).",
@@ -802,7 +802,8 @@
               "ag_soc": "Leer = der aus der Akku-Steuerung.",
               "ag_reserve": "Nur gelesen. Leer = die von Laden & Halten.",
               "ag_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
-              "ag_merker": "Interner Speicher: merkt sich den Durchgang und das Ziel von vorher. Leer = der Helfer, den die Karte anlegt."
+              "ag_merker": "Interner Speicher: merkt sich den Durchgang und das Ziel von vorher. Leer = der Helfer, den die Karte anlegt.",
+              "ag_werte": "Werte aus den Feineinstellungen der Karte. Sie gehen vor den Einstellungen unten."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Spätestens dann ist Schluss (mindestens 6 Stunden nach der Startzeit).",
+              "ag_fenster": "Mindestens 5 % unter dem oberen Ziel. Im Zweifel etwas höher: Liegt es zu tief, gleicht das BMS gar nicht mehr aus.",
               "ag_fenster_zelle": "Wird das im Fenster nach „Prüfen nach“ nicht erreicht, endet der Durchgang.",
               "ag_fenster_spreizung": "Ist die Spreizung im Fenster kleiner, gibt es nichts auszugleichen – Ende.",
               "ag_halte_zelle": "Fällt die tiefste Zelle im Halten darunter, bricht es ab.",

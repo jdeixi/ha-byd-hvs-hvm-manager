@@ -1100,6 +1100,7 @@
   {"modul": "zuruecksetzen_kern", "neu": ["Aus", "Off"], "grund": "1.x B-208 (Paket 1.75.0): Akku-Modus und Stufe stehen in jeder Sprache mit ihrem Namen"},
   {"modul": "zuruecksetzen_kern", "neu": ["Nur beobachten", "Observe"], "grund": "1.x B-208 (Paket 1.75.0): Akku-Modus und Stufe stehen in jeder Sprache mit ihrem Namen"},
   {"modul": "zuruecksetzen_kern", "neu": ["Nur erinnern", "Remind"], "grund": "1.x B-208 (Paket 1.75.0): Akku-Modus und Stufe stehen in jeder Sprache mit ihrem Namen"},
-  {"modul": "zuruecksetzen_kern", "neu": ["Aktiv", "Active"], "grund": "1.x B-208 (Paket 1.75.0): Akku-Modus und Stufe stehen in jeder Sprache mit ihrem Namen"}
+  {"modul": "zuruecksetzen_kern", "neu": ["Aktiv", "Active"], "grund": "1.x B-208 (Paket 1.75.0): Akku-Modus und Stufe stehen in jeder Sprache mit ihrem Namen"},
+  {"modul": "ausgleich_kern", "alt": ["Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang. Das Ziel auf {z} % nachzuführen, ist noch nicht eingebaut · {lage}", "spread below {s} mV – if it stays below for {m} min, the run ends. Following the target down to {z} % is not built in yet · {lage}"], "neu": ["Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang · {lage}", "spread below {s} mV – if it stays below for {m} min, the run ends · {lage}"], "grund": "1.x B-212 (Paket 1.76.0): kündigt kein Nachführen des Ziels mehr an"}
  ]
 }

@@ -526,7 +526,7 @@ _WS_ENT = {"ws_zelle_min": ("sensor", None), "ws_soc": ("sensor", None), "ws_res
            "ws_stufe": ("input_select", None), "ws_merker": ("input_text", None), "ws_werte": ("input_text", None)}
 _WS_LISTEN = {"ws_backup": "binary_sensor", "ws_netzstatus": "sensor"}
 _WS_ZAHLEN = {"ws_spannung": (2.9, 3.2, 0.01, "V"), "ws_max_soc": (3, 15, 1, "%"), "ws_stunden": (1, 48, 1, "h"),
-              "ws_ziel": (10, 30, 5, "%"), "ws_halten": (2, 72, 1, "h")}
+              "ws_ziel": (10, 30, 1, "%"), "ws_halten": (2, 72, 1, "h")}
 
 
 def _winter_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
@@ -593,9 +593,9 @@ _KH_ZAHLEN = {"kh_start_soc": (5, 60, 1, "%"), "kh_strom": (0.5, 1.9, 0.1, "A"),
               "kh_tage": (0, 30, 1, "d"), "kh_freigabe": (1000, 40000, 100, "W")}
 _AG_ENT = {"ag_zelle_min": ("sensor", None), "ag_zelle_max": ("sensor", None), "ag_spreizung": ("sensor", None),
            "ag_soc": ("sensor", None), "ag_reserve": ("number", "fronius_modbus"), "ag_stufe": ("input_select", None),
-           "ag_merker": ("input_text", None)}
+           "ag_merker": ("input_text", None), "ag_werte": ("input_text", None)}
 _AG_LISTEN = {"ag_backup": "binary_sensor", "ag_netzstatus": "sensor"}
-_AG_ZAHLEN = {"ag_start_soc_max": (10, 60, 1, "%"), "ag_oben": (60, 85, 5, "%"), "ag_fenster": (50, 80, 5, "%"),
+_AG_ZAHLEN = {"ag_start_soc_max": (10, 60, 1, "%"), "ag_oben": (60, 85, 1, "%"), "ag_fenster": (50, 80, 1, "%"),
               "ag_fenster_zelle": (3.15, 3.3, 0.01, "V"), "ag_fenster_spreizung": (15, 60, 1, "mV"),
               "ag_ende_spreizung": (10, 40, 1, "mV"), "ag_ende_minuten": (15, 180, 1, "min"),
               "ag_pruef_minuten": (5, 60, 1, "min"), "ag_halte_zelle": (3.1, 3.3, 0.01, "V"),

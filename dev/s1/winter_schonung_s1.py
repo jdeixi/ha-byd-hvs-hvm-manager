@@ -306,12 +306,15 @@ def szenarien():  # noqa: C901, PLR0915
             m = merker(s)
             return an(s) == 1 and m["g"] == z, f"Merker {m}"
         return c
-    add("49 z 12,5 → 10 (kaufmännisch gerundet, 2,5 → 2)", 11, ziel_ist(10), merker=zaehlt(7), werte='{"z":12.5}')
-    add("50 z 17,5 → 20 (3,5 → 4)", 11, ziel_ist(20), merker=zaehlt(7), werte='{"z":17.5}')
-    add("51 z als Text „22.5“ → 20", 11, ziel_ist(20), merker=zaehlt(7), werte='{"z":"22.5"}')
+    add("49 z 12,5 → 12 (gerundet wie in 1.x)", 11, ziel_ist(12), merker=zaehlt(7), werte='{"z":12.5}')
+    add("50 z 17,5 → 18", 11, ziel_ist(18), merker=zaehlt(7), werte='{"z":17.5}')
+    add("51 z als Text „22.5“ → 22", 11, ziel_ist(22), merker=zaehlt(7), werte='{"z":"22.5"}')
     add("52 z „abc“ → Eingabe 10", 11, ziel_ist(10), merker=zaehlt(7), werte='{"z":"abc"}')
     add("53 z true → Eingabe", 11, ziel_ist(15), merker=zaehlt(7), werte='{"z":true}', eingaben={"target": 15})
     add("54 Feineinstellungen kaputt: Eingaben", 11, ziel_ist(25), merker=zaehlt(7), werte='{"z":20,}', eingaben={"target": 25})
+
+    add("54b z 13: ganze Prozent (1.x 1.76.0)", 11, ziel_ist(13), merker=zaehlt(7), werte='{"z":13}')
+    add("54c Eingabe 13: ganze Prozent", 11, ziel_ist(13), merker=zaehlt(7), eingaben={"target": 13})
 
     def c55(s):
         return an(s) == 0 and not s.spur, f"Spur {s.spur[:2]}"

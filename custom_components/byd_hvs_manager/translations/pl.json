@@ -716,7 +716,6 @@
               "ws_spannung": "Czas jest liczony, gdy napięcie spoczynkowe najniższego ogniwa jest poniżej tej wartości (od 2,90 do 3,20 V).",
               "ws_max_soc": "Powyżej tej wartości czas nie jest liczony – bateria nie jest wtedy „prawie pusta”.",
               "ws_stunden": "Sprawdzane co 5 minut.",
-              "ws_ziel": "W krokach co 5 %, tak jak „Docelowy SOC” w karcie.",
               "ws_halten": "Tak długo „Naładuj i utrzymaj” utrzymuje cel; PV może nadal ładować powyżej niego."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stan naładowania (%)",
               "ag_reserve": "Rezerwa awaryjna (falownik)",
               "ag_stufe": "Przełącznik w karcie (pomocnik)",
-              "ag_merker": "Znacznik „Utrzymanie do wyrównania” (wewnętrzny)"
+              "ag_merker": "Znacznik „Utrzymanie do wyrównania” (wewnętrzny)",
+              "ag_werte": "Ustawienia szczegółowe (tekst, opcjonalnie)"
             },
             "data_description": {
               "ag_zelle_min": "Puste = encja z hamulca rozładowania (a jeśli jej brak, wskaźnik „Najniższe napięcie ogniwa”).",
@@ -802,7 +802,8 @@
               "ag_soc": "Puste = czujnik ze sterowania baterią.",
               "ag_reserve": "Tylko do odczytu. Puste = encja z „Naładuj i utrzymaj”.",
               "ag_stufe": "Tutaj przełączasz na co dzień: Wyłączony / Obserwuj / Aktywny. Puste = pomocnik, którego tworzy karta.",
-              "ag_merker": "Pamięć wewnętrzna: zapamiętuje przebieg i poprzedni cel. Puste = pomocnik, którego tworzy karta."
+              "ag_merker": "Pamięć wewnętrzna: zapamiętuje przebieg i poprzedni cel. Puste = pomocnik, którego tworzy karta.",
+              "ag_werte": "Wartości z ustawień szczegółowych karty. Mają pierwszeństwo przed ustawieniami poniżej."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Najpóźniej wtedy przebieg się kończy (co najmniej 6 godzin po godzinie rozpoczęcia).",
+              "ag_fenster": "Co najmniej 5 % poniżej górnego celu. W razie wątpliwości nieco wyżej: jeśli jest za nisko, BMS w ogóle przestaje wyrównywać ogniwa.",
               "ag_fenster_zelle": "Jeśli po czasie „Sprawdź po” ta wartość w oknie nie jest osiągnięta, przebieg się kończy.",
               "ag_fenster_spreizung": "Jeśli rozrzut w oknie jest mniejszy, nie ma czego wyrównywać – koniec przebiegu.",
               "ag_halte_zelle": "Jeśli podczas utrzymywania najniższe ogniwo spadnie poniżej tej wartości, przebieg zostaje przerwany.",

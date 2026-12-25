@@ -87,11 +87,11 @@ M = [
  ('and st(r.modus) not in ("unavailable", "unknown"))', ')'),
  # Ziel und Dauer
  ('bis_ts = _nativ(jetzt + int(zahl(halten_h, 24) * 3600))', 'bis_ts = _nativ(jetzt + int(zahl(halten_h, 24) * 3000))'),
- ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))',
-  'ziel = _nativ(int(min([max([round(zahl(ziel_in, 10) / 5 + 0.001) * 5, 10]), 100])))'),
- ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))',
-  'ziel = _nativ(int(min([max([int(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))'),
- ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))',
+ ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10)), 10]), 100])))',
+  'ziel = _nativ(int(min([max([round(zahl(ziel_in, 10) + 0.001), 10]), 100])))'),
+ ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10)), 10]), 100])))',
+  'ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10) / 5) * 5, 10]), 100])))'),
+ ('ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10)), 10]), 100])))',
   'ziel = _nativ(int(zahl(ziel_in, 10)))'),
  # Notstrom, Gründe
  ('notstrom = (len([x for x in r.backup if st(x) == "on"]) > 0', 'notstrom = (False'),

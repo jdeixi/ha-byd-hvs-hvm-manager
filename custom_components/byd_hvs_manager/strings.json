@@ -716,7 +716,6 @@
               "ws_spannung": "It counts when the resting voltage of the lowest cell is below this value (2.90 to 3.20 V).",
               "ws_max_soc": "Above it nothing is counted – then the battery is not “almost empty”.",
               "ws_stunden": "Checked every 5 minutes.",
-              "ws_ziel": "In steps of 5 % like “Target SOC” in the card.",
               "ws_halten": "Charge & hold keeps the target this long; PV may still charge above it."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "State of charge (%)",
               "ag_reserve": "Backup reserve (inverter)",
               "ag_stufe": "Switch in the card (helper)",
-              "ag_merker": "Memo “Balancing hold” (internal)"
+              "ag_merker": "Memo “Balancing hold” (internal)",
+              "ag_werte": "Fine settings (text, optional)"
             },
             "data_description": {
               "ag_zelle_min": "Empty = the one of the discharge brake (else the key figure “Lowest cell voltage”).",
@@ -802,7 +802,8 @@
               "ag_soc": "Empty = the one from battery control.",
               "ag_reserve": "Only read. Empty = the one of charge & hold.",
               "ag_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
-              "ag_merker": "Internal memory: remembers the run and the target from before. Empty = the helper the card creates."
+              "ag_merker": "Internal memory: remembers the run and the target from before. Empty = the helper the card creates.",
+              "ag_werte": "Values from the fine settings of the card. They take precedence over the settings below."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "It ends at the latest then (at least 6 hours after the start time).",
+              "ag_fenster": "At least 5 % below the top target. If in doubt, a little higher: if it is too low, the BMS stops balancing altogether.",
               "ag_fenster_zelle": "If this is not reached in the window after “Check after”, the run ends.",
               "ag_fenster_spreizung": "If the spread in the window is smaller, there is nothing to balance – end.",
               "ag_halte_zelle": "If the lowest cell drops below while holding, it aborts.",

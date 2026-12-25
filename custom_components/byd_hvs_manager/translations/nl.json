@@ -716,7 +716,6 @@
               "ws_spannung": "Er wordt geteld als de rustspanning van de laagste cel onder deze waarde ligt (2,90 tot 3,20 V).",
               "ws_max_soc": "Daarboven wordt er niet geteld – dan is de batterij niet “bijna leeg”.",
               "ws_stunden": "Wordt elke 5 minuten gecontroleerd.",
-              "ws_ziel": "In stappen van 5 %, net als “Doel-SOC” in de kaart.",
               "ws_halten": "Zo lang houdt Laden & vasthouden het doel vast; PV mag de batterij wel verder laden dan het doel."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Laadtoestand (%)",
               "ag_reserve": "Noodstroomreserve (omvormer)",
               "ag_stufe": "Schakelaar in de kaart (helper)",
-              "ag_merker": "Markering “Vasthouden voor balanceren” (intern)"
+              "ag_merker": "Markering “Vasthouden voor balanceren” (intern)",
+              "ag_werte": "Fijnafstelling (tekst, optioneel)"
             },
             "data_description": {
               "ag_zelle_min": "Leeg = die van de ontlaadrem (anders het kerncijfer “Laagste celspanning”).",
@@ -802,7 +802,8 @@
               "ag_soc": "Leeg = die uit de batterijbesturing.",
               "ag_reserve": "Wordt alleen gelezen. Leeg = die van Laden & vasthouden.",
               "ag_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
-              "ag_merker": "Intern geheugen: onthoudt de doorgang en het vorige doel. Leeg = de helper die de kaart aanmaakt."
+              "ag_merker": "Intern geheugen: onthoudt de doorgang en het vorige doel. Leeg = de helper die de kaart aanmaakt.",
+              "ag_werte": "Waarden uit de fijnafstelling van de kaart. Ze gaan vóór de instellingen hieronder."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Uiterlijk dan stopt het (minstens 6 uur na de starttijd).",
+              "ag_fenster": "Minstens 5 % onder het bovenste doel. Bij twijfel iets hoger: ligt het te laag, dan balanceert het BMS helemaal niet meer.",
               "ag_fenster_zelle": "Wordt deze waarde in het venster na de tijd bij “Controleren na” niet bereikt, dan eindigt de doorgang.",
               "ag_fenster_spreizung": "Is de spreiding in het venster kleiner, dan valt er niets te balanceren – einde.",
               "ag_halte_zelle": "Zakt de laagste cel tijdens het vasthouden onder deze waarde, dan wordt de doorgang afgebroken.",

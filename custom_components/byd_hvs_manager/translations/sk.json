@@ -716,7 +716,6 @@
               "ws_spannung": "Počíta sa čas, keď je pokojové napätie najnižšieho článku pod touto hodnotou (2,90 až 3,20 V).",
               "ws_max_soc": "Nad ním sa čas nepočíta – batéria vtedy nie je „takmer prázdna“.",
               "ws_stunden": "Kontroluje sa každých 5 minút.",
-              "ws_ziel": "V krokoch po 5 % ako „Cieľový SOC“ na karte.",
               "ws_halten": "Tak dlho drží „Nabiť a držať“ cieľ; z FV sa batéria smie nabíjať aj nad neho."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stav nabitia (%)",
               "ag_reserve": "Záložná rezerva (menič)",
               "ag_stufe": "Prepínač na karte (pomocník)",
-              "ag_merker": "Pamäť „Držanie na vyrovnanie“ (interná)"
+              "ag_merker": "Pamäť „Držanie na vyrovnanie“ (interná)",
+              "ag_werte": "Jemné nastavenia (text, voliteľné)"
             },
             "data_description": {
               "ag_zelle_min": "Prázdne = hodnota z brzdy vybíjania (inak ukazovateľ „Najnižšie napätie článku“).",
@@ -802,7 +802,8 @@
               "ag_soc": "Prázdne = stav nabitia z riadenia batérie.",
               "ag_reserve": "Len sa číta. Prázdne = rezerva z „Nabiť a držať“.",
               "ag_stufe": "Tu prepínate v bežnej prevádzke: Vypnuté / Sledovať / Aktívne. Prázdne = pomocník, ktorého vytvorí karta.",
-              "ag_merker": "Interná pamäť: uchováva prechod a predchádzajúci cieľ. Prázdne = pomocník, ktorého vytvorí karta."
+              "ag_merker": "Interná pamäť: uchováva prechod a predchádzajúci cieľ. Prázdne = pomocník, ktorého vytvorí karta.",
+              "ag_werte": "Hodnoty z jemných nastavení na karte. Majú prednosť pred nastaveniami nižšie."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Najneskôr v tomto čase sa prechod skončí (aspoň 6 hodín po čase začiatku).",
+              "ag_fenster": "Najmenej 5 % pod horným cieľom. V prípade pochybností o niečo vyššie: ak je príliš nízko, BMS články vôbec nevyrovnáva.",
               "ag_fenster_zelle": "Ak sa táto hodnota v okne po uplynutí času „Skontrolovať po“ nedosiahne, prechod sa skončí.",
               "ag_fenster_spreizung": "Ak je rozpätie v okne menšie, nie je čo vyrovnávať – koniec.",
               "ag_halte_zelle": "Ak najnižší článok pri držaní klesne pod túto hodnotu, prechod sa predčasne ukončí.",

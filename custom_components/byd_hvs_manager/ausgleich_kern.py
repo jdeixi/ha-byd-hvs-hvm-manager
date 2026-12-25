@@ -1,7 +1,7 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``47cf212``
+(Paket 1.76.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zur Startzeit (17:00) lädt sie über „Laden & Halten“ aus dem Netz bis zum oberen Ziel (80 %), senkt dort das Ziel aufs
@@ -29,7 +29,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, zahl, zeit_text
+from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
@@ -76,8 +76,7 @@ TEXTE = {
         "senken": "hält oben ({oben} %): Ziel {fenster} % – das Haus entlädt den Akku ins Fenster · {lage}",
         "fenster": "im Fenster ({fenster} %), hält bis {bis} · {lage}",
         "geprueft": "Fenster passt (tiefste Zelle und Spreizung hoch genug) – hält weiter · {lage}",
-        "n_merken": "Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang. Das Ziel auf {z} % "
-                    "nachzuführen, ist noch nicht eingebaut · {lage}",
+        "n_merken": "Spreizung unter {s} mV – bleibt sie {m} min darunter, endet der Durchgang · {lage}",
         "wuerde_aus": "würde aussetzen: {grund} · {lage}",
         "wuerde_starten": "würde starten (nur beobachtet): {vorhaben} · {lage}",
         "aussetzen": "setzt heute aus: {grund} · {lage}",
@@ -116,8 +115,7 @@ TEXTE = {
         "senken": "holds at the top ({oben} %): target {fenster} % – the house discharges the battery into the window · {lage}",
         "fenster": "in the window ({fenster} %), holds until {bis} · {lage}",
         "geprueft": "window fits (lowest cell and spread high enough) – keeps holding · {lage}",
-        "n_merken": "spread below {s} mV – if it stays below for {m} min, the run ends. Following the target down to {z} % is "
-                    "not built in yet · {lage}",
+        "n_merken": "spread below {s} mV – if it stays below for {m} min, the run ends · {lage}",
         "wuerde_aus": "would skip: {grund} · {lage}",
         "wuerde_starten": "would start (observed only): {vorhaben} · {lage}",
         "aussetzen": "skips today: {grund} · {lage}",
@@ -143,6 +141,7 @@ class AusgleichRollen:
     sperre: str  # Merker „Laden & Halten hält über die Entladesperre“
     kalib: str  # Merker „Kalibrierhilfe greift ein“
     reserve: str  # number „Notstromreserve“ (nur gelesen)
+    werte: str | None = None  # Feineinstellungen der Karte (JSON: f = Fenster; geht der Einstellung vor)
     halten_werte: str | None = None  # Feineinstellungen von Laden & Halten (s, n)
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
@@ -181,6 +180,14 @@ def _objekt(t: str) -> dict:
     return m if isinstance(m, dict) else {}
 
 
+def _begrenzt(werte: dict, k: str, lo: float, hi: float, sonst: Any) -> Any:
+    """``([[v | float, lo] | max, hi] | min) if v ist eine Zahl (oder Zahl-Text) else sonst`` – ausgegeben und gelesen."""
+    v = werte.get(k)
+    if (isinstance(v, (int, float)) and not isinstance(v, bool)) or (isinstance(v, str) and ist_zahl(v)):
+        return _nativ(min([max([float(v), lo]), hi]))
+    return _nativ(sonst)
+
+
 def _zahl(x: Any) -> bool:
     """Test ``is number`` (bool kommt hier nicht vor)."""
     return isinstance(x, (int, float)) and not isinstance(x, bool)
@@ -217,7 +224,7 @@ class Ausgleich:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_min, r.zelle_max, r.spreizung, r.soc, r.stufe, r.merker, r.halten, r.bis, r.ziel, r.modus, r.sperre,
-               r.kalib, r.reserve, r.halten_werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
+               r.kalib, r.reserve, r.werte, r.halten_werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
                r.voll_werte, r.voll_aussetzen, r.voll_merker]
         return [e for e in ids if e]
 
@@ -252,8 +259,7 @@ class Ausgleich:
         r, e = self.r, self.e
         st = lambda x: self._st(w, x)  # noqa: E731
         j = w.jetzt()
-        oben = int(min([max([_rund0(zahl(e.oben, 80) / 5) * 5, 60]), 85]))
-        fenster = int(min([max([_rund0(zahl(e.fenster, 70) / 5) * 5, 50]), oben - 5]))
+        window = _begrenzt(_objekt(st(r.werte)), "f", 50, 80, e.fenster)
         hw = _objekt(st(r.halten_werte))
         sperre_art = hw.get("s") in [1, "1", "true", "on"]
         netz_aus = hw.get("n") in [0, "0", "false", "off"]
@@ -273,6 +279,12 @@ class Ausgleich:
         m_c = _nativ(ganz(merker.get("c", 0), 0))
         m_n = _nativ(ganz(merker.get("n", 0), 0))
         m_w = _nativ(merker.get("w", ""))
+        # In ganzen Prozent (1.x bis 1.75 in 5-%-Schritten); das Fenster mindestens 5 % unter dem oberen Ziel. Im laufenden
+        # Abschnitt gilt das gemerkte Ziel g: Ein neuer Wert zählt beim Laden erst nach diesem Durchgang, beim Fenster erst
+        # beim nächsten Senken
+        oben = int(m_g if m_s == "laden" and m_g > 0 else min([max([_rund0(zahl(e.oben, 80)), 60]), 85]))
+        fenster_neu = int(min([max([_rund0(zahl(window, 70)), 50]), oben - 5]))
+        fenster = int(m_g if m_s in ("senken", "fenster") and m_g > 0 else fenster_neu)
         soc = _nativ(zahl(st(r.soc), None))
         umin = _nativ(zahl(st(r.zelle_min), None))
         umax = _nativ(zahl(st(r.zelle_max), None))
@@ -442,8 +454,7 @@ class Ausgleich:
         elif aufgabe in ("n_merken", "n_vergessen"):
             yield merke(dict(merker, n=(s["jetzt"] if aufgabe == "n_merken" else 0)))
             if aufgabe == "n_merken":
-                yield log(t["n_merken"].format(s=ganz(e.ende_spreizung), m=ganz(e.ende_minuten), z=max([s["fenster"] - 5, 50]),
-                                               lage=lage))
+                yield log(t["n_merken"].format(s=ganz(e.ende_spreizung), m=ganz(e.ende_minuten), lage=lage))
         # ---------- Stufe „Aus“: nur den eigenen Merker leeren ----------
         elif aufgabe == "leeren":
             yield merke("")

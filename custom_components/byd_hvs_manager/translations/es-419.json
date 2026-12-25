@@ -716,7 +716,6 @@
               "ws_spannung": "Se cuenta cuando la tensión en reposo de la celda más baja está por debajo de este valor (de 2,90 a 3,20 V).",
               "ws_max_soc": "Por encima no se cuenta: entonces la batería no está «casi vacía».",
               "ws_stunden": "Se comprueba cada 5 minutos.",
-              "ws_ziel": "En pasos del 5 %, como «SOC objetivo» en la tarjeta.",
               "ws_halten": "Durante este tiempo, Cargar y mantener mantiene el objetivo; la FV puede seguir cargando por encima."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Estado de carga (%)",
               "ag_reserve": "Reserva de emergencia (inversor)",
               "ag_stufe": "Interruptor en la tarjeta (ayudante)",
-              "ag_merker": "Marcador «Mantener para equilibrar» (interno)"
+              "ag_merker": "Marcador «Mantener para equilibrar» (interno)",
+              "ag_werte": "Ajustes finos (texto, opcional)"
             },
             "data_description": {
               "ag_zelle_min": "Vacío = la del freno de descarga (si no hay, el indicador «Tensión de celda más baja»).",
@@ -802,7 +802,8 @@
               "ag_soc": "Vacío = el del control de batería.",
               "ag_reserve": "Solo se lee. Vacío = la de Cargar y mantener.",
               "ag_stufe": "Aquí cambias el nivel en el día a día: Apagado / Observar / Activo. Vacío = el ayudante que crea la tarjeta.",
-              "ag_merker": "Memoria interna: recuerda la pasada y el objetivo de antes. Vacío = el ayudante que crea la tarjeta."
+              "ag_merker": "Memoria interna: recuerda la pasada y el objetivo de antes. Vacío = el ayudante que crea la tarjeta.",
+              "ag_werte": "Valores de los ajustes finos de la tarjeta. Tienen prioridad sobre los ajustes de abajo."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "A esa hora termina como muy tarde (al menos 6 horas después de la hora de inicio).",
+              "ag_fenster": "Al menos un 5 % por debajo del objetivo superior. En caso de duda, un poco más alto: si está demasiado bajo, el BMS deja de equilibrar por completo.",
               "ag_fenster_zelle": "Si en la ventana no se alcanza este valor una vez pasado el tiempo de «Comprobar después de», la pasada termina.",
               "ag_fenster_spreizung": "Si la dispersión en la ventana es menor, no hay nada que equilibrar y la pasada termina.",
               "ag_halte_zelle": "Si la celda más baja cae por debajo de este valor mientras se mantiene el estado de carga, la pasada se cancela.",

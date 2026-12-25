@@ -716,7 +716,6 @@
               "ws_spannung": "O tempo conta quando a tensão em repouso da célula mais baixa está abaixo deste valor (2,90 a 3,20 V).",
               "ws_max_soc": "Acima deste valor, o tempo não conta – nesse caso, a bateria não está «quase vazia».",
               "ws_stunden": "Verificado a cada 5 minutos.",
-              "ws_ziel": "Em passos de 5 %, como «SOC alvo» no cartão.",
               "ws_halten": "Durante este tempo, «Carregar e manter» mantém o alvo; a energia FV pode continuar a carregar acima dele."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Estado de carga (%)",
               "ag_reserve": "Reserva de emergência (inversor)",
               "ag_stufe": "Interruptor no cartão (auxiliar)",
-              "ag_merker": "Marcador «Manter para equilibrar» (interno)"
+              "ag_merker": "Marcador «Manter para equilibrar» (interno)",
+              "ag_werte": "Ajustes finos (texto, opcional)"
             },
             "data_description": {
               "ag_zelle_min": "Vazio = a do travão de descarga (senão, o indicador «Tensão de célula mais baixa»).",
@@ -802,7 +802,8 @@
               "ag_soc": "Vazio = o da gestão da bateria.",
               "ag_reserve": "Só é lida. Vazio = a de «Carregar e manter».",
               "ag_stufe": "É aqui que muda o nível no dia a dia: Desligado / Observar / Ativo. Vazio = o auxiliar criado pelo cartão.",
-              "ag_merker": "Memória interna: guarda a passagem e o alvo anterior. Vazio = o auxiliar criado pelo cartão."
+              "ag_merker": "Memória interna: guarda a passagem e o alvo anterior. Vazio = o auxiliar criado pelo cartão.",
+              "ag_werte": "Valores dos ajustes finos do cartão. Têm prioridade sobre as definições abaixo."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "O mais tardar a esta hora, a passagem termina (pelo menos 6 horas depois da hora de início).",
+              "ag_fenster": "Pelo menos 5 % abaixo do alvo superior. Em caso de dúvida, um pouco mais alto: se estiver demasiado baixo, o BMS deixa de equilibrar por completo.",
               "ag_fenster_zelle": "Se este valor não for atingido na janela depois do tempo definido em «Verificar após», a passagem termina.",
               "ag_fenster_spreizung": "Se a dispersão na janela for menor, não há nada para equilibrar e a passagem termina.",
               "ag_halte_zelle": "Se, enquanto a bateria é mantida na janela, a célula mais baixa descer abaixo deste valor, a passagem é interrompida.",

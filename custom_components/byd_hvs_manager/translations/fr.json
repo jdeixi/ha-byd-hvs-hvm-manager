@@ -716,7 +716,6 @@
               "ws_spannung": "Le temps est compté quand la tension au repos de la cellule la plus basse est inférieure à cette valeur (2,90 à 3,20 V).",
               "ws_max_soc": "Au-dessus, rien n’est compté – la batterie n’est alors pas « presque vide ».",
               "ws_stunden": "Vérifié toutes les 5 minutes.",
-              "ws_ziel": "Par pas de 5 %, comme « SOC cible » dans la carte.",
               "ws_halten": "« Charger et maintenir » garde la cible pendant cette durée ; le PV peut continuer à charger au-delà."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "État de charge (%)",
               "ag_reserve": "Réserve de secours (onduleur)",
               "ag_stufe": "Interrupteur dans la carte (entrée)",
-              "ag_merker": "Marqueur « Maintien d’équilibrage » (interne)"
+              "ag_merker": "Marqueur « Maintien d’équilibrage » (interne)",
+              "ag_werte": "Réglages fins (texte, facultatif)"
             },
             "data_description": {
               "ag_zelle_min": "Vide = celle du frein de décharge (sinon l’indicateur « Tension de cellule la plus basse »).",
@@ -802,7 +802,8 @@
               "ag_soc": "Vide = celui du pilotage batterie.",
               "ag_reserve": "Lecture seule. Vide = celle de « Charger et maintenir ».",
               "ag_stufe": "Votre interrupteur au quotidien : Désactivé / Observation / Actif. Vide = l’entrée créée par la carte.",
-              "ag_merker": "Mémoire interne : retient le passage et la cible d’avant. Vide = l’entrée créée par la carte."
+              "ag_merker": "Mémoire interne : retient le passage et la cible d’avant. Vide = l’entrée créée par la carte.",
+              "ag_werte": "Valeurs des réglages fins de la carte. Elles ont priorité sur les réglages ci-dessous."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Le passage se termine au plus tard à cette heure (au moins 6 heures après l’heure de démarrage).",
+              "ag_fenster": "Au moins 5 % sous la cible haute. Dans le doute, un peu plus haut : si elle est trop basse, le BMS n’équilibre plus du tout.",
               "ag_fenster_zelle": "Si cette valeur n’est pas atteinte dans la fenêtre au bout du temps « Contrôler après », le passage se termine.",
               "ag_fenster_spreizung": "Si l’écart est plus petit dans la fenêtre, il n’y a rien à équilibrer – fin du passage.",
               "ag_halte_zelle": "Si la cellule la plus basse passe sous cette valeur pendant le maintien, le passage s’interrompt.",

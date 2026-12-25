@@ -458,6 +458,10 @@ bestimmten Bereich ruht.
 2. Das Haus entlädt ihn auf **70 %**. Dort hält er bis 12:00 am nächsten Tag.
 3. Danach steht die Stufe wieder auf „Beobachten“. Jeder Durchgang braucht ein neues „Aktiv“.
 
+Beide Werte stellst du im Dialog in ganzen Prozent ein. Das **Fenster** (Ziel zum Halten) liegt mindestens 5 % unter dem
+oberen Ziel. Im Zweifel etwas höher wählen: Liegt es zu tief, gleicht das BMS gar nicht mehr aus. Ist schon gesenkt, gilt
+eine Änderung erst beim nächsten Durchgang.
+
 Es bricht ab, wenn eine Zelle zu hoch oder zu tief kommt, und endet früher, wenn alles ausgeglichen ist. Bei einem
 gesunden Akku endet es sofort. Wie viel es am Rückstand ändert, ist nicht nachgemessen.
 

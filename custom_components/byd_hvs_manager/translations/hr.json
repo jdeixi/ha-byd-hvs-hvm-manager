@@ -716,7 +716,6 @@
               "ws_spannung": "Vrijeme se broji kad je napon najniže ćelije u mirovanju ispod ove vrijednosti (2,90 do 3,20 V).",
               "ws_max_soc": "Iznad toga se ne broji – tada baterija nije „gotovo prazna”.",
               "ws_stunden": "Provjerava se svakih 5 minuta.",
-              "ws_ziel": "U koracima od 5 % kao „Ciljni SOC” u kartici.",
               "ws_halten": "Toliko dugo „Napuni i zadrži” zadržava cilj; FN smije i dalje puniti iznad njega."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stanje napunjenosti (%)",
               "ag_reserve": "Rezerva za nestanak struje (izmjenjivač)",
               "ag_stufe": "Prekidač u kartici (pomoćnik)",
-              "ag_merker": "Oznaka „Zadržavanje za izjednačavanje” (interna)"
+              "ag_merker": "Oznaka „Zadržavanje za izjednačavanje” (interna)",
+              "ag_werte": "Fine postavke (tekst, neobavezno)"
             },
             "data_description": {
               "ag_zelle_min": "Prazno = entitet iz kočnice pražnjenja (inače pokazatelj „Najniži napon ćelije”).",
@@ -802,7 +802,8 @@
               "ag_soc": "Prazno = ono iz upravljanja baterijom.",
               "ag_reserve": "Samo se čita. Prazno = ona iz „Napuni i zadrži”.",
               "ag_stufe": "Ovo je vaš svakodnevni prekidač: Isključeno / Promatraj / Aktivno. Prazno = pomoćnik kojeg izrađuje kartica.",
-              "ag_merker": "Interna memorija: pamti prolaz i prijašnji cilj. Prazno = pomoćnik kojeg izrađuje kartica."
+              "ag_merker": "Interna memorija: pamti prolaz i prijašnji cilj. Prazno = pomoćnik kojeg izrađuje kartica.",
+              "ag_werte": "Vrijednosti iz finih postavki kartice. Imaju prednost pred postavkama u nastavku."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Prolaz završava najkasnije tada (barem 6 sati nakon vremena početka).",
+              "ag_fenster": "Najmanje 5 % ispod gornjeg cilja. Ako niste sigurni, malo više: ako je prenisko, BMS uopće više ne izjednačava.",
               "ag_fenster_zelle": "Ako se ta vrijednost u prozoru ne dosegne ni nakon isteka vremena „Provjeri nakon”, prolaz završava.",
               "ag_fenster_spreizung": "Ako je raspon u prozoru manji, nema se što izjednačavati – kraj.",
               "ag_halte_zelle": "Ako najniža ćelija tijekom zadržavanja padne ispod te vrijednosti, prolaz se prekida.",

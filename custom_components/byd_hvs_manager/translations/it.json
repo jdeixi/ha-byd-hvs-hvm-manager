@@ -716,7 +716,6 @@
               "ws_spannung": "Il tempo si conta quando la tensione a riposo della cella più bassa è sotto questo valore (da 2,90 a 3,20 V).",
               "ws_max_soc": "Al di sopra il tempo non si conta – in quel caso la batteria non è «quasi vuota».",
               "ws_stunden": "Viene verificato ogni 5 minuti.",
-              "ws_ziel": "A passi del 5 % come «SOC obiettivo» nella scheda.",
               "ws_halten": "Per questo tempo «Carica e mantieni» mantiene l’obiettivo; il fotovoltaico può continuare a caricare oltre."
             }
           }
@@ -793,7 +792,8 @@
               "ag_soc": "Stato di carica (%)",
               "ag_reserve": "Riserva di emergenza (inverter)",
               "ag_stufe": "Interruttore nella scheda (helper)",
-              "ag_merker": "Marcatore «Mantenimento per bilanciamento» (interno)"
+              "ag_merker": "Marcatore «Mantenimento per bilanciamento» (interno)",
+              "ag_werte": "Impostazioni di dettaglio (testo, facoltativo)"
             },
             "data_description": {
               "ag_zelle_min": "Vuoto = quella del freno di scarica (altrimenti l’indicatore «Tensione di cella più bassa»).",
@@ -802,7 +802,8 @@
               "ag_soc": "Vuoto = quello del controllo batteria.",
               "ag_reserve": "Solo lettura. Vuoto = quella di «Carica e mantieni».",
               "ag_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
-              "ag_merker": "Memoria interna: ricorda il passaggio e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda."
+              "ag_merker": "Memoria interna: ricorda il passaggio e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda.",
+              "ag_werte": "Valori dalle impostazioni di dettaglio della scheda. Hanno la precedenza sulle impostazioni qui sotto."
             }
           },
           "notstrom": {
@@ -836,6 +837,7 @@
             },
             "data_description": {
               "ag_ende": "Al più tardi a quest’ora il passaggio termina (almeno 6 ore dopo l’ora di avvio).",
+              "ag_fenster": "Almeno il 5 % sotto l’obiettivo superiore. Nel dubbio un po’ più alto: se è troppo basso, il BMS non bilancia più affatto.",
               "ag_fenster_zelle": "Se nella finestra, trascorso il tempo di «Verifica dopo», questo valore non è raggiunto, il passaggio termina.",
               "ag_fenster_spreizung": "Se nella finestra lo scarto è minore, non c’è nulla da bilanciare e il passaggio termina.",
               "ag_halte_zelle": "Se durante il mantenimento la cella più bassa scende sotto questo valore, il passaggio si interrompe.",

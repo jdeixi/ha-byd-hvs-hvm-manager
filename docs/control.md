@@ -448,6 +448,10 @@ For a tower in which one module lags behind the others. The BMS balances best wh
 2. The house discharges it to **70 %**. There it holds until 12:00 the next day.
 3. Then the stage is back to "Observe". Every pass needs a new "Active".
 
+You set both values in the dialog in whole percent. The **window** (target for holding) is at least 5 % below the top
+target. If in doubt, choose a little higher: if it is too low, the BMS stops balancing altogether. Once the target has
+been lowered, a change takes effect from the next pass.
+
 It stops if a cell gets too high or too low, and ends early when everything is balanced. With a healthy battery it ends
 at once. How much it changes the lag has not been measured.
 

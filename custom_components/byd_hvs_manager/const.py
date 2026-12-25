@@ -556,6 +556,7 @@ AUSGLEICH_ROLLEN = {  # Option → (Feld in ausgleich_kern.AusgleichRollen, Vorg
     "ag_reserve": ("reserve", None, True),
     "ag_stufe": ("stufe", "input_select.akku_ausgleich", True),
     "ag_merker": ("merker", "input_text.akku_ausgleich_merker", True),
+    "ag_werte": ("werte", "input_text.akku_ausgleich_werte", False),
 }
 AUSGLEICH_LISTEN = {"ag_backup": ("backup", "lh_backup"), "ag_netzstatus": ("netzstatus", "lh_netzstatus")}
 AUSGLEICH_EINSTELLUNGEN = {  # Option → (Feld in ausgleich_kern.AusgleichEinstellungen, Vorgabe)
@@ -570,6 +571,7 @@ AUSGLEICH_ZEITEN = {"ag_start": ("start", "17:00:00"), "ag_ende": ("ende", "12:0
 AUSGLEICH_BP_EINGABEN = {"cell_min_entity": "ag_zelle_min", "cell_max_entity": "ag_zelle_max", "spread_entity": "ag_spreizung",
                          "soc_entity": "ag_soc", "reserve_entity": "ag_reserve", "backup_entities": "ag_backup",
                          "grid_status_entities": "ag_netzstatus", "stage_entity": "ag_stufe", "memo_entity": "ag_merker",
+                         "values_entity": "ag_werte",
                          "start_time": "ag_start", "end_time": "ag_ende", "start_soc_max": "ag_start_soc_max", "top": "ag_oben",
                          "window": "ag_fenster", "window_cell_min": "ag_fenster_zelle",
                          "window_spread_min": "ag_fenster_spreizung", "end_spread": "ag_ende_spreizung",
