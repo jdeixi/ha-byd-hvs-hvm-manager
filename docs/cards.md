@@ -350,7 +350,8 @@ The classic view:
   control is set up, **Lasts** is added: whether it is charging, supplying the home, idle or at the reserve. A tap on it
   takes you to the control.
 - **Cells today:** below the bars you see for each module its state, the difference between the highest and the lowest cell (Δ)
-  and the module voltage, which is the sum of its cells.
+  and the module voltage, which is the sum of its cells. When the BMS is balancing cells, you see it as a dot or as a
+  bar, depending on what you chose under **All values**.
 - **Tap a module**, in the tower picture or below at the cells: opens the [detail view](#a-closer-look-at-a-module).
 - **Tap the head with the BMS:** opens the [BMS log](#bms-log), if you have one.
 - **All values** opens the usual battery card with your battery picture next to it. When you play back a day or move along

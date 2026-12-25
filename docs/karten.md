@@ -348,7 +348,8 @@ Die klassische Ansicht:
   Steuerung kommt **Reicht** dazu: ob er lädt, das Haus versorgt, ruht oder an der Reserve steht. Ein Tipp darauf führt
   zur Steuerung.
 - **Zellen heute:** unter den Balken stehen je Modul der Zustand, der Unterschied zwischen höchster und tiefster Zelle (Δ)
-  und die Spannung des Moduls, also die Summe seiner Zellen.
+  und die Spannung des Moduls, also die Summe seiner Zellen. Gleicht das BMS gerade Zellen aus, siehst du das als Punkt
+  oder als Balken, je nachdem, was du unter **Alle Werte** gewählt hast.
 - **Modul antippen**, im Turmbild oder unten bei den Zellen: öffnet die [Detailansicht](#ein-modul-genauer-ansehen).
 - **Kopf mit dem BMS antippen:** öffnet den [BMS-Log](#bms-log), wenn es ihn bei dir gibt.
 - **Alle Werte** öffnet die gewohnte Akku-Karte, mit deinem Akku-Bild daneben. Spielst du einen Tag ab oder fährst du über

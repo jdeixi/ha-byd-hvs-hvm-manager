@@ -7,11 +7,11 @@
   "motoren": {
     "akku-neo-card": {
       "methoden": {
-        "_autoTitle": 1, "_bid": 1, "_cellName": 2, "_data": 0, "_dayShown": 0, "_e": 2, "_ent": 1, "_modName": 1, "_openDetail": 1, "_paint": 0, "_rpExit": 0, "_rpSample": 0, "_s": 1, "_socText": 1, "_socZeige": 1, "_t": 2, "_t2": 1, "_towerSoc": 2, "_towerSocD": 3, "_v": 1
+        "_autoTitle": 1, "_balStyle": 0, "_bid": 1, "_cellName": 2, "_data": 0, "_dayShown": 0, "_e": 2, "_ent": 1, "_modName": 1, "_openDetail": 1, "_paint": 0, "_rpExit": 0, "_rpSample": 0, "_s": 1, "_socText": 1, "_socZeige": 1, "_t": 2, "_t2": 1, "_towerSoc": 2, "_towerSocD": 3, "_v": 1
       },
       "felder": "_card _config _ctl _dlg _hi _per _rp _soc",
       "werte": {
-        "_config": { "felder": "alarm_mv power_positive soc_entity warn_mv" },
+        "_config": { "felder": "alarm_mv balancing_style power_positive soc_entity warn_mv" },
         "_data": { "aus": "_layout", "felder": "L all cv gi m max med min mods modules ok t towers" },
         "_dayShown": { "felder": "c d lab" },
         "_socZeige": { "aus": "AZ_LST", "felder": "v" }
@@ -91,6 +91,7 @@
     "N3Einstrahlung._ohne": { "E": "pv-ertrag-card" },
     "N3Akku": { "this._mot": "akku-neo-card" },
     "N3Akku._reicht": { "C": "akku-steuerung-neo-card" }, "N3Akku._fluss": { "C": "akku-steuerung-neo-card" },
+    "N3Akku._ausgleich": { "A": "akku-neo-card" },
     "N3Akku._turm": { "D": "akku-neo-card:_data" },
     "N3Steuerung": { "this._mot": "akku-steuerung-neo-card" },
     "N3Steuerung._wirkt": { "S": "akku-steuerung-neo-card" },
