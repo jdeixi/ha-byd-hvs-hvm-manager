@@ -7,7 +7,7 @@
   "motoren": {
     "akku-neo-card": {
       "methoden": {
-        "_autoTitle": 1, "_balStyle": 0, "_bid": 1, "_cellName": 2, "_data": 0, "_dayShown": 0, "_e": 2, "_ent": 1, "_modName": 1, "_openDetail": 1, "_paint": 0, "_rpExit": 0, "_rpSample": 0, "_s": 1, "_socText": 1, "_socZeige": 1, "_t": 2, "_t2": 1, "_towerSoc": 2, "_towerSocD": 3, "_v": 1
+        "_autoTitle": 1, "_balStyle": 0, "_bid": 1, "_cellName": 2, "_data": 0, "_dayShown": 0, "_e": 2, "_ent": 1, "_modName": 1, "_openDetail": 1, "_paint": 0, "_rpExit": 0, "_rpSample": 0, "_s": 1, "_setBalStyle": 1, "_socText": 1, "_socZeige": 1, "_t": 2, "_t2": 1, "_towerSoc": 2, "_towerSocD": 3, "_v": 1
       },
       "felder": "_card _config _ctl _dlg _hi _per _rp _soc",
       "werte": {
