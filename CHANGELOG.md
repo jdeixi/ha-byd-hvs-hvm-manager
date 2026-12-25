@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.0.0b21 (in Arbeit)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden.
+
+Neu:
+
+- **Neo 3, Akku** (Karte 0.5.1): „Zellen heute“ zeigt je Modul auch die aktuelle Spannung, rechts neben „unauffällig“. Sie
+  ist die Summe der Zellen, wie im Fenster des Moduls. Spielst du einen Tag ab, gilt sie für den gezeigten Zeitpunkt.
+
 ## 2.0.0b20 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der
@@ -55,8 +64,9 @@ Neu:
     oder wenig Verbrauch.
   - Ein „folgt“ aus Teil 1 hebt kein „folgt nicht“ aus Teil 2 auf, denn Teil 2 misst genauer. Einzige Ausnahme ist das
     „Entladen“ beim SMA: Das kann Teil 2 nie bestätigen.
-- **Dialog „Kostal-Gerätetest“** fragt nach der Version der Oberfläche (UI) aus dem Web-Portal. Fehlt sie, läuft Teil 1 wie
-  bisher, sein Ergebnis wird aber nicht gespeichert, und Teil 2 startet nicht.
+- **Dialog „Kostal-Gerätetest“** fragt nach der Version der Oberfläche (UI) aus dem Web-Portal. Zum Speichern des
+  Dialogs ist sie Pflicht. Wer den Test schon in b19 erlaubt hat und sie noch nicht eingetragen hat, kann Teil 1 weiter
+  starten, sein Ergebnis wird aber nicht gespeichert, und Teil 2 startet nicht.
 - **SMA-Lese-Probe:** Sie liest drei Werte mehr, nur zur Ansicht: die untere Entladegrenze (40073), die Notstromreserve
   (40723) und 30217 (vermutlich das Netzrelais). Ob die Probe besteht, hängt nicht davon ab.
 
