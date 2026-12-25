@@ -13,14 +13,16 @@ Die Treiber fragen beim Einhängen (nach dem Start von Home Assistant, das Regis
 erst danach dazu, gilt der gefundene Sensor nach dem nächsten Neustart oder Speichern eines Dialogs. Die gefundene ID
 kann die Seriennummer enthalten: nie ins Log oder in die Diagnose schreiben.
 
-Genauso sucht das Ausgleichs-Halten die Akku-Leistung (``leistung``, ab 2.0.0b21): Die Zellwerte der Module findet es über
-das Register, ``sensor.byd_power`` gäbe es bei anderen IDs aber nicht, und die Suche nach dem Ziel sähe kein Laden.
+Genauso sucht 2.0 die Akku-Leistung und die Akku-Spannung (``kopf``): im Ausgleichs-Halten ab 2.0.0b21, in Lade-Bremse,
+Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und Kalibrierhilfe ab 2.0.0b22 (Z-163). Ohne das lasen sie bei anderen IDs still einen
+Sensor, den es nicht gibt.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 import re
-from typing import Any, Mapping
+from typing import Any, Mapping, TypeVar
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -30,8 +32,9 @@ from .const import BYD_DOMAIN
 VORGABE = "sensor.byd_towers"
 ROLLEN = ("lg_tuerme", "ns_tuerme", "kh_tuerme")  # Optionen mit dieser Vorgabe (Lade-Grenze, Sanft, Kalibrierhilfe)
 _UID = re.compile(r"byd_[A-Za-z0-9]*_towers")  # wie die Karte: ^byd_[A-Za-z0-9]*_towers$
-LEISTUNG = "sensor.byd_power"
-_UID_LEISTUNG = re.compile(r"byd_[A-Za-z0-9]*_power")
+LEISTUNG, SPANNUNG = "sensor.byd_power", "sensor.byd_battery_voltage"
+_UID_KOPF = {LEISTUNG: re.compile(r"byd_[A-Za-z0-9]*_power"), SPANNUNG: re.compile(r"byd_[A-Za-z0-9]*_battery_voltage")}
+_R = TypeVar("_R")
 
 
 @callback
@@ -59,9 +62,16 @@ def mit_tuerme(hass: HomeAssistant, options: Mapping[str, Any]) -> Mapping[str, 
 
 
 @callback
-def leistung(hass: HomeAssistant, eid: str | None) -> str | None:
-    """Die Akku-Leistung: Steht noch die Vorgabe da und gibt es sie nicht, der gefundene Sensor von byd_hvs."""
-    return finden(hass, LEISTUNG, _UID_LEISTUNG) or eid if eid == LEISTUNG else eid
+def kopf(hass: HomeAssistant, eid: str | None) -> str | None:
+    """Akku-Leistung oder -Spannung: Steht noch die Vorgabe da und gibt es sie nicht, der gefundene Sensor von byd_hvs."""
+    uid = _UID_KOPF.get(eid or "")
+    return eid if uid is None else finden(hass, eid, uid) or eid
+
+
+@callback
+def mit_kopf(hass: HomeAssistant, rollen: _R, *felder: str) -> _R:
+    """Die Rollen eines Kerns; in ``felder`` steht statt der fehlenden Vorgabe der gefundene Sensor."""
+    return replace(rollen, **{f: kopf(hass, getattr(rollen, f)) for f in felder})
 
 
 @callback

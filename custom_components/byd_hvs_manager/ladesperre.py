@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from . import altbestand
+from . import altbestand, tuerme
 from . import ladesperre_kern as LS
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
@@ -83,6 +83,7 @@ class LadesperreTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Ladesperre: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # auch bei anderen IDs von byd_hvs finden (Z-163)
         self._kern_setzen(LS.Ladesperre(r, ladesperre_einstellungen(o, self.hass.config.language)))
         return True
 

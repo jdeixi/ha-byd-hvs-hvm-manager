@@ -20,7 +20,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant
 
-from . import altbestand
+from . import altbestand, tuerme
 from . import laden_halten_kern as LH
 from .ablauf import Aufruf, sprache
 from .ausloeser_treiber import AusloeserTreiber
@@ -137,6 +137,7 @@ class LadenHaltenTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Laden & Halten: Entitäten im Dialog unvollständig – es bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # auch bei anderen IDs von byd_hvs finden (Z-163)
         self._kern_setzen(LH.LadenHalten(r, halten_einstellungen(o, self.hass.config.language)))
         return True
 

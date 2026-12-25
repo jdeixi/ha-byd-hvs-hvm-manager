@@ -134,7 +134,7 @@ class AusgleichKernTest(unittest.TestCase):
         def suche(eid, eintraege, zustaende=()):
             hass = SimpleNamespace(states=SimpleNamespace(get=lambda e: SimpleNamespace(attributes={}) if e in zustaende else None))
             with mock.patch.object(TU.er, "async_get", lambda _h: SimpleNamespace(entities={e.entity_id: e for e in eintraege}), create=True):
-                return TU.leistung(hass, eid)
+                return TU.kopf(hass, eid)
         anders = "sensor.byd_battery_test_power"
         self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders)]), anders)
         self.assertEqual(suche(TU.LEISTUNG, [eintrag(anders)], (TU.LEISTUNG,)), TU.LEISTUNG)  # die Vorgabe gibt es

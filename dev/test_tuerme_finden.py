@@ -1,4 +1,5 @@
-"""Türme-Sensor von byd_hvs finden (tuerme.py): Vorgabe, Seriennummer in der ID, deaktiviert, mehrdeutig, Rollen.
+"""Türme-, Leistungs- und Spannungs-Sensor von byd_hvs finden (tuerme.py): Vorgabe, Seriennummer in der ID, deaktiviert,
+mehrdeutig, Rollen und was jede Funktion daraus baut (Z-163).
 Braucht Home Assistant – im HA-Image:
 
     docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint python ghcr.io/home-assistant/home-assistant:<tag> dev/test_tuerme_finden.py
@@ -77,6 +78,52 @@ h = hass({SN: "2", alt: ("2", {"restored": True})}, [eintrag(alt, "byd__towers")
 check("Platzhalter (restored): der lebende gilt", T.finden(h) == SN, T.finden(h))
 h = hass({SN: "2", alt: "1"}, [eintrag(alt, "byd_SN2_towers"), eintrag(SN, "byd_SN1_towers")])
 check("zwei lebende: mehrdeutig → Vorgabe", T.finden(h) is None and T.mit_tuerme(h, {}) == {})
+
+# ---- Akku-Leistung und -Spannung in jeder Funktion, die sie liest (Z-163) ----
+from custom_components.byd_hvs_manager import (ausgleich, entlade_bremse, halten, kalibrierhilfe, lade_bremse,  # noqa: E402
+                                               lade_grenze, ladesperre)
+
+P, U = "sensor.byd_battery_testserial123_power", "sensor.byd_battery_testserial123_battery_voltage"
+BYD = [eintrag(P, "byd_TESTSERIAL123_power"), eintrag(U, "byd_TESTSERIAL123_battery_voltage")]
+OPT = {"st_soc": "sensor.s", "st_modus": "input_select.m", "st_steuermodus": "select.s", "st_netz_laden": "number.n",
+       "st_netz_entladen": "number.e", "lb_pv_grenze": "number.p", "lh_reserve": "number.r", "eb_reserve": "number.r",
+       "kh_entladegrenze": "number.g"}
+TREIBER = (("Lade-Bremse", lade_bremse.LadeBremseTreiber), ("Lade-Grenze", lade_grenze.LadeGrenzeTreiber),
+           ("Entlade-Bremse", entlade_bremse.EntladeBremseTreiber), ("Laden & Halten", halten.LadenHaltenTreiber),
+           ("Ladesperre", ladesperre.LadesperreTreiber), ("Kalibrierhilfe", kalibrierhilfe.KalibrierhilfeTreiber),
+           ("Ausgleichs-Halten", ausgleich.AusgleichTreiber))
+
+
+def rollen(klasse, h, **mehr):
+    """Die Rollen, mit denen der Treiber seinen Kern baut."""
+    h.config = SimpleNamespace(language="de")
+    t = klasse.__new__(klasse)
+    t.hass, t.entry = h, SimpleNamespace(options={**OPT, **mehr}, entry_id="e", runtime_data=None)
+    kerne = []
+    klasse_test = type("T", (klasse,), {"stufe": "beobachten", "_kern_setzen": lambda _s, k: kerne.append(k),
+                                        "_leer_sensor": lambda _s: None})
+    t.__class__ = klasse_test
+    ok = t._bauen()
+    return kerne[0].r if ok and kerne else None
+
+
+for name, klasse in TREIBER:
+    anders, da = hass({P: "500", U: "210"}, BYD), hass({"sensor.byd_power": "1", P: "500", "sensor.byd_battery_voltage": "2"}, BYD)
+    r = rollen(klasse, anders)
+    check(f"{name}: Akku-Leistung bei anderer ID gefunden", r is not None and r.leistung == P, r and r.leistung)
+    r = rollen(klasse, da)
+    check(f"{name}: gibt es sensor.byd_power, bleibt er", r is not None and r.leistung == T.LEISTUNG, r and r.leistung)
+    r = rollen(klasse, anders, lb_leistung="sensor.a", eb_leistung="sensor.a", lh_leistung="sensor.a", kh_leistung="sensor.a")
+    check(f"{name}: eingetragener Sensor geht vor", r is not None and r.leistung == "sensor.a", r and r.leistung)
+    r = rollen(klasse, hass({}, []))
+    check(f"{name}: nichts gefunden, Vorgabe bleibt", r is not None and r.leistung == T.LEISTUNG, r and r.leistung)
+r = rollen(kalibrierhilfe.KalibrierhilfeTreiber, hass({P: "500", U: "210"}, BYD))
+check("Kalibrierhilfe: Spannung bei anderer ID gefunden", r is not None and r.spannung == U, r and r.spannung)
+r = rollen(kalibrierhilfe.KalibrierhilfeTreiber, hass({P: "500", U: "210"}, BYD), kh_spannung="sensor.u")
+check("Kalibrierhilfe: eingetragene Spannung geht vor", r is not None and r.spannung == "sensor.u", r and r.spannung)
+h = hass({U: "210"}, [eintrag(U, "byd_TESTSERIAL123_max_battery_voltage"), eintrag(P, "byd_TESTSERIAL123_charge_power")])
+check("ähnliche Kennung: nicht", T.kopf(h, T.SPANNUNG) == T.SPANNUNG and T.kopf(h, T.LEISTUNG) == T.LEISTUNG)
+check("andere Entität: unverändert", T.kopf(h, "sensor.x") == "sensor.x" and T.kopf(h, None) is None)
 
 print(f"\n{gesamt - fehler} bestanden, {fehler} fehlgeschlagen")
 sys.exit(1 if fehler else 0)

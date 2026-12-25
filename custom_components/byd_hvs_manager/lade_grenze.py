@@ -95,6 +95,7 @@ class LadeGrenzeTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Lade-Grenze: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # auch bei anderen IDs von byd_hvs finden (Z-163)
         self._kern_setzen(LG.LadeGrenze(r, lade_grenze_einstellungen(o, self.hass.config.language)))
         return True
 

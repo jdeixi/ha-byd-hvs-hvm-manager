@@ -134,7 +134,7 @@ class AusgleichTreiber(AusloeserTreiber):
             return False
         if not r.kal_letzte:
             r = replace(r, kal_letzte=eigene_kalibrierung(self.hass, self.entry.entry_id))
-        r = replace(r, leistung=tuerme.leistung(self.hass, r.leistung))  # wie die Modul-Sensoren auch bei anderen IDs finden
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # wie die Modul-Sensoren auch bei anderen IDs finden
         self._kern_setzen(AG.Ausgleich(r, ausgleich_einstellungen(o, self.hass.config.language), self._module))
         return True
 

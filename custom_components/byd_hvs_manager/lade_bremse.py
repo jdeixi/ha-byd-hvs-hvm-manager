@@ -24,7 +24,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from . import altbestand
+from . import altbestand, tuerme
 from . import lade_bremse_kern as LB
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
@@ -96,6 +96,7 @@ class LadeBremseTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Lade-Bremse: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # auch bei anderen IDs von byd_hvs finden (Z-163)
         self._kern_setzen(LB.LadeBremse(r, lade_bremse_einstellungen(o, self.hass.config.language)))
         return True
 

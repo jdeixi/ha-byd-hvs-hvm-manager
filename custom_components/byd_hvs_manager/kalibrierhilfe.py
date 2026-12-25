@@ -113,6 +113,7 @@ class KalibrierhilfeTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Kalibrierhilfe: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung", "spannung")  # wie die Türme (Z-163)
         self._kern_setzen(KH.Kalibrierhilfe(r, kalib_einstellungen(o, self.hass.config.language)))
         return True
 

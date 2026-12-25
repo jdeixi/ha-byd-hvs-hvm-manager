@@ -900,6 +900,11 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         """Vorgaben aus der alten Automation, sonst aus dem beim Umzug Gemerkten (Z-038)."""
         return altbestand.vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art)
 
+    def _kopf(self, opt: str, vorgabe: str = tuerme.LEISTUNG) -> dict[str, Any]:
+        """Akku-Leistung oder -Spannung von byd_hvs als Vorgabe – nur, wenn der Sensor anders heißt (Z-163)."""
+        eid = tuerme.kopf(self.hass, vorgabe)
+        return {opt: eid} if eid != vorgabe else {}
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         # Texte aus dem Code: Läuft der Eintrag nicht (Fehler beim Einrichten), hat sie noch niemand geladen
         await self.hass.async_add_executor_job(sprachen.laden, self.hass.config.language)
@@ -1161,7 +1166,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         „Ladesperre“."""
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = {**self._vorgaben("halten"), **self._vorgaben("ladesperre")}
+        vorgaben = {**self._kopf("lh_leistung"), **self._vorgaben("halten"), **self._vorgaben("ladesperre")}
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*HALTEN_ROLLEN, *LADESPERRE_ROLLEN):
@@ -1202,8 +1207,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben, vorgaben_lg = bremsen_vorgaben(self._vorgaben("lade_bremse"), self._vorgaben("lade_grenze"))
+        vorgaben = {**self._kopf("lb_leistung"), **vorgaben}
         vorgaben_lg = {"lg_tuerme": tuerme.vorgabe(self.hass), **vorgaben_lg}  # Türme-Sensor wie die Karte finden
-        vorgaben_eb = self._vorgaben("entlade_bremse")
+        vorgaben_eb = {**self._kopf("eb_leistung"), **self._vorgaben("entlade_bremse")}
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*LADE_BREMSE_ROLLEN, CONF_LADE_BREMSE_SKRIPT, *ENTLADE_BREMSE_ROLLEN, *LADE_GRENZE_ROLLEN,
@@ -1530,7 +1536,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         from .kalibrierhilfe import vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
-        vorgaben = {"kh_tuerme": tuerme.vorgabe(self.hass), **self._vorgaben("kalib")}  # Türme-Sensor wie die Karte
+        vorgaben = {"kh_tuerme": tuerme.vorgabe(self.hass), **self._kopf("kh_leistung"),  # Sensoren wie die Karte finden
+                    **self._kopf("kh_spannung", tuerme.SPANNUNG), **self._vorgaben("kalib")}
         if user_input is not None:
             neu = _flach(user_input)
             for opt in (*KALIB_ROLLEN, CONF_KALIB_SKRIPT):

@@ -20,7 +20,7 @@ from typing import Any
 
 from homeassistant.helpers import entity_registry as er
 
-from . import altbestand
+from . import altbestand, tuerme
 from . import entlade_bremse_kern as EB
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
@@ -104,6 +104,7 @@ class EntladeBremseTreiber(AusloeserTreiber):
             if self.stufe != STUFE_AUS:
                 _LOGGER.warning("Entlade-Bremse: Entitäten im Dialog unvollständig – sie bleibt aus")
             return False
+        r = tuerme.mit_kopf(self.hass, r, "leistung")  # auch bei anderen IDs von byd_hvs finden (Z-163)
         kern = EB.EntladeBremse(r, entlade_bremse_einstellungen(o, self.hass.config.language))
         kern.haelt_echt = lambda: self.wirksam() == STUFE_AKTIV
         self._kern_setzen(kern)
