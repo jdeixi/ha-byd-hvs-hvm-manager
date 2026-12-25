@@ -1,6 +1,6 @@
 """Ausgleichs-Halten, „Ziel selbst suchen“ (ausgleich_kern): was der Vergleich mit dem Blueprint (dev/s1/ausgleich_s1.py)
-nicht zeigen kann. Das Vorzeichen der Akku-Leistung gibt es nur in 2.0, und steht der Ladestand still, darf das Ziel nie über
-die untere Grenze (sonst lüde der Wechselrichter aus dem Netz). Ohne Home Assistant, ohne pytest:
+nicht zeigen kann. Das Vorzeichen der Akku-Leistung gibt es nur in 2.0, und fällt die Anzeige des Ladestands nicht, darf das
+Ziel nie über die untere Grenze (sonst lüde der Wechselrichter aus dem Netz). Ohne Home Assistant, ohne pytest:
 
     python3 -m unittest discover -s tests -p "test_ausgleich_kern.py" -v
 """
@@ -27,19 +27,19 @@ R = AG.AusgleichRollen(**{f: f"x.{f}" for f in ("zelle_min", "zelle_max", "sprei
 
 
 class Welt:
-    """Mitten in der Suche: Ziel und Reserve auf der unteren Grenze (65 %), ein Modul liegt ``mv`` unter den anderen."""
+    """Mitten in der Suche: Ziel und Reserve auf der unteren Grenze (65 %), ein Modul liegt ``mv`` unter den anderen, der
+    Ladestand ist gerade von 72,1 auf 72 % gefallen (``l``: der tiefste davor)."""
 
-    def __init__(self, soc="72.0", leistung=None, einheit="W", mv=20, steht=0, reserve="65.0", **merker):
+    def __init__(self, soc="72.0", leistung=None, einheit="W", mv=20, reserve="65.0", **merker):
         self.z = {"x.zelle_min": "3.30", "x.zelle_max": "3.34", "x.spreizung": "40", "x.soc": soc, "x.stufe": "Aktiv",
                   "x.halten": "on", "x.bis": "", "x.ziel": "65.0", "x.modus": "Automatik", "x.sperre": "off", "x.kalib": "off",
                   "x.reserve": reserve, "x.merker": json.dumps({"s": "senken", "t": TS - 3600, "e": TS + 36000, "z": 50.0, "g": 65,
-                                                              "x": 1, "u": 0, "v": 0, "l": 72.0, **merker})}
+                                                              "x": 1, "u": 0, "v": 0, "l": 72.1, **merker})}
         self.a = {("x.bis", "timestamp"): TS + 36000}
         if leistung is not None:
             self.z["x.leistung"], self.a["x.leistung", "unit_of_measurement"] = leistung, einheit
         for m in range(1, 6 if mv is not None else 1):
             self.z[f"x.m{m}"], self.a[f"x.m{m}", "cell_voltages"] = "3.29", [3290 - (mv if m == 1 else 0)] * 32
-        self.steht = steht
 
     def jetzt(self):
         return JETZT
@@ -54,7 +54,7 @@ class Welt:
         return self.a.get((e, name))
 
     def geaendert(self, e):
-        return JETZT - timedelta(seconds=self.steht if e == "x.soc" else 3600)
+        return JETZT if e == "x.soc" else JETZT - timedelta(seconds=3600)  # der Ladestand sieht immer frisch aus
 
     def gemeldet(self, e):
         return JETZT
@@ -81,7 +81,7 @@ class AusgleichKernTest(unittest.TestCase):
         for vorzeichen, laden in (("discharge", "-300"), ("charge", "300")):
             entladen = "300" if laden == "-300" else "-300"
             with self.subTest(vorzeichen):
-                self.assertEqual(lauf(Welt(leistung=laden, **laeuft), vorzeichen=vorzeichen)[0], "")
+                self.assertEqual(lauf(Welt(leistung=laden, **laeuft), vorzeichen=vorzeichen)[0], "l_merken")
                 self.assertEqual(lauf(Welt(leistung=entladen, **laeuft), vorzeichen=vorzeichen)[:2], ("gefunden", 72))
                 # unten angekommen: Mit falschem Vorzeichen endete der Durchgang nie
                 self.assertEqual(lauf(Welt("65.0", leistung=entladen, mv=5, l=65.0), vorzeichen=vorzeichen)[0], "leer")
@@ -89,30 +89,35 @@ class AusgleichKernTest(unittest.TestCase):
 
     def test_kilowatt_mit_vorzeichen(self):
         w = {"einheit": "kW", "u": TS - 200}
-        self.assertEqual(lauf(Welt(leistung="0.3", **w), vorzeichen="charge")[0], "")
+        self.assertEqual(lauf(Welt(leistung="0.3", **w), vorzeichen="charge")[0], "l_merken")
         self.assertEqual(lauf(Welt(leistung="0.04", **w), vorzeichen="charge")[0], "gefunden")
 
-    def test_ladestand_steht_still_nie_hoeher(self):
-        """Kein Weg stellt ein Ziel über der unteren Grenze ein, solange der Ladestand steht."""
-        for soc in ("66.0", "70.0", "72.0", "78.0"):
-            for merker in ({"u": TS - 200, "l": 78.0}, {"v": TS - 700}, {"v": TS - 2400}, {"v": TS - 99999}, {}):
-                for mv in (20, 5, None):
-                    for suche in ('{"a":1}', '{"a":0}'):
-                        w = Welt(soc, mv=mv, steht=1800, **merker)
-                        w.z["x.werte"] = suche
-                        kern = AG.Ausgleich(AG.replace(R, werte="x.werte"), AG.AusgleichEinstellungen(),
-                                            lambda w=w: (0, {(1, m): f"x.m{m}" for m in range(1, 6) if f"x.m{m}" in w.z}))
-                        a = kern.schnappschuss(w, A.Ausloeser("takt"))
-                        ziele = [s.daten["value"] for s in (kern.lauf(w, a) if a else ())
-                                 if isinstance(s, A.Aufruf) and s.entity_id == "x.ziel"]
-                        with self.subTest(soc=soc, merker=merker, mv=mv, suche=suche):
-                            self.assertTrue(all(z <= 65 for z in ziele), ziele)
+    def test_ohne_neuen_tiefststand_nie_hoeher(self):
+        """Kein Weg stellt ein Ziel über der unteren Grenze ein, solange die Anzeige nicht tiefer fällt als je seit oben – auch
+        wenn der Wert frisch gemeldet aussieht (Aussetzer des Sensors, Neustart)."""
+        for soc in ("65.9", "66.0", "70.0", "72.0", "78.0"):
+            for tief in (float(soc), float(soc) - 1, float(soc) + 0.04):
+                for merker in ({"u": TS - 200}, {"v": TS - 700}, {"v": TS - 2400}, {"v": TS - 99999}, {}):
+                    for mv in (20, 5, None):
+                        for suche in ('{"a":1}', '{"a":0}'):
+                            for leistung in (None, "-300", "400"):
+                                w = Welt(soc, mv=mv, leistung=leistung, **{**merker, "l": tief})
+                                w.z["x.werte"] = suche
+                                kern = AG.Ausgleich(AG.replace(R, werte="x.werte"), AG.AusgleichEinstellungen(vorzeichen="discharge"),
+                                                    lambda w=w: (0, {(1, m): f"x.m{m}" for m in range(1, 6) if f"x.m{m}" in w.z}))
+                                a = kern.schnappschuss(w, A.Ausloeser("takt"))
+                                ziele = [s.daten["value"] for s in (kern.lauf(w, a) if a else ())
+                                         if isinstance(s, A.Aufruf) and s.entity_id == "x.ziel"]
+                                with self.subTest(soc=soc, tief=tief, merker=merker, mv=mv, suche=suche, leistung=leistung):
+                                    self.assertTrue(all(z <= 65 for z in ziele), ziele)
 
-    def test_ohne_zellwerte_nach_40_minuten(self):
-        aufgabe, ziel, log = lauf(Welt(mv=None, steht=1800, v=TS - 2400))
-        self.assertEqual((aufgabe, ziel), ("ersatz", 65))
-        self.assertIn("Ladestand steht still – bleibt bei 65 %", log[0])
-        self.assertEqual(lauf(Welt(mv=None, steht=60, v=TS - 600))[:2], ("ersatz", 70))
+    def test_ohne_zellwerte(self):
+        """Festes Ziel nach 10 Minuten, aber erst, wenn die Anzeige um 0,5 fällt."""
+        self.assertIsNone(lauf(Welt(mv=None, v=TS - 9999, l=72.0))[1])
+        self.assertIsNone(lauf(Welt(mv=None, v=TS - 599, l=72.5))[1])
+        aufgabe, ziel, log = lauf(Welt(mv=None, v=TS - 600, l=72.5))
+        self.assertEqual((aufgabe, ziel), ("ersatz", 70))
+        self.assertIn("seit 10 min nicht lesbar – festes Ziel 70 %", log[0])
 
     def test_treiber_nimmt_leistung_und_vorzeichen_von_laden_halten(self):
         o = {"lh_reserve": "number.reserve"}

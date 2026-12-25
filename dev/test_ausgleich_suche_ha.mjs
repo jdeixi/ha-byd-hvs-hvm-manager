@@ -3,8 +3,8 @@
 // Prüft: Dialog (Abschnitt „suche“ mit Vorgaben, ab Werk aus, gespeichert), Probelauf „Nur beobachten“ (würde hier
 // anhalten; Merker still, nichts gestellt), Durchgang aktiv (senkt auf die untere Grenze, findet Modul 2, hält beim
 // Ladestand, prüft das Fenster, merkt sich das Ziel), Neustart von Home Assistant mitten in der Suche, Zellwerte nicht
-// lesbar (festes Ziel aus dem Gemerkten), Schalter der Karte aus. Lädt der Akku zwischendurch, zählt der Abstand erst wieder
-// unter dem Ladestand davor. Dieses und der ganze Durchgang laufen danach auch mit dem Blueprint von 1.x: gleiche
+// lesbar (festes Ziel aus dem Gemerkten), Schalter der Karte aus. Über die untere Grenze geht das Ziel überall erst, wenn die
+// Anzeige des Ladestands weiter fällt. Lädt der Akku zwischendurch, hält er erst unter dem Ladestand davor an. Dieses und der ganze Durchgang laufen danach auch mit dem Blueprint von 1.x: gleiche
 // Zwischenstände, gleiches Logbuch. Laden & Halten läuft hier nicht (Stufe aus): Ladestand und Reserve stellt der Test.
 // Fälle: beobachten, neustart, blind, laedt, wie1x (Vorgabe alle, zusammen etwa 40 Minuten; einzeln auf mehrere Wegwerf-HA
 // verteilbar).
@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const BP_COMMIT = process.env.BP_COMMIT || "30a082a"; // Paket 1.77.0
+const BP_COMMIT = process.env.BP_COMMIT || "f1980fd"; // Paket 1.77.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager", dir = process.argv[2], FAELLE = process.argv.slice(3);
@@ -146,9 +146,13 @@ if (dran("beobachten")) {
   check("Probelauf: nach einem Messwert noch nichts", agZeilen(await logbuch(t2)).length === 0, J(agZeilen(await logbuch(t2))));
   await module(20);
   await takt();
+  check("Probelauf: Anzeige steht bei 73 %: noch nichts", agZeilen(await logbuch(t2)).length === 0, J(agZeilen(await logbuch(t2))));
+  await lage(72, 30);
+  await module(20);
+  await takt();
   const log2 = await logbuch(t2);
   check("Probelauf: „würde hier anhalten“, einmal, mit Modul und Abstand", agZeilen(log2).length === 1
-    && /^würde hier anhalten \(nur beobachtet\): Ziel 73 %, Modul 2 liegt 20 mV unter den anderen · Ladestand 73/.test(agZeilen(log2)[0]), J(agZeilen(log2)));
+    && /^würde hier anhalten \(nur beobachtet\): Ziel 72 %, Modul 2 liegt 20 mV unter den anderen · Ladestand 72/.test(agZeilen(log2)[0]), J(agZeilen(log2)));
   check("Probelauf: nichts gestellt, Merker und gefundene Ziele unberührt, kein „würde … stellen“", (await wert(ZIEL)) === "50.0" && (await wert(HALTEN)) === "off"
     && (await wert(MERKER)) === "" && (await wert(GELERNT)) === "" && !log2.some((m) => m.startsWith("Nur beobachten – würde")), J(log2.filter((m) => /würde/.test(m))));
   await ruhe();
@@ -173,9 +177,13 @@ async function durchgang(vorbereiten, mitten) {  // derselbe Ablauf für 2.0 und
   if (mitten) await mitten();
   await module(20);
   await takt();
-  if (mitten) { await module(20); await takt(); }  // nach dem Neustart darf es einen Takt länger dauern
+  if (mitten) { await module(20); await takt(); }  // nach dem Neustart: auch einen Takt später nicht
+  s.steht = { ...kurz(await merker()), ziel: await wert(ZIEL) };
+  await lage(73, 65);
+  await module(20);
+  await takt();
   s.gefunden = { ...kurz(await merker()), ziel: await wert(ZIEL) };
-  await lage(74, 74);
+  await lage(73, 73);
   await takt();
   s.fenster = { ...kurz(await merker()), ziel: await wert(ZIEL) };
   const m = await merker();
@@ -192,13 +200,15 @@ async function durchgang(vorbereiten, mitten) {  // derselbe Ablauf für 2.0 und
 }
 const soll = {
   start: { s: "laden", g: 80, ziel: "80.0", halten: "on" }, oben: { s: "senken", g: 65, x: 1, u: 0, v: 0, ziel: "65.0" },
-  abstand: { s: "senken", g: 65, x: 1, u: "seit", v: 0, ziel: "65.0" }, gefunden: { s: "senken", g: 74, x: 2, u: 0, v: 0, ziel: "74.0" },
-  fenster: { s: "fenster", g: 74, x: 2, u: 0, v: 0, ziel: "74.0" }, gemerkt: { c: 1, o: 80, a: 74, b: 75, zeit: true },
+  abstand: { s: "senken", g: 65, x: 1, u: "seit", v: 0, ziel: "65.0" },
+  steht: { s: "senken", g: 65, x: 1, u: "seit", v: 0, ziel: "65.0" },  // Zeit um, aber die Anzeige steht: hält noch nicht an
+  gefunden: { s: "senken", g: 73, x: 2, u: 0, v: 0, ziel: "73.0" },
+  fenster: { s: "fenster", g: 73, x: 2, u: 0, v: 0, ziel: "73.0" }, gemerkt: { c: 1, o: 80, a: 73, b: 75, zeit: true },
   ende: { ziel: "50.0", stufe: "Nur beobachten", s: "fertig" },
 };
 const TEXTE = [/^startet: lädt bis 80 %, sucht beim Entladen das Fenster selbst \(experimentell, höchstens bis 65 %\) und hält bis <Zeit> · /,
   /^hält oben \(80 %\): sucht das Fenster, während das Haus den Akku entlädt – höchstens bis 65 % · /,
-  /^Fenster gefunden: Modul 2 liegt 20 mV unter den anderen – hält bei 74 % \(zuletzt 75 %\) · /, /^im Fenster \(74 %\), hält bis <Zeit> · /,
+  /^Fenster gefunden: Modul 2 liegt 20 mV unter den anderen – hält bei 73 % \(zuletzt 75 %\) · /, /^im Fenster \(73 %\), hält bis <Zeit> · /,
   /^Fenster passt /, /^beendet /];
 function pruefen(name, s) {
   for (const k of Object.keys(soll)) check(`${name}: ${k}`, J(s[k]) === J(soll[k]), J(s[k]));
@@ -209,7 +219,9 @@ const aktiv = async (start) => check(`Dialog: aktiv mit Suche, Startzeit ${start
 // ---- 4) Neustart von Home Assistant mitten in der Suche: sucht danach weiter ----
 if (dran("neustart")) {
   pruefen("mit Neustart", await durchgang(aktiv, async () => {
-    ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); await verbinden(); await zellwerte(); await lage(74, 65);  // der Nachbau fängt wieder bei 50 % an
+    fs.writeFileSync(path.join(dir, "nachbau_soc.txt"), "74");  // sonst finge der Nachbau wieder bei 50 % an
+    ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); await verbinden(); await zellwerte(); await lage(74, 65);
+    fs.rmSync(path.join(dir, "nachbau_soc.txt"));
     await bis(async () => (await wert("sensor.byd_tower_1_module_2")) === "3269" || (await wert("sensor.byd_tower_1_module_2")) === "3270", 60000);
   }));
   await ruhe();
@@ -221,7 +233,7 @@ const suchend = async (werte) => {
   await svc("input_number", "set_value", { entity_id: ZIEL, value: 65 });
   await svc("input_datetime", "set_datetime", { entity_id: BIS, timestamp: jetzt + 36000 });
   await svc("input_boolean", "turn_on", { entity_id: HALTEN });
-  await text(MERKER, J({ s: "senken", t: jetzt - 3600, e: jetzt + 36000, z: 50, g: 65, x: 1, u: 0, v: jetzt - 540 }));
+  await text(MERKER, J({ s: "senken", t: jetzt - 3600, e: jetzt + 36000, z: 50, g: 65, x: 1, u: 0, v: jetzt - 900, l: 78 }));
   if (werte) await text(WERTE, werte);
   await lage(78, 65);
 };
@@ -233,6 +245,9 @@ if (dran("blind")) {
   const t5 = await haJetzt();
   await karte("Aktiv");
   await takt();
+  check("nicht lesbar, Anzeige steht bei 78 %: wartet", (await wert(ZIEL)) === "65.0" && (await merker())?.x === 1 && agZeilen(await logbuch(t5)).length === 0,
+    J({ m: await merker(), log: agZeilen(await logbuch(t5)) }));
+  await lage(77, 65);
   await takt();
   check("nicht lesbar: festes Ziel 74 aus dem Gemerkten", (await wert(ZIEL)) === "74.0" && (await merker())?.x === 0
     && agZeilen(await logbuch(t5)).some((m) => m.startsWith("Zellwerte der Module seit 10 min nicht lesbar – festes Ziel 74 % · ")), J({ m: await merker(), log: agZeilen(await logbuch(t5)) }));
@@ -240,6 +255,10 @@ if (dran("blind")) {
   await suchend('{"a":0}');
   const t6 = await haJetzt();
   await karte("Aktiv");
+  await takt();
+  check("Schalter der Karte aus, Anzeige steht: wartet", (await wert(ZIEL)) === "65.0" && (await merker())?.x === 1 && agZeilen(await logbuch(t6)).length === 0,
+    J({ m: await merker(), log: agZeilen(await logbuch(t6)) }));
+  await lage(77, 65);
   await takt();
   check("Schalter der Karte aus: festes Ziel 70", (await wert(ZIEL)) === "70.0" && agZeilen(await logbuch(t6)).some((m) => m.startsWith("Suche ausgeschaltet – festes Ziel 70 % · ")),
     J({ m: await merker(), log: agZeilen(await logbuch(t6)) }));
@@ -288,21 +307,20 @@ async function zwischenladen(vorbereiten) {
   s.laedt = await schritt(74, -300);
   s.laedt2 = await schritt(74, -300);
   s.hoeher = await schritt(76, -300);
-  s.gleich = await schritt(74, 400);  // dieselbe Zahl wie davor: noch nicht so tief
+  s.gleich = await schritt(74, 400);  // dieselbe Zahl wie davor: Der Akku ist noch fast 1 % höher
   s.gleich2 = await schritt(74, 400);
   s.tiefer = await schritt(73, 400);
-  s.gefunden = await schritt(73, 400);
   s.log = agZeilen(await logbuch(t0));
   await sensor("sensor.byd_power", 0, "W");
   return s;
 }
 if (dran("laedt")) {
   const s7 = await zwischenladen(async (start) => check("Dialog: aktiv mit Suche", (await ausgleich("aktiv", { ag_start: start }, SUCHE)).type === "create_entry"));
-  const nichts = { x: 1, u: 0, ziel: "65.0" };
-  const erwartet = { laedt: { ...nichts, l: 74 }, laedt2: { ...nichts, l: 74 }, hoeher: { ...nichts, l: 73.5 }, gleich: { ...nichts, l: 73.5 }, gleich2: { ...nichts, l: 73.5 },
-    tiefer: { ...nichts, u: "seit", l: 73 }, gefunden: { x: 2, u: 0, l: 73, ziel: "73.0" } };
-  const NAMEN = { laedt: "Akku lädt, Abstand groß: zählt nicht", laedt2: "… auch nicht nach einer weiteren Messung", hoeher: "bei 76 %: zählt erst wieder unter 74 %",
-    gleich: "entlädt, wieder bei 74 %: zählt noch nicht", gleich2: "… und bleibt so", tiefer: "bei 73 %: zählt", gefunden: "… und hält dort" };
+  const nichts = { x: 1, u: 0, l: 74, ziel: "65.0" };
+  const erwartet = { laedt: nichts, laedt2: nichts, hoeher: nichts, gleich: { ...nichts, u: "seit" }, gleich2: { ...nichts, u: "seit" },
+    tiefer: { x: 2, u: 0, l: 74, ziel: "73.0" } };
+  const NAMEN = { laedt: "Akku lädt, Abstand groß: zählt nicht", laedt2: "… auch nicht nach einer weiteren Messung", hoeher: "bei 76 %: nichts",
+    gleich: "entlädt, wieder bei 74 %: die Zeit läuft", gleich2: "… hält aber nicht an, solange die Anzeige steht", tiefer: "bei 73 %: hält dort" };
   for (const k of Object.keys(erwartet)) check(`Zwischenladen: ${NAMEN[k]}`, ["x", "u", "l", "ziel"].every((f) => s7[k][f] === erwartet[k][f]), J(s7[k]));
   check("Zwischenladen: eine Zeile im Logbuch", s7.log.length === 1 && /^Fenster gefunden: Modul 2 liegt 20 mV unter den anderen – hält bei 73 % · /.test(s7.log[0]), J(s7.log));
   await ruhe();

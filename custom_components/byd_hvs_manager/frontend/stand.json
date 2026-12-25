@@ -1,9 +1,9 @@
 {
- "commit": "30a082af4567ba22147482d0331151f982f7ef5d",
+ "commit": "f1980fd4fcd5ade07526fe04de31b46428ed0e22",
  "tag": "",
  "paket": "HA BYD HVS/HVM Logger – Karten",
  "version": "1.77.0",
- "stempel": "6c49b6a215",
+ "stempel": "db2b776e54",
  "dateien": {
   "akku-bilanz-card.js": "f7affb40317f1731",
   "akku-steuerung-card.js": "38a4eee9aa690e80",
@@ -11,7 +11,7 @@
   "byd-akku-dashboard-card.js": "462b7a2c7786e2a0",
   "dashboard-energiefluss.js": "690e1959bfc5efb1",
   "daten-import-card.js": "d6e80e469935d0c3",
-  "ha-byd-hvs-hvm-logger-blueprints.js": "b18bc7ea25eb2f5f",
+  "ha-byd-hvs-hvm-logger-blueprints.js": "d1a6abe95a787adc",
   "ha-byd-hvs-hvm-logger.js": "83162ae28916297f",
   "haus-grundlast-card.js": "d1fc75cc816e697e",
   "haus-verbraucher-card.js": "206df9c43bcf3ce1",

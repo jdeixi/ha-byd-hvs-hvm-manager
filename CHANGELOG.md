@@ -19,9 +19,10 @@ Neu:
   der Regler „Ziel-Ladestand“ in der Karte geht in ganzen Prozent.
 - **Ausgleichs-Halten: „Ziel selbst suchen“, experimentell und ab Werk aus.** Statt auf ein festes Ziel zu senken, vergleicht 2.0
   beim Entladen jede Minute die Module und hält dort an, wo eines deutlich unter den anderen liegt. Findet es bis 65 %
-  nichts, endet der Durchgang. Lädt der Akku zwischendurch, wartet die Suche, bis er wieder so tief ist wie davor. Wie viel
-  mehr das bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht. Stell die Karte darum zuerst auf
-  „Beobachten“: Im Logbuch steht dann, wo 2.0 angehalten hätte.
+  nichts, endet der Durchgang. Lädt der Akku zwischendurch, wartet die Suche, bis er wieder so tief ist wie davor. Bleibt die
+  Anzeige des Ladestands stehen, hält sie nicht an, sonst könnte der Wechselrichter aus dem Netz laden. Wie viel mehr das
+  bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht. Stell die Karte darum zuerst auf „Beobachten“: Im
+  Logbuch steht dann, wo 2.0 angehalten hätte.
 - **Karten auf dem Stand des 1.x-Pakets 1.77.0:**
   - Die Karte „Akku-Steuerung“ und Neo 3 zeigen hinter jeder Lade- und Entladeleistung des Akkus die C-Rate, z. B.
     „2,5 kW (0,20 C)“. Ausblenden mit `c_rate: false` in der Karte „Akku-Steuerung“.

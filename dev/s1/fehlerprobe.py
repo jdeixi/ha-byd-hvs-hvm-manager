@@ -29,7 +29,7 @@ def probe(datei, skript, aenderungen, gleichwertig=()):
                 continue
             p.write_text(t.replace(a, b), encoding="utf-8")
             r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / skript), "pruefen"],
-                               env=dict(os.environ, FBM_KOMPONENTE=d + "/k"), capture_output=True, text=True)
+                               env=dict(os.environ, FBM_KOMPONENTE=d + "/k", FP_KURZ="1"), capture_output=True, text=True)
             gefangen = r.returncode != 0
             gleich = a in gleichwertig or (a, b) in gleichwertig  # nur der Text oder genau diese Änderung
             if not gefangen and not gleich:

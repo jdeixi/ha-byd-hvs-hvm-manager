@@ -37,10 +37,12 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
                    false = immer verfügbar, behält ihren Wert (wie bisher)
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
+Beim Start von HA steht der Ladestand auf 50 %, außer in ``nachbau_soc.txt`` im Konfigurationsordner steht ein anderer.
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
 """
 
 import asyncio
+from pathlib import Path
 
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers.discovery import async_load_platform
@@ -130,6 +132,8 @@ class Zustand:
 
 async def async_setup(hass: HomeAssistant, config) -> bool:
     z = hass.data[DOMAIN] = Zustand(hass)
+    start = Path(hass.config.path("nachbau_soc.txt"))
+    z.soc = await hass.async_add_executor_job(lambda: float(start.read_text(encoding="utf-8")) if start.exists() else z.soc)
     hass.states.async_set("sensor.nachbau_wr_schreiben", "0", {"liste": []})
 
     async def setzen(call: ServiceCall) -> None:

@@ -477,14 +477,14 @@ If the battery came from 100 %, a real pass may turn out differently.
   recordings of a single system. If only one cell lags instead of a whole module, the search finds nothing.
 - **Requirement:** at least two modules per tower and the cell voltages from byd_hvs.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
-  charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog. If the state of
-  charge comes in whole percent only, charging by less than 1 % may go unnoticed.
+  charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
+- **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
+  stop: a target above the real state would charge the battery from the grid. If the state of charge comes in whole percent
+  only, it therefore stops up to 1 % lower.
 - **Cell values unreadable for 10 minutes:** then a fixed target applies, the middle one of the last three found values,
   otherwise the "window", but never more than the state of charge shown. They also count as unreadable if they do not change
-  in a tower for 30 minutes.
-- **The state of charge shown stands still:** from 30 minutes on the search no longer sets a higher target, so that the
-  battery is not recharged from the grid. In the first 30 minutes, after a short dropout of the sensor or after a restart of
-  Home Assistant, the target may lie above the real state of charge. The inverter then recharges up to it from the grid.
+  in a tower for 30 minutes. The fixed target, too, only applies once the displayed state of charge has dropped again. The
+  same goes if you switch the search off during a run.
 
 ## Follow-down reserve
 
