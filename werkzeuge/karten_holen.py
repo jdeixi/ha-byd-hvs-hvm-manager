@@ -51,13 +51,16 @@ EIGENE_REIHE = (  # Reihenfolge im Lader; das Dashboard zuletzt, es fragt die Ka
     "pv-auswertung-neo3-card.js",  # hinter allen Karten, auf die sie aufsetzt (1.x und pv-ertrag-card)
     "dashboard-energiefluss.js",
 )
+# Gibt es auch im Paket von 1.x, dort aber oft in einer älteren Fassung: Hier gilt die Datei aus karten/, die aus 1.x und ihre Zeile im
+# Lader fallen weg (sonst liefen zwei Fassungen, und die zuerst geladene gewänne). Bearbeitet wird Neo 3 nur an einer Stelle.
+EIGENE_STATT_1X = frozenset({"pv-auswertung-neo3-card.js"})
 ZIEL = REPO / "custom_components" / "byd_hvs_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-# Paket 1.73.2 vom 23.12.2026: Uhrzeit bei „Nachts“, Statuszeile des Zeitplans, „Alles zurücksetzen“ bei mehreren Wechselrichtern
-# (B-177); Akku-Steuerung 0.57.2. Davor v1.73.1 = 0b26f38. Ältere Stände: git log -- werkzeuge/karten_holen.py
-STANDARD = "7f74b91"
-# Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub)
-STANDARD_TAG = "v1.73.2"
+# Paket 1.75.1 vom 25.12.2026 (in 1.x noch nicht veröffentlicht, darum ohne Tag): Uhrzeitformat aus dem Profil, Leistung in kW, C-Werte,
+# alles in zwölf Sprachen; Akku-Steuerung 0.59.2, Akku-Zellen 0.54.4. Davor v1.73.2 = 7f74b91. Ältere Stände: git log -- werkzeuge/karten_holen.py
+STANDARD = "0633b8d"
+# Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub); leer, solange es keinen gibt
+STANDARD_TAG = ""
 LADER = "ha-byd-hvs-hvm-logger.js"
 _ABFANGEN = """// 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer
@@ -126,6 +129,12 @@ def mit_baustein(dazu: dict[str, bytes], steuerung: bytes) -> dict[str, bytes]:
     return {**dazu, name: dazu[name].replace(alt[0], neu[0].replace(b"AKS_", b"EFN_"))}
 
 
+def ohne_eigene(lader: bytes) -> bytes:
+    """Die Import-Zeilen der Karten entfernen, die hier aus ``karten/`` kommen (EIGENE_STATT_1X)."""
+    zeilen = lader.decode("utf-8").split("\n")
+    return "\n".join(z for z in zeilen if not any(z.startswith(f'import "./{n}') for n in EIGENE_STATT_1X)).encode("utf-8")
+
+
 def mit_eigenen(lader: bytes, dateien: dict[str, bytes]) -> bytes:
     """Je eigener Datei eine Import-Zeile hinter die letzte der 1.x-Karten."""
     zeilen = lader.decode("utf-8").split("\n")
@@ -160,6 +169,8 @@ def holen(commit: str) -> dict[str, bytes]:
         m = re.search(r'^globalThis\.HA_BYD_LOGGER = \{ paket: "(\d+\.\d+\.\d+)"', dateien[LADER].decode("utf-8"), re.M)
         version = m.group(1) if m else ""
         dateien[LADER] = ohne_paketmeldung(dateien[LADER])
+    for name in EIGENE_STATT_1X:
+        dateien.pop(name, None)
     dazu = mit_baustein(eigene(), dateien["akku-steuerung-card.js"])
     if doppelt := set(dazu) & set(dateien):
         raise SystemExit(f"Name auch in 1.x vergeben: {sorted(doppelt)}. Diese Karte kommt jetzt aus 1.x: beide Fassungen vergleichen, dann die "
@@ -171,7 +182,7 @@ def holen(commit: str) -> dict[str, bytes]:
         raise SystemExit(f'{commit}: Uhrzeit-/Datumsfeld (<input type="time|date|datetime-local">) in {zeit} – stürzt die '
                          'Home-Assistant-App am Mac ab (1.x B-158)')
     if LADER in dateien:
-        dateien[LADER] = mit_eigenen(dateien[LADER], dazu)
+        dateien[LADER] = mit_eigenen(ohne_eigene(dateien[LADER]), dazu)
     dateien.update(dazu)
     paket = json.loads(git("show", f"{voll}:hacs.json") or b"{}").get("name", "")
     try:  # Paketversion steht im Tag, falls es einen gibt

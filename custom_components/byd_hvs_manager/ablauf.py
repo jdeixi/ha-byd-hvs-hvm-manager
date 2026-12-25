@@ -213,6 +213,22 @@ def zahl(wert: Any, sonst: float | None = None) -> float | None:
         return sonst
 
 
+_IN_WATT = {"kW": 1000, "MW": 1000000}
+
+
+def watt_faktor(w: Welt, entity_id: str | None) -> int:
+    """Faktor auf Watt nach der Einheit des Sensors (1.x B-196): kW und MW rechnen um, alles andere gilt als W."""
+    einheit = w.attribut(entity_id, "unit_of_measurement") if entity_id else None
+    return _IN_WATT.get(einheit, 1) if isinstance(einheit, str) else 1
+
+
+def watt(w: Welt, entity_id: str | None, sonst: float | None = 0.0) -> float | None:
+    """Leistung eines Sensors in W, auch wenn er kW oder MW liefert; ohne Zahl ``sonst`` (schon in W). Wie in den Vorlagen
+    ``states(e) | float(0) * {'kW': 1000, 'MW': 1000000}.get(state_attr(e, 'unit_of_measurement'), 1)``."""
+    wert = zahl(w.zustand(entity_id), None)
+    return sonst if wert is None else wert * watt_faktor(w, entity_id)
+
+
 def runden(wert: Any, sonst: Any = None) -> Any:
     """Filter ``round(0)`` (``forgiving_round``): ganze Zahl; ohne Zahl ``sonst``."""
     try:

@@ -188,21 +188,6 @@ function fbmEinhaengen() {
   };
   if (formular) S.getConfigElement = async function () { const o = await formular.call(this), w = document.createElement("fbm-dashboard-editor"); w.innen(o); return w; };
 }
-/* Kommt die Kartendatei später als die Seite, baut Home Assistant eine wartende Karte „Reiter Neo“, kurz bevor Neo 3 seine Wahl
- * darin ergänzt. Neo 3 holt das erst mit dem nächsten hass nach, bis dahin fehlte es in der Auswahl. Darum bekommt jede Reiterkarte,
- * die dann schon in der Seite steht, ihr hass einmal neu. */
-function fbmNachholen() {
-  const K = customElements.get("reiter-card"), P = K && K.prototype;
-  if (!P || typeof P.connectedCallback !== "function") return;
-  const da = new Set(), an = P.connectedCallback, neu = function () { da.add(this); return an.call(this); };
-  P.connectedCallback = neu;
-  customElements.whenDefined("akku-neo3-card").then(() => setTimeout(() => {
-    if (P.connectedCallback === neu) P.connectedCallback = an;
-    for (const k of da) if (k.isConnected && k._hass) k.hass = k._hass;
-    da.clear();
-  }));
-}
 if (!customElements.get("fbm-dashboard-editor")) customElements.define("fbm-dashboard-editor", FbmDashboardEditor);
-fbmNachholen();
 if (customElements.get(FBM_STRATEGIE)) fbmEinhaengen(); else customElements.whenDefined(FBM_STRATEGIE).then(fbmEinhaengen);
 if (globalThis.__EFN_TEST) Object.assign(globalThis.__EFN_TEST, { fbmMitReiter, fbmDaten, FBM_D });

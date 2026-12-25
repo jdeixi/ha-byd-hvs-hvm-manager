@@ -69,6 +69,17 @@ def logsprache(code: str | None) -> str:
     return "de" if basis(code) == "de" else "en"
 
 
+# Die Auswahl-Helfer kennen Akku-Modus und Stufe nur auf Deutsch. Auf Englisch heißen sie wie in der Karte und wie in den englischen
+# Vorlagen von 1.x (B-208); die übrigen Sprachen brauchen hier nichts, ihre Logbuch-Zeilen sind englisch (``logsprache``).
+_HELFER_EN = {"Automatik": "Automatic", "Laden aus Netz": "Charge from grid", "Entladen": "Discharge",
+              "Aus": "Off", "Nur beobachten": "Observe", "Nur erinnern": "Remind", "Aktiv": "Active"}
+
+
+def helferwert(wert: Any, code: str | None) -> Any:
+    """Wert eines Auswahl-Helfers (Akku-Modus, Stufe) so, wie er im Text der Sprache steht: deutsch, sonst englisch."""
+    return wert if basis(code) == "de" else _HELFER_EN.get(wert, wert)
+
+
 def zitat(text: str, code: str | None) -> str:
     """``text`` in den Anführungszeichen der Sprache, in der er kommt, etwa für den Namen eines Schritts."""
     auf, zu = ZEICHEN[basis(sprache(code))]
