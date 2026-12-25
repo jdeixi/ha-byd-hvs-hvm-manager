@@ -452,14 +452,16 @@ You set both values in the dialog in whole percent. The **window** (target for h
 target. If in doubt, choose a little higher: if it is too low, the BMS stops balancing altogether. Once the target has
 been lowered, a change takes effect from the next pass.
 
-It stops if a cell gets too high or too low, and ends early when everything is balanced. With a healthy battery it ends
-at once. How much it changes the lag has not been measured.
+It stops if a cell gets too high or too low, and ends early when everything is balanced. It only checks whether a module
+lags after 20 minutes in the window. So even with a healthy battery it first charges to 80 % from the grid. How much it
+changes the lag has not been measured.
 
 ### Find the target by itself (experimental)
 
 Off by default, not yet run on any system. You switch it on in the "Balancing hold" dialog. Instead of lowering to a fixed
 target, 2.0 compares the modules every minute while discharging. If one lies at least 15 mV below the others of its tower
-for 3 minutes, the battery holds there. If it finds nothing down to 65 %, the pass ends.
+for 3 minutes, the battery holds there, but at least 5 % below the top target, so at 75 % at most. If it finds nothing down
+to 65 %, the pass ends.
 
 **How to test it:** switch the search on, choose "Active" in the menu and "Observe" in the card. If the old automation is
 still running, switch it off first, otherwise the line in the logbook may be missing. Wait until the battery discharges
@@ -468,8 +470,8 @@ through 80 to 65 % by itself. The logbook then shows one of these lines:
 | Logbook | Meaning |
 | --- | --- |
 | "would stop here …: target 72 %" | The search finds a window on your battery. |
-| "would have found no window down to 65 %" | No module lags clearly enough. |
-| "would not have been able to search" | The cell values of the modules could not be read. |
+| "would have found no window down to 65 %" | No module lagged clearly enough, as far as the cell values could be read. |
+| "would not have been able to search" | Down at 65 % the cell values of the modules could not be read. |
 
 If the battery came from 100 %, a real pass may turn out differently.
 
@@ -480,11 +482,14 @@ If the battery came from 100 %, a real pass may turn out differently.
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
   stop: a target above the real state would charge the battery from the grid. If the state of charge comes in whole percent
-  only, it therefore stops up to 1 % lower.
+  only, it therefore usually stops 1 % lower in the model, at most 2 %, and up to 4 % if it is read only every 10 minutes. If
+  the display constantly lags behind the battery, the search cannot tell. If the inverter asks the same BMS, it sees the same
+  value and does not charge from the grid anyway.
 - **Cell values unreadable for 10 minutes:** then a fixed target applies, the middle one of the last three found values,
   otherwise the "window", but never more than the state of charge shown. They also count as unreadable if they do not change
-  in a tower for 30 minutes. The fixed target, too, only applies once the displayed state of charge has dropped again. The
-  same goes if you switch the search off during a run.
+  in a tower for 30 minutes. If you switch the search off during a pass, the "window" always applies.
+- **The fixed target, too, only comes** once the displayed state of charge drops about 0.5 % lower than before in this pass.
+  If the sun has charged in between, the battery may therefore hold lower than the "window".
 
 ## Follow-down reserve
 

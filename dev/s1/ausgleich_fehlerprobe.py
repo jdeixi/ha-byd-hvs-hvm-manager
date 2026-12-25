@@ -525,7 +525,7 @@ M = [
  ('m_u > 0 or m_l > 0 or (soc >= 99',
   'm_u > 0 or (soc >= 99'),
  ('elif m_o > 0 and weit and soc <= oben - 1 and laedt:',
-  'elif m_o > 0 and weit and soc <= oben - 1 and laedt and lang_laedt:'),
+  'elif m_o > 0 and weit and soc <= oben - 1 and laedt and m_u == 0:'),
  ('elif m_o > 0 and weit and soc <= oben - 1 and laedt:',
   'elif weit and soc <= oben - 1 and laedt:'),
  ('"o_fund" if lange else "l_merken" if l_neu else ""',

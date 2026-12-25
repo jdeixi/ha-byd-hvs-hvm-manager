@@ -1123,6 +1123,19 @@ def szenarien():  # noqa: C901, PLR0915
     add("315b … entlädt danach und fällt: gefunden", 2, c_fund(71), merker=such_merker(u=T0S - 3000, l=72.0), mod=WEIT, **LAD, **steht("72.0"),
         ereignisse=[[70, LEISTUNG, "400", None], [80, SOC, "71.9", None]])
     add("315c … steigt der Ladestand dabei um 0,5: zählt neu", 1, c_m(u=0, v=0, l=72.0), merker=such_merker(u=T0S - 60, l=72.0), mod=WEIT, **LAD, **steht("72.5"))
+    # ganze Prozent (byd_hvs ab Werk), Abläufe wie in test_ausgleich.py von 1.x
+    add("315d ganze Prozent: ein einzelner Ladetakt, kurz bevor die Anzeige fällt, kostet keine Stufe", 3, c_fund(71),
+        merker=such_merker(u=T0S - 1500, l=72.0), mod=WEIT, leistung="400", **steht("72.0"),
+        ereignisse=[[70, LEISTUNG, "-100", None], [130, LEISTUNG, "400", None], [140, SOC, "71.0", None]])
+    add("315e ganze Prozent, Wolken: die Anzeige kippt dreimal um 1 % hoch, bei 71 gefunden", 14, c_fund(71),
+        merker=such_merker(l=72.0), mod=WEIT, leistung="400", **steht("72.0"),
+        ereignisse=[e for a in (70, 250, 430) for e in ([a, LEISTUNG, "-300", None], [a + 10, SOC, "73.0", None],
+                                                        [a + 60, LEISTUNG, "400", None], [a + 70, SOC, "72.0", None])]
+        + [[790, SOC, "71.0", None]])
+    add("315f ganze Prozent, Zwischenladen um 2 % ohne Leistungs-Sensor: hält erst unter dem alten Tiefststand", 16,
+        lambda s: c_fund(70)(s) if s.gestellt else (False, "nichts gestellt"), merker=such_merker(u=T0S - 60, l=71.0), mod=WEIT, **steht("71.0"),
+        ereignisse=[[70, SOC, "72.0", None], [130, SOC, "73.0", None], [310, SOC, "72.0", None], [490, SOC, "71.0", None],
+                    [850, SOC, "70.0", None]])
     add("316 genau −50 W: gilt nicht als Laden", 1, c_fund(72), merker=such_merker(u=T0S - 170, l=72.1), mod=WEIT, leistung="-50", **steht("72.0"))
     add("316b −50,1 W: lädt", 1, c_m(u=T0S - 170, l=72.0), merker=such_merker(u=T0S - 170, l=72.1), mod=WEIT, leistung="-50.1", **steht("72.0"))
     add("317 −0,06 kW: lädt", 1, c_m(u=T0S - 170, l=72.0), merker=such_merker(u=T0S - 170, l=72.1), mod=WEIT, leistung="-0.06", einheit="kW", **steht("72.0"))
@@ -1163,7 +1176,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("323m … 0,46 tiefer schon", 1, c_m(l=71.5), merker=such_merker(l=72.0), mod=KEIN, **steht("71.54"))
     add("324 Ladestand unbekannt: der tiefste Stand bleibt", 1, c_m(l=72.0, v=T0S + 60), merker=such_merker(l=72.0), **{**steht("72.0"), "soc": "unknown"})
 
-    # Ladestand nur in ganzen Prozent: nach dem Laden zählt erst die nächste Zahl darunter
+    # Ladestand nur in ganzen Prozent: nach dem Laden läuft bei derselben Zahl die Zeit, gehalten wird erst bei der nächsten darunter
     add("325 ganze Prozent, 2 % höher: der tiefste Stand bleibt", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **steht("74.0"))
     add("325b ganze Prozent, 1 % höher und lädt: bleibt", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **LAD, **steht("73.0"))
     add("325c ganze Prozent, 1 % höher ohne Laden: bleibt", 2, c_nichts, merker=such_merker(l=72.0), mod=KEIN, **steht("73.0"))
@@ -1231,6 +1244,8 @@ def szenarien():  # noqa: C901, PLR0915
     add("334 nur beobachtet: lädt, Abstand groß: zählt nicht", 2, c_nichts, soc="72.0", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **LAD, **BE)
     add("334b nur beobachtet: lädt, der tiefste Stand läuft mit", 1, c_o(1, u=0, l=71.4), soc="71.4", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **LAD, **BE)
     add("334c nur beobachtet: lädt lange, der Ladestand bleibt: die Zeit läuft weiter", 2, c_nichts, soc="72.0", merker=beob_merker(o=1, u=T0S - 3000, l=72.0), mod=WEIT, **LAD, **BE)
+    add("334d nur beobachtet: lädt, die Zeit ist um, die Anzeige fällt: kein Eintrag", 1, c_o(1, u=T0S - 170, l=71.9), soc="71.9",
+        merker=beob_merker(o=1, u=T0S - 170, l=72.0), mod=WEIT, **LAD, **BE)
     add("335 nur beobachtet: nach dem Laden höher: zählt nicht", 2, c_nichts, soc="74.3", merker=beob_merker(o=1, u=0, l=72.0), mod=WEIT, **BE)
     add("335b nur beobachtet: … tiefer als davor: zählt", 2, c_wuerde(71, False), soc="71.9", merker=beob_merker(o=1, u=T0S - 170, l=72.0), mod=WEIT, **BE)
     add("336 nur beobachtet: wieder oben: der tiefste Stand fällt weg", 1, c_o(1, u=0, l=0), soc="80.0", merker=beob_merker(o=1, u=0, l=74.0), mod=M, **BE)

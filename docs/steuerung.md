@@ -462,14 +462,16 @@ Beide Werte stellst du im Dialog in ganzen Prozent ein. Das **Fenster** (Ziel zu
 oberen Ziel. Im Zweifel etwas höher wählen: Liegt es zu tief, gleicht das BMS gar nicht mehr aus. Ist schon gesenkt, gilt
 eine Änderung erst beim nächsten Durchgang.
 
-Es bricht ab, wenn eine Zelle zu hoch oder zu tief kommt, und endet früher, wenn alles ausgeglichen ist. Bei einem
-gesunden Akku endet es sofort. Wie viel es am Rückstand ändert, ist nicht nachgemessen.
+Es bricht ab, wenn eine Zelle zu hoch oder zu tief kommt, und endet früher, wenn alles ausgeglichen ist. Ob ein Modul
+hinterherhinkt, prüft es erst nach 20 Minuten im Fenster. Auch bei einem gesunden Akku lädt es also vorher aus dem Netz auf
+80 %. Wie viel es am Rückstand ändert, ist nicht nachgemessen.
 
 ### Ziel selbst suchen (experimentell)
 
 Ab Werk aus, noch an keiner Anlage gelaufen. Du schaltest es im Dialog „Ausgleichs-Halten“ ein. Statt auf ein festes Ziel
 zu senken, vergleicht 2.0 beim Entladen jede Minute die Module. Liegt eines 3 Minuten lang mindestens 15 mV unter den
-anderen seines Turms, hält der Akku dort. Findet es bis 65 % nichts, endet der Durchgang.
+anderen seines Turms, hält der Akku dort, aber mindestens 5 % unter dem oberen Ziel, also höchstens bei 75 %. Findet es bis
+65 % nichts, endet der Durchgang.
 
 **So testest du es:** Suche einschalten, im Menü „Aktiv“ und in der Karte „Beobachten“ wählen. Läuft noch die alte
 Automation, schalte sie vorher aus, sonst kann die Zeile im Logbuch fehlen. Warte, bis der Akku einmal von selbst durch 80 bis
@@ -478,8 +480,8 @@ Automation, schalte sie vorher aus, sonst kann die Zeile im Logbuch fehlen. Wart
 | Logbuch | Bedeutung |
 | --- | --- |
 | „würde hier anhalten …: Ziel 72 %“ | Die Suche findet an deinem Akku ein Fenster. |
-| „hätte bis 65 % kein Fenster gefunden“ | Kein Modul hinkt deutlich genug hinterher. |
-| „hätte nicht suchen können“ | Die Zellwerte der Module waren nicht lesbar. |
+| „hätte bis 65 % kein Fenster gefunden“ | Kein Modul hinkte deutlich genug hinterher, soweit die Zellwerte lesbar waren. |
+| „hätte nicht suchen können“ | Unten bei 65 % waren die Zellwerte der Module nicht lesbar. |
 
 Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 
@@ -490,11 +492,14 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht
   an: Ein Ziel über dem echten Stand würde den Akku aus dem Netz laden. Kommt der Ladestand nur in ganzen Prozent, hält sie
-  darum bis zu 1 % tiefer an.
+  darum im Modell meist 1 %, höchstens 2 % tiefer an, bei einer Abfrage nur alle 10 Minuten bis zu 4 %. Läuft die Anzeige
+  dem Akku ständig hinterher, erkennt die Suche das nicht. Fragt der Wechselrichter dasselbe BMS, sieht er denselben Wert
+  und lädt trotzdem nicht nach.
 - **Zellwerte 10 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
   das „Fenster“, aber nie mehr als der angezeigte Ladestand. Als nicht lesbar gelten sie auch, wenn sie sich in einem Turm
-  30 Minuten lang nicht ändern. Auch das feste Ziel gilt erst, wenn der angezeigte Ladestand wieder gefallen ist. Dasselbe
-  gilt, wenn du die Suche mitten im Durchgang ausschaltest.
+  30 Minuten lang nicht ändern. Schaltest du die Suche mitten im Durchgang aus, gilt immer das „Fenster“.
+- **Auch das feste Ziel kommt erst,** wenn der angezeigte Ladestand etwa 0,5 % tiefer fällt als bisher in diesem Durchgang.
+  Hat die Sonne zwischendurch geladen, hält der Akku darum womöglich tiefer als am „Fenster“.
 
 ## Reserve nachführen
 
