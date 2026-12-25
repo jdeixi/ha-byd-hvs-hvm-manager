@@ -199,6 +199,17 @@ await vollladen("aktiv");
 const ep3 = await warte((e) => e.funktionen.fronius_akku_vollladen.pruefzeit === "03:00", 20000);
 check("zurück auf 03:00 → pruefzeit „03:00“", !!ep3, J(letztes() && letztes().funktionen.fronius_akku_vollladen));
 
+// Z-158 / 1.x B-213: das Ausgleichs-Halten sagt der Karte immer, was 2.0 kann, und ob „Ziel selbst suchen“ im Dialog an ist
+const ag = (e) => e.funktionen.fronius_akku_ausgleich;
+check("Ausgleichs-Halten „Aus“: kann werte und suche, suche aus; die anderen ohne die Felder", e0 && J(ag(e0).kann) === J(["werte", "suche"]) && ag(e0).suche === false
+  && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_ausgleich" || !("kann" in f || "suche" in f)), e0 ? J(ag(e0)) : "");
+const suche = (an) => optionen("ausgleich", { ausgleich_stufe: "aus", entitaeten: {}, notstrom: {}, einstellungen: {}, suche: { ag_suche: an } });
+await suche(true);
+const eg1 = await warte((e) => ag(e).suche === true, 20000);
+check("Dialog „Ziel selbst suchen“ an → suche true, Stufe weiter aus", eg1 && ag(eg1).stufe === "aus" && J(ag(eg1).kann) === J(["werte", "suche"]), J(letztes() && ag(letztes())));
+await suche(false);
+check("zurück auf aus → suche false", !!(await warte((e) => ag(e).suche === false, 20000)), J(letztes() && ag(letztes())));
+
 // Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
 const LEISTUNG = "input_number.charging_power";
 const steuerung = (stufe, helfer = {}) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",

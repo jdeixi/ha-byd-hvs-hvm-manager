@@ -21,8 +21,8 @@ Neu:
   nichts, endet der Durchgang. Wie viel mehr das bringt, ist nur gerechnet, und an einer echten Anlage lief es noch nicht.
   Stell die Karte darum zuerst auf „Beobachten“: Im Logbuch steht dann, wo 2.0 angehalten hätte.
 - **Karten auf dem Stand des 1.x-Pakets 1.77.0:**
-  - Hinter jeder Lade- und Entladeleistung des Akkus steht die C-Rate, z. B. „2,5 kW (0,20 C)“. Ausblenden mit
-    `c_rate: false`.
+  - Die Karte „Akku-Steuerung“ und Neo 3 zeigen hinter jeder Lade- und Entladeleistung des Akkus die C-Rate, z. B.
+    „2,5 kW (0,20 C)“. Ausblenden mit `c_rate: false` in der Karte „Akku-Steuerung“.
   - Uhrzeiten stehen mit 12 oder 24 Stunden da, wie in deinem Profil eingestellt.
   - Leistungssensoren in kW oder MW zeigen die Karten richtig an. Bisher stand dort „Ruhe“, obwohl der Akku lud.
   - Den Daten-Import gibt es jetzt in allen zwölf Sprachen. Am Handy ragt die Spaltenauswahl nicht mehr aus der Karte.

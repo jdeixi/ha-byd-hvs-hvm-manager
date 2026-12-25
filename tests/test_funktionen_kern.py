@@ -121,6 +121,18 @@ class Einstellungen(unittest.TestCase):
         self.assertEqual(FK.einstellungen("fronius_akku_zeitplan", {"vl_neuer_versuch": 5}), {})
         self.assertEqual(FK.einstellungen("fronius_akku_steuerung", {}), {})
 
+    def test_ausgleich_kann_und_suche(self):
+        """Z-158 / 1.x B-213: „kann“ und „suche“ immer da, „suche“ nur bei echtem ``True`` (wie ausgleich_einstellungen)."""
+        for wert, an in ((True, True), (False, False), (None, False), ("true", False), (1, False)):
+            with self.subTest(wert):
+                self.assertEqual(FK.einstellungen("fronius_akku_ausgleich", {"ag_suche": wert}), {"kann": ["werte", "suche"], "suche": an})
+        self.assertEqual(FK.einstellungen("fronius_akku_ausgleich", {}), {"kann": ["werte", "suche"], "suche": False})
+        self.assertEqual(list(FK.SCHALTER["fronius_akku_ausgleich"]), [C.AUSGLEICH_SUCHE])
+        self.assertEqual([k for k in FK.FUNKTIONEN if {"kann", "suche"} & set(FK.einstellungen(k, {}))], ["fronius_akku_ausgleich"])
+        eines = FK.einstellungen("fronius_akku_ausgleich", {})
+        eines["kann"].append("x")
+        self.assertEqual(FK.KANN["fronius_akku_ausgleich"], ("werte", "suche"))
+
     def test_passt_zu_const_und_dialog(self):
         """Option, Vorgabe und Grenzen wie in const.VOLLLADEN_EINSTELLUNGEN und im Dialog (config_flow: 1–14 d)."""
         for schluessel, felder in FK.EINSTELLUNGEN.items():

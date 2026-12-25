@@ -130,7 +130,7 @@ check("Dialog: zeigt sie wieder", J(felder(f)) === J({ ...EIN, ag_kal: kal }), J
 await ruhe();
 await text(GELERNT, "");
 
-const SUCHE = { ag_suche: true, ag_such_minuten: 1 };
+const SUCHE = { ag_suche: true, ag_such_mv: 15, ag_such_minuten: 1, ag_such_unten: 65 };  // alles nennen: der Dialog behält sonst die Werte aus 1)
 
 // ---- 2) Probelauf der Integration („Nur beobachten“), Karte auf „Nur beobachten“: der Akku entlädt von selbst ----
 if (dran("beobachten")) {

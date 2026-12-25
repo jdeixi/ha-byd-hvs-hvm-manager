@@ -28,6 +28,12 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # Prüfzeit aus dem Dialog Vollladen – immer, unabhängig von der Stufe. Die Karte (ab
                                  # 0.57.0) nimmt wie der Wächter: Feinwert u, sonst dieses Feld, sonst 01:00 – auch das
                                  # nur, wenn „alte“ leer ist, und nur bei Administratoren (Abo).
+        "kann": [str, …],        # nur „fronius_akku_ausgleich“, ab 2.0.0b21 (Z-158 / 1.x B-213, abgestimmt 25.12.), immer:
+                                 # „werte“ = 2.0 liest input_text.akku_ausgleich_werte, „suche“ = 2.0 kann das Ziel selbst
+                                 # suchen (liest dort a und input_text.akku_ausgleich_gelernt). Fehlt das Feld (bis b20),
+                                 # bietet die Karte beides nur mit einer 1.x-Automation an.
+        "suche": bool            # nur „fronius_akku_ausgleich“, ab 2.0.0b21, immer: „Ziel selbst suchen“ aus dem Dialog.
+                                 # Der Helfer (a) geht vor; zählt nur, wenn „alte“ leer ist.
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],
@@ -151,10 +157,18 @@ EINSTELLUNGEN: dict[str, dict[str, tuple[str, int, int, int]]] = {
 }
 
 
-def einstellungen(schluessel: str, options: dict[str, Any]) -> dict[str, int]:
+# Was 2.0 bei einer Funktion schon kann, und Schalter aus dem Dialog (Option → Schlüssel im Eintrag) – beides immer
+KANN: dict[str, tuple[str, ...]] = {"fronius_akku_ausgleich": ("werte", "suche")}
+SCHALTER: dict[str, dict[str, str]] = {"fronius_akku_ausgleich": {"ag_suche": "suche"}}
+
+
+def einstellungen(schluessel: str, options: dict[str, Any]) -> dict[str, Any]:
     """Felder aus ``EINSTELLUNGEN`` für einen Eintrag: ganze Zahlen im Bereich; fehlt die Option oder ist sie keine Zahl,
-    die Vorgabe (wie der Wächter, vollladen.vollladen_einstellungen)."""
-    erg: dict[str, int] = {}
+    die Vorgabe (wie der Wächter, vollladen.vollladen_einstellungen). Dazu ``KANN`` und ``SCHALTER`` (nur ``True`` ist an,
+    wie im Treiber)."""
+    erg: dict[str, Any] = {feld: options.get(opt) is True for opt, feld in SCHALTER.get(schluessel, {}).items()}
+    if schluessel in KANN:
+        erg["kann"] = list(KANN[schluessel])
     for opt, (feld, vorgabe, lo, hi) in EINSTELLUNGEN.get(schluessel, {}).items():
         try:
             x = float(options.get(opt, vorgabe))
