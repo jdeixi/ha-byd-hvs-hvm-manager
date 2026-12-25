@@ -207,7 +207,7 @@ class Ablauf(MitPruefsprache):
             await self.ablehnen(a, a.steuern.async_modus("pv_charge_limit", hand))
             await self.ablehnen(a, a.steuern.async_leistung("netz_laden", 99999, hand))
             await a.laeuft_schon(W.LADEN, 1500, automatik)
-            await W.bis(lambda: "1500" in a.steuern.attribute()["register"], "der Satz ist fertig", a)
+            await W.bis(lambda: "1500" in (a.steuern.attribute()["register"] or ""), "der Satz ist fertig", a)
             await self.stand(a, "lädt")
             await a.ende_von_selbst("soc_oben")
             await W.bis(lambda: not a.takt.beschaeftigt and a.hass.meldungen and a.helfer_gestellt(), "das Ende", a)
