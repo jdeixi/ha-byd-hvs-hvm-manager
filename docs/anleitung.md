@@ -604,7 +604,7 @@ Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 40 M
 - 1500 W kommen nur dran, wenn der Akku mit 500 W geladen hat, 3000 W nur, wenn er auch mit 1500 W geladen hat. Die höchste
   Ladeleistung des Kostal (1038) muss dafür reichen. Beide fallen auch weg, wenn der Akku nach dem Loslassen die ganze Zeit
   stillstand: Risse dann die Verbindung ab, lüde er vielleicht ohne Ende weiter.
-- „Entladen 500 W“ steht nur bei 400–600 W als „folgt“ im Protokoll. Etwas daneben kann es auch der Verbrauch im Haus gewesen
+- „Entladen 500 W“ steht nur bei 450–550 W als „folgt“ im Protokoll. Etwas daneben kann es auch der Verbrauch im Haus gewesen
   sein, dann heißt es „nicht prüfbar“.
 - 2.0 schreibt dieselben Register wie in Teil 1. Mehr als 500 W verlangt es nur beim Laden und nur in den zwei Schritten mit
   1500 und 3000 W. Dieser Strom kommt aus dem Netz, dazu der Verbrauch im Haus.

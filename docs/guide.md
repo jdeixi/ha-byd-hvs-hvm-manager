@@ -603,7 +603,7 @@ The steps, together at most about 40 minutes with the defaults and a timeout of 
 - 1500 W only runs if the battery charged at 500 W before, 3000 W only if it also charged at 1500 W. The Kostal's maximum
   charging power (1038) must be high enough. Both are also left out if the battery stood still the whole time after letting
   go: if the connection broke then, it might keep charging without end.
-- "Discharging 500 W" only shows "follows" in the log at 400–600 W. A little off, it may also have been the consumption in the
+- "Discharging 500 W" only shows "follows" in the log at 450–550 W. A little off, it may also have been the consumption in the
   house, and the log says "cannot be checked".
 - 2.0 writes the same registers as in part 1. It asks for more than 500 W only when charging and only in the two steps with
   1500 and 3000 W. This power comes from the grid, on top of what the house uses.

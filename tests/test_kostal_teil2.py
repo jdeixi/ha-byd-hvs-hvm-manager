@@ -771,6 +771,7 @@ class Rueckgabe(unittest.TestCase):
             self.assertEqual(laenger("loslassen", [*flach(0, LANG)[:-1], (LANG - 10.0, float(w))]), T2.LAENGER_S, w)
         self.assertEqual(laenger("loslassen", [*flach(0, LANG)[:-2], (LANG - 20.0, 900.0), (LANG - 10.0, None)]), T2.LAENGER_S)
         self.assertEqual(laenger("loslassen", stufen((LANG - 30, 0), (LANG - 10, 900), (LANG, 30))), T2.LAENGER_S)
+        self.assertEqual(laenger("loslassen", stufen((100, 0), (110, 900), (LANG, 0))), T2.LAENGER_S)  # der ganze Schritt zählt
         self.assertEqual(laenger("loslassen", lief_an, mess={"halt": flach(1500)}), 0)  # regelte schon beim Halten
         for name in T2.SCHRITTE:
             if name not in ("loslassen", "rueckgabe"):
@@ -785,6 +786,9 @@ class Rueckgabe(unittest.TestCase):
                                ("rueckgabe", stufen((180, 498), (LANG, 0)), "unklar"),
                                ("rueckgabe", stufen((LANG - 10, 498), (LANG, 0), (ganz, 498)), "unklar"),  # hielt ihn doch
                                ("rueckgabe", stufen((180, 498), (ganz - 10, 0), (ganz, 500)), "unklar"),
+                               ("rueckgabe", stufen((180, 498), (ganz - 40, 0), (ganz - 10, 500), (ganz, 0)), "unklar"),
+                               ("rueckgabe", stufen((180, 498), (ganz - 40, 0), (ganz - 20, 500), (ganz, 0)), "unklar"),
+                               ("loslassen", stufen((180, 0), (ganz - 40, 300), (ganz - 10, 0), (ganz, 300)), "unklar"),
                                ("loslassen", stufen((180, 0), (ganz, 300)), "laeuft_nicht_an"),
                                ("loslassen", stufen((180, 0), (LANG, 300)), "unklar"),
                                ("loslassen", stufen((LANG - 30, 0), (LANG - 10, 900), (ganz, 0)), "unklar")):
@@ -851,6 +855,13 @@ class EntladenSperren(unittest.TestCase):
             f = ab.schritt("freigeben")  # gab es keine Sperre, ist nichts freizugeben
             self.assertEqual(f.schreiben, {})
             self.assertIsNotNone(f.ergebnis)
+
+    def test_last_gefallen_wenn_schon_entladen_nicht_folgte(self):
+        """Bei der Rückgabe steht dann nur „folgte dem Schritt davor nicht“, darum steht hier, dass Verbrauch fehlte."""
+        ab = fahren("entladen_sperren", mess={"entladen": flach(1500), "rueckgabe": stufen((LANG - 20, 1500), (LANG, 300))})
+        self.assertEqual(ab.eintraege["rueckgabe"]["grund"], "vorher_nicht_gefolgt")
+        s = ab.schritt("entladen_sperren")
+        self.assertEqual((s.schreiben, s.ergebnis, s.grund), ({}, "nicht_pruefbar", "last_gefallen"))
 
     def test_urteile_davor_zaehlen_nicht(self):
         """Entladen folgte nicht, Rückfall nicht gemessen – er regelt am Ende aber selbst: Die Sperre wird geprüft."""

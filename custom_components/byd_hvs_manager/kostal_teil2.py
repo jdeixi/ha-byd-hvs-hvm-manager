@@ -481,7 +481,8 @@ class Ablauf:
             if not self._folgte(NETZLADEN) or (name == NETZLADEN_3000 and not self._folgte(NETZLADEN_1500)):
                 return UEBERSPRUNGEN, "vorher_nicht_gefolgt"
         if name == ENTLADEN_SPERREN and RUECKGABE not in self._regelte:
-            return NICHT_PRUEFBAR, "entlud_nicht"
+            davor = self.eintraege.get(RUECKGABE, {})  # dort steht dann nur, dass „entladen“ nicht folgte
+            return NICHT_PRUEFBAR, "last_gefallen" if davor.get("grund") == "vorher_nicht_gefolgt" else "entlud_nicht"
         if name == FREIGEBEN and not self.eintraege.get(ENTLADEN_SPERREN, {}).get("geschrieben"):
             return UEBERSPRUNGEN, "nichts_gesperrt"
         return None
