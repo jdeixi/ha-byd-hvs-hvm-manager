@@ -75,6 +75,8 @@ const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
   ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100 }],
   ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5 }],
   ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5 }],
+  // Pflicht für die Steuerung: Ohne ihn ist die Höchstdauer für sie sofort um, und ihre Minutenprüfung beendet das Laden (7d)
+  ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
   ["input_datetime", { name: "akku_zuletzt_voll", has_date: true, has_time: true }],
   ["input_datetime", { name: "akku_vollladen_aussetzen", has_date: true, has_time: true }],
   ["input_boolean", { name: "akku_vollladen_eingriff" }],
@@ -85,7 +87,7 @@ const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
 for (const [dom, cfg] of HELFER) {
   if (!(await zustand(`${dom}.${cfg.name}`))) await ha.callWS({ type: `${dom}/create`, ...cfg });
 }
-check("Helfer wie in 1.x da", (await bis(async () => (await zustand(STUFE)) && (await zustand(MERKER)) && (await zustand(ZULETZT))
+check("Helfer wie in 1.x da", (await bis(async () => (await zustand("input_datetime.akku_steuerung_ende")) && (await zustand(STUFE)) && (await zustand(MERKER)) && (await zustand(ZULETZT))
   && (await zustand(DAUER)) && (await zustand(WERTE)), 10000)) !== null);
 const sensor = (id, v, unit) => ha.fetchWithAuth(`/api/states/${id}`, { method: "POST", headers: { "Content-Type": "application/json" },
   body: J({ state: String(v), attributes: unit ? { unit_of_measurement: unit } : {} }) });
