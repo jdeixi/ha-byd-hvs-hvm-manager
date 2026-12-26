@@ -9,6 +9,7 @@ Treiber und Kern sind echt, Home Assistant ist nachgestellt; den Ablauf selbst p
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from datetime import datetime, timedelta, timezone
 import importlib
 from itertools import count
@@ -177,6 +178,7 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
             a._setzen(eid, wert, Context(user_id="ich"))  # noqa: SLF001
         a.st[r.bis].attributes["timestamp"] = (JETZT + timedelta(hours=6)).timestamp()
         a.st[r.steuermodus].attributes["options"] = ["auto", "block_discharging", "charge_from_grid"]
+        a.t._kern_setzen(a.t.kern)  # noqa: SLF001 – wie beim Einhängen: Er kennt den Stand von jetzt
         return a
 
     async def lauf(self, a):
@@ -203,36 +205,144 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
     def gedacht(self, a):
         return {k: s.zustand for k, s in a.verbund.schatten.items()}
 
+    async def beobachtet(self, reihenfolge, davor=(), danach=True, aufschub=0):
+        """Die alte Automation steuert, 2.0 sieht zu. ``reihenfolge``: „2.0 zuerst“; „alte zuerst“ (ältere Fassungen: Ereignisse sofort, das
+        des Einschaltens zuletzt); „hinten an“ (neuere: Alles steht schon da, die Ereignisse kommen der Reihe nach)."""
+        a = self.anlage("beobachten")
+        r = a.r
+        for eid, wert in davor:
+            a.aendern(eid, wert, Context())
+        ein = Context(user_id="ich")
+        alte = Context(parent_id=ein.id)
+        antwort = [(r.werte, '{"o":90}'), (r.merker, "on"), (r.steuermodus, "block_discharging")]
+        melde = lambda eid, alt, neu: a.verbund._zustand(types.SimpleNamespace(  # noqa: E731, SLF001
+            data={"entity_id": eid, "old_state": alt, "new_state": neu}))
+        sleep = asyncio.sleep
+        with mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+            if reihenfolge == "2.0 zuerst":
+                a.aendern(r.halten, "on", ein)
+                await sleep(0)
+                for eid, wert in antwort:
+                    a.aendern(eid, wert, alte)
+            else:
+                alt = a._setzen(r.halten, "on", ein)  # noqa: SLF001
+                offen = [(r.halten, alt, a.st[r.halten])]
+                for eid, wert in antwort:
+                    alt = a._setzen(eid, wert, alte)  # noqa: SLF001
+                    offen.append((eid, alt, a.st[eid]))
+                if reihenfolge == "alte zuerst":
+                    offen = [*offen[1:], offen[0]]
+                for x in offen:
+                    melde(*x)
+                    for _ in range(aufschub):
+                        await sleep(0)
+            await a.fertig()
+        return a
+
     async def test_beobachten(self):
-        """Schreibt nichts, denkt aber dasselbe – auch wenn die alte Automation „e“ schon herausgenommen hat, bevor 2.0 den Start sieht."""
-        for wer, warten, eltern, gesperrt in (("noch da", 0, None, True), ("alte Automation", 0, "x", True), ("alte Automation, zu lange her", 4, "x", False),
-                                              ("Karte (Abbruch)", 0, "", False)):
-            with self.subTest(wer):
-                self.uhr = JETZT
-                a = self.anlage("beobachten")
-                if eltern is not None:
-                    a.aendern(a.r.werte, '{"o":90}', Context(user_id="ich", parent_id=eltern or None))
-                    self.uhr = JETZT + timedelta(seconds=warten)
-                await self.lauf(a)
-                g = self.gedacht(a)
-                self.assertEqual(a.dienste, [])
-                self.assertEqual((g.get(a.r.steuermodus), g.get(a.r.merker), g.get(a.r.reserve)),
-                                 ("block_discharging", "on", None) if gesperrt else (None, None, "90.0"))
-                self.assertEqual(g.get(a.r.werte), '{"o":90}' if gesperrt else None)
-                self.assertEqual(a.t.welt.zustand(a.r.werte), '{"o":90}')  # auch in den Sekunden danach: nur für einen Start
+        """Schreibt nichts, denkt aber dasselbe – gleich wer schneller war."""
+        for reihenfolge in ("2.0 zuerst", "alte zuerst", "hinten an"):
+            for aufschub in (0, 1, 3):
+                with self.subTest(reihenfolge, aufschub=aufschub):
+                    texte = []
+                    with mock.patch.object(T, "async_log_entry", lambda _h, _n, text, *_a: texte.append(text)):
+                        a = await self.beobachtet(reihenfolge, aufschub=aufschub)
+                    self.assertEqual(a.dienste, [])
+                    self.assertEqual([t.split("–")[1].strip()[:42] for t in texte if t.startswith("Nur beobachten")],
+                                     ['würde input_text.werte auf „{"o":90}“ stel', "würde input_boolean.merker auf „an“ stelle",
+                                      "würde select.steuermodus auf „block_discha", "würde melden: Akku"])
+                    self.assertIn("Entladen gesperrt", texte[-1])
+                    w = a.t.welt  # danach gilt wieder, was dasteht oder gedacht ist
+                    self.assertEqual([w.zustand(e) for e in (a.r.werte, a.r.merker, a.r.steuermodus, a.r.reserve)], ['{"o":90}', "on", "block_discharging", "50"])
+
+    async def test_beobachten_ohne_alte(self):
+        """Niemand sonst steuert (die alte Automation ist weg, die Stufe steht auf „Nur beobachten“)."""
+        a = self.anlage("beobachten")
+        await self.lauf(a)
+        g = {k: s.zustand for k, s in a.verbund.schatten.items()}
+        self.assertEqual((a.dienste, g.get(a.r.steuermodus), g.get(a.r.merker), g.get(a.r.reserve), g[a.r.werte]),
+                         ([], "block_discharging", "on", None, '{"o":90}'))
+
+    async def test_beobachten_alte_sperre(self):
+        """Der Merker stand schon VOR dem Start: Das ist wirklich die Sperre vom letzten Lauf. Sie zählt weiter."""
+        for reihenfolge in ("alte zuerst", "hinten an"):
+            with self.subTest(reihenfolge):
+                r = self.anlage("beobachten").r
+                texte = []
+                with mock.patch.object(T, "async_log_entry", lambda _h, _n, text, *_a: texte.append(text)):
+                    await self.beobachtet(reihenfolge, davor=((r.werte, "{}"), (r.steuermodus, "block_discharging"), (r.merker, "on")))
+                self.assertTrue(texte[0].endswith("würde select.steuermodus auf „auto“ stellen"), texte)
+
+    async def test_sicht_des_starts(self):
+        """``zustand`` im Lauf des Starts: der Stand vor der Antwort der alten Automation, dann das Gedachte; außerhalb zählt, was dasteht."""
+        a = self.anlage("beobachten")
+        r, w = a.r, a.t.welt
+        sicht = lambda eid: contextvars.copy_context().run(lambda: (H._START.set(True), w.zustand(eid))[1])  # noqa: E731, SLF001
+        ein = Context(user_id="ich")
+        alte = Context(parent_id=ein.id)
+        a._setzen(r.halten, "on", ein)  # noqa: SLF001
+        for wert in ("60", "90"):  # sie schreibt zweimal
+            a.aendern(r.reserve, wert, alte)
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("50", "90"))
+        a.verbund.schatten_zustand(a.t, r.reserve, "95.0")  # das denkt der Start
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("95.0", "95.0"))
+        a.aendern(r.reserve, "80", alte)  # noch einmal die alte: Der Schatten fällt, für den Start bleibt sein Gedachtes
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("95.0", "80"))
+        a.aendern(r.reserve, "70", Context(parent_id="x"))  # eine andere Automation: gilt für alle
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("70", "70"))
+        # Gedachtes eines anderen Ablaufs, das wieder wegfällt, gilt nicht weiter
+        andere = types.SimpleNamespace()
+        a.verbund.schatten_zustand(andere, r.ziel, "70")
+        self.assertEqual(sicht(r.ziel), "70")
+        a.verbund.schatten_weg(andere)
+        self.assertEqual(sicht(r.ziel), "100")
+        # nächster Start: der Stand vor ihm, nicht der vor dem letzten – auch wenn das Ereignis noch unterwegs ist
+        ein = Context(user_id="ich")
+        a._setzen(r.halten, "on", ein)  # noqa: SLF001
+        a._setzen(r.reserve, "90", Context(parent_id=ein.id))  # noqa: SLF001
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("70", "90"))
+        self.assertEqual((sicht("sensor.fehlt"), sicht(None)), ("unknown", "unknown"))
+
+    async def test_nach_dem_start_gilt_was_dasteht(self):
+        """Ein Auslöser, der während des Starts kommt, läuft danach im selben Task: Er sieht wieder, was dasteht."""
+        a = self.anlage("beobachten")
+        gesehen = []
+        lauf = a.t.kern.lauf
+
+        def merken(w, x):
+            gesehen.append((x.id, w.zustand(a.r.merker)))
+            if x.id == "an":
+                a.t.feuern(ST.B.A.Ausloeser("ziel", a.r.ziel))
+            yield from (lauf(w, x) if x.id == "aus" else ())
+        ein = Context(user_id="ich")
+        alt = a._setzen(a.r.halten, "on", ein)  # noqa: SLF001
+        a._setzen(a.r.merker, "on", Context(parent_id=ein.id))  # noqa: SLF001
+        with mock.patch.object(a.t.kern, "lauf", merken):
+            a.verbund._zustand(types.SimpleNamespace(data={"entity_id": a.r.halten, "old_state": alt, "new_state": a.st[a.r.halten]}))  # noqa: SLF001
+            await a.fertig()
+        self.assertEqual(gesehen, [("an", "off"), ("ziel", "on")])
+        self.assertFalse(H._START.get())  # noqa: SLF001
 
     async def test_beobachten_andere_aenderung(self):
-        """Eine Automation ändert etwas anderes, „e“ bleibt: Es gilt, was jetzt dasteht."""
-        a = self.anlage("beobachten")
-        a.aendern(a.r.werte, self.MIT_E.replace("90", "80"), Context(parent_id="x"))
-        await self.lauf(a)
-        self.assertEqual((self.gedacht(a)[a.r.werte], self.gedacht(a)[a.r.steuermodus]), ('{"o":80}', "block_discharging"))
+        """Nur was auf das Einschalten hin kam, bleibt außen vor: Nimmt die Karte „e“ zurück oder ändert eine andere Automation etwas, gilt das."""
+        for wer, neu, reserve in (("Karte (Abbruch)", '{"o":90}', "90.0"), ("andere Automation", self.MIT_E.replace("90", "80"), None)):
+            with self.subTest(wer):
+                a = self.anlage("beobachten")
+                a.aendern(a.r.werte, neu, Context(user_id="ich") if reserve else Context(parent_id="x"))
+                await self.lauf(a)
+                g = {k: s.zustand for k, s in a.verbund.schatten.items()}
+                self.assertEqual((g.get(a.r.reserve), g.get(a.r.steuermodus)), (reserve, None if reserve else "block_discharging"))
 
     async def test_aktiv_nimmt_nur_was_dasteht(self):
         """Mit „Aktiv“ zählt allein, was in Home Assistant steht."""
         a = self.anlage("aktiv")
-        a.aendern(a.r.werte, '{"o":90}', Context(parent_id="x"))
-        await self.lauf(a)
+        ein = Context(user_id="ich")
+        alt = a._setzen(a.r.halten, "on", ein)  # noqa: SLF001
+        a.aendern(a.r.werte, '{"o":90}', Context(parent_id=ein.id))
+        sleep = asyncio.sleep
+        with mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+            a.verbund._zustand(types.SimpleNamespace(data={"entity_id": a.r.halten, "old_state": alt, "new_state": a.st[a.r.halten]}))  # noqa: SLF001
+            await a.fertig()
         self.assertEqual((a.st[a.r.steuermodus].state, a.st[a.r.reserve].state), ("auto", "90"))
 
     def test_felder_fuer_die_karte(self):

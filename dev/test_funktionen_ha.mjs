@@ -8,6 +8,7 @@
 // wieder aktiv → true; kein Ereignis ohne Änderung; nach dem Abmelden keins mehr; karten_1x (Z-007) nimmt eine Version an.
 // Z-089 / 1.x B-159: Vollladen hat immer „neuer_versuch“ (ganze Tage aus dem Dialog, auch bei „Aus“), 5 im Dialog → 5.
 // Z-115 / 1.x B-157: und immer „pruefzeit“ („HH:MM“ aus dem Dialog), 04:30 im Dialog → „04:30“.
+// Z-150 / 1.x B-206: Laden & Halten immer mit „kann“ (halten_e), „reserve_max“, „sperre“, „ausfall“ aus dem Dialog.
 // Zum Schluss Neustart mit deaktiviertem Eintrag: HA richtet die Integration nicht ein, die Befehle fehlen
 // (unknown_command – die Karte nimmt dann Variante 1); Eintrag wieder aktiv → Abo geht, „geladen“: true. Etwa 4 Minuten.
 import fs from "node:fs";
@@ -202,13 +203,26 @@ check("zurück auf 03:00 → pruefzeit „03:00“", !!ep3, J(letztes() && letzt
 // Z-158 / 1.x B-213: das Ausgleichs-Halten sagt der Karte immer, was 2.0 kann, und ob „Ziel selbst suchen“ im Dialog an ist
 const ag = (e) => e.funktionen.fronius_akku_ausgleich;
 check("Ausgleichs-Halten „Aus“: kann werte und suche, suche aus; die anderen ohne die Felder", e0 && J(ag(e0).kann) === J(["werte", "suche"]) && ag(e0).suche === false
-  && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_ausgleich" || !("kann" in f || "suche" in f)), e0 ? J(ag(e0)) : "");
+  && Object.entries(e0.funktionen).every(([k, f]) => ["fronius_akku_ausgleich", "fronius_akku_laden_halten"].includes(k) || !("kann" in f || "suche" in f)), e0 ? J(ag(e0)) : "");
 const suche = (an) => optionen("ausgleich", { ausgleich_stufe: "aus", entitaeten: {}, notstrom: {}, einstellungen: {}, suche: { ag_suche: an } });
 await suche(true);
 const eg1 = await warte((e) => ag(e).suche === true, 20000);
 check("Dialog „Ziel selbst suchen“ an → suche true, Stufe weiter aus", eg1 && ag(eg1).stufe === "aus" && J(ag(eg1).kann) === J(["werte", "suche"]), J(letztes() && ag(letztes())));
 await suche(false);
 check("zurück auf aus → suche false", !!(await warte((e) => ag(e).suche === false, 20000)), J(letztes() && ag(letztes())));
+
+// Z-150 / 1.x B-206: Laden & Halten sagt der Karte, ob sie beim Start nach „einmal bei 100 % halten“ fragen darf
+const lh = (e) => e.funktionen.fronius_akku_laden_halten;
+const lhFelder = (f, max, sperre, ausfall) => f && J(f.kann) === J(["halten_e"]) && f.reserve_max === max && f.sperre === sperre && f.ausfall === ausfall;
+check("Laden & Halten „Aus“: kann halten_e, reserve_max 95, sperre und ausfall aus; die anderen ohne die Felder", e0 && lhFelder(lh(e0), 95, false, false)
+  && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_laden_halten" || !("reserve_max" in f || "sperre" in f || "ausfall" in f)), e0 ? J(lh(e0)) : "");
+const halten = (erweitert, notstrom) => optionen("laden_halten", { halten_stufe: "aus", entitaeten: {}, notstrom, ladesperre: { ladesperre_stufe: "aus" },
+  erweitert: { lh_netzladen: true, lh_max_tage: 3, lh_vorzeichen: "discharge", ...erweitert } });
+await halten({ lh_reserve_max: 90, lh_sperre: true }, { lh_backup: ["binary_sensor.test_notstrom"] });
+check("Dialog 90 %, Entladesperre, Sensor für den Stromausfall → Felder folgen, Stufe weiter aus",
+  !!(await warte((e) => lhFelder(lh(e), 90, true, true) && lh(e).stufe === "aus", 20000)), J(letztes() && lh(letztes())));
+await halten({ lh_reserve_max: 95, lh_sperre: false }, { lh_backup: [] }); // leere Liste wie aus dem Dialog; ohne sie bliebe der Sensor stehen
+check("zurück auf die Vorgaben → 95, aus, aus", !!(await warte((e) => lhFelder(lh(e), 95, false, false), 20000)), J(letztes() && lh(letztes())));
 
 // Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
 const LEISTUNG = "input_number.charging_power";

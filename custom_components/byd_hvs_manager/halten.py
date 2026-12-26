@@ -8,8 +8,11 @@ ausloeser_treiber.py. Schlange, Schreiben, Stufen und Schatten: treiber.py. Fall
 **Eigenes Ausschalten** (B-187): Jeder Lauf schreibt mit einem eigenen Kontext, und der Treiber merkt sich dessen Kennung. So hält er
 sein eigenes „aus“ und das einer anderen Funktion von 2.0 auseinander (dieselbe ``parent_id``), etwa des Knopfs „Jetzt beenden“.
 
-**Entladesperre nur für einen Lauf** (Z-150 / 1.x B-206): Steuert noch die alte Automation und 2.0 beobachtet, nimmt sie den Schlüssel „e“
-beim Start heraus – oft, bevor 2.0 den Start sieht. Darum gelten die Feineinstellungen von davor noch ein paar Sekunden (``verbraucht``).
+**Beobachten, während die alte Automation steuert** (Z-150): Sie antwortet auf denselben Start und ist oft schneller. Neuere Fassungen von
+Home Assistant stellen Ereignisse, die ein Zuhörer auslöst, hinten an: Bis 2.0 vom Einschalten erfährt, hat sie „e“ schon aus den
+Feineinstellungen genommen, den Merker gesetzt und das Entladen gesperrt. 2.0 hielte das für eine Sperre vom letzten Lauf und schriebe ein
+falsches „würde …“. Darum sieht der Probelauf des Starts nicht, was jemand auf dieses Einschalten hin geschrieben hat (Kontext mit dem
+Einschalten als ``parent_id``), sondern den Stand davor (``vor_dem_start``). Mit „Aktiv“ zählt nur, was dasteht.
 
 **Aktiv** gilt nur, solange keine alte Automation „Laden & Halten“ an ist (Z-031).
 """
@@ -17,17 +20,16 @@ beim Start heraus – oft, bevor 2.0 den Start sieht. Darum gelten die Feineinst
 from __future__ import annotations
 
 from collections import deque
-from datetime import datetime
+from contextvars import ContextVar
 import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, callback
-from homeassistant.util import dt as dt_util
 
 from . import altbestand, tuerme
 from . import laden_halten_kern as LH
-from .ablauf import Aufruf, sprache
+from .ablauf import Aufruf, Ausloeser, sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_HALTEN_STUFE, CONF_KNOEPFE_LINK, CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, HALTEN_EINSTELLUNGEN, HALTEN_GEMEINSAM,
                     HALTEN_LISTEN, HALTEN_PFLICHT_GEMEINSAM, HALTEN_ROLLEN, STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AUS)
@@ -35,7 +37,7 @@ from .steuerung import stufe
 from .treiber import HAWelt, Verbund
 
 _LOGGER = logging.getLogger(__name__)
-VERBRAUCHT_S = 3  # so lange gilt „e“ beim Beobachten noch, nachdem die alte Automation es herausgenommen hat
+_START: ContextVar[bool] = ContextVar("byd_hvs_manager_start", default=False)  # gerade der Lauf des Starts (Auslöser „an“)?
 
 
 def _liste(wert: Any) -> tuple[str, ...]:
@@ -102,10 +104,8 @@ class HaltenWelt(HAWelt):
     treiber: LadenHaltenTreiber
 
     def zustand(self, entity_id: str | None) -> str:
-        if (t := self.treiber.verbraucht) and self.treiber.kern and entity_id == self.treiber.kern.r.werte \
-                and self.treiber.sieht_schatten() and self.verbund.sichtbar(self.treiber, entity_id) is None:
-            if (dt_util.utcnow() - t[1]).total_seconds() < VERBRAUCHT_S:
-                return t[0]
+        if entity_id and _START.get() and self.treiber.sieht_schatten() and (davor := self.treiber.vor_dem_start(entity_id)) is not None:
+            return davor
         return super().zustand(entity_id)
 
     def kontext(self, entity_id: str | None) -> Any:
@@ -131,14 +131,39 @@ class LadenHaltenTreiber(AusloeserTreiber):
         super().__init__(hass, entry, verbund)
         self.welt = HaltenWelt(verbund, self)
         self.eigene: deque[str] = deque(maxlen=20)  # Kontexte der letzten eigenen Läufe
-        self.verbraucht: tuple[str, datetime] | None = None  # Feineinstellungen mit „e“, das eben eine Automation herausnahm
+        self._gesehen: dict[str, str | None] = {}  # Entität → letzter gemeldeter (oder selbst gedachter) Zustand
+        self._davor: dict[str, tuple[str, str | None]] = {}  # Entität → (parent_id der letzten Änderungen, Zustand davor)
+
+    def _kern_setzen(self, kern: LH.LadenHalten) -> None:
+        super()._kern_setzen(kern)
+        self._gesehen = {eid: st.state for eid in self.beobachtet if (st := self.hass.states.get(eid)) is not None}
+
+    def _einschalten(self) -> str | None:
+        """Kontext, mit dem „Laden & Halten“ zuletzt umgeschaltet wurde."""
+        st = self.hass.states.get(self.kern.r.halten) if self.kern is not None else None
+        return st.context.id if st is not None else None
+
+    def vor_dem_start(self, eid: str) -> str | None:
+        """Hat jemand diese Entität auf das Einschalten hin umgestellt: ihr Zustand davor, sonst None."""
+        st, an = self.hass.states.get(eid), self._einschalten()
+        if st is None or an is None or st.context.parent_id != an:
+            return None
+        kontext, davor = self._davor.get(eid, (None, None))
+        return davor if kontext == an else self._gesehen.get(eid)  # sonst ist das Ereignis dazu noch unterwegs
 
     @callback
     def verarbeiten(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
                     eltern: str | None, nur_attribute: bool) -> None:
-        if self.kern is not None and eid == self.kern.r.werte:
-            self.verbraucht = (alt, dt_util.utcnow()) if alt and '"e"' in alt and '"e"' not in (neu or "") and eltern else None
+        if eltern == self.verbund.kennung:
+            self._davor.pop(eid, None)  # selbst gedacht: ab jetzt gilt das
+        elif self._davor.get(eid, (None,))[0] != eltern:
+            self._davor[eid] = (eltern, alt)
+        self._gesehen[eid] = neu
         super().verarbeiten(eid, alt, neu, name, user_id, eltern, nur_attribute)
+
+    async def _lauf(self, a: Ausloeser) -> None:
+        _START.set(a.id == "an")  # gilt nur im Task des Arbeiters, nicht für Auslöser, die inzwischen kommen
+        await super()._lauf(a)
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         if ctx.id not in self.eigene:
