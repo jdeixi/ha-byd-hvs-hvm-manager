@@ -14,6 +14,9 @@ Neu:
   Akku-Steuerung.
 - **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Ist beim Ausgleichs-Halten „Ziel selbst suchen“ an und liest es einen
   anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**.
+- **Karte Akku-Steuerung 0.62.0** aus 1.x v1.78.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
+  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. „Bei 100 % halten“ aus 1.x v1.78.0 kann 2.0
+  noch nicht. Die Karte bietet es darum nicht an, solange 2.0 den Akku steuert.
 
 Behoben:
 
