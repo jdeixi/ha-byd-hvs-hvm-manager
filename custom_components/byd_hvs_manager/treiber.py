@@ -69,7 +69,9 @@ MAX_SCHLANGE = 10
 _SAGT_ES = re.compile(r"^(Nur beobachten|Observe only)\b")  # Zeilen, die es schon selbst sagen
 FRIST_DIENST_S = 45  # so lange darf ein Dienst brauchen, etwa ein Schreiben am Wechselrichter
 VORSPRUNG_US = 10_000  # Takt neben der alten Automation: so kurz nach der vollen Sekunde (HA selbst: zufällig 50 000 bis 500 000)
+SPAETESTENS_US = 500_000  # … und so spät rechnet HA selbst am Takt: Bis dahin gilt eine Dauer in vollen Minuten als erreicht
 VORSPRUNG_S = 0.1  # Uhrzeit aus einem Helfer und Dauer (``for:``) neben der alten Automation: so viel früher
+FRIST_ALTE_S = 120  # so viel später stellt eine alte Automation noch, was 2.0 schon gedacht hat (sie wartet auf den Wechselrichter)
 FRIST_SKRIPT_S = 60  # so lange wartet ein Ablauf auf das eigene Skript („Raten zurücksetzen“ ist in Sekunden fertig)
 try:  # voluptuous heißt ab 2026 intern probatio; beide Namen fangen
     import voluptuous as _vol
@@ -89,6 +91,7 @@ class _Schatten:
     attrs: dict[str, Any]
     seit: datetime
     wer: Treiber
+    gedacht: datetime  # zuletzt gedacht, auch wenn sich nichts geändert hat
 
 
 class Verbund:
@@ -146,8 +149,9 @@ class Verbund:
     @callback
     def _zustand(self, event: Event) -> None:
         """Eine echte Änderung: Der Schatten dieser Entität fällt (die echte gilt wieder), dann sieht jeder Treiber die
-        Änderung aus seiner Sicht (beobachtende vom Schattenwert aus). Tritt neben einer alten Automation ein, was sie schon gedacht
-        haben, hat die alte dasselbe gestellt: Das ist für sie keine Änderung."""
+        Änderung aus seiner Sicht (beobachtende vom Schattenwert aus). Tritt neben einer alten Automation ein, was sie eben
+        erst gedacht haben, hat die alte dasselbe gestellt: Das ist für sie keine Änderung. Hat es ein Mensch gestellt oder ist der
+        Gedanke älter (``FRIST_ALTE_S``), zählt es wie immer."""
         eid = event.data["entity_id"]
         alt, neu = event.data.get("old_state"), event.data.get("new_state")
         if eid in self.gemeldet:
@@ -155,13 +159,15 @@ class Verbund:
         if not any(eid in t.beobachtet for t in self.treiber):
             return
         sichten = {id(t): (s.zustand if (s := self.sichtbar(t, eid)) is not None else None) for t in self.treiber}
-        self.schatten.pop(eid, None)
+        s = self.schatten.pop(eid, None)
+        eben_gedacht = (s is not None and (dt_util.utcnow() - s.gedacht).total_seconds() < FRIST_ALTE_S
+                        and (neu is None or neu.context.user_id is None))
         neu_zustand = neu.state if neu is not None else None
         for t in list(self.treiber):
             if eid not in t.beobachtet or t.kern is None:
                 continue
             alt_t = sichten.get(id(t))
-            if alt_t is not None and alt_t == neu_zustand and (alt is None or alt.state != neu_zustand) and t.neben_alter():
+            if eben_gedacht and alt_t == neu_zustand and (alt is None or alt.state != neu_zustand) and t.neben_alter():
                 t.neu_pruefen()  # sonst liefe alles doppelt
                 continue
             if alt_t is None:
@@ -209,7 +215,8 @@ class Verbund:
             attrs = dict(vorher.attrs) if vorher else (dict(st.attributes) if st is not None else {})
         alt = vorher.zustand if vorher else (st.state if st is not None else None)
         seit = vorher.seit if vorher else (st.last_changed if st is not None else dt_util.utcnow())
-        self.schatten[eid] = _Schatten(neu, attrs, dt_util.utcnow() if alt != neu else seit, t)
+        jetzt = dt_util.utcnow()
+        self.schatten[eid] = _Schatten(neu, attrs, jetzt if alt != neu else seit, t, jetzt)
         name = st.name if st is not None else eid
         for b in list(self.treiber):
             if (b is t or eid in b.beobachtet) and b.kern is not None and b.sieht_schatten():
@@ -295,7 +302,7 @@ class Treiber:
         self.verbund = verbund
         self.welt = HAWelt(verbund, self)
         self.kern: Any = None
-        self.vorgriff: datetime | None = None  # der alten Automation zuvorgekommen: bis dahin gilt diese Zeit (_einmal)
+        self.vorgriff: datetime | None = None  # der alten Automation zuvorgekommen: bis dahin gilt diese Zeit (HAWelt.jetzt)
         self.beobachtet: set[str] = set()
         self._ab: list[CALLBACK_TYPE] = []
         self._schlange: deque[Ausloeser] = deque()
@@ -474,6 +481,8 @@ class Treiber:
         def frueh(geplant: datetime) -> None:
             planen(dt_util.utcnow() + timedelta(seconds=1))
             if self.neben_alter():
+                # „seit 5 Minuten“ zählt ab dem Takt, an dem eine alte Automation geschaltet hat, und die rechnet etwas später als 2.0
+                self.vorgriff = geplant.replace(microsecond=SPAETESTENS_US)
                 rueckruf(dt_util.as_local(geplant))
 
         planen(dt_util.utcnow())

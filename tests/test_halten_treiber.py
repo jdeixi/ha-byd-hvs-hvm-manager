@@ -49,6 +49,7 @@ class Anlage:
                                         async_create_background_task=lambda _h, coro, _name: asyncio.create_task(coro))
         self.t = H.LadenHaltenTreiber(self.hass, eintrag, self.verbund)
         self.t.wirksam = lambda: wirksam
+        self.t.alte = lambda: []
         rollen = H.LH.HaltenRollen(
             halten="input_boolean.halten", bis="input_datetime.bis", vorher="input_number.vorher", modus="input_select.modus",
             ziel="input_number.ziel", soc="sensor.soc", reserve="number.reserve", steuermodus="select.steuermodus", merker="input_boolean.merker",
@@ -212,6 +213,7 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
         """Die alte Automation steuert, 2.0 sieht zu. ``reihenfolge``: „2.0 zuerst“; „alte zuerst“ (ältere Fassungen: Ereignisse sofort, das
         des Einschaltens zuletzt); „hinten an“ (neuere: Alles steht schon da, die Ereignisse kommen der Reihe nach)."""
         a = self.anlage("beobachten")
+        a.t.alte = lambda: ["automation.alte"]
         r = a.r
         for eid, wert in davor:
             a.aendern(eid, wert, Context())
@@ -230,10 +232,10 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
                 for eid, wert in antwort:
                     a.aendern(eid, wert, alte)
             else:
-                alt = a._setzen(r.halten, "on", ein)  # noqa: SLF001
+                alt = a._setzen(r.halten, "on", ein, unterwegs=True)  # noqa: SLF001
                 offen = [(r.halten, alt, a.st[r.halten])]
                 for eid, wert in antwort:
-                    alt = a._setzen(eid, wert, alte)  # noqa: SLF001
+                    alt = a._setzen(eid, wert, alte, unterwegs=True)  # noqa: SLF001
                     offen.append((eid, alt, a.st[eid]))
                 if reihenfolge == "alte zuerst":
                     offen = [*offen[1:], offen[0]]

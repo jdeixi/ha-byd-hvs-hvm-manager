@@ -23,9 +23,9 @@ JETZT = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
 MODUS = "input_select.modus"
 
 
-def stand(wert, **attrs):
+def stand(wert, wer=None, **attrs):
     return types.SimpleNamespace(state=wert, name=MODUS, attributes=attrs, last_changed=JETZT, last_reported=JETZT, last_updated=JETZT,
-                                 context=types.SimpleNamespace(user_id=None, parent_id="alte"))
+                                 context=types.SimpleNamespace(user_id=wer, parent_id="alte"))
 
 
 class Lauscher(T.Treiber):
@@ -56,7 +56,8 @@ class Meldungen(unittest.TestCase):
         for t in (self.b, self.a):
             self.v.anmelden(t)
             self.assertEqual(t.welt.zustand(MODUS), "Automatik")
-        p = mock.patch.object(T.dt_util, "utcnow", lambda: JETZT, create=True)
+        self.uhr = JETZT
+        p = mock.patch.object(T.dt_util, "utcnow", lambda: self.uhr, create=True)
         p.start()
         self.addCleanup(p.stop)
 
@@ -92,6 +93,27 @@ class Meldungen(unittest.TestCase):
         self.v.schatten_zustand(self.b, MODUS, "Entladen")
         self.v._zustand(self.stellen("Automatik"))  # noqa: SLF001
         self.assertEqual(self.b.gesehen[1:], [("Laden", "Laden", True), ("Laden", "Entladen", False), ("Entladen", "Automatik", False)])
+
+    def test_gedacht_aber_nicht_von_der_alten(self):
+        """2.0 hatte den Wechsel schon gedacht. Kommt er viel später oder von Hand, stellt die alte erst jetzt etwas: Es zählt."""
+        for spaeter, wer, zaehlt in ((60, None, False), (60, "ich", True), (3600, None, True), (3600, "ich", True)):
+            with self.subTest(spaeter=spaeter, wer=wer):
+                self.setUp()
+                self.v.schatten_zustand(self.b, MODUS, "Laden")
+                self.b.gesehen.clear()
+                self.uhr += timedelta(seconds=spaeter)
+                self.v._zustand(self.stellen("Laden", wer=wer))  # noqa: SLF001
+                self.assertEqual((self.b.gesehen, self.b.neu), ([("Laden", "Laden", True)], 0) if zaehlt else ([], 1))
+
+    def test_noch_einmal_gedacht(self):
+        """Es zählt der letzte Gedanke, auch wenn er nichts mehr geändert hat."""
+        self.v.schatten_zustand(self.b, MODUS, "Laden")
+        self.uhr += timedelta(hours=1)
+        self.v.schatten_zustand(self.b, MODUS, "Laden")
+        self.assertEqual(self.v.schatten[MODUS].seit, JETZT)
+        self.b.gesehen.clear()
+        self.v._zustand(self.stellen("Laden"))  # noqa: SLF001
+        self.assertEqual((self.b.gesehen, self.b.neu), ([], 1))
 
     def test_ohne_alte_wie_immer(self):
         """Beobachten ohne (eingeschaltete) alte Automation, oder sie lässt sich nicht prüfen: Es zählt, was dasteht."""
@@ -220,8 +242,9 @@ class Zeitgeber(unittest.TestCase):
         self.bis(60)
 
     def test_takt(self):
-        rufe = []
-        self.t._zeitgeber(lambda now: rufe.append((now - JETZT).total_seconds()), minute="/5", second=0)  # noqa: SLF001
+        rufe, zeiten = [], []
+        self.t._zeitgeber(lambda now: (rufe.append((now - JETZT).total_seconds()),  # noqa: SLF001
+                                       zeiten.append((self.t.welt.jetzt() - JETZT).total_seconds())), minute="/5", second=0)
         self.assertEqual(self.takt[0][1], {"minute": "/5", "second": 0})  # der von Home Assistant bleibt
         self.bis(299)
         self.t._alte = []  # noqa: SLF001 – alte Automation aus: Der Zeitgeber von Home Assistant reicht
@@ -229,6 +252,7 @@ class Zeitgeber(unittest.TestCase):
         self.t._alte = ["x"]  # noqa: SLF001
         self.bis(601)
         self.assertEqual(rufe, [0.0101, 600.0101])  # zweiter Treiber des Verbunds: 100 µs nach dem ersten
+        self.assertEqual(zeiten, [0.5, 600.5])  # für den Ablauf so spät, wie Home Assistant selbst rechnen kann
         self.assertEqual(len(self.warten), 1)
         for ab in self.t._ab:  # noqa: SLF001
             ab()
