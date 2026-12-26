@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const BP_COMMIT = process.env.BP_COMMIT || "f1980fd"; // Paket 1.77.0
+const BP_COMMIT = process.env.BP_COMMIT || "6215cf4"; // Paket 1.78.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager", dir = process.argv[2], FAELLE = process.argv.slice(3);

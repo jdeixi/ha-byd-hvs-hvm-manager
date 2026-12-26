@@ -6,6 +6,7 @@
 // startet und nach einem Fehlversuch nicht (1.x B-155, Z-080), Laden & Halten endet erst nach der Prüfzeit (1.x B-189, Z-142),
 // „Nur erinnern“, Vorankündigung,
 // mit Link und Knöpfen (Baustein 5): Vorankündigung trägt „Heute nicht“ und die Seite, der Knopf setzt aus;
+// das BMS zeigt 100 % erst nach dem Ende (1.x B-164, Z-172): gleich aufgeräumt, die Meldung wartet darauf,
 // 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
 // Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
 // Logbuch, gleiche Pushes wie 2.0. Die Akku-Steuerung ist aus (der Wächter stellt nur ihre Helfer); „Laden aus Netz“ endet
@@ -16,7 +17,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
+const BP_COMMIT = process.env.BP_COMMIT || "6215cf4"; // Paket 1.78.0
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -140,6 +141,24 @@ async function ruhe(tage = 20) {  // alles zurück: Automatik, Ziel 80, 2000 W, 
   await nachbau({ fehler: false, weg: false, modus: "auto", soc: 90 });
   await sleep(1500);
   await svc("nachbau_handy", "leeren");
+}
+
+// 1.x B-164 (Z-172): Das Laden endet nicht durch einen Benutzer (hier: Abbruchspannung), das BMS zeigt 97 % und erst 20 s später 100 %
+async function bmsSpaeter() {
+  await nachbau({ soc: 97 });
+  await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 200000);
+  await sleep(1500);
+  await svc("nachbau_handy", "leeren");
+  await zelle(3.72);
+  const weg = await bis(async () => J(await helferWerte())
+    === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 120000);
+  await sleep(20000);
+  const davor = (await pushes()).length, zuletzt = Number((await zustand(ZULETZT)).attributes.timestamp);
+  await nachbau({ soc: 100 });
+  await bis(async () => (await pushes()).length > 0, 10000);
+  await sleep(2000);
+  const p = (await pushes()).map((x) => [x.title, x.message]);
+  return { weg: !!weg, davor, gemerkt: Number((await zustand(ZULETZT)).attributes.timestamp) > zuletzt, p };
 }
 
 // sauber anfangen
@@ -344,6 +363,13 @@ check("wieder aktiv: Push „beendet ohne 100 %“", p7.length === 1
 check("wieder aktiv: Hinweis weg", (await bis(async () => !(await issue("vollladen_haengt")), 60000)) !== null);
 await ruhe();
 
+// ---- 7b) Das BMS zeigt 100 % erst nach dem Ende ----
+await vollladen("aktiv", await pruefzeit());
+const b7 = await bmsSpaeter();
+check("BMS später voll: Werte gleich zurück, noch keine Meldung", b7.weg && b7.davor === 0, J(b7));
+check("… danach eine Meldung „voll“, „zuletzt voll“ gemerkt", b7.gemerkt && b7.p.length === 1 && b7.p[0][1].startsWith("Der Akku ist voll (100"), J(b7.p));
+await ruhe();
+
 // ---- 8) Handgeschriebener alter Wächter an: 2.0 beobachtet, Hinweis unter „Reparaturen“ ----
 check("handgeschriebener Wächter angelegt", (await automation("test_hand_vollladen", { alias: "Test Hand Vollladen",
   triggers: [{ trigger: "state", entity_id: SOC }], conditions: [{ condition: "template", value_template: "{{ false }}" }],
@@ -394,6 +420,13 @@ check("1.x: gleiches Ende (Merker nur {t})", J(Object.keys((await merker()) || {
 check("1.x: gleiches Logbuch wie 2.0", J(vlZeilen(await logbuch(t9))) === J(log4), J({ bp: vlZeilen(await logbuch(t9)), neu: log4 }));
 check("1.x: gleiche Pushes wie 2.0", J((await pushes()).map((x) => [x.title, x.message])) === J(p4.map((x) => [x.title, x.message])),
   J({ bp: await pushes(), neu: p4 }));
+await svc("automation", "turn_off", { entity_id: ALT });
+await ruhe();
+await automation("test_alte_vollladen", { alias: "Test alte Vollladen",
+  use_blueprint: { path: "test/fronius_akku_vollladen.yaml", input: { ...EIN, check_time: await pruefzeit() } } });
+await automationAn(ALT, "test_alte_vollladen");
+const b9 = await bmsSpaeter();
+check("1.x: BMS später voll, gleich wie 2.0", J(b9) === J(b7), J({ bp: b9, neu: b7 }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

@@ -47,7 +47,18 @@ M = [
  ('if eingriff and modus != LADEN and a.id in ("modus", "start", "takt"):', 'if eingriff and modus != LADEN and a.id in ("modus", "takt"):'),
  ('erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc', 'erreicht = soc > voll_soc'),
  ('erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc', 'erreicht = last_ts > 0 and last_ts >= versuch_ts - 60'),
- ('            if soc > voll_soc and not (last_ts >= versuch_ts - 60):\n                yield self._jetzt_setzen(w)\n', ''),
+ # 1.x B-164: auf die 100 % des BMS warten
+ ('            if erreicht and not (last_ts >= versuch_ts - 60):\n                yield self._jetzt_setzen(w)\n', ''),
+ ('if erreicht and not (last_ts >= versuch_ts - 60):', 'if erreicht:'),
+ ('if not erreicht and soc >= voll_soc - 5 and a.user_id is None:', 'if not erreicht and soc >= voll_soc - 5:'),
+ ('if not erreicht and soc >= voll_soc - 5 and a.user_id is None:', 'if soc >= voll_soc - 5 and a.user_id is None:'),
+ ('if not erreicht and soc >= voll_soc - 5 and a.user_id is None:', 'if not erreicht and soc >= voll_soc - 6 and a.user_id is None:'),
+ ('if not erreicht and soc >= voll_soc - 5 and a.user_id is None:', 'if not erreicht and soc >= voll_soc - 4 and a.user_id is None:'),
+ ('if not erreicht and soc >= voll_soc - 5 and a.user_id is None:', 'if not erreicht and soc >= 94.5 and a.user_id is None:'),
+ ('zahl(w.zustand(r.soc), -1) > voll_soc, 180)', 'zahl(w.zustand(r.soc), -1) > voll_soc, 179)'),
+ ('zahl(w.zustand(r.soc), -1) > voll_soc, 180)', 'zahl(w.zustand(r.soc), -1) > voll_soc, 300)'),
+ ('zahl(w.zustand(r.soc), -1) > voll_soc, 180)', 'zahl(w.zustand(r.soc), -1) >= 99, 180)'),
+ ('            erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc\n', ''),
  ('if "z" in memo and zahl(w.zustand(r.ziel), -1) == 100:', 'if "z" in memo:'),
  ('float(s.taper_power),\n                    float(self._endleistung(w, s))]:', 'float(s.taper_power)]:'),
  ('float(memo["ps"] if "ps" in memo else s.charge_power), float(s.charge_power), float(s.taper_power),', 'float(s.charge_power), float(s.taper_power),'),
@@ -150,7 +161,10 @@ M = [
  ('and not eingriff and modus == AUTOMATIK and not self._an(w, r.halten, "on")', 'and not eingriff and not self._an(w, r.halten, "on")'),
 ]
 
-GLEICHWERTIG: set = set()
+GLEICHWERTIG = {
+    # Am Ende wird „erreicht“ mit dem Ladestand noch einmal gerechnet, und das Warten ist bei vollem Akku sofort um
+    ('erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc', 'erreicht = last_ts > 0 and last_ts >= versuch_ts - 60'),
+}
 
 if __name__ == "__main__":
     sys.exit(0 if probe("vollladen_kern.py", "vollladen_s1.py", M, GLEICHWERTIG) else 1)

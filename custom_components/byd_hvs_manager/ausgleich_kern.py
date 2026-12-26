@@ -1,7 +1,7 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``f1980fd``
-(Paket 1.77.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``6215cf4``
+(Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zur Startzeit (17:00) lädt sie über „Laden & Halten“ aus dem Netz bis zum oberen Ziel (80 %), senkt dort das Ziel aufs
@@ -23,7 +23,8 @@ Der Abstand zählt nur beim Entladen von oben. Lädt der Akku zwischendurch (unt
 der Ladestand so tief ist wie davor (``l`` im Merker: der tiefste seit oben) oder der Akku wieder oben war. Ein höheres Ziel
 als die untere Grenze stellt die Suche nur in dem Takt ein, in dem der Ladestand einen neuen Tiefststand meldet
 (``soc_sicher``): Steht er still, während der Akku weiter entlädt, läge die Reserve über dem echten Stand, und der
-Wechselrichter lüde aus dem Netz.
+Wechselrichter lüde aus dem Netz. Dasselbe nach einer Lücke in den Takten: Fällt er um mehr als 4 % auf einmal, zählt erst
+das nächste Fallen (``kein_sprung``, 1.x B-221). Ein einzelner falscher Ladestand gilt beim Senken 15 Minuten nicht (B-223).
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -409,6 +410,12 @@ class Ausgleich:
         ersatz = int(min([max([mitte[len(mitte) // 2], 50]), oben - 5])) if mitte else fenster_neu
         fenster = int(m_g if m_s in ("senken", "fenster") and m_g > 0 else ersatz)
         soc = _nativ(zahl(st(r.soc), None))
+        # Beim Senken gilt ein Wert mehr als 3 % unter dem Ziel erst, wenn er 15 min lang derselbe ist: So tief lässt die Reserve
+        # den Akku nicht, und ein einzelner falscher Wert (etwa 0 %) würde das Ziel verstellen oder den Durchgang beenden. Bis
+        # dahin gilt er als nicht lesbar
+        soc_seit = w.geaendert(r.soc) if _zahl(soc) and m_s == "senken" and m_g > 0 and soc < m_g - 3 else None
+        if soc_seit is not None and (j - soc_seit).total_seconds() < 900:
+            soc = None
         umin = _nativ(zahl(st(r.zelle_min), None))
         umax = _nativ(zahl(st(r.zelle_max), None))
         spread = _nativ(zahl(st(r.spreizung), None))
@@ -426,15 +433,20 @@ class Ausgleich:
         # niemand gesehen hat (Home Assistant aus, seltene Abfrage)
         tiefer = _zahl(soc) and (m_l == 0 or soc <= m_l + (0.4 if m_u > 0 else 0.2))
         tief_neu = bool(_zahl(soc) and m_l > 0 and soc < m_l - (0.05 if m_u > 0 else 0.45))
-        l_wert = round(soc, 1) if _zahl(soc) and soc <= oben - 1 and (m_l == 0 or tief_neu) else m_l
+        l_wert = round(soc, 1) if _zahl(soc) and ((m_l == 0 and soc <= oben - 1) or tief_neu) else m_l
         l_neu = l_wert != m_l
         # Über die untere Grenze hebt die Suche das Ziel nur in dem Takt, in dem die Anzeige einen neuen Tiefststand meldet:
         # Bleibt sie stehen, während der Akku weiter entlädt, läge die Reserve sonst über dem echten Stand, und der
         # Wechselrichter lüde aus dem Netz. Weil l im Merker steht, gilt das auch nach einem Aussetzer des Sensors oder einem
         # Neustart – und in ganzen Prozent steht nach einem Zwischenladen zwar dieselbe Zahl schon fast 1 % früher da, die
         # nächste darunter aber erst, wenn der Akku wirklich so tief ist wie noch nie. Nicht zu erkennen ist eine Anzeige, die
-        # dem Akku ständig hinterherläuft; fragt der Wechselrichter dasselbe BMS, sieht er denselben Wert und lädt nicht nach
-        soc_sicher = bool(_zahl(soc) and (soc < such_unten + 1 or tief_neu))
+        # dem Akku ständig hinterherläuft: Hinkt das BMS selbst nach, sieht der Wechselrichter in der Regel denselben Wert; hinkt
+        # nur Home Assistant nach (etwa ein geglätteter Sensor), liegt die Reserve über dem echten Stand
+        # Fällt sie um mehr als 4 % auf einmal, waren 2.0 oder Home Assistant wohl länger aus: Dann steht l nur neu, gehalten wird
+        # erst beim nächsten Fallen (sonst läge das Ziel bei einer Anzeige, die seither steht, über dem echten Stand). Nicht enger:
+        # Fragt byd_hvs nur alle 10 min ab, fällt sie bei 3 kW von selbst um fast 4 %, und die Suche fände nichts mehr
+        kein_sprung = bool(_zahl(soc) and m_l - soc <= 4)
+        soc_sicher = kein_sprung and bool(soc < such_unten + 1 or tief_neu)
         # Abstand groß genug (nur zusammen mit „lesbar“ gültig). Angehalten wird erst, wenn danach neue Messwerte kamen
         # (modul[2] > m_u): Bei seltener Abfrage reichte sonst ein einzelner Ausreißer
         weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15) and tiefer
@@ -516,7 +528,7 @@ class Ausgleich:
                     aufgabe = "uv_null" if m_v > 0 else "l_merken" if l_neu else ""
                 elif weit and soc <= oben - 1:
                     aufgabe = "u_merken" if m_u == 0 else "gefunden" if lange else "l_merken" if l_neu else ""
-                elif (not laedt and _zahl(soc) and soc <= such_unten + 0.5
+                elif (not laedt and kein_sprung and soc <= such_unten + 0.5
                       and _zahl(reserve) and reserve <= such_unten + 0.5):
                     aufgabe = "leer"
                 elif m_u > 0 or m_v > 0:
@@ -550,7 +562,7 @@ class Ausgleich:
                 aufgabe = "l_merken" if l_neu else ""
             elif m_o > 0 and weit and soc <= oben - 1 and (soc >= such_unten or m_u > 0):
                 aufgabe = "u_merken" if m_u == 0 else "o_fund" if lange else "l_merken" if l_neu else ""
-            elif m_o > 0 and not (laedt and m_u > 0) and soc < such_unten:
+            elif m_o > 0 and not (laedt and m_u > 0) and kein_sprung and soc < such_unten:
                 aufgabe = "o_leer"
             elif m_u > 0:
                 aufgabe = "uv_null"

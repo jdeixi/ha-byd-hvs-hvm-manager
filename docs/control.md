@@ -349,6 +349,8 @@ in winter often not for weeks.
   tested on any system yet. Be there the first time.
 - If charge & hold is still running at the check time, for example a time slot of the schedule, it waits up to 5 minutes
   for it to end.
+- **At the end** the inverter often shows 100 % a few seconds before the BMS. If the BMS is at most 5 % short, the message
+  waits up to 3 minutes for it. If you end the charge yourself, it comes at once.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging
@@ -477,7 +479,8 @@ If the battery came from 100 %, a real pass may turn out differently.
 
 - **Not proven:** how much more this yields than a fixed target is only calculated. 15 mV and 3 minutes come from the
   recordings of a single system. If only one cell lags instead of a whole module, the search finds nothing.
-- **Requirement:** at least two modules per tower and the cell voltages from byd_hvs.
+- **Requirement:** at least two modules per tower and the cell voltages from byd_hvs. Battery control, charge & hold and
+  balancing hold must use the same state of charge sensor. They do if you leave these fields empty in the dialogs.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
@@ -490,6 +493,9 @@ If the battery came from 100 %, a real pass may turn out differently.
   in a tower for 30 minutes. If you switch the search off during a pass, the "window" always applies.
 - **The fixed target, too, only comes** once the displayed state of charge drops about 0.5 % lower than before in this pass.
   If the sun has charged in between, the battery may therefore hold lower than the "window".
+- **Single wrong values and gaps:** if the state of charge is suddenly more than 3 % below the target while lowering, for
+  example at 0 %, this only counts once it has stayed there for 15 minutes. If it drops by more than 4 % at once, for example
+  because Home Assistant was off for a while, 2.0 only stops once it drops again after that.
 
 ## Follow-down reserve
 

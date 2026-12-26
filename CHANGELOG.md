@@ -25,6 +25,10 @@ Behoben:
   Datei. Jetzt steht dort „<Kennung>“.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
+- **Vollladen** meldete manchmal „Beendet ohne 100 %“, obwohl der Akku voll war: Der Wechselrichter zeigt die 100 % oft einige
+  Sekunden vor dem BMS. Fehlen dem BMS am Ende höchstens 5 %, wartet die Meldung jetzt bis zu 3 Minuten darauf.
+- **Ausgleichs-Halten, „Ziel selbst suchen“:** Nach einer längeren Pause von Home Assistant konnte das Ziel über dem echten
+  Ladestand liegen, und ein einzelner falscher Messwert, etwa 0 %, konnte das Ziel verstellen oder den Durchgang beenden.
 - **Kostal-Gerätetest Teil 2, „Rückgabe nach dem Entladen“:** Lief der Akku am Ende der Zeit gerade erst wieder an, stand im
   Protokoll „kein klarer Schluss“, und „Entladen sperren“ fiel weg, mit dem falschen Rat, mehr Verbrauch einzuschalten. Jetzt misst
   2.0 dort bis zu 2 Minuten länger, ebenso nach dem Loslassen. Bleibt es trotzdem unklar, nennt es den Schritt, an dem es liegt,

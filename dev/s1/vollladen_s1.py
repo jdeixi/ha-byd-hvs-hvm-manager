@@ -603,6 +603,70 @@ def szenarien():
                         (95, "ein anderer Akku-Modus gewählt ist", {"modus": "Entladen"}),
                         (96, "der Eingriff noch an ist", {"eingriff": "on"})):
         add(f"{nr} keine Vorankündigung, wenn {was}", 3, ohne_vorschau, **kw, eingaben={"check_time": "18:31:00", "announce_hours": 3})
+
+    # ---- 1.x B-164 (1.78.0): Die Akku-Steuerung endet bei 100 % des Wechselrichters, das BMS zeigt sie erst später ----
+    def enden(s):  # [(Sekunde, „voll“/„nicht“, Ladestand in der Meldung)]
+        return [(x[0], "nicht" if "ohne 100 %" in x[4] or "without reaching" in x[4] else "voll",
+                 next((z for z in ("89", "94", "95", "96", "97", "98", "99", "100") if f" {z} %" in x[4].replace("(", " ").replace(
+                     "ohne 100 %", "").replace("reaching 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+
+    def c_ende(*soll, voll=None, frei=10, danach=()):
+        """Meldungen ``soll``; „zuletzt voll“ gesetzt zur Sekunde ``voll`` (None = nie); aufgeräumt zur Sekunde ``frei``."""
+        def c(s):
+            zv = [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT]
+            weg = {x[3]: x[0] for x in s.spur if x[1] == "dienst" and x[3] in (ZIEL, LEISTUNG, DAUER, MERKER, EINGRIFF)}
+            werte = (s.st[ZIEL], s.st[LEISTUNG], s.st[DAUER], s.st[EINGRIFF], s.st[MODUS])
+            return (enden(s) == list(soll) and zv == ([] if voll is None else [voll]) and set(weg.values()) == {frei} and len(weg) == 5
+                    and werte == (tuple(danach) or ("80.0", "2000.0", "2.0", "off", "Automatik"))), \
+                f"{enden(s)}, zuletzt voll {zv}, aufgeräumt {weg}, {werte}"
+        return c
+    LAEDT = dict(modus="Laden aus Netz", eingriff="on", ziel=100, leistung=1500, dauer=10, rate=0, steuerung=False,
+                 merker=json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": int(B.T0.timestamp()) - 7200, "ps": 1500.0, "ds": 10.0}),
+                 eingaben={"check_time": "03:00:00"})
+    FERTIG = (10, MODUS, "Automatik", ST)  # die Akku-Steuerung endet (kein Benutzer)
+
+    def spaeter(*ereignisse, soc=98, **kw):
+        return {**LAEDT, "soc": soc, "ereignisse": [FERTIG, *ereignisse], **kw}
+    for i, d in enumerate((1, 19, 179, 180)):
+        add(f"97{'abcd'[i]} BMS erst {d} s nach dem Ende bei 100 %: eine Meldung, „voll“", 9, c_ende((10 + d, "voll", "100"), voll=10 + d),
+            **spaeter((10 + d, SOC, "100", None), (70 + d, SOC, "99", None)))
+    add("98 BMS steigt in Schritten, der Sensor fällt kurz aus: „voll“", 9, c_ende((150, "voll", "100"), voll=150),
+        **spaeter((50, SOC, "98", None), (100, SOC, "99", None), (110, SOC, "unavailable", None), (150, SOC, "100", None),
+                  (200, SOC, "99", None), soc=97))
+    add("99 nach 3 Minuten noch 99 %: Meldung mit dem Ladestand von dann", 9, c_ende((190, "nicht", "99")), **spaeter((90, SOC, "99", None)))
+    add("99b 100 % erst nach 200 s: gemeldet ist schon, „zuletzt voll“ setzt der Auslöser „voll“", 9, c_ende((190, "nicht", "98"), voll=330),
+        **spaeter((210, SOC, "100", None)))
+    add("100 Benutzer beendet bei 98 %: gleich melden", 9, c_ende((10, "nicht", "98")),
+        **{**LAEDT, "soc": 98, "ereignisse": [(10, MODUS, "Automatik", U)]})
+    add("100b Benutzer wählt bei 98 % „Entladen“: gleich melden", 9, c_ende((10, "nicht", "98"), danach=("80.0", "2000.0", "2.0", "off", "Entladen")),
+        **{**LAEDT, "soc": 98, "ereignisse": [(10, MODUS, "Entladen", U)]})
+    add("100c Benutzer beendet, BMS schon voll", 1, c_ende((10, "voll", "100"), voll=10),
+        **{**LAEDT, "soc": 98, "ereignisse": [(10, SOC, "100", None), (10, MODUS, "Automatik", U)]})
+    add("101 bei 94 %: gleich melden", 9, c_ende((10, "nicht", "94")), **spaeter(soc=94))
+    add("101b bei 95 %: 3 Minuten warten", 9, c_ende((190, "nicht", "95")), **spaeter(soc=95))
+    add("101c Ladestand nicht lesbar: gleich melden", 9, c_ende((10, "nicht", "?")), **spaeter(soc="unknown"))
+    add("101d „Voll ab“ 95 %: bei 90 % warten", 9, c_ende((41, "voll", "96"), voll=41),
+        **spaeter((41, SOC, "96", None), (100, SOC, "94", None), soc=90, eingaben={"check_time": "03:00:00", "full_soc": 95}))
+    add("101e „Voll ab“ 95 %: bei 89 % nicht", 9, c_ende((10, "nicht", "89")), **spaeter(soc=89, eingaben={"check_time": "03:00:00", "full_soc": 95}))
+    add("102 BMS vor dem Wechselrichter voll: „voll“ beendet, eine Meldung", 9, c_ende((126, "voll", "100"), voll=126, frei=126),
+        **{**LAEDT, "soc": 99, "rate": 0.1})
+    add("103 über der Abbruchspannung bei 97 %, danach 100 %: wartet, „voll“", 9, c_ende((91, "voll", "100"), voll=91, frei=70),
+        **{**LAEDT, "soc": 97, "ereignisse": [(10, ZMAX, "3.72", None), (91, SOC, "100", None), (150, SOC, "99", None)]})
+    add("103b schon als voll gemerkt, die Anzeige steht wieder bei 99 %: gleich melden", 9, c_ende((10, "voll", "99")),
+        **spaeter(soc=99, zuletzt=ts_text(B.T0.timestamp() - 600)))
+    # während des Wartens
+    add("104 Benutzer lädt neu (Ziel 90): bleibt unberührt", 12, c_ende((100, "voll", "100"), voll=100, danach=("90.0", "2000.0", "2.0", "off", "Laden aus Netz")),
+        **spaeter((20, ZIEL, "90.0", U), (21, MODUS, "Laden aus Netz", U), (100, SOC, "100", None), (150, SOC, "99", None)))
+    add("105 Prüfzeit fällt ins Warten: kein zweites Vollladen", 9, c_ende((130, "voll", "100"), voll=130),
+        **spaeter((130, SOC, "100", None), (200, SOC, "99", None), eingaben={}))
+    add("105b … auch nicht, wenn es bei 98 % bleibt", 9, lambda s: (c_ende((190, "nicht", "98"))(s)[0] and len(logs(s)) == 1, f"{enden(s)} {logs(s)}"),
+        **spaeter(eingaben={}))
+    # Neustart: Wer schon aufgeräumt hat, meldet nichts mehr; „zuletzt voll“ setzt der Auslöser „voll“
+    add("106 Neustart während des Wartens: keine falsche Meldung", 9, c_ende(voll=195), **spaeter((75, SOC, "100", None)), ha_aus=[(40, 60)])
+    add("107 Ende, während Home Assistant aus ist: wartet beim Start ebenso", 9, c_ende((80, "voll", "100"), voll=80, frei=60),
+        **spaeter((80, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(5, 60)])
+    add("107b … auch wenn ein Benutzer beendet hat (beim Start nicht zu erkennen)", 9, c_ende((80, "voll", "100"), voll=80, frei=60),
+        **{**LAEDT, "soc": 98, "ereignisse": [(10, MODUS, "Automatik", U), (80, SOC, "100", None), (150, SOC, "99", None)]}, ha_aus=[(5, 60)])
     return R
 
 

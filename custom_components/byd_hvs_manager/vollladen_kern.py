@@ -1,7 +1,7 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``6215cf4``
+(Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
 dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt, dann zur Prüfzeit: Stufe
@@ -9,7 +9,8 @@ Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als
 Höchstdauer vorher merken, danach zurückstellen). Zellschutz: über der Bremsspannung auf die Endleistung senken (nicht,
 wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung beenden. Vorankündigung einige Stunden vorher;
 „Nächste Ladung aussetzen“ (Helfer) verschiebt. Räumt Laden & Halten zur Prüfzeit noch auf, wartet der Wächter bis zu
-5 Minuten auf dessen Ende (1.x B-189, Z-142).
+5 Minuten auf dessen Ende (1.x B-189, Z-142). Zeigt der Wechselrichter 100 % früher als das BMS, wartet die Meldung am
+Ende bis zu 3 Minuten auf dessen 100 % (1.x B-164).
 
 **Zwei Stufen:** Die Stufe des Wächters ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 erinnern``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
@@ -407,8 +408,6 @@ class Vollladen:
         # ---------- Laden ist vorbei (gleich warum): Werte zurück, Merker aus, melden ----------
         if eingriff and modus != LADEN and a.id in ("modus", "start", "takt"):
             erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc
-            if soc > voll_soc and not (last_ts >= versuch_ts - 60):
-                yield self._jetzt_setzen(w)
             if "z" in memo and zahl(w.zustand(r.ziel), -1) == 100:
                 yield Aufruf("input_number.set_value", r.ziel, {"value": _vorlage(memo["z"])}, weiter=True)
             if "p" in memo and zahl(w.zustand(r.leistung), -1) in [
@@ -420,6 +419,14 @@ class Vollladen:
                 yield Aufruf("input_number.set_value", r.dauer, {"value": _vorlage(memo["d"])}, weiter=True)
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": ganz(versuch_ts)})})
             yield Aufruf("input_boolean.turn_off", r.eingriff)
+            # 1.x B-164: Endet die Akku-Steuerung nach dem Ladestand des Wechselrichters, meldet das BMS seine 100 % oft erst
+            # Sekunden später. Fehlen ihm höchstens 5 Punkte, bis zu 3 min darauf warten und erst dann melden. Oben ist schon
+            # alles aufgeräumt. Hat ein Benutzer beendet, war das Ziel noch nicht erreicht: nicht warten.
+            if not erreicht and soc >= voll_soc - 5 and a.user_id is None:
+                yield Warte(lambda: zahl(w.zustand(r.soc), -1) > voll_soc, 180)
+            erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc
+            if erreicht and not (last_ts >= versuch_ts - 60):
+                yield self._jetzt_setzen(w)
             yield self._meldung("ende", lambda t: (t["t_ende"], (
                 t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
                 t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=self._tage(t, ganz(s.retry_days))))

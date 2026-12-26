@@ -358,6 +358,8 @@ oft wochenlang nicht.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
   Beim ersten Mal dabei sein.
 - Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
+- **Am Ende** zeigt der Wechselrichter die 100 % oft einige Sekunden vor dem BMS. Fehlen dem BMS noch höchstens 5 %, wartet
+  die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
@@ -487,7 +489,8 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 
 - **Nicht belegt:** Wie viel mehr das bringt als ein festes Ziel, ist nur gerechnet. 15 mV und 3 Minuten stammen aus den
   Aufzeichnungen einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet die Suche nichts.
-- **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs.
+- **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Akku-Steuerung, Laden & Halten und
+  Ausgleichs-Halten müssen denselben Ladestand-Sensor benutzen. Lässt du die Felder in den Dialogen leer, ist das so.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht
@@ -500,6 +503,9 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
   30 Minuten lang nicht ändern. Schaltest du die Suche mitten im Durchgang aus, gilt immer das „Fenster“.
 - **Auch das feste Ziel kommt erst,** wenn der angezeigte Ladestand etwa 0,5 % tiefer fällt als bisher in diesem Durchgang.
   Hat die Sonne zwischendurch geladen, hält der Akku darum womöglich tiefer als am „Fenster“.
+- **Einzelne falsche Werte und Lücken:** Liegt der Ladestand beim Senken plötzlich mehr als 3 % unter dem Ziel, etwa bei 0 %,
+  gilt das erst, wenn er 15 Minuten so bleibt. Fällt er um mehr als 4 % auf einmal, etwa weil Home Assistant länger aus war,
+  hält 2.0 erst an, wenn er danach noch einmal fällt.
 
 ## Reserve nachführen
 

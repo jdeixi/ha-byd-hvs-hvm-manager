@@ -1274,6 +1274,52 @@ def szenarien():  # noqa: C901, PLR0915
     add("345 ganzer Weg, Sonne lädt wieder bis oben", 60, c_sonne, werte=AN, mod=M, gelernt="", sonne=[[300, 600]], leistung="400", **OBEN)
     add("346 ganzer Weg ohne Leistungs-Sensor", 60, c_sonne, werte=AN, mod=M, gelernt="", sonne=[[420, 720]], **OBEN)
 
+    # ---- 1.78.0 (1.x B-221, B-223): einzelne falsche Werte des Ladestands und Lücken in den Takten ----
+    # Beim Senken gilt ein Wert mehr als 3 % unter dem Ziel erst, wenn er 15 min derselbe ist. Er kommt erst nach dem Start
+    # („ereignisse“) oder steht schon („seit“: Sekunden vor dem Start)
+    def falsch(wert, ab=10, bis=None, danach="71.4"):
+        return [[ab, SOC, wert, None]] + ([[bis, SOC, danach, None]] if bis else [])
+    FEST_AN = dict(merker=such_merker(v=T0S - 900, l=72.0))  # Zellwerte fehlen seit 15 min: das feste Ziel steht an
+    add("350 festes Ziel steht an, 1 min lang 0 %: stellt nichts, danach 70", 2, lambda s: (c_fest(70)(s)[0] and [g[:2] for g in s.gestellt] == [(70.0, 71.4)], f"{s.gestellt} {merker(s)}"),
+        **FEST_AN, **steht("72.0"), ereignisse=falsch("0.0", 10, 70))
+    add("350b … 40 % für 12 min: ebenso", 14, lambda s: (c_fest(70)(s)[0] and [g[0] for g in s.gestellt] == [70.0], f"{s.gestellt} {merker(s)}"),
+        **FEST_AN, **steht("72.0"), ereignisse=falsch("40.0", 10, 730))
+    add("351 sucht, 1 min lang 0 %: kein „kein Fenster gefunden“, sucht weiter", 3, c_m(x=1, l=71.4), merker=such_merker(l=72.0), mod=KEIN, **steht("72.0"),
+        ereignisse=falsch("0.0", 10, 70))
+    add("351b … während die 3 Minuten laufen: Sie beginnen neu, danach gefunden", 6, c_fund(71), merker=such_merker(u=T0S - 60, l=72.0), mod=WEIT, **steht("72.0"),
+        ereignisse=[*falsch("0.0", 10, 70), [250, SOC, "71.2", None]])
+    add("352 ohne Suche, 1 min lang 40 % bei Reserve 70: noch nicht im Fenster", 1, c_nichts, merker=lauf_merker("senken", g=70), ziel="70.0", reserve="70.0", lh=False,
+        soc="74.0", **W, ereignisse=falsch("40.0"))
+    add("353 genau 3 % unter dem Ziel: gilt sofort", 1, c_leer, merker=such_merker(l=65.0), mod=KEIN, **{**steht("65.0"), "ereignisse": falsch("62.0")})
+    add("353b 3,1 % darunter: noch nicht", 1, c_nichts, merker=such_merker(l=65.0), mod=KEIN, **{**steht("65.0"), "ereignisse": falsch("61.9")})
+    add("354 55 % seit 14:59 min: gilt noch nicht", 1, c_nichts, merker=such_merker(l=66.0), mod=KEIN, **{**steht("55.0"), "seit": {SOC: 839}})
+    add("354b seit genau 15 min: gilt, der tiefste Stand springt mit, endet noch nicht", 1, c_m(x=1, l=55.0), merker=such_merker(l=66.0), mod=KEIN,
+        **{**steht("55.0"), "seit": {SOC: 840}})
+    add("354c … und endet im Takt darauf", 2, c_leer, merker=such_merker(l=66.0), mod=KEIN, **{**steht("55.0"), "seit": {SOC: 840}})
+    add("355 im Fenster gilt die Regel nicht: 0 % ändert nichts", 2, c_nichts, merker=lauf_merker("fenster", g=70, f=T0S - 60, c=0), ziel="70.0", soc="70.0",
+        reserve="70.0", lh=False, **W, ereignisse=falsch("0.0"))
+    # Lücke: Der tiefste Stand springt um mehr als 4 % – gehalten wird erst beim nächsten Fallen
+    add("356 genau 4 % tiefer: gefunden bei 72", 1, c_fund(72), merker=such_merker(u=T0S - 600, l=76.0), mod=WEIT, **steht("72.0"))
+    add("356b 4,1 % tiefer: merkt sich nur den Stand", 1, c_m(x=1, u=T0S - 600, l=71.9), merker=such_merker(u=T0S - 600, l=76.0), mod=WEIT, **steht("71.9"))
+    add("356c … steht die Anzeige danach, bleibt es dabei", 5, c_m(x=1, u=T0S - 600, l=71.9), merker=such_merker(u=T0S - 600, l=76.0), mod=WEIT, **steht("71.9"))
+    add("356d … beim nächsten Fallen gefunden", 3, c_fund(71), merker=such_merker(u=T0S - 600, l=76.0), mod=WEIT, **steht("71.9"),
+        ereignisse=[[130, SOC, "71.6", None]])
+    add("357 Sprung ans untere Ende: endet erst im Takt darauf", 1, c_m(x=1, l=65.0), merker=such_merker(l=72.0), mod=KEIN, **steht("65.0"))
+    add("357b … dann „kein Fenster gefunden“", 2, c_leer, merker=such_merker(l=72.0), mod=KEIN, **steht("65.0"))
+    add("358 festes Ziel nach einem Sprung: erst beim nächsten Fallen", 1, c_m(x=1, l=67.0), merker=such_merker(v=T0S - 900, l=75.0), **steht("67.0"))
+    add("358b … dann 66", 3, c_fest(66), merker=such_merker(v=T0S - 900, l=75.0), **steht("67.0"), ereignisse=[[130, SOC, "66.5", None]])
+    # Oberes Ziel im Durchgang gesenkt: Der tiefste Stand läuft auch über „oben − 1“ mit, aber er beginnt dort nicht
+    T76 = dict(eingaben={"top": 76})
+    add("359 oben im Durchgang auf 76, Ladestand 75,5: der tiefste Stand läuft mit", 1, c_m(x=1, l=75.5), merker=such_merker(l=76.2), mod=KEIN, **T76, **steht("75.5"))
+    add("359b … ohne gemerkten Stand nicht", 2, c_nichts, merker=such_merker(l=0), mod=KEIN, **T76, **steht("75.5"))
+    add("359c … Suche ausgeschaltet, die Anzeige steht: Ziel bleibt bei 65", 3, c_nichts, merker=such_merker(l=75.5), mod=KEIN, **T76, **{**steht("75.5"), "werte": '{"a":0}'})
+    # nur beobachtet: Die 15 Minuten gelten nicht, ein Sprung sagt aber nie gleich „kein Fenster“
+    add("360 nur beobachtet, 1 min lang 0 %: kein Eintrag", 4, lambda s: (merker(s).get("o") == 1 and not logs(s), f"{merker(s)} {logs(s)}"), soc="72.0",
+        merker=beob_merker(o=1, u=0, l=72.0), mod=KEIN, ereignisse=falsch("0.0", 10, 70), **BE)
+    add("360b nur beobachtet, Sprung auf 64: Eintrag erst im Takt darauf", 1, c_o(1, l=64.0), soc="64.0", merker=beob_merker(o=1, u=0, l=70.0), mod=KEIN, **BE)
+    add("360c … dann „hätte kein Fenster gefunden“", 2, lambda s: (merker(s).get("o") == 0 and len(logs(s, "hätte bis 65 %", "would have found no window")) == 1,
+        f"{merker(s)} {logs(s)}"), soc="64.0", merker=beob_merker(o=1, u=0, l=70.0), mod=KEIN, **BE)
+
     # Zufallsfolgen (fest vorgegeben): Ladestand, Leistung, Zellwerte und Neustarts durcheinander. Geprüft wird die eine
     # Regel, auf die es ankommt: Über die untere Grenze geht das Ziel nur, wenn die Anzeige gerade so tief ist wie noch nie seit
     # oben, und nie über sie. Bleibt sie stehen, fällt der Sensor dabei auch einmal aus
