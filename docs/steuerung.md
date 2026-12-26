@@ -514,7 +514,8 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Auch das feste Ziel kommt erst,** wenn der angezeigte Ladestand etwa 0,5 % tiefer fällt als bisher in diesem Durchgang.
   Hat die Sonne zwischendurch geladen, hält der Akku darum womöglich tiefer als am „Fenster“.
 - **Einzelne falsche Werte:** Liegt der Ladestand beim Senken plötzlich mehr als 3 % unter dem Ziel, etwa bei 0 %, gilt das
-  erst, wenn sich der Wert 15 Minuten lang nicht ändert.
+  erst, wenn sich der Wert 15 Minuten lang nicht ändert. Stellt das BMS seinen Ladestand wirklich so viel tiefer, kann der
+  Wechselrichter in dieser Zeit aus dem Netz nachladen.
 - **Lücken:** War 2.0 eine Weile aus oder fällt der Ladestand um mehr als 4 % auf einmal, hält die Suche erst an, wenn er danach
   noch einmal fällt. Nur an der unteren Grenze entscheidet sie gleich in der nächsten Minute. War Home Assistant selbst aus
   und zeigt der Sensor danach noch einen alten Wert, kann das Ziel zu hoch liegen. Dann lädt der Wechselrichter womöglich

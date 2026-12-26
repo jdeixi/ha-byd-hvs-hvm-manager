@@ -1100,8 +1100,9 @@ should](control.md#if-the-control-does-not-do-what-it-should).
 - **"Package" button** in the battery card → **Copy for troubleshooting**. The text contains no serial number, addresses
   or names.
 - **Diagnostics:** Devices & services → BYD HVS/HVM Manager → ⋮ → **Download diagnostics**. The battery address and
-  the recipient of the messages are redacted in it, serial numbers and long identifiers of other devices are replaced. Short
-  identifiers in entity IDs may remain: have a quick look at the file before you post it in a forum.
+  the recipient of the messages are redacted in it, serial numbers and most long identifiers of other devices are replaced.
+  Short identifiers and those with few digits may remain in entity IDs: have a quick look at the file before you post it in a
+  forum.
 - Bugs and questions: [issues on GitHub](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues).
 
 ## Remove everything

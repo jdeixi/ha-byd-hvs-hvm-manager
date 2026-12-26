@@ -440,7 +440,7 @@ await nachbau({ soc: 96 });
 let pE = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 260000);
 await sleep(2000);
 check("2.0 neu geladen, BMS wird nicht voll: nach 3 Minuten eine Meldung mit den Werten vom Ende", (await pushes()).length === 1
-  && pE[0].message.startsWith("Beendet bei 97 % (höchste Zelle 3.72 V). Home Assistant oder der BYD HVS/HVM Manager wurde danach neu gestartet")
+  && /^Beendet bei 97(\.0)? % \(höchste Zelle 3\.72 V\)\. Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt/.test(pE[0].message)
   && Date.now() - tE > 150000 && J(await helferWerte()) === ZURUECK && (await zuletztVoll()) === zvE && J(Object.keys(await merker())) === J(["t"]),
   J({ pE, s: Math.round((Date.now() - tE) / 1000), m: await merker() }));
 await ruhe();
@@ -466,7 +466,7 @@ const rsS = Math.round((Date.now() - tE) / 1000);
 check("„Alles zurücksetzen“ wartet nicht auf die Meldung", wartet(e0) && rsEnde?.phase === "fertig" && rsS < 100 && (await pushes()).length === 0,
   J({ e0, rsEnde, rsS, p: await pushes() }));
 pE = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 200000);
-check("… sie kommt danach trotzdem", pE?.length === 1 && pE[0].message.startsWith("Beendet ohne 100 % (Ladestand 97 %, höchste Zelle 3.72 V)"), J(pE));
+check("… sie kommt danach trotzdem", pE?.length === 1 && /^Beendet ohne 100 % \(Ladestand 97(\.0)? %, höchste Zelle 3\.72 V\)/.test(pE[0].message), J(pE));
 await ruhe();
 
 // ---- 7d) Eigener Ladestand des BMS, die Steuerung von 2.0 lädt nach dem des Wechselrichters (Z-173) ----

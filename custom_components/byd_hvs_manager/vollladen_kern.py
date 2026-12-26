@@ -1,7 +1,7 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a4e868f``
-(Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``fdc736f``
+(Paket 1.78.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
 dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt, dann zur Prüfzeit: Stufe
@@ -70,8 +70,8 @@ TEXTE = {
         "ende_voll": "Der Akku ist voll ({soc} %). Der Ladestand des BMS ist jetzt am genauesten.",
         "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n}.",
         "ende_war": "Der Akku war voll. Der Ladestand des BMS ist damit wieder am genauesten.",
-        "ende_offen": "Beendet bei {soc} % (höchste Zelle {v}). Home Assistant oder der BYD HVS/HVM Manager wurde danach neu "
-                      "gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in {n}.",
+        "ende_offen": "Beendet bei {soc} % (höchste Zelle {v}). Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt: Das "
+                      "Warten darauf wurde unterbrochen, etwa durch einen Neustart. Neuer Versuch frühestens in {n}.",
         "ende_rest": " Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
         "t_vorschau": "Akku – Vollladen um {uhr}",
         "vorschau": "Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin "
@@ -113,8 +113,8 @@ TEXTE = {
         "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the "
                       "earliest.",
         "ende_war": "The battery was full. The state of charge of the BMS is therefore at its most accurate again.",
-        "ende_offen": "Ended at {soc} % (highest cell {v}). Home Assistant or BYD HVS/HVM Manager was restarted afterwards, so it "
-                      "is not known whether the BMS still reported 100 %. New attempt in {n} at the earliest.",
+        "ende_offen": "Ended at {soc} % (highest cell {v}). It is not known whether the BMS went on to report 100 %: waiting for it "
+                      "was interrupted, for example by a restart. New attempt in {n} at the earliest.",
         "ende_rest": " Target, power and maximum duration of the battery control are back to what they were.",
         "t_vorschau": "Battery – full charge at {uhr}",
         "vorschau": "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough "
@@ -446,6 +446,10 @@ class Vollladen:
                 yield Warte(lambda: zahl(w.zustand(r.soc), -1) > voll_soc, 180)
                 if rest and zahl(w.zustand(r.soc), -1) < 0:
                     return  # Ladestand noch nicht lesbar: „w“ bleibt stehen, der nächste Takt versucht es wieder
+                # Nur 2.0: Wartet die alte Automation von 1.x selbst (kein Neustart), sieht der Takt von 2.0 ihr „w“ und wartet mit.
+                # Hat sie inzwischen gemeldet, ist „w“ weg und nichts mehr zu sagen (sonst käme die Meldung doppelt)
+                if rest and not re.search(r'"w"\s*:', w.zustand(r.merker) or ""):
+                    return
                 yield Aufruf("input_text.set_value", r.merker, {"value": fertig}, weiter=True)
             erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc
             if erreicht and not (last_ts >= versuch_ts - 60):

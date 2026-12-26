@@ -11,6 +11,7 @@ Meldungen (``notify.<…>``) und Links werden überall ersetzt – auch in Fehle
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any
 
@@ -78,6 +79,13 @@ def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -
         text = re.sub(r"(?<![\w.-])" + re.escape(n) + r"(?::\d+)?(?![\w-])", "<Adresse>", text, flags=re.IGNORECASE)
     text = _PFAD.sub("<Pfad>", text)
     return _SERIE.sub("<Kennung>", _kennungen(text))
+
+
+def _ordner(einstellung: Any) -> tuple[str, ...]:
+    """Der Ordner für die Tageslogs, wie er gespeichert ist und wie ihn die Meldungen nennen (``archiv_core.logs_target``:
+    ohne „/“ am Ende). Sonst bliebe bei einem Ordner mit Leerzeichen ein Teil des Namens stehen."""
+    p = str(einstellung or "").strip()
+    return tuple(dict.fromkeys((p, os.path.abspath(os.path.expanduser(p))))) if p.strip("/") else ()
 
 
 def _tief(o: Any, f: Any) -> Any:
@@ -188,7 +196,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     o = entry.options
     b = pruefung.pruefen(hass)
     stehen = {k: ir.async_get(hass).async_get_issue(DOMAIN, k) for k in pruefung.HINWEISE}
-    weg: list[str] = [str(o.get(CONF_LOGS_DIR) or ""), hass.config.path("")]
+    weg: list[str] = [*_ordner(o.get(CONF_LOGS_DIR)), hass.config.path("")]
     # die Adresse des Akkus (eigene Einstellung, auch eine ungültig gespeicherte) aus Meldungen entfernen
     namen = (adresse.sauber(o.get(CONF_HOST)), adresse.sauber(o.get(CONF_WR_HOST)))  # dazu die des Wechselrichters (Z-069)
     sauber = lambda t: _sauber(t, tuple(weg), namen)  # noqa: E731

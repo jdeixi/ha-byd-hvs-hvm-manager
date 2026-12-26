@@ -82,6 +82,10 @@ doppelt = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id=f"input_number.akku_{k}_ziel", state=w) for k, w in (("a0b1c2d3e4f5", "1"), ("a0b1c2d3e4f6", "2"), ("a0b1c2d3e4f7", "3"))])))
 check("Helfer: gleiche bereinigte ID überschreibt nichts", doppelt == {"input_number.akku_<Kennung>_ziel": "1",
       "input_number.akku_<Kennung>_ziel (2)": "2", "input_number.akku_<Kennung>_ziel (3)": "3"}, repr(doppelt))
+for gespeichert in ("/share/Max Muster/byd/", "/share/Max Muster/byd"):
+    t = D._sauber("Zielordner /share/Max Muster/byd fehlt", (*D._ordner(gespeichert), "/config/"), ())
+    check(f"Ordner der Tageslogs „{gespeichert[-4:]}“ ist ganz weg", t == "Zielordner … fehlt", t)
+check("Ordner: leer, „/“ und nichts ersetzen nichts", (D._ordner(""), D._ordner("/"), D._ordner(None)) == ((), (), ()))
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
 helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),

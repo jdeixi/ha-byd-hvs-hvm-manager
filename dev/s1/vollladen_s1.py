@@ -611,7 +611,7 @@ def szenarien():
                     else "war" if "Der Akku war voll" in m or "The battery was full" in m else "voll")
         return [(x[0], art(x[4]),
                  next((z for z in ("89", "94", "95", "96", "97", "98", "99", "100") if f" {z} %" in x[4].replace("(", " ").replace(
-                     "ohne 100 %", "").replace("reaching 100 %", "").replace("noch 100 %", "").replace("reported 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+                     "ohne 100 %", "").replace("reaching 100 %", "").replace("noch 100 %", "").replace("report 100 %", "").replace("reported 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
 
     def c_ende(*soll, voll=None, frei=10, danach=()):
         """Meldungen ``soll``; „zuletzt voll“ gesetzt zur Sekunde ``voll`` (None = nie); aufgeräumt zur Sekunde ``frei``."""
@@ -750,9 +750,13 @@ def szenarien():
     return R
 
 
-# In 2.0 führt keine Automation das Vollladen – dieselbe Meldung, nur das Wort dafür ist ein anderes
-ERSATZ = (("Home Assistant oder die Automation wurde", "Home Assistant oder der BYD HVS/HVM Manager wurde"),
-          ("Home Assistant or the automation was", "Home Assistant or BYD HVS/HVM Manager was"))
+# In 2.0 führt keine Automation das Vollladen, und unterbrochen wird das Warten dort auch ohne Neustart (alte Automation aus,
+# Stufe gewechselt): ein anderer Satz in derselben Meldung. Sonst muss alles gleich sein
+ERSATZ = (("Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat.",
+           "Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt: Das Warten darauf wurde unterbrochen, etwa durch einen "
+           "Neustart."),
+          ("Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %.",
+           "It is not known whether the BMS went on to report 100 %: waiting for it was interrupted, for example by a restart."))
 
 
 def ersetzt(soll):

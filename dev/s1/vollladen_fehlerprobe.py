@@ -194,10 +194,7 @@ M = [
  ('and not eingriff and modus == AUTOMATIK and not self._an(w, r.halten, "on")', 'and not eingriff and not self._an(w, r.halten, "on")'),
 ]
 
-GLEICHWERTIG = {
-    # Am Ende wird „erreicht“ mit dem Ladestand noch einmal gerechnet, und das Warten ist bei vollem Akku sofort um
-    ('erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc', 'erreicht = last_ts > 0 and last_ts >= versuch_ts - 60'),
-}
+GLEICHWERTIG: set = set()
 
 if __name__ == "__main__":
     sys.exit(0 if probe("vollladen_kern.py", "vollladen_s1.py", M, GLEICHWERTIG) else 1)

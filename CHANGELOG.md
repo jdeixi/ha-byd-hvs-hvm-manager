@@ -34,18 +34,18 @@ Behoben:
   beobachtet. Jetzt steht „(nur beobachtet)“ oder „(2.0 beobachtet)“ dahinter. Auch der alte Wochenbericht von 1.x zählt sie nicht
   mehr als Eingriff.
 - **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus, stand die Nummer als Teil ihrer IDs in der
-  Datei. Jetzt steht dort „<Kennung>“, ebenso bei IDs anderer Geräte mit einer MAC-Adresse oder einer anderen langen Kennung im
-  Namen, auch in Fehlertexten. Kurze Kennungen können stehen bleiben: Sieh die Datei kurz durch, bevor du sie weitergibst.
+  Datei. Jetzt steht dort „`<Kennung>`“, ebenso bei den meisten IDs anderer Geräte mit einer MAC-Adresse oder einer anderen
+  langen Kennung im Namen, auch in Fehlertexten. Kurze Kennungen und solche mit wenigen Ziffern können stehen bleiben: Sieh die
+  Datei kurz durch, bevor du sie weitergibst.
   Zahlen mit vielen Nachkommastellen und die Versionen bleiben lesbar.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
 - **Vollladen** konnte „Beendet ohne 100 %“ melden, obwohl der Akku voll war, etwa wenn die Akku-Steuerung noch als alte
   Automation lief und den Ladestand des Wechselrichters las: Der zeigt die 100 % oft einige Sekunden vor dem BMS. Fehlen dem BMS
   am Ende höchstens 5 %, wartet die Meldung jetzt bis zu 3 Minuten darauf, außer du hast selbst beendet. Das hilft dir auch, wenn
-  du das neue Feld oben ausfüllst. Liest alles denselben Sensor, ändert sich fast nichts.
-- **Vollladen, Neustart am Ende:** Startet Home Assistant neu, während die Meldung noch auf das BMS wartet, ging sie verloren.
-  Jetzt kommt sie danach. Weiß 2.0 dann nicht, ob das BMS noch 100 % gemeldet hat, steht das in der Meldung. „Alles zurücksetzen“
-  wartet auf diese Meldung nicht mehr.
+  du das neue Feld oben ausfüllst. Liest alles denselben Sensor, ändert sich fast nichts. Startet Home Assistant in diesen
+  3 Minuten neu, kommt die Meldung danach. Weiß 2.0 dann nicht, ob das BMS noch 100 % gemeldet hat, steht das darin. „Alles
+  zurücksetzen“ wartet nicht auf sie.
 - **Ausgleichs-Halten, „Ziel selbst suchen“:** War 2.0 zwischendurch eine Weile aus, konnte das Ziel über dem echten
   Ladestand liegen, und ein einzelner falscher Messwert, etwa 0 %, konnte das Ziel verstellen oder den Durchgang beenden.
   Die Anleitung sagt jetzt auch, wie viel tiefer die Suche bei einem langen Abfrageintervall anhält.
