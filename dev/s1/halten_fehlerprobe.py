@@ -3,7 +3,7 @@
   python3 dev/s1/halten_fehlerprobe.py [ab [bis]]     (mit Nummern: nur diese Änderungen, z. B. „137“ oder „0 70“)
 
 Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
-Stand 26.12. (1.x ae5f238, Paket 1.78.1): 162 von 166 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``).
+Stand 26.12. (1.x ae5f238, Paket 1.78.1): 166 von 170 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``).
 """
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -247,6 +247,12 @@ M = [
  ('if w.zustand(r.steuermodus) == e.opt_sperren or (w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK):', 'if True:'),
  ('        if self._geloest(w):\n', '        if True:\n'),
  ('        if self._geloest(w):\n', '        if w.zustand(r.steuermodus) != e.opt_sperren:\n'),
+ # beim Gegenlesen aufgefallen (n55–n60)
+ ('if "e" in werte:', 'if werte.get("e"):'),
+ ('            elif not sperre:\n                hindernis = "h_alt"\n            elif e.opt_sperren not in (w.attribut(r.steuermodus, "options") or []):\n                hindernis = "h_option"',
+  '            elif e.opt_sperren not in (w.attribut(r.steuermodus, "options") or []):\n                hindernis = "h_option"\n            elif not sperre:\n                hindernis = "h_alt"'),
+ ('w.zustand(r.halten) == "on" and r.steuermodus not in ("", None) and self._an(w, r.merker)', 'w.zustand(r.halten) == "on" and self._an(w, r.merker)'),
+ ('sperre and s.vorher < 5 and not s.ladesperre_an)', 'sperre and zahl(w.zustand(r.vorher), 0) < 5 and not s.ladesperre_an)'),
 ]
 
 

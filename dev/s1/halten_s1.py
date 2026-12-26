@@ -1278,6 +1278,33 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
     add("n54 Einmal-Sperre: Lösen scheitert, der nächste Lauf sperrt wieder – ohne Lösen dazwischen", 40, n54, soc=100, ziel=100, werte="",
         eingaben=AUSFALL, modbus_verloren=[(at(18), at(25))], user_events=start_einmal(20) + start_einmal(240, t=at(24, 5)))
 
+    # Lücken, die beim Gegenlesen auffielen (26.12.): leere „e“, Reihenfolge der Hindernisse, Änderungen während des Lösens
+    for wort in ("null", '""', "false"):
+        add(f"n55 Einmal-Sperre: „e“ ist {wort} – verbraucht, Reserve", 5, e3(95, '{"t":5}'), soc=100, ziel=100, werte=f'{{"e":{wort},"t":5}}',
+            eingaben=AUSFALL, user_events=start_halten())
+    haengt = [(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 40), STM, BLOCK, None)]
+    add("n56 Alte Sperre hängt, und die Option fehlt: gemeldet wird die alte Sperre", 4, n_nicht("vom letzten Lauf ist noch nicht gelöst", "of the last run is not released yet"),
+        **spaet, optionen=["auto", "charge_from_grid"], modbus_verloren=[(at(0, 40), at(4))], user_events=haengt + [(at(1), HOLD, "on", U)])
+    add("n57 Alte Sperre: Steuermodus nicht mehr eingetragen – startet nicht", 4, n_nicht("nicht eingetragen", "is not set"), **spaet, storage="",
+        user_events=[*haengt[:2], (at(1), HOLD, "on", U)])
+
+    def n58(reserve, werte):  # während des Lösens geändert: gilt erst ab dem nächsten Lauf, geht aber nicht verloren
+        def c(s):
+            return n_reserve(2, reserve)(s)[0] and s.st[WERTE] == werte, f"Feineinstellungen {s.st[WERTE]!r}, {n_reserve(2, reserve)(s)[1]}"
+        return c
+    stumm = {**spaet, "werte": "", "soc": 62, "ziel": 60, "modbus_tot": [(at(0, 50), at(1, 30))]}
+    for was, neu in (("„Höchste Notstromreserve“", '{"o":55}'), ("„Halten über Entladesperre“", '{"s":1}')):
+        add(f"n58 Alte Sperre: {was} ändert sich während des Lösens", 5, n58("60", neu), **stumm,
+            user_events=haengt + [(at(1), HOLD, "on", U), (at(1, 10), WERTE, neu, U)])
+    add("n59 Alte Sperre: Ladesperre geht während des Lösens an", 5, n_reserve(2, "60"), **stumm,
+        user_events=haengt + [(at(1), HOLD, "on", U), (at(1, 10), W.LADESPERRE, "on", U)])
+
+    def n60(s):  # wie 1.x: Beim Auslösen war die alte Reserve noch gemerkt, darum gilt die Sperre nicht – die Meldung nennt die Notstromreserve
+        return (not s.errors and not fehler(s) and s.st[HOLD] == "on" and s.st[WERTE] == "{}" and not s.lh_modbus and s.st[RES] == "95"), \
+            f"gesperrt {len(schrieb(s, BLOCK))}×, Merker {s.st[MARKER]}, Reserve {s.st[RES]} %, vorher {s.st[VORHER]}, Meldungen {[(a, m[:60]) for _, a, m in s.notes]}"
+    add("n60 Einmal-Sperre: Start, während der Lauf davor noch die Reserve zurückstellt – über die Reserve", 20, n60, soc=100, ziel=95, werte="", eingaben=AUSFALL, web_dauer=5,
+        user_events=start_halten(240) + [(at(10), HOLD, "off", U), (at(10, 1), ZIEL, "100.0", U)] + start_einmal(240, t=at(10, 2)))
+
 
 # ---- Ablauf, Einfrieren, Vergleich ----
 
@@ -1314,7 +1341,7 @@ def bewerten(sz, w, kern=False):
     ok, msg = (sz["kern"] if kern and sz["kern"] else sz["check"])(w)
     kw = sz["welt"]
     gewollt = (kw.get("eingaben") or {}).get("hold_block") or '"s": 1' in (kw.get("werte") or "") or kw.get("merker") == "on" \
-        or any(e == WERTE for _, e, _, _ in kw.get("user_events") or ())
+        or any(e == WERTE or (e == MARKER and v == "on") for _, e, v, _ in kw.get("user_events") or ())
     if w.lh_modbus and not gewollt:
         ok, msg = False, msg + " – SCHREIBT IN DIE AUSWAHL, obwohl „Halten über Entladesperre“ aus ist"
     return bool(ok), msg
