@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Helfer und Sensoren",
             "data": {
+              "vl_soc": "Ladestand des BMS (%)",
               "vl_zelle_max": "Höchste Zellspannung",
               "vl_stufe": "Schalter in der Karte (Helfer)",
               "vl_tage": "Helfer „spätestens alle … Tage voll“",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Helfer „aussetzen bis“"
             },
             "data_description": {
+              "vl_soc": "Ob der Akku ganz voll ist, weiß nur das BMS. Steht in der Akku-Steuerung der Ladestand des Wechselrichters, trag hier den von byd_hvs ein. Leer = der aus der Akku-Steuerung.",
               "vl_stufe": "Hier schaltest du im Alltag: Aus / Erinnern / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "vl_zuletzt": "Schreibt das Vollladen, wenn der Akku voll ist.",
               "vl_merker": "Interner Speicher: merkt sich Ziel, Leistung, Dauer und den letzten Versuch. Leer = der Helfer, den die Karte anlegt.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Leer = die der Entlade-Bremse (sonst die Kennzahl „Tiefste Zellspannung“).",
               "ag_zelle_max": "Leer = die der Lade-Bremse (sonst die Kennzahl „Höchste Zellspannung“).",
               "ag_spreizung": "Leer = die Kennzahl „Zellen-Spreizung“.",
-              "ag_soc": "Leer = der aus der Akku-Steuerung.",
+              "ag_soc": "Leer = der aus der Akku-Steuerung. Es muss derselbe sein, sonst kann der Durchgang abbrechen, kurz aus dem Netz laden oder das Fenster nie prüfen.",
               "ag_reserve": "Nur gelesen. Leer = die von Laden & Halten.",
               "ag_stufe": "Hier schaltest du im Alltag: Aus / Beobachten / Aktiv. Leer = der Helfer, den die Karte anlegt.",
               "ag_merker": "Interner Speicher: merkt sich den Durchgang und das Ziel von vorher. Leer = der Helfer, den die Karte anlegt.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Ausgleichs-Halten: Ziel-Ladestand bleibt verstellt",
       "description": "Ein Durchgang des Ausgleichs-Haltens läuft noch, aber es steht nicht auf „Aktiv“. Niemand führt ihn darum zu Ende und stellt das Ziel zurück.\n\n**So geht es:** Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → **Ausgleichs-Halten** auf „Aktiv“ stellen. Oder stelle das Ziel in der Karte selbst zurück.\n\nDieser Hinweis verschwindet von selbst."
+    },
+    "ausgleich_sensor": {
+      "title": "Ausgleichs-Halten: zwei verschiedene Ladestand-Sensoren",
+      "description": "„Ziel selbst suchen“ ist an. Das Ausgleichs-Halten liest aber einen anderen Ladestand ({ausgleich_soc}) als die Akku-Steuerung ({steuer_soc}). Zeigen die beiden Verschiedenes, kann das gefundene Ziel über dem Ladestand der Steuerung liegen: Der Akku lädt dann kurz aus dem Netz, und der Durchgang bricht ab.\n\n**So geht es:** Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → **Ausgleichs-Halten** öffnen und das Feld „Ladestand (%)“ leeren. Dann gilt der Sensor der Akku-Steuerung.\n\nDieser Hinweis verschwindet von selbst."
     },
     "knoepfe_doppelt": {
       "title": "Alte Automation „Akku – Knöpfe in Meldungen“ läuft noch",

@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Pomocnicy i czujniki",
             "data": {
+              "vl_soc": "Stan naładowania z BMS (%)",
               "vl_zelle_max": "Najwyższe napięcie ogniwa",
               "vl_stufe": "Przełącznik w karcie (pomocnik)",
               "vl_tage": "Pomocnik „pełna co najmniej raz na … dni”",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Pomocnik „pomiń do”"
             },
             "data_description": {
+              "vl_soc": "Tylko BMS wie, czy bateria jest całkiem pełna. Jeśli sterowanie baterią korzysta ze stanu naładowania falownika, wpisz tutaj ten z byd_hvs. Puste = czujnik ze sterowania baterią.",
               "vl_stufe": "Tutaj przełączasz na co dzień: Wyłączony / Przypominaj / Aktywny. Puste = pomocnik, którego tworzy karta.",
               "vl_zuletzt": "Datę zapisuje funkcja pełnego ładowania, gdy bateria jest pełna.",
               "vl_merker": "Pamięć wewnętrzna: zapamiętuje cel, moc, czas trwania i ostatnią próbę. Puste = pomocnik, którego tworzy karta.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Puste = encja z hamulca rozładowania (a jeśli jej brak, wskaźnik „Najniższe napięcie ogniwa”).",
               "ag_zelle_max": "Puste = encja z hamulca ładowania (a jeśli jej brak, wskaźnik „Najwyższe napięcie ogniwa”).",
               "ag_spreizung": "Puste = wskaźnik „Rozrzut ogniw”.",
-              "ag_soc": "Puste = czujnik ze sterowania baterią.",
+              "ag_soc": "Puste = czujnik ze sterowania baterią. Musi to być ten sam, inaczej przebieg może się przerwać, na krótko ładować z sieci albo nigdy nie sprawdzić okna.",
               "ag_reserve": "Tylko do odczytu. Puste = encja z „Naładuj i utrzymaj”.",
               "ag_stufe": "Tutaj przełączasz na co dzień: Wyłączony / Obserwuj / Aktywny. Puste = pomocnik, którego tworzy karta.",
               "ag_merker": "Pamięć wewnętrzna: zapamiętuje przebieg i poprzedni cel. Puste = pomocnik, którego tworzy karta.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Utrzymanie do wyrównania: docelowy SOC pozostaje zmieniony",
       "description": "Przebieg utrzymania do wyrównania jeszcze trwa, ale funkcja nie jest ustawiona na „Aktywny”. Dlatego nic nie doprowadzi go do końca i nie przywróci celu.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → **Utrzymanie do wyrównania**: ustaw poziom „Aktywny”. Albo przywróć cel ręcznie w karcie.\n\nTen komunikat zniknie sam."
+    },
+    "ausgleich_sensor": {
+      "title": "Utrzymanie do wyrównania: dwa różne czujniki stanu naładowania",
+      "description": "„Automatyczne szukanie celu” jest włączone. Utrzymanie do wyrównania odczytuje jednak inny stan naładowania ({ausgleich_soc}) niż sterowanie baterią ({steuer_soc}). Jeśli oba pokazują różne wartości, znaleziony cel może leżeć powyżej stanu naładowania, z którego korzysta sterowanie baterią: bateria ładuje się wtedy na krótko z sieci, a przebieg się przerywa.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → otwórz **Utrzymanie do wyrównania** i wyczyść pole „Stan naładowania (%)”. Wtedy obowiązuje czujnik ze sterowania baterią.\n\nTen komunikat zniknie sam."
     },
     "knoepfe_doppelt": {
       "title": "Stara automatyzacja „Battery – buttons in notifications” nadal działa",

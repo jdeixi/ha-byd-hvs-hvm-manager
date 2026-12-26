@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Helper e sensori",
             "data": {
+              "vl_soc": "Stato di carica del BMS (%)",
               "vl_zelle_max": "Tensione di cella più alta",
               "vl_stufe": "Interruttore nella scheda (helper)",
               "vl_tage": "Helper «piena al più tardi ogni … giorni»",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Helper «sospendi fino a»"
             },
             "data_description": {
+              "vl_soc": "Solo il BMS sa se la batteria è del tutto piena. Se il controllo batteria usa lo stato di carica dell’inverter, inserisci qui quello di byd_hvs. Vuoto = quello del controllo batteria.",
               "vl_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Ricorda / Attivo. Vuoto = l’helper creato dalla scheda.",
               "vl_zuletzt": "Lo scrive la funzione «Carica completa» quando la batteria è piena.",
               "vl_merker": "Memoria interna: ricorda obiettivo, potenza, durata e l’ultimo tentativo. Vuoto = l’helper creato dalla scheda.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Vuoto = quella del freno di scarica (altrimenti l’indicatore «Tensione di cella più bassa»).",
               "ag_zelle_max": "Vuoto = quella del freno di carica (altrimenti l’indicatore «Tensione di cella più alta»).",
               "ag_spreizung": "Vuoto = l’indicatore «Scarto tra celle».",
-              "ag_soc": "Vuoto = quello del controllo batteria.",
+              "ag_soc": "Vuoto = quello del controllo batteria. Deve essere lo stesso, altrimenti il passaggio può interrompersi, caricare brevemente dalla rete o non controllare mai la finestra.",
               "ag_reserve": "Solo lettura. Vuoto = quella di «Carica e mantieni».",
               "ag_stufe": "Questo è l’interruttore per l’uso quotidiano: Spento / Osserva / Attivo. Vuoto = l’helper creato dalla scheda.",
               "ag_merker": "Memoria interna: ricorda il passaggio e l’obiettivo di prima. Vuoto = l’helper creato dalla scheda.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Mantenimento per bilanciamento: il SOC obiettivo resta modificato",
       "description": "Un passaggio del mantenimento per bilanciamento è ancora in corso, ma la funzione non è impostata su «Attivo». Perciò nessuno lo porta a termine né ripristina l’obiettivo.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Mantenimento per bilanciamento** su «Attivo». Oppure ripristina a mano l’obiettivo nella scheda.\n\nQuesto avviso scompare da solo."
+    },
+    "ausgleich_sensor": {
+      "title": "Mantenimento per bilanciamento: due sensori diversi per lo stato di carica",
+      "description": "«Ricerca automatica dell’obiettivo» è attiva. Il mantenimento per bilanciamento legge però uno stato di carica diverso ({ausgleich_soc}) da quello del controllo batteria ({steuer_soc}). Se i due mostrano valori diversi, l’obiettivo trovato può stare sopra lo stato di carica del controllo batteria: la batteria allora carica brevemente dalla rete e il passaggio si interrompe.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri **Mantenimento per bilanciamento** e svuota il campo «Stato di carica (%)». Allora vale il sensore del controllo batteria.\n\nQuesto avviso scompare da solo."
     },
     "knoepfe_doppelt": {
       "title": "La vecchia automazione «Battery – buttons in notifications» è ancora attiva",

@@ -18,6 +18,8 @@ Gegen Fehlalarm:
   Automation derselben Art ist an. Geprüft auch gleich nach jedem Ein- oder Ausschalten einer Automation.
 - „Kopf-Sensoren deaktiviert“ (ab 1.0.1): „Modules“, „Module Cell Count“ oder bei mehreren Türmen „Towers“ von
   byd_hvs ist deaktiviert und keiner mit derselben Kennung lebt; nur wenn byd_hvs lebt und Modul-Sensoren da sind.
+- „Zwei verschiedene Ladestand-Sensoren“ (ab 2.0.0b22): „Ziel selbst suchen“ ist an, und das Ausgleichs-Halten liest einen
+  anderen Ladestand als die Akku-Steuerung.
 
 „Ignorieren“ bleibt: Home Assistant vergisst es, sobald ein Hinweis gelöscht wird. Beim bloßen Neuladen der Integration
 (z. B. nach „Konfigurieren“) bleiben die Hinweise deshalb stehen; entfernt werden sie, wenn die Ursache weg ist oder die
@@ -155,6 +157,7 @@ class Hinweise:
                                               "winter_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.winter_doppelt),
                                               # ab 2.0, Baustein 5
                                               "kalib_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kalib_doppelt),
+                                              "ausgleich_soc": _link(b.ausgleich_sensor[:1]), "steuer_soc": _link(b.ausgleich_sensor[1:]),
                                               "ausgleich_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.ausgleich_doppelt),
                                               "knoepfe_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.knoepfe_doppelt),
                                               "woche_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.woche_doppelt),
@@ -184,6 +187,11 @@ class Hinweise:
             alle_entfernen(self.hass)
         self.aktiv.clear()
         self._gesehen = set()
+
+
+def _link(ids: tuple[str, ...]) -> str:
+    """Je Entität ein Link, der die Liste der Entitäten gefiltert öffnet."""
+    return ", ".join(f"[{e}](/config/entities?search={e})" for e in ids)
 
 
 @callback

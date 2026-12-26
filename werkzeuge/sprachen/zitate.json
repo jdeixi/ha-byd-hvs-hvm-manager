@@ -152,6 +152,7 @@
   },
   "Ladesperre beim Halten": "dialog:options/step/laden_halten/sections/ladesperre/name",
   "Ladestand": "dialog:options/step/reserve/sections/entitaeten/data/rn_soc",
+  "Ladestand (%)": "dialog:options/step/ausgleich/sections/entitaeten/data/ag_soc",
   "Lastspitzen": "dialog:options/step/lastspitzen/title",
   "leer": "frei",
   "Leistung je Turm": "dialog:options/step/netzladen_sanft/sections/einstellungen/data/ns_je_turm",
@@ -291,6 +292,10 @@
   },
   "Zellen-Spreizung": "dialog:entity/sensor/zellen_spreizung/name",
   "Zellwarnung": "dialog:options/step/warnungen/data/zellwarnung_stufe",
+  "Ziel selbst suchen": {
+   "quelle": "dialog:options/step/ausgleich/sections/suche/data/ag_suche",
+   "bis": " ("
+  },
   "Ziel-Ladestand": "1x:akku-steuerung-card:sl.target",
   "zuerst in der Karte": "frei",
   "Zustand": "frei",

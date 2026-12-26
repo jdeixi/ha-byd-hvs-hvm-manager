@@ -358,8 +358,10 @@ oft wochenlang nicht.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
   Beim ersten Mal dabei sein.
 - Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
-- **Am Ende** zeigt der Wechselrichter die 100 % oft einige Sekunden vor dem BMS. Fehlen dem BMS noch höchstens 5 %, wartet
-  die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort.
+- **Am Ende** kommt eine Meldung, ob der Akku voll wurde. Ob er es ist, weiß nur das BMS. Steht in der Akku-Steuerung der
+  Ladestand des Wechselrichters, trag im Dialog „Vollladen“ unter **Ladestand des BMS (%)** den von byd_hvs ein: Der
+  Wechselrichter zeigt die 100 % oft einige Sekunden früher. Fehlen dem BMS am Ende noch höchstens 5 %, wartet die Meldung
+  bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin ist die vom Ende des Ladens.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
@@ -489,23 +491,32 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 
 - **Nicht belegt:** Wie viel mehr das bringt als ein festes Ziel, ist nur gerechnet. 15 mV und 3 Minuten stammen aus den
   Aufzeichnungen einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet die Suche nichts.
-- **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Akku-Steuerung, Laden & Halten und
-  Ausgleichs-Halten müssen denselben Ladestand-Sensor benutzen. Lässt du die Felder in den Dialogen leer, ist das so.
+- **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Das Ausgleichs-Halten muss denselben
+  Ladestand-Sensor benutzen wie die Akku-Steuerung. Trägst du im Dialog nichts anderes ein, ist das so. Sind es zwei
+  verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht
-  an: Ein Ziel über dem echten Stand würde den Akku aus dem Netz laden. Kommt der Ladestand nur in ganzen Prozent, hält sie
-  darum im Modell meist 1 %, höchstens 2 % tiefer an, bei einer Abfrage nur alle 10 Minuten bis zu 4 %. Läuft die Anzeige
-  dem Akku ständig hinterher, erkennt die Suche das nicht. Fragt der Wechselrichter dasselbe BMS, sieht er denselben Wert
-  und lädt trotzdem nicht nach.
+  an: Ein Ziel über dem echten Stand könnte den Akku aus dem Netz laden. Kommt der Ladestand nur in ganzen Prozent, hält sie
+  darum im Modell bis 1 % tiefer an.
+- **Lass das Abfrageintervall bei 30 s.** Kommen die Werte nur alle 10 Minuten, hält die Suche umso tiefer an, je mehr das Haus
+  braucht: im Modell (12,8 kWh) bei 400 W um 1 bis 2 %, bei 1 kW um 1 bis 3 %, bei 2 kW um 2 bis 4 %, bei 3 kW um 3 bis 7 %.
+  Darüber hält sie oft, ab etwa 4 kW immer erst an der unteren Grenze (65 %). Bei einem kleineren Akku ist das schon bei
+  weniger Verbrauch so.
+- **Läuft die Anzeige dem Akku hinterher,** erkennt die Suche das nicht. Hinkt schon der Wert des BMS nach, rechnet in der Regel
+  auch der Wechselrichter damit und lädt nicht nach. Hinkt er nur in Home Assistant nach, etwa ein geglätteter Sensor, liegt
+  das Ziel über dem echten Stand, und der Wechselrichter kann nachladen. Nimm dafür also keinen geglätteten Sensor.
 - **Zellwerte 10 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
   das „Fenster“, aber nie mehr als der angezeigte Ladestand. Als nicht lesbar gelten sie auch, wenn sie sich in einem Turm
   30 Minuten lang nicht ändern. Schaltest du die Suche mitten im Durchgang aus, gilt immer das „Fenster“.
 - **Auch das feste Ziel kommt erst,** wenn der angezeigte Ladestand etwa 0,5 % tiefer fällt als bisher in diesem Durchgang.
   Hat die Sonne zwischendurch geladen, hält der Akku darum womöglich tiefer als am „Fenster“.
-- **Einzelne falsche Werte und Lücken:** Liegt der Ladestand beim Senken plötzlich mehr als 3 % unter dem Ziel, etwa bei 0 %,
-  gilt das erst, wenn er 15 Minuten so bleibt. Fällt er um mehr als 4 % auf einmal, etwa weil Home Assistant länger aus war,
-  hält 2.0 erst an, wenn er danach noch einmal fällt.
+- **Einzelne falsche Werte:** Liegt der Ladestand beim Senken plötzlich mehr als 3 % unter dem Ziel, etwa bei 0 %, gilt das
+  erst, wenn sich der Wert 15 Minuten lang nicht ändert.
+- **Lücken:** War 2.0 eine Weile aus oder fällt der Ladestand um mehr als 4 % auf einmal, hält die Suche erst an, wenn er danach
+  noch einmal fällt. Nur an der unteren Grenze entscheidet sie gleich in der nächsten Minute. War Home Assistant selbst aus
+  und zeigt der Sensor danach noch einen alten Wert, kann das Ziel zu hoch liegen. Dann lädt der Wechselrichter womöglich
+  kurz aus dem Netz.
 
 ## Reserve nachführen
 

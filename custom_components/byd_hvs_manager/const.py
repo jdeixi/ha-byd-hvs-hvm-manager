@@ -287,13 +287,15 @@ ENTLADE_BREMSE_BP_EINGABEN = {"cell_min_entity": "eb_zelle_min", "power_entity":
 
 # Vollladen-Wächter (2.0, Baustein 2 – vollladen.py, vollladen_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
 # „Vollladen“. Der Helfer „Stufe Vollladen“ von 1.x bleibt eine Rolle (die Karte schaltet ihn). Gemeinsam mit der
-# Steuerung: Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Ladestand, Schalter „Laden & Halten“. Die Meldung geht wie die der
-# Steuerung (Option steuerung_ziel).
+# Steuerung: Akku-Modus, Ziel, Ladeleistung, Höchstdauer, Schalter „Laden & Halten“. Der Ladestand ist eine eigene Rolle
+# (Z-173): Ob der Akku voll ist, weiß nur das BMS; die Steuerung darf auch nach dem Wechselrichter laden. Leer = der der
+# Steuerung (vollladen.vorgabe_eigen). Die Meldung geht wie die der Steuerung (Option steuerung_ziel).
 CONF_VOLLLADEN_STUFE = "vollladen_stufe"
 VOLLLADEN_GEMEINSAM = {"st_modus": "modus", "st_ziel": "ziel", "st_leistung": "leistung", "st_dauer": "dauer",
-                       "st_soc": "soc", "st_halten": "halten"}
-VOLLLADEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_leistung", "st_dauer", "st_soc")
-VOLLLADEN_ROLLEN = {  # Option → (Feld in vollladen_kern.VollladenRollen, Vorgabe, Pflicht)
+                       "st_halten": "halten"}
+VOLLLADEN_PFLICHT_GEMEINSAM = ("st_modus", "st_ziel", "st_leistung", "st_dauer")
+VOLLLADEN_ROLLEN = {  # Option → (Feld in vollladen_kern.VollladenRollen, Vorgabe, Pflicht); Vorgabe None: siehe oben
+    "vl_soc": ("soc", None, True),
     "vl_zelle_max": ("zelle_max", KENNZAHL_IDS["hoechste_zellspannung"], True),
     "vl_stufe": ("stufe", "input_select.akku_vollladen", True),
     "vl_tage": ("tage", "input_number.akku_vollladen_tage", True),
@@ -311,7 +313,7 @@ VOLLLADEN_EINSTELLUNGEN = {  # Option → (Feld in vollladen_kern.VollladenEinst
 }
 CONF_VOLLLADEN_PRUEFZEIT, VOLLLADEN_PRUEFZEIT = "vl_pruefzeit", "01:00:00"
 # Eingaben des Blueprints fronius_akku_vollladen (1.x) → Option (nur die eigenen; Meldung und Link nicht)
-VOLLLADEN_BP_EINGABEN = {"cell_max_entity": "vl_zelle_max", "stage_entity": "vl_stufe", "days_entity": "vl_tage",
+VOLLLADEN_BP_EINGABEN = {"soc_entity": "vl_soc", "cell_max_entity": "vl_zelle_max", "stage_entity": "vl_stufe", "days_entity": "vl_tage",
                          "last_entity": "vl_zuletzt", "marker_entity": "vl_eingriff", "memo_entity": "vl_merker",
                          "gentle_entity": "vl_sanft", "values_entity": "vl_werte", "skip_entity": "vl_aussetzen",
                          "full_soc": "vl_voll_soc", "capacity_kwh": "vl_kapazitaet", "check_time": "vl_pruefzeit",
@@ -616,6 +618,10 @@ WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE = "wb_uhrzeit", "09:00:00"
 WOCHE_BP_EINGABEN = {"memo_entity": "wb_merker", "stage_entities": "wb_stufen", "calibration_entity": "wb_kal",
                      "pv_entities": "wb_pv", "price_entities": "wb_preis", "capacity_kwh": "wb_kapazitaet",
                      "report_day": "wb_tag", "report_time": "wb_uhrzeit"}
+
+# Eigene Ladestand-Rollen, die leer den der Steuerung (st_soc) nehmen. Ihre Dialoge speichern sie nur, wenn sie davon
+# abweichen: So folgen sie, wenn man dort später einen anderen Sensor wählt.
+SOC_WIE_STEUERUNG = ("vl_soc", "ag_soc")
 
 # Alle Rollen-Tabellen (Option → (Feld, Vorgabe, Pflicht)) – für das Feld „ids“ im Abo funktionen (befehle.py,
 # funktionen_kern.ids; Z-049 / 1.x B-072 Teil 2). Eine neue *_ROLLEN-Tabelle gehört hier hinein (Test prüft das).

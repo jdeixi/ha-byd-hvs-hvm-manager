@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Entrées et capteurs",
             "data": {
+              "vl_soc": "État de charge du BMS (%)",
               "vl_zelle_max": "Tension de cellule la plus haute",
               "vl_stufe": "Interrupteur dans la carte (entrée)",
               "vl_tage": "Entrée « pleine au plus tard tous les … jours »",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Entrée « suspendre jusqu’à »"
             },
             "data_description": {
+              "vl_soc": "Seul le BMS sait si la batterie est entièrement pleine. Si le pilotage batterie utilise l’état de charge de l’onduleur, indiquez ici celui de byd_hvs. Vide = celui du pilotage batterie.",
               "vl_stufe": "Votre interrupteur au quotidien : Désactivé / Rappeler / Actif. Vide = l’entrée créée par la carte.",
               "vl_zuletzt": "Écrite par la charge complète quand la batterie est pleine.",
               "vl_merker": "Mémoire interne : retient la cible, la puissance, la durée et le dernier essai. Vide = l’entrée créée par la carte.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Vide = celle du frein de décharge (sinon l’indicateur « Tension de cellule la plus basse »).",
               "ag_zelle_max": "Vide = celle du frein de charge (sinon l’indicateur « Tension de cellule la plus haute »).",
               "ag_spreizung": "Vide = l’indicateur « Écart entre cellules ».",
-              "ag_soc": "Vide = celui du pilotage batterie.",
+              "ag_soc": "Vide = celui du pilotage batterie. Ce doit être le même, sinon le passage peut s’interrompre, charger brièvement depuis le réseau ou ne jamais vérifier la fenêtre.",
               "ag_reserve": "Lecture seule. Vide = celle de « Charger et maintenir ».",
               "ag_stufe": "Votre interrupteur au quotidien : Désactivé / Observation / Actif. Vide = l’entrée créée par la carte.",
               "ag_merker": "Mémoire interne : retient le passage et la cible d’avant. Vide = l’entrée créée par la carte.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Maintien d’équilibrage : le SOC cible reste modifié",
       "description": "Un passage du maintien d’équilibrage est encore en cours, mais la fonction n’est pas sur « Actif ». Rien ne le mène donc à son terme et rien ne rétablit la cible.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → régler **Maintien d’équilibrage** sur « Actif ». Ou rétablissez vous-même la cible dans la carte.\n\nCet avis disparaît de lui-même."
+    },
+    "ausgleich_sensor": {
+      "title": "Maintien d’équilibrage : deux capteurs d’état de charge différents",
+      "description": "« Chercher la cible automatiquement » est activé. Mais le maintien d’équilibrage lit un autre état de charge ({ausgleich_soc}) que le pilotage batterie ({steuer_soc}). Si les deux affichent des valeurs différentes, la cible trouvée peut dépasser l’état de charge du pilotage batterie : la batterie charge alors brièvement depuis le réseau et le passage s’interrompt.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → ouvrir **Maintien d’équilibrage** et vider le champ « État de charge (%) ». Le capteur du pilotage batterie s’applique alors.\n\nCet avis disparaît de lui-même."
     },
     "knoepfe_doppelt": {
       "title": "L’ancienne automatisation « Battery – buttons in notifications » est encore en marche",

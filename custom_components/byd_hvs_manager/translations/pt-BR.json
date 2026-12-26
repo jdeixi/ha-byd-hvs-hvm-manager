@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Auxiliares e sensores",
             "data": {
+              "vl_soc": "Estado de carga do BMS (%)",
               "vl_zelle_max": "Tensão de célula mais alta",
               "vl_stufe": "Interruptor no cartão (auxiliar)",
               "vl_tage": "Auxiliar «cheia pelo menos uma vez a cada … dias»",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Auxiliar «suspender até»"
             },
             "data_description": {
+              "vl_soc": "Só o BMS sabe se a bateria está completamente cheia. Se a gestão da bateria usar o estado de carga do inversor, indique aqui o do byd_hvs. Vazio = o da gestão da bateria.",
               "vl_stufe": "É aqui que muda o nível no dia a dia: Desligado / Lembrar / Ativo. Vazio = o auxiliar criado pelo cartão.",
               "vl_zuletzt": "Escrito pela carga completa quando a bateria está cheia.",
               "vl_merker": "Memória interna: guarda o alvo, a potência, a duração e a última tentativa. Vazio = o auxiliar criado pelo cartão.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Vazio = a do travão de descarga (senão, o indicador «Tensão de célula mais baixa»).",
               "ag_zelle_max": "Vazio = a do travão de carga (senão, o indicador «Tensão de célula mais alta»).",
               "ag_spreizung": "Vazio = o indicador «Dispersão das células».",
-              "ag_soc": "Vazio = o da gestão da bateria.",
+              "ag_soc": "Vazio = o da gestão da bateria. Tem de ser o mesmo; caso contrário, a passagem pode ser interrompida, carregar brevemente da rede ou nunca verificar a janela.",
               "ag_reserve": "Só é lida. Vazio = a de «Carregar e manter».",
               "ag_stufe": "É aqui que muda o nível no dia a dia: Desligado / Observar / Ativo. Vazio = o auxiliar criado pelo cartão.",
               "ag_merker": "Memória interna: guarda a passagem e o alvo anterior. Vazio = o auxiliar criado pelo cartão.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Manter para equilibrar: o SOC alvo continua alterado",
       "description": "Uma passagem de «Manter para equilibrar» ainda está em curso, mas a função não está em «Ativo». Por isso, ninguém a leva até ao fim nem repõe o alvo.\n\n**Como resolver:** Configuração → Dispositivos & serviços → BYD HVS/HVM Manager → Configurar → colocar **Manter para equilibrar** em «Ativo». Ou reponha o alvo à mão no cartão.\n\nEste aviso desaparece sozinho."
+    },
+    "ausgleich_sensor": {
+      "title": "Manter para equilibrar: dois sensores diferentes do estado de carga",
+      "description": "«Procurar o alvo automaticamente» está ligado. Mas «Manter para equilibrar» lê um estado de carga diferente ({ausgleich_soc}) do da gestão da bateria ({steuer_soc}). Se os dois mostrarem valores diferentes, o alvo encontrado pode ficar acima do estado de carga da gestão da bateria: a bateria carrega então brevemente da rede e a passagem é interrompida.\n\n**Como resolver:** Configuração → Dispositivos & serviços → BYD HVS/HVM Manager → Configurar → abrir **Manter para equilibrar** e esvaziar o campo «Estado de carga (%)». Passa então a valer o sensor da gestão da bateria.\n\nEste aviso desaparece sozinho."
     },
     "knoepfe_doppelt": {
       "title": "Automação antiga «Battery – buttons in notifications» ainda ligada",

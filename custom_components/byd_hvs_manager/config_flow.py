@@ -375,7 +375,7 @@ def _bremsen_schema(o: dict[str, Any], vorgaben: dict[str, Any], vorgaben_eb: di
 
 
 # Vollladen-Wächter (Baustein 2): eigener Dialog, eigene Stufe
-_VL_ENT = {"vl_zelle_max": "sensor", "vl_stufe": "input_select", "vl_tage": "input_number", "vl_zuletzt": "input_datetime",
+_VL_ENT = {"vl_soc": "sensor", "vl_zelle_max": "sensor", "vl_stufe": "input_select", "vl_tage": "input_number", "vl_zuletzt": "input_datetime",
            "vl_eingriff": "input_boolean", "vl_merker": "input_text", "vl_sanft": "input_select", "vl_werte": "input_text",
            "vl_aussetzen": "input_datetime"}
 _VL_ZAHLEN = {"vl_ladeleistung": (300, 12800, 100, "W"), "vl_hoechstdauer": (1, 12, 0.5, "h"),
@@ -739,7 +739,9 @@ def _zeitplan_vorgabe(opt: str) -> str | None:
 
 
 def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
-    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Vollladen“ (aus dem Blueprint), sonst Vorgabe."""
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Vollladen“ (aus dem Blueprint), sonst Vorgabe.
+    Ladestand leer: der der Steuerung."""
+    from .vollladen import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
 
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
@@ -749,7 +751,7 @@ def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema
     for opt, (lo, hi, schritt, einheit) in _VL_ZAHLEN.items():
         zahlen[vol.Required(opt, default=wert(opt, VOLLLADEN_EINSTELLUNGEN[opt][1]))] = NumberSelector(NumberSelectorConfig(
             min=lo, max=hi, step=schritt, unit_of_measurement=einheit, mode=NumberSelectorMode.BOX))
-    ent = {vol.Optional(opt, description={"suggested_value": wert(opt, VOLLLADEN_ROLLEN[opt][1])}):
+    ent = {vol.Optional(opt, description={"suggested_value": wert(opt, vorgabe_eigen(opt, o))}):
            EntitySelector(EntitySelectorConfig(domain=dom)) for opt, dom in _VL_ENT.items()}
     return vol.Schema({
         vol.Required(CONF_VOLLLADEN_STUFE, default=o.get(CONF_VOLLLADEN_STUFE, STUFE_AUS)): SelectSelector(SelectSelectorConfig(
@@ -757,6 +759,12 @@ def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema
         vol.Required("einstellungen"): section(vol.Schema(zahlen), {"collapsed": False}),
         vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": True}),
     })
+
+
+def _soc_wie_steuerung(data: dict[str, Any], opt: str) -> None:
+    """Eigener Ladestand gleich dem der Steuerung: nicht speichern. So folgt er, wenn man dort einen anderen wählt."""
+    if data.get(opt) == str(data.get("st_soc") or STEUER_ROLLEN["st_soc"][1]).strip():
+        data.pop(opt)
 
 
 def _flach(user_input: dict[str, Any]) -> dict[str, Any]:
@@ -1278,8 +1286,9 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     async def async_step_vollladen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Vollladen-Wächter (Baustein 2): Stufe, Einstellungen, eigene Entitäten. Akku-Modus, Ziel, Ladeleistung,
-        Höchstdauer, Ladestand, Schalter „Laden & Halten“ und die Meldung kommen aus dem Dialog „Akku-Steuerung“. Vorgaben
-        aus der alten Automation „Vollladen“."""
+        Höchstdauer, Schalter „Laden & Halten“ und die Meldung kommen aus dem Dialog „Akku-Steuerung“, der Ladestand auch,
+        wenn hier keiner steht. Vorgaben aus der alten Automation „Vollladen“."""
+        from .vollladen import vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
         vorgaben = self._vorgaben("vollladen")
@@ -1292,11 +1301,13 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     x = round(float(neu[opt]), 3)
                     neu[opt] = int(x) if x == int(x) else x
             if neu.get(CONF_VOLLLADEN_STUFE, STUFE_AUS) != STUFE_AUS and (
-                    any(pflicht and not (neu[opt] or vorgabe) for opt, (_f, vorgabe, pflicht) in VOLLLADEN_ROLLEN.items())
+                    any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o))
+                        for opt, (_f, _v, pflicht) in VOLLLADEN_ROLLEN.items())
                     or any(not (o.get(opt) or STEUER_ROLLEN[opt][1]) for opt in VOLLLADEN_PFLICHT_GEMEINSAM)):
                 errors["base"] = "vollladen_unvollstaendig"
             else:
                 data = {**o, **neu}
+                _soc_wie_steuerung(data, "vl_soc")
                 for opt in VOLLLADEN_ROLLEN:
                     if not data.get(opt):
                         data.pop(opt, None)
@@ -1609,6 +1620,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 errors["base"] = "ausgleich_unvollstaendig"
             else:
                 data = {**o, **neu}
+                _soc_wie_steuerung(data, "ag_soc")
                 for opt in (*AUSGLEICH_ROLLEN, *AUSGLEICH_ZEITEN):
                     if not data.get(opt):
                         data.pop(opt, None)

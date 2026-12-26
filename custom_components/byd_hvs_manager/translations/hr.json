@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Pomoćnici i senzori",
             "data": {
+              "vl_soc": "Stanje napunjenosti iz BMS-a (%)",
               "vl_zelle_max": "Najviši napon ćelije",
               "vl_stufe": "Prekidač u kartici (pomoćnik)",
               "vl_tage": "Pomoćnik „puna barem svakih … dana”",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Pomoćnik „preskoči do”"
             },
             "data_description": {
+              "vl_soc": "Je li baterija potpuno puna, zna samo BMS. Ako upravljanje baterijom koristi stanje napunjenosti izmjenjivača, ovdje unesite ono iz byd_hvs. Prazno = ono iz upravljanja baterijom.",
               "vl_stufe": "Ovo je vaš svakodnevni prekidač: Isključeno / Podsjeti / Aktivno. Prazno = pomoćnik kojeg izrađuje kartica.",
               "vl_zuletzt": "Zapisuje ga puno punjenje kad je baterija puna.",
               "vl_merker": "Interna memorija: pamti cilj, snagu, trajanje i zadnji pokušaj. Prazno = pomoćnik kojeg izrađuje kartica.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Prazno = entitet iz kočnice pražnjenja (inače pokazatelj „Najniži napon ćelije”).",
               "ag_zelle_max": "Prazno = entitet iz kočnice punjenja (inače pokazatelj „Najviši napon ćelije”).",
               "ag_spreizung": "Prazno = pokazatelj „Raspon ćelija”.",
-              "ag_soc": "Prazno = ono iz upravljanja baterijom.",
+              "ag_soc": "Prazno = ono iz upravljanja baterijom. Mora biti isto, inače se prolaz može prekinuti, nakratko puniti iz mreže ili nikad ne provjeriti prozor.",
               "ag_reserve": "Samo se čita. Prazno = ona iz „Napuni i zadrži”.",
               "ag_stufe": "Ovo je vaš svakodnevni prekidač: Isključeno / Promatraj / Aktivno. Prazno = pomoćnik kojeg izrađuje kartica.",
               "ag_merker": "Interna memorija: pamti prolaz i prijašnji cilj. Prazno = pomoćnik kojeg izrađuje kartica.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Zadržavanje za izjednačavanje: ciljni SOC ostaje promijenjen",
       "description": "Prolaz zadržavanja za izjednačavanje još traje, ali funkcija nije na „Aktivno”. Zato ga nitko ne dovršava niti vraća prijašnji cilj.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Zadržavanje za izjednačavanje** postavite na „Aktivno”. Ili sami vratite prijašnji cilj u kartici.\n\nOva napomena nestaje sama od sebe."
+    },
+    "ausgleich_sensor": {
+      "title": "Zadržavanje za izjednačavanje: dva različita senzora stanja napunjenosti",
+      "description": "„Automatsko traženje cilja” je uključeno. Zadržavanje za izjednačavanje ipak čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, pronađeni cilj može biti iznad stanja napunjenosti koje koristi upravljanje baterijom: baterija se tada nakratko puni iz mreže i prolaz se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za izjednačavanje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
     },
     "knoepfe_doppelt": {
       "title": "Stara automatizacija „Battery – buttons in notifications” još je uključena",

@@ -37,7 +37,7 @@ from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_LADE_GRENZE_SKRIPT, LADE_GRENZ
                     CONF_STEUER_SKRIPT, CONF_STEUER_ZIEL, CONF_WARN_LINK, CONF_WARN_ZIEL,
                     ENTLADE_BREMSE_BP_EINGABEN, ENTLADE_BREMSE_ROLLEN, FRUEH_OPTIONEN, HALTEN_BP_EINGABEN,
                     KENNZAHL_IDS, LADESPERRE_BP_EINGABEN, LADE_BREMSE_BP_EINGABEN, LADE_BREMSE_ROLLEN,
-                    STEUER_BP_EINGABEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
+                    SOC_WIE_STEUERUNG, STEUER_BP_EINGABEN, STEUER_ROLLEN, SANFT_BP_EINGABEN, SANFT_ROLLEN, VOLLLADEN_BP_EINGABEN, VOLLLADEN_ROLLEN,
                     ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, LASTSPITZEN_BP_EINGABEN,
                     LASTSPITZEN_ROLLEN, RESERVE_BP_EINGABEN, RESERVE_ROLLEN, WINTER_BP_EINGABEN, WINTER_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     AUSGLEICH_BP_EINGABEN, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, CONF_KALIB_SKRIPT, KALIB_BP_EINGABEN, KALIB_ROLLEN,
@@ -552,6 +552,9 @@ def vollladen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
             optionen[opt] = wert.strip()
         elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
             optionen[opt] = wert
+    # Nennt die alte Automation keinen Ladestand, liest sie den des BMS (Vorgabe des Blueprints), auch wenn die Steuerung den
+    # des Wechselrichters nimmt
+    optionen.setdefault("vl_soc", STEUER_ROLLEN["st_soc"][1])
     return optionen
 
 
@@ -1266,6 +1269,8 @@ def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gem
     for k, v in jetzt.items():
         if k in options:
             anders = anders or not _gleich(options[k], v)
+        elif k in SOC_WIE_STEUERUNG and _gleich(v, options.get("st_soc") or STEUER_ROLLEN["st_soc"][1]):
+            continue  # leer heißt dasselbe, der Dialog speichert es nicht
         elif k not in merk or not _gleich(merk[k], v):
             fehlt = True
     if anders or (fehlt and warnung):

@@ -34,6 +34,8 @@ check("Dienst bleibt als Art erkennbar", neu["steuerung"]["letzte"]["fehler"]["d
       neu["steuerung"]["letzte"]["fehler"]["dienst"])
 check("Zeit, Zahlen und Wahrheitswerte unverändert", neu["steuerung"]["letzte"]["fehler"]["zeit"] == roh["steuerung"][
     "letzte"]["fehler"]["zeit"] and neu["zahl"] == 3 and neu["an"] is True)
+zahl = {"helfer": {"input_number.akku_x": "3.4499999999999997", "input_number.akku_y": "-12345.678901234567"}}
+check("Lange Kommazahlen eines Helfers bleiben", D._tief(zahl, sauber) == zahl, repr(D._tief(zahl, sauber)))
 check("Entitäts-IDs bleiben", D._ohne_ziel("input_select.akku_modus / sensor.byd_soc") == "input_select.akku_modus / sensor.byd_soc")
 
 # Seriennummer des Akkus als Teil einer ID (Z-167; erfundene Nummer). „Prüfung“ nennt abgeschaltete Sensoren mit ihrer ID
@@ -46,7 +48,16 @@ check("… welcher Sensor es ist, bleibt", befund["kopf_aus"][0] == "sensor.byd_
       and befund["warnungen"]["byd_quellen"] == ["sensor.byd_battery_<Kennung>_soc"], repr(befund))
 # Gewählte Zähler gehen zuerst durch _kennung: Dort darf vom Anfang der Nummer nichts stehen bleiben
 for eid, soll in (("sensor.byd_x01x234y5678901234_charge_total", "sensor.byd_<Kennung>_charge_total"),
-                  ("sensor.symo_12345678_energy", "sensor.symo_<Nr>_energy"), ("sensor.byd_charge_total", "sensor.byd_charge_total")):
+                  ("sensor.symo_12345678_energy", "sensor.symo_<Nr>_energy"), ("sensor.byd_charge_total", "sensor.byd_charge_total"),
+                  # Gerätekennung, etwa die MAC-Adresse (erfundene Werte)
+                  ("sensor.zaehler3em_a0b1c2d3e4f5_total_active_energy", "sensor.zaehler3em_<Kennung>_total_active_energy"),
+                  ("sensor.p1_meter_3c39e7aabbcc_total_power_import", "sensor.p1_meter_<Kennung>_total_power_import"),
+                  ("sensor.zaehlerem_0a1b2c781234_channel_1_energy", "sensor.zaehlerem_<Kennung>_channel_1_energy"),
+                  ("sensor.wr_ab12c3456789_energy", "sensor.wr_<Kennung>_energy"),
+                  ("sensor.wr_ab12c3456789", "sensor.wr_<Kennung>"), ("sensor.x_abc123_2103260012_y", "sensor.x_abc123_<Nr>_y"),
+                  *((e, e) for e in ("sensor.gen24_10_0_plus_ladeenergie", "sensor.smart_meter_ts_65a_3_wirkenergiebezug",
+                                     "sensor.speicher_ladeenergie_gesamt_2026", "sensor.akku_geladen_2024_01_01",
+                                     "sensor.stecker1plus1pm_energy", "sensor.batterie1234_energie"))):
     check(f"Gewählter Zähler: „{soll}“", sauber(D._kennung(eid)) == soll, sauber(D._kennung(eid)))
 check("Gewählter Zähler: keiner", D._kennung(None) is None)
 for eid in ("sensor.byd_tower_1_module_1", "input_number.akku_ladegrenze_einschalten", "sensor.smart_meter_wirkenergiebezug_2026",

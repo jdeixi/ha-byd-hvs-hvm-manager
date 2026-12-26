@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Pomočniki in senzorji",
             "data": {
+              "vl_soc": "Stanje napolnjenosti iz BMS (%)",
               "vl_zelle_max": "Najvišja napetost celice",
               "vl_stufe": "Stikalo v kartici (pomočnik)",
               "vl_tage": "Pomočnik „polna vsaj vsakih … dni“",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Pomočnik „izpusti do“"
             },
             "data_description": {
+              "vl_soc": "Ali je baterija povsem polna, ve samo BMS. Če upravljanje baterije uporablja stanje napolnjenosti razsmernika, tukaj vnesite tisto iz byd_hvs. Prazno = senzor iz upravljanja baterije.",
               "vl_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opomni / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
               "vl_zuletzt": "Zapiše ga polno polnjenje, ko je baterija polna.",
               "vl_merker": "Interni pomnilnik: zapomni si cilj, moč, trajanje in zadnji poskus. Prazno = pomočnik, ki ga ustvari kartica.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Prazno = senzor iz zavore praznjenja (sicer kazalnik „Najnižja napetost celice“).",
               "ag_zelle_max": "Prazno = senzor iz zavore polnjenja (sicer kazalnik „Najvišja napetost celice“).",
               "ag_spreizung": "Prazno = kazalnik „Razpon celic“.",
-              "ag_soc": "Prazno = senzor iz upravljanja baterije.",
+              "ag_soc": "Prazno = senzor iz upravljanja baterije. Biti mora isti, sicer se prehod lahko prekine, na kratko polni iz omrežja ali okna nikoli ne preveri.",
               "ag_reserve": "Samo za branje. Prazno = rezerva iz „Napolni in zadrži“.",
               "ag_stufe": "Tukaj preklapljate pri vsakdanji rabi: Izklopljeno / Opazuj / Aktivno. Prazno = pomočnik, ki ga ustvari kartica.",
               "ag_merker": "Interni pomnilnik: zapomni si prehod in prejšnji cilj. Prazno = pomočnik, ki ga ustvari kartica.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Zadrževanje za izravnavo: ciljni SOC ostane spremenjen",
       "description": "Prehod zadrževanja za izravnavo še teče, vendar funkcija ni na „Aktivno“. Zato ga nihče ne pripelje do konca in ne povrne cilja.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → možnost **Zadrževanje za izravnavo** nastavite na „Aktivno“. Ali pa cilj v kartici nastavite nazaj sami.\n\nTo obvestilo izgine samo od sebe."
+    },
+    "ausgleich_sensor": {
+      "title": "Zadrževanje za izravnavo: dva različna senzorja stanja napolnjenosti",
+      "description": "„Samodejno iskanje cilja“ je vklopljeno. Zadrževanje za izravnavo pa bere drugo stanje napolnjenosti ({ausgleich_soc}) kot upravljanje baterije ({steuer_soc}). Če kažeta različni vrednosti, je najdeni cilj lahko nad stanjem napolnjenosti, ki ga uporablja upravljanje baterije: baterija se takrat na kratko polni iz omrežja in prehod se prekine.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite **Zadrževanje za izravnavo** in izpraznite polje „Stanje napolnjenosti (%)“. Potem velja senzor iz upravljanja baterije.\n\nTo obvestilo izgine samo od sebe."
     },
     "knoepfe_doppelt": {
       "title": "Stara avtomatizacija „Battery – buttons in notifications“ je še vklopljena",

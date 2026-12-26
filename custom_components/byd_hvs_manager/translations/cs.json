@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Pomocníci a senzory",
             "data": {
+              "vl_soc": "Stav nabití z BMS (%)",
               "vl_zelle_max": "Nejvyšší napětí článku",
               "vl_stufe": "Přepínač v kartě (pomocník)",
               "vl_tage": "Pomocník „plná nejpozději po … dnech“",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Pomocník „vynechat do“"
             },
             "data_description": {
+              "vl_soc": "Jestli je baterie úplně plná, ví jen BMS. Pokud řízení baterie používá stav nabití střídače, zadejte sem stav nabití z byd_hvs. Prázdné = stejný senzor jako v řízení baterie.",
               "vl_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Připomenout / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
               "vl_zuletzt": "Zapisuje ho funkce plného nabití, když je baterie plná.",
               "vl_merker": "Interní paměť: pamatuje si cíl, výkon, dobu a poslední pokus. Prázdné = pomocník, kterého vytvoří karta.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Prázdné = stejné jako u brzdy vybíjení (jinak ukazatel „Nejnižší napětí článku“).",
               "ag_zelle_max": "Prázdné = stejné jako u brzdy nabíjení (jinak ukazatel „Nejvyšší napětí článku“).",
               "ag_spreizung": "Prázdné = ukazatel „Rozpětí článků“.",
-              "ag_soc": "Prázdné = stejný senzor jako v řízení baterie.",
+              "ag_soc": "Prázdné = stejný senzor jako v řízení baterie. Musí to být tentýž, jinak se průchod může přerušit, krátce nabíjet ze sítě nebo okno nikdy nezkontrolovat.",
               "ag_reserve": "Jen se čte. Prázdné = stejná jako v „Nabít a držet“.",
               "ag_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Sledovat / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
               "ag_merker": "Interní paměť: pamatuje si průchod a předchozí cíl. Prázdné = pomocník, kterého vytvoří karta.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Držení pro vyrovnání: cílový SOC zůstává změněný",
       "description": "Průchod držení pro vyrovnání ještě běží, ale funkce není nastavena na „Aktivní“. Nikdo proto průchod nedokončí a nevrátí cíl zpět.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Držení pro vyrovnání** a přepněte na „Aktivní“. Nebo cíl v kartě vraťte zpět sami.\n\nToto upozornění zmizí samo."
+    },
+    "ausgleich_sensor": {
+      "title": "Držení pro vyrovnání: dva různé senzory stavu nabití",
+      "description": "„Automaticky hledat cíl“ je zapnuto. Držení pro vyrovnání ale čte jiný stav nabití ({ausgleich_soc}) než řízení baterie ({steuer_soc}). Pokud oba ukazují něco jiného, může nalezený cíl ležet nad stavem nabití, se kterým pracuje řízení baterie: baterie se pak krátce nabíjí ze sítě a průchod se přeruší.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Držení pro vyrovnání** a vymažte pole „Stav nabití (%)“. Pak platí senzor z řízení baterie.\n\nToto upozornění zmizí samo."
     },
     "knoepfe_doppelt": {
       "title": "Stará automatizace „Battery – buttons in notifications“ stále běží",

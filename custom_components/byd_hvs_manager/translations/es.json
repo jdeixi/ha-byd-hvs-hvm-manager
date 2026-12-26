@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Ayudantes y sensores",
             "data": {
+              "vl_soc": "Estado de carga del BMS (%)",
               "vl_zelle_max": "Tensión de celda más alta",
               "vl_stufe": "Interruptor en la tarjeta (ayudante)",
               "vl_tage": "Ayudante «llena como muy tarde cada … días»",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Ayudante «omitir hasta»"
             },
             "data_description": {
+              "vl_soc": "Solo el BMS sabe si la batería está completamente llena. Si el control de batería usa el estado de carga del inversor, introduce aquí el de byd_hvs. Vacío = el del control de batería.",
               "vl_stufe": "Aquí cambias el nivel en el día a día: Apagado / Recordar / Activo. Vacío = el ayudante que crea la tarjeta.",
               "vl_zuletzt": "Lo escribe la carga completa cuando la batería está llena.",
               "vl_merker": "Memoria interna: recuerda el objetivo, la potencia, la duración y el último intento. Vacío = el ayudante que crea la tarjeta.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Vacío = la del freno de descarga (si no hay, el indicador «Tensión de celda más baja»).",
               "ag_zelle_max": "Vacío = la del freno de carga (si no hay, el indicador «Tensión de celda más alta»).",
               "ag_spreizung": "Vacío = el indicador «Dispersión de celdas».",
-              "ag_soc": "Vacío = el del control de batería.",
+              "ag_soc": "Vacío = el del control de batería. Tiene que ser el mismo; si no, la pasada puede interrumpirse, cargar brevemente desde la red o no comprobar nunca la ventana.",
               "ag_reserve": "Solo se lee. Vacío = la de Cargar y mantener.",
               "ag_stufe": "Aquí cambias el nivel en el día a día: Apagado / Observar / Activo. Vacío = el ayudante que crea la tarjeta.",
               "ag_merker": "Memoria interna: recuerda la pasada y el objetivo de antes. Vacío = el ayudante que crea la tarjeta.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Mantener para equilibrar: el SOC objetivo sigue cambiado",
       "description": "Todavía hay una pasada de Mantener para equilibrar en marcha, pero la función no está en «Activo». Por eso, nadie termina la pasada ni restablece el objetivo.\n\n**Así se hace:** Configuración → Dispositivos y servicios → BYD HVS/HVM Manager → Configurar → pon **Mantener para equilibrar** en «Activo». O restablece el objetivo a mano en la tarjeta.\n\nEste aviso desaparece por sí solo."
+    },
+    "ausgleich_sensor": {
+      "title": "Mantener para equilibrar: dos sensores distintos del estado de carga",
+      "description": "«Buscar el objetivo automáticamente» está activado. Pero Mantener para equilibrar lee un estado de carga distinto ({ausgleich_soc}) del que usa el control de batería ({steuer_soc}). Si los dos muestran valores diferentes, el objetivo encontrado puede quedar por encima del estado de carga del control de batería: entonces la batería carga brevemente desde la red y la pasada se interrumpe.\n\n**Así se hace:** Configuración → Dispositivos y servicios → BYD HVS/HVM Manager → Configurar → abre **Mantener para equilibrar** y vacía el campo «Estado de carga (%)». Entonces se usa el sensor del control de batería.\n\nEste aviso desaparece por sí solo."
     },
     "knoepfe_doppelt": {
       "title": "La automatización antigua «Battery – buttons in notifications» sigue activa",

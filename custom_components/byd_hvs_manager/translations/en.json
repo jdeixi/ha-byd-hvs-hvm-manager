@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Helpers and sensors",
             "data": {
+              "vl_soc": "State of charge of the BMS (%)",
               "vl_zelle_max": "Highest cell voltage",
               "vl_stufe": "Switch in the card (helper)",
               "vl_tage": "Helper “full at least every … days”",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Helper “skip until”"
             },
             "data_description": {
+              "vl_soc": "Only the BMS knows whether the battery is completely full. If battery control uses the state of charge of the inverter, enter the one from byd_hvs here. Empty = the one from battery control.",
               "vl_stufe": "This is your everyday switch: Off / Remind / Active. Empty = the helper the card creates.",
               "vl_zuletzt": "The full charge writes it when the battery is full.",
               "vl_merker": "Internal memory: remembers target, power, duration and the last attempt. Empty = the helper the card creates.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Empty = the one of the discharge brake (else the key figure “Lowest cell voltage”).",
               "ag_zelle_max": "Empty = the one of the charge brake (else the key figure “Highest cell voltage”).",
               "ag_spreizung": "Empty = the key figure “Cell spread”.",
-              "ag_soc": "Empty = the one from battery control.",
+              "ag_soc": "Empty = the one from battery control. It must be the same one, otherwise the run can abort, briefly charge from the grid or never check the window.",
               "ag_reserve": "Only read. Empty = the one of charge & hold.",
               "ag_stufe": "This is your everyday switch: Off / Observe / Active. Empty = the helper the card creates.",
               "ag_merker": "Internal memory: remembers the run and the target from before. Empty = the helper the card creates.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Balancing hold: target state of charge stays changed",
       "description": "A run of the balancing hold is still going on, but it is not on “Active” now. So nobody finishes it and sets the target back.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Balancing hold** to “Active”. Or set the target back in the card yourself.\n\nThis notice disappears by itself."
+    },
+    "ausgleich_sensor": {
+      "title": "Balancing hold: two different state-of-charge sensors",
+      "description": "“Find the target by itself” is on. But the balancing hold reads a different state of charge ({ausgleich_soc}) than battery control ({steuer_soc}). If the two show different values, the target it finds can lie above the state of charge of battery control: the battery then briefly charges from the grid and the run aborts.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open **Balancing hold** and clear the field “State of charge (%)”. Then the sensor from battery control applies.\n\nThis notice disappears by itself."
     },
     "knoepfe_doppelt": {
       "title": "Old automation “Battery – buttons in notifications” is still running",

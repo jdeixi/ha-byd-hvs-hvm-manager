@@ -397,6 +397,7 @@
           "entitaeten": {
             "name": "Pomocníci a senzory",
             "data": {
+              "vl_soc": "Stav nabitia z BMS (%)",
               "vl_zelle_max": "Najvyššie napätie článku",
               "vl_stufe": "Prepínač na karte (pomocník)",
               "vl_tage": "Pomocník „plná aspoň raz za … dní“",
@@ -408,6 +409,7 @@
               "vl_aussetzen": "Pomocník „vynechať do“"
             },
             "data_description": {
+              "vl_soc": "Či je batéria úplne plná, vie len BMS. Ak riadenie batérie používa stav nabitia meniča, zadajte sem ten z byd_hvs. Prázdne = stav nabitia z riadenia batérie.",
               "vl_stufe": "Tu prepínate v bežnej prevádzke: Vypnuté / Pripomenúť / Aktívne. Prázdne = pomocník, ktorého vytvorí karta.",
               "vl_zuletzt": "Zapisuje ho funkcia „Plné nabitie“, keď je batéria plná.",
               "vl_merker": "Interná pamäť: uchováva cieľ, výkon, dobu a posledný pokus. Prázdne = pomocník, ktorého vytvorí karta.",
@@ -799,7 +801,7 @@
               "ag_zelle_min": "Prázdne = hodnota z brzdy vybíjania (inak ukazovateľ „Najnižšie napätie článku“).",
               "ag_zelle_max": "Prázdne = hodnota z brzdy nabíjania (inak ukazovateľ „Najvyššie napätie článku“).",
               "ag_spreizung": "Prázdne = ukazovateľ „Rozpätie článkov“.",
-              "ag_soc": "Prázdne = stav nabitia z riadenia batérie.",
+              "ag_soc": "Prázdne = stav nabitia z riadenia batérie. Musí to byť ten istý, inak sa prechod môže prerušiť, krátko nabíjať zo siete alebo okno nikdy neskontrolovať.",
               "ag_reserve": "Len sa číta. Prázdne = rezerva z „Nabiť a držať“.",
               "ag_stufe": "Tu prepínate v bežnej prevádzke: Vypnuté / Sledovať / Aktívne. Prázdne = pomocník, ktorého vytvorí karta.",
               "ag_merker": "Interná pamäť: uchováva prechod a predchádzajúci cieľ. Prázdne = pomocník, ktorého vytvorí karta.",
@@ -1171,6 +1173,10 @@
     "ausgleich_haengt": {
       "title": "Držanie na vyrovnanie: cieľový SOC zostáva zmenený",
       "description": "Prechod držania na vyrovnanie ešte prebieha, ale funkcia nie je nastavená na „Aktívne“. Nikto ho preto nedokončí a nevráti cieľ späť.\n\n**Ako na to:** Nastavenia → Zariadenia a služby → BYD HVS/HVM Manager → Konfigurovať → otvorte **Držanie na vyrovnanie** a stupeň nastavte na „Aktívne“. Alebo pôvodný cieľ nastavte na karte sami.\n\nToto upozornenie zmizne samo."
+    },
+    "ausgleich_sensor": {
+      "title": "Držanie na vyrovnanie: dva rôzne senzory stavu nabitia",
+      "description": "„Automaticky hľadať cieľ“ je zapnuté. Držanie na vyrovnanie však číta iný stav nabitia ({ausgleich_soc}) ako riadenie batérie ({steuer_soc}). Ak oba ukazujú niečo iné, nájdený cieľ môže ležať nad stavom nabitia, s ktorým pracuje riadenie batérie: batéria sa potom krátko nabíja zo siete a prechod sa preruší.\n\n**Ako na to:** Nastavenia → Zariadenia a služby → BYD HVS/HVM Manager → Konfigurovať → otvorte **Držanie na vyrovnanie** a vyprázdnite pole „Stav nabitia (%)“. Potom platí senzor z riadenia batérie.\n\nToto upozornenie zmizne samo."
     },
     "knoepfe_doppelt": {
       "title": "Stará automatizácia „Battery – buttons in notifications“ stále beží",

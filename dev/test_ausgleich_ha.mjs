@@ -4,7 +4,7 @@
 // Zellen leer = Kennzahlen; Einstellungen gespeichert), Probelauf „Nur beobachten“ (nur „würde“ an Ziel, „Halten bis“ und
 // „Laden & Halten“, Merker still), ganzer Ablauf aktiv (Startzeit → laden; oben → Ziel aufs Fenster; im Fenster; Zelle zu
 // hoch → bricht ab; Laden & Halten aus → Ziel wie vorher, Stufe der Karte „Nur beobachten“), Hinweise „Ziel bleibt
-// verstellt“ und „läuft noch“ (handgeschriebene alte Automation). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x:
+// verstellt“, „zwei verschiedene Ladestand-Sensoren“ (Z-173) und „läuft noch“ (handgeschriebene alte Automation). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x:
 // gleiche Zwischenstände, gleiches Logbuch (Uhrzeiten ausgenommen). Laden & Halten selbst läuft hier nicht (Stufe aus);
 // Ladestand und Notstromreserve stellt der Test von Hand. Die Startzeit liegt jeweils gut eine Minute voraus. Dauert
 // etwa 20 Minuten.
@@ -282,6 +282,25 @@ check("Dialog: Ausgleichs-Halten aktiv", (await ausgleich("aktiv")).type === "cr
 check("aktiv: Hinweis weg", (await bis(async () => !(await issue("ausgleich_haengt")), 200000)) !== null, J((await diagAlle()).hinweise));
 check("aktiv: beendet (Laden & Halten aus) – Ziel wieder 50, Merker fertig", (await bis(async () => (await wert(ZIEL)) === "50.0" && (await merker())?.s === "fertig", 90000)) !== null,
   J(await helferWerte()));
+await ruhe();
+
+// ---- 5b) Hinweis „zwei verschiedene Ladestand-Sensoren“ (Z-173): nur mit „Ziel selbst suchen“, geht mit dem gleichen Sensor weg ----
+const ANDERER = "sensor.test_anderer_ladestand";
+await ha.fetchWithAuth(`/api/states/${ANDERER}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ state: "31", attributes: { unit_of_measurement: "%" } }) });
+const mitSuche = (soc) => optionen("ausgleich", { ausgleich_stufe: "beobachten", entitaeten: { ...EIGEN, ag_soc: soc }, notstrom: {}, einstellungen: {}, suche: { ag_suche: true } });
+check("Dialog: Laden & Halten beobachten", (await optionen("laden_halten", { halten_stufe: "beobachten", entitaeten: { lh_reserve: RES }, notstrom: {},
+  erweitert: {}, ladesperre: { ladesperre_stufe: "aus" } })).type === "create_entry");
+check("Dialog: „Ziel selbst suchen“ mit anderem Ladestand", (await mitSuche(ANDERER)).type === "create_entry");
+const i5 = await bis(async () => issue("ausgleich_sensor"), 200000);
+check("Hinweis „zwei verschiedene Ladestand-Sensoren“ nennt beide", !!i5 && (i5.translation_placeholders?.ausgleich_soc || "").includes(`[${ANDERER}]`)
+  && (i5.translation_placeholders?.steuer_soc || "").includes(`[${SOC}]`), J(i5));
+const d5 = await diagAlle();
+check("Diagnose: Hinweis ohne die Namen", d5.pruefung.ausgleich_sensor === true && d5.hinweise.gemeldet.includes("ausgleich_sensor"), J(d5.hinweise));
+check("Dialog: wieder der Ladestand der Steuerung", (await mitSuche(SOC)).type === "create_entry");
+check("gleicher Sensor: Hinweis weg", (await bis(async () => !(await issue("ausgleich_sensor")), 200000)) !== null, J((await diagAlle()).hinweise));
+await optionen("laden_halten", { halten_stufe: "aus", entitaeten: { lh_reserve: RES }, notstrom: {}, erweitert: {}, ladesperre: { ladesperre_stufe: "aus" } });
+check("Dialog: Ausgleichs-Halten aktiv, Suche aus", (await optionen("ausgleich", { ausgleich_stufe: "aktiv", entitaeten: EIGEN, notstrom: {}, einstellungen: {},
+  suche: { ag_suche: false } })).type === "create_entry");
 await ruhe();
 
 // ---- 6) Handgeschriebene alte Automation an: 2.0 beobachtet, Hinweis unter „Reparaturen“ ----

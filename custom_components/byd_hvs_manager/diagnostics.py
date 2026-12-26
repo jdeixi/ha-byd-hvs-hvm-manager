@@ -4,8 +4,8 @@
 Die Datei ist dafür gedacht, sie in einem Forum oder einem GitHub-Issue anzuhängen. Deshalb steht nichts Persönliches
 drin: keine Seriennummer, keine Adresse des Akkus (ab 0.9.0 eine eigene Einstellung – hier steht nur, ob sie gesetzt
 ist), kein Ordner, keine Namen von Automationen, kein Inhalt von Text-Helfern. Meldungen in freiem Text werden vorher
-bereinigt (``_sauber``); von den gewählten Energiezählern steht die Entitäts-ID drin, lange Ziffernfolgen (mögliche
-Seriennummer des Wechselrichters) sind entfernt. Zum Schluss geht ``_sauber`` über jeden Text der Datei, und Ziele von
+bereinigt (``_sauber``); Entitäts-IDs stehen ohne Seriennummern, Gerätekennungen und lange Ziffernfolgen drin
+(``_kennung``). Zum Schluss geht ``_sauber`` über jeden Text der Datei, und Ziele von
 Meldungen (``notify.<…>``) und Links werden überall ersetzt – auch in Fehlertexten der Funktionen (2.0).
 """
 
@@ -39,6 +39,12 @@ _URL = re.compile(r"\b(?:https?|homeassistant)://\S+")
 # Seriennummern: allein im Text (groß) oder als Teil einer Entitäts-ID (dort klein: „sensor.byd_<Nummer>_modules“, Z-167)
 _SERIE = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]{14,}(?![A-Za-z0-9])"
                     r"|(?<=[._])(?=(?:[a-z]*\d){6})[a-z0-9]{14,}(?![A-Za-z0-9])")
+# Kennung eines Geräts in einer Entitäts-ID, etwa die MAC-Adresse bei Steckdosen und Stromzählern: ein ganzer Wortteil
+# mit 10 bis 13 Zeichen, darunter mindestens vier Ziffern, und auf eine Ziffer folgt irgendwo ein Buchstabe. „gen24“,
+# „stecker1plus1pm“, „ladeenergie“ und „speicher2026“ sind keine
+_GERAET = re.compile(r"(?<=[._])(?=[a-z0-9]*\d[a-z])(?=(?:[a-z]*\d){4})[a-z0-9]{10,13}(?![A-Za-z0-9])")
+_ENTITAET = re.compile(r"[a-z_]+\.[a-z0-9_]+")  # ein Text, der nur aus einer Entitäts-ID besteht
+_ZAHL = re.compile(r"-?\d+\.\d+")  # „3.4499999999999997“ (Rundungsrest eines Helfers) ist keine Nummer
 _PFAD = re.compile(r"(?<![\w.])/(?:[\w.@-]+/)+[\w.@-]*")  # mindestens zwei Ebenen: /share/x, /config/y.db
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
 _PAKET_AUTO = re.compile(r"^automation\.(akku|byd)_\w+$")
@@ -63,12 +69,12 @@ def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -
 
 
 def _tief(o: Any, f: Any) -> Any:
-    """``f`` auf jeden Text in ``o`` anwenden (Wörterbücher, Listen; Schlüssel bleiben)."""
+    """``f`` auf jeden Text in ``o`` anwenden (Wörterbücher, Listen); Schlüssel und reine Kommazahlen bleiben."""
     if isinstance(o, dict):
         return {k: _tief(v, f) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
         return [_tief(v, f) for v in o]
-    return f(o) if isinstance(o, str) else o
+    return f(o) if isinstance(o, str) and not _ZAHL.fullmatch(o) else o
 
 
 def _ohne_ziel(text: str) -> str:
@@ -76,8 +82,10 @@ def _ohne_ziel(text: str) -> str:
 
 
 def _kennung(entity_id: Any) -> Any:
-    """Entitäts-ID eines gewählten Zählers – ohne Seriennummer und ohne lange Ziffernfolgen."""
-    return re.sub(r"\d{6,}", "<Nr>", _SERIE.sub("<Kennung>", entity_id)) if isinstance(entity_id, str) else entity_id
+    """Entitäts-ID ohne Seriennummer, Gerätekennung und lange Ziffernfolgen (eine geteilte Nummer: „…_abc123_2103260012_…“)."""
+    if not isinstance(entity_id, str):
+        return entity_id
+    return re.sub(r"\d{6,}", "<Nr>", _GERAET.sub("<Kennung>", _SERIE.sub("<Kennung>", entity_id)))
 
 
 def _zeit(dt) -> str | None:
@@ -163,8 +171,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     namen = (adresse.sauber(o.get(CONF_HOST)), adresse.sauber(o.get(CONF_WR_HOST)))  # dazu die des Wechselrichters (Z-069)
     sauber = lambda t: _sauber(t, tuple(weg), namen)  # noqa: E731
     data: dict[str, Any] = {
-        "versionen": {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
-                      "home_assistant": HA_VERSION, "sprache": hass.config.language},
+        "versionen": {},  # unten: eine Entwicklungsfassung von HA („2027.1.0.dev2026…“) sähe aus wie eine Nummer
         "pruefung": b.as_dict(),
         "hinweise": {"gemeldet": sorted(k for k, i in stehen.items() if i is not None and i.active),
                      "ignoriert": sorted(k for k, i in stehen.items() if i is not None and i.active and i.dismissed_version),
@@ -249,8 +256,10 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["wochenbericht"] = rt.woche.diagnose()
     data["wechselrichter"] = _wechselrichter(o, getattr(rt, "wr", None) if rt is not None else None)
     # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
-    data = _tief(data, lambda t: _ohne_ziel(sauber(t)))
+    data = _tief(data, lambda t: _ohne_ziel(sauber(_kennung(t) if _ENTITAET.fullmatch(t) else t)))
     data = async_redact_data(data, _SCHWAERZEN)
+    data["versionen"] = {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
+                         "home_assistant": HA_VERSION, "sprache": hass.config.language}
     # erst danach: die Arten heißen wie die Sensoren (auch „serial_number“) und sind nur Zahlen
     data["byd_hvs"] = _byd(hass)
     return data

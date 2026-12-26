@@ -40,8 +40,8 @@ from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOU
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
                     CONF_LADE_GRENZE_STUFE, LADE_GRENZE_ROLLEN,
                     CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_KALIB_STUFE, CONF_AUSGLEICH_STUFE, CONF_KNOEPFE_STUFE, CONF_WOCHE_STUFE,
-                    KALIB_ROLLEN, KALIB_TEXTE, AUSGLEICH_ROLLEN, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
-                    CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, NETZZIEL_ROLLEN, LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, STEUER_OPTIONEN, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV)
+                    KALIB_ROLLEN, KALIB_TEXTE, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
+                    CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, NETZZIEL_ROLLEN, LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, STEUER_OPTIONEN, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV, STUFE_AUS)
 
 _MODUL = re.compile(r"_tower(\d+)_module\d+$")
 _MONAT_SPITZE = re.compile(r"^[0-9]{4}:[0-9.]+:[0-9]{6}$")  # ein Eintrag im Helfer „Monatsspitzen“ (wie lastspitzen_kern)
@@ -84,6 +84,7 @@ LADE_GRENZE_DOPPELT = "lade_grenze_doppelt"  # ab 2.0 mit der Lade-Grenze aus 1.
 LADE_GRENZE_HAENGT = "lade_grenze_haengt"  # … der Wechselrichter begrenzt (Merker „an“), niemand löst
 RESERVE_HAENGT = "reserve_haengt"  # ab 2.0, Baustein 4: Reserve verstellt (Merker „Aktiv“), niemand führt nach
 LASTSPITZEN_ZAEHLT_NICHT = "lastspitzen_zaehlt_nicht"  # ab 2.0, Baustein 4: Monatsspitzen da, aber niemand zählt
+AUSGLEICH_SENSOR = "ausgleich_sensor"  # ab 2.0.0b22: „Ziel selbst suchen“ liest einen anderen Ladestand als die Steuerung
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
@@ -91,7 +92,7 @@ HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VER
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
             LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
             KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT, LADE_GRENZE_DOPPELT,
-            LADE_GRENZE_HAENGT)
+            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -177,6 +178,10 @@ class Befund:
     # … ihr Merker steht auf „an“ und der Steuermodus auf „PV-Ladebegrenzung“, aber weder 2.0 („Aktiv“) noch eine alte
     # Lade-Grenze läuft – die Ladeleistung aus PV bliebe begrenzt (auch die Lade-Bremse gibt dann an niemanden zurück)
     lade_grenze_haengt: bool = False
+    # ab 2.0.0b22: „Ziel selbst suchen“ ist an, aber das Ausgleichs-Halten liest einen anderen Ladestand als Steuerung und
+    # Laden & Halten (die beiden Entitäts-IDs): Liegt seiner höher, kann das gesuchte Ziel über dem der Steuerung liegen –
+    # dann lädt sie kurz aus dem Netz, und der Durchgang bricht ab
+    ausgleich_sensor: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -190,7 +195,7 @@ class Befund:
                 "reserve_doppelt": len(self.reserve_doppelt), "winter_doppelt": len(self.winter_doppelt),
                 "kalib_doppelt": len(self.kalib_doppelt), "ausgleich_doppelt": len(self.ausgleich_doppelt),
                 "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt),
-                "lade_grenze_doppelt": len(self.lade_grenze_doppelt)}
+                "lade_grenze_doppelt": len(self.lade_grenze_doppelt), "ausgleich_sensor": bool(self.ausgleich_sensor)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -650,6 +655,26 @@ def ausgleich_haengt(hass: HomeAssistant) -> bool:
 
 
 @callback
+def ausgleich_sensor(hass: HomeAssistant) -> tuple[str, ...]:
+    """(Ladestand des Ausgleichs-Haltens, Ladestand der Steuerung), wenn sie verschieden sind und „Ziel selbst suchen“ an ist
+    (der Feinwert ``a`` der Karte geht vor die Option, wie im Kern); sonst (). Nur wenn 2.0 beide Funktionen führt: Mit
+    Laden & Halten aus 1.x weiß 2.0 nicht, welchen Ladestand es liest."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or any(eigen.options.get(k) in (None, STUFE_AUS) for k in (CONF_AUSGLEICH_STUFE, CONF_HALTEN_STUFE)):
+        return ()
+    o = eigen.options
+    st = hass.states.get(str(o.get("ag_werte") or AUSGLEICH_ROLLEN["ag_werte"][1]))
+    try:
+        a = json.loads(st.state).get("a") if st is not None and st.state.startswith("{") else None
+    except ValueError:
+        a = None
+    suche = True if a in [1, "1", "true", "on"] else False if a in [0, "0", "false", "off"] else o.get(AUSGLEICH_SUCHE) is True
+    steuerung = str(o.get("st_soc") or STEUER_ROLLEN["st_soc"][1]).strip()
+    eigener = str(o.get("ag_soc") or steuerung).strip()
+    return (eigener, steuerung) if suche and eigener != steuerung else ()
+
+
+@callback
 def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
     """Laden & Halten „Aktiv“, aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um: weder die Steuerung von
     2.0 auf „Aktiv“ noch eine eingeschaltete alte Automation „Akku-Steuerung“. Unklar (nicht prüfbar) = kein Hinweis."""
@@ -692,6 +717,7 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "kalib_haengt": kalib_haengt(hass),
               "ausgleich_doppelt": ausgleich_doppelt(hass),
               "ausgleich_haengt": ausgleich_haengt(hass),
+              "ausgleich_sensor": ausgleich_sensor(hass),
               "knoepfe_doppelt": knoepfe_doppelt(hass),
               "woche_doppelt": woche_doppelt(hass)}
     if not eintraege:
@@ -756,6 +782,7 @@ def hinweise(b: Befund) -> set[str]:
                | ({KALIB_DOPPELT} if b.kalib_doppelt else set()) | ({KALIB_HAENGT} if b.kalib_haengt else set())
                | ({AUSGLEICH_DOPPELT} if b.ausgleich_doppelt else set())
                | ({AUSGLEICH_HAENGT} if b.ausgleich_haengt else set())
+               | ({AUSGLEICH_SENSOR} if b.ausgleich_sensor else set())
                | ({KNOEPFE_DOPPELT} if b.knoepfe_doppelt else set())
                | ({WOCHE_DOPPELT} if b.woche_doppelt else set()))
     if not b.byd:
