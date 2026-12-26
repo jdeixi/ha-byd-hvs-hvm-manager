@@ -75,7 +75,7 @@ const HELFER = [  // wie fronius-gen24/akku_steuerung_helfer.yaml von 1.x
   ["input_number", { name: "akku_ladeleistung", min: 500, max: 12800, step: 100 }],
   ["input_number", { name: "akku_ziel_ladestand", min: 10, max: 100, step: 5 }],
   ["input_number", { name: "akku_hochstdauer", min: 0.5, max: 12, step: 0.5 }],
-  // Pflicht für die Steuerung: Ohne ihn ist die Höchstdauer für sie sofort um, und ihre Minutenprüfung beendet das Laden (7d)
+  // Pflicht für die Steuerung: Ohne ihn ist die Höchstdauer für sie sofort um, und ihre Prüfung alle 5 Minuten beendet das Laden (7d)
   ["input_datetime", { name: "akku_steuerung_ende", has_date: true, has_time: true }],
   ["input_datetime", { name: "akku_zuletzt_voll", has_date: true, has_time: true }],
   ["input_datetime", { name: "akku_vollladen_aussetzen", has_date: true, has_time: true }],

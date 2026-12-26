@@ -8,6 +8,7 @@ Steuerung, wie ihn ``treiber.py`` merkt (``letzte`` → ``fehler`` → ``dienst`
 import os
 import sys
 import tempfile
+from itertools import product
 from types import SimpleNamespace
 
 sys.path.insert(0, ".")
@@ -101,9 +102,15 @@ with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(out)
     os.makedirs(www)
     for wie, einst in (("wie gemeldet", basis), ("„/“ am Ende", basis + "/"), ("„//“ und „/./“", basis.replace("/logs", "//./logs") + "//"),
-                       ("Leerzeichen außen", f" {basis}/ "), ("Feld leer", None), ("geändert", "/share/neu")):
+                       ("Leerzeichen außen", f" {basis}/ "), ("Feld leer", None), ("geändert", "/share/neu"), ("darüber", os.path.dirname(basis))):
         t = D._sauber(f"archiviert; Tageslogs: {AC.logs_target(basis, out, db)[1]}", (*D._ordner(einst), ha + "/"))
         check(f"Ordner, Einstellung {wie}: ganz weg", t == f"archiviert; Tageslogs: Zielordner … {FEHLT}", t)
+    gemein = os.path.join(tmp, "Akku fehlt (Max Muster)", "byd")  # der Ordner heißt wie das Ende der Meldung
+    for einst in (gemein, None):
+        t = D._sauber(f"Tageslogs: {AC.logs_target(gemein, out, db)[1]}", (*D._ordner(einst), ha + "/"))
+        check(f"Ordner „… fehlt (…)“, {'eingestellt' if einst else 'Feld leer'}: ganz weg", t == f"Tageslogs: Zielordner … {FEHLT}", t)
+    t = D._sauber(Meldetext("ordner_gesperrt", pfad="/", fehler="OSError"), ())
+    check("Ordner „/“: der Grund bleibt", t == "Zielordner … ist nicht beschreibbar (OSError)", t)
     for alt, ende in (("/muster", FEHLT), (os.path.join(ha, "akkulogs_muster"), FEHLT),
                       (www, "liegt unter www – dort wäre alles ohne Anmeldung abrufbar")):
         t = D._sauber(AC.logs_target(alt, out, db)[1], (*D._ordner(None), ha + "/"))
@@ -111,24 +118,57 @@ with tempfile.TemporaryDirectory() as tmp:
     t = D._sauber(Meldetext("ordner_gesperrt", pfad=basis, fehler="PermissionError"), ())
     check("früherer Ordner: „nicht beschreibbar“ ohne Rest", t == "Zielordner … ist nicht beschreibbar (PermissionError)", t)
     merkliste = AC._logs_ledger
-    for wie, mnt in (("darüber", os.path.dirname(basis)), ("hinter einem Link", "/mnt/Haus Muster, Max/nas privat"), ("ohne Leerzeichen", "/share/nas")):
+    for wie, mnt in (("darüber", os.path.dirname(basis)), ("hinter einem Link", "/mnt/Haus Muster, Max/nas privat"), ("mit dem Wortlaut der Meldung", "/mnt/NAS fehlt (Max), der jetzt nicht da ist Muster"),
+                     ("ohne Leerzeichen", "/share/nas")):
         AC._logs_ledger = lambda out, m=mnt: {"mnt": {basis: m}}
         grund = AC.logs_target(basis + "/", out, db)[1]
         AC._logs_ledger = merkliste
         t = D._sauber(grund, D._ordner(basis + "/"))
         check(f"Einhängepunkt {wie}: weg", mnt in grund and t == "Zielordner … lag bisher auf dem eingebundenen Speicher …, der jetzt "
               "nicht da ist (Freigabe nicht verbunden?) – nichts geschrieben", t)
-        t = D._sauber(grund[:grund.index("Speicher ") + 9 + len(mnt)], ())
-        check(f"Einhängepunkt {wie}: abgeschnittene Meldung", t == "Zielordner … lag bisher auf dem eingebundenen Speicher …", t)
+        if "nicht da" not in mnt:
+            t = D._sauber(grund[:grund.index("Speicher ") + 9 + len(mnt)], ())
+            check(f"Einhängepunkt {wie}: abgeschnittene Meldung", t == "Zielordner … lag bisher auf dem eingebundenen Speicher …", t)
 # Schreibfehler: der Dateiname bleibt, der Ordner geht, auch mit Sonderzeichen und mit zwei Dateinamen (os.replace)
-for wie, name in (("geschütztes Leerzeichen", "Max\xa0Muster"), ("Backslash", "Max\\Muster"), ("Anführungszeichen", "Max' \"Ablage\" Muster"),
-                  ("Umlaut", "Max Müster")):
-    q = f"/share/{name}/logs/20261226_BATT.log"
-    for einst in (f"/share/{name}/logs/", None):
-        t = D._sauber(Meldetext("logs_fehler", fehler=mit_art(FileNotFoundError(2, "No such file or directory", q + ".tmp", None, q))), D._ordner(einst))
-        check(f"Schreibfehler, {wie}, {'eingestellt' if einst else 'Feld leer'}: Ordner weg", t.endswith(
-            "FileNotFoundError: [Errno 2] No such file or directory: '…/20261226_BATT.log.tmp' -> '…/20261226_BATT.log')")
-            and not any(x in t for x in ("Max", "Ablage", "Müster", "share")), t)
+ORDNER = {"geschütztes Leerzeichen": "Max\xa0Muster", "Backslash": "Max\\Muster", "Anführungszeichen": "Max' \"Ablage\" Muster",
+          "Umlaut": "Max Müster", "Apostroph": "Max's Müster", "Datum im Ordner": "20251130_BATT Max Muster"}
+for (wie, name), datei, da in product(ORDNER.items(), ("20261226_BATT.log", "20261226_BYD_BMS1.log", "20261226_BYD_BMS2_SEC.log"), (True, False)):
+    q, z = f"/share/{name}/logs/{datei}", '"' if wie == "Apostroph" else "'"  # Python nimmt dann doppelte Anführungszeichen
+    t = D._sauber(Meldetext("logs_fehler", fehler=mit_art(FileNotFoundError(2, "No such file or directory", q + ".tmp", None, q))),
+                  D._ordner(f"/share/{name}/logs/" if da else None))
+    check(f"Schreibfehler, {wie}, {datei[9:]}, {'eingestellt' if da else 'Feld leer'}: Ordner weg", t.endswith(
+        f"FileNotFoundError: [Errno 2] No such file or directory: {z}…/{datei}.tmp{z} -> {z}…/{datei}{z})")
+        and not any(x in t for x in ("Max", "Ablage", "Müster", "share")), t)
+t = D._sauber("'/20261225_BYD_BMS1.log.tmp' -> '/20261225_BYD_BMS1.log'")
+check("Schreibfehler im Ordner „/“: beide Dateinamen bleiben", t == "'…/20261225_BYD_BMS1.log.tmp' -> '…/20261225_BYD_BMS1.log'", t)
+# Tagesarchiv durch das Skript von 1.x: Texte von shell_command und argparse, der Ordner steht im Befehl
+for roh, soll in (
+        ("Fehler: Timed out running command: `python3 /config/scripts/akku_archiv.py {{ args | default('--logs \"/config/Max Muster/byd\"') }}`, "
+         "after: 60 seconds", "Fehler: Timed out running command: `…`, after: 60 seconds"),
+        ("usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: Muster/byd",
+         "usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: …"),
+        (f'  File "/config/scripts/akku_archiv.py", line 7\nOSError: {OSError(30, "Read-only file system", "/share/Max Muster/archiv")}',
+         '  File "…scripts/akku_archiv.py", line 7\nOSError: [Errno 30] Read-only file system: \'<Pfad>\''),
+        (f"OSError: {OSError(30, 'x', '/config/Max Muster/archiv')}", "OSError: [Errno 30] x: '<Pfad>'"),
+        ("kein Zugriff: '/config/byd_hvs_logger/x.json' und '/share/nas/y.db'", "kein Zugriff: '…byd_hvs_logger/x.json' und '<Pfad>'")):
+    t = D._sauber(roh, ("/config/",))
+    check(f"Skript und Pfade in Anführungszeichen: „{soll[-40:]!r}“", t == soll, t)
+# Datenbank im Netz: Rechner und Benutzer weg, Art und Nummer bleiben, der Text danach auch
+HINTEN = "(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+for roh, soll in (
+        ("(MySQLdb.OperationalError) (2005, \"Unknown server host 'nas-muster.fritz.box' (-3)\")\n" + HINTEN, "(MySQLdb.OperationalError) (2005, …)"),
+        ("(pymysql.err.OperationalError) (1045, \"Access denied for user 'muster'@'nas' (using password: YES)\")\n[SQL: SELECT 1]\n" + HINTEN,
+         "(pymysql.err.OperationalError) (1045, …)"),
+        ('(psycopg2.OperationalError) connection to server at "nas-muster.fritz.box" (192.0.2.7), port 5432 failed: Connection refused\n\tIs the '
+         "server running?\n" + HINTEN, "(psycopg2.OperationalError) …"),
+        ("(MySQLdb.OperationalError) (2006, 'Server has gone away')", "(MySQLdb.OperationalError) (2006, …)")):
+    t = D._sauber(Meldetext("db_lesen", fehler=f"OperationalError: {roh}"), ())
+    voll = f"Datenbank nicht lesbar (OperationalError: {soll}" + (")" if HINTEN in roh else "")
+    check(f"Datenbank im Netz: „{soll[:44]}“", t == voll and D._sauber(t) == t, t)
+    t = D._sauber(Meldetext("archiv_zaehler_weg", fehler=f"OperationalError: {roh}"), ())
+    check("… mit Text dahinter", not any(x in t for x in ("muster", "nas")) and ("Energie dieses Laufs vom BMS" in t) == (HINTEN in roh), t)
+t = D._sauber("(sqlite3.OperationalError) no such table: states")
+check("SQLite-Fehler bleibt lesbar", t == "(sqlite3.OperationalError) no such table: states", t)
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
 helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),

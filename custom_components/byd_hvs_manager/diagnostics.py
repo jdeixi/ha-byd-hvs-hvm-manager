@@ -62,10 +62,23 @@ _PFAD = re.compile(r"(?<![\w.])/(?:[\w.@-]+/)+[\w.@-]*")  # mindestens zwei Eben
 # Meldung nennt den früheren Ordner noch, wenn das Feld geleert oder geändert ist, und schreibt das Paket-Skript von 1.x, kennt 2.0
 # ihn gar nicht. _SPEICHER: Einhängepunkt darüber, auch hinter einem Link. _DATEI: Schreibfehler, dort steht der Pfad in
 # Anführungszeichen und mit Sonderzeichen in Python-Schreibweise („\xa0“). Der Wortlaut gehört zu ``ordner_…`` in meldetexte.py
-# (hier immer der deutsche Text); die Muster sind dieselben wie in der Begleit-Integration 1.5.4
-_ZIEL = re.compile(r"(?<=Zielordner )/.+?(?= (?:liegt unter www|lag bisher auf dem|fehlt \(|ist nicht beschreibbar)|$)")
-_SPEICHER = re.compile(r"(?<=eingebundenen Speicher )/.+?(?=, der jetzt nicht da ist|$)")
-_DATEI = re.compile(r"(?<=['\"])/[^\n]*?/(?=\d{8}_(?:BATT|BYD_BMS))")
+# (hier immer der deutsche Text). Bis zum letzten Ende der Meldung: Der Ordner kann selbst „ fehlt (“ heißen. Erst _SPEICHER,
+# dann _ZIEL. Abgeleitet von der Begleit-Integration 1.5.4, dort endet das Muster schon beim ersten Treffer
+_ZIEL = re.compile(r"(?<=Zielordner )/(?:.*(?= (?:liegt unter www|lag bisher auf dem|fehlt \(|ist nicht beschreibbar))|.*)", re.S)
+_SPEICHER = re.compile(r"(?<=eingebundenen Speicher )/(?:.*(?=, der jetzt nicht da ist)|.*)", re.S)
+_DATEI = re.compile(r"(?<=['\"])/(?:[^\n]*?/)??(?=\d{8}_(?:BATT|BYD_BMS\d\w*)\.log)")
+# Jeder andere Pfad in Anführungszeichen, wenn er Leerzeichen oder Sonderzeichen enthält (_PFAD endet dort). Gewöhnliche bleiben für
+# ``weg`` und _PFAD: „…byd_hvs_logger/x.json“ hilft bei der Fehlersuche
+_ZITAT = re.compile(r"(['\"])(/(?:\\.|(?!\1)[^\\\n])*)\1")
+_GLATT = re.compile(r"[\w.@/-]+")
+# Tagesarchiv durch das Skript von 1.x: Bricht shell_command ab, nennt HA den ganzen Befehl samt „--logs <Ordner>“; fehlen dort die
+# Anführungszeichen, nennt das Skript den Rest des Ordners
+_BEFEHL = re.compile(r"(?<=command: `).*(?=`)", re.S)
+_ARGUMENTE = re.compile(r"(?<=unrecognized arguments: )[^\n]+")
+# Fehler einer Datenbank im Netz (MariaDB, PostgreSQL) nennen Rechner und Benutzer: Nur Art und Nummer bleiben.
+# Schon bereinigte Texte lässt das Muster stehen (_sauber läuft zweimal, sonst ginge der Text dahinter verloren)
+_DB = re.compile(r"(\((?:MySQLdb|pymysql|aiomysql|psycopg2?|asyncpg)[\w.]*\))(?! (?:\(\d+, )?…)"
+                 r"( \(\d+,)?.*?(?:\(Background on this error at: \S*?\)|$)", re.S)
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
 _PAKET_AUTO = re.compile(r"^automation\.(akku|byd)_\w+$")
 _PAKET_BP = re.compile(r"(^|/)((fronius_|byd_)?akku_\w+)\.yaml$")
@@ -74,12 +87,16 @@ _BYD_WERTE = ("towers", "modules", "battery_type_string", "bmu_firmware", "bms_f
 
 
 def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -> Any:
-    """Freien Text bereinigen: Ordner der Tageslogs in ihren Meldungen, bekannte Ordner (``weg``), der Name des Akkus im Netz (``namen``), IP-Adressen, Pfade,
-    Kennungen in Entitäts-IDs, Seriennummern. In dieser Reihenfolge: „<Kennung>“ mitten in einem Ordner oder Rechnernamen
+    """Freien Text bereinigen: Datenbank im Netz, Befehle, Ordner der Tageslogs in ihren Meldungen, Pfade in Anführungszeichen,
+    bekannte Ordner (``weg``), der Name des Akkus im Netz (``namen``), IP-Adressen, Pfade, Kennungen in Entitäts-IDs,
+    Seriennummern. In dieser Reihenfolge: „<Kennung>“ mitten in einem Ordner oder Rechnernamen
     ließe den Rest davon stehen, mitten in einer Entitäts-ID den Rest der ID."""
     if not isinstance(text, str):
         return text
-    text = _DATEI.sub("…/", _SPEICHER.sub("…", _ZIEL.sub("…", text)))
+    text = _DB.sub(lambda m: f"{m[1]}{m[2]} …)" if m[2] else f"{m[1]} …", text)
+    text = _ARGUMENTE.sub("…", _BEFEHL.sub("…", text))
+    text = _DATEI.sub("…/", _ZIEL.sub("…", _SPEICHER.sub("…", text)))
+    text = _ZITAT.sub(lambda m: m[0] if _GLATT.fullmatch(m[2]) else f"{m[1]}<Pfad>{m[1]}", text)
     for w in sorted((w for w in weg if w), key=len, reverse=True):
         text = text.replace(w, "…")
     text = _IP.sub("<Adresse>", text)  # samt Port
