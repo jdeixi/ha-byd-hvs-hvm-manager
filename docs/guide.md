@@ -589,12 +589,12 @@ The steps, together at most about 40 minutes with the defaults and a timeout of 
 | Grid charging 500 W | setpoint −500 W | 2 minutes | whether the battery charges |
 | Block discharging right after charging | discharge limit 0 W, no setpoint any more | timeout + 1 minute | whether the old setpoint stays in effect |
 | Hold with a setpoint of 0 W | setpoint 0 W | 2 minutes | whether the battery stands still |
-| Let go after holding | nothing | at most timeout + 1 minute | when the Kostal regulates by itself again |
+| Let go after holding | nothing | at most timeout + 1 minute, sometimes up to 2 minutes longer | when the Kostal regulates by itself again |
 | Discharge limit 500 W after holding | discharge limit 500 W | 2 minutes | whether the limit works or the old setpoint comes back |
 | Grid charging 1500 W | setpoint −1500 W | 2 minutes | whether the battery charges at that power |
 | Grid charging 3000 W | setpoint −3000 W | 2 minutes | whether the battery charges at that power |
 | Discharging 500 W | setpoint +500 W | 2 minutes | whether the battery discharges at about 500 W |
-| Handing back after discharging | nothing | at most timeout + 1 minute | when the Kostal regulates by itself again |
+| Handing back after discharging | nothing | at most timeout + 1 minute, sometimes up to 2 minutes longer | when the Kostal regulates by itself again |
 | Block discharging | discharge limit 0 W | 2 minutes | whether the block works |
 | Open the limits again | the limits from before, once | at most timeout + 1 minute | whether the battery then discharges again (cross-check for the block) |
 
@@ -607,10 +607,10 @@ The steps, together at most about 40 minutes with the defaults and a timeout of 
   house, and the log says "cannot be checked".
 - 2.0 writes the same registers as in part 1. It asks for more than 500 W only when charging and only in the two steps with
   1500 and 3000 W. This power comes from the grid, on top of what the house uses.
-- If the Kostal does not clearly regulate by itself again after "Discharging 500 W", 2.0 writes 1034 = 0 and the limits from
-  before once at the end.
 - **Waiting a little longer:** if the last command is no longer in effect after letting go or after handing back, but the battery
   does not regulate by itself again yet, 2.0 waits up to 2 minutes longer there.
+- If the Kostal does not clearly regulate by itself again after "Discharging 500 W", 2.0 writes 1034 = 0 and the limits from
+  before once at the end.
 - **Waiting at the end:** if 2.0 had to do that, or if an old setpoint came back in the last two steps, 2.0 writes nothing
   more, waits for the timeout plus 1 minute and checks whether the battery regulates by itself again. Only then is the test
   finished. If it does not, the logbook says what to do: switch on at least 1 kW of consumption. If the battery still does not

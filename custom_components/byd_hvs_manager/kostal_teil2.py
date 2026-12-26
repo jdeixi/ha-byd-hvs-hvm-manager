@@ -108,9 +108,11 @@ TEXTE: dict[str, tuple[str, str]] = {
     NICHTS_WIRKT: ("die Grenze wirkt nicht", "the limit has no effect"),
     # Gründe, ab hier immer „was war: was zu tun ist“. Vorbedingungen (was hier fehlt, steht in Teil 1):
     "unter_minimum_10": ("der Ladestand liegt nicht mindestens 10 Punkte über dem Mindest-Ladestand (1042): den Akku erst "
-                         "weiter laden, oder den Mindest-Ladestand im Web-Portal für den Test tiefer stellen",
+                         "weiter laden, oder den Mindest-Ladestand im Web-Portal für den Test tiefer stellen und danach "
+                         "wieder zurück",
                          "the state of charge is not at least 10 points above the minimum state of charge (1042): charge "
-                         "the battery further first, or lower the minimum state of charge in the web portal for the test"),
+                         "the battery further first, or lower the minimum state of charge in the web portal for the test "
+                         "and set it back afterwards"),
     "netzladen_noetig": ("Teil 2 braucht das Häkchen „Netzladen ist bei mir erlaubt“: im Dialog „Kostal-Gerätetest“ "
                          "setzen, wenn es bei dir erlaubt ist",
                          "part 2 needs the checkbox “Grid charging is allowed for me”: tick it in the “Kostal device test” "
@@ -151,6 +153,14 @@ TEXTE: dict[str, tuple[str, str]] = {
                      "Halten loslassen“ nachsehen und Teil 2 wiederholen",
                      "the battery had not been discharging on its own with at least 650 W for long enough: look at the "
                      "step “Let go after holding” and repeat part 2"),
+    "blieb_stehen": ("der Akku blieb nach dem Loslassen bis zum Schluss stehen: die Wartezeit im Dialog mit der im Web-Portal "
+                     "vergleichen und Teil 2 wiederholen",
+                     "the battery stood still until the end after letting go: compare the timeout in the dialog with the one "
+                     "in the web portal and repeat part 2"),
+    "last_gefallen": ("der Akku entlud am Ende des Schritts davor mit weniger als 650 W: Teil 2 mit gleichmäßig mindestens 1 "
+                      "kW Verbrauch wiederholen",
+                      "the battery was discharging with less than 650 W at the end of the step before: repeat part 2 with a "
+                      "steady consumption of at least 1 kW"),
     "entlud_nicht": ("der Akku entlud vorher nicht lange genug von selbst mit mindestens 650 W: beim Schritt „Rückgabe "
                      "nach dem Entladen“ nachsehen und Teil 2 wiederholen",
                      "the battery had not been discharging on its own with at least 650 W for long enough: look at the "
@@ -229,6 +239,12 @@ TEXTE: dict[str, tuple[str, str]] = {
                "wiederholen",
                "battery power does not allow a clear conclusion: repeat part 2 in the evening with a steady consumption of "
                "at least 1 kW"),
+    "laeuft_nicht_an": ("der letzte Befehl galt offenbar nicht mehr, aber der Akku entlud auch 2 Minuten später nicht lange "
+                        "genug von selbst mit mindestens 650 W: lief der Verbraucher mit mindestens 1 kW die ganze Zeit, das "
+                        "Protokoll bitte melden, sonst Teil 2 damit wiederholen",
+                        "the last command was apparently no longer in effect, but even 2 minutes later the battery was not "
+                        "discharging on its own with at least 650 W for long enough: if the appliance of at least 1 kW was "
+                        "running the whole time, please report the log, otherwise repeat part 2 with it running"),
     # Abbruch
     "last_klein": ("der Akku entlud vor dem Test mit weniger als 800 W: abends ohne Sonne einen Verbraucher mit mindestens "
                    "1 kW einschalten, der durchläuft, z. B. einen Heizlüfter ohne Thermostat (Backofen und Kochfeld "
@@ -452,7 +468,9 @@ class Ablauf:
         if name == SPERRE_NACH_LADEN and not self._folgte(NETZLADEN):
             return NICHT_PRUEFBAR, "lud_nicht"
         if name == GRENZE_NACH_HALT and LOSLASSEN not in self._regelte:
-            return NICHT_PRUEFBAR, "unter_grenze"
+            davor = self.eintraege.get(LOSLASSEN, {})  # was dort steht, sagt in zwei Fällen nicht, was zu tun ist
+            return NICHT_PRUEFBAR, ("blieb_stehen" if davor.get("code") == "haelt" else
+                                    "last_gefallen" if davor.get("grund") == "regelte_schon" else "unter_grenze")
         if name in (NETZLADEN_1500, NETZLADEN_3000):
             if not self.hoch:
                 return UEBERSPRUNGEN, "hoch_nicht_erlaubt"
@@ -476,12 +494,16 @@ class Ablauf:
 
     def laenger(self, s: Schritt, messungen: Messungen) -> float:
         """So viele Sekunden soll ``s`` nach seiner Zeit noch weitermessen (0 = nicht nötig): Der letzte Befehl gilt nicht
-        mehr, aber der Akku regelt noch nicht lange genug selbst. Geurteilt wird danach wie sonst."""
-        letzte = [w for _t, w in messungen if w is not None][-1:]
-        if not s.bis_regelt or not letzte or regelt_seit(messungen) is not None:
+        mehr, aber der Akku regelt noch nicht lange genug selbst. Das ist so, sobald „er hält ihn noch“ (``_urteil_warten``)
+        ausgeschlossen ist, auch wenn die letzte Messung zufällig wieder zum Befehl passt. Geurteilt wird danach wie sonst."""
+        if not s.bis_regelt or regelt_seit(messungen) is not None:
             return 0.0
-        laeuft_an = letzte[0] > LAEDT_W if s.name == LOSLASSEN else not _nah(letzte[0])
-        return float(LAENGER_S) if s.name in (LOSLASSEN, RUECKGABE) and laeuft_an else 0.0
+        gelesen = [(t, w) for t, w in messungen if w is not None]
+        if s.name == LOSLASSEN:
+            gilt_nicht = any(w > TOL_W for _t, w in gelesen)
+        else:
+            gilt_nicht = s.name == RUECKGABE and not all(_nah(w) for t, w in gelesen if t >= s.dauer_s - ENDE_S)
+        return float(LAENGER_S) if gilt_nicht else 0.0
 
     # ---- 1034 mitlesen: ein anderes Programm, ein alter Sollwert
 
@@ -675,7 +697,9 @@ class Ablauf:
             return GEMESSEN, None, {**dazu, "code": "haelt"}
         if s.name == RUECKGABE and all(map(_nah, gewertet)):
             return GEMESSEN, "haelt_noch", {**dazu, "rueckfall": TE.FAELLT_NICHT_ZURUECK}
-        return NICHT_PRUEFBAR, "unklar", dazu
+        ohne_befehl = all(w > TOL_W if s.name == LOSLASSEN else not _nah(w) for _t, w in gelesen[-WERTUNG_MIN:])
+        # nach ``laenger``: Auch dann lief er nicht an
+        return NICHT_PRUEFBAR, "laeuft_nicht_an" if ohne_befehl and gelesen[-1][0] >= s.dauer_s else "unklar", dazu
 
     @staticmethod
     def _urteil_freigeben(messungen: Messungen, wieder_da: bool) -> tuple[str, str | None]:

@@ -590,12 +590,12 @@ Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 40 M
 | Netzladen 500 W | Sollwert −500 W | 2 Minuten | ob der Akku lädt |
 | Entladen sperren direkt nach dem Laden | Entladegrenze 0 W, keinen Sollwert mehr | Wartezeit + 1 Minute | ob der alte Sollwert weiter gilt |
 | Halten mit Sollwert 0 W | Sollwert 0 W | 2 Minuten | ob der Akku stillsteht |
-| Nach dem Halten loslassen | nichts | höchstens Wartezeit + 1 Minute | wann der Kostal wieder selbst regelt |
+| Nach dem Halten loslassen | nichts | höchstens Wartezeit + 1 Minute, manchmal bis zu 2 Minuten länger | wann der Kostal wieder selbst regelt |
 | Entladegrenze 500 W nach dem Halten | Entladegrenze 500 W | 2 Minuten | ob die Grenze wirkt oder der alte Sollwert zurückkommt |
 | Netzladen 1500 W | Sollwert −1500 W | 2 Minuten | ob der Akku mit so viel lädt |
 | Netzladen 3000 W | Sollwert −3000 W | 2 Minuten | ob der Akku mit so viel lädt |
 | Entladen 500 W | Sollwert +500 W | 2 Minuten | ob der Akku mit rund 500 W entlädt |
-| Rückgabe nach dem Entladen | nichts | höchstens Wartezeit + 1 Minute | wann der Kostal wieder selbst regelt |
+| Rückgabe nach dem Entladen | nichts | höchstens Wartezeit + 1 Minute, manchmal bis zu 2 Minuten länger | wann der Kostal wieder selbst regelt |
 | Entladen sperren | Entladegrenze 0 W | 2 Minuten | ob die Sperre wirkt |
 | Grenzen wieder öffnen | einmal die Grenzen von vorher | höchstens Wartezeit + 1 Minute | ob der Akku dann wieder entlädt (Gegenprobe zur Sperre) |
 
@@ -608,10 +608,10 @@ Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 40 M
   sein, dann heißt es „nicht prüfbar“.
 - 2.0 schreibt dieselben Register wie in Teil 1. Mehr als 500 W verlangt es nur beim Laden und nur in den zwei Schritten mit
   1500 und 3000 W. Dieser Strom kommt aus dem Netz, dazu der Verbrauch im Haus.
-- Regelt der Kostal nach „Entladen 500 W“ nicht erkennbar wieder selbst, schreibt 2.0 am Schluss einmal 1034 = 0 und die
-  Grenzen von vorher.
 - **Etwas länger warten:** Gilt der letzte Befehl nach dem Loslassen oder nach der Rückgabe schon nicht mehr, regelt der Akku
   aber noch nicht wieder selbst, wartet 2.0 dort bis zu 2 Minuten länger.
+- Regelt der Kostal nach „Entladen 500 W“ nicht erkennbar wieder selbst, schreibt 2.0 am Schluss einmal 1034 = 0 und die
+  Grenzen von vorher.
 - **Warten am Schluss:** Hat 2.0 so zurückgestellt, oder kam in den letzten beiden Schritten ein alter Sollwert zurück,
   schreibt 2.0 nichts mehr, wartet die Wartezeit plus 1 Minute und sieht nach, ob der Akku wieder selbst regelt. Erst dann ist
   der Test fertig. Regelt er nicht, sagt das Logbuch, was zu tun ist: mindestens 1 kW Verbrauch einschalten. Entlädt der Akku

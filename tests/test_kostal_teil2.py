@@ -42,13 +42,13 @@ GRUENDE = (
     # Vorbedingungen, Teil 1 und Teil 2
     "nicht_kostal", "nicht_erlaubt", "laeuft_schon", "probe_alt", "keine_verbindung", "nicht_lesbar", "nicht_modbus",
     "wortfolge", "ladestand", "unter_minimum", "grenzen_klein", "grenzen_gross", "aktiv", "netzladen_noetig", "ui_fehlt",
-    "wartezeit_zu_kurz", "schritt_zu_kurz", "unter_minimum_10",
+    "wartezeit_zu_kurz", "schritt_zu_kurz", "unter_minimum_10", "minimum_zu_hoch",
     # Schritte
     "hoch_nicht_erlaubt", "kein_rueckfall", "grenze_zu_klein", "vorher_nicht_gefolgt", "lud_nicht", "unter_grenze",
     "entlud_nicht", "nichts_gesperrt", "akku_begrenzt", "sperre_wirkt_nicht", "regelte_schon", "nicht_gegengeprueft",
     "unklar", "zu_wenig_messungen", "zwischendurch_weg", "zu_frueh", "neben_befehl", "gefallen", "laedt",
     "wechsel_zu_spaet", "entlud_danach_nicht", "sollwert_wacht_auf", "haelt_noch", "neben_ladebefehl", "mehr_folgte_nicht",
-    "wach_ungeprueft", "stand_nicht",
+    "wach_ungeprueft", "stand_nicht", "blieb_stehen", "last_gefallen", "laeuft_nicht_an",
     # Abbruch
     "last_klein", "leistung_zu_hoch", "ladestand_abbruch", "fremder_sollwert", "knopf", "zuruecksetzen", "neuladen",
     "lesefehler", "schreiben_abgelehnt", "zurueckgelesen", "fehler")
@@ -207,6 +207,14 @@ class Feste(unittest.TestCase):
                 was, _, tun = T2.text(code, de).partition(": ")
                 self.assertTrue(len(was.split()) > 2 and len(tun.split()) > 1, (code, T2.text(code, de)))
             self.assertNotEqual(T2.text(code), T2.text(code, False), code)
+
+    def test_gruende_nennen_den_richtigen_schritt(self):
+        """Wer nachsehen soll, muss beim Schritt landen, an dem es lag."""
+        for code, schritt in (("unter_grenze", "loslassen"), ("entlud_nicht", "rueckgabe"), ("lud_nicht", "netzladen")):
+            self.assertIn(f"„{T2.text(schritt)}“", T2.text(code))
+            self.assertIn(f"“{T2.text(schritt, False)}”", T2.text(code, False))
+        self.assertIn(f"{T2.LAENGER_S / 60:g} Minuten später", T2.text("laeuft_nicht_an"))
+        self.assertIn(f"{T2.LAENGER_S / 60:g} minutes later", T2.text("laeuft_nicht_an", False))
 
 
 class ZuHoch(unittest.TestCase):
@@ -642,24 +650,24 @@ class GrenzeNachHalt(unittest.TestCase):
             self.assertEqual(self.lauf(498, halt=halt, loslassen=loslassen, grenze_nach_halt=danach)[3], "grenze_wirkt")
 
     def test_nur_wenn_er_am_ende_regelt(self):
-        for m in (flach(0, LANG), stufen((LANG - 20, 0), (LANG, 1500)), stufen((100, 0), (LANG - 10, 1500), (LANG, 649)),
-                  flach(649, LANG)):
+        for m, grund in ((flach(0, LANG), "blieb_stehen"), (stufen((LANG - 20, 0), (LANG, 1500)), "unter_grenze"),
+                         (stufen((100, 0), (LANG - 10, 1500), (LANG, 649)), "unter_grenze"), (flach(649, LANG), "unter_grenze")):
             ab = fahren("grenze_nach_halt", mess={"loslassen": m})
             s = ab.schritt("grenze_nach_halt")
-            self.assertEqual((s.schreiben, s.ergebnis, s.grund), ({}, "nicht_pruefbar", "unter_grenze"), m[-3:])
+            self.assertEqual((s.schreiben, s.ergebnis, s.grund), ({}, "nicht_pruefbar", grund), m[-3:])
             self.assertFalse(ab.ohne(s).get("geschrieben"))
             self.assertFalse(TE.belegt(speichern(protokoll(ab)), RAHMEN, "entladegrenze"))
         ab = fahren("grenze_nach_halt", mess={"loslassen": stufen((LANG - 30, 0), (LANG, 650))})
         self.assertIsNone(ab.schritt("grenze_nach_halt").ergebnis)
 
     def test_auch_nach_regelte_schon(self):
-        """Der Schritt hängt an der Messung, nicht am Urteil davor."""
+        """Der Schritt hängt an der Messung, nicht am Urteil davor. Dort steht „nichts zu tun“, darum steht hier, was fehlte."""
         ab = fahren("grenze_nach_halt", mess={"halt": flach(1500), "loslassen": flach(1500, LANG)})
         self.assertEqual(ab.eintraege["loslassen"]["grund"], "regelte_schon")
         s = ab.schritt("grenze_nach_halt")
         self.assertEqual((s.schreiben, s.ergebnis), ({1038: 5000.0, 1040: 500.0}, None))
         ab = fahren("grenze_nach_halt", mess={"halt": flach(1500), "loslassen": stufen((LANG - 10, 1500), (LANG, 0))})
-        self.assertEqual(ab.schritt("grenze_nach_halt").grund, "unter_grenze")
+        self.assertEqual(ab.schritt("grenze_nach_halt").grund, "last_gefallen")
 
 
 class Entladen(unittest.TestCase):
@@ -744,6 +752,9 @@ class Rueckgabe(unittest.TestCase):
         self.assertEqual(laenger(stufen((190, 498), (220, 1500))), 0)  # regelt schon
         self.assertEqual(laenger([*flach(498, LANG)[:-1], (LANG - 10.0, None)]), 0)  # das Letzte, was er las, waren 498 W
         self.assertEqual(laenger([(0.0, None)]), 0)
+        for m in (stufen((LANG - 40, 498), (LANG - 10, 0), (LANG, 500)), stufen((LANG - 20, 498), (LANG - 10, 560), (LANG, 498))):
+            self.assertEqual(laenger(m), T2.LAENGER_S, m[-4:])  # die letzte Messung passt nur zufällig wieder zum Befehl
+        self.assertEqual(laenger(stufen((LANG - 60, 0), (LANG, 498))), 0)  # am Ende hielt er ihn: ein Ergebnis
         self.assertEqual(laenger(flach(0, LANG), entladen=flach(1500)), 0)  # wo kein Befehl galt, gibt es keinen Rückfall
         anlauf = [*stufen((190, 498), (LANG - 20, 0), (LANG, 900)), *((LANG + 10.0 * n, 1500.0) for n in range(1))]
         self.assertEqual(self.urteil(anlauf), ("faellt_zurueck", "faellt_zurueck", int(LANG) - 20))
@@ -754,11 +765,33 @@ class Rueckgabe(unittest.TestCase):
             return ab.laenger(ab.schritt(name), messungen)
         lief_an = [*flach(0, LANG)[:-1], (LANG - 10.0, 1500.0)]
         self.assertEqual(laenger("loslassen", lief_an), T2.LAENGER_S)
-        self.assertEqual(laenger("loslassen", flach(0, LANG)), 0)  # steht noch: hält den Befehl, ein Ergebnis
+        for w in (0, 50, -50, -300):  # steht noch oder lädt: hält den Befehl, ein Ergebnis, oder es ist die Sonne
+            self.assertEqual(laenger("loslassen", flach(w, LANG)), 0, w)
+        for w in (51, 80, 101, 300, 640):  # läuft langsam an
+            self.assertEqual(laenger("loslassen", [*flach(0, LANG)[:-1], (LANG - 10.0, float(w))]), T2.LAENGER_S, w)
+        self.assertEqual(laenger("loslassen", [*flach(0, LANG)[:-2], (LANG - 20.0, 900.0), (LANG - 10.0, None)]), T2.LAENGER_S)
+        self.assertEqual(laenger("loslassen", stufen((LANG - 30, 0), (LANG - 10, 900), (LANG, 30))), T2.LAENGER_S)
         self.assertEqual(laenger("loslassen", lief_an, mess={"halt": flach(1500)}), 0)  # regelte schon beim Halten
         for name in T2.SCHRITTE:
             if name not in ("loslassen", "rueckgabe"):
                 self.assertEqual(laenger(name, lief_an), 0, name)
+
+    def test_laeuft_nicht_an(self):
+        """Regelt er auch nach der Verlängerung nicht, sagt der Grund das, aber nur, wenn der Befehl am Ende wirklich nicht
+        mehr galt. Ohne Verlängerung bleibt es bei „unklar“."""
+        ganz = LANG + T2.LAENGER_S
+        for name, m, grund in (("rueckgabe", stufen((180, 498), (ganz, 0)), "laeuft_nicht_an"),
+                               ("rueckgabe", stufen((180, 498), (ganz, 300)), "laeuft_nicht_an"),
+                               ("rueckgabe", stufen((180, 498), (LANG, 0)), "unklar"),
+                               ("rueckgabe", stufen((LANG - 10, 498), (LANG, 0), (ganz, 498)), "unklar"),  # hielt ihn doch
+                               ("rueckgabe", stufen((180, 498), (ganz - 10, 0), (ganz, 500)), "unklar"),
+                               ("loslassen", stufen((180, 0), (ganz, 300)), "laeuft_nicht_an"),
+                               ("loslassen", stufen((180, 0), (LANG, 300)), "unklar"),
+                               ("loslassen", stufen((LANG - 30, 0), (LANG - 10, 900), (ganz, 0)), "unklar")):
+            ab = fahren(name)
+            e = ab.auswerten(name, m)
+            self.assertEqual((e["ergebnis"], e["grund"], e.get("code"), e.get("rueckfall", "nicht_gemessen")),
+                             ("nicht_pruefbar", grund, None, "nicht_gemessen"), (name, m[-4:]))
 
     def test_nur_wenn_entladen_folgte(self):
         for davor in (1500, 0):

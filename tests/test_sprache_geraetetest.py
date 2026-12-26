@@ -16,6 +16,7 @@ import importlib
 import importlib.abc
 import importlib.machinery
 import json
+from pathlib import Path
 import re
 import sys
 from types import SimpleNamespace
@@ -551,6 +552,12 @@ class Dialog(unittest.TestCase):
             self.assertEqual(en, {"soc_min": "**25 %** (minimum state of charge 15 % + 10)", "soc_hinweis": ""})
             self.assertEqual({k: ohne_klammern(v) for k, v in dritte.items()}, en)
             self.assertEqual(zeigen("de", 69.0)["soc_hinweis"], "")
+            flow = self.dialog("de", "kostal")
+            flow.async_show_form = lambda **kw: kw
+            gegeben = asyncio.run(flow.async_step_kostal_geraetetest())["description_placeholders"]
+            texte = json.loads(Path(CF.__file__).with_name("strings.json").read_text(encoding="utf-8"))["options"]["step"]
+            text = texte["kostal_geraetetest"]["description"]
+            self.assertEqual(set(gegeben), set(re.findall(r"{(\w+)}", text)))  # alles kommt im Dialog an
             for minimum in (70.0, 95.0):
                 de, en, dritte = (zeigen(sp, minimum) for sp in SPRACHEN)
                 self.assertIn(f"**{minimum + 10:g} %** (Mindest-Ladestand {minimum:g} % + 10)", de["soc_min"])

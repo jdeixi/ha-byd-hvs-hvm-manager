@@ -213,7 +213,7 @@ class KostalTeil2(KostalLauf):
         Schritte schreiben nichts. Die 500 W von „entladen“ gälten nach dem Ende weiter, darum am Schluss genau einmal der
         Rückweg. Danach sieht er noch nach, ob der Akku wieder regelt, und sagt, was zu tun ist, wenn nicht."""
         x = self.fertig(lambda nb, _g, _w: nb.setzen(wartezeit_s=1e6))
-        self.codes(x, {"loslassen": ("code", "haelt"), "grenze_nach_halt": ("grund", "unter_grenze"),
+        self.codes(x, {"loslassen": ("code", "haelt"), "grenze_nach_halt": ("grund", "blieb_stehen"),
                        "rueckgabe": ("rueckfall", "faellt_nicht_zurueck"), "entladen_sperren": ("grund", "entlud_nicht")})
         self.assertEqual([s for s, _ in folge(x.nb.runden)],
                          ["netzladen", "sperre_nach_laden", "halt", "entladen", "freigeben"])
@@ -248,6 +248,7 @@ class KostalTeil2(KostalLauf):
                 self.assertEqual([r.versuche for r in x.nb.im_schritt("rueckgabe") if r.versuche], [])
                 e = x.eintrag("rueckgabe")
                 self.assertLessEqual(abs(e["zeit_s"] - 10 * (bis - 1)), 10, e)
+                self.assertEqual(len(e["verlauf_w"]), bis + 2)  # auch die späteren Messungen stehen im Protokoll
                 self.assertEqual(TE.rueckfall_urteil(x.speicher.daten, x.rahmen, "entladen"), "faellt_zurueck")
                 self.assertEqual(len([z for z in x.log if "höchstens 120 s länger warten" in z]), 1)
         x = self.fertig(lambda nb, _g, _w: nb.setzen(pause_s=75.0))  # so auch am Nachbau in Home Assistant
@@ -258,9 +259,17 @@ class KostalTeil2(KostalLauf):
         self.assertFalse([z for z in x.log if "länger warten" in z])
 
     def test_rueckgabe_wartet_nicht_ewig(self):
-        """Regelt er auch dann nicht, bleibt es bei „unklar“, und der Rückweg kommt wie sonst."""
-        x = self.fertig(self.pause("rueckgabe", 10, 99))
-        self.codes(x, {"rueckgabe": ("grund", "unklar"), "entladen_sperren": ("grund", "entlud_nicht")})
+        """Regelt er auch dann nicht, ist nichts gemessen, und der Rückweg kommt wie sonst. Der Sensor zeigt unterwegs, wie
+        lange der Schritt noch dauert."""
+        dauern = []
+
+        def stellen(nb, gt, wr):
+            self.pause("rueckgabe", 10, 99)(nb, gt, wr)
+            beginn = gt._schritt_beginn  # noqa: SLF001
+            gt._schritt_beginn = lambda nr, name, s: (dauern.append((name, s)), beginn(nr, name, s))[1]  # noqa: SLF001
+        x = self.fertig(stellen)
+        self.codes(x, {"rueckgabe": ("grund", "laeuft_nicht_an"), "entladen_sperren": ("grund", "entlud_nicht")})
+        self.assertEqual([s for name, s in dauern if name == "rueckgabe"], [WARTEZEIT_S + NACHLAUF_S, K2.LAENGER_S])
         voll = WARTEZEIT_S + NACHLAUF_S + K2.LAENGER_S
         self.assertTrue(voll - 15 <= x.dauer("rueckgabe") <= voll + 5, x.dauer("rueckgabe"))
         self.assertEqual(TE.rueckfall_urteil(x.speicher.daten, x.rahmen, "entladen"), "nicht_gemessen")
@@ -274,6 +283,40 @@ class KostalTeil2(KostalLauf):
         x = self.fertig(self.pause("loslassen", 2, 99))  # stand die ganze Zeit: das ist ein Ergebnis
         self.codes(x, {"loslassen": ("code", "haelt")})
         self.assertLess(x.dauer("loslassen"), WARTEZEIT_S + NACHLAUF_S + 5)
+
+    def test_letzte_messung_passt_zufaellig_zum_befehl(self):
+        """Vorher stand der Akku schon still bzw. lief schon an: Der Befehl gilt nicht mehr, auch wenn die letzte Messung
+        wieder danach aussieht."""
+        runden = (WARTEZEIT_S + NACHLAUF_S) // 10
+        for schritt, werte, danach in (("rueckgabe", {8: 0.0, runden: 500.0}, "entladen_sperren"),
+                                       ("loslassen", {2: 0.0, runden - 2: 900.0, runden: 30.0}, "grenze_nach_halt")):
+            with self.subTest(schritt):
+                def stellen(nb, _g, _w, schritt=schritt, werte=werte):
+                    for ab, w in (*werte.items(), (runden + 1, None)):
+                        nb.bei.append((schritt, ab, lambda w=w: nb.setzen(fest_w=w)))
+                x = self.fertig(stellen)
+                self.assertEqual(x.eintrag(schritt)["ergebnis"], "gemessen", x.eintrag(schritt))
+                self.assertIsNone(x.eintrag(danach)["grund"])
+
+    def test_abbruch_beim_laengeren_warten(self):
+        """Auch dort gelten die Grenzen: ein anderes Programm, der Ladestand."""
+        runden = (WARTEZEIT_S + NACHLAUF_S) // 10
+
+        def ladestand(nb, _gt):
+            nb.werte[1042] = ("f32", 40.0)
+            nb.ladestand(44)
+        for grund, tun in (("fremder_sollwert", lambda nb, _gt: nb.befehl.update({SOLL: -2000.0})),
+                           ("ladestand_abbruch", ladestand)):
+            with self.subTest(grund):
+                def stellen(nb, gt, wr, tun=tun):
+                    if tun is ladestand:
+                        nb.werte[1042] = ("f32", 40.0)
+                    self.pause("rueckgabe", 10, 99)(nb, gt, wr)
+                    nb.bei.append(("rueckgabe", runden + 2, lambda: tun(nb, gt)))
+                x = self.lauf(stellen)
+                self.abgebrochen(x, "rueckgabe", grund)
+                self.assertTrue(runden + 2 <= len(x.nb.im_schritt("rueckgabe")) <= runden + 4)
+                self.assertNotEqual(TE.rueckfall_urteil(x.speicher.daten, x.rahmen, "entladen"), "faellt_zurueck")
 
     def test_rueckweg_am_schluss_gestoert(self):
         """Kommt er nicht an, noch einmal; geht auch das nicht oder drückt jemand den Knopf, endet der Lauf als Abbruch, und
