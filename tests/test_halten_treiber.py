@@ -1,5 +1,6 @@
 """Wer hat „Laden & Halten“ ausgeschaltet (halten.py, B-187)? Das eigene Ausschalten zählt nicht, das einer anderen Funktion von 2.0
 (gleiche ``parent_id``, etwa der Knopf „Jetzt beenden“) schon – echt und im Schatten von „Nur beobachten“.
+Dazu „Entladesperre nur für einen Lauf“ (Z-150 / 1.x B-206): „e“ in den Feineinstellungen und was die Karte dazu erfährt.
 Treiber und Kern sind echt, Home Assistant ist nachgestellt; den Ablauf selbst prüft dev/s1/halten_s1.py.
 
     python3 -m unittest discover -s tests -p "test_halten_treiber.py" -v
@@ -49,11 +50,12 @@ class Anlage:
         self.t.wirksam = lambda: wirksam
         rollen = H.LH.HaltenRollen(
             halten="input_boolean.halten", bis="input_datetime.bis", vorher="input_number.vorher", modus="input_select.modus",
-            ziel="input_number.ziel", soc="sensor.soc", reserve="number.reserve", steuermodus="select.steuermodus", merker="input_boolean.merker")
+            ziel="input_number.ziel", soc="sensor.soc", reserve="number.reserve", steuermodus="select.steuermodus", merker="input_boolean.merker",
+            werte="input_text.werte")
         self.t._kern_setzen(H.LH.LadenHalten(rollen, H.halten_einstellungen({}, "de")))  # noqa: SLF001
         self.r = r = self.t.kern.r
         for eid, wert in ((r.halten, "off"), (r.vorher, "5"), (r.modus, "Automatik"), (r.ziel, "50"), (r.soc, "60"), (r.reserve, "50"),
-                          (r.steuermodus, "auto"), (r.merker, "off"), (r.bis, "2026-12-25 12:02:00")):
+                          (r.steuermodus, "auto"), (r.merker, "off"), (r.werte, "{}"), (r.bis, "2026-12-25 12:02:00")):
             self._setzen(eid, wert, Context())
         self.st[r.bis].attributes["timestamp"] = (JETZT + timedelta(seconds=120)).timestamp()  # zu nah: der Start lehnt ab
         self.verbund.anmelden(self.t)
@@ -70,7 +72,7 @@ class Anlage:
 
     async def _dienst(self, domain, dienst, daten, blocking=True, context=None):
         self.dienste.append((f"{domain}.{dienst}", daten.get("entity_id"), context))
-        if domain in ("input_boolean", "number", "input_number", "input_select", "select"):
+        if domain in ("input_boolean", "number", "input_number", "input_select", "select", "input_text"):
             wert = daten.get("value", daten.get("option", "on" if dienst.endswith("_on") else "off"))
             self.aendern(daten["entity_id"], str(wert), context)
 
@@ -152,6 +154,96 @@ class EigenesAusschalten(unittest.IsolatedAsyncioTestCase):
         for _ in range(30):  # viele Aufrufe eines Laufs verdrängen die Läufe davor nicht
             await a.t._aufruf(ST.B.A.Aufruf("script.x"), ctx)  # noqa: SLF001
         self.assertEqual([k in a.t.eigene for k in (davor, ctx.id)], [True, True])
+
+
+@unittest.skipIf(sys.version_info < (3, 11), "asyncio.timeout im Treiber: ab Python 3.11 (Home Assistant 2024.11: 3.12)")
+class NurEinLauf(unittest.IsolatedAsyncioTestCase):
+    """„e“ in den Feineinstellungen: Entladesperre nur für diesen Start (Z-150 / 1.x B-206)."""
+
+    BIS = "2026-12-25 18:00:00"
+    MIT_E = f'{{"o":90,"e":"{BIS}"}}'
+
+    def setUp(self):
+        self.uhr = JETZT
+        for p in (mock.patch.object(T, "Context", Context), mock.patch.object(T.dt_util, "now", lambda: self.uhr, create=True),
+                  mock.patch.object(T.dt_util, "utcnow", lambda: self.uhr, create=True)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def anlage(self, wirksam):
+        a = Anlage(wirksam)
+        r = a.r
+        for eid, wert in ((r.vorher, "0"), (r.ziel, "100"), (r.soc, "100"), (r.werte, self.MIT_E), (r.bis, self.BIS)):
+            a._setzen(eid, wert, Context(user_id="ich"))  # noqa: SLF001
+        a.st[r.bis].attributes["timestamp"] = (JETZT + timedelta(hours=6)).timestamp()
+        a.st[r.steuermodus].attributes["options"] = ["auto", "block_discharging", "charge_from_grid"]
+        return a
+
+    async def lauf(self, a):
+        sleep = asyncio.sleep
+        with mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+            a.aendern(a.r.halten, "on", Context(user_id="ich"))
+            await a.fertig()
+
+    async def test_aktiv(self):
+        a = self.anlage("aktiv")
+        await self.lauf(a)
+        self.assertEqual([(d, e) for d, e, _c in a.dienste][:3],
+                         [("input_text.set_value", a.r.werte), ("input_boolean.turn_on", a.r.merker), ("select.select_option", a.r.steuermodus)])
+        self.assertEqual((a.st[a.r.werte].state, a.st[a.r.steuermodus].state, a.st[a.r.reserve].state, a.st[a.r.halten].state),
+                         ('{"o":90}', "block_discharging", "50", "on"))
+
+    async def test_aktiv_ohne_e(self):
+        a = self.anlage("aktiv")
+        a._setzen(a.r.werte, '{"o":90}', Context())  # noqa: SLF001
+        await self.lauf(a)
+        self.assertEqual((a.st[a.r.steuermodus].state, a.st[a.r.reserve].state, a.st[a.r.merker].state), ("auto", "90", "off"))
+        self.assertNotIn("input_text.set_value", [d for d, _e, _c in a.dienste])
+
+    def gedacht(self, a):
+        return {k: s.zustand for k, s in a.verbund.schatten.items()}
+
+    async def test_beobachten(self):
+        """Schreibt nichts, denkt aber dasselbe – auch wenn die alte Automation „e“ schon herausgenommen hat, bevor 2.0 den Start sieht."""
+        for wer, warten, eltern, gesperrt in (("noch da", 0, None, True), ("alte Automation", 0, "x", True), ("alte Automation, zu lange her", 4, "x", False),
+                                              ("Karte (Abbruch)", 0, "", False)):
+            with self.subTest(wer):
+                self.uhr = JETZT
+                a = self.anlage("beobachten")
+                if eltern is not None:
+                    a.aendern(a.r.werte, '{"o":90}', Context(user_id="ich", parent_id=eltern or None))
+                    self.uhr = JETZT + timedelta(seconds=warten)
+                await self.lauf(a)
+                g = self.gedacht(a)
+                self.assertEqual(a.dienste, [])
+                self.assertEqual((g.get(a.r.steuermodus), g.get(a.r.merker), g.get(a.r.reserve)),
+                                 ("block_discharging", "on", None) if gesperrt else (None, None, "90.0"))
+                self.assertEqual(g.get(a.r.werte), '{"o":90}' if gesperrt else None)
+                self.assertEqual(a.t.welt.zustand(a.r.werte), '{"o":90}')  # auch in den Sekunden danach: nur für einen Start
+
+    async def test_beobachten_andere_aenderung(self):
+        """Eine Automation ändert etwas anderes, „e“ bleibt: Es gilt, was jetzt dasteht."""
+        a = self.anlage("beobachten")
+        a.aendern(a.r.werte, self.MIT_E.replace("90", "80"), Context(parent_id="x"))
+        await self.lauf(a)
+        self.assertEqual((self.gedacht(a)[a.r.werte], self.gedacht(a)[a.r.steuermodus]), ('{"o":80}', "block_discharging"))
+
+    async def test_aktiv_nimmt_nur_was_dasteht(self):
+        """Mit „Aktiv“ zählt allein, was in Home Assistant steht."""
+        a = self.anlage("aktiv")
+        a.aendern(a.r.werte, '{"o":90}', Context(parent_id="x"))
+        await self.lauf(a)
+        self.assertEqual((a.st[a.r.steuermodus].state, a.st[a.r.reserve].state), ("auto", "90"))
+
+    def test_felder_fuer_die_karte(self):
+        """„reserve_max“, „sperre“, „ausfall“ wie im Treiber gelesen; die Karte prüft auf ganze Zahl bzw. echtes ``true``."""
+        self.assertEqual(H.halten_felder({}), {"reserve_max": 95, "sperre": False, "ausfall": False})
+        self.assertEqual(H.halten_felder({"lh_reserve_max": 100.0, "lh_sperre": True, "lh_backup": ["binary_sensor.x"]}),
+                         {"reserve_max": 100, "sperre": True, "ausfall": True})
+        self.assertEqual([H.halten_felder({"lh_reserve_max": x})["reserve_max"] for x in (20, 80.9, "90", None, "x", 130)], [50, 80, 90, 95, 95, 100])
+        self.assertIs(H.halten_felder({"lh_netzstatus": "sensor.netz"})["ausfall"], True)
+        self.assertIs(H.halten_felder({"lh_backup": [], "lh_netzstatus": " "})["ausfall"], False)
+        self.assertIs(type(H.halten_felder({"lh_reserve_max": 80.0})["reserve_max"]), int)
 
 
 if __name__ == "__main__":

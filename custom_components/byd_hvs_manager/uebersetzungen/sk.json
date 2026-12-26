@@ -322,6 +322,7 @@
     "“Hold until” ({bis}) is not in the future.": "„Držať do“ ({bis}) nie je v budúcnosti.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Pre „Držať blokovaním vybíjania“ nie je zadaná entita „Režim riadenia úložiska“.",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "Režim riadenia úložiska sa nedá prečítať ({ist}). Beží fronius_modbus?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "Blokovanie vybíjania z posledného spustenia ešte nie je zrušené (režim riadenia úložiska „{ist}“). Nový pokus každých 5 minút; potom „Nabiť a držať“ spustite znova.",
     "The storage control mode does not know the option “{opt}”.": "Režim riadenia úložiska nepozná možnosť „{opt}“.",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "Chýba pomocník pre príznak „drží blokovaním vybíjania“ ({merker}) – na karte v časti „Vytvoriť pomocníkov“.",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Nabíja sa zo siete na {ziel} % a potom sa zablokuje vybíjanie do {bis} (režim riadenia úložiska „{opt}“).{begrenzt} {warn}",

@@ -321,6 +321,7 @@
     "“Hold until” ({bis}) is not in the future.": "« Maintenir jusqu’à » ({bis}) n’est pas dans le futur.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Pour « Maintenir par blocage de la décharge », l’entité « Mode de commande du stockage » n’est pas renseignée.",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "Le mode de commande du stockage est illisible ({ist}). fronius_modbus fonctionne-t-il ?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "Le blocage de la décharge de la dernière exécution n’est pas encore levé (mode de commande du stockage « {ist} »). Nouvel essai toutes les 5 minutes ; relancez ensuite « Charger et maintenir ».",
     "The storage control mode does not know the option “{opt}”.": "Le mode de commande du stockage ne connaît pas l’option « {opt} ».",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "L’entrée pour le marqueur « maintien par blocage de la décharge » manque ({merker}) – dans la carte sous « Créer les entrées ».",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Charge depuis le réseau jusqu’à {ziel} %, puis bloque la décharge jusqu’à {bis} (mode de commande du stockage « {opt} »).{begrenzt} {warn}",

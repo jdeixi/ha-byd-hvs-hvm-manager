@@ -1,9 +1,9 @@
 """Fehlerprobe für S-1 Laden & Halten: Jede absichtliche Änderung am Kern muss mindestens eine Spur kippen.
 
-  python3 dev/s1/halten_fehlerprobe.py
+  python3 dev/s1/halten_fehlerprobe.py [ab [bis]]     (mit Nummern: nur diese Änderungen, z. B. „137“ oder „0 70“)
 
 Kopiert die Integration in einen Ordner auf Zeit, baut je eine Änderung ein und fährt ``halten_s1.py pruefen`` damit.
-Stand 25.12. (1.x 0633b8d, Paket 1.75.1): 133 von 137 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``).
+Stand 26.12. (1.x ae5f238, Paket 1.78.1): 162 von 166 gefangen, 4 gleichwertig (Gründe bei ``GLEICHWERTIG``).
 """
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -31,7 +31,7 @@ M = [
  ('m_bis <= jetzt + 60)', 'm_bis <= jetzt + 30)'),
  ('fall = "laden"', 'fall = "abgleich"'),
  ('if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:', 'if w.zustand(r.steuermodus) == e.opt_sperren and i < 4:'),
- ('yield Pause(i * 10)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5', 'yield Pause(i * 5)\n                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5'),
+ ('yield Pause(i * 10)\n            if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5', 'yield Pause(i * 5)\n            if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5'),
  ('(s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 5', '(s.minute if a.id == "abgleich" else w.jetzt().minute) % 30 < 4'),
  ('if m_bis <= w.jetzt().timestamp() + 300:', 'if m_bis <= w.jetzt().timestamp() + 200:'),
  ('yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 20)', 'yield Warte(lambda: w.zustand(r.halten) != "on" or self._ausfall(w), 15)'),
@@ -55,7 +55,7 @@ M = [
   'return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),\n                                           '
   'hoch=t["r_hoch"].format(h=halten) if hoch else t["r_nicht_hoch"])\n'),
  ('if ok or a.id not in ("nachholen", "start"):', 'if True:'),
- ('reserve_max = min(max(ganz(zahl(x, 95)), 50), 100)', 'reserve_max = min(max(ganz(zahl(x, 95)), 40), 100)'),
+ ('return min(max(ganz(zahl(wert, 95)), 50), 100)', 'return min(max(ganz(zahl(wert, 95)), 40), 100)'),
  ('AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 30)', 'AufVorlage("ausfall", lambda w: w.zustand(r.halten) == "on" and self._ausfall(w), 20)'),
  ('AufVorlage("entlaedt", self._entlaedt, 300)', 'AufVorlage("entlaedt", self._entlaedt, 240)'),
  ('and (p if e.vorzeichen == "discharge" else 0 - p) > 150)', 'and (p if e.vorzeichen == "discharge" else p) > 150)'),
@@ -66,7 +66,7 @@ M = [
   'yield self._melde("halten", "titel", text, s)\n\n    # ---------- Laden beendet'),
  ('vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 0.5 else ""', 'vor = t["vor_ziel"] if a.id == "geladen" and s.soc < s.ziel - 1 else ""'),
  ('"s_bremse": "wartet mit der Entladesperre', '"s_bremse": "wartet auf die Entladesperre'),
- ('yield Pause(3)\n                    yield from self._skript()\n            if (m_merker', 'yield Pause(2)\n                    yield from self._skript()\n            if (m_merker'),
+ ('yield Pause(3)\n            yield from self._skript()\n\n    def _geloest', 'yield Pause(2)\n            yield from self._skript()\n\n    def _geloest'),
  ('if umgestellt:\n                yield self._modus(w, AUTOMATIK)\n            if m_wr_da', 'if umgestellt and False:\n                yield self._modus(w, AUTOMATIK)\n            if m_wr_da'),
  ('stop_charge = a.id in ("aus", "ende", "bis", "ausfall") or (a.id == "start" and s.an)', 'stop_charge = a.id in ("aus", "ende", "ausfall") or (a.id == "start" and s.an)'),
  ('or (a.id == "geladen" and s.an and a.neu == ENTLADEN)', 'or (a.id == "geladen" and a.neu == ENTLADEN)'),
@@ -162,12 +162,9 @@ M = [
   'w.zustand(r.steuermodus) == "charge_from_grid")'),
  ('w.zustand(r.steuermodus) == "charge_from_grid"\n                          and self._seit_modus(w) < 900)',
   'w.zustand(r.steuermodus) == "charge_from_grid"\n                          and self._seit_modus(w) < 600)'),
- ('and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 900))',
-  'and w.zustand(r.modus) == AUTOMATIK))'),
- ('and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 900))',
-  'and w.zustand(r.modus) == AUTOMATIK\n                                            and self._seit_modus(w) < 600))'),
- ('and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK',
-  'and not (False and w.zustand(r.modus) == AUTOMATIK'),
+ ('w.zustand(r.modus) == AUTOMATIK and self._seit_modus(w) < 900))', 'w.zustand(r.modus) == AUTOMATIK))'),
+ ('w.zustand(r.modus) == AUTOMATIK and self._seit_modus(w) < 900))', 'w.zustand(r.modus) == AUTOMATIK and self._seit_modus(w) < 600))'),
+ ('and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK and self', 'and not (False and self'),
  ('                if m_an and w.zustand(r.halten) == "on":\n                    yield Aufruf("input_boolean.turn_off", r.halten)\n                yield Warte',
   '                yield Warte'),
  ('yield Warte(lambda: (w.zustand(r.steuermodus) not in ("charge_from_grid", *FEHLT)\n                                     or w.zustand(r.modus) != AUTOMATIK), 60)',
@@ -186,8 +183,7 @@ M = [
   'w.zustand(r.steuermodus) == e.opt_auto):'),
  ('            if m_wr_da and w.zustand(r.steuermodus) in FEHLT:\n                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 15)\n            frei',
   '            frei'),
- ('frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)',
-  'frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren,)'),
+ ('return (w.zustand(r.steuermodus) not in (self.e.opt_sperren, *FEHLT)', 'return (w.zustand(r.steuermodus) not in (self.e.opt_sperren,)'),
  ('if m_an and not laedt_noch and w.zustand(r.halten) == "on":', 'if m_an and w.zustand(r.halten) == "on":'),
  ('if m_an and not laedt_noch and w.zustand(r.halten) == "on":', 'if not laedt_noch and w.zustand(r.halten) == "on":'),
  ('(w.jetzt() - seit).total_seconds() > 600)', '(w.jetzt() - seit).total_seconds() > 60)'),
@@ -217,6 +213,40 @@ M = [
  ('"einheit": w.attribut(r.leistung, "unit_of_measurement") or "W"', '"einheit": "W"'),
  ('"einheit": w.attribut(r.leistung, "unit_of_measurement") or "W"',
   '"einheit": w.attribut(r.leistung, "unit_of_measurement") or "kW"'),
+ # ab 1.78.0 (B-206): Entladesperre nur für einen Lauf („e“)
+ ('sperre = sperre or (werte.get("e") == w.zustand(r.bis) and', 'sperre = sperre or ("e" in werte and'),
+ ('and zahl(w.zustand(r.ziel), 0) > s.reserve_max)', ')'),
+ ('and zahl(w.zustand(r.ziel), 0) > s.reserve_max)', 'and zahl(w.zustand(r.ziel), 0) >= s.reserve_max)'),
+ ('and zahl(w.zustand(r.ziel), 0) > s.reserve_max)', 'and s.ziel > s.reserve_max)'),
+ ('and zahl(w.zustand(r.ziel), 0) > s.reserve_max)', 'and zahl(w.zustand(r.ziel), 0) > self.e.reserve_max)'),
+ ('            if "e" in werte:\n', '            if "e" in werte and sperre:\n'),
+ ('            if "e" in werte:\n', '            if False:\n'),
+ ('for k, v in werte.items() if k != "e"', 'for k, v in werte.items() if k == "e"'),
+ ('separators=(",", ":"))\n\n\ndef reserve_grenze', 'separators=(", ", ": "))\n\n\ndef reserve_grenze'),
+ ('        if a.id == "an":\n            # Neu gelesen', '        if a.id in ("an", "start"):\n            # Neu gelesen'),
+ ('            if not sperre:\n                yield from self._alte_sperre(w)', '            if False:\n                yield from self._alte_sperre(w)'),
+ ('            if not sperre:\n                yield from self._alte_sperre(w)', '            if True:\n                yield from self._alte_sperre(w)'),
+ ('            if not sperre:\n                yield from self._alte_sperre(w)', '            if not s.sperre:\n                yield from self._alte_sperre(w)'),
+ ('(a.id == "an" and sperre and s.vorher < 5', '(a.id == "an" and s.sperre and s.vorher < 5'),
+ ('(a.id == "an" and sperre and s.vorher < 5 and not s.ladesperre_an)', '(a.id == "an" and sperre and s.vorher < 5)'),
+ ('(a.id == "an" and sperre and s.vorher < 5 and not s.ladesperre_an)', '(a.id == "an" and sperre and not s.ladesperre_an)'),
+ ('            elif not sperre:\n                hindernis = "h_alt"\n', ''),
+ ('            elif not sperre:\n', '            elif not s.sperre:\n'),
+ # … und die alte Sperre zuerst lösen
+ ('if not (w.zustand(r.halten) == "on" and r.steuermodus', 'if not (r.steuermodus'),
+ ('and self._an(w, r.merker)):\n            return', '):\n            return'),
+ ('yield Warte(lambda: (w.zustand(r.steuermodus) not in FEHLT\n', 'yield Warte(lambda: (True\n'),
+ ('and (w.zustand(r.steuermodus) != e.opt_sperren or w.zustand(r.modus) == AUTOMATIK)\n', '\n'),
+ ('and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK)), 60)', '), 60)'),
+ ('and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK)), 60)',
+  'and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK)), 30)'),
+ ('if w.zustand(r.steuermodus) == e.opt_sperren or (w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK):',
+  'if w.zustand(r.steuermodus) == e.opt_sperren:'),
+ ('if w.zustand(r.steuermodus) == e.opt_sperren or (w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK):',
+  'if w.zustand(r.steuermodus) in (e.opt_sperren, e.opt_auto):'),
+ ('if w.zustand(r.steuermodus) == e.opt_sperren or (w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK):', 'if True:'),
+ ('        if self._geloest(w):\n', '        if True:\n'),
+ ('        if self._geloest(w):\n', '        if w.zustand(r.steuermodus) != e.opt_sperren:\n'),
 ]
 
 
@@ -238,15 +268,15 @@ def probe(i, a, b):
         shutil.rmtree(d)
 
 
-def main():
+def main(ab=0, bis=len(M)):
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
         gut = 0
-        for ok, text in pool.map(lambda x: probe(x[0], *x[1]), enumerate(M)):
+        for ok, text in pool.map(lambda x: probe(x[0], *x[1]), list(enumerate(M))[ab:bis]):
             print(text, flush=True)
             gut += ok
-    print(f"\n{gut}/{len(M)} gefangen oder gleichwertig")
-    return gut == len(M)
+    print(f"\n{gut}/{len(M[ab:bis])} gefangen oder gleichwertig")
+    return gut == len(M[ab:bis])
 
 
 if __name__ == "__main__":
-    sys.exit(0 if main() else 1)
+    sys.exit(0 if main(*map(int, sys.argv[1:3])) else 1)

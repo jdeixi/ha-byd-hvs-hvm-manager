@@ -97,6 +97,7 @@ class Rollen:
     vl_eingriff: str | None = None
     vl_merker: str | None = None
     kalib: str | None = None
+    lh_werte: str | None = None  # Feineinstellungen von Laden & Halten
     zp_merker: str | None = None
     ws_merker: str | None = None
     ag_merker: str | None = None
@@ -129,6 +130,15 @@ def merker(z: Zustand, eid: str | None) -> dict[str, Any]:
     except ValueError:
         return {}
     return m if isinstance(m, dict) else {}
+
+
+def ohne_e(z: Zustand, r: Rollen) -> str | None:
+    """Feineinstellungen von Laden & Halten ohne „e“ (Entladesperre nur für den nächsten Start, 1.x B-206) – oder None, wenn
+    keines darin steht."""
+    m = merker(z, r.lh_werte)
+    if "e" not in m:
+        return None
+    return json.dumps({k: v for k, v in m.items() if k != "e"}, ensure_ascii=False, separators=(",", ":"))
 
 
 def _zahl(x: Any) -> float:

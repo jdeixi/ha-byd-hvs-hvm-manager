@@ -44,6 +44,7 @@ from homeassistant.util import dt as dt_util
 
 from . import funktionen_kern as FK, wr_lesen
 from .const import CONF_WR_TYP, DOMAIN, ROLLEN_TABELLEN, WR_LESEN_TYPEN
+from .halten import halten_felder
 from .vollladen import pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
@@ -131,6 +132,8 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
                                    {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None,
                                    wr_kann_nicht=kann_nicht, trocken=fremd and bool(getattr(t, "trocken", lambda: False)()))
         f[schluessel].update(FK.einstellungen(schluessel, options))  # Z-089: z. B. „neuer_versuch“ des Vollladens, „kann“ des Ausgleichs-Haltens
+        if schluessel == "fronius_akku_laden_halten":
+            f[schluessel].update(halten_felder(options))  # Z-150 / 1.x B-206: für die Rückfrage „Doch bei 100 % halten?“
         if schluessel == "fronius_akku_vollladen":
             f[schluessel]["pruefzeit"] = pruefzeit(options)[:5]  # Z-115 / 1.x B-157: „HH:MM“, wie der Wächter sie liest
     return FK.stand(True, f, FK.ids(options, ROLLEN_TABELLEN), wr)

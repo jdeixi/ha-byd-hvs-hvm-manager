@@ -128,10 +128,15 @@ class Einstellungen(unittest.TestCase):
                 self.assertEqual(FK.einstellungen("fronius_akku_ausgleich", {"ag_suche": wert}), {"kann": ["werte", "suche"], "suche": an})
         self.assertEqual(FK.einstellungen("fronius_akku_ausgleich", {}), {"kann": ["werte", "suche"], "suche": False})
         self.assertEqual(list(FK.SCHALTER["fronius_akku_ausgleich"]), [C.AUSGLEICH_SUCHE])
-        self.assertEqual([k for k in FK.FUNKTIONEN if {"kann", "suche"} & set(FK.einstellungen(k, {}))], ["fronius_akku_ausgleich"])
+        self.assertEqual([k for k in FK.FUNKTIONEN if "suche" in FK.einstellungen(k, {})], ["fronius_akku_ausgleich"])
         eines = FK.einstellungen("fronius_akku_ausgleich", {})
         eines["kann"].append("x")
         self.assertEqual(FK.KANN["fronius_akku_ausgleich"], ("werte", "suche"))
+
+    def test_kann_halten_e(self):
+        """Z-150 / 1.x B-206: Laden & Halten versteht „e“ – unabhängig von Optionen und Stufe; sonst hat keine Funktion „kann“."""
+        self.assertEqual(FK.einstellungen("fronius_akku_laden_halten", {}), {"kann": ["halten_e"]})
+        self.assertEqual([k for k in FK.FUNKTIONEN if "kann" in FK.einstellungen(k, {})], ["fronius_akku_laden_halten", "fronius_akku_ausgleich"])
 
     def test_passt_zu_const_und_dialog(self):
         """Option, Vorgabe und Grenzen wie in const.VOLLLADEN_EINSTELLUNGEN und im Dialog (config_flow: 1–14 d)."""
@@ -145,6 +150,7 @@ class Einstellungen(unittest.TestCase):
     def test_befehle_haengt_sie_an(self):
         quelle = (_ORDNER / "befehle.py").read_text(encoding="utf-8")
         self.assertIn("f[schluessel].update(FK.einstellungen(schluessel, options))", quelle)
+        self.assertIn('if schluessel == "fronius_akku_laden_halten":\n            f[schluessel].update(halten_felder(options))', quelle)
 
 
 class Wechselrichter(unittest.TestCase):

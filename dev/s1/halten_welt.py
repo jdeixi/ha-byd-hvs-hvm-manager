@@ -30,6 +30,9 @@ Zusatz für 1.75.1 (B-183, B-184, B-187, B-196):
   Steuermodus ist bei jedem Schreiben kurz „unavailable“, bevor bzw. nachdem er den neuen Wert zeigt. ``direkt_dauer``: Sekunden, bis die
   direkte Sperre der Akku-Steuerung ankommt (Schreibbefehle danach warten so lange). ``steuerung_verloren``: Zeiträume, in denen
   Schreibbefehle der Akku-Steuerung verloren gehen. ``meldung_dauer``: Sekunden, die der Meldedienst braucht (der Lauf wartet darauf).
+
+Zusatz für 1.78.1 (B-206): Laden & Halten schreibt in den Text-Helfer der Feineinstellungen (``werte_log``), und die Akku-Steuerung
+vergleicht wie in der ``Sim`` den **angezeigten** Ladestand (eine Kommastelle) mit dem Ziel.
 """
 from __future__ import annotations
 
@@ -105,6 +108,7 @@ class Welt:
         self.out = 100
         self.sperre, self.lh_modbus, self.logbuch, self.fehlversuche = False, [], [], []
         self.spur = []
+        self.werte_log = []  # (Zeit, Text): Schreiben der Feineinstellungen durch Laden & Halten (B-206)
         self.queue, self.cur = [], None
         self.notes, self.errors, self.web, self.modbus = [], [], [], []
         self.pending = []
@@ -194,6 +198,11 @@ class Welt:
             if any(x <= self.now < y for x, y in self.modbus_verloren):
                 raise TimeoutError("Modbus: keine Antwort")
             self.pending.append([self.now, "steuermodus", data["option"], "lh"])
+        elif a == "input_text.set_value":  # B-206: Der Start nimmt „e“ aus den Feineinstellungen
+            assert ent == WERTE and ent in self.st, f"input_text.set_value auf {ent!r}"
+            assert isinstance(data["value"], str) and len(data["value"]) <= 120, f"Feineinstellungen {data['value']!r}"
+            self.werte_log.append((self.now, data["value"]))
+            self.set(ent, data["value"], None, parent="lh", cid=cid)
         elif a.startswith("script."):
             pass
         else:
@@ -273,7 +282,7 @@ class Welt:
                 self.pending.append([self.now + timedelta(seconds=4), "merker", BREMSE, "lb", "off"])
                 if skript:  # release_actions ohne Warten (script.turn_on): schreiben nach dem Merker noch einmal „auto“
                     self.pending.append([self.now + timedelta(seconds=4 + skript[0]), "steuermodus", "auto", "lb"])
-        if self.st[MODUS] == "Laden aus Netz" and self.soc >= float(self.st[ZIEL]):
+        if self.st[MODUS] == "Laden aus Netz" and float(self.st[SOC]) >= float(self.st[ZIEL]):
             halten = self.st.get(HOLD) == "on" and self.st.get(MARKER) == "on"
             if (self.direkt and self.direkt_seit is None and halten and self.st.get(BREMSE) != "on" and self.st[STM] not in ("unavailable", "unknown")
                     and "block_discharging" in self.attrs[STM]["options"]):
@@ -562,6 +571,7 @@ def _blueprint(pfad):
     env.filters["timestamp_custom"] = lambda ts, fmt="%Y-%m-%d %H:%M:%S", local=True: datetime.fromtimestamp(float(ts), timezone.utc).strftime(fmt)
     env.filters["states"] = lambda e: _AKTUELL[0].st.get(e, "unknown")
     env.filters["from_json"] = lambda v: json.loads(v)
+    env.filters["to_json"] = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)  # kompakt wie Home Assistant (orjson)
     env.tests["match"] = lambda v, pat: re.match(pat, str(v)) is not None
     return D, env
 
@@ -780,7 +790,10 @@ class BlueprintAusfuehrer:
 
     def action(self, step, ctx):
         a = step["action"]
-        data = {k: self.render(v, ctx) for k, v in (step.get("data") or {}).items()}
+        if a == "input_text.set_value":  # Home Assistant schreibt den Text der Vorlage, nicht das Objekt daraus (ResultWrapper)
+            data = {k: self.env.from_string(v).render(**ctx).strip() for k, v in step["data"].items()}
+        else:
+            data = {k: self.render(v, ctx) for k, v in (step.get("data") or {}).items()}
         ent = self.render((step.get("target") or {}).get("entity_id"), ctx)
         if a == "logbook.log":
             self.welt.log(data.get("name"), data.get("message"), data.get("entity_id"))

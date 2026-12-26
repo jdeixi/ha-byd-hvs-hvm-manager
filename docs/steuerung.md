@@ -308,7 +308,8 @@ Reserve da. Wörtlich steht das für die Reserve nicht in der Fronius-Anleitung.
 Gut zu wissen:
 
 - **Ziel über 95 %:** Geladen wird bis zum Ziel, gehalten bei 95 %. Mehr hat ein GEN24 als Reserve nicht angenommen. Die
-  Grenze steht im Menü „Laden & Halten“ unter „Erweitert“.
+  Grenze steht im Menü „Laden & Halten“ unter „Erweitert“. Beim Start in der Karte kannst du [doch bei 100 %
+  halten](#einmal-bei-100--halten).
 - **Höchstens 3 Tage.** Im Dialog einstellbar.
 - **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
   wieder da.
@@ -316,10 +317,28 @@ Gut zu wissen:
 - **„Jetzt beenden“ am Handy** und eine eigene Automation, die den Schalter ausschaltet, beenden auch ein laufendes
   Netzladen. Wählst du danach „Laden aus Netz“ neu, läuft dieses Laden weiter.
 
+### Einmal bei 100 % halten
+
+Liegt das Ziel über der höchsten Notstromreserve (ab Werk 95 %), fragt die Karte beim Start:
+
+<img src="bilder/de/79-halten-bei-100.png" width="420" alt="Rückfrage beim Start mit Ziel 100 %: Entladen sperren oder mit Reserve starten">
+
+- **Entladen sperren, 100 % halten:** Der Wechselrichter sperrt das Entladen, statt die Reserve anzuheben. Das gilt nur für
+  diesen einen Lauf. Aus dem Netz nachgeladen wird dabei nicht, ohne Sonne sinkt der Ladestand langsam.
+- **Mit Reserve starten:** hält wie sonst bei höchstens 95 %.
+
+**Achtung:** Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht getestet. Schlimmstenfalls
+ist der Akku voll und das Haus dunkel. Trag im Menü „Laden & Halten“ unter „Stromausfall erkennen“ einen Sensor
+ein, dann löst 2.0 die Sperre bei einem Ausfall, solange Home Assistant läuft. Für angekündigte Abschaltungen nimm die
+Reserve.
+
+Gefragt werden nur Admins und nur, wenn Laden & Halten in 2.0 auf „Aktiv“ steht. Zeitplan und Winter-Schonung halten weiter
+über die Reserve.
+
 ### Halten über Entladesperre
 
-Eine andere Art zu halten, ab Werk aus. Statt die Reserve anzuheben, sperrt sie das Entladen über Modbus. Das geht auch
-über 95 %. Einschalten: im Menü „Laden & Halten“ unter „Erweitert“.
+Dasselbe für jeden Lauf, ab Werk aus. Statt die Reserve anzuheben, sperrt Laden & Halten immer das Entladen über Modbus.
+Die Karte fragt dann nicht mehr. Einschalten: im Menü „Laden & Halten“ unter „Erweitert“.
 
 **Achtung:** Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht getestet. Schlimmstenfalls
 ist der Akku voll und das Haus dunkel. Für angekündigte Abschaltungen deshalb die Notstromreserve nehmen.
@@ -737,6 +756,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
 | fronius_modbus: Anmeldung schlägt fehl, obwohl das Passwort stimmt | Firmware des Wechselrichters ansehen, siehe [Voraussetzungen](#voraussetzungen). Nach einem Update das Passwort der gewählten Rolle in der Fronius-Oberfläche neu setzen, Wechselrichter und Home Assistant neu starten, dann neu anmelden. Das Update allein reichte nicht bei jedem. |
+| „Die Entladesperre vom letzten Lauf ist noch nicht gelöst“ | Der Wechselrichter nahm „auto“ nicht an. 2.0 versucht es alle 5 Minuten wieder. Ist fronius_modbus erreichbar? Danach Laden & Halten noch einmal starten. |
 | „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
 | „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht. Zuerst: Ist am Wechselrichter Notstrom (PV Point oder Full Backup) eingerichtet? Ohne hielt er sie an einer Anlage nicht, mit PV Point schon. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
 | Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |

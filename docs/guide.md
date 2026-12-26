@@ -290,9 +290,8 @@ The automatic functions still only control a Fronius. 2.0 can only read a Sungro
 If the battery has not been full for that long, a message arrives at the check time. The full charge cannot charge the
 battery there yet.
 
-**Test status:** Reading, "Observe only" and part 1 of the device test have run on a real Kostal Plenticore and a real SMA
-Sunny Tripower Smart Energy. Part 2 of the device test, control by hand and reading a Sungrow have so far only been tried
-with simulated devices.
+**Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a real
+SMA Sunny Tripower Smart Energy. Control by hand and reading a Sungrow have so far only been tried with simulated devices.
 
 ### SMA
 

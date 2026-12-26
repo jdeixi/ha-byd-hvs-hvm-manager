@@ -322,6 +322,7 @@
     "“Hold until” ({bis}) is not in the future.": "„Utrzymuj do” ({bis}) nie przypada w przyszłości.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Dla „Utrzymuj przez blokadę rozładowania” nie wpisano encji „Tryb sterowania magazynem”.",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "Nie można odczytać trybu sterowania magazynem ({ist}). Czy fronius_modbus działa?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "Blokada rozładowania z ostatniego przebiegu nie została jeszcze zdjęta (tryb sterowania magazynem „{ist}”). Kolejna próba co 5 minut; potem uruchom „Naładuj i utrzymaj” jeszcze raz.",
     "The storage control mode does not know the option “{opt}”.": "Tryb sterowania magazynem nie zna opcji „{opt}”.",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "Brakuje pomocnika dla znacznika „utrzymuje przez blokadę rozładowania” ({merker}) – utworzysz go w karcie: „Utwórz pomocników”.",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Ładuje z sieci do {ziel} %, a potem blokuje rozładowanie do {bis} (tryb sterowania magazynem „{opt}”).{begrenzt} {warn}",

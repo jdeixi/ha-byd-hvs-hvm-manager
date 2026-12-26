@@ -80,7 +80,7 @@ class Stufen(unittest.TestCase):
         """Jede Option, die der Ablauf liest, steht in einer Rollen-Tabelle (sonst gäbe es keine Vorgabe)."""
         alle = {k for tab in C.ROLLEN_TABELLEN for k in tab}
         noetig = set(ZK.STUFEN.values()) | set(ZK.BLEIBEN.values()) | {
-            "st_modus", "st_halten", "st_handbetrieb", "lh_vorher", "st_merker", "ls_merker", "st_steuermodus",
+            "st_modus", "st_halten", "st_handbetrieb", "lh_vorher", "lh_werte", "st_merker", "ls_merker", "st_steuermodus",
             "st_bremse", "eb_eingriff", "vl_eingriff", "eb_kalib", "zp_merker", "ws_merker", "ag_merker", "nz_merker",
             "lg_stufe", "lg_merker", "nz_optimierung", "nz_einspeisung"}
         self.assertEqual(noetig - alle, set())
@@ -129,6 +129,16 @@ class Laeuft(unittest.TestCase):
                 w = Welt(**{"input_boolean.vl": eingriff, "input_text.vl": merker})
                 self.assertIs(ZK.nur_meldung(w.zustand, r), soll)
         self.assertIs(ZK.nur_meldung(Welt().zustand, ZK.Rollen()), False)
+
+    def test_ohne_e(self) -> None:
+        """Übrig gebliebenes „e“ in den Feineinstellungen (1.x B-206): heraus, der Rest bleibt; sonst nichts schreiben."""
+        r = rollen(lh_werte="input_text.werte")
+        for alt, neu in (('{"e":"2026-12-26 20:00:00"}', "{}"), ('{"s":0,"e":"x","o":90.5,"ä":"ö"}', '{"s":0,"o":90.5,"ä":"ö"}'), ('{"e":null}', "{}"),
+                         ('{"s":1}', None), ("{}", None), ("", None), ("unknown", None), ("[1]", None), ('{"e":', None)):
+            with self.subTest(alt):
+                self.assertEqual(ZK.ohne_e(Welt(**{"input_text.werte": alt}).zustand, r), neu)
+        self.assertIsNone(ZK.ohne_e(Welt().zustand, r))
+        self.assertIsNone(ZK.ohne_e(Welt().zustand, rollen()))
 
     def test_ohne_rollen(self) -> None:
         w = Welt()

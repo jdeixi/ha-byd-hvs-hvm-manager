@@ -322,6 +322,7 @@
     "“Hold until” ({bis}) is not in the future.": "„Zadrži do” ({bis}) nije u budućnosti.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Za „Zadrži blokadom pražnjenja” nije upisan entitet „Način upravljanja spremnikom”.",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "Način upravljanja spremnikom ne može se očitati ({ist}). Radi li fronius_modbus?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "Blokada pražnjenja iz zadnjeg pokretanja još nije uklonjena (način upravljanja spremnikom „{ist}”). Novi pokušaj svakih 5 minuta; zatim ponovno pokrenite „Napuni i zadrži”.",
     "The storage control mode does not know the option “{opt}”.": "Način upravljanja spremnikom nema opciju „{opt}”.",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "Nedostaje pomoćnik za oznaku „zadržava blokadom pražnjenja” ({merker}) – u kartici pod „Izradi pomoćnike”.",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Puni iz mreže do {ziel} %, a zatim blokira pražnjenje do {bis} (način upravljanja spremnikom „{opt}”).{begrenzt} {warn}",

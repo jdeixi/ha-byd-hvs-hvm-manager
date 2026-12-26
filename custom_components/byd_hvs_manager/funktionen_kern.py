@@ -32,8 +32,14 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # „werte“ = 2.0 liest input_text.akku_ausgleich_werte, „suche“ = 2.0 kann das Ziel selbst
                                  # suchen (liest dort a und input_text.akku_ausgleich_gelernt). Fehlt das Feld (bis b20),
                                  # bietet die Karte beides nur mit einer 1.x-Automation an.
-        "suche": bool            # nur „fronius_akku_ausgleich“, ab 2.0.0b21, immer: „Ziel selbst suchen“ aus dem Dialog.
+                                 # Ab 2.0.0b22 auch „fronius_akku_laden_halten“ (Z-150 / 1.x B-206): „halten_e“ = 2.0 versteht den
+                                 # Schlüssel „e“ in den Feineinstellungen (Entladesperre nur für einen Lauf). Ohne ihn fragt die
+                                 # Karte nicht, ob sie über der höchsten Notstromreserve halten soll.
+        "suche": bool,           # nur „fronius_akku_ausgleich“, ab 2.0.0b21, immer: „Ziel selbst suchen“ aus dem Dialog.
                                  # Der Helfer (a) geht vor; zählt nur, wenn „alte“ leer ist.
+        "reserve_max": int,      # diese drei nur „fronius_akku_laden_halten“, ab 2.0.0b22 (Z-150 / 1.x B-206), immer
+        "sperre": bool,          # (halten.halten_felder): „Höchste Notstromreserve“ (50–100) und „Halten über Entladesperre“
+        "ausfall": bool          # aus dem Dialog – die Helfer o und s gehen vor; sieht 2.0 einen Stromausfall (Sensor eingetragen)?
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],
@@ -158,7 +164,7 @@ EINSTELLUNGEN: dict[str, dict[str, tuple[str, int, int, int]]] = {
 
 
 # Was 2.0 bei einer Funktion schon kann, und Schalter aus dem Dialog (Option → Schlüssel im Eintrag) – beides immer
-KANN: dict[str, tuple[str, ...]] = {"fronius_akku_ausgleich": ("werte", "suche")}
+KANN: dict[str, tuple[str, ...]] = {"fronius_akku_ausgleich": ("werte", "suche"), "fronius_akku_laden_halten": ("halten_e",)}
 SCHALTER: dict[str, dict[str, str]] = {"fronius_akku_ausgleich": {"ag_suche": "suche"}}
 
 

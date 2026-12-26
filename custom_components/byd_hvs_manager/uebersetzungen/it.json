@@ -321,6 +321,7 @@
     "“Hold until” ({bis}) is not in the future.": "«Mantieni fino a» ({bis}) non è nel futuro.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Per «Mantenere tramite blocco della scarica» non è inserita l’entità «Modalità di controllo dell’accumulo».",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "La modalità di controllo dell’accumulo non è leggibile ({ist}). fronius_modbus è in funzione?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "Il blocco della scarica dell’ultima esecuzione non è ancora stato rimosso (modalità di controllo dell’accumulo «{ist}»). Nuovo tentativo ogni 5 minuti; poi avvia di nuovo «Carica e mantieni».",
     "The storage control mode does not know the option “{opt}”.": "La modalità di controllo dell’accumulo non prevede l’opzione «{opt}».",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "Manca l’helper per il marcatore «mantiene tramite blocco della scarica» ({merker}) – nella scheda, alla voce «Crea helper».",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Carica dalla rete fino a {ziel} %, poi blocca la scarica fino a {bis} (modalità di controllo dell’accumulo «{opt}»).{begrenzt} {warn}",

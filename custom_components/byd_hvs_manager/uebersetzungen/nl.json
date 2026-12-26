@@ -321,6 +321,7 @@
     "“Hold until” ({bis}) is not in the future.": "“Vasthouden tot” ({bis}) ligt niet in de toekomst.",
     "For “Hold via discharge block” the entity “Storage control mode” is not set.": "Voor “Vasthouden via ontlaadblokkade” is de entiteit “Opslagregelmodus” niet ingevuld.",
     "The storage control mode cannot be read ({ist}). Is fronius_modbus running?": "De opslagregelmodus is niet leesbaar ({ist}). Draait fronius_modbus?",
+    "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; then start Charge & hold again.": "De ontlaadblokkade van de laatste keer is nog niet opgeheven (opslagregelmodus “{ist}”). Nieuwe poging elke 5 minuten; start “Laden & vasthouden” daarna opnieuw.",
     "The storage control mode does not know the option “{opt}”.": "De opslagregelmodus kent de optie “{opt}” niet.",
     "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.": "De helper voor de markering “houdt vast via ontlaadblokkade” ontbreekt ({merker}) – zie “Helpers aanmaken” in de kaart.",
     "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}": "Laadt uit het net tot {ziel} % en blokkeert daarna het ontladen tot {bis} (opslagregelmodus “{opt}”).{begrenzt} {warn}",

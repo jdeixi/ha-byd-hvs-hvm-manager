@@ -7,6 +7,11 @@ Frontend-Cache zurücksetzen).
 
 Neu:
 
+- **Laden & Halten: einmal bei 100 % halten.** Die Notstromreserve eines GEN24 geht nur bis 95 %, bei Ziel 100 % hielt der Akku darum
+  bei 95 %. Liegt das Ziel darüber, fragt die Karte jetzt beim Start: „Entladen sperren, 100 % halten“ gilt nur für diesen einen
+  Lauf, „Mit Reserve starten“ hält wie bisher. Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht
+  getestet. Gefragt wird nur, wenn 2.0 selbst steuert (Laden & Halten auf „Aktiv“). An einer echten Anlage ist das in 2.0 noch
+  nicht gelaufen.
 - **Neo 3 (0.5.6), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
 - **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog,** unter „Helfer und Sensoren“ (aufklappen). Steht in deiner Akku-Steuerung
@@ -18,12 +23,13 @@ Neu:
   anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an
   und die alte Automation dafür aus ist.
 - **Karte Akku-Steuerung 0.62.1** aus 1.x v1.78.1: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
-  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Die Rückfrage aus 1.x v1.78.0, ob ein
-  einzelner Lauf über 95 % das Entladen sperren soll, kennt 2.0 noch nicht. Die Karte stellt sie darum nicht, solange 2.0 den
-  Akku steuert. Für alle Läufe geht es wie bisher: **Laden & Halten → Erweitert → Halten über Entladesperre**.
+  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang.
 
 Behoben:
 
+- **Laden & Halten nach einer hängenden Entladesperre:** Ließ sie sich am Ende eines Laufs nicht lösen, hielt der nächste ebenfalls über
+  die Sperre, auch wenn er über die Notstromreserve halten sollte, etwa im Zeitplan. Jetzt löst der Start sie zuerst. Geht das
+  nicht, startet er nicht und sagt, warum.
 - **Akku-Leistung bei anderen Namen von byd_hvs.** Heißt der Sensor nicht `sensor.byd_power`, etwa mit der Seriennummer im Namen,
   fand ihn bisher nur das Ausgleichs-Halten. Lade-Bremse, Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und
   Kalibrierhilfe rechneten ohne ihn, die Kalibrierhilfe auch ohne die Akku-Spannung. Jetzt finden ihn alle, und die Dialoge

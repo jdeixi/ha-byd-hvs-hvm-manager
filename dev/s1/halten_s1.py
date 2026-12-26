@@ -7,11 +7,11 @@
       fährt dieselben Szenarien mit laden_halten_kern.py, vergleicht jede Spur mit der eingefrorenen und prüft dazu die
       Erwartungen von 1.x
 
-Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (Stand 0633b8d), dazu „n…“ für
+Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (Stand ae5f238), dazu „n…“ für
 Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1;
 n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Ab v1.74.0: k… andere schalten aus (B-187), r… wartende Läufe über
 die Notstromreserve (B-179), s… Ende über die Entladesperre (B-183, B-184), w1 Akku-Leistung in kW (B-196) – viele davon nach den Fällen,
-die 1.x in einem echten Home Assistant prüft. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
+die 1.x in einem echten Home Assistant prüft. Ab v1.78.0 (B-206): E… Entladesperre nur für einen Lauf. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
 „Automatik“; TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 
 „x…“ sind **bewusste Abweichungen** (Kopf von laden_halten_kern.py): Dort hat der Kern eine eigene Erwartung, und seine Spur muss sich
@@ -45,6 +45,20 @@ def at(m, s=0):
 def start_halten(minuten_bis=45, t=None):
     t = t or at(1)
     return [(t - timedelta(seconds=2), BIS, T0 + timedelta(minutes=minuten_bis), U), (t, HOLD, "on", U)]
+
+
+AUSFALL = {"backup_entities": [BACKUP]}  # „hold_block“ bleibt aus: Die Sperre kommt nur über „e“ (B-206)
+
+
+def bis_txt(minuten):
+    """Zustand von „Halten bis“, wie ihn die Karte als „e“ in die Feineinstellungen schreibt."""
+    return (T0 + timedelta(minutes=minuten)).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def start_einmal(minuten_bis=45, t=at(1), e=None, **rest):
+    """Wie die Karte: „Halten bis“, dann „e“ (mit den übrigen Feineinstellungen), dann der Schalter – alles in derselben Sekunde."""
+    werte = json.dumps(dict(rest, e=e or bis_txt(minuten_bis)), separators=(",", ":"))
+    return [(t, BIS, T0 + timedelta(minutes=minuten_bis), U), (t, WERTE, werte, U), (t, HOLD, "on", U)]
 
 
 # ---- Erwartungen (wörtlich aus 1.x) ----
@@ -434,10 +448,11 @@ def szenarien(P):
         return (not s.errors and not schrieb(s) and s.st[MARKER] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[HOLD] == "off"), \
             f"Reserve am Ende {s.st[RES]} %, Schreibbefehle {len(schrieb(s))}"
 
-    def m17b(s):
+    def m17b(s):  # Merker noch an, Sperre im Wechselrichter, Modbus antwortet 4 min nicht; Einstellung aus: ab 1.78.0 zuerst lösen, dann Reserve
         h = gehalten(s)
-        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and len(im_wr(s, "auto")) == 1 and len(h) == 1 and hat(h[0], GESPERRT)), \
-            f"am Ende gelöst: {frei(s)}, Reserve nie geschrieben: {NIE_RESERVE(s)}"
+        return (not s.errors and not schrieb(s, BLOCK) and frei(s) and s.st[STM] == "auto" and [v for _, v in s.web] == [50, 5]
+                and len(h) == 1 and not hat(h[0], GESPERRT)), \
+            f"am Ende gelöst: {frei(s)}, Reserve {[v for _, v in s.web]}, Meldung „{(h[0] if h else '')[:60]}…“"
 
     def m17c(s):
         return (not s.errors and s.st[MARKER] == "off" and not s.sperre and [o for _, o in s.lh_modbus] == ["auto"] and [v for _, v in s.web] == [50, 5]
@@ -1063,6 +1078,205 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
             if len(b) > 1 else "nicht neu geschrieben"
     add("w1 Sperre: wirkt nicht mehr, Akku-Leistung in kW – gleicher Ablauf wie M3c", 90, w1, soc=60, eingaben=MB, rueckfall=(at(61), False),
         einheit="kW", user_events=start_halten(minuten_bis=240))
+
+    # ---- B-206 (1.78.0): Entladesperre nur für diesen Lauf (Schlüssel „e“ in den Feineinstellungen = Zustand von „Halten bis“) ----
+    def e1(s):  # „e“ ist beim Start verbraucht, die Reserve nie geschrieben
+        st, h = [m for t, a, m in s.notes if a == "start"], gehalten(s)
+        ok = (not s.errors and NIE_RESERVE(s) and haelt(s) and not fehler(s) and s.st[WERTE] == "{}" and s.werte_log == [(at(1), "{}")]
+              and s.soc >= 99.9 and len(st) == 1 and hat(st[0], ("sperrt dann das Entladen", "then blocks discharging")) and len(h) == 1
+              and hat(h[0], GESPERRT) and "100 %" in h[0])
+        return ok, f"Ladestand {s.soc:.2f} %, Feineinstellungen {s.st[WERTE]!r}, Meldung „{(h[0] if h else '')[:60]}…“"
+    for d in (False, True):
+        add(f"E1 Einmal-Sperre: laden bis 100 % und dort halten{' (direkt)' if d else ''}", 60, e1, soc=97, ziel=100, lehnt_ab=96, werte="",
+            direkt=d, eingaben=AUSFALL, user_events=start_einmal(240))
+
+    def e2(s):  # Akku schon voll: sofort gesperrt; am Ende gelöst, ohne „e“
+        w = [o for _, o in s.lh_modbus]
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and w == [BLOCK, "auto"] and schrieb(s, BLOCK)[0] <= at(1, 2) and s.st[WERTE] == "{}"
+                and s.tief >= 99.8 - 400 / 128 / 6 and s.out == 100), f"Schreibbefehle {w}, tiefster Stand {s.tief:.2f} %"
+    add("E2 Einmal-Sperre: Akku voll, sofort halten, Ende", 30, e2, soc=100, ziel=100, lehnt_ab=96, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(20))
+
+    def e3(reserve, werte):  # „e“ gilt nicht: über die Notstromreserve mit 95 (bzw. „o“); verbraucht ist es trotzdem, die übrigen Werte bleiben
+        def c(s):
+            return (not s.errors and not s.lh_modbus and s.st[MARKER] == "off" and s.st[RES] == str(reserve) and s.st[WERTE] == werte), \
+                f"Reserve {s.st[RES]} % (erwartet {reserve}), Feineinstellungen {s.st[WERTE]!r}"
+        return c
+    add("E3 Einmal-Sperre: andere Zeit gilt nicht", 5, e3(95, '{"n":1}'), soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(e=bis_txt(60), n=1))
+    add("E3 Einmal-Sperre: Ziel nicht über der Obergrenze", 5, e3(95, "{}"), soc=97, ziel=95, werte="", eingaben=AUSFALL, user_events=start_einmal())
+    add("E3 Einmal-Sperre: Obergrenze 100 %", 5, e3(100, '{"o":100}'), soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(t=at(0, 5), o=100))
+    add("E3 Einmal-Sperre: Ladesperre an", 5, e3(95, "{}"), soc=100, ziel=100, werte="", ladesperre="on", eingaben=AUSFALL,
+        user_events=start_einmal())
+    add("E3 Einmal-Sperre: Reserve noch zurückzustellen", 5, e3(95, "{}"), soc=100, ziel=100, werte="", reserve=50, vorher=5, eingaben=AUSFALL,
+        user_events=start_einmal())
+    add("E3 Einmal-Sperre: Unsinn im Text", 5, e3(95, '{"e":"' + bis_txt(45)), soc=100, ziel=100, werte='{"e":"' + bis_txt(45), eingaben=AUSFALL,
+        user_events=start_halten())
+
+    def e4(s):  # Obergrenze 90 („o“), Ziel 93: gesperrt; „o“ und „n“ bleiben stehen
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and s.st[WERTE] == '{"n":0,"o":90}'), f"Merker {s.st[MARKER]}, Feineinstellungen {s.st[WERTE]!r}"
+    add("E4 Einmal-Sperre: Obergrenze 90 %, Ziel 93 %", 5, e4, soc=93.4, ziel=93, werte="", eingaben=AUSFALL, user_events=start_einmal(n=0, o=90))
+
+    def e5(s):  # nur für einen Lauf: ein zweiter Start mit demselben „Halten bis“ (wie ein Zeitplan) hält über die Notstromreserve
+        return (not s.errors and [o for _, o in s.lh_modbus] == [BLOCK, "auto"] and s.st[MARKER] == "off" and s.st[RES] == "95" and s.st[HOLD] == "on"), \
+            f"Schreibbefehle {[o for _, o in s.lh_modbus]}, Reserve {s.st[RES]} %"
+    add("E5 Einmal-Sperre: zweiter Lauf mit demselben Ende", 20, e5, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(240) + [(at(5), HOLD, "off", U), (at(10), HOLD, "on", None)])
+
+    def e6(s):  # gleich wieder aus bzw. „Halten bis“ zu nah: verbraucht, nichts bleibt gesperrt
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.out == 100 and s.st[WERTE] == "{}"), \
+            f"Schalter {s.st[HOLD]}, Steuermodus {s.st[STM]}, Feineinstellungen {s.st[WERTE]!r}"
+    add("E6 Einmal-Sperre: sofort wieder aus", 5, e6, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal() + [(at(1), HOLD, "off", U)])
+    add("E6 Einmal-Sperre: Ende zu nah", 5, e6, soc=100, ziel=100, werte="", eingaben=AUSFALL, user_events=start_einmal(4))
+
+    def e7(s):  # Neustart: der Merker entscheidet, „e“ ist längst weg
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and s.st[WERTE] == "{}" and s.soc >= 99.5), \
+            f"Ladestand {s.soc:.2f} %, Merker {s.st[MARKER]}, Sperre wirkt {s.sperre}"
+    add("E7 Einmal-Sperre: Neustart beim Laden", 60, e7, soc=95, ziel=100, werte="", eingaben=AUSFALL, ha_aus=[(at(4), at(6))],
+        user_events=start_einmal(240))
+    add("E7 Einmal-Sperre: Neustart im Halten", 30, e7, soc=100, ziel=100, werte="", eingaben=AUSFALL, ha_aus=[(at(10), at(14))],
+        user_events=start_einmal(240))
+
+    def e8(s):  # der Start wartet in der Schlange (das Ende davor löst noch): inzwischen geändertes „t“ bleibt, die Wahl gilt
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and s.st[WERTE] == '{"t":5}' and s.werte_log[-1][0] > at(10, 6)), \
+            f"verbraucht {[f'{t:%H:%M:%S}' for t, _ in s.werte_log]}, Feineinstellungen {s.st[WERTE]!r}"
+    add("E8 Einmal-Sperre: Start wartet, Feineinstellung inzwischen geändert", 30, e8, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        modbus_verloren=[(at(9), at(10, 40))], user_events=start_einmal(240) + [(at(10), HOLD, "off", U)] + start_einmal(240, t=at(10, 2))
+        + [(at(10, 6), WERTE, json.dumps({"e": bis_txt(240), "t": 5}, separators=(",", ":")), U)])
+
+    def e9(s):  # Merker-Helfer fehlt: startet nicht, sagt warum; „e“ verbraucht
+        f = fehler(s)
+        return (not s.errors and s.st[HOLD] == "off" and len(f) == 1 and MARKER in f[0] and s.st[WERTE] == "{}" and not s.web), \
+            f"Meldung „{(f[0] if f else '')[:80]}…“"
+    add("E9 Einmal-Sperre: Merker-Helfer fehlt", 5, e9, soc=100, ziel=100, werte="", ohne=[MARKER], eingaben=AUSFALL, user_events=start_einmal())
+
+    # Stromausfall, Lade-Bremse, zurückgestelltes Ziel (Vollladen endet): wie mit dem Dauer-Schalter
+    def e10a(s):
+        a = im_wr(s, "auto")
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and a and a[0] <= at(10, 3)), f"gelöst um {a[0]:%H:%M:%S}" if a else "nicht gelöst"
+
+    def e10b(s):
+        b = schrieb(s, BLOCK)
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(b) == 2), f"gesperrt um {[f'{t:%H:%M:%S}' for t in b]}, tiefster Stand {s.tief:.2f} %"
+
+    def e10c(s):
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and s.soc >= 99.9 and s.st[MODUS] == "Automatik"), f"Ladestand {s.soc:.2f} %, Ziel {s.st[ZIEL]}"
+    add("E10 Einmal-Sperre: Stromausfall", 15, e10a, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(240) + [(at(10), BACKUP, "on", None)])
+    add("E10 Einmal-Sperre: Lade-Bremse greift ein", 30, e10b, soc=100, ziel=100, werte="", eingaben=AUSFALL, bremse=[(at(10), at(16))],
+        user_events=start_einmal(240))
+    add("E10 Einmal-Sperre: Ziel wieder auf 80 % gestellt", 30, e10c, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(240) + [(at(10), ZIEL, "80.0", None)])
+
+    # Am Ende lässt sich die Sperre nicht lösen (Merker bleibt an), und vor dem nächsten Versuch startet der Zeitplan über die Reserve: Der
+    # Start löst die alte Sperre zuerst; nie wird sie noch einmal gesetzt. Geht es nicht, startet er nicht und sagt es.
+    def zeitplan(t, ziel="60", bis=240):
+        return [(t, ZIEL, ziel, None), (t, BIS, T0 + timedelta(minutes=bis), None), (t, HOLD, "on", None)]
+
+    def e11a(s):
+        return (not s.errors and len(schrieb(s, BLOCK)) == 1 and s.st[MARKER] == "off" and s.st[STM] == "auto" and s.out == 100
+                and s.st[RES] == "60" and s.st[HOLD] == "on"), \
+            f"gesperrt {len(schrieb(s, BLOCK))}×, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Reserve {s.st[RES]} %, Schalter {s.st[HOLD]}"
+
+    def e11b(warnungen):
+        def c(s):
+            f = [x for x in fehler(s) if hat(x, ("vom letzten Lauf ist noch nicht gelöst", "of the last run is not released yet", "nicht lesbar", "cannot be read"))]
+            return (not s.errors and len(schrieb(s, BLOCK)) == 1 and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and s.out == 100
+                    and len(f) == 1 and len(fehler(s)) == warnungen), \
+                f"gesperrt {len(schrieb(s, BLOCK))}×, Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}, Warnungen {[x[:60] for x in fehler(s)]}"
+        return c
+    for art, wie in (("modbus_verloren", "Schreiben geht verloren"), ("modbus_tot", "nicht verfügbar")):
+        add(f"E11 Einmal-Sperre: Lösen scheitert ({wie}), dann Zeitplan über die Reserve", 60, e11a, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+            **{art: [(at(18), at(23, 30))]}, user_events=start_einmal(20) + zeitplan(at(24)))
+        # bewusste Abweichung wie x2: Der Blueprint hält das eigene Ausschalten für ein fremdes und warnt danach noch einmal („beendet“)
+        add(f"x3 Einmal-Sperre: Lösen scheitert auch beim nächsten Start ({wie})", 60, e11b(3), kern=e11b(2), soc=100, ziel=100, werte="",
+            eingaben=AUSFALL, **{art: [(at(18), at(33))]}, user_events=start_einmal(20) + zeitplan(at(24)))
+    # wie Zeitplan, Winter-Schonung und Ausgleichs-Halten schreiben: Ziel und Ende kurz vor dem Schalter (beide lösen selbst schon einen Lauf aus)
+    add("E11 Einmal-Sperre: Lösen scheitert, Zeitplan schreibt Ziel und Ende vorher", 60, e11a, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        modbus_verloren=[(at(18), at(25))], user_events=start_einmal(20) + zeitplan(at(23, 58))[:2] + zeitplan(at(24))[2:])
+
+    def e11c(s):  # der Dauer-Schalter bleibt, wie er war: der neue Lauf hält weiter über die Entladesperre
+        return (not s.errors and NIE_RESERVE(s) and haelt(s)), f"Steuermodus {s.st[STM]}, Merker {s.st[MARKER]}"
+    add("E11 Entladesperre dauerhaft: Lösen scheitert, dann Zeitplan", 60, e11c, soc=100, ziel=100, eingaben=MB,
+        modbus_verloren=[(at(18), at(23, 30))], user_events=start_halten(minuten_bis=20) + zeitplan(at(24)))
+
+    # Wege, die im Test von 1.x fehlen: Merker vom letzten Lauf noch an, der Start hält über die Notstromreserve
+    def n_reserve(auto, reserve="50"):
+        def c(s):
+            return (not s.errors and not fehler(s) and not schrieb(s, BLOCK) and len(schrieb(s, "auto")) == auto and s.st[MARKER] == "off"
+                    and s.st[HOLD] == "on" and s.st[RES] == reserve), \
+                f"„auto“ {len(schrieb(s, 'auto'))}×, Merker {s.st[MARKER]}, Reserve {s.st[RES]} %, Warnungen {[x[:80] for x in fehler(s)]}"
+        return c
+
+    def n_nicht(*texte):
+        def c(s):
+            f = fehler(s)
+            return (not s.errors and NIE_RESERVE(s) and s.st[HOLD] == "off" and len(f) == 1 and hat(f[0], texte)), \
+                f"Schalter {s.st[HOLD]}, Merker {s.st[MARKER]}, Warnungen {[x[:120] for x in f]}"
+        return c
+    alt = {"soc": 60, "merker": "on", "eingaben": AUSFALL}
+    spaet = {**alt, "merker": "off"}  # „Halten bis“ räumt eine alte Sperre schon auf: Merker erst danach an
+    add("n43 Alte Sperre: Steuermodus erst nach 40 s wieder lesbar – löst und hält über die Reserve", 4, n_reserve(1), **alt,
+        user_events=[(at(0, 50), STM, "unavailable", None)] + start_halten() + [(at(1, 40), STM, "auto", None)])
+    add("n44 Alte Sperre: Steuermodus nach 75 s noch nicht lesbar – startet nicht", 4, n_nicht("nicht lesbar", "cannot be read"), **spaet,
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 50), STM, "unavailable", None), (at(1), HOLD, "on", U), (at(2, 30), STM, "auto", None)])
+    add("n45 Alte Sperre: „Automatik“, aber der Wechselrichter lädt noch – startet nicht", 4, n_nicht("„charge_from_grid“", "“charge_from_grid”"),
+        **{**spaet, "ziel": 90}, modus="Laden aus Netz", modbus_tot=[(at(0, 50), at(3))],
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 55), MODUS, "Automatik", U), (at(1), HOLD, "on", U)])
+
+    def n46(s):
+        return (not s.errors and not fehler(s) and not s.lh_modbus and s.changed[MARKER] == at(18) and s.st[MARKER] == "off" and s.st[HOLD] == "on"), \
+            f"Merker {s.st[MARKER]} seit {s.changed[MARKER]:%H:%M:%S}, Schreibbefehle {len(s.lh_modbus)}, Warnungen {[x[:80] for x in fehler(s)]}"
+    add("n46 Alte Sperre: … seit über 15 min – es kommt keine Sperre mehr, der Lauf startet", 19, n46, **{**spaet, "ziel": 90}, modus="Laden aus Netz",
+        modbus_tot=[(at(0, 50), at(30))],
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 55), MODUS, "Automatik", U), (at(17), HOLD, "on", U)])
+    add("n47 Alte Sperre: inzwischen begrenzt die Lade-Bremse – schreibt nichts und hält über die Reserve", 4, n_reserve(0), **spaet,
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 50), STM, "pv_charge_limit", None),
+                     (at(1), HOLD, "on", U)])
+    def n48(s):
+        return (not s.errors and not fehler(s) and not s.web and not s.lh_modbus and s.st[MARKER] == "off" and s.st[HOLD] == "on"
+                and s.st[STM] == "charge_from_grid"), f"Merker {s.st[MARKER]}, Steuermodus {s.st[STM]}, Schreibbefehle {len(s.lh_modbus)}"
+    add("n48 Alte Sperre: „auto“, aber der Akku-Modus steht nicht auf „Automatik“ – kein „auto“ dazwischen", 6, n48, **{**spaet, "ziel": 90},
+        modbus_tot=[(at(0, 50), at(1, 5))],
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 55), MODUS, "Laden aus Netz", U), (at(1), HOLD, "on", U)])
+    add("n49 Alte Sperre: Akku-Modus gewechselt, der Wechselrichter zeigt noch die Sperre – wartet auf die Akku-Steuerung", 6, n48, **{**spaet, "ziel": 90},
+        modbus_tot=[(at(0, 50), at(1, 30))],
+        user_events=[(at(0, 20), BIS, at(45), U), (at(0, 30), MARKER, "on", None), (at(0, 40), STM, BLOCK, None),
+                     (at(0, 55), MODUS, "Laden aus Netz", U), (at(1), HOLD, "on", U)])
+
+    def n50(s):
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and s.werte_log == [] and not gehalten(s)[1:]), \
+            f"Merker {s.st[MARKER]}, Steuermodus {s.st[STM]}, Meldungen {[(a, m[:50]) for _, a, m in s.notes]}"
+    add("n50 Alte Sperre: ein und gleich wieder aus, während das Ende noch löst – nur Aufräumen", 20, n50, soc=60, eingaben=MB,
+        modbus_verloren=[(at(9), at(16))], user_events=start_halten(240) + [(at(9, 30), WERTE, '{"s":0}', U), (at(10), HOLD, "off", U),
+                                                                             (at(10, 2), HOLD, "on", U), (at(10, 5), HOLD, "off", U)])
+
+    # „e“: was gilt und was nicht
+    add("n51 Einmal-Sperre: „e“ ist keine Zeit – verbraucht, Reserve", 5, e3(95, '{"t":5}'), soc=100, ziel=100, werte='{"e":5,"t":5}', eingaben=AUSFALL,
+        user_events=start_halten())
+
+    def n52(s):  # Ziel bzw. Ende ändern sich, während der Start wartet: Es zählt, was gilt, wenn er drankommt
+        return (not s.errors and len(schrieb(s, BLOCK)) == 1 and s.st[MARKER] == "off" and s.st[HOLD] == "on" and s.st[RES] in ("80", "95")
+                and s.st[WERTE] == "{}"), f"gesperrt {len(schrieb(s, BLOCK))}×, Merker {s.st[MARKER]}, Reserve {s.st[RES]} %"
+    warten = {"soc": 100, "ziel": 100, "werte": "", "eingaben": AUSFALL, "modbus_verloren": [(at(9), at(10, 40))]}
+    zweimal = start_einmal(240) + [(at(10), HOLD, "off", U)] + start_einmal(240, t=at(10, 2))
+    add("n52 Einmal-Sperre: Start wartet, Ziel inzwischen 80 % – über die Reserve", 30, n52, **warten, user_events=zweimal + [(at(10, 6), ZIEL, "80.0", None)])
+    add("n52 Einmal-Sperre: Start wartet, „Halten bis“ inzwischen anders – über die Reserve", 30, n52, **warten,
+        user_events=zweimal + [(at(10, 6), BIS, T0 + timedelta(minutes=300), U)])
+
+    def n53(s):
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and s.st[WERTE] == "{}" and s.attrs[BIS]["timestamp"] == (at(1) + timedelta(days=3)).timestamp()), \
+            f"Halten bis {s.st[BIS]}, Merker {s.st[MARKER]}"
+    add("n53 Einmal-Sperre: „Halten bis“ in 5 Tagen – gilt, auf 3 Tage begrenzt", 5, n53, soc=100, ziel=100, werte="", eingaben=AUSFALL,
+        user_events=start_einmal(5 * 1440))
+
+    def n54(s):  # die alte Sperre steht noch, und auch der neue Lauf soll sperren: kein „auto“ dazwischen
+        a = [t for t in schrieb(s, "auto") if t >= at(25)]
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and not a and s.st[WERTE] == "{}"), f"„auto“ nach dem Start {len(a)}×, Merker {s.st[MARKER]}"
+    add("n54 Einmal-Sperre: Lösen scheitert, der nächste Lauf sperrt wieder – ohne Lösen dazwischen", 40, n54, soc=100, ziel=100, werte="",
+        eingaben=AUSFALL, modbus_verloren=[(at(18), at(25))], user_events=start_einmal(20) + start_einmal(240, t=at(24, 5)))
 
 
 # ---- Ablauf, Einfrieren, Vergleich ----

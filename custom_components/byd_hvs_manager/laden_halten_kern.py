@@ -1,14 +1,14 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand 0633b8d (Paket
-1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ae5f238 (Paket
+1.78.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zwei Wege zu halten, wie im Blueprint:
 - **Notstromreserve** (Vorgabe): Beim Start die bisherige Reserve merken, ggf. erst aus dem Netz laden (über den
   Akku-Modus der Akku-Steuerung), dann die Reserve auf den erreichten Stand setzen; am Ende zurückschreiben.
-- **Entladesperre** (Einstellung ``sperre``): Steuermodus „Entladen sperren“ über Modbus, alle 5 Minuten geprüft, am
-  Ende mit Kontrolle gelöst. Welcher Weg gilt, sagt der Merker (geht beim Start an).
+- **Entladesperre** (Einstellung ``sperre`` oder nur für diesen Lauf, s. u.): Steuermodus „Entladen sperren“ über Modbus, alle
+  5 Minuten geprüft, am Ende mit Kontrolle gelöst. Welcher Weg gilt, sagt der Merker (geht beim Start an).
 
 **Wie Home Assistant (mode: queued):** Die obersten Variablen und die Bedingung werden beim Auslösen gerechnet
 (``schnappschuss``), nicht erst, wenn der Lauf an die Reihe kommt. Alles in den Zweigen liest den Zustand dann neu.
@@ -23,6 +23,11 @@ Nachholen schaltet einen neuen Start nicht aus (B-179). Zeigt der Wechselrichter
 auf die Akku-Steuerung, und der Merker bleibt bis zu 15 Minuten an: Ihre direkte Sperre kann noch kommen (B-183). Wählt jemand einen
 anderen Akku-Modus oder schaltet aus, während die Sperre noch versucht wird, hört das auf (B-184). „aus“ durch eine andere
 Automation, etwa den Knopf „Jetzt beenden“, beendet auch das Halten über die Notstromreserve (B-187). Akku-Leistung auch in kW (B-196).
+
+**Ab 1.78.0 (B-206): Entladesperre nur für einen Lauf.** Liegt das Ziel über der höchsten Notstromreserve, fragt die Karte beim Start. Sie
+schreibt dann den Schlüssel „e“ in die Feineinstellungen, sein Wert ist der Zustand von „Halten bis“. Jeder Start nimmt „e“ gleich heraus,
+auch wenn es nicht passt: Sonst träfe es einen späteren Lauf mit demselben Ende. Danach zählt nur noch der Merker. Ist der Merker beim Start
+noch an, dieser Lauf soll aber über die Notstromreserve halten, löst der Start zuerst die alte Sperre. Geht das nicht, startet er nicht.
 
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
@@ -101,6 +106,8 @@ TEXTE = {
         "h_zukunft": "„Halten bis“ ({bis}) liegt nicht in der Zukunft.",
         "h_wr": "Für „Halten über Entladesperre“ ist die Entität „Speicher-Steuermodus“ nicht eingetragen.",
         "h_lesbar": "Der Speicher-Steuermodus ist nicht lesbar ({ist}). Läuft fronius_modbus?",
+        "h_alt": "Die Entladesperre vom letzten Lauf ist noch nicht gelöst (Speicher-Steuermodus „{ist}“). Neuer Versuch alle 5 Minuten; "
+                 "Laden & Halten danach noch einmal starten.",
         "h_option": "Der Speicher-Steuermodus kennt die Option „{opt}“ nicht.",
         "h_merker": "Der Helfer für den Merker „hält über Entladesperre“ fehlt ({merker}) – in der Karte unter „Helfer anlegen“.",
         "s_start": "Lädt aus dem Netz bis {ziel} % und sperrt dann das Entladen bis {bis} (Speicher-Steuermodus „{opt}“).{begrenzt} {warn}",
@@ -172,6 +179,8 @@ TEXTE = {
         "h_zukunft": "“Hold until” ({bis}) is not in the future.",
         "h_wr": "For “Hold via discharge block” the entity “Storage control mode” is not set.",
         "h_lesbar": "The storage control mode cannot be read ({ist}). Is fronius_modbus running?",
+        "h_alt": "The discharge block of the last run is not released yet (storage control mode “{ist}”). Next attempt every 5 minutes; "
+                 "then start Charge & hold again.",
         "h_option": "The storage control mode does not know the option “{opt}”.",
         "h_merker": "The helper for the flag “holding via discharge block” is missing ({merker}) – see “Create helpers” in the card.",
         "s_start": "Charging from the grid to {ziel} %, then blocks discharging until {bis} (storage control mode “{opt}”).{begrenzt} {warn}",
@@ -218,6 +227,16 @@ TEXTE = {
         "r_15": " Retrying every 15 minutes.",
     },
 }
+
+
+def _json(d: dict) -> str:
+    """``to_json`` (orjson: ohne Leerzeichen)."""
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
+def reserve_grenze(wert: Any) -> int:
+    """„Höchste Notstromreserve“ in ganzen Prozent, 50 bis 100 (``[[v | float(95) | int, 50] | max, 100] | min``)."""
+    return min(max(ganz(zahl(wert, 95)), 50), 100)
 
 
 class HaltenWelt(Welt, Protocol):
@@ -380,7 +399,7 @@ class LadenHalten:
         max_tage = min(max(float(v), 1), 14) if _zahlwert(v) else e.max_tage
         v = werte.get("o")
         x = v if _zahlwert(v) else e.reserve_max
-        reserve_max = min(max(ganz(zahl(x, 95)), 50), 100)
+        reserve_max = reserve_grenze(x)
         vorher = zahl(w.zustand(r.vorher), 0)
         bis_ts = zahl(w.attribut(r.bis, "timestamp"), 0)
         grenze_ts = w.jetzt().timestamp() + zahl(max_tage, 3) * 86400
@@ -457,14 +476,45 @@ class LadenHalten:
         if self.e.skript:
             yield Aufruf(self.e.skript)
 
+    def _auf_auto(self, w: Welt) -> Lauf:
+        """Entladesperre lösen: „auto“ schreiben, bis der Wechselrichter sie nicht mehr zeigt (höchstens 5-mal), dann das Skript."""
+        r, e = self.r, self.e
+        i = 0
+        while True:
+            i += 1
+            yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
+            yield Warte(lambda: w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT), 10)
+            if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:
+                yield Pause(i * 10)
+            if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5:
+                break
+        if w.zustand(r.steuermodus) == e.opt_auto:
+            yield Pause(3)
+            yield from self._skript()
+
+    def _geloest(self, w: Welt) -> bool:
+        """Keine Entladesperre mehr, und es kann auch keine mehr nachkommen (B-183)."""
+        r = self.r
+        return (w.zustand(r.steuermodus) not in (self.e.opt_sperren, *FEHLT)
+                and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK and self._seit_modus(w) < 900))
+
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
     def lauf(self, w: HaltenWelt, a: Ausloeser) -> Lauf:
         s: Schnappschuss = a.daten
         r = self.r
+        sperre = s.sperre
+        if a.id == "an":
+            # Neu gelesen, nicht aus dem Schnappschuss: Hat der Start gewartet, ginge sonst eine inzwischen geänderte Feineinstellung verloren
+            werte = self._werte(w)
+            sperre = sperre or (werte.get("e") == w.zustand(r.bis) and zahl(w.zustand(r.ziel), 0) > s.reserve_max)
+            if "e" in werte:
+                yield Aufruf("input_text.set_value", r.werte, {"value": _json({k: v for k, v in werte.items() if k != "e"})}, weiter=True)
+            if not sperre:
+                yield from self._alte_sperre(w)
         # choose: der erste passende Zweig
-        if (self._an(w, r.merker)) or (a.id == "an" and s.sperre and s.vorher < 5 and not s.ladesperre_an):
-            yield from self._ueber_sperre(w, a, s)
+        if (self._an(w, r.merker)) or (a.id == "an" and sperre and s.vorher < 5 and not s.ladesperre_an):
+            yield from self._ueber_sperre(w, a, s, sperre)
             return
         jetzt = w.jetzt().timestamp()
         modus = w.zustand(r.modus)
@@ -494,9 +544,27 @@ class LadenHalten:
         if a.id == "bis" and s.an and s.bis_ts > s.grenze_ts:
             yield self._bis_setzen(s.grenze_ts)
 
+    # ---------- Start über die Notstromreserve, aber die Sperre vom letzten Lauf steht noch (B-206) ----------
+
+    def _alte_sperre(self, w: Welt) -> Lauf:
+        """Am Ende des letzten Laufs ließ sich die Entladesperre nicht lösen (Merker noch an). Zuerst lösen, sonst ginge sie auf diesen Lauf
+        über, den vielleicht der Zeitplan gestartet hat. Gelingt es nicht, bleibt der Merker an: ``_ueber_sperre`` meldet es."""
+        r, e = self.r, self.e
+        if not (w.zustand(r.halten) == "on" and r.steuermodus not in ("", None) and self._an(w, r.merker)):
+            return
+        # lesbar, und die Akku-Steuerung schreibt gerade nichts (wie beim Ende)
+        yield Warte(lambda: (w.zustand(r.steuermodus) not in FEHLT
+                             and (w.zustand(r.steuermodus) != e.opt_sperren or w.zustand(r.modus) == AUTOMATIK)
+                             and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK)), 60)
+        # „auto“ auch dann einmal schreiben, wenn es schon dasteht: Die Entlade-Rate kann noch auf 0 % stehen
+        if w.zustand(r.steuermodus) == e.opt_sperren or (w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK):
+            yield from self._auf_auto(w)
+        if self._geloest(w):
+            yield Aufruf("input_boolean.turn_off", r.merker)
+
     # ---------- Halten über die Entladesperre (Modbus) ----------
 
-    def _ueber_sperre(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+    def _ueber_sperre(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss, sperre: bool) -> Lauf:  # noqa: C901 – folgt dem Blueprint
         r, e, tl = self.r, self.e, self.tl
         m_an = w.zustand(r.halten) == "on"
         m_merker = self._an(w, r.merker)
@@ -578,18 +646,7 @@ class LadenHalten:
                 yield Warte(lambda: w.zustand(r.steuermodus) != e.opt_sperren, 15)
             sperre_steht = m_wr_da and w.zustand(r.steuermodus) == e.opt_sperren
             if sperre_steht:
-                i = 0
-                while True:
-                    i += 1
-                    yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
-                    yield Warte(lambda: w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT), 10)
-                    if w.zustand(r.steuermodus) == e.opt_sperren and i < 5:
-                        yield Pause(i * 10)
-                    if w.zustand(r.steuermodus) != e.opt_sperren or i >= 5:
-                        break
-                if w.zustand(r.steuermodus) == e.opt_auto:
-                    yield Pause(3)
-                    yield from self._skript()
+                yield from self._auf_auto(w)
             if (m_merker and m_wr_da and not sperre_steht and not laedt_noch and w.zustand(r.steuermodus) == e.opt_auto
                     and w.zustand(r.modus) == AUTOMATIK):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
@@ -597,9 +654,7 @@ class LadenHalten:
                 yield from self._skript()
             if m_wr_da and w.zustand(r.steuermodus) in FEHLT:
                 yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 15)
-            frei = not m_wr_da or (w.zustand(r.steuermodus) not in (e.opt_sperren, *FEHLT)
-                                   and not (w.zustand(r.steuermodus) == "charge_from_grid" and w.zustand(r.modus) == AUTOMATIK
-                                            and self._seit_modus(w) < 900))
+            frei = not m_wr_da or self._geloest(w)
             if m_merker and frei:
                 yield Aufruf("input_boolean.turn_off", r.merker)
             if m_an and not laedt_noch and w.zustand(r.halten) == "on":  # vor der Meldung (ab 1.73.2, B-175)
@@ -629,6 +684,8 @@ class LadenHalten:
                 hindernis = "h_wr"
             elif ist in FEHLT:
                 hindernis = "h_lesbar"
+            elif not sperre:
+                hindernis = "h_alt"
             elif e.opt_sperren not in (w.attribut(r.steuermodus, "options") or []):
                 hindernis = "h_option"
             elif r.merker in ("", None) or w.zustand(r.merker) in FEHLT:

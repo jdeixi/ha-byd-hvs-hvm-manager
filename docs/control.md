@@ -299,17 +299,36 @@ need it** ([how to](#testing)).
 Good to know:
 
 - **Target above 95 %:** it charges to the target and holds at 95 %. A GEN24 did not accept more as a reserve. The limit
-  is in the menu "Charge & hold" under "Advanced".
+  is in the menu "Charge & hold" under "Advanced". When you start it in the card, you can [hold at 100 %
+  anyway](#hold-at-100--once).
 - **3 days at most.** You can change this in the dialog.
 - **Full charge at the end:** if the full charge starts right then, it finishes first. Only then is the old target back.
 - **Manual "Discharge"** afterwards discharges down to the target of the hold. Only then does the old target return.
 - **"Stop now" on the phone** and an automation of your own that turns the switch off also end grid charging that is still
   running. If you then pick "Charge from grid" again, that charge keeps running.
 
+### Hold at 100 % once
+
+If the target is above the highest backup reserve (95 % by default), the card asks when you start:
+
+<img src="bilder/en/79-hold-at-100.png" width="420" alt="Question when starting with a target of 100 %: block discharging or start with the reserve">
+
+- **Block discharging, hold 100 %:** the inverter blocks discharging instead of raising the reserve. This applies to this one
+  run only. The battery is not topped up from the grid meanwhile; without sun the state of charge drops slowly.
+- **Start with the reserve:** holds at 95 % at most, as usual.
+
+**Caution:** it has not been tested whether the inverter releases the battery during a power cut in spite of the block.
+In the worst case the battery is full and the house is dark. In the menu "Charge & hold" under "Detect a power outage",
+enter a sensor; then 2.0 releases the block during a power cut as long as Home Assistant is running. For announced power
+cuts, use the reserve.
+
+Only admins are asked, and only if charge & hold is set to "Active" in 2.0. Schedule and winter protection still hold via
+the reserve.
+
 ### Hold via discharge block
 
-Another way to hold, off by default. Instead of raising the reserve it blocks discharging via Modbus. This also works
-above 95 %. Switch it on in the menu "Charge & hold" under "Advanced".
+The same for every run, off by default. Instead of raising the reserve, charge & hold always blocks discharging via Modbus.
+The card then no longer asks. Switch it on in the menu "Charge & hold" under "Advanced".
 
 **Caution:** it has not been tested whether the inverter releases the battery during a power cut in spite of the block.
 In the worst case the battery is full and the house is dark. So use the backup reserve for announced power cuts.
@@ -721,6 +740,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |
 | "Backup reserve not found" | fronius_modbus needs web access. |
 | fronius_modbus: the login fails although the password is right | Check the inverter firmware, see [Requirements](#requirements). After an update, set the password of the chosen role again in the Fronius web interface, restart the inverter and Home Assistant, then log in again. The update alone was not enough for everyone. |
+| Message: the discharge block of the last run is not released yet | The inverter did not accept "auto". 2.0 tries again every 5 minutes. Is fronius_modbus reachable? Then start charge & hold again. |
 | Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. |
 | "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it. First: is backup power (PV Point or Full Backup) set up on the inverter? Without it, one inverter did not hold it; with PV Point it did. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
 | Charge brake or charge limit does not act | Only in the battery mode "Automatic", only when charging from PV, only with both stages on "Active". |

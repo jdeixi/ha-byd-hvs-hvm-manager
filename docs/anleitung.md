@@ -293,9 +293,9 @@ Die Automatiken steuern weiter nur Fronius. Einen Sungrow kann 2.0 nur lesen.
 Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden kann das Vollladen dort
 noch nicht.
 
-**Stand der Tests:** Lesen, „Nur beobachten“ und Teil 1 des Gerätetests liefen schon an einem echten Kostal Plenticore und
-einem echten SMA Sunny Tripower Smart Energy. Teil 2 des Gerätetests, das Steuern von Hand und das Lesen eines Sungrow sind
-bisher nur an nachgebauten Geräten ausprobiert.
+**Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal Plenticore
+und einem echten SMA Sunny Tripower Smart Energy. Das Steuern von Hand und das Lesen eines Sungrow sind bisher nur an
+nachgebauten Geräten ausprobiert.
 
 ### SMA
 

@@ -8,7 +8,8 @@ Der Knopf der Karte lief im Browser und nur, solange die Seite offen war. Hier l
    neu ein und bricht dessen Lauf ab – dann räumt niemand auf.
 4. Laden & Halten aus – als Person (Context mit Benutzer, ohne parent_id): Das zählt immer, auch wenn gerade ein Ende läuft
 5. Akku-Modus „Automatik“
-6. Eigenverbrauch zurück auf „auto“ (vorher 20 W), wenn er ohne Grund auf „manual“ steht
+6. Eigenverbrauch zurück auf „auto“ (vorher 20 W), wenn er ohne Grund auf „manual“ steht; eine übrig gebliebene Freigabe
+   „Entladesperre nur für den nächsten Start“ (Schlüssel „e“ in den Feineinstellungen von Laden & Halten) kommt heraus
 7. Endkontrolle alle 3 s bis 5 min, 60 s Karenz, einmal nachhelfen, 60 s danach „nicht alles“
 
 In den Wechselrichter schreibt der Ablauf nur über den Treiber der Funktion (``Treiber.nachhelfen``): Steuermodus und
@@ -65,7 +66,7 @@ def rollen(hass: HomeAssistant, entry: ConfigEntry) -> ZK.Rollen:
         steuermodus = None
     return ZK.Rollen(
         modus=_rolle(o, "st_modus"), halten=_rolle(o, "st_halten"), handbetrieb=_rolle(o, "st_handbetrieb"),
-        vorher=_rolle(o, "lh_vorher"), st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
+        vorher=_rolle(o, "lh_vorher"), lh_werte=_rolle(o, "lh_werte"), st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
         steuermodus=steuermodus, bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
         vl_eingriff=_rolle(o, "vl_eingriff"), vl_merker=_rolle(o, "vl_merker"), kalib=_rolle(o, "eb_kalib"), zp_merker=_rolle(o, "zp_merker"),
         ws_merker=_rolle(o, "ws_merker"), ag_merker=_rolle(o, "ag_merker"), nz_merker=_rolle(o, "nz_merker"),
@@ -237,6 +238,9 @@ class Zuruecksetzen:
                                             {"entity_id": r.modus, "option": ZK.AUTOMATIK}, ctx) or geschrieben
         if "eig" in lief and await self._eig_auto(r):
             geschrieben = True
+        # Übrig, wenn die Karte beim Start abbrach (1.x B-206). Zählt nicht als umgestellt; sonst nimmt es der nächste Start heraus
+        if r.lh_werte and (werte := ZK.ohne_e(self._z, r)) is not None:
+            await self._rufen("input_text.set_value", {"entity_id": r.lh_werte, "value": werte}, ctx)
         self._melden()
 
         # Endkontrolle
