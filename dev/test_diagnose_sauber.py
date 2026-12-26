@@ -5,11 +5,14 @@
 Prüft die Bereinigung, die ``async_get_config_entry_diagnostics`` zum Schluss über alle Daten legt, mit einem Fehler der
 Steuerung, wie ihn ``treiber.py`` merkt (``letzte`` → ``fehler`` → ``dienst``/``text``).
 """
+import os
 import sys
+import tempfile
 from types import SimpleNamespace
 
 sys.path.insert(0, ".")
-from custom_components.byd_hvs_manager import diagnostics as D  # noqa: E402
+from custom_components.byd_hvs_manager import archiv_core as AC, diagnostics as D  # noqa: E402
+from custom_components.byd_hvs_manager.meldetexte import Meldetext, mit_art  # noqa: E402
 
 fehler = gesamt = 0
 
@@ -83,9 +86,49 @@ doppelt = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
 check("Helfer: gleiche bereinigte ID überschreibt nichts", doppelt == {"input_number.akku_<Kennung>_ziel": "1",
       "input_number.akku_<Kennung>_ziel (2)": "2", "input_number.akku_<Kennung>_ziel (3)": "3"}, repr(doppelt))
 for gespeichert in ("/share/Max Muster/byd/", "/share/Max Muster/byd"):
-    t = D._sauber("Zielordner /share/Max Muster/byd fehlt", (*D._ordner(gespeichert), "/config/"), ())
-    check(f"Ordner der Tageslogs „{gespeichert[-4:]}“ ist ganz weg", t == "Zielordner … fehlt", t)
-check("Ordner: leer, „/“ und nichts ersetzen nichts", (D._ordner(""), D._ordner("/"), D._ordner(None)) == ((), (), ()))
+    t = D._sauber("Kein Zugriff auf /share/Max Muster/byd", (*D._ordner(gespeichert), "/config/"), ())  # nicht an „Zielordner“ erkannt
+    check(f"Ordner der Tageslogs „{gespeichert[-4:]}“ in einem anderen Text: ganz weg", t == "Kein Zugriff auf …", t)
+for leer in (None, "", "  ", "/", "//", "/.", "/share/.."):
+    t = D._sauber("a/b – c /mnt/nas/muster/x", D._ordner(leer))
+    check(f"Ordner {leer!r} ersetzt nichts Falsches", t == "a/b – c <Pfad>", t)
+# Meldungen des echten logs_target: Ordner mit Leerzeichen, Einhängepunkt, früherer Ordner (Feld geleert oder geändert)
+FEHLT = "fehlt (Freigabe nicht verbunden?) – er wird nicht von selbst angelegt"
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = os.path.realpath(tmp)
+    ha = os.path.join(tmp, "config")
+    out, db = os.path.join(ha, "byd_hvs_logger", "archiv"), os.path.join(ha, "home-assistant_v2.db")
+    basis, www = os.path.join(tmp, "Max Muster", "logs privat"), os.path.join(ha, "www", "Max Muster")
+    os.makedirs(out)
+    os.makedirs(www)
+    for wie, einst in (("wie gemeldet", basis), ("„/“ am Ende", basis + "/"), ("„//“ und „/./“", basis.replace("/logs", "//./logs") + "//"),
+                       ("Leerzeichen außen", f" {basis}/ "), ("Feld leer", None), ("geändert", "/share/neu")):
+        t = D._sauber(f"archiviert; Tageslogs: {AC.logs_target(basis, out, db)[1]}", (*D._ordner(einst), ha + "/"))
+        check(f"Ordner, Einstellung {wie}: ganz weg", t == f"archiviert; Tageslogs: Zielordner … {FEHLT}", t)
+    for alt, ende in (("/muster", FEHLT), (os.path.join(ha, "akkulogs_muster"), FEHLT),
+                      (www, "liegt unter www – dort wäre alles ohne Anmeldung abrufbar")):
+        t = D._sauber(AC.logs_target(alt, out, db)[1], (*D._ordner(None), ha + "/"))
+        check(f"früherer Ordner: „{ende[:16]}…“ ohne Rest", t == f"Zielordner … {ende}", t)
+    t = D._sauber(Meldetext("ordner_gesperrt", pfad=basis, fehler="PermissionError"), ())
+    check("früherer Ordner: „nicht beschreibbar“ ohne Rest", t == "Zielordner … ist nicht beschreibbar (PermissionError)", t)
+    merkliste = AC._logs_ledger
+    for wie, mnt in (("darüber", os.path.dirname(basis)), ("hinter einem Link", "/mnt/Haus Muster, Max/nas privat"), ("ohne Leerzeichen", "/share/nas")):
+        AC._logs_ledger = lambda out, m=mnt: {"mnt": {basis: m}}
+        grund = AC.logs_target(basis + "/", out, db)[1]
+        AC._logs_ledger = merkliste
+        t = D._sauber(grund, D._ordner(basis + "/"))
+        check(f"Einhängepunkt {wie}: weg", mnt in grund and t == "Zielordner … lag bisher auf dem eingebundenen Speicher …, der jetzt "
+              "nicht da ist (Freigabe nicht verbunden?) – nichts geschrieben", t)
+        t = D._sauber(grund[:grund.index("Speicher ") + 9 + len(mnt)], ())
+        check(f"Einhängepunkt {wie}: abgeschnittene Meldung", t == "Zielordner … lag bisher auf dem eingebundenen Speicher …", t)
+# Schreibfehler: der Dateiname bleibt, der Ordner geht, auch mit Sonderzeichen und mit zwei Dateinamen (os.replace)
+for wie, name in (("geschütztes Leerzeichen", "Max\xa0Muster"), ("Backslash", "Max\\Muster"), ("Anführungszeichen", "Max' \"Ablage\" Muster"),
+                  ("Umlaut", "Max Müster")):
+    q = f"/share/{name}/logs/20261226_BATT.log"
+    for einst in (f"/share/{name}/logs/", None):
+        t = D._sauber(Meldetext("logs_fehler", fehler=mit_art(FileNotFoundError(2, "No such file or directory", q + ".tmp", None, q))), D._ordner(einst))
+        check(f"Schreibfehler, {wie}, {'eingestellt' if einst else 'Feld leer'}: Ordner weg", t.endswith(
+            "FileNotFoundError: [Errno 2] No such file or directory: '…/20261226_BATT.log.tmp' -> '…/20261226_BATT.log')")
+            and not any(x in t for x in ("Max", "Ablage", "Müster", "share")), t)
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
 helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),
