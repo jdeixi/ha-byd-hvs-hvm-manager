@@ -72,18 +72,29 @@ _DATEI = re.compile(r"(?<=['\"])/(?:[^\n]*?/)??(?=\d{8}_(?:BATT|BYD_BMS\d\w*)\.l
 _ZITAT = re.compile(r"(['\"])(/(?:\\.|(?!\1)[^\\\n])*)\1")
 _GLATT = re.compile(r"[\w.@/-]+")
 # Tagesarchiv durch das Skript von 1.x: Bricht shell_command ab, nennt HA den ganzen Befehl samt „--logs <Ordner>“; fehlen dort die
-# Anführungszeichen, nennt das Skript den Rest des Ordners
+# Anführungszeichen, nennt das Skript den Rest des Ordners. Unbekannte Optionen („--logs“ bei einem alten Skript) bleiben stehen
 _BEFEHL = re.compile(r"(?<=command: `).*(?=`)", re.S)
 _ARGUMENTE = re.compile(r"(?<=unrecognized arguments: )[^\n]+")
-# Fehler einer Datenbank im Netz (MariaDB, PostgreSQL) nennen Rechner und Benutzer: Nur Art und Nummer bleiben.
+_KEINE_OPTION = re.compile(r"(?<!\S)(?!--[a-z][a-z-]*(?!\S))\S+(?: +(?!--[a-z][a-z-]*(?!\S))\S+)*")
+# Fehler einer Datenbank im Netz (MariaDB, PostgreSQL) nennen Rechner und Benutzer: Nur Art und Nummer bleiben, bei
+# PostgreSQL (ohne Nummer) eine der bekannten Ursachen.
 # Schon bereinigte Texte lässt das Muster stehen (_sauber läuft zweimal, sonst ginge der Text dahinter verloren)
-_DB = re.compile(r"(\((?:MySQLdb|pymysql|aiomysql|psycopg2?|asyncpg)[\w.]*\))(?! (?:\(\d+, )?…)"
+_DB = re.compile(r"(\((?:MySQLdb|pymysql|aiomysql|asyncmy|cymysql|mariadb|mysql\.connector|psycopg2?|asyncpg|pg8000|pyodbc)\.[\w.]+\))"
+                 r"(?! (?:\(\d+, )?…)"
                  r"( \(\d+,)?.*?(?:\(Background on this error at: \S*?\)|$)", re.S)
+_DB_GRUND = re.compile(r"Connection refused|No route to host|Network is unreachable|could not translate host name|password authentication failed"
+                       r"|no pg_hba\.conf entry|too many clients|server closed the connection|timeout expired|SSL SYSCALL error|does not exist"
+                       r"|the database system is (?:starting up|shutting down)")
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
 _PAKET_AUTO = re.compile(r"^automation\.(akku|byd)_\w+$")
 _PAKET_BP = re.compile(r"(^|/)((fronius_|byd_)?akku_\w+)\.yaml$")
 # Sensoren von byd_hvs, deren Wert bei der Fehlersuche hilft und nichts über die Anlage verrät
 _BYD_WERTE = ("towers", "modules", "battery_type_string", "bmu_firmware", "bms_firmware", "inverter_type", "param_t")
+
+
+def _db(m: re.Match[str]) -> str:
+    grund = _DB_GRUND.search(m[0])
+    return f"{m[1]}{m[2]} …)" if m[2] else f"{m[1]} …" + (f" {grund[0]}" if grund else "")
 
 
 def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -> Any:
@@ -93,10 +104,12 @@ def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -
     ließe den Rest davon stehen, mitten in einer Entitäts-ID den Rest der ID."""
     if not isinstance(text, str):
         return text
-    text = _DB.sub(lambda m: f"{m[1]}{m[2]} …)" if m[2] else f"{m[1]} …", text)
-    text = _ARGUMENTE.sub("…", _BEFEHL.sub("…", text))
+    text = _DB.sub(_db, text)
+    text = _ARGUMENTE.sub(lambda m: _KEINE_OPTION.sub("…", m[0]), _BEFEHL.sub("…", text))
     text = _DATEI.sub("…/", _ZIEL.sub("…", _SPEICHER.sub("…", text)))
-    text = _ZITAT.sub(lambda m: m[0] if _GLATT.fullmatch(m[2]) else f"{m[1]}<Pfad>{m[1]}", text)
+    # Ein bekannter Ordner am Anfang darf selbst Leerzeichen haben, er wird gleich danach ersetzt
+    text = _ZITAT.sub(lambda m: m[0] if any(_GLATT.fullmatch(m[2].removeprefix(w)) for w in ("", *weg))
+                      else f"{m[1]}<Pfad>{m[1]}", text)
     for w in sorted((w for w in weg if w), key=len, reverse=True):
         text = text.replace(w, "…")
     text = _IP.sub("<Adresse>", text)  # samt Port

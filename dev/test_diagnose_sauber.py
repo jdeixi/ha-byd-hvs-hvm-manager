@@ -147,6 +147,7 @@ for roh, soll in (
          "after: 60 seconds", "Fehler: Timed out running command: `…`, after: 60 seconds"),
         ("usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: Muster/byd",
          "usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: …"),
+        ("error: unrecognized arguments: --logs /share/Max Muster/byd --energie-in sensor.a", "error: unrecognized arguments: --logs … --energie-in …"),
         (f'  File "/config/scripts/akku_archiv.py", line 7\nOSError: {OSError(30, "Read-only file system", "/share/Max Muster/archiv")}',
          '  File "…scripts/akku_archiv.py", line 7\nOSError: [Errno 30] Read-only file system: \'<Pfad>\''),
         (f"OSError: {OSError(30, 'x', '/config/Max Muster/archiv')}", "OSError: [Errno 30] x: '<Pfad>'"),
@@ -160,13 +161,25 @@ for roh, soll in (
         ("(pymysql.err.OperationalError) (1045, \"Access denied for user 'muster'@'nas' (using password: YES)\")\n[SQL: SELECT 1]\n" + HINTEN,
          "(pymysql.err.OperationalError) (1045, …)"),
         ('(psycopg2.OperationalError) connection to server at "nas-muster.fritz.box" (192.0.2.7), port 5432 failed: Connection refused\n\tIs the '
-         "server running?\n" + HINTEN, "(psycopg2.OperationalError) …"),
+         "server running?\n" + HINTEN, "(psycopg2.OperationalError) … Connection refused"),
+        ('(psycopg2.OperationalError) could not translate host name "nas-muster" to address: Try again\n' + HINTEN,
+         "(psycopg2.OperationalError) … could not translate host name"),
+        ('(psycopg2.OperationalError) FATAL:  Zugriff für Benutzer "muster" auf nas\n' + HINTEN, "(psycopg2.OperationalError) …"),
+        ("(mysql.connector.errors.OperationalError) (2005, \"Unknown server host 'nas-muster'\")\n" + HINTEN,
+         "(mysql.connector.errors.OperationalError) (2005, …)"),
+        ("(mariadb.OperationalError) (2005, \"Unknown server host 'nas-muster'\")\n" + HINTEN, "(mariadb.OperationalError) (2005, …)"),
         ("(MySQLdb.OperationalError) (2006, 'Server has gone away')", "(MySQLdb.OperationalError) (2006, …)")):
     t = D._sauber(Meldetext("db_lesen", fehler=f"OperationalError: {roh}"), ())
     voll = f"Datenbank nicht lesbar (OperationalError: {soll}" + (")" if HINTEN in roh else "")
     check(f"Datenbank im Netz: „{soll[:44]}“", t == voll and D._sauber(t) == t, t)
     t = D._sauber(Meldetext("archiv_zaehler_weg", fehler=f"OperationalError: {roh}"), ())
     check("… mit Text dahinter", not any(x in t for x in ("muster", "nas")) and ("Energie dieses Laufs vom BMS" in t) == (HINTEN in roh), t)
+for ordner in ("/srv/home assistant/", "/Users/Max Muster/.homeassistant/"):
+    t = D._sauber(f"[Errno 13] Permission denied: '{ordner}byd_hvs_logger/archiv/x.lock' und '{ordner}Max Muster/y'", ("", ordner))
+    check(f"Konfigurationsordner mit Leerzeichen „{ordner[:9]}…“: die Datei bleibt lesbar",
+          t == "[Errno 13] Permission denied: '…byd_hvs_logger/archiv/x.lock' und '<Pfad>'", t)
+t = D._sauber("Recorder nutzt eine Datenbank im Netz (mariadb), Stand 12:00")
+check("Name einer Datenbankart in Klammern ist kein Fehler", t == "Recorder nutzt eine Datenbank im Netz (mariadb), Stand 12:00", t)
 t = D._sauber("(sqlite3.OperationalError) no such table: states")
 check("SQLite-Fehler bleibt lesbar", t == "(sqlite3.OperationalError) no such table: states", t)
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
