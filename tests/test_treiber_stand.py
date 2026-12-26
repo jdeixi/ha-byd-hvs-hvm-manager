@@ -89,6 +89,18 @@ class StandTest(unittest.TestCase):
                 self.assertNotEqual(a[1], b[1])
 
 
+    def test_netzladen_nach_strompreis_kennt_die_entladesperre(self):
+        """Ohne eigenen Eintrag gilt die Vorgabe der Akku-Steuerung – sonst wartete es nie auf eine hängende Sperre (Z-150)."""
+        PL = TT.MODULE["preisladen"]
+        # Pflicht ohne Vorgabe (die Notstromreserve) trägt jeder selbst ein
+        pflicht = {o: "sensor.x" for o in C.PREISLADEN_PFLICHT_GEMEINSAM if not PL.vorgabe_gemeinsam(o)}
+        pflicht |= {"pl_preis": "sensor.preis", "pl_prognose_heute": "sensor.prognose"}
+        for werte, sperre in (({}, "input_boolean.akku_halten_sperre_eingriff"), ({"st_merker": ""}, "input_boolean.akku_halten_sperre_eingriff"),
+                              ({"st_merker": "input_boolean.eigener"}, "input_boolean.eigener")):
+            with self.subTest(werte):
+                self.assertEqual(PL.preis_rollen({**pflicht, **werte}, "text.merker").sperre, sperre)
+
+
 class TageszeitTest(unittest.TestCase):
     """HA ruft eine feste Uhrzeit 0,05 bis 0,5 s danach auf, und später, wenn es gerade beschäftigt war."""
 

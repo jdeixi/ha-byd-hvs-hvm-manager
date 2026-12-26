@@ -598,6 +598,10 @@ class AblaufTest(unittest.TestCase):
         bis_ende(k, self.w, ort(2026, 12, 15, 1, 6, 50))
         self.assertEqual(merker(self.w)["s"], "an")
 
+    def test_beobachtet_alle_rollen(self):
+        rollen = {x for v in E.values() for x in (v if isinstance(v, tuple) else (v,))}
+        self.assertEqual(set(kern().beobachtet()), rollen)
+
     def test_entladesperre_bleibt(self):
         """Sie geht nie weg: am Ende aussetzen statt für immer warten. Und läuft Laden & Halten gerade damit, ist das der Grund."""
         for halten, bis, text in (("off", ort(2026, 12, 15, 3, 50, 50), "setzt aus: weniger als 15 Minuten übrig"),
