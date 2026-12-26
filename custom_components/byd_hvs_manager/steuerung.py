@@ -18,7 +18,7 @@ from typing import Any
 
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers.event import async_track_point_in_utc_time, async_track_time_change
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from . import altbestand
@@ -63,6 +63,7 @@ class Steuerung(Treiber):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund | None = None) -> None:
         super().__init__(hass, entry, verbund or Verbund(hass))
         self._ende_ab = None
+        self._geprueft: int | None = None  # Minute der letzten 5-Minuten-Prüfung
         self._erreicht: Ausloeser | None = None  # der Lauf „modus“, in dem der Steuermodus schon gepasst hat
         self.abgelehnt = False  # den letzten Aufruf hat 2.0 selbst abgelehnt, und das meldet es auch; setzt ``wr_steuern``
 
@@ -188,7 +189,7 @@ class Steuerung(Treiber):
 
     def _einhaengen(self) -> None:
         self.kern.vorlagen_start(self.welt)
-        self._ab.append(async_track_time_change(self.hass, self._pruefung, minute="/5", second=0))
+        self._zeitgeber(self._pruefung, minute="/5", second=0)
         self._ende_planen()
 
     @callback
@@ -196,6 +197,7 @@ class Steuerung(Treiber):
         if self._ende_ab:
             self._ende_ab()
             self._ende_ab = None
+        self._geprueft = None
         if offen := self._offen():
             self.hass.data.setdefault(_OFFEN, {})[self.entry.entry_id] = (self.hass.loop.time(), self.kern.r.modus, offen)
         self._erreicht = None
@@ -223,8 +225,11 @@ class Steuerung(Treiber):
             self.ausloesen(a)
 
     @callback
-    def _pruefung(self, _now: datetime) -> None:
-        self.ausloesen(Ausloeser("pruefung"))
+    def _pruefung(self, now: datetime) -> None:
+        minute = int(now.timestamp() // 60)
+        if self._geprueft != minute:  # neben der alten Automation kommt der Takt zweimal (_zeitgeber)
+            self._geprueft = minute
+            self.ausloesen(Ausloeser("pruefung"))
 
     @callback
     def _ende_planen(self) -> None:

@@ -106,8 +106,8 @@ class TageszeitTest(unittest.TestCase):
 
     def _treiber(self, *specs):
         self.angemeldet: list[tuple] = []
-        p = mock.patch.object(AT, "async_track_time_change",
-                              lambda _h, ziel, **w: self.angemeldet.append((ziel, w)) or (lambda: None))
+        p = mock.patch.object(AT.AusloeserTreiber, "_zeitgeber",
+                              lambda _t, ziel, **w: self.angemeldet.append((ziel, w)))
         p.start()
         self.addCleanup(p.stop)
         t = object.__new__(AT.AusloeserTreiber)

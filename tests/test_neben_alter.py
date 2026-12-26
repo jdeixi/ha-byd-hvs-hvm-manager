@@ -1,0 +1,209 @@
+"""Beobachten neben der eingeschalteten alten Automation (treiber.py, Z-177): 2.0 rechnet bei Takt und Dauer kurz vor ihr, sieht bei
+Zustandsänderungen den Stand vor ihrer Antwort und schreibt nichts doppelt. Mit „Aktiv“ bleibt alles, wie Home Assistant es vorgibt.
+Der Verbund und die Zeitgeber sind echt, Home Assistant ist nachgestellt; mit dem echten Kern: dev/test_neben_alter.py.
+
+    python3 -m unittest discover -s tests -p "test_neben_alter.py" -v
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import importlib
+from pathlib import Path
+import sys
+import types
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+ST = importlib.import_module(f"{__package__}.test_sprache_treiber" if __package__ else "test_sprache_treiber")
+T, S = ST.T, ST.MODULE["steuerung"]
+JETZT = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+MODUS = "input_select.modus"
+
+
+def stand(wert, **attrs):
+    return types.SimpleNamespace(state=wert, name=MODUS, attributes=attrs, last_changed=JETZT, last_reported=JETZT, last_updated=JETZT,
+                                 context=types.SimpleNamespace(user_id=None, parent_id="alte"))
+
+
+class Lauscher(T.Treiber):
+    """Ein Treiber, der nur mitschreibt, was der Verbund ihm meldet."""
+
+    def __init__(self, hass, verbund, wirksam="beobachten", alte=("automation.alte",)):
+        super().__init__(hass, types.SimpleNamespace(options={}, runtime_data=None), verbund)
+        self.kern, self.beobachtet, self.gesehen, self.neu = object(), {MODUS}, [], 0
+        self.wirksam, self._alte = lambda: wirksam, list(alte)
+
+    def alte(self):
+        return self._alte
+
+    def verarbeiten(self, eid, alt, neu, name, user_id, eltern, nur_attribute):
+        self.gesehen.append((alt, neu, nur_attribute))
+
+    def neu_pruefen(self):
+        self.neu += 1
+
+
+class Meldungen(unittest.TestCase):
+    def setUp(self):
+        self.st = {MODUS: stand("Automatik")}
+        self.hass = types.SimpleNamespace(states=types.SimpleNamespace(get=self.st.get),
+                                          bus=types.SimpleNamespace(async_listen=lambda *_a, **_kw: lambda: None))
+        self.v = T.Verbund(self.hass)
+        self.b, self.a = Lauscher(self.hass, self.v), Lauscher(self.hass, self.v, "aktiv")
+        for t in (self.b, self.a):
+            self.v.anmelden(t)
+            self.assertEqual(t.welt.zustand(MODUS), "Automatik")
+        p = mock.patch.object(T.dt_util, "utcnow", lambda: JETZT, create=True)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def stellen(self, wert, **attrs):
+        """Der neue Zustand steht da; gibt das Ereignis dazu zurück (noch nicht zugestellt)."""
+        alt, self.st[MODUS] = self.st[MODUS], stand(wert, **attrs)
+        return types.SimpleNamespace(data={"entity_id": MODUS, "old_state": alt, "new_state": self.st[MODUS]})
+
+    def test_ereignis_noch_unterwegs(self):
+        e = self.stellen("Laden", x=1)
+        self.assertEqual((self.b.welt.zustand(MODUS), self.a.welt.zustand(MODUS)), ("Automatik", "Laden"))
+        self.assertEqual((self.b.welt.attribut(MODUS, "x"), self.a.welt.attribut(MODUS, "x")), (None, 1))
+        self.v._zustand(e)  # noqa: SLF001
+        self.assertEqual((self.b.welt.zustand(MODUS), self.b.welt.attribut(MODUS, "x")), ("Laden", 1))
+        self.assertEqual((self.b.gesehen, self.a.gesehen), ([("Automatik", "Laden", False)],) * 2)
+
+    def test_wechsel_geht_nicht_verloren(self):
+        """Die alte stellt „Laden“, 2.0 denkt dasselbe, bevor das Ereignis da ist: ein Wechsel, nicht keiner und nicht zwei."""
+        e = self.stellen("Laden")
+        self.v.schatten_zustand(self.b, MODUS, "Laden")
+        self.assertEqual((self.b.gesehen, self.a.gesehen), ([("Automatik", "Laden", False)], []))
+        self.v._zustand(e)  # noqa: SLF001
+        self.assertEqual((self.b.gesehen, self.b.neu), ([("Automatik", "Laden", False)], 1))
+        self.assertEqual((self.a.gesehen, self.a.neu), ([("Automatik", "Laden", False)], 0))
+        self.assertEqual(self.v.schatten, {})
+
+    def test_eingetreten_wie_gedacht(self):
+        """2.0 war schneller: Stellt die alte dann dasselbe, läuft nichts ein zweites Mal – etwas anderes schon."""
+        self.v.schatten_zustand(self.b, MODUS, "Laden")
+        self.v._zustand(self.stellen("Laden"))  # noqa: SLF001
+        self.assertEqual((self.b.gesehen, self.b.neu), ([("Automatik", "Laden", False)], 1))
+        self.v._zustand(self.stellen("Laden", x=1))  # noqa: SLF001 – nur ein Attribut, wie immer
+        self.v.schatten_zustand(self.b, MODUS, "Entladen")
+        self.v._zustand(self.stellen("Automatik"))  # noqa: SLF001
+        self.assertEqual(self.b.gesehen[1:], [("Laden", "Laden", True), ("Laden", "Entladen", False), ("Entladen", "Automatik", False)])
+
+    def test_nur_gelesen(self):
+        """Was ein Treiber nur liest, hört der Verbund mit, meldet es aber keinem; der Schatten bleibt."""
+        eid = "input_text.merker"
+        self.st[eid] = stand("a")
+        self.assertFalse(self.v._filter({"entity_id": eid}))  # noqa: SLF001
+        self.assertEqual(self.b.welt.zustand(eid), "a")
+        self.assertTrue(self.v._filter({"entity_id": eid}))  # noqa: SLF001
+        alt, self.st[eid] = self.st[eid], stand("b")
+        self.assertEqual((self.b.welt.zustand(eid), self.a.welt.zustand(eid)), ("a", "b"))
+        self.v.schatten_zustand(self.b, eid, "gedacht")
+        self.b.gesehen.clear()
+        self.v._zustand(types.SimpleNamespace(data={"entity_id": eid, "old_state": alt, "new_state": self.st[eid]}))  # noqa: SLF001
+        self.assertEqual((self.b.welt.zustand(eid), self.a.welt.zustand(eid), self.b.gesehen), ("gedacht", "b", []))
+
+    def test_entfernt_und_wieder_da(self):
+        alt = self.st.pop(MODUS)
+        self.assertEqual(self.b.welt.zustand(MODUS), "unknown")
+        self.v._zustand(types.SimpleNamespace(data={"entity_id": MODUS, "old_state": alt, "new_state": None}))  # noqa: SLF001
+        self.st[MODUS] = stand("Laden")
+        self.assertEqual(self.b.welt.zustand(MODUS), "Laden")
+
+
+class Zeitgeber(unittest.TestCase):
+    """``_zeitgeber`` und ``_nach_dauer`` mit einer Uhr zum Stellen."""
+
+    def setUp(self):
+        self.uhr, self.warten, self.takt = JETZT, [], []
+        hass = types.SimpleNamespace(bus=types.SimpleNamespace(async_listen=lambda *_a, **_kw: lambda: None),
+                                     states=types.SimpleNamespace(get=lambda _e: None))
+        self.v = T.Verbund(hass)
+        self.t = Lauscher(hass, self.v)
+        self.v.anmelden(Lauscher(hass, self.v))
+        self.v.anmelden(self.t)
+        for name, x in (("async_call_later", lambda _h, s, f: self.um(self.uhr + timedelta(seconds=s), f)),
+                        ("async_track_point_in_utc_time", lambda _h, f, wann: self.um(wann, f)),
+                        ("async_track_time_change", lambda _h, f, **m: self.takt.append((f, m)) or (lambda: self.takt.clear()))):
+            p = mock.patch.object(T, name, x)
+            p.start()
+            self.addCleanup(p.stop)
+        dt = types.SimpleNamespace(utcnow=lambda: self.uhr, as_local=lambda x: x, parse_time_expression=lambda *a: a,
+                                   find_next_time_expression_time=self.naechste)
+        p = mock.patch.object(T, "dt_util", dt)
+        p.start()
+        self.addCleanup(p.stop)
+
+    @staticmethod
+    def naechste(ab, sekunden, minuten, stunden):
+        """Alle fünf Minuten; die Muster müssen richtig zugeordnet sein."""
+        assert (sekunden, minuten, stunden) == ((0, 0, 59), ("/5", 0, 59), (None, 0, 23)), (sekunden, minuten, stunden)
+        x = ab.replace(second=0, microsecond=0)
+        while x < ab.replace(microsecond=0) or x.minute % 5:
+            x += timedelta(minutes=1)
+        return x
+
+    def um(self, wann, f):
+        eintrag = [wann, f]
+        self.warten.append(eintrag)
+        return lambda: eintrag in self.warten and self.warten.remove(eintrag)
+
+    def bis(self, sekunden):
+        ende = JETZT + timedelta(seconds=sekunden)
+        while faellig := sorted((x for x in self.warten if x[0] <= ende), key=lambda x: x[0]):
+            self.warten.remove(faellig[0])
+            self.uhr = faellig[0][0]
+            faellig[0][1](self.uhr)
+        self.uhr = ende
+
+    def test_dauer(self):
+        for wirksam, alte, soll in (("beobachten", ["x"], 29.9), ("beobachten", [], 30), ("aktiv", [], 30), ("beobachten", None, 30)):
+            with self.subTest(wirksam=wirksam, alte=alte):
+                self.uhr, rufe = JETZT, []
+                self.t.wirksam, self.t._alte = lambda w=wirksam: w, alte  # noqa: SLF001
+                self.t._nach_dauer(30, lambda: rufe.append((self.uhr - JETZT).total_seconds()))  # noqa: SLF001
+                self.bis(60)
+                self.assertEqual((rufe, self.warten), ([soll], []))
+
+    def test_dauer_alte_inzwischen_aus(self):
+        rufe = []
+        self.t._nach_dauer(30, lambda: rufe.append((self.uhr - JETZT).total_seconds()))  # noqa: SLF001
+        self.t._alte = []  # noqa: SLF001
+        self.bis(60)
+        self.assertEqual((rufe, self.warten), ([30], []))
+
+    def test_dauer_abbestellt(self):
+        ab = self.t._nach_dauer(30, self.fail)  # noqa: SLF001
+        ab()
+        self.assertEqual(self.warten, [])
+        self.bis(60)
+
+    def test_takt(self):
+        rufe = []
+        self.t._zeitgeber(lambda now: rufe.append((now - JETZT).total_seconds()), minute="/5", second=0)  # noqa: SLF001
+        self.assertEqual(self.takt[0][1], {"minute": "/5", "second": 0})  # der von Home Assistant bleibt
+        self.bis(299)
+        self.t._alte = []  # noqa: SLF001 – alte Automation aus: Der Zeitgeber von Home Assistant reicht
+        self.bis(599)
+        self.t._alte = ["x"]  # noqa: SLF001
+        self.bis(601)
+        self.assertEqual(rufe, [0.0101, 600.0101])  # zweiter Treiber des Verbunds: 100 µs nach dem ersten
+        self.assertEqual(len(self.warten), 1)
+        for ab in self.t._ab:  # noqa: SLF001
+            ab()
+        self.assertEqual((self.warten, self.takt), ([], []))
+
+    def test_pruefung_der_steuerung_einmal_je_minute(self):
+        s = object.__new__(S.Steuerung)
+        s._geprueft, laeufe = None, []  # noqa: SLF001
+        s.ausloesen = lambda a: laeufe.append(a.id)
+        for sekunden in (0.01, 0.4, 300.01, 300.3):
+            s._pruefung(JETZT + timedelta(seconds=sekunden))  # noqa: SLF001
+        self.assertEqual(laeufe, ["pruefung", "pruefung"])
+
+
+if __name__ == "__main__":
+    unittest.main()

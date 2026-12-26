@@ -30,7 +30,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_call_later, async_track_point_in_utc_time, async_track_time_change
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from .ablauf import AufEreignis, AufStart, AufTageszeit, AufTakt, AufUhrzeit, AufVorlage, AufZustand, Ausloeser, passt_zustand
@@ -73,18 +73,18 @@ class AusloeserTreiber(Treiber):
         if any(isinstance(t, AufVorlage) and t.minuetlich for t in self.specs):
             # Vorlagen mit Uhrzeit wie HA zu jeder vollen Minute neu; der Takt derselben Minute danach (Reihenfolge wie im
             # Blueprint: dort stehen diese Vorlagen vor dem Takt)
-            self._ab.append(async_track_time_change(self.hass, self._jede_minute, second=0))
+            self._zeitgeber(self._jede_minute, second=0)
         else:
             for n in sorted({t.minuten for t in self.specs if isinstance(t, AufTakt) and not t.sekunden}):
-                self._ab.append(async_track_time_change(self.hass, self._takt, minute=f"/{n}", second=0))
+                self._zeitgeber(self._takt, minute=f"/{n}", second=0)
         for n, v in sorted({(t.sekunden, t.versatz) for t in self.specs if isinstance(t, AufTakt) and t.sekunden}):
             # wie time_pattern mit nur „seconds“: Stunde und Minute beliebig (mit Versatz: die festen Sekunden als Liste)
             sekunde: str | list[int] = f"/{n}" if not v else [x for x in range(60) if x % n == v]
-            self._ab.append(async_track_time_change(self.hass, self._takt_sekunden, second=sekunde))
+            self._zeitgeber(self._takt_sekunden, second=sekunde)
         for z in sorted({t.zeit for t in self.specs if isinstance(t, AufTageszeit)}):
             # wie ``trigger: time`` mit fester Uhrzeit; fällt sie auf einen Takt, kommen beide in einem Aufruf von _zeit
             h, m, s = (int(x) for x in z.split(":"))
-            self._ab.append(async_track_time_change(self.hass, partial(self._tageszeit, (h, m, s)), hour=h, minute=m, second=s))
+            self._zeitgeber(partial(self._tageszeit, (h, m, s)), hour=h, minute=m, second=s)
         for typ in sorted({t.typ for t in self.specs if isinstance(t, AufEreignis)}):
             self._ab.append(self.hass.bus.async_listen(typ, self._ereignis))
 
@@ -167,11 +167,11 @@ class AusloeserTreiber(Treiber):
             x[1]()
 
         @callback
-        def nach_dauer(_now: datetime) -> None:
+        def nach_dauer() -> None:
             self._zustand_ab.pop(key, None)
             self.feuern(a)
 
-        self._zustand_ab[key] = (a.neu, async_call_later(self.hass, t.dauer, nach_dauer))
+        self._zustand_ab[key] = (a.neu, self._nach_dauer(t.dauer, nach_dauer))
 
     @callback
     def _vorlagen(self) -> None:
@@ -205,11 +205,11 @@ class AusloeserTreiber(Treiber):
             return
 
         @callback
-        def nach_dauer(_now: datetime) -> None:
+        def nach_dauer() -> None:
             self._dauer_ab.pop(i, None)
             self.feuern(Ausloeser(t.id))
 
-        self._dauer_ab[i] = async_call_later(self.hass, t.dauer, nach_dauer)
+        self._dauer_ab[i] = self._nach_dauer(t.dauer, nach_dauer)
 
     @callback
     def _uhr_planen(self, i: int, t: AufUhrzeit) -> None:

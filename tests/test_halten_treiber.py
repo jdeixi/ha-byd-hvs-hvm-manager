@@ -61,10 +61,13 @@ class Anlage:
         self.st[r.bis].attributes["timestamp"] = (JETZT + timedelta(seconds=120)).timestamp()  # zu nah: der Start lehnt ab
         self.verbund.anmelden(self.t)
 
-    def _setzen(self, eid, wert, ctx):
+    def _setzen(self, eid, wert, ctx, unterwegs=False):
+        """Steht da, ohne dass jemand es erfährt; ``unterwegs``: Das Ereignis dazu kommt noch."""
         alt = self.st.get(eid)
         self.st[eid] = types.SimpleNamespace(state=wert, name=eid, context=ctx, last_changed=JETZT, last_reported=JETZT,
                                              attributes=dict(alt.attributes) if alt else {})
+        if not unterwegs:
+            self.verbund.gemeldet.pop(eid, None)
         return alt
 
     def aendern(self, eid, wert, ctx):
@@ -276,7 +279,8 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(texte[0].endswith("würde select.steuermodus auf „auto“ stellen"), texte)
 
     async def test_sicht_des_starts(self):
-        """``zustand`` im Lauf des Starts: der Stand vor der Antwort der alten Automation, dann das Gedachte; außerhalb zählt, was dasteht."""
+        """``zustand`` im Lauf des Starts: der Stand vor der Antwort der alten Automation, dann das Gedachte; außerhalb zählt, was zuletzt
+        gemeldet wurde."""
         a = self.anlage("beobachten")
         r, w = a.r, a.t.welt
         sicht = lambda eid: contextvars.copy_context().run(lambda: (H._START.set(True), w.zustand(eid))[1])  # noqa: E731, SLF001
@@ -301,7 +305,9 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
         # nächster Start: der Stand vor ihm, nicht der vor dem letzten – auch wenn das Ereignis noch unterwegs ist
         ein = Context(user_id="ich")
         a._setzen(r.halten, "on", ein)  # noqa: SLF001
-        a._setzen(r.reserve, "90", Context(parent_id=ein.id))  # noqa: SLF001
+        alt = a._setzen(r.reserve, "90", Context(parent_id=ein.id), unterwegs=True)  # noqa: SLF001
+        self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("70", "70"))
+        a.verbund._zustand(types.SimpleNamespace(data={"entity_id": r.reserve, "old_state": alt, "new_state": a.st[r.reserve]}))  # noqa: SLF001
         self.assertEqual((sicht(r.reserve), w.zustand(r.reserve)), ("70", "90"))
         self.assertEqual((sicht("sensor.fehlt"), sicht(None)), ("unknown", "unknown"))
 

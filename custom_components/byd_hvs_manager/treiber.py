@@ -15,6 +15,12 @@ Automationen aufeinander warten. Gemeinsam ist nur der **Verbund**: ein Zuhörer
 - **Aktiv:** wie der Blueprint – aber nur, solange keine alte Automation derselben Art aus 1.x an ist und sich das prüfen
   lässt (Z-031); sonst gilt „Nur beobachten“.
 
+**Beobachten neben der alten Automation** (``neben_alter``, Z-177): Beide rechnen zur selben Zeit. Kommt die alte zuerst dran, hat sie
+schon gestellt, und 2.0 fände nichts mehr zu tun oder schriebe etwas Falsches. Darum kommt 2.0 ihr dann bei Takt und Dauer
+(``for:``) um einen Augenblick zuvor (``_zeitgeber``, ``_nach_dauer``). Bei Zustandsänderungen geht das nicht; dort zählt für beobachtende
+Treiber der zuletzt **gemeldete** Stand, also der vor der Antwort der alten (``Verbund.gemeldeter_stand``). Mit „Aktiv“ bleibt alles beim
+Zeitplan von Home Assistant, und es zählt, was dasteht.
+
 Geht ein Treiber auf „Aktiv“ oder hört er auf, fällt **sein** Schatten weg. Die anderen beobachtenden Treiber sehen dann
 wieder den echten Wert; dabei lösen keine Zustands-Auslöser aus, nur Wartende und Vorlagen prüfen neu.
 
@@ -36,7 +42,7 @@ import asyncio
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, fields, is_dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 import re
 from typing import Any
@@ -44,9 +50,10 @@ from typing import Any
 from homeassistant.components.logbook import async_log_entry
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import (HomeAssistantError, InvalidEntityFormatError, NoEntitySpecifiedError,
                                       ServiceNotFound, TemplateError)
+from homeassistant.helpers.event import async_call_later, async_track_point_in_utc_time, async_track_time_change
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
@@ -61,6 +68,8 @@ _LOGGER = logging.getLogger(__name__)
 MAX_SCHLANGE = 10
 _SAGT_ES = re.compile(r"^(Nur beobachten|Observe only)\b")  # Zeilen, die es schon selbst sagen
 FRIST_DIENST_S = 45  # so lange darf ein Dienst brauchen, etwa ein Schreiben am Wechselrichter
+VORSPRUNG_US = 10_000  # Takt neben der alten Automation: so kurz nach der vollen Sekunde (HA selbst: zufällig 50 000 bis 500 000)
+VORSPRUNG_S = 0.1  # Dauer (``for:``) neben der alten Automation: so viel früher
 FRIST_SKRIPT_S = 60  # so lange wartet ein Ablauf auf das eigene Skript („Raten zurücksetzen“ ist in Sekunden fertig)
 try:  # voluptuous heißt ab 2026 intern probatio; beide Namen fangen
     import voluptuous as _vol
@@ -89,6 +98,7 @@ class Verbund:
         self.hass = hass
         self.kennung = ulid_now()  # parent_id der eigenen Schreibvorgänge
         self.schatten: dict[str, _Schatten] = {}
+        self.gemeldet: dict[str, State | None] = {}  # was die Treiber lesen → Zustand laut dem letzten Ereignis (gemeldeter_stand)
         self.treiber: list[Treiber] = []
         self._ab: CALLBACK_TYPE | None = None
 
@@ -98,6 +108,8 @@ class Verbund:
             self.treiber.append(t)
         if self._ab is None:
             self._ab = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._zustand, event_filter=self._filter)
+        for eid in t.beobachtet:  # schon jetzt: Beim ersten Lesen wäre das Ereignis vielleicht gerade unterwegs
+            self.gemeldet.setdefault(eid, self.hass.states.get(eid))
 
     @callback
     def abmelden(self, t: Treiber) -> None:
@@ -107,11 +119,24 @@ class Verbund:
         if not self.treiber and self._ab is not None:
             self._ab()
             self._ab = None
+            self.gemeldet.clear()
 
     @callback
     def _filter(self, data: Any) -> bool:
         eid = data.get("entity_id")
-        return any(eid in t.beobachtet for t in self.treiber)
+        return eid in self.gemeldet or any(eid in t.beobachtet for t in self.treiber)
+
+    def gemeldeter_stand(self, t: Treiber | None, entity_id: str) -> State | None:
+        """Der Zustand, den das letzte Ereignis gemeldet hat – für beobachtende Treiber. Für aktive immer der in Home Assistant.
+
+        Die beiden unterscheiden sich nur, solange das Ereignis dazu noch unterwegs ist: Neuere Home Assistant (2026.12 ja, 2024.11
+        nein) stellen Ereignisse, die ein Zuhörer auslöst, hinten an. Was die alte Automation auf ein Ereignis hin stellt, steht
+        deshalb schon da, bevor 2.0 von diesem Ereignis erfährt."""
+        st = self.hass.states.get(entity_id)
+        zuletzt = self.gemeldet.setdefault(entity_id, st)
+        if zuletzt is st or zuletzt is None or st is None:
+            return st
+        return zuletzt if t is None or t.sieht_schatten() else st
 
     def sichtbar(self, t: Treiber, entity_id: str | None) -> _Schatten | None:
         return self.schatten.get(entity_id) if entity_id and self.schatten and t.sieht_schatten() else None
@@ -119,9 +144,14 @@ class Verbund:
     @callback
     def _zustand(self, event: Event) -> None:
         """Eine echte Änderung: Der Schatten dieser Entität fällt (die echte gilt wieder), dann sieht jeder Treiber die
-        Änderung aus seiner Sicht (beobachtende vom Schattenwert aus)."""
+        Änderung aus seiner Sicht (beobachtende vom Schattenwert aus). Tritt ein, was sie schon gedacht haben, etwa weil die alte
+        Automation dasselbe stellt, ist es für sie keine Änderung."""
         eid = event.data["entity_id"]
         alt, neu = event.data.get("old_state"), event.data.get("new_state")
+        if eid in self.gemeldet:
+            self.gemeldet[eid] = neu
+        if not any(eid in t.beobachtet for t in self.treiber):
+            return
         sichten = {id(t): (s.zustand if (s := self.sichtbar(t, eid)) is not None else None) for t in self.treiber}
         self.schatten.pop(eid, None)
         neu_zustand = neu.state if neu is not None else None
@@ -129,6 +159,9 @@ class Verbund:
             if eid not in t.beobachtet or t.kern is None:
                 continue
             alt_t = sichten.get(id(t))
+            if alt_t is not None and alt_t == neu_zustand and (alt is None or alt.state != neu_zustand):
+                t.neu_pruefen()  # sonst liefe alles doppelt
+                continue
             if alt_t is None:
                 alt_t = alt.state if alt is not None else None
             t.verarbeiten(eid, alt_t, neu_zustand, neu.name if neu is not None else None,
@@ -164,8 +197,11 @@ class Verbund:
     @callback
     def schatten_zustand(self, t: Treiber, eid: str, neu: str, attrs: dict[str, Any] | None = None) -> None:
         """Einen Zustand in den Schatten legen (ohne Dienst), z. B. was ein Gerät nach einem gedachten Umschalten zeigen
-        würde. Die beobachtenden Treiber sehen es als Änderung."""
-        st = self.hass.states.get(eid)
+        würde. Die beobachtenden Treiber sehen es als Änderung.
+
+        Vorher ist, was zuletzt gemeldet wurde (``gemeldeter_stand``): Hat die alte Automation gerade dasselbe gestellt und ist ihr
+        Ereignis noch unterwegs, wäre es sonst hier keine Änderung und beim Ereignis auch keine mehr. Niemand erführe davon."""
+        st = self.gemeldeter_stand(None, eid)
         vorher = self.schatten.get(eid)
         if attrs is None:
             attrs = dict(vorher.attrs) if vorher else (dict(st.attributes) if st is not None else {})
@@ -199,10 +235,13 @@ class HAWelt:
     def jetzt(self) -> datetime:
         return dt_util.now()  # Ortszeit wie now() in Vorlagen (zählt für „volle und halbe Stunde“)
 
+    def _stand(self, entity_id: str | None) -> State | None:
+        return self.verbund.gemeldeter_stand(self.treiber, entity_id) if entity_id else None
+
     def zustand(self, entity_id: str | None) -> str:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.zustand
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.state if st is not None else "unknown"
 
     def gibt_es(self, entity_id: str | None) -> bool:
@@ -212,25 +251,25 @@ class HAWelt:
     def attribut(self, entity_id: str | None, name: str) -> Any:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.attrs.get(name)
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.attributes.get(name) if st is not None else None
 
     def geaendert(self, entity_id: str | None) -> datetime | None:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.seit
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.last_changed if st is not None else None
 
     def gemeldet(self, entity_id: str | None) -> datetime | None:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.seit
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.last_reported if st is not None else None
 
     def aktualisiert(self, entity_id: str | None) -> datetime | None:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.seit
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.last_updated if st is not None else None
 
     def person(self, user_id: str | None) -> str | None:
@@ -325,6 +364,10 @@ class Treiber:
                 return STUFE_BEOBACHTEN
         return s
 
+    def neben_alter(self) -> bool:
+        """Beobachtet dieser Treiber neben einer eingeschalteten alten Automation derselben Art?"""
+        return self.kern is not None and self.wirksam() == STUFE_BEOBACHTEN and bool(self.alte())
+
     def _wr(self) -> Any:
         return getattr(getattr(self.entry, "runtime_data", None), "wr", None)
 
@@ -402,6 +445,59 @@ class Treiber:
             self.ausloesen(a)
         self.ausloesen(Ausloeser("start"))
         _LOGGER.info("%s läuft (Stufe %s, wirksam %s)", self.NAME, self.stufe, self.wirksam())
+
+    # ---- Zeitgeber --------------------------------------------------------------------------------------------------
+
+    @callback
+    def _zeitgeber(self, rueckruf: Callable[[datetime], None], **muster: Any) -> None:
+        """Takt oder feste Uhrzeit wie ``async_track_time_change``. Neben einer alten Automation kommt der Rückruf zusätzlich schon
+        ``VORSPRUNG_US`` nach der vollen Sekunde; der zweite Aufruf derselben Sekunde muss dann ohne Wirkung bleiben."""
+        self._ab.append(async_track_time_change(self.hass, rueckruf, **muster))
+        sekunden, minuten, stunden = (dt_util.parse_time_expression(muster.get(k), 0, ende)
+                                      for k, ende in (("second", 59), ("minute", 59), ("hour", 23)))
+        ab: list[CALLBACK_TYPE] = []
+        # die Treiber untereinander immer in derselben Reihenfolge, wie die Zeitgeber von Home Assistant auch
+        mikro = VORSPRUNG_US + 100 * self.verbund.treiber.index(self)
+
+        @callback
+        def planen(ab_wann: datetime) -> None:
+            zeit = dt_util.find_next_time_expression_time(dt_util.as_local(ab_wann), sekunden, minuten, stunden)
+            ab[:] = [async_track_point_in_utc_time(self.hass, frueh, zeit.replace(microsecond=mikro))]
+
+        @callback
+        def frueh(geplant: datetime) -> None:
+            planen(dt_util.utcnow() + timedelta(seconds=1))
+            if self.neben_alter():
+                rueckruf(dt_util.as_local(geplant))
+
+        planen(dt_util.utcnow())
+        self._ab.append(lambda: ab[0]())
+
+    @callback
+    def _nach_dauer(self, dauer: float, rueckruf: Callable[[], None]) -> CALLBACK_TYPE:
+        """``for:`` – nach ``dauer`` Sekunden einmal ``rueckruf``, neben einer alten Automation ``VORSPRUNG_S`` früher. Gibt das Abbestellen
+        zurück."""
+        ab: list[CALLBACK_TYPE] = []
+
+        @callback
+        def um(_now: datetime) -> None:
+            abbestellen()
+            rueckruf()
+
+        @callback
+        def kurz_davor(now: datetime) -> None:
+            if self.neben_alter():
+                um(now)
+
+        @callback
+        def abbestellen() -> None:
+            for x in ab:
+                x()
+
+        ab.append(async_call_later(self.hass, dauer, um))
+        if dauer > VORSPRUNG_S and self.neben_alter():
+            ab.append(async_call_later(self.hass, dauer - VORSPRUNG_S, kurz_davor))
+        return abbestellen
 
     # ---- Auslöser ---------------------------------------------------------------------------------------------------
 
