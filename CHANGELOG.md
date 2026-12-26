@@ -43,8 +43,8 @@ Behoben:
   Datei. Jetzt steht dort „`<Kennung>`“, ebenso bei den meisten IDs anderer Geräte mit einer MAC-Adresse oder einer anderen
   langen Kennung im Namen, auch in Fehlertexten. Kurze Kennungen und solche mit wenigen Ziffern können stehen bleiben: Sieh die
   Datei kurz durch, bevor du sie weitergibst. Auch der Ordner der Tageslogs fehlt jetzt in jeder Meldung ganz, selbst wenn das Feld
-  inzwischen leer oder geändert ist, und bei einer Datenbank auf einem anderen Rechner dessen Name.
-  Zahlen mit vielen Nachkommastellen und die Versionen bleiben lesbar.
+  inzwischen leer oder geändert ist, ebenso andere Ordner in Fehlertexten und, bei einer Datenbank auf einem anderen Rechner,
+  dessen Name und der Benutzer. Zahlen mit vielen Nachkommastellen und die Versionen bleiben lesbar.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
 - **Vollladen** konnte „Beendet ohne 100 %“ melden, obwohl der Akku voll war, etwa wenn die Akku-Steuerung noch als alte

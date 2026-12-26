@@ -1100,6 +1100,7 @@ should](control.md#if-the-control-does-not-do-what-it-should).
   or names.
 - **Diagnostics:** Devices & services → BYD HVS/HVM Manager → ⋮ → **Download diagnostics**. The battery address and
   the recipient of the messages are redacted in it, serial numbers and most long identifiers of other devices are replaced.
+  Your own folders and the name of a database server are left out.
   Short identifiers and those with few digits may remain in entity IDs: have a quick look at the file before you post it in a
   forum.
 - Bugs and questions: [issues on GitHub](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues).

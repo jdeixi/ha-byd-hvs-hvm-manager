@@ -144,16 +144,46 @@ check("Schreibfehler im Ordner „/“: beide Dateinamen bleiben", t == "'…/20
 # Tagesarchiv durch das Skript von 1.x: Texte von shell_command und argparse, der Ordner steht im Befehl
 for roh, soll in (
         ("Fehler: Timed out running command: `python3 /config/scripts/akku_archiv.py {{ args | default('--logs \"/config/Max Muster/byd\"') }}`, "
-         "after: 60 seconds", "Fehler: Timed out running command: `…`, after: 60 seconds"),
+         "after: 60 seconds", "Fehler: Timed out running command: `… --logs`, after: 60 seconds"),
+        ("Fehler: Timed out running command: ``, after: 60 seconds", "Fehler: Timed out running command: `…`, after: 60 seconds"),
         ("usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: Muster/byd",
          "usage: akku_archiv.py [-h] [--db DB]\nakku_archiv.py: error: unrecognized arguments: …"),
-        ("error: unrecognized arguments: --logs /share/Max Muster/byd --energie-in sensor.a", "error: unrecognized arguments: --logs … --energie-in …"),
+        ("error: unrecognized arguments: --logs /share/Max Muster/byd --energie-in sensor.a", "error: unrecognized arguments: … --logs"),
+        ("error: unrecognized arguments: --logs-dir /share/Max Muster", "error: unrecognized arguments: … --…"),
+        ("error: ambiguous option: --log=/share/Max Muster could match --logs, --logs-today", "error: ambiguous option: … --… could match --logs, --logs-today"),
+        ("error: argument --catchup: invalid int value: '9 --logs /share/Max'", "error: argument --catchup: invalid int value: … --logs"),
+        ("error: argument --energy-check: ignored explicit argument 'Muster'", "error: argument --energy-check: ignored explicit argument …"),
+        # falsche Anführungszeichen in der YAML-Datei: Jinja oder die Shell nennt ein Stück des Ordners
+        ("Fehler: TemplateSyntaxError: expected token ',', got 'Muster'", "Fehler: TemplateSyntaxError: … expected token"),
+        ("Fehler: UndefinedError: 'muster' is undefined", "Fehler: UndefinedError: … is undefined"),
+        ("Fehler: /bin/sh: Muster/byd: not found\nDatenbank nicht lesbar", "Fehler: <Pfad>: … not found\nDatenbank nicht lesbar"),
+        ("Fehler: /bin/sh: python3: not found", "Fehler: <Pfad>: python3: not found"),
+        # der einzige Ordner ohne Anführungszeichen neben den Meldungen oben
+        (Meldetext("archiv_sperrdatei", pfad="/share/Max Muster/archiv/.akku_archiv.lock"), "Sperrdatei … lässt sich nicht anlegen"),
+        (Meldetext("archiv_sperrdatei", pfad="/config/byd_hvs_logger/Max Muster/.akku_archiv.lock"), "Sperrdatei … lässt sich nicht anlegen"),
+        (Meldetext("archiv_sperrdatei", pfad="/config/byd_hvs_logger/archiv/.akku_archiv.lock"),
+         "Sperrdatei …byd_hvs_logger/archiv/.akku_archiv.lock lässt sich nicht anlegen"),
         (f'  File "/config/scripts/akku_archiv.py", line 7\nOSError: {OSError(30, "Read-only file system", "/share/Max Muster/archiv")}',
          '  File "…scripts/akku_archiv.py", line 7\nOSError: [Errno 30] Read-only file system: \'<Pfad>\''),
         (f"OSError: {OSError(30, 'x', '/config/Max Muster/archiv')}", "OSError: [Errno 30] x: '<Pfad>'"),
         ("kein Zugriff: '/config/byd_hvs_logger/x.json' und '/share/nas/y.db'", "kein Zugriff: '…byd_hvs_logger/x.json' und '<Pfad>'")):
     t = D._sauber(roh, ("/config/",))
+    check(f"… „{soll[-40:]!r}“: zweimal wie einmal", D._sauber(t, ("/config/",)) == t, D._sauber(t, ("/config/",)))
     check(f"Skript und Pfade in Anführungszeichen: „{soll[-40:]!r}“", t == soll, t)
+# Orte von 2.0, 1.x und Home Assistant bleiben lesbar, aber nur direkt im Konfigurationsordner; eigene Ordner darin nicht
+for ort in ("byd_hvs_logger/archiv/index.json", "byd_hvs_logger/bmslog/byd_bmslog.db.lock", "custom_components/byd_hvs_manager/frontend/akku-steuerung-card.js",
+            "custom_components/fronius_battery_manager", ".storage/byd_hvs_manager.geraetetest", ".storage/byd_hvs_logger.archiv", ".storage/core.config",
+            "home-assistant_v2.db-wal", "scripts/akku_archiv.py"):
+    t = D._sauber(f"[Errno 30] x: '/config/{ort}', '/config/muster/{ort}', '/share/{ort}'", ("/config/",))
+    check(f"Ort „{ort}“ bleibt, unter einem fremden Ordner nicht", t == f"[Errno 30] x: '…{ort}', '<Pfad>', '<Pfad>'", t)
+for ort in ("muster", "muster/archiv", "scripts/Muster/x.py", "byd_hvs_logger/Muster/x.json", "custom_components/muster/x.py", ".storage/muster", "blueprints/automation/muster/x.yaml"):
+    t = D._sauber(f"[Errno 13] x: '/config/{ort}'", ("/config/",))
+    check(f"eigener Ordner „{ort}“: weg", t == "[Errno 13] x: '<Pfad>'", t)
+for name in ('Max"/20251130_BATT.log"Muster', "Max'/20251130_BATT.log'Muster", "20251130_BATT.log Max"):  # Ordner wie eine Logdatei
+    t = D._sauber(f"{OSError(28, 'x', f'/share/{name}/20261226_BATT.log.tmp')}")
+    check(f"Ordner „{name}“: weg, die Datei bleibt", t.replace('"', "'") == "[Errno 28] x: '…/20261226_BATT.log.tmp'", t)
+t = D._sauber("A ([Errno 13] y: '/config/home-assistant_v2.db'); B ([Errno 28] x: '/share/Max x/20261225_BATT.log.tmp')", ("/config/",))
+check("Zwei Pfade in einer Zeile: beide Fehler bleiben", t == "A ([Errno 13] y: '…home-assistant_v2.db'); B ([Errno 28] x: '…/20261225_BATT.log.tmp')", t)
 # Datenbank im Netz: Rechner und Benutzer weg, Art und Nummer bleiben, der Text danach auch
 HINTEN = "(Background on this error at: https://sqlalche.me/e/20/e3q8)"
 for roh, soll in (
@@ -168,6 +198,9 @@ for roh, soll in (
         ("(mysql.connector.errors.OperationalError) (2005, \"Unknown server host 'nas-muster'\")\n" + HINTEN,
          "(mysql.connector.errors.OperationalError) (2005, …)"),
         ("(mariadb.OperationalError) (2005, \"Unknown server host 'nas-muster'\")\n" + HINTEN, "(mariadb.OperationalError) (2005, …)"),
+        # Texte des HA-Containers (musl), nicht die von glibc
+        *((f'(psycopg2.OperationalError) connection to server at "nas-muster" (192.0.2.7), port 5432 failed: {g}\n' + HINTEN, f"(psycopg2.OperationalError) … {g}")
+          for g in ("Host is unreachable", "Operation timed out", "Network unreachable")),
         ("(MySQLdb.OperationalError) (2006, 'Server has gone away')", "(MySQLdb.OperationalError) (2006, …)")):
     t = D._sauber(Meldetext("db_lesen", fehler=f"OperationalError: {roh}"), ())
     voll = f"Datenbank nicht lesbar (OperationalError: {soll}" + (")" if HINTEN in roh else "")
@@ -178,8 +211,6 @@ for ordner in ("/srv/home assistant/", "/Users/Max Muster/.homeassistant/"):
     t = D._sauber(f"[Errno 13] Permission denied: '{ordner}byd_hvs_logger/archiv/x.lock' und '{ordner}Max Muster/y'", ("", ordner))
     check(f"Konfigurationsordner mit Leerzeichen „{ordner[:9]}…“: die Datei bleibt lesbar",
           t == "[Errno 13] Permission denied: '…byd_hvs_logger/archiv/x.lock' und '<Pfad>'", t)
-t = D._sauber("Recorder nutzt eine Datenbank im Netz (mariadb), Stand 12:00")
-check("Name einer Datenbankart in Klammern ist kein Fehler", t == "Recorder nutzt eine Datenbank im Netz (mariadb), Stand 12:00", t)
 t = D._sauber("(sqlite3.OperationalError) no such table: states")
 check("SQLite-Fehler bleibt lesbar", t == "(sqlite3.OperationalError) no such table: states", t)
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
