@@ -44,6 +44,11 @@ check("Seriennummer in Entitäts-IDs ist weg", "5678901234" not in repr(befund),
 check("… welcher Sensor es ist, bleibt", befund["kopf_aus"][0] == "sensor.byd_<Kennung>_modules"
       and befund["balancing_aus"][0] == "sensor.byd_<Kennung>_cells_balancing"
       and befund["warnungen"]["byd_quellen"] == ["sensor.byd_battery_<Kennung>_soc"], repr(befund))
+# Gewählte Zähler gehen zuerst durch _kennung: Dort darf vom Anfang der Nummer nichts stehen bleiben
+for eid, soll in (("sensor.byd_x01x234y5678901234_charge_total", "sensor.byd_<Kennung>_charge_total"),
+                  ("sensor.symo_12345678_energy", "sensor.symo_<Nr>_energy"), ("sensor.byd_charge_total", "sensor.byd_charge_total")):
+    check(f"Gewählter Zähler: „{soll}“", sauber(D._kennung(eid)) == soll, sauber(D._kennung(eid)))
+check("Gewählter Zähler: keiner", D._kennung(None) is None)
 for eid in ("sensor.byd_tower_1_module_1", "input_number.akku_ladegrenze_einschalten", "sensor.smart_meter_wirkenergiebezug_2026",
             "sensor.byd_battery_voltage", "automation.akku_ausgleichshalten12", "0x0327005200000000"):
     check(f"„{eid}“ bleibt", sauber(eid) == eid, sauber(eid))

@@ -76,8 +76,8 @@ def _ohne_ziel(text: str) -> str:
 
 
 def _kennung(entity_id: Any) -> Any:
-    """Entitäts-ID eines gewählten Zählers – ohne lange Ziffernfolgen."""
-    return re.sub(r"\d{6,}", "<Nr>", entity_id) if isinstance(entity_id, str) else entity_id
+    """Entitäts-ID eines gewählten Zählers – ohne Seriennummer und ohne lange Ziffernfolgen."""
+    return re.sub(r"\d{6,}", "<Nr>", _SERIE.sub("<Kennung>", entity_id)) if isinstance(entity_id, str) else entity_id
 
 
 def _zeit(dt) -> str | None:
