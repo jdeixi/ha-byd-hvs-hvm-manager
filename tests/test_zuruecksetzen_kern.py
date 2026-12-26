@@ -121,6 +121,15 @@ class Laeuft(unittest.TestCase):
                     "text.preis_merker": json.dumps({"s": "an"})})
         self.assertEqual(ZK.laeuft(w.zustand, rollen()), ["full", "cal", "preis"])
 
+    def test_vollladen_wartet_nur_mit_der_meldung(self) -> None:
+        r = rollen(vl_eingriff="input_boolean.vl", vl_merker="input_text.vl")
+        for merker, eingriff, soll in (('{"t":1,"w":2,"s":98,"c":"3.5 V"}', "off", True), ('{"t":1,"w":2,"s":98,"c":"3.5 V"}', "on", False),
+                                       ('{"t":1}', "off", False), ("", "off", False), ("w", "off", False)):
+            with self.subTest(merker=merker, eingriff=eingriff):
+                w = Welt(**{"input_boolean.vl": eingriff, "input_text.vl": merker})
+                self.assertIs(ZK.nur_meldung(w.zustand, r), soll)
+        self.assertIs(ZK.nur_meldung(Welt().zustand, ZK.Rollen()), False)
+
     def test_ohne_rollen(self) -> None:
         w = Welt()
         r = ZK.Rollen()  # nichts eingerichtet: nichts läuft, nichts offen

@@ -95,6 +95,7 @@ class Rollen:
     bremse: str | None = None  # Lade-Bremse greift ein
     eb_eingriff: str | None = None  # Entlade-Bremse greift ein
     vl_eingriff: str | None = None
+    vl_merker: str | None = None
     kalib: str | None = None
     zp_merker: str | None = None
     ws_merker: str | None = None
@@ -162,6 +163,12 @@ def zu_stellen(z: Zustand, a: Attribut, r: Rollen) -> list[tuple[str, str]]:
 def _netzziel(z: Zustand, r: Rollen) -> float:
     m = merker(z, r.nz_merker)
     return _zahl(m.get("w")) if m.get("s") in ("ok", "weg") else 0.0
+
+
+def nur_meldung(z: Zustand, r: Rollen) -> bool:
+    """Das Vollladen hat schon aufgeräumt und wartet nur noch mit seiner Meldung auf das BMS (Text-Merker „w“, bis 3 min) – kein
+    Grund, mit „Alles zurücksetzen“ zu warten (1.x B-229)."""
+    return not _an(z, r.vl_eingriff) and "w" in merker(z, r.vl_merker)
 
 
 def laeuft(z: Zustand, r: Rollen) -> list[str]:

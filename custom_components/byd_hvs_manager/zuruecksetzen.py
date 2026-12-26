@@ -67,7 +67,7 @@ def rollen(hass: HomeAssistant, entry: ConfigEntry) -> ZK.Rollen:
         modus=_rolle(o, "st_modus"), halten=_rolle(o, "st_halten"), handbetrieb=_rolle(o, "st_handbetrieb"),
         vorher=_rolle(o, "lh_vorher"), st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
         steuermodus=steuermodus, bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
-        vl_eingriff=_rolle(o, "vl_eingriff"), kalib=_rolle(o, "eb_kalib"), zp_merker=_rolle(o, "zp_merker"),
+        vl_eingriff=_rolle(o, "vl_eingriff"), vl_merker=_rolle(o, "vl_merker"), kalib=_rolle(o, "eb_kalib"), zp_merker=_rolle(o, "zp_merker"),
         ws_merker=_rolle(o, "ws_merker"), ag_merker=_rolle(o, "ag_merker"), nz_merker=_rolle(o, "nz_merker"),
         lg_stufe=_rolle(o, "lg_stufe"), lg_merker=_rolle(o, "lg_merker"), optimierung=_rolle(o, "nz_optimierung"),
         preis_merker=merker_id(hass, entry.entry_id),
@@ -166,9 +166,10 @@ class Zuruecksetzen:
     def _treiber_von(self, name: str) -> Any:
         return getattr(self.entry.runtime_data, name, None)
 
-    def _beschaeftigt(self) -> bool:
+    def _beschaeftigt(self, r: ZK.Rollen) -> bool:
         """Ein Treiber von 2.0 mitten im Lauf oder eine alte Automation, die gerade läuft (``current``)."""
-        for t in [v for v in vars(self.entry.runtime_data).values() if isinstance(v, Treiber)]:
+        ohne = self._treiber_von("vollladen") if ZK.nur_meldung(self._z, r) else None
+        for t in [v for v in vars(self.entry.runtime_data).values() if isinstance(v, Treiber) and v is not ohne]:
             if getattr(t, "beschaeftigt", False):
                 return True
             try:
@@ -256,7 +257,7 @@ class Zuruecksetzen:
                 self.stand.gestellt.append("preis")
                 preis_aktiv = False
             f, i = ZK.offen(self._z, r)  # solange Netzladen nach Strompreis noch lädt, steht es als „preis“ darin
-            besch = jetzt - t0 < ZK.MAX_S and self._beschaeftigt()
+            besch = jetzt - t0 < ZK.MAX_S and self._beschaeftigt(r)
             ruhe_seit = None if (f or besch) else (ruhe_seit or jetzt)
             self.stand.offen = f + i
             schritt = ZK.entscheiden(jetzt, t0, ruhe_seit, karenz, hilfe_t, f, i, besch)

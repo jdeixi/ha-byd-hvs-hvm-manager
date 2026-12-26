@@ -665,6 +665,8 @@
     "Battery – full charge ended": "Batterij – Volledig laden beëindigd",
     "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.": "De batterij is vol ({soc} %). De laadtoestand van het BMS is nu het nauwkeurigst.",
     "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the earliest.": "Beëindigd zonder 100 % te bereiken (laadtoestand {soc} %, hoogste cel {v} V). Nieuwe poging op zijn vroegst over {n}.",
+    "The battery was full. The state of charge of the BMS is therefore at its most accurate again.": "De batterij was vol. De laadtoestand van het BMS is daarmee weer het nauwkeurigst.",
+    "Ended at {soc} % (highest cell {v}). Home Assistant or BYD HVS/HVM Manager was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in {n} at the earliest.": "Beëindigd bij {soc} % (hoogste cel {v}). Home Assistant of de BYD HVS/HVM Manager is daarna opnieuw gestart, daarom is niet bekend of het BMS nog 100 % heeft gemeld. Nieuwe poging op zijn vroegst over {n}.",
     " Target, power and maximum duration of the battery control are back to what they were.": " Doel, vermogen en maximale duur van de batterijbesturing zijn weer zoals voorheen.",
     "Battery – full charge at {uhr}": "Batterij – Volledig laden om {uhr}",
     "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough sun is coming until then: “Skip next charge” in the battery control card.": "De batterij is al {tage} niet vol geweest. Om {uhr} laadt hij uit het net tot 100 %{kwh}. Komt er vóór die tijd genoeg zon, kies dan “Volgende lading overslaan” in de batterijbesturing.",

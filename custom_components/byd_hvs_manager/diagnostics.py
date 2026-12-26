@@ -39,10 +39,17 @@ _URL = re.compile(r"\b(?:https?|homeassistant)://\S+")
 # Seriennummern: allein im Text (groß) oder als Teil einer Entitäts-ID (dort klein: „sensor.byd_<Nummer>_modules“, Z-167)
 _SERIE = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]{14,}(?![A-Za-z0-9])"
                     r"|(?<=[._])(?=(?:[a-z]*\d){6})[a-z0-9]{14,}(?![A-Za-z0-9])")
-# Kennung eines Geräts in einer Entitäts-ID, etwa die MAC-Adresse bei Steckdosen und Stromzählern: ein ganzer Wortteil
-# mit 10 bis 13 Zeichen, darunter mindestens vier Ziffern, und auf eine Ziffer folgt irgendwo ein Buchstabe. „gen24“,
-# „stecker1plus1pm“, „ladeenergie“ und „speicher2026“ sind keine
-_GERAET = re.compile(r"(?<=[._])(?=[a-z0-9]*\d[a-z])(?=(?:[a-z]*\d){4})[a-z0-9]{10,13}(?![A-Za-z0-9])")
+# Dieses und die folgenden Muster sind dieselben wie in der Begleit-Integration von 1.x (ab 1.5.4) – nur gemeinsam ändern.
+# Volle MAC-Adresse in einer Entitäts-ID, wie bei vielen Steckdosen und Stromzählern: 12 Hex-Zeichen am Stück mit mindestens einer
+# Ziffer, oder 6 bis 8 Paare mit Unterstrichen, darunter ein Buchstabe (sonst wäre es eher Datum und Uhrzeit)
+_MAC = re.compile(r"(?<=[._])(?:(?=[a-f]*\d)[0-9a-f]{12}|(?=[a-f_]*\d)(?=(?:\d\d_){0,7}(?:[a-f][0-9a-f]|\d[a-f])(?![A-Za-z0-9]))"
+                  r"(?:[0-9a-f]{2}_){5,7}[0-9a-f]{2})(?![A-Za-z0-9])")
+# Andere Kennung eines Geräts: ein ganzer Wortteil mit 10 bis 13 Zeichen, darunter mindestens vier Ziffern, und auf eine Ziffer
+# folgt irgendwo ein Buchstabe. „gen24“, „stecker1plus1pm“, „ladeenergie“ und „speicher2026“ sind keine; ausgenommen sind Jahreszahl
+# mit Wort („2026winter“) und Typnamen von Shelly („shelly3em63g3“). Kürzere oder solche mit weniger Ziffern bleiben: Sie sind von
+# gewöhnlichen Namen kaum zu unterscheiden
+_GERAET = re.compile(r"(?<=[._])(?!(?:19|20)\d\d[a-z]+(?![a-z0-9])|shelly)(?=[a-z0-9]*\d[a-z])(?=(?:[a-z]*\d){4})"
+                     r"[a-z0-9]{10,13}(?![A-Za-z0-9])")
 _ENTITAET = re.compile(r"[a-z_]+\.[a-z0-9_]+")  # ein Text, der nur aus einer Entitäts-ID besteht
 # Entitäts-ID mitten in einem Satz, etwa in der Fehlermeldung eines Dienstes. Nur diese Arten: Sonst träfe es auch
 # Rechnernamen und Abkürzungen
@@ -58,8 +65,9 @@ _BYD_WERTE = ("towers", "modules", "battery_type_string", "bmu_firmware", "bms_f
 
 
 def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -> Any:
-    """Freien Text bereinigen: bekannte Ordner (``weg``), der Name des Akkus im Netz (``namen``), IP-Adressen,
-    Seriennummern, Pfade."""
+    """Freien Text bereinigen: bekannte Ordner (``weg``), der Name des Akkus im Netz (``namen``), IP-Adressen, Pfade,
+    Kennungen in Entitäts-IDs, Seriennummern. In dieser Reihenfolge: „<Kennung>“ mitten in einem Ordner oder Rechnernamen
+    ließe den Rest davon stehen, mitten in einer Entitäts-ID den Rest der ID."""
     if not isinstance(text, str):
         return text
     for w in sorted((w for w in weg if w), key=len, reverse=True):
@@ -68,8 +76,8 @@ def _sauber(text: Any, weg: tuple[str, ...] = (), namen: tuple[str, ...] = ()) -
     for n in sorted((n for n in namen if n), key=len, reverse=True):
         # als ganzes Wort und ohne Rücksicht auf Groß/Klein: ein Akku namens „byd“ soll „byd_hvs“ nicht zerlegen
         text = re.sub(r"(?<![\w.-])" + re.escape(n) + r"(?::\d+)?(?![\w-])", "<Adresse>", text, flags=re.IGNORECASE)
-    text = _SERIE.sub("<Kennung>", text)
-    return _PFAD.sub("<Pfad>", text)
+    text = _PFAD.sub("<Pfad>", text)
+    return _SERIE.sub("<Kennung>", _kennungen(text))
 
 
 def _tief(o: Any, f: Any) -> Any:
@@ -89,7 +97,7 @@ def _kennung(entity_id: Any) -> Any:
     """Entitäts-ID ohne Seriennummer, Gerätekennung und lange Ziffernfolgen (eine geteilte Nummer: „…_abc123_2103260012_…“)."""
     if not isinstance(entity_id, str):
         return entity_id
-    return re.sub(r"\d{6,}", "<Nr>", _GERAET.sub("<Kennung>", _SERIE.sub("<Kennung>", entity_id)))
+    return re.sub(r"\d{6,}", "<Nr>", _GERAET.sub("<Kennung>", _MAC.sub("<Kennung>", _SERIE.sub("<Kennung>", entity_id))))
 
 
 def _kennungen(text: str) -> str:
@@ -156,7 +164,12 @@ def _helfer(hass: HomeAssistant) -> dict[str, str]:
     for st in hass.states.async_all():
         if not _HELFER.match(st.entity_id):
             continue
-        out[_kennung(st.entity_id)] = (f"Text, {len(st.state)} Zeichen" if st.entity_id.startswith("input_text.") else st.state)
+        name = k = _kennung(st.entity_id)
+        n = 1
+        while name in out:  # zwei Helfer, die sich nur in der Kennung unterscheiden
+            n += 1
+            name = f"{k} ({n})"
+        out[name] = (f"Text, {len(st.state)} Zeichen" if st.entity_id.startswith("input_text.") else st.state)
     return dict(sorted(out.items()))
 
 
@@ -266,7 +279,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     data["wechselrichter"] = _wechselrichter(o, getattr(rt, "wr", None) if rt is not None else None)
     # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen – diese zuerst:
     # Mit „<Kennung>“ mitten im Namen eines Ziels bliebe der Rest des Namens stehen
-    data = _tief(data, lambda t: sauber(_kennungen(_ohne_ziel(t))))
+    data = _tief(data, lambda t: sauber(_ohne_ziel(t)))
     data = async_redact_data(data, _SCHWAERZEN)
     data["versionen"] = {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
                          "home_assistant": HA_VERSION, "sprache": hass.config.language}

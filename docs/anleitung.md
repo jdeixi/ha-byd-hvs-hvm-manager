@@ -1103,7 +1103,8 @@ soll](steuerung.md#wenn-die-steuerung-nicht-tut-was-sie-soll).
 - **Knopf „Paket“** in der Akku-Karte → **Für Fehlersuche kopieren**. Der Text enthält keine Seriennummer, Adressen oder
   Namen.
 - **Diagnose:** Geräte & Dienste → BYD HVS/HVM Manager → ⋮ → **Diagnosedaten herunterladen**. Die Adresse des Akkus und
-  das Ziel der Meldungen sind darin geschwärzt.
+  das Ziel der Meldungen sind darin geschwärzt, Seriennummern und lange Kennungen anderer Geräte ersetzt. Kurze Kennungen in
+  Entitäts-IDs können stehen bleiben: Sieh die Datei kurz durch, bevor du sie in ein Forum stellst.
 - Fehler und Fragen: [Issues auf GitHub](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/issues).
 
 ## Alles entfernen

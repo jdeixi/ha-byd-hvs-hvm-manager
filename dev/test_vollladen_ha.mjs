@@ -8,21 +8,22 @@
 // mit Link und Knöpfen (Baustein 5): Vorankündigung trägt „Heute nicht“ und die Seite, der Knopf setzt aus;
 // das BMS zeigt 100 % erst nach dem Ende (1.x B-164, Z-172): gleich aufgeräumt, die Meldung wartet darauf; endet das Laden
 // durch einen Benutzer, kommt sie sofort; eigener Ladestand des BMS (Z-173): Die Steuerung beendet nach dem des Wechselrichters,
-// „voll“ zählt erst mit dem des BMS,
+// „voll“ zählt erst mit dem des BMS; 2.0 neu geladen oder Home Assistant neu gestartet, während die Meldung wartet: Sie kommt
+// danach (1.x B-229, Z-174), und „Alles zurücksetzen“ wartet nicht auf sie,
 // 2.0 beim Laden ausgeschaltet (Hinweis „niemand beendet es“, wieder „Aktiv“ beendet beim Start), handgeschriebener alter
 // Wächter an (nur beobachten, Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Helferwerte, gleiches
 // Logbuch, gleiche Pushes wie 2.0. Die Akku-Steuerung ist aus (der Wächter stellt nur ihre Helfer); „Laden aus Netz“ endet
-// hier durch den Wächter selbst. Dauert etwa 45 Minuten (Prüfzeit zur vollen Minute, Auslöser nach 60 s und 120 s).
+// hier durch den Wächter selbst. Dauert etwa 55 Minuten (Prüfzeit zur vollen Minute, Auslöser nach 60 s und 120 s).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "a4e868f"; // Paket 1.78.0
+const BP_COMMIT = process.env.BP_COMMIT || "fdc736f"; // Paket 1.78.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
-const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
+const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager";
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
@@ -37,7 +38,7 @@ async function verbinden() {
   for (let i = 0; i < 120; i++) { if ((await h.callWS({ type: "get_config" })).state === "RUNNING") break; await sleep(1000); }
   return h;
 }
-const ha = await verbinden();
+let ha = await verbinden();  // nach einem Neustart (7e) neu
 const svc = (domain, service, service_data = {}) => ha.callWS({ type: "call_service", domain, service, service_data });
 const zustand = async (id) => (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === id);
 const wert = async (id) => (await zustand(id))?.state;
@@ -414,6 +415,58 @@ await vollladen("aktiv", await pruefzeit());
 const c7 = await benutzerBeendet();
 check("Benutzer beendet bei 97 %: sofort die Meldung „ohne 100 %“, Werte zurück", c7.sofort && c7.weg && c7.p.length === 1
   && c7.p[0][1].startsWith("Beendet ohne 100 % (Ladestand 97"), J(c7));
+await ruhe();
+
+// ---- 7e) Unterbrochen, während die Meldung auf das BMS wartet (1.x B-229, Z-174) ----
+async function endetBei97() {  // wie bmsSpaeter: Abbruchspannung bei 97 %, danach wartet nur noch die Meldung
+  await vollladen("aktiv", await pruefzeit());
+  await nachbau({ soc: 97 });
+  await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EINGRIFF)) === "on", 200000);
+  await sleep(1500);
+  await svc("nachbau_handy", "leeren");
+  await zelle(3.72);
+  const weg = await bis(async () => J(await helferWerte()) === ZURUECK, 120000);
+  await zelle(3.4);
+  await sleep(5000);
+  return { weg: !!weg, merker: await merker(), davor: (await pushes()).length };
+}
+const wartet = (x) => x.weg && x.davor === 0 && x.merker?.s === 97 && x.merker?.c === "3.72 V" && x.merker?.w > 0;
+const zuletztVoll = async () => Number((await zustand(ZULETZT)).attributes.timestamp);
+let e0 = await endetBei97();
+check("Ende bei 97 %: aufgeräumt, der Merker nennt Zeit, Ladestand und höchste Zelle vom Ende", wartet(e0), J(e0));
+let zvE = await zuletztVoll(), tE = Date.now();
+await ha.fetchWithAuth(`/api/config/config_entries/entry/${eintrag.entry_id}/reload`, { method: "POST" });
+await nachbau({ soc: 96 });
+let pE = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 260000);
+await sleep(2000);
+check("2.0 neu geladen, BMS wird nicht voll: nach 3 Minuten eine Meldung mit den Werten vom Ende", (await pushes()).length === 1
+  && pE[0].message.startsWith("Beendet bei 97 % (höchste Zelle 3.72 V). Home Assistant oder der BYD HVS/HVM Manager wurde danach neu gestartet")
+  && Date.now() - tE > 150000 && J(await helferWerte()) === ZURUECK && (await zuletztVoll()) === zvE && J(Object.keys(await merker())) === J(["t"]),
+  J({ pE, s: Math.round((Date.now() - tE) / 1000), m: await merker() }));
+await ruhe();
+e0 = await endetBei97();
+zvE = await zuletztVoll();
+ha.close(); execFileSync("docker", ["restart", "-t", "30", CONTAINER]); ha = await verbinden();
+await zelle(3.4);
+await bis(async () => (await diag())?.laeuft, 60000);
+check("Home Assistant neu gestartet: Der Merker steht noch da, keine Meldung", wartet(e0) && (await merker())?.w === e0.merker.w
+  && (await pushes()).length === 0, J({ e0, m: await merker(), p: await pushes() }));
+await nachbau({ soc: 100 });
+pE = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 200000);
+await sleep(2000);
+check("… das BMS zeigt 100 %: eine Meldung „voll“, „zuletzt voll“ gemerkt", (await pushes()).length === 1 && pE[0].message.startsWith("Der Akku ist voll (100")
+  && (await zuletztVoll()) > zvE && J(Object.keys(await merker())) === J(["t"]), J({ pE, m: await merker() }));
+await ruhe();
+e0 = await endetBei97();
+const RS = (await ha.callWS({ type: "config/entity_registry/list" })).find((x) => x.platform === NEU && x.unique_id.endsWith("_zuruecksetzen"))?.entity_id;
+tE = Date.now();
+await svc("button", "press", { entity_id: RS });
+const rsEnde = await bis(async () => { const a = (await zustand(RS))?.attributes; return a && a.phase !== "laeuft" && a.phase !== "bereit" ? a : null; }, 200000);
+const rsS = Math.round((Date.now() - tE) / 1000);
+check("„Alles zurücksetzen“ wartet nicht auf die Meldung", wartet(e0) && rsEnde?.phase === "fertig" && rsS < 100 && (await pushes()).length === 0,
+  J({ e0, rsEnde, rsS, p: await pushes() }));
+pE = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 200000);
+check("… sie kommt danach trotzdem", pE?.length === 1 && pE[0].message.startsWith("Beendet ohne 100 % (Ladestand 97 %, höchste Zelle 3.72 V)"), J(pE));
 await ruhe();
 
 // ---- 7d) Eigener Ladestand des BMS, die Steuerung von 2.0 lädt nach dem des Wechselrichters (Z-173) ----

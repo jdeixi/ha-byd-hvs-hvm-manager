@@ -667,6 +667,8 @@
     "Battery – full charge ended": "Batéria – plné nabitie ukončené",
     "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.": "Batéria je plná ({soc} %). Stav nabitia v BMS je teraz najpresnejší.",
     "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the earliest.": "Ukončené bez dosiahnutia 100 % (stav nabitia {soc} %, najvyšší článok {v} V). Nový pokus najskôr o {n}.",
+    "The battery was full. The state of charge of the BMS is therefore at its most accurate again.": "Batéria bola plná. Stav nabitia v BMS je tým opäť najpresnejší.",
+    "Ended at {soc} % (highest cell {v}). Home Assistant or BYD HVS/HVM Manager was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in {n} at the earliest.": "Ukončené pri {soc} % (najvyšší článok {v}). Home Assistant alebo BYD HVS/HVM Manager bol potom reštartovaný, preto nie je známe, či BMS ešte ohlásil 100 %. Nový pokus najskôr o {n}.",
     " Target, power and maximum duration of the battery control are back to what they were.": " Cieľ, výkon a maximálna doba v riadení batérie sú znova ako predtým.",
     "Battery – full charge at {uhr}": "Batéria – plné nabitie o {uhr}",
     "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough sun is coming until then: “Skip next charge” in the battery control card.": "Batéria už {tage} nebola plná. O {uhr} sa nabije zo siete na 100 %{kwh}. Ak dovtedy príde dosť slnka: v riadení batérie „Vynechať ďalšie nabitie“.",

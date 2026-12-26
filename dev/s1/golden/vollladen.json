@@ -12790,7 +12790,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -12799,6 +12799,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      11,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       11,
@@ -12868,7 +12877,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -12877,6 +12886,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      11,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       11,
@@ -12987,7 +13005,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -12996,6 +13014,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      29,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       29,
@@ -13065,7 +13092,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13074,6 +13101,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      29,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       29,
@@ -13184,7 +13220,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13193,6 +13229,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      189,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       189,
@@ -13262,7 +13307,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13271,6 +13316,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      189,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       189,
@@ -13381,7 +13435,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13390,6 +13444,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -13459,7 +13522,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13468,6 +13531,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -13596,7 +13668,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":97,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13605,6 +13677,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      150,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       150,
@@ -13674,7 +13755,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":97,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13683,6 +13764,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      150,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       150,
@@ -13787,7 +13877,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13796,6 +13886,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -13856,7 +13955,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13865,6 +13964,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -13960,7 +14068,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -13969,6 +14077,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -14038,7 +14155,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -14047,6 +14164,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -14828,7 +14954,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":95,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -14837,6 +14963,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -14897,7 +15032,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":95,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -14906,6 +15041,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -15175,7 +15319,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":90,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -15184,6 +15328,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      41,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       41,
@@ -15253,7 +15406,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":90,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -15262,6 +15415,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      41,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       41,
@@ -15761,7 +15923,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830270,\"s\":97,\"c\":\"3.72 V\"}"
       }
      ],
      [
@@ -15770,6 +15932,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      91,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       91,
@@ -15871,7 +16042,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830270,\"s\":97,\"c\":\"3.72 V\"}"
       }
      ],
      [
@@ -15880,6 +16051,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      91,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       91,
@@ -16025,7 +16205,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830270,\"s\":97,\"c\":\"3.72 V\"}"
       }
      ],
      [
@@ -16034,6 +16214,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      250,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       250,
@@ -16126,7 +16315,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830270,\"s\":97,\"c\":\"3.72 V\"}"
       }
      ],
      [
@@ -16135,6 +16324,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      250,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       250,
@@ -16416,7 +16614,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16425,6 +16623,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       100,
@@ -16494,7 +16701,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16503,6 +16710,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       100,
@@ -16611,7 +16827,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16620,6 +16836,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       130,
@@ -16689,7 +16914,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16698,6 +16923,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      130,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       130,
@@ -16794,7 +17028,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16803,6 +17037,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -16870,7 +17113,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16879,6 +17122,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       190,
@@ -16913,7 +17165,7 @@
    }
   },
   {
-   "name": "106 Neustart während des Wartens: keine falsche Meldung",
+   "name": "106 Neustart während des Wartens: Meldung danach",
    "minuten": 9,
    "welt": {
     "modus": "Laden aus Netz",
@@ -16987,7 +17239,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -16996,6 +17248,47 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830275
+      }
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
      ],
      [
       195,
@@ -17058,7 +17351,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -17067,6 +17360,47 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830275
+      }
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
      ],
      [
       195,
@@ -17176,7 +17510,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830260,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -17185,6 +17519,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       80,
@@ -17254,7 +17597,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830260,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -17263,6 +17606,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       80,
@@ -17376,7 +17728,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830260,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -17385,6 +17737,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       80,
@@ -17454,7 +17815,7 @@
       "input_text.set_value",
       "input_text.akku_vollladen_merker",
       {
-       "value": "{\"t\":1796823000}"
+       "value": "{\"t\":1796823000,\"w\":1796830260,\"s\":98,\"c\":\"3.35 V\"}"
       }
      ],
      [
@@ -17463,6 +17824,15 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      80,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
      ],
      [
       80,
@@ -17494,6 +17864,3585 @@
      "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
      "input_text.akku_vollladen_werte": "",
      "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "108 Neustart, BMS wird nicht voll: eine Meldung mit den Werten vom Ende",
+   "minuten": 9,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      9,
+      "sensor.zelle_max",
+      "3.512",
+      null
+     ],
+     [
+      14,
+      "sensor.zelle_max",
+      "3.41",
+      null
+     ],
+     [
+      45,
+      "sensor.byd_soc",
+      "97",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      60
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      240,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.41"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      240,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.41"
+    }
+   }
+  },
+  {
+   "name": "108b zweimal neu gestartet: trotzdem nur eine",
+   "minuten": 12,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      9,
+      "sensor.zelle_max",
+      "3.512",
+      null
+     ],
+     [
+      14,
+      "sensor.zelle_max",
+      "3.41",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      60
+     ],
+     [
+      100,
+      150
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      150,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      150,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      330,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      330,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.41"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      150,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      150,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      330,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      330,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.41"
+    }
+   }
+  },
+  {
+   "name": "108c Sensor nach dem Start noch weg, kommt mit 100 %",
+   "minuten": 9,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      41,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ],
+     [
+      90,
+      "sensor.byd_soc",
+      "100",
+      null
+     ],
+     [
+      150,
+      "sensor.byd_soc",
+      "99",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      60
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830290
+      }
+     ],
+     [
+      90,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:31:30",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      90,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830290
+      }
+     ],
+     [
+      90,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:31:30",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "108d Sensor bleibt 4 Minuten weg: erst der nächste Takt meldet",
+   "minuten": 13,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      41,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "100",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      60
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      420,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830620
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:37:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      420,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830620
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:37:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "108e Sensor kommt nicht wieder: keine Meldung, sie bleibt offen",
+   "minuten": 13,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      41,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ]
+    ],
+    "ha_aus": [
+     [
+      40,
+      60
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unavailable",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unavailable",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "108f ohne Neustart, Sensor fällt aus: nach 3 Minuten mit dem Stand vom Ende",
+   "minuten": 9,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      20,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      190,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet ohne 100 % (Ladestand 98 %, höchste Zelle 3.35 V). Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unavailable",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      190,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      190,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended without reaching 100 % (state of charge 98 %, highest cell 3.35 V). New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unavailable",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109 nur neu geladen (kein Start): der Takt holt nach und wartet noch einmal",
+   "minuten": 15,
+   "welt": {
+    "soc": 97,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      780,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      780,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      780,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      780,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109b … BMS wird dabei voll",
+   "minuten": 15,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [
+     [
+      650,
+      "sensor.byd_soc",
+      "100",
+      null
+     ],
+     [
+      700,
+      "sensor.byd_soc",
+      "99",
+      null
+     ]
+    ],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      650,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830850
+      }
+     ],
+     [
+      650,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:40:50",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      650,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      650,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830850
+      }
+     ],
+     [
+      650,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:40:50",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109c … BMS war inzwischen voll, die Anzeige steht wieder bei 99 %",
+   "minuten": 15,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "100",
+      null
+     ],
+     [
+      300,
+      "sensor.byd_soc",
+      "99",
+      null
+     ]
+    ],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      130,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830330
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku war voll. Der Ladestand des BMS ist damit wieder am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      130,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830330
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery was full. The state of charge of the BMS is therefore at its most accurate again. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "99",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109d … BMS ist noch voll",
+   "minuten": 15,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [
+     [
+      10,
+      "sensor.byd_soc",
+      "100",
+      null
+     ]
+    ],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      130,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830330
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      130,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830330
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109e das Ende ist 899 s her: noch einmal warten",
+   "minuten": 15,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822701, \"w\": 1796829901, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822701,\"w\":1796829901,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      780,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822701}"
+      }
+     ],
+     [
+      780,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822701}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822701,\"w\":1796829901,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      780,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822701}"
+      }
+     ],
+     [
+      780,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822701}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109f 900 s: gleich melden",
+   "minuten": 15,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822700, \"w\": 1796829900, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822700}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822700}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822700}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822700}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109g nach 5 Stunden beim Start: gleich melden, mit dem Ladestand vom Ende",
+   "minuten": 9,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796805000, \"w\": 1796812200, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796805000}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796805000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796805000}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796805000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109h 16 Minuten her, Sensor noch weg: nicht urteilen, der nächste Takt meldet",
+   "minuten": 22,
+   "welt": {
+    "soc": "unknown",
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [
+     [
+      700,
+      "sensor.byd_soc",
+      "95",
+      null
+     ]
+    ],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822640, \"w\": 1796829840, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822640}"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822640}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "95",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      1200,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822640}"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822640}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "95",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109i Neustart kurz nach dem Ende, Sensor weg: wartet, bleibt offen, dann der Takt",
+   "minuten": 13,
+   "welt": {
+    "soc": "unknown",
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [
+     [
+      310,
+      "sensor.byd_soc",
+      "100",
+      null
+     ]
+    ],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      430,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830630
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:37:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830140,\"s\":98,\"c\":\"3.512 V\"}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      430,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830630
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:37:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109j 12 Stunden her: gerade noch melden",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796780400, \"w\": 1796787600, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780400}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780400}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780400}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780400}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109k länger her: nur aufräumen",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796780399, \"w\": 1796787599, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109l … auch wenn der Ladestand nicht lesbar ist",
+   "minuten": 12,
+   "welt": {
+    "soc": "unknown",
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796780399, \"w\": 1796787599, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unknown",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unknown",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109m … und auch, wenn der Akku voll ist: „zuletzt voll“ gemerkt, keine Meldung",
+   "minuten": 12,
+   "welt": {
+    "soc": 100,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796780399, \"w\": 1796787599, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      121,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830321
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:01",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      121,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830321
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796780399}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:32:01",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796780399}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109n keine offene Meldung: Start und Takt melden nichts",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796821200}"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\": 1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\": 1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109o Benutzer lädt inzwischen selbst: Meldung ja, sonst nichts anfassen",
+   "minuten": 9,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796819000, \"w\": 1796826200, \"s\": 98, \"c\": \"3.512 V\"}",
+    "modus": "Laden aus Netz",
+    "ziel": 90,
+    "leistung": 3000,
+    "dauer": 4
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796819000}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98 % (höchste Zelle 3.512 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "4.0",
+     "input_number.akku_ladeleistung": "3000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "90.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796819000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796819000}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98 % (highest cell 3.512 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "4.0",
+     "input_number.akku_ladeleistung": "3000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "90.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796819000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109p Text-Merker ohne Ladestand und Zelle: Ladestand von jetzt, „–“",
+   "minuten": 9,
+   "welt": {
+    "soc": 97,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796821200, \"w\": 1796826200}"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796821200}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 97 % (höchste Zelle –). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796821200}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 97 % (highest cell –). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "97",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109r Ladestand mit Kommastelle: unverändert in der Meldung",
+   "minuten": 9,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796821200, \"w\": 1796826200, \"s\": 98.5, \"c\": \"3.5 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796821200}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet bei 98.5 % (höchste Zelle 3.5 V). Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat. Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796821200}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended at 98.5 % (highest cell 3.5 V). Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %. New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796821200}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109s Absturz genau zwischen Text-Merker und Eingriff-Schalter: räumt beim Start fertig auf, wie ein neues Ende",
+   "minuten": 9,
+   "welt": {
+    "soc": 98,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [
+     30
+    ],
+    "ereignisse": [],
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "merker": "{\"t\": 1796822940, \"w\": 1796830140, \"s\": 98, \"c\": \"3.512 V\"}",
+    "eingriff": "on"
+   },
+   "de": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830230,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      210,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet ohne 100 % (Ladestand 98 %, höchste Zelle 3.35 V). Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      30,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940,\"w\":1796830230,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      30,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      210,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796822940}"
+      }
+     ],
+     [
+      210,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended without reaching 100 % (state of charge 98 %, highest cell 3.35 V). New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796822940}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "98",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "109q zur Prüfzeit fällig: der neue Start räumt die alte offene Meldung weg",
+   "minuten": 9,
+   "welt": {
+    "soc": 60,
+    "rate": 0,
+    "steuerung": false,
+    "neustart": [],
+    "ereignisse": [],
+    "eingaben": {},
+    "merker": "{\"t\": 1796391000, \"w\": 1796398200, \"s\": 98, \"c\": \"3.512 V\"}"
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Akku – Vollladen",
+      "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 5.1 kWh, mit 1500 W, höchstens 10 h. Nur noch 500 W, sobald die Spannung der höchsten Zelle hoch steigt."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 10
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      120,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      120,
+      "meldung",
+      "start",
+      "Battery – full charge",
+      "The battery has not been full for 20 days. Now charging from the grid to 100 % – about 5.1 kWh, with 1500 W, at most 10 h. Only 500 W once the voltage of the highest cell gets high."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "on",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "10.0",
+     "input_number.akku_ladeleistung": "1500.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "100.0",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"z\":80.0,\"p\":2000.0,\"d\":2.0,\"t\":1796830320,\"ps\":1500.0,\"ds\":10.0}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "60",
      "sensor.zelle_max": "3.35"
     }
    }

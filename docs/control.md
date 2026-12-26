@@ -353,7 +353,7 @@ in winter often not for weeks.
   charge of the inverter, enter the one from byd_hvs in the "Full charge" dialog under **Helpers and sensors** (unfold it) at
   **State of charge of the BMS (%)**: the inverter often shows 100 % a few seconds earlier. If the BMS is still at most 5 %
   short at the end, the message waits up to 3 minutes for it. If you end the charge yourself, it comes at once. The cell
-  voltage in it is the one at the end of charging.
+  voltage in it is the one at the end of charging. If Home Assistant restarts during this time, the message comes afterwards.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging

@@ -238,7 +238,7 @@ class PruefspracheTest(unittest.TestCase):
         "ladesperre_s1": {"auto", "block_charging", "W", "kW", "MW"},
         "steuerung_s1": {"auto", "block_charging", "block_discharging", "charge_from_grid", "discharge_to_grid", "unavailable",
                          "unknown", "Gast", "input_select.akku_modus", "input_number.akku_ladeleistung", "select.steuermodus"},
-        "vollladen_s1": {"unknown"},
+        "vollladen_s1": {"unknown", "#.# V"},  # „3.512 V“: höchste Zelle aus dem Text-Merker, mit Einheit
         "wochenbericht_s1": {"Kalibrierhilfe", "Ausgleich", "Entlade-Bremse", "Winter-Schonung", "Netzladen sanft",
                              "Lastspitzen", "Haus Akku Bremse", "Lade-Grenze", "input_select.akku_entlade_bremse",
                              "EUR", "ct"},

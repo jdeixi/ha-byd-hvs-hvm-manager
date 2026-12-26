@@ -21,7 +21,7 @@ def check(name, ok, info=""):
     print(("✓ " if ok else "✗ ") + name + (f"  ({info})" if info else ""))
 
 
-sauber = lambda t: D._sauber(D._kennungen(D._ohne_ziel(t)), ("/config/",), ("akku-keller",))  # noqa: E731 – wie am Ende der Diagnose
+sauber = lambda t: D._sauber(D._ohne_ziel(t), ("/config/",), ("akku-keller",))  # noqa: E731 – wie am Ende der Diagnose
 roh = {"steuerung": {"stufe": "aktiv", "letzte": {"fehler": {
     "zeit": "2026-12-11T12:00:00+01:00", "dienst": "notify.mobile_app_testhandy",
     "text": "Fehler bei notify.mobile_app_testhandy: https://mein.example.org/akku?x=1 nicht erreichbar, "
@@ -55,10 +55,13 @@ for eid, soll in (("sensor.byd_x01x234y5678901234_charge_total", "sensor.byd_<Ke
                   ("sensor.p1_meter_3c39e7aabbcc_total_power_import", "sensor.p1_meter_<Kennung>_total_power_import"),
                   ("sensor.zaehlerem_0a1b2c781234_channel_1_energy", "sensor.zaehlerem_<Kennung>_channel_1_energy"),
                   ("sensor.wr_ab12c3456789_energy", "sensor.wr_<Kennung>_energy"),
+                  ("sensor.dose_a0bcdefabcde_energy", "sensor.dose_<Kennung>_energy"),  # MAC mit einer Ziffer
+                  ("sensor.dose_a0_bc_de_fa_bc_de_energy", "sensor.dose_<Kennung>_energy"),
                   ("sensor.wr_ab12c3456789", "sensor.wr_<Kennung>"), ("sensor.x_abc123_2103260012_y", "sensor.x_abc123_<Nr>_y"),
                   *((e, e) for e in ("sensor.gen24_10_0_plus_ladeenergie", "sensor.smart_meter_ts_65a_3_wirkenergiebezug",
                                      "sensor.speicher_ladeenergie_gesamt_2026", "sensor.akku_geladen_2024_01_01",
-                                     "sensor.stecker1plus1pm_energy", "sensor.batterie1234_energie"))):
+                                     "sensor.stecker1plus1pm_energy", "sensor.batterie1234_energie", "sensor.kosten_2026winter_netz",
+                                     "sensor.shelly3em63g3_energy", "sensor.bezug_2026_12_26_10_15_30", "sensor.fassadecafe_energie"))):
     check(f"Gewählter Zähler: „{soll}“", sauber(D._kennung(eid)) == soll, sauber(D._kennung(eid)))
 check("Gewählter Zähler: keiner", D._kennung(None) is None)
 # dieselbe Kennung mitten im Satz, wie sie der Fehler eines Dienstes nennt (erfundene Werte)
@@ -71,6 +74,14 @@ for satz, soll in (("Value 99.0 for number.wr_a0b1c2d3e4f5_reserve is outside va
 for ziel in ("notify.mobile_app_a0b1c2d3e4f5_testhandy", "notify.mobile_app_x01x234y5678901234_testhandy"):  # Name hinter einer Kennung
     check(f"Meldungsziel mit Kennung ganz weg ({len(ziel)} Zeichen)", sauber(ziel) == "notify.<…>"
           and sauber(f"Action {ziel} not found") == "Action notify.<…> not found", sauber(ziel))
+# Ordner und Rechnernamen zuerst: Eine Kennung darin ließe sonst den Rest des Namens stehen
+for text, soll in (("kein Zugriff auf /share/sensor.a0b1c2d3e4f5_testname/x.db", "kein Zugriff auf <Pfad>"),
+                   ("akku-keller:8080 zu sensor.dose_a0bcdefabcde_energy", "<Adresse> zu sensor.dose_<Kennung>_energy")):
+    check(f"Reihenfolge: „{soll}“", sauber(text) == soll, sauber(text))
+doppelt = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
+    SimpleNamespace(entity_id=f"input_number.akku_{k}_ziel", state=w) for k, w in (("a0b1c2d3e4f5", "1"), ("a0b1c2d3e4f6", "2"), ("a0b1c2d3e4f7", "3"))])))
+check("Helfer: gleiche bereinigte ID überschreibt nichts", doppelt == {"input_number.akku_<Kennung>_ziel": "1",
+      "input_number.akku_<Kennung>_ziel (2)": "2", "input_number.akku_<Kennung>_ziel (3)": "3"}, repr(doppelt))
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
 helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),

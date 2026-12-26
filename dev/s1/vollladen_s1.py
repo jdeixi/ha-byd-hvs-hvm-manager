@@ -605,19 +605,25 @@ def szenarien():
         add(f"{nr} keine Vorankündigung, wenn {was}", 3, ohne_vorschau, **kw, eingaben={"check_time": "18:31:00", "announce_hours": 3})
 
     # ---- 1.x B-164 (1.78.0): Die Akku-Steuerung endet bei 100 % des Wechselrichters, das BMS zeigt sie erst später ----
-    def enden(s):  # [(Sekunde, „voll“/„nicht“, Ladestand in der Meldung)]
-        return [(x[0], "nicht" if "ohne 100 %" in x[4] or "without reaching" in x[4] else "voll",
+    def enden(s):  # [(Sekunde, „voll“/„nicht“/„offen“/„war“, Ladestand in der Meldung)]
+        def art(m):  # offen = nicht bekannt, ob das BMS noch 100 % gemeldet hat; war = war voll, ist es aber nicht mehr (B-229)
+            return ("nicht" if "ohne 100 %" in m or "without reaching" in m else "offen" if "nicht bekannt" in m or "not known" in m
+                    else "war" if "Der Akku war voll" in m or "The battery was full" in m else "voll")
+        return [(x[0], art(x[4]),
                  next((z for z in ("89", "94", "95", "96", "97", "98", "99", "100") if f" {z} %" in x[4].replace("(", " ").replace(
-                     "ohne 100 %", "").replace("reaching 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+                     "ohne 100 %", "").replace("reaching 100 %", "").replace("noch 100 %", "").replace("reported 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
 
     def c_ende(*soll, voll=None, frei=10, danach=()):
         """Meldungen ``soll``; „zuletzt voll“ gesetzt zur Sekunde ``voll`` (None = nie); aufgeräumt zur Sekunde ``frei``."""
         def c(s):
             zv = [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT]
-            weg = {x[3]: x[0] for x in s.spur if x[1] == "dienst" and x[3] in (ZIEL, LEISTUNG, DAUER, MERKER, EINGRIFF)}
+            weg = {}  # beim ersten Mal (die offene Meldung nimmt der Text-Merker am Ende wieder heraus)
+            for x in s.spur:
+                if x[1] == "dienst" and x[3] in (ZIEL, LEISTUNG, DAUER, MERKER, EINGRIFF):
+                    weg.setdefault(x[3], x[0])
             werte = (s.st[ZIEL], s.st[LEISTUNG], s.st[DAUER], s.st[EINGRIFF], s.st[MODUS])
             return (enden(s) == list(soll) and zv == ([] if voll is None else [voll]) and set(weg.values()) == {frei} and len(weg) == 5
-                    and werte == (tuple(danach) or ("80.0", "2000.0", "2.0", "off", "Automatik"))), \
+                    and list(json.loads(s.st[MERKER])) == ["t"] and werte == (tuple(danach) or ("80.0", "2000.0", "2.0", "off", "Automatik"))), \
                 f"{enden(s)}, zuletzt voll {zv}, aufgeräumt {weg}, {werte}"
         return c
     LAEDT = dict(modus="Laden aus Netz", eingriff="on", ziel=100, leistung=1500, dauer=10, rate=0, steuerung=False,
@@ -667,13 +673,93 @@ def szenarien():
         **spaeter((130, SOC, "100", None), (200, SOC, "99", None), eingaben={}))
     add("105b … auch nicht, wenn es bei 98 % bleibt", 9, lambda s: (c_ende((190, "nicht", "98"))(s)[0] and len(logs(s)) == 1, f"{enden(s)} {logs(s)}"),
         **spaeter(eingaben={}))
-    # Neustart: Wer schon aufgeräumt hat, meldet nichts mehr; „zuletzt voll“ setzt der Auslöser „voll“
-    add("106 Neustart während des Wartens: keine falsche Meldung", 9, c_ende(voll=195), **spaeter((75, SOC, "100", None)), ha_aus=[(40, 60)])
+    # Neustart: Aufgeräumt ist schon, die Meldung kommt danach (1.x B-229, 1.78.1)
+    add("106 Neustart während des Wartens: Meldung danach", 9, lambda s: (
+        enden(s) == [(75, "voll", "100")] and [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT] == [75, 195]
+        and json.loads(s.st[MERKER]).keys() == {"t"}, f"{s.spur}"), **spaeter((75, SOC, "100", None)), ha_aus=[(40, 60)])
     add("107 Ende, während Home Assistant aus ist: wartet beim Start ebenso", 9, c_ende((80, "voll", "100"), voll=80, frei=60),
         **spaeter((80, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(5, 60)])
     add("107b … auch wenn ein Benutzer beendet hat (beim Start nicht zu erkennen)", 9, c_ende((80, "voll", "100"), voll=80, frei=60),
         **{**LAEDT, "soc": 98, "ereignisse": [(10, MODUS, "Automatik", U), (80, SOC, "100", None), (150, SOC, "99", None)]}, ha_aus=[(5, 60)])
+
+    # ---- 1.x B-229 (1.78.1): Neustart oder Neuladen unterbricht das Warten – die Meldung wird nachgeholt ----
+    def c_nach(*soll, voll=(), offen=None, zelle=None, anders=()):
+        """Meldungen ``soll``; „zuletzt voll“ gesetzt in den Sekunden ``voll``; ``offen`` = „w“ steht am Ende noch im Text-Merker."""
+        def c(s):
+            zv = [x[0] for x in s.spur if x[1] == "dienst" and x[3] == ZULETZT]
+            txt = [x[4] for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+            fremd = [x for x in s.spur if x[1] == "dienst" and x[3] in (ZIEL, LEISTUNG, DAUER, MODUS) and x[0] > 10]
+            werte = (s.st[ZIEL], s.st[LEISTUNG], s.st[DAUER], s.st[EINGRIFF], s.st[MODUS])
+            return (enden(s) == list(soll) and zv == list(voll) and ("w" in json.loads(s.st[MERKER])) == bool(offen) and not fremd
+                    and all(zelle in x for x in txt if zelle) and werte == (tuple(anders) or ("80.0", "2000.0", "2.0", "off", "Automatik"))), \
+                f"{enden(s)} {txt}, zuletzt voll {zv}, Merker {s.st[MERKER]}, {werte}, danach geschrieben {fremd}"
+        return c
+    ZELLE = ((9, ZMAX, "3.512", None), (14, ZMAX, "3.41", None))
+    add("108 Neustart, BMS wird nicht voll: eine Meldung mit den Werten vom Ende", 9, c_nach((240, "offen", "98"), zelle="3.512 V"),
+        **spaeter(*ZELLE, (45, SOC, "97", None)), ha_aus=[(40, 60)])
+    add("108b zweimal neu gestartet: trotzdem nur eine", 12, c_nach((330, "offen", "98"), zelle="3.512 V"), **spaeter(*ZELLE),
+        ha_aus=[(40, 60), (100, 150)])
+    add("108c Sensor nach dem Start noch weg, kommt mit 100 %", 9, c_nach((90, "voll", "100"), voll=(90,)),
+        **spaeter((41, SOC, "unavailable", None), (90, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(40, 60)])
+    add("108d Sensor bleibt 4 Minuten weg: erst der nächste Takt meldet", 13, c_nach((600, "voll", "100"), voll=(420,)),
+        **spaeter((41, SOC, "unavailable", None), (300, SOC, "100", None)), ha_aus=[(40, 60)])
+    add("108e Sensor kommt nicht wieder: keine Meldung, sie bleibt offen", 13, c_nach(offen=True),
+        **spaeter((41, SOC, "unavailable", None)), ha_aus=[(40, 60)])
+    add("108f ohne Neustart, Sensor fällt aus: nach 3 Minuten mit dem Stand vom Ende", 9, c_ende((190, "nicht", "98")),
+        **spaeter((20, SOC, "unavailable", None)))
+
+    def rest(alter, soc=98, neustart=(), ereignisse=(), **kw):
+        """Meldung offen, das Laden endete ``alter`` Sekunden vor dem Start der Welt; der erste Takt kommt nach 600 s."""
+        e = int(B.T0.timestamp()) - alter
+        return {"soc": soc, "rate": 0, "steuerung": False, "neustart": list(neustart), "ereignisse": list(ereignisse),
+                "eingaben": {"check_time": "03:00:00"},
+                "merker": kw.pop("merker", json.dumps({"t": e - 7200, "w": e, "s": 98, "c": "3.512 V"})), **kw}
+    add("109 nur neu geladen (kein Start): der Takt holt nach und wartet noch einmal", 15, c_nach((780, "offen", "98"), zelle="3.512 V"),
+        **rest(60, soc=97))
+    add("109b … BMS wird dabei voll", 15, c_nach((650, "voll", "100"), voll=(650,)),
+        **rest(60, ereignisse=[(650, SOC, "100", None), (700, SOC, "99", None)]))
+    add("109c … BMS war inzwischen voll, die Anzeige steht wieder bei 99 %", 15, c_nach((600, "war", "?"), voll=(130,)),
+        **rest(60, ereignisse=[(10, SOC, "100", None), (300, SOC, "99", None)]))
+    add("109d … BMS ist noch voll", 15, c_nach((600, "voll", "100"), voll=(130,)), **rest(60, ereignisse=[(10, SOC, "100", None)]))
+    add("109e das Ende ist 899 s her: noch einmal warten", 15, c_nach((780, "offen", "98")), **rest(299))
+    add("109f 900 s: gleich melden", 15, c_nach((600, "offen", "98")), **rest(300))
+    add("109g nach 5 Stunden beim Start: gleich melden, mit dem Ladestand vom Ende", 9, c_nach((30, "offen", "98"), zelle="3.512 V"),
+        **rest(5 * 3600, soc=60, neustart=[30]))
+    add("109h 16 Minuten her, Sensor noch weg: nicht urteilen, der nächste Takt meldet", 22, c_nach((1200, "offen", "98")),
+        **rest(360, soc="unknown", ereignisse=[(700, SOC, "95", None)]))
+    add("109i Neustart kurz nach dem Ende, Sensor weg: wartet, bleibt offen, dann der Takt", 13, c_nach((600, "voll", "100"), voll=(430,)),
+        **rest(60, soc="unknown", neustart=[30], ereignisse=[(310, SOC, "100", None)]))
+    add("109j 12 Stunden her: gerade noch melden", 12, c_nach((600, "offen", "98")), **rest(43200 - 600, soc=60))
+    add("109k länger her: nur aufräumen", 12, c_nach(), **rest(43201 - 600, soc=60))
+    add("109l … auch wenn der Ladestand nicht lesbar ist", 12, c_nach(), **rest(43201 - 600, soc="unknown"))
+    add("109m … und auch, wenn der Akku voll ist: „zuletzt voll“ gemerkt, keine Meldung", 12, c_nach(voll=(121,)), **rest(43201 - 600, soc=100))
+    add("109n keine offene Meldung: Start und Takt melden nichts", 12, lambda s: (not s.spur, f"{s.spur}"),
+        **rest(60, soc=60, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000})))
+    add("109o Benutzer lädt inzwischen selbst: Meldung ja, sonst nichts anfassen", 9,
+        c_nach((30, "offen", "98"), anders=("90.0", "3000.0", "4.0", "off", "Laden aus Netz")),
+        **rest(4000, soc=60, neustart=[30], modus="Laden aus Netz", ziel=90, leistung=3000, dauer=4))
+    add("109p Text-Merker ohne Ladestand und Zelle: Ladestand von jetzt, „–“", 9, c_nach((30, "offen", "97"), zelle="–"),
+        **rest(4000, soc=97, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000})))
+    add("109r Ladestand mit Kommastelle: unverändert in der Meldung", 9, c_nach((30, "offen", "?"), zelle=" 98.5 % "),
+        **rest(4000, soc=60, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98.5, "c": "3.5 V"})))
+    add("109s Absturz genau zwischen Text-Merker und Eingriff-Schalter: räumt beim Start fertig auf, wie ein neues Ende", 9,
+        c_nach((210, "nicht", "98")), **rest(60, neustart=[30], eingriff="on"))
+    add("109q zur Prüfzeit fällig: der neue Start räumt die alte offene Meldung weg", 9, lambda s: (
+        anlaesse(s) == ["start"] and set(json.loads(s.st[MERKER])) == {"z", "p", "d", "t", "ps", "ds"}, f"{anlaesse(s)} {s.st[MERKER]}"),
+        **{**rest(5 * 86400, soc=60), "eingaben": {}})
     return R
+
+
+# In 2.0 führt keine Automation das Vollladen – dieselbe Meldung, nur das Wort dafür ist ein anderes
+ERSATZ = (("Home Assistant oder die Automation wurde", "Home Assistant oder der BYD HVS/HVM Manager wurde"),
+          ("Home Assistant or the automation was", "Home Assistant or BYD HVS/HVM Manager was"))
+
+
+def ersetzt(soll):
+    t = json.dumps(soll, ensure_ascii=False)
+    for a, b in ERSATZ:
+        t = t.replace(a, b)
+    return json.loads(t)
 
 
 # ---- Golden und Prüfung (wie entlade_bremse_s1.py) ----
@@ -721,7 +807,7 @@ def pruefen(laut=False):
             w = lauf(B.KernAusfuehrer(fabrik, sprache), sz)
             e_ok, msg = sz["check"](w)
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
-            soll = eintrag[sprache]
+            soll = ersetzt(eintrag[sprache])
             if ist == soll and e_ok:
                 ok += 1
                 if laut:

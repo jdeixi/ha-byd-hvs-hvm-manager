@@ -362,7 +362,7 @@ oft wochenlang nicht.
   Ladestand des Wechselrichters, trag im Dialog „Vollladen“ unter **Helfer und Sensoren** (aufklappen) bei **Ladestand des
   BMS (%)** den von byd_hvs ein: Der Wechselrichter zeigt die 100 % oft einige Sekunden früher. Fehlen dem BMS am Ende noch
   höchstens 5 %, wartet die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin
-  ist die vom Ende des Ladens.
+  ist die vom Ende des Ladens. Startet Home Assistant in dieser Zeit neu, kommt die Meldung danach.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
