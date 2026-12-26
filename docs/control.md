@@ -505,7 +505,7 @@ If the battery came from 100 %, a real pass may turn out differently.
   If the sun has charged in between, the battery may therefore hold lower than the "window".
 - **Single wrong values:** if the state of charge is suddenly more than 3 % below the target while lowering, for example at
   0 %, this only counts once the value has not changed for 15 minutes. If the BMS really does correct its state of charge down
-  by that much, the inverter may recharge from the grid during this time.
+  by that much, the inverter may recharge from the grid until it has reached the reserve again.
 - **Gaps:** if 2.0 was off for a while or the state of charge drops by more than 4 % at once, the search only stops once it
   drops again after that. Only at the lower limit does it decide in the very next minute. If Home Assistant itself was off and
   the sensor then still shows an old value, the target can be too high. The inverter may then briefly recharge from the grid.
