@@ -3,7 +3,7 @@ selbst getan hätte. Mit dem echten Kern von Home Assistant und echten Automatio
 
     docker run --rm --network none -v "$PWD:/w:ro" -w /w --entrypoint python ghcr.io/home-assistant/home-assistant:<tag> dev/test_neben_alter.py
 
-Drei Auslöser: ein Zustand, eine Vorlage mit Dauer (``for:``) und ein Takt. Jedes Mal stellt der Ablauf einen Wert, wenn er noch
+Vier Auslöser: ein Zustand, eine Vorlage mit Dauer (``for:``), eine Uhrzeit aus einem Helfer und ein Takt. Jedes Mal stellt der Ablauf einen Wert, wenn er noch
 nicht passt. Kommt die alte Automation zuerst dran, passt er schon – bis b21 schrieb 2.0 dann nichts.
 """
 import asyncio
@@ -18,12 +18,12 @@ from homeassistant.config_entries import ConfigEntries  # noqa: E402
 from homeassistant.core import CoreState, HomeAssistant  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 
-from custom_components.byd_hvs_manager.ablauf import Aufruf, AufTakt, AufVorlage, AufZustand, Logbuch  # noqa: E402
+from custom_components.byd_hvs_manager.ablauf import Aufruf, AufTakt, AufUhrzeit, AufVorlage, AufZustand, Logbuch  # noqa: E402
 from custom_components.byd_hvs_manager.ausloeser_treiber import AusloeserTreiber  # noqa: E402
 from custom_components.byd_hvs_manager.treiber import Verbund  # noqa: E402
 
 AN, MODUS, FOLGE = "input_boolean.an", "input_select.modus", "input_text.folge"
-DAUER, TAKT = "input_number.dauer", "input_number.takt"
+DAUER, TAKT, UHR, UM = "input_number.dauer", "input_number.takt", "input_number.uhr", "input_datetime.um"
 fehler = gesamt = 0
 
 
@@ -35,16 +35,17 @@ def check(name, ok, info=""):
 
 
 class Kern:
-    """Zustand: Modus auf „Laden“. Dauer: 1 s nach „an“ den Wert um 1 erhöhen. Takt: alle 3 s ebenso."""
+    """Zustand: Modus auf „Laden“. Dauer: 1 s nach „an“ den Wert um 1 erhöhen. Takt: alle 3 s ebenso. Uhr: zur Uhrzeit aus einem
+    Helfer ebenso, aber nur, wenn sie wirklich schon da ist."""
 
     MODUS, MAX = "queued", 5
 
     def ausloeser(self):
         return [AufZustand("an", (AN,), nach="on"), AufVorlage("dauer", lambda w: w.zustand(AN) == "on", 1), AufTakt("takt", 1, sekunden=3),
-                AufZustand("modus", (MODUS,))]
+                AufZustand("modus", (MODUS,)), AufUhrzeit("uhr", UM)]
 
     def beobachtet(self):
-        return [AN, MODUS]
+        return [AN, MODUS, UM]
 
     def schnappschuss(self, _w, a):
         return a
@@ -56,8 +57,8 @@ class Kern:
                 yield Aufruf("input_select.select_option", MODUS, {"option": "Laden"})
         elif a.id == "modus":
             yield Logbuch("x", f"modus: {a.alt} → {a.neu}")
-        else:
-            eid = DAUER if a.id == "dauer" else TAKT
+        elif a.id != "uhr" or w.jetzt().timestamp() >= float(w.attribut(UM, "timestamp")):
+            eid = {"dauer": DAUER, "uhr": UHR}.get(a.id, TAKT)
             alt = float(w.zustand(eid))
             yield Logbuch("x", f"{a.id}: {alt:.0f} → {alt + 1:.0f}")
             yield Aufruf("input_number.set_value", eid, {"value": alt + 1})
@@ -82,7 +83,7 @@ class Neu(AusloeserTreiber):
 
     def _bauen(self):
         self._kern_setzen(Kern())
-        self.beobachtet |= {DAUER, TAKT}  # wie bei echten Abläufen: Der Schatten fällt, wenn die alte stellt
+        self.beobachtet |= {DAUER, TAKT, UHR}  # wie bei echten Abläufen: Der Schatten fällt, wenn die alte stellt
         return True
 
     def _log(self, _name, text, _entity_id=None):
@@ -96,11 +97,12 @@ def nummer(eid):
 ALTE = {"id": "alte", "alias": "alte", "mode": "queued", "max": 5,
         "triggers": [{"trigger": "state", "entity_id": AN, "to": "on", "id": "an"},
                      {"trigger": "template", "value_template": f"{{{{ is_state('{AN}', 'on') }}}}", "for": 1, "id": "dauer"},
-                     {"trigger": "time_pattern", "seconds": "/3", "id": "takt"}],
+                     {"trigger": "time_pattern", "seconds": "/3", "id": "takt"}, {"trigger": "time", "at": UM, "id": "uhr"}],
         "actions": [{"choose": [
             {"conditions": "{{ trigger.id == 'an' }}",
              "sequence": [{"action": "input_select.select_option", "target": {"entity_id": MODUS}, "data": {"option": "Laden"}}]},
             {"conditions": "{{ trigger.id == 'dauer' }}", "sequence": [nummer(DAUER)]},
+            {"conditions": "{{ trigger.id == 'uhr' }}", "sequence": [nummer(UHR)]},
             {"conditions": "{{ trigger.id == 'takt' }}", "sequence": [nummer(TAKT)]}]}]}
 
 
@@ -112,7 +114,8 @@ async def main():
         await bootstrap.async_load_base_functionality(h)
         h.set_state(CoreState.running)
         for dom, conf in (("input_boolean", {"an": {}}), ("input_select", {"modus": {"options": ["Automatik", "Laden"]}}),
-                          ("input_number", {k: {"min": 0, "max": 100, "initial": 0} for k in ("dauer", "takt")}),
+                          ("input_number", {k: {"min": 0, "max": 100, "initial": 0} for k in ("dauer", "takt", "uhr")}),
+                          ("input_datetime", {"um": {"has_date": True, "has_time": True}}),
                           ("automation", [ALTE])):
             assert await async_setup_component(h, dom, {dom: conf}), dom
         await h.async_block_till_done()
@@ -126,6 +129,7 @@ async def main():
 
         dienst = h.services.async_call
         for _ in range(3):
+            await dienst("input_datetime", "set_datetime", {"entity_id": UM, "timestamp": int(time.time()) + 2}, blocking=True)
             await dienst("input_boolean", "turn_on", {"entity_id": AN}, blocking=True)
             await asyncio.sleep(2)
             await dienst("input_select", "select_option", {"entity_id": MODUS, "option": "Automatik"}, blocking=True)
@@ -139,6 +143,7 @@ async def main():
         check("Zustand: Jeder Wechsel kommt genau einmal an", art("modus") == ["modus: Automatik → Laden", "modus: Laden → Automatik"] * 3,
               art("modus"))
         check("Dauer: dieselben Schritte wie die alte", art("dauer") == [f"dauer: {i} → {i + 1}" for i in range(3)], art("dauer"))
+        check("Uhrzeit aus einem Helfer: dieselben Schritte wie die alte", art("uhr") == [f"uhr: {i} → {i + 1}" for i in range(3)], art("uhr"))
         n = int(float(h.states.get(TAKT).state))
         check("Takt: dieselben Schritte wie die alte, jeder einmal", n >= 2 and art("takt") == [f"takt: {i} → {i + 1}" for i in range(n)],
               (n, art("takt")))

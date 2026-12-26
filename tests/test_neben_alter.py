@@ -1,5 +1,6 @@
-"""Beobachten neben der eingeschalteten alten Automation (treiber.py, Z-177): 2.0 rechnet bei Takt und Dauer kurz vor ihr, sieht bei
-Zustandsänderungen den Stand vor ihrer Antwort und schreibt nichts doppelt. Mit „Aktiv“ bleibt alles, wie Home Assistant es vorgibt.
+"""Beobachten neben der eingeschalteten alten Automation (treiber.py, Z-177): 2.0 rechnet bei Takt, Uhrzeit und Dauer kurz vor ihr,
+sieht bei Zustandsänderungen den Stand vor ihrer Antwort und schreibt nichts doppelt. Mit „Aktiv“ und beim Beobachten ohne alte
+Automation bleibt alles, wie Home Assistant es vorgibt.
 Der Verbund und die Zeitgeber sind echt, Home Assistant ist nachgestellt; mit dem echten Kern: dev/test_neben_alter.py.
 
     python3 -m unittest discover -s tests -p "test_neben_alter.py" -v
@@ -92,6 +93,30 @@ class Meldungen(unittest.TestCase):
         self.v._zustand(self.stellen("Automatik"))  # noqa: SLF001
         self.assertEqual(self.b.gesehen[1:], [("Laden", "Laden", True), ("Laden", "Entladen", False), ("Entladen", "Automatik", False)])
 
+    def test_ohne_alte_wie_immer(self):
+        """Beobachten ohne (eingeschaltete) alte Automation, oder sie lässt sich nicht prüfen: Es zählt, was dasteht."""
+        for alte in ([], None):
+            with self.subTest(alte=alte):
+                self.setUp()
+                self.b._alte = alte  # noqa: SLF001
+                e = self.stellen("Laden")
+                self.assertEqual(self.b.welt.zustand(MODUS), "Laden")
+                self.v._zustand(e)  # noqa: SLF001
+                self.v.schatten_zustand(self.b, MODUS, "Entladen")
+                self.v._zustand(self.stellen("Entladen"))  # noqa: SLF001 – jemand stellt von Hand, was 2.0 gedacht hat
+                self.assertEqual((self.b.gesehen, self.b.neu), ([("Automatik", "Laden", False), ("Laden", "Entladen", False),
+                                                                 ("Entladen", "Entladen", True)], 0))
+
+    def test_ohne_zuhoerer(self):
+        """Hört der Verbund (noch) nicht zu, merkt er sich nichts: Der Stand veraltete sonst."""
+        v = T.Verbund(self.hass)
+        b = Lauscher(self.hass, v)
+        self.assertEqual(b.welt.zustand(MODUS), "Automatik")
+        self.stellen("Laden")
+        self.assertEqual((b.welt.zustand(MODUS), v.gemeldet), ("Laden", {}))
+        v.anmelden(b)
+        self.assertEqual((b.welt.zustand(MODUS), set(v.gemeldet)), ("Laden", {MODUS}))
+
     def test_nur_gelesen(self):
         """Was ein Treiber nur liest, hört der Verbund mit, meldet es aber keinem; der Schatten bleibt."""
         eid = "input_text.merker"
@@ -115,7 +140,7 @@ class Meldungen(unittest.TestCase):
 
 
 class Zeitgeber(unittest.TestCase):
-    """``_zeitgeber`` und ``_nach_dauer`` mit einer Uhr zum Stellen."""
+    """``_zeitgeber``, ``_nach_dauer`` und ``_zum_zeitpunkt`` mit einer Uhr zum Stellen."""
 
     def setUp(self):
         self.uhr, self.warten, self.takt = JETZT, [], []
@@ -131,7 +156,7 @@ class Zeitgeber(unittest.TestCase):
             p = mock.patch.object(T, name, x)
             p.start()
             self.addCleanup(p.stop)
-        dt = types.SimpleNamespace(utcnow=lambda: self.uhr, as_local=lambda x: x, parse_time_expression=lambda *a: a,
+        dt = types.SimpleNamespace(utcnow=lambda: self.uhr, now=lambda: self.uhr, as_local=lambda x: x, parse_time_expression=lambda *a: a,
                                    find_next_time_expression_time=self.naechste)
         p = mock.patch.object(T, "dt_util", dt)
         p.start()
@@ -167,6 +192,19 @@ class Zeitgeber(unittest.TestCase):
                 self.t._nach_dauer(30, lambda: rufe.append((self.uhr - JETZT).total_seconds()))  # noqa: SLF001
                 self.bis(60)
                 self.assertEqual((rufe, self.warten), ([soll], []))
+
+    def test_uhrzeit(self):
+        """Uhrzeit aus einem Helfer: ebenso kurz davor, und für den Ablauf ist sie dann schon da (sonst gälte ein Ende als zu früh)."""
+        zeit = JETZT + timedelta(seconds=30)
+        for wirksam, alte, soll in (("beobachten", ["x"], 29.9), ("beobachten", [], 30), ("aktiv", [], 30)):
+            with self.subTest(wirksam=wirksam, alte=alte):
+                self.uhr, self.t.vorgriff, rufe = JETZT, None, []
+                self.t.wirksam, self.t._alte = lambda w=wirksam: w, alte  # noqa: SLF001
+                self.t._zum_zeitpunkt(zeit, lambda: rufe.append(((self.uhr - JETZT).total_seconds(), self.t.welt.jetzt())))  # noqa: SLF001
+                self.bis(29.95)
+                self.assertEqual(self.t.welt.jetzt(), zeit if soll < 30 else self.uhr)
+                self.bis(60)
+                self.assertEqual((rufe, self.warten, self.t.welt.jetzt()), ([(soll, zeit)], [], self.uhr))
 
     def test_dauer_alte_inzwischen_aus(self):
         rufe = []

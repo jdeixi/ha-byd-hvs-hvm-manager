@@ -13,12 +13,12 @@ from __future__ import annotations
 import asyncio
 from dataclasses import replace
 from datetime import datetime
+from functools import partial
 import logging
 from typing import Any
 
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from . import altbestand
@@ -241,13 +241,13 @@ class Steuerung(Treiber):
             return
         zeit = dt_util.utc_from_timestamp(ts)
         if zeit > dt_util.utcnow():
-            self._ende_ab = async_track_point_in_utc_time(self.hass, self._ende, zeit)
+            self._ende_ab = self._zum_zeitpunkt(zeit, partial(self._ende, zeit))
 
     @callback
-    def _ende(self, now: datetime) -> None:
+    def _ende(self, geplant: datetime) -> None:
         self._ende_ab = None
         ts = self.kern.ende_zeitpunkt(self.welt) if self.kern else None
-        if ts is None or abs(ts - now.timestamp()) >= 1:  # wie HA: gilt der Zeitpunkt, den der Helfer jetzt hat
+        if ts is None or abs(ts - geplant.timestamp()) >= 1:  # wie HA: gilt der Zeitpunkt, den der Helfer jetzt hat
             self._ende_planen()
             return
         self.ausloesen(Ausloeser("ende"))

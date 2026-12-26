@@ -282,6 +282,7 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
         """``zustand`` im Lauf des Starts: der Stand vor der Antwort der alten Automation, dann das Gedachte; außerhalb zählt, was zuletzt
         gemeldet wurde."""
         a = self.anlage("beobachten")
+        a.t.alte = lambda: ["automation.alte"]
         r, w = a.r, a.t.welt
         sicht = lambda eid: contextvars.copy_context().run(lambda: (H._START.set(True), w.zustand(eid))[1])  # noqa: E731, SLF001
         ein = Context(user_id="ich")

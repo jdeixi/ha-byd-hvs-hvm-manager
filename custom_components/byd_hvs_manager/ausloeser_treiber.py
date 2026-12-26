@@ -30,7 +30,6 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
 from .ablauf import AufEreignis, AufStart, AufTageszeit, AufTakt, AufUhrzeit, AufVorlage, AufZustand, Ausloeser, passt_zustand
@@ -223,7 +222,8 @@ class AusloeserTreiber(Treiber):
         if ts <= dt_util.utcnow().timestamp():
             return
         self._uhr[i] = ts
-        self._uhr_ab[i] = async_track_point_in_utc_time(self.hass, self._uhrzeit, dt_util.utc_from_timestamp(ts))
+        zeit = dt_util.utc_from_timestamp(ts)
+        self._uhr_ab[i] = self._zum_zeitpunkt(zeit, partial(self._uhrzeit, zeit))
 
     @callback
     def _takt(self, now: datetime) -> None:
@@ -252,9 +252,9 @@ class AusloeserTreiber(Treiber):
         self._zeit(soll if soll <= lokal else soll - timedelta(days=1))
 
     @callback
-    def _uhrzeit(self, now: datetime) -> None:
-        """Zeitgeber aus einem input_datetime (HA gibt den geplanten Zeitpunkt mit)."""
-        self._zeit(dt_util.as_local(now))
+    def _uhrzeit(self, geplant: datetime) -> None:
+        """Zeitgeber aus einem input_datetime."""
+        self._zeit(dt_util.as_local(geplant))
 
     @callback
     def _zeit(self, lokal: datetime) -> None:

@@ -111,7 +111,7 @@ class HaltenWelt(HAWelt):
     def kontext(self, entity_id: str | None) -> Any:
         if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
             return s.wer  # Schatten: ohne Kontext, gleicher Treiber gilt als gleiche Herkunft
-        st = self.hass.states.get(entity_id) if entity_id else None
+        st = self._stand(entity_id)
         return st.context.id if st is not None else None
 
     def eigen(self, kontext: Any) -> bool:
