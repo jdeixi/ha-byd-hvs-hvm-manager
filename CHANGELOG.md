@@ -39,6 +39,11 @@ Behoben:
 - **Logbuch beim Beobachten:** Manche Zeilen lasen sich wie ein Eingriff („bremst: Notstromreserve 5 → 12 %“), obwohl 2.0 nur
   beobachtet. Jetzt steht „(nur beobachtet)“ oder „(2.0 beobachtet)“ dahinter. Auch der alte Wochenbericht von 1.x zählt sie nicht
   mehr als Eingriff.
+- **Beobachten neben der alten Automation:** War sie noch an, kam sie 2.0 oft einen Augenblick zuvor. Im Logbuch fehlten dann
+  Zeilen von 2.0, und einzelne waren falsch: Das sanfte Netzladen schrieb „Netz-Ladeleistung wieder …“ statt „senkt …“, Vollladen
+  „heute nicht gestartet“, während die alte Automation gerade lud, Reserve nachführen „senkt“, obwohl die Entlade-Bremse die
+  Reserve hielt, und der Wochenbericht zählte „Laden aus Netz“ zu selten. Jetzt schreibt 2.0 auf, was es selbst getan hätte. Kleine
+  Unterschiede bleiben möglich, wenn zwei Funktionen im selben Augenblick rechnen. An „Aktiv“ ändert sich nichts.
 - **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus, stand die Nummer als Teil ihrer IDs in der
   Datei. Jetzt steht dort „`<Kennung>`“, ebenso bei den meisten IDs anderer Geräte mit einer MAC-Adresse oder einer anderen
   langen Kennung im Namen, auch in Fehlertexten. Kurze Kennungen und solche mit wenigen Ziffern können stehen bleiben: Sieh die
