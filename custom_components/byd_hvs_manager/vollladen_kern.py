@@ -10,7 +10,11 @@ Höchstdauer vorher merken, danach zurückstellen). Zellschutz: über der Bremss
 wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung beenden. Vorankündigung einige Stunden vorher;
 „Nächste Ladung aussetzen“ (Helfer) verschiebt. Räumt Laden & Halten zur Prüfzeit noch auf, wartet der Wächter bis zu
 5 Minuten auf dessen Ende (1.x B-189, Z-142). Zeigt der Wechselrichter 100 % früher als das BMS, wartet die Meldung am
-Ende bis zu 3 Minuten auf dessen 100 % (1.x B-164).
+Ende bis zu 3 Minuten auf dessen 100 % (1.x B-164); unterbricht das ein Neustart, kommt sie danach (1.x B-229).
+
+**Bewusst anders als der Blueprint (Z-174):** „Beendet bei … %“ nennt als Grund eine Unterbrechung statt eines Neustarts (in 2.0
+genügt dafür ein Wechsel der Stufe). Und hat die alte Automation inzwischen selbst gemeldet, sagt 2.0 nichts mehr
+(``tests/test_vollladen_nachgeholt.py``).
 
 **Zwei Stufen:** Die Stufe des Wächters ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 erinnern``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
