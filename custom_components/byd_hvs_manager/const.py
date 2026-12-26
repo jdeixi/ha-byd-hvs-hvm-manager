@@ -470,12 +470,12 @@ WINTER_EINSTELLUNGEN = {  # Option → (Feld in winter_schonung_kern.WinterEinst
 }
 # Netzladen nach Strompreis (2.0, Z-047 – preisladen.py, preisladen_kern.py). Neu in 2.0, ohne Blueprint in 1.x: Stufe und
 # Einstellungen nur im Dialog „Netzladen nach Strompreis“ (Vorgabe „aus“), Merker als eigene text-Entität (text.py).
-# Gemeinsam: Akku-Modus, Ziel, Ladestand, Schalter „Laden & Halten“ (Dialog „Akku-Steuerung“), „Halten bis“, gemerkte
+# Gemeinsam: Akku-Modus, Ziel, Ladestand, Schalter „Laden & Halten“ und Merker der Entladesperre (Dialog „Akku-Steuerung“), „Halten bis“, gemerkte
 # Reserve, Notstromreserve und Notstrom-Sensoren (Dialog „Laden & Halten“), Merker der Kalibrierhilfe (Entlade-Bremse),
 # die Helfer des Vollladen-Wächters und des Zeitplans (nur gelesen: er weicht ihnen aus).
 CONF_PREISLADEN_STUFE = "preisladen_stufe"
 PREISLADEN_GEMEINSAM = {  # Option → Feld in preisladen_kern.PreisRollen (Vorgaben aus den Tabellen der anderen Dialoge)
-    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
+    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten", "st_merker": "sperre",
     "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve", "eb_kalib": "kalib",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
     "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker", "zp_stufe": "zp_stufe", "zp_plan": "zp_plan",

@@ -15,7 +15,7 @@ Netzladungen zugleich: Wer Laden & Halten schon laufen sieht, setzt aus.
    Nacht fällig, lädt er ohnehin. Der Plan steht im Merker; danach wird im Fenster nicht neu gerechnet.
 2. **Starten am Blockbeginn** – einmal: nicht, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist,
    Notstrom erkannt ist, die Kalibrierhilfe eingreift, der Ladestand das Ziel schon hat oder weniger als 15 Minuten
-   übrig sind. Räumt Laden & Halten gerade noch auf (gemerkte Reserve), wartet er. Erst merken, dann Ziel, „Halten bis“
+   übrig sind. Räumt Laden & Halten gerade noch auf (gemerkte Reserve, Entladesperre), wartet er. Erst merken, dann Ziel, „Halten bis“
    = Blockende und Laden & Halten an.
 3. **Beenden:** Laden & Halten endet selbst am Blockende. Ist es 30 s aus und steht der Akku-Modus seit 30 s auf
    „Automatik“, steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert). Solange dort etwas anderes
@@ -341,6 +341,7 @@ class PreisRollen:
     prognose_heute: str | None = None  # PV-Prognose heute (kWh)
     prognose_morgen: str | None = None  # PV-Prognose morgen (kWh)
     kalib: str | None = None  # Merker „Kalibrierhilfe greift ein“
+    sperre: str | None = None  # Merker „hält über Entladesperre“ von Laden & Halten
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
     voll_stufe: str | None = None
@@ -402,7 +403,7 @@ class Preisladen:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.preis, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.soc, r.reserve, r.prognose_heute,
-               r.prognose_morgen, r.kalib, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
+               r.prognose_morgen, r.kalib, r.sperre, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage,
                r.voll_werte, r.voll_aussetzen, r.voll_merker, r.zp_stufe, r.zp_plan]
         return [x for x in ids if x]
 
@@ -560,8 +561,9 @@ class Preisladen:
                 if jetzt < m_e - KURZ:
                     return  # noch nicht lesbar: nächste Minute
                 grund = "kurz"
-            elif halten == "off" and zahl(w.zustand(r.vorher), 0) >= 5 and jetzt < m_e - KURZ:
-                return  # Laden & Halten räumt noch auf
+            elif (halten == "off" and (zahl(w.zustand(r.vorher), 0) >= 5 or w.zustand(r.sperre) == "on")
+                  and jetzt < m_e - KURZ):
+                return  # Laden & Halten räumt noch auf; mit hängender Entladesperre lehnte es den Start ab (B-206)
             else:
                 soc = zahl(soc_txt, 0)
                 ziel = ganz(m.get("g", self.e.ziel), self.e.ziel)

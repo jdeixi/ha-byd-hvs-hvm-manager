@@ -205,7 +205,7 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
     def gedacht(self, a):
         return {k: s.zustand for k, s in a.verbund.schatten.items()}
 
-    async def beobachtet(self, reihenfolge, davor=(), danach=True, aufschub=0):
+    async def beobachtet(self, reihenfolge, davor=(), kuerzt=False, aufschub=0):
         """Die alte Automation steuert, 2.0 sieht zu. ``reihenfolge``: „2.0 zuerst“; „alte zuerst“ (ältere Fassungen: Ereignisse sofort, das
         des Einschaltens zuletzt); „hinten an“ (neuere: Alles steht schon da, die Ereignisse kommen der Reihe nach)."""
         a = self.anlage("beobachten")
@@ -215,6 +215,8 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
         ein = Context(user_id="ich")
         alte = Context(parent_id=ein.id)
         antwort = [(r.werte, '{"o":90}'), (r.merker, "on"), (r.steuermodus, "block_discharging")]
+        if kuerzt:  # „Halten bis“ liegt hinter der Höchstdauer: Sie stellt es vor dem Merker zurück
+            antwort.insert(1, (r.bis, "2026-12-25 16:00:00"))
         melde = lambda eid, alt, neu: a.verbund._zustand(types.SimpleNamespace(  # noqa: E731, SLF001
             data={"entity_id": eid, "old_state": alt, "new_state": neu}))
         sleep = asyncio.sleep
@@ -242,11 +244,11 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
     async def test_beobachten(self):
         """Schreibt nichts, denkt aber dasselbe – gleich wer schneller war."""
         for reihenfolge in ("2.0 zuerst", "alte zuerst", "hinten an"):
-            for aufschub in (0, 1, 3):
-                with self.subTest(reihenfolge, aufschub=aufschub):
+            for aufschub, kuerzt in ((0, False), (1, False), (3, False), (0, True), (1, True)):
+                with self.subTest(reihenfolge, aufschub=aufschub, kuerzt=kuerzt):
                     texte = []
                     with mock.patch.object(T, "async_log_entry", lambda _h, _n, text, *_a: texte.append(text)):
-                        a = await self.beobachtet(reihenfolge, aufschub=aufschub)
+                        a = await self.beobachtet(reihenfolge, kuerzt=kuerzt, aufschub=aufschub)
                     self.assertEqual(a.dienste, [])
                     self.assertEqual([t.split("–")[1].strip()[:42] for t in texte if t.startswith("Nur beobachten")],
                                      ['würde input_text.werte auf „{"o":90}“ stel', "würde input_boolean.merker auf „an“ stelle",

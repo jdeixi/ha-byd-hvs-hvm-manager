@@ -31,7 +31,7 @@ TZ = ZoneInfo("Europe/Vienna")
 E = dict(preis="sensor.preis", merker="text.fbm_preisladen_merker", halten="input_boolean.akku_laden_halten",
          bis="input_datetime.akku_halten_bis", vorher="input_number.akku_halten_reserve_vorher",
          ziel="input_number.akku_ziel", modus="input_select.akku_modus", soc="sensor.soc", reserve="number.reserve",
-         prognose_heute="sensor.prognose_heute", prognose_morgen="sensor.prognose_morgen", kalib="input_boolean.kalib",
+         prognose_heute="sensor.prognose_heute", prognose_morgen="sensor.prognose_morgen", kalib="input_boolean.kalib", sperre="input_boolean.sperre",
          backup=("binary_sensor.notstrom",), netzstatus=("sensor.netzstatus",), voll_stufe="input_select.vollladen",
          voll_zuletzt="input_datetime.zuletzt_voll", voll_tage="input_number.voll_tage", voll_werte="input_text.voll_werte",
          voll_aussetzen="input_datetime.voll_aussetzen", voll_merker="input_text.voll_merker", zp_stufe="input_select.akku_zeitplan",
@@ -585,6 +585,33 @@ class AblaufTest(unittest.TestCase):
         self.w.set(E["vorher"], 0)
         bis_ende(k, self.w, ort(2026, 12, 15, 1, 6, 50))
         self.assertEqual(merker(self.w)["s"], "an")
+
+    def test_wartet_auf_die_entladesperre(self):
+        """Sie hängt noch vom letzten Lauf: Laden & Halten lehnte den Start ab, und der ganze Block fiele aus (Z-150)."""
+        k = kern()
+        takt(k, self.w)
+        bis_ende(k, self.w, ort(2026, 12, 15, 0, 59, 50))
+        self.w.set(E["sperre"], "on")
+        bis_ende(k, self.w, ort(2026, 12, 15, 1, 5, 50))
+        self.assertEqual(merker(self.w)["s"], "plan")
+        self.w.set(E["sperre"], "off")
+        bis_ende(k, self.w, ort(2026, 12, 15, 1, 6, 50))
+        self.assertEqual(merker(self.w)["s"], "an")
+
+    def test_entladesperre_bleibt(self):
+        """Sie geht nie weg: am Ende aussetzen statt für immer warten. Und läuft Laden & Halten gerade damit, ist das der Grund."""
+        for halten, bis, text in (("off", ort(2026, 12, 15, 3, 50, 50), "setzt aus: weniger als 15 Minuten übrig"),
+                                  ("on", ort(2026, 12, 15, 1, 0, 50), "setzt aus: Laden & Halten läuft schon")):
+            with self.subTest(halten):
+                w = Welt(ort(2026, 12, 14, 22, 0, 50))
+                standard(w)
+                k = kern()
+                takt(k, w)
+                bis_ende(k, w, ort(2026, 12, 15, 0, 59, 50))
+                w.set(E["sperre"], "on")
+                w.set(E["halten"], halten)
+                bis_ende(k, w, bis)
+                self.assertEqual((w.log[-1], merker(w)["s"]), (text, "aus"))
 
     def test_zu_spaet(self):
         k = kern()

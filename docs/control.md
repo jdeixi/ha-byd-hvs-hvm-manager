@@ -322,8 +322,9 @@ In the worst case the battery is full and the house is dark. In the menu "Charge
 enter a sensor; then 2.0 releases the block during a power cut as long as Home Assistant is running. For announced power
 cuts, use the reserve.
 
-Only admins are asked, and only if charge & hold is set to "Active" in 2.0. Schedule and winter protection still hold via
-the reserve.
+Only admins are asked, and only if charge & hold is set to "Active" in 2.0. If the old automation from 1.x still does the
+work, the card also asks with package 1.78.0 or newer. The automation then releases the block, so the sensor for the power
+cut has to be entered there. Schedule and winter care still hold via the reserve.
 
 ### Hold via discharge block
 

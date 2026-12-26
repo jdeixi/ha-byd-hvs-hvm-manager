@@ -332,8 +332,9 @@ ist der Akku voll und das Haus dunkel. Trag im Menü „Laden & Halten“ unter 
 ein, dann löst 2.0 die Sperre bei einem Ausfall, solange Home Assistant läuft. Für angekündigte Abschaltungen nimm die
 Reserve.
 
-Gefragt werden nur Admins und nur, wenn Laden & Halten in 2.0 auf „Aktiv“ steht. Zeitplan und Winter-Schonung halten weiter
-über die Reserve.
+Gefragt werden nur Admins und nur, wenn Laden & Halten in 2.0 auf „Aktiv“ steht. Steuert bei dir noch die alte Automation
+aus 1.x, fragt die Karte ab Paket 1.78.0 auch. Dann löst die Automation die Sperre, und der Sensor für den Stromausfall
+gehört in die Automation. Zeitplan und Winter-Schonung halten weiter über die Reserve.
 
 ### Halten über Entladesperre
 
