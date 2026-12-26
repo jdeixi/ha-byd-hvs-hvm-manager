@@ -620,7 +620,8 @@ WOCHE_BP_EINGABEN = {"memo_entity": "wb_merker", "stage_entities": "wb_stufen", 
                      "report_day": "wb_tag", "report_time": "wb_uhrzeit"}
 
 # Eigene Ladestand-Rollen, die leer den der Steuerung (st_soc) nehmen. Ihre Dialoge speichern sie nur, wenn sie davon
-# abweichen: So folgen sie, wenn man dort später einen anderen Sensor wählt.
+# abweichen: So folgen sie, wenn man dort später einen anderen Sensor wählt. Den der alten Automation schlagen sie nur
+# beim ersten Mal vor (altbestand.dialog_vorgaben).
 SOC_WIE_STEUERUNG = ("vl_soc", "ag_soc")
 
 # Alle Rollen-Tabellen (Option → (Feld, Vorgabe, Pflicht)) – für das Feld „ids“ im Abo funktionen (befehle.py,

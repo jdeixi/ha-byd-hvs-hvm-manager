@@ -483,14 +483,15 @@ If the battery came from 100 %, a real pass may turn out differently.
 - **Not proven:** how much more this yields than a fixed target is only calculated. 15 mV and 3 minutes come from the
   recordings of a single system. If only one cell lags instead of a whole module, the search finds nothing.
 - **Requirement:** at least two modules per tower and the cell voltages from byd_hvs. The balancing hold must use the same
-  state of charge sensor as battery control. It does unless you enter a different one in the dialog. If they differ, 2.0 says
-  so under **Settings → Repairs**.
+  state of charge sensor as battery control. It does if the field "State of charge (%)" in the dialog is empty or shows the
+  same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0. If that still
+  runs as the old automation from 1.x, check there yourself: it must use the same sensor, too.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
   stop: a target above the real state could charge the battery from the grid. If the state of charge comes in whole percent
   only, it therefore stops up to 1 % lower in the model.
-- **Keep the polling interval at 30 s.** If the values come only every 10 minutes, the more the house uses, the lower the
+- **Keep the polling interval in 2.0 at 30 s.** If the values come only every 10 minutes, the more the house uses, the lower the
   search stops: in the model (12.8 kWh) by 1 to 2 % at 400 W, 1 to 3 % at 1 kW, 2 to 4 % at 2 kW, 3 to 7 % at 3 kW. Above that
   it often stops only at the lower limit (65 %), from about 4 kW always. With a smaller battery this happens at a lower
   consumption already.

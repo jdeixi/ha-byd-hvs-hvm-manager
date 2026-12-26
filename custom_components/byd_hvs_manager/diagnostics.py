@@ -44,6 +44,10 @@ _SERIE = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]{14,}(?![A-Za-z0-9])"
 # „stecker1plus1pm“, „ladeenergie“ und „speicher2026“ sind keine
 _GERAET = re.compile(r"(?<=[._])(?=[a-z0-9]*\d[a-z])(?=(?:[a-z]*\d){4})[a-z0-9]{10,13}(?![A-Za-z0-9])")
 _ENTITAET = re.compile(r"[a-z_]+\.[a-z0-9_]+")  # ein Text, der nur aus einer Entitäts-ID besteht
+# Entitäts-ID mitten in einem Satz, etwa in der Fehlermeldung eines Dienstes. Nur diese Arten: Sonst träfe es auch
+# Rechnernamen und Abkürzungen
+_ID_IM_SATZ = re.compile(r"\b(?:automation|binary_sensor|button|input_[a-z]+|number|script|select|sensor|switch|timer)"
+                         r"\.[a-z0-9_]+")
 _ZAHL = re.compile(r"-?\d+\.\d+")  # „3.4499999999999997“ (Rundungsrest eines Helfers) ist keine Nummer
 _PFAD = re.compile(r"(?<![\w.])/(?:[\w.@-]+/)+[\w.@-]*")  # mindestens zwei Ebenen: /share/x, /config/y.db
 _HELFER = re.compile(r"^(input_select|input_boolean|input_number|input_datetime|input_text|timer)\.akku_\w+$")
@@ -86,6 +90,11 @@ def _kennung(entity_id: Any) -> Any:
     if not isinstance(entity_id, str):
         return entity_id
     return re.sub(r"\d{6,}", "<Nr>", _GERAET.sub("<Kennung>", _SERIE.sub("<Kennung>", entity_id)))
+
+
+def _kennungen(text: str) -> str:
+    """``_kennung`` auf einen Text, der eine Entitäts-ID ist, sonst auf jede, die darin vorkommt."""
+    return _kennung(text) if _ENTITAET.fullmatch(text) else _ID_IM_SATZ.sub(lambda m: _kennung(m[0]), text)
 
 
 def _zeit(dt) -> str | None:
@@ -147,7 +156,7 @@ def _helfer(hass: HomeAssistant) -> dict[str, str]:
     for st in hass.states.async_all():
         if not _HELFER.match(st.entity_id):
             continue
-        out[st.entity_id] = (f"Text, {len(st.state)} Zeichen" if st.entity_id.startswith("input_text.") else st.state)
+        out[_kennung(st.entity_id)] = (f"Text, {len(st.state)} Zeichen" if st.entity_id.startswith("input_text.") else st.state)
     return dict(sorted(out.items()))
 
 
@@ -256,7 +265,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["wochenbericht"] = rt.woche.diagnose()
     data["wechselrichter"] = _wechselrichter(o, getattr(rt, "wr", None) if rt is not None else None)
     # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
-    data = _tief(data, lambda t: _ohne_ziel(sauber(_kennung(t) if _ENTITAET.fullmatch(t) else t)))
+    data = _tief(data, lambda t: _ohne_ziel(sauber(_kennungen(t))))
     data = async_redact_data(data, _SCHWAERZEN)
     data["versionen"] = {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
                          "home_assistant": HA_VERSION, "sprache": hass.config.language}

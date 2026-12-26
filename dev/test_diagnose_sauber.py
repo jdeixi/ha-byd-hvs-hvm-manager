@@ -6,6 +6,7 @@ Prüft die Bereinigung, die ``async_get_config_entry_diagnostics`` zum Schluss �
 Steuerung, wie ihn ``treiber.py`` merkt (``letzte`` → ``fehler`` → ``dienst``/``text``).
 """
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, ".")
 from custom_components.byd_hvs_manager import diagnostics as D  # noqa: E402
@@ -60,6 +61,18 @@ for eid, soll in (("sensor.byd_x01x234y5678901234_charge_total", "sensor.byd_<Ke
                                      "sensor.stecker1plus1pm_energy", "sensor.batterie1234_energie"))):
     check(f"Gewählter Zähler: „{soll}“", sauber(D._kennung(eid)) == soll, sauber(D._kennung(eid)))
 check("Gewählter Zähler: keiner", D._kennung(None) is None)
+# dieselbe Kennung mitten im Satz, wie sie der Fehler eines Dienstes nennt (erfundene Werte)
+for satz, soll in (("Value 99.0 for number.wr_a0b1c2d3e4f5_reserve is outside valid range 5 - 95",
+                    "Value 99.0 for number.wr_<Kennung>_reserve is outside valid range 5 - 95"),
+                   ("„sensor.symo_12345678_energy“, sensor.byd_soc", "„sensor.symo_<Nr>_energy“, sensor.byd_soc"),
+                   *((x, x) for x in ("Notstromreserve 5 → 12 % (z.b. 20261226)", "input_number.akku_ziel_ladestand: 80.0",
+                                      "2026-12-26T12:00:00.123456+01:00", "Fassung 2.0.0b22"))):
+    check(f"Satz: „{soll}“", D._kennungen(satz) == soll, D._kennungen(satz))
+# Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
+helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
+    SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),
+    SimpleNamespace(entity_id="input_text.akku_merker", state="abc")])))
+check("Helfer: Nummer im Namen ist weg", helfer == {"input_number.akku_<Kennung>_ziel": "80", "input_text.akku_merker": "Text, 3 Zeichen"}, repr(helfer))
 for eid in ("sensor.byd_tower_1_module_1", "input_number.akku_ladegrenze_einschalten", "sensor.smart_meter_wirkenergiebezug_2026",
             "sensor.byd_battery_voltage", "automation.akku_ausgleichshalten12", "0x0327005200000000"):
     check(f"„{eid}“ bleibt", sauber(eid) == eid, sauber(eid))

@@ -77,17 +77,82 @@ class Rollen(unittest.TestCase):
 
 @nur_neu
 class Dialog(unittest.TestCase):
-    """Gespeichert wird ein eigener Ladestand nur, wenn er von dem der Steuerung abweicht."""
+    """Gespeichert wird ein eigener Ladestand nur, wenn er von dem der Steuerung abweicht. Die alte Automation (oder was
+    beim Umzug gemerkt wurde) schlägt ihren nur vor, bis der Dialog in 2.0 das erste Mal gespeichert ist."""
 
-    def speichern(self, schritt: str, optionen: dict[str, Any], **felder: Any) -> dict[str, Any]:
+    FALL = (("vollladen", "vl_soc", "fronius_akku_vollladen.yaml"), ("ausgleich", "ag_soc", "fronius_akku_ausgleich.yaml"))
+
+    def _flow(self, optionen: dict[str, Any], alte: tuple[Any, ...], gemerkt: dict[str, Any] | None) -> Any:
         flow = CF.FroniusBatteryManagerOptionsFlow.__new__(CF.FroniusBatteryManagerOptionsFlow)
-        flow.hass = _hass()
-        flow._entry = SimpleNamespace(options=optionen, data={}, entry_id="x")  # noqa: SLF001
+        flow.hass = _hass(*alte, zustaende={BMS: "57", WR: "58"})
+        flow._entry = SimpleNamespace(options=optionen, data={CF.umzug.VORGABEN: gemerkt or {}}, entry_id="x")  # noqa: SLF001
         flow.async_create_entry = lambda **kw: kw
-        flow.async_show_form = lambda **kw: self.fail(kw.get("errors"))
-        stufe = {"vollladen": "vollladen_stufe", "ausgleich": "ausgleich_stufe"}[schritt]
+        return flow
+
+    def _schritt(self, flow: Any, schritt: str, eingabe: dict[str, Any] | None) -> Any:
         with mock.patch.dict(sys.modules, {m.__name__: m for m in (VT, AT)}):  # der Dialog holt sie erst, wenn er sie braucht
-            return asyncio.run(getattr(flow, f"async_step_{schritt}")({stufe: "aktiv", "entitaeten": felder}))["data"]
+            return asyncio.run(getattr(flow, f"async_step_{schritt}")(eingabe))
+
+    def speichern(self, schritt: str, optionen: dict[str, Any], *alte: Any, gemerkt: dict[str, Any] | None = None,
+                  **felder: Any) -> dict[str, Any]:
+        flow = self._flow(optionen, alte, gemerkt)
+        flow.async_show_form = lambda **kw: self.fail(kw.get("errors"))
+        return self._schritt(flow, schritt, {f"{schritt}_stufe": "aktiv", "entitaeten": felder})["data"]
+
+    def zeigt(self, schritt: str, optionen: dict[str, Any], *alte: Any, gemerkt: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Was beim Öffnen in den Feldern steht."""
+        flow = self._flow(optionen, alte, gemerkt)
+        flow.async_show_form = lambda **kw: None
+        with mock.patch.object(CF, f"_{schritt}_schema") as schema, mock.patch.object(CF.altbestand, f"alte_{schritt}", return_value=[]):
+            self._schritt(flow, schritt, None)
+        o, vorgaben = schema.call_args.args[:2]
+        eigen = {"vollladen": VT, "ausgleich": AT}[schritt].vorgabe_eigen
+        return {opt: o.get(opt, vorgaben.get(opt, eigen(opt, o) if opt.endswith("_soc") else None))
+                for opt in ("vl_soc", "ag_soc", "vl_kapazitaet") if opt.startswith(schritt[0]) or schritt == "ausgleich" and opt == "ag_soc"}
+
+    def test_oeffnen_und_speichern_dreht_nichts_um(self) -> None:
+        """Zweimal öffnen und speichern: Wer den Ladestand der Steuerung will, behält ihn, auch wenn die alte Automation
+        (oder das Gemerkte) einen anderen nennt."""
+        for schritt, opt, datei in self.FALL:
+            alt = _auto("automation.alt", datei, soc_entity=BMS)
+            for alte, gemerkt in (((alt,), None), ((), {schritt: {opt: BMS}})):
+                for start in ({opt: WR}, {}):  # b21 speicherte ihn beim Ausgleichs-Halten immer, beim Vollladen nie
+                    o = {**RESERVE, "st_soc": WR, f"{schritt}_stufe": "aktiv", **start}
+                    for _ in range(2):
+                        with self.subTest(schritt=schritt, gemerkt=bool(gemerkt), start=start):
+                            feld = self.zeigt(schritt, o, *alte, gemerkt=gemerkt)[opt]
+                            self.assertEqual(feld, WR)
+                            o = self.speichern(schritt, o, *alte, gemerkt=gemerkt, **{opt: feld})
+                            self.assertNotIn(opt, o)
+                with self.subTest("geleert", schritt=schritt, gemerkt=bool(gemerkt)):
+                    o = self.speichern(schritt, {**RESERVE, "st_soc": WR, opt: BMS}, *alte, gemerkt=gemerkt)
+                    self.assertEqual(self.zeigt(schritt, o, *alte, gemerkt=gemerkt)[opt], WR)
+
+    def test_vorschlag_beim_ersten_mal(self) -> None:
+        for schritt, opt, datei in self.FALL:
+            alt = _auto("automation.alt", datei, soc_entity=BMS)
+            with self.subTest(schritt):
+                o = {**RESERVE, "st_soc": WR}
+                self.assertEqual(self.zeigt(schritt, o, alt)[opt], BMS)
+                o = self.speichern(schritt, o, alt, **{opt: BMS})
+                self.assertEqual((o[opt], self.zeigt(schritt, o, alt)[opt]), (BMS, BMS))
+
+    def test_vor_der_steuerung_eingerichtet(self) -> None:
+        """Die Akku-Steuerung kommt erst danach und nimmt den Wechselrichter: Der Ladestand der alten Automation bleibt."""
+        for schritt, opt, datei in self.FALL:
+            alt = _auto("automation.alt", datei, soc_entity=BMS)
+            with self.subTest(schritt):
+                o = {**RESERVE}
+                for _ in range(2):  # auch wenn man den Dialog davor noch einmal speichert
+                    o = self.speichern(schritt, o, alt, **{opt: self.zeigt(schritt, o, alt)[opt]})
+                self.assertEqual(self.zeigt(schritt, {**o, "st_soc": WR}, alt)[opt], BMS)
+                self.assertNotIn(opt, self.speichern(schritt, {**RESERVE}, **{opt: BMS}))  # ohne alte Automation folgt er
+
+    def test_nicht_verfuegbare_alte_verdeckt_nichts(self) -> None:
+        """Die Blueprint-Datei fehlt, die alte Automation steht noch da: Der Dialog zeigt, was beim Umzug gemerkt wurde."""
+        alt = SimpleNamespace(entity_id="automation.alt", referenced_blueprint="jdeixi/fronius_akku_vollladen.yaml", raw_blueprint_inputs=None)
+        gemerkt = {"vollladen": {"vl_kapazitaet": 7.7, "vl_soc": EIGEN}}
+        self.assertEqual(self.zeigt("vollladen", {"st_soc": WR}, alt, gemerkt=gemerkt), {"vl_soc": EIGEN, "vl_kapazitaet": 7.7})
 
     def test_gleich_wird_nicht_gespeichert(self) -> None:
         for schritt, opt in (("vollladen", "vl_soc"), ("ausgleich", "ag_soc")):
@@ -107,23 +172,30 @@ class AlteAutomation(unittest.TestCase):
     def test_vorgabe_aus_der_alten(self) -> None:
         for datei in AB.VOLLLADEN_BLUEPRINTS:
             self.assertEqual(AB.vollladen_vorgaben(_hass(_auto("automation.x", datei, soc_entity=EIGEN)))["vl_soc"], EIGEN)
-            self.assertEqual(AB.vollladen_vorgaben(_hass(_auto("automation.x", datei, check_time="02:00:00"))),
-                             {"vl_soc": BMS, "vl_pruefzeit": "02:00:00"})
+            ohne = _auto("automation.x", datei, check_time="02:00:00")
+            self.assertEqual(AB.vollladen_vorgaben(_hass(ohne, zustaende={BMS: "57"})), {"vl_soc": BMS, "vl_pruefzeit": "02:00:00"})
+            self.assertEqual(AB.vollladen_vorgaben(_hass(ohne)), {"vl_pruefzeit": "02:00:00"})  # den Sensor gibt es hier nicht
         self.assertEqual(AB.vollladen_vorgaben(_hass()), {})
 
-    def urteil(self, optionen: dict[str, Any], **eingaben: Any) -> str:
+    def urteil(self, optionen: dict[str, Any], gemerkt: dict[str, Any] | None = None, /, **eingaben: Any) -> str:
         alt = _auto("automation.x", "fronius_akku_vollladen.yaml", **eingaben)
-        return AB._eingaben_urteil(_hass(alt), "vollladen", optionen, {}, alt)[0]  # noqa: SLF001
+        return AB._eingaben_urteil(_hass(alt, zustaende={BMS: "57"}), "vollladen", optionen, gemerkt or {}, alt)[0]  # noqa: SLF001
 
     def test_aufraeum_liste(self) -> None:
+        da = {"vollladen_stufe": "aktiv"}  # der Dialog wurde in 2.0 schon gespeichert
         # nichts geht verloren, wenn 2.0 ohnehin denselben Ladestand liest – der Dialog speichert ihn dann nie
-        self.assertEqual(self.urteil({}, soc_entity=BMS), AR.WEG)
-        self.assertEqual(self.urteil({}), AR.WEG)
-        self.assertEqual(self.urteil({"st_soc": WR}, soc_entity=WR), AR.WEG)
-        self.assertEqual(self.urteil({"st_soc": WR, "vl_soc": BMS}), AR.WEG)
-        # die alte liest das BMS, 2.0 noch den Wechselrichter: Speichern im Dialog übernimmt es
+        for o in ({"st_soc": WR}, {"st_soc": WR, **da}):
+            self.assertEqual(self.urteil(o, soc_entity=WR), AR.WEG)
+            self.assertEqual(self.urteil({**o, "vl_soc": BMS}), AR.WEG)
+            self.assertEqual(self.urteil({**o, "vl_soc": EIGEN}), AR.ANDERS)
+        self.assertEqual(self.urteil(da), AR.WEG)
+        # die alte liest das BMS, 2.0 den Wechselrichter: Beim ersten Speichern übernimmt der Dialog es, danach nicht mehr
         self.assertEqual(self.urteil({"st_soc": WR}), AR.SPEICHERN)
-        self.assertEqual(self.urteil({"st_soc": WR, "vl_soc": EIGEN}), AR.ANDERS)
+        self.assertEqual(self.urteil({"st_soc": WR, **da}), AR.ANDERS)
+        self.assertEqual(self.urteil({"st_soc": WR, **da}, {"vollladen": {"vl_soc": BMS}}), AR.ANDERS)
+        # die Steuerung ist noch nicht eingerichtet: erst speichern, dann bleibt er auch, wenn man dort einen anderen wählt
+        self.assertEqual(self.urteil({}, soc_entity=BMS), AR.SPEICHERN)
+        self.assertEqual(self.urteil({}, {"vollladen": {"vl_soc": BMS}}), AR.WEG)
 
 
 @nur_neu

@@ -761,9 +761,12 @@ def _vollladen_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema
     })
 
 
-def _soc_wie_steuerung(data: dict[str, Any], opt: str) -> None:
-    """Eigener Ladestand gleich dem der Steuerung: nicht speichern. So folgt er, wenn man dort einen anderen wählt."""
-    if data.get(opt) == str(data.get("st_soc") or STEUER_ROLLEN["st_soc"][1]).strip():
+def _soc_wie_steuerung(data: dict[str, Any], opt: str, genannt: bool) -> None:
+    """Eigener Ladestand gleich dem der Steuerung: nicht speichern. So folgt er, wenn man dort einen anderen wählt. Ist die
+    Steuerung noch nicht eingerichtet, bleibt er stehen, wenn ihn die alte Automation nennt oder er schon gespeichert war
+    (``genannt``): Sonst ginge er still verloren, sobald man dort einen anderen wählt."""
+    steuerung = str(data.get("st_soc") or "").strip()
+    if data.get(opt) == (steuerung or STEUER_ROLLEN["st_soc"][1]) and (steuerung or not genannt):
         data.pop(opt)
 
 
@@ -906,7 +909,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
 
     def _vorgaben(self, art: str) -> dict[str, Any]:
         """Vorgaben aus der alten Automation, sonst aus dem beim Umzug Gemerkten (Z-038)."""
-        return altbestand.vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art)
+        return altbestand.dialog_vorgaben(self.hass, self._entry.data.get(umzug.VORGABEN), art, dict(self._entry.options))
 
     def _kopf(self, opt: str, vorgabe: str = tuerme.LEISTUNG) -> dict[str, Any]:
         """Akku-Leistung oder -Spannung von byd_hvs als Vorgabe – nur, wenn der Sensor anders heißt (Z-163)."""
@@ -1307,7 +1310,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 errors["base"] = "vollladen_unvollstaendig"
             else:
                 data = {**o, **neu}
-                _soc_wie_steuerung(data, "vl_soc")
+                _soc_wie_steuerung(data, "vl_soc", "vl_soc" in o or "vl_soc" in vorgaben)
                 for opt in VOLLLADEN_ROLLEN:
                     if not data.get(opt):
                         data.pop(opt, None)
@@ -1620,7 +1623,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 errors["base"] = "ausgleich_unvollstaendig"
             else:
                 data = {**o, **neu}
-                _soc_wie_steuerung(data, "ag_soc")
+                _soc_wie_steuerung(data, "ag_soc", "ag_soc" in o or "ag_soc" in vorgaben)
                 for opt in (*AUSGLEICH_ROLLEN, *AUSGLEICH_ZEITEN):
                     if not data.get(opt):
                         data.pop(opt, None)

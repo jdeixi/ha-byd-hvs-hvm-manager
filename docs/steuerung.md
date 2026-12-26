@@ -492,14 +492,15 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Nicht belegt:** Wie viel mehr das bringt als ein festes Ziel, ist nur gerechnet. 15 mV und 3 Minuten stammen aus den
   Aufzeichnungen einer einzigen Anlage. Hinkt nur eine Zelle statt eines ganzen Moduls, findet die Suche nichts.
 - **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Das Ausgleichs-Halten muss denselben
-  Ladestand-Sensor benutzen wie die Akku-Steuerung. Trägst du im Dialog nichts anderes ein, ist das so. Sind es zwei
-  verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**.
+  Ladestand-Sensor benutzen wie die Akku-Steuerung. Ist das Feld „Ladestand (%)“ im Dialog leer oder steht dort derselbe
+  Sensor, ist das so. Sind es zwei verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**, sobald auch Laden &
+  Halten in 2.0 an ist. Läuft es noch als alte Automation aus 1.x, sieh dort selbst nach: Auch sie muss denselben benutzen.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht
   an: Ein Ziel über dem echten Stand könnte den Akku aus dem Netz laden. Kommt der Ladestand nur in ganzen Prozent, hält sie
   darum im Modell bis 1 % tiefer an.
-- **Lass das Abfrageintervall bei 30 s.** Kommen die Werte nur alle 10 Minuten, hält die Suche umso tiefer an, je mehr das Haus
+- **Lass das Abfrageintervall in 2.0 bei 30 s.** Kommen die Werte nur alle 10 Minuten, hält die Suche umso tiefer an, je mehr das Haus
   braucht: im Modell (12,8 kWh) bei 400 W um 1 bis 2 %, bei 1 kW um 1 bis 3 %, bei 2 kW um 2 bis 4 %, bei 3 kW um 3 bis 7 %.
   Darüber hält sie oft, ab etwa 4 kW immer erst an der unteren Grenze (65 %). Bei einem kleineren Akku ist das schon bei
   weniger Verbrauch so.

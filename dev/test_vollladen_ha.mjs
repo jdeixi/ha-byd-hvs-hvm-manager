@@ -179,7 +179,8 @@ async function benutzerBeendet() {
 }
 
 // Z-173: Die Steuerung von 2.0 lädt nach dem Ladestand des Wechselrichters bis 100 % und beendet; das BMS steht dann bei 97 %.
-// danach: was es nach 20 s zeigt
+// danach: was es nach 20 s zeigt. Die Steuerung meldet ihr eigenes Ende auch, gezählt werden nur die Meldungen des Vollladens
+const vomVollladen = async () => (await pushes()).filter((x) => x.title.startsWith("Akku – Vollladen"));
 async function zweiSensoren(danach) {
   await sensor(BMS, 97, "%");
   await nachbau({ soc: 97 });
@@ -191,9 +192,9 @@ async function zweiSensoren(danach) {
   const weg = await bis(async () => J(await helferWerte()) === ZURUECK, 200000);
   const t = Date.now();
   await sleep(20000);
-  const davor = (await pushes()).length;
+  const davor = (await vomVollladen()).length;
   await sensor(BMS, danach, "%");
-  const p = await bis(async () => { const x = await pushes(); return x.length ? x : null; }, 200000);
+  const p = await bis(async () => { const x = await vomVollladen(); return x.length ? x : null; }, 200000);
   await sleep(2000);
   return { weg: !!weg, davor, s: Math.round((Date.now() - t) / 1000), gemerkt: Number((await zustand(ZULETZT)).attributes.timestamp) > zuletzt,
     p: (p || []).map((x) => [x.title, x.message]) };

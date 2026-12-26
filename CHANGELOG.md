@@ -10,10 +10,12 @@ Neu:
 - **Neo 3 (0.5.6), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
 - **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog.** Steht in deiner Akku-Steuerung der Ladestand des Wechselrichters, trag
-  hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS. Trägst du nichts ein, gilt wie bisher der aus der
-  Akku-Steuerung.
+  hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS; bisher konnte „Der Akku ist voll“ dann etwas zu früh
+  kommen. Bleibt das Feld leer, gilt wie bisher der aus der Akku-Steuerung. Richtest du „Vollladen“ nach dem Umzug von 1.x zum
+  ersten Mal ein, steht dort schon der Ladestand deiner alten Automation.
 - **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Ist beim Ausgleichs-Halten „Ziel selbst suchen“ an und liest es einen
-  anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**.
+  anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an
+  ist.
 - **Karte Akku-Steuerung 0.62.0** aus 1.x v1.78.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
   Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. „Bei 100 % halten“ aus 1.x v1.78.0 kann 2.0
   noch nicht. Die Karte bietet es darum nicht an, solange 2.0 den Akku steuert.
@@ -30,8 +32,8 @@ Behoben:
   beobachtet. Jetzt steht „(nur beobachtet)“ oder „(2.0 beobachtet)“ dahinter. Auch der alte Wochenbericht von 1.x zählt sie nicht
   mehr als Eingriff.
 - **Diagnosedaten:** Heißen die Sensoren von byd_hvs mit der Seriennummer des Akkus, stand die Nummer als Teil ihrer IDs in der
-  Datei. Jetzt steht dort „<Kennung>“, ebenso bei IDs anderer Geräte mit einer langen Kennung im Namen. Zahlen mit vielen
-  Nachkommastellen und die Versionen bleiben lesbar.
+  Datei. Jetzt steht dort „<Kennung>“, ebenso bei IDs anderer Geräte mit einer langen Kennung im Namen, auch in Fehlertexten.
+  Zahlen mit vielen Nachkommastellen und die Versionen bleiben lesbar.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
 - **Vollladen** konnte „Beendet ohne 100 %“ melden, obwohl der Akku voll war: Der Wechselrichter zeigt die 100 % oft einige

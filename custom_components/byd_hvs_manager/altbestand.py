@@ -72,6 +72,11 @@ def _eingaben(ent: Any) -> dict[str, Any]:
     return dict(eingaben) if isinstance(eingaben, dict) else {}
 
 
+def _lesbar(ent: Any) -> bool:
+    """False: „nicht verfügbar“, etwa weil die Blueprint-Datei fehlt – dann nennt HA ihre Eingaben nicht."""
+    return getattr(ent, "raw_blueprint_inputs", None) is not None or getattr(ent, "_blueprint_inputs", None) is not None
+
+
 @callback
 def warn_automationen(hass: HomeAssistant) -> dict[str, list[tuple[str, dict[str, Any]]]]:
     """{Warnung: [(entity_id, Eingaben)]} aller geladenen Automationen aus den beiden Warn-Blueprints von 1.x.
@@ -553,8 +558,11 @@ def vollladen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
         elif isinstance(wert, (int, float)) and not isinstance(wert, bool):
             optionen[opt] = wert
     # Nennt die alte Automation keinen Ladestand, liest sie den des BMS (Vorgabe des Blueprints), auch wenn die Steuerung den
-    # des Wechselrichters nimmt
-    optionen.setdefault("vl_soc", STEUER_ROLLEN["st_soc"][1])
+    # des Wechselrichters nimmt. Heißt er hier anders, las sie nichts: Dann bleibt es bei dem der Steuerung. Sind ihre
+    # Eingaben nicht lesbar, bleibt alles leer: Sonst verdeckte der eine Wert, was beim Umzug gemerkt wurde (vorgaben)
+    if "vl_soc" not in optionen and hass.states.get(STEUER_ROLLEN["st_soc"][1]) is not None and any(
+            ent.entity_id == liste[0][0] and _lesbar(ent) for ent in hass.data["automation"].entities):
+        optionen["vl_soc"] = STEUER_ROLLEN["st_soc"][1]
     return optionen
 
 
@@ -1136,6 +1144,22 @@ def vorgaben(hass: HomeAssistant, gemerkt: Any, art: str) -> dict[str, Any]:
     return _ohne_stufen(alt) if isinstance(alt, dict) else {}
 
 
+def _schon_gespeichert(art: str, options: dict[str, Any]) -> bool:
+    """Der Dialog dieser Funktion wurde in 2.0 schon einmal gespeichert: Er legt ihre Stufe immer ab, auch „Aus“."""
+    return _AUFRAEUM[art][0] in options
+
+
+@callback
+def dialog_vorgaben(hass: HomeAssistant, gemerkt: Any, art: str, options: dict[str, Any]) -> dict[str, Any]:
+    """Wie ``vorgaben``, aber einen eigenen Ladestand (SOC_WIE_STEUERUNG) schlägt der Dialog nur vor, solange er noch nie
+    gespeichert wurde. Danach heißt „keiner gespeichert“: der der Steuerung. Sonst käme der alte bei jedem Öffnen wieder,
+    und wer nur eine Zahl ändert, stellte damit den Sensor um."""
+    alle = vorgaben(hass, gemerkt, art)
+    if not _schon_gespeichert(art, options):
+        return alle
+    return {k: v for k, v in alle.items() if k not in SOC_WIE_STEUERUNG}
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Aufräum-Liste (Z-038): alte Automationen und Blueprint-Dateien von 1.x, nur lesend. Urteil und Text: aufraeumen.py.
 # Die Zeilen „an“ müssen genau die sein, die die Sperre im Betrieb (alte_…) sieht – sonst „nicht prüfbar“.
@@ -1249,13 +1273,13 @@ def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gem
     Gemerktes → Vorgabe. Also je Wert der alten Automation: steht er schon so in den Optionen oder (ohne Option) im
     Gemerkten, geht nichts verloren; fehlt er nur, zeigt ihn der Dialog und Speichern übernimmt ihn; steht in den Optionen
     etwas anderes, übernimmt Speichern nichts. Die Warnungen lesen alte Automationen im Dialog nie (nur der Umzug).
+    Eigener Ladestand (SOC_WIE_STEUERUNG): Ist der Dialog schon einmal gespeichert, zählt ohne Option der der Steuerung.
     Eingaben ohne Feld im Dialog der Funktion (Rollen anderer Dialoge, z. B. die Notstromreserve im Zeitplan) zählen
     als Entität: Steht sie in 2.0 nirgends (Optionen, Gemerktes, Vorgaben), heißt es „selbst prüfen“ (FREMD). Aktionen
     und Zahlen ohne Feld vergleicht das nicht. Gibt (Urteil, fremde Entitäten) zurück."""
     from . import aufraeumen as AR  # noqa: PLC0415
 
-    if not getattr(ent, "referenced_blueprint", None) or (getattr(ent, "raw_blueprint_inputs", None) is None
-                                                        and getattr(ent, "_blueprint_inputs", None) is None):
+    if not getattr(ent, "referenced_blueprint", None) or not _lesbar(ent):
         return AR.UNLESBAR, ()  # „nicht verfügbar“ (Blueprint-Datei weg) – der Dialog findet ihre Eingaben nicht
     warnung = art in ("zell", "frueh")
     if warnung:
@@ -1269,7 +1293,9 @@ def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gem
     for k, v in jetzt.items():
         if k in options:
             anders = anders or not _gleich(options[k], v)
-        elif k in SOC_WIE_STEUERUNG and _gleich(v, options.get("st_soc") or STEUER_ROLLEN["st_soc"][1]):
+        elif k in SOC_WIE_STEUERUNG and _schon_gespeichert(art, options):  # keiner gespeichert = der der Steuerung
+            anders = anders or not _gleich(v, options.get("st_soc") or STEUER_ROLLEN["st_soc"][1])
+        elif k in SOC_WIE_STEUERUNG and _gleich(v, options.get("st_soc")):
             continue  # leer heißt dasselbe, der Dialog speichert es nicht
         elif k not in merk or not _gleich(merk[k], v):
             fehlt = True

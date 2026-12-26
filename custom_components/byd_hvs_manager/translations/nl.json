@@ -801,7 +801,7 @@
               "ag_zelle_min": "Leeg = die van de ontlaadrem (anders het kerncijfer “Laagste celspanning”).",
               "ag_zelle_max": "Leeg = die van de laadrem (anders het kerncijfer “Hoogste celspanning”).",
               "ag_spreizung": "Leeg = het kerncijfer “Celspreiding”.",
-              "ag_soc": "Leeg = die uit de batterijbesturing. Het moet dezelfde zijn, anders kan de doorgang afbreken, kort van het net laden of het venster nooit controleren.",
+              "ag_soc": "Leeg = die uit de batterijbesturing. Het moet dezelfde zijn, anders kan de doorgang afbreken, kort uit het net laden of het venster nooit controleren.",
               "ag_reserve": "Wordt alleen gelezen. Leeg = die van Laden & vasthouden.",
               "ag_stufe": "Hier schakel je in het dagelijks gebruik: Uit / Observeren / Actief. Leeg = de helper die de kaart aanmaakt.",
               "ag_merker": "Intern geheugen: onthoudt de doorgang en het vorige doel. Leeg = de helper die de kaart aanmaakt.",
@@ -1176,7 +1176,7 @@
     },
     "ausgleich_sensor": {
       "title": "Vasthouden voor balanceren: twee verschillende laadtoestandsensoren",
-      "description": "“Doel zelf zoeken” staat aan. Vasthouden voor balanceren leest echter een andere laadtoestand ({ausgleich_soc}) dan de batterijbesturing ({steuer_soc}). Geven die twee iets anders aan, dan kan het gevonden doel boven de laadtoestand van de batterijbesturing liggen: de batterij laadt dan kort van het net en de doorgang breekt af.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Vasthouden voor balanceren** openen en het veld “Laadtoestand (%)” leegmaken. Dan geldt de sensor uit de batterijbesturing.\n\nDeze melding verdwijnt vanzelf."
+      "description": "“Doel zelf zoeken” staat aan. Vasthouden voor balanceren leest echter een andere laadtoestand ({ausgleich_soc}) dan de batterijbesturing ({steuer_soc}). Geven die twee iets anders aan, dan kan het gevonden doel boven de laadtoestand van de batterijbesturing liggen: de batterij laadt dan kort uit het net en de doorgang breekt af.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Vasthouden voor balanceren** openen en het veld “Laadtoestand (%)” leegmaken. Dan geldt de sensor uit de batterijbesturing.\n\nDeze melding verdwijnt vanzelf."
     },
     "knoepfe_doppelt": {
       "title": "Oude automatisering “Battery – buttons in notifications” staat nog aan",
