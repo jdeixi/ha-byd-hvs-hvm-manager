@@ -124,7 +124,14 @@ export async function teil2(H) {
   check("noch keine Speicher-Datei", !fs.existsSync(DATEI));
 
   check("Menüpunkt da", (await menue()).includes(H.dialog));
-  await H.dialogPruefen({ dialog: (eingabe) => dialog(H.dialog, eingabe), check });
+  await H.dialogPruefen({ dialog: (eingabe) => dialog(H.dialog, eingabe), check,
+    mitWerten: async (werte, tun) => { // Dialog nach einer Lese-Probe mit anderen Werten am Nachbau
+      await setzen({ werte });
+      check("Probe mit anderen Werten", !!(await neueProbe()));
+      await tun();
+      await dienst(H.nb, "zuruecksetzen");
+      check("Probe mit den alten Werten", !!(await neueProbe()));
+    } });
   r = await dialog(H.dialog, H.optionen);
   check("Dialog gespeichert", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
   const knoepfe = async () => ({ t1: await id("geraetetest_start"), t2: await id("geraetetest_teil2"),
@@ -388,6 +395,7 @@ export async function teil2(H) {
     lb.some((z) => /startet/.test(z)) && lb.some((z) => new RegExp(`/${H.schritte.length} „`).test(z)) &&
     lb.some((z) => z === "fertig"),
     J(lb.filter((z) => /„|fertig|startet/.test(z))).slice(0, 1500));
+  H.logbuch?.(lb, check);
 
   // ---- 8) Neustart, Adresse ----
   const vorher = J(sp);

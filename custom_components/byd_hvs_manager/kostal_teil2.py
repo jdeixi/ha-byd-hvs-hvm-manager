@@ -10,7 +10,8 @@ ohne Sonne und mit mindestens ``LAST_MIN_W`` Verbrauch. „Offen“ = 1038/1040 
 4. ``loslassen``: nichts schreiben → **A3**: Wann regelt er wieder selbst?
 5. ``grenze_nach_halt``: 1040 = 500 → **A4**: Wirkt die Grenze, oder wacht der alte Sollwert 0 wieder auf?
 6. ``netzladen_1500``, 7. ``netzladen_3000``: nur mit eigenem Häkchen
-8. ``entladen``: 1034 = +500, danach 9. ``rueckgabe``: nichts schreiben, bis er wieder selbst regelt
+8. ``entladen``: 1034 = +500, danach 9. ``rueckgabe``: nichts schreiben, bis er wieder selbst regelt; läuft der Akku am
+   Ende gerade erst wieder an, bis zu ``LAENGER_S`` länger (ebenso bei 4)
 10. ``entladen_sperren``: 1040 = 0, danach 11. ``freigeben``: einmal offen – die Gegenprobe für 10
 
 Geurteilt wird wie in Teil 1 aus 582 (minus = laden, plus = entladen). Ein Schritt läuft nur, wenn der davor den Akku
@@ -68,6 +69,7 @@ WARTEZEIT_MIN_S = 60  # darunter sind „sofort weg“ und „nach der Wartezeit
 SCHRITT_MIN_S = 60  # darunter liegen keine drei Messungen in der zweiten Hälfte
 SOFORT_S = 45  # A1: bis hier heißt „sofort weg“, höchstens aber bis zu einem Drittel der Wartezeit
 ENDE_S = 50  # die letzten Sekunden eines Schritts, der eine Wartezeit abwartet
+LAENGER_S = 120  # so viel länger wartet ein solcher Schritt, wenn der Akku an seinem Ende gerade erst wieder anläuft
 WERTUNG_MIN = 3  # so viele Messungen braucht ein Urteil
 WECHSEL_MESSUNGEN = KG.WECHSEL_MESSUNGEN
 GEMESSEN = "gemessen"  # ``ergebnis``, wenn der Schritt etwas gemessen hat, das kein „folgt“ ist (Befund, Rückfall)
@@ -106,9 +108,9 @@ TEXTE: dict[str, tuple[str, str]] = {
     NICHTS_WIRKT: ("die Grenze wirkt nicht", "the limit has no effect"),
     # Gründe, ab hier immer „was war: was zu tun ist“. Vorbedingungen (was hier fehlt, steht in Teil 1):
     "unter_minimum_10": ("der Ladestand liegt nicht mindestens 10 Punkte über dem Mindest-Ladestand (1042): den Akku erst "
-                         "weiter laden",
+                         "weiter laden, oder den Mindest-Ladestand im Web-Portal für den Test tiefer stellen",
                          "the state of charge is not at least 10 points above the minimum state of charge (1042): charge "
-                         "the battery further first"),
+                         "the battery further first, or lower the minimum state of charge in the web portal for the test"),
     "netzladen_noetig": ("Teil 2 braucht das Häkchen „Netzladen ist bei mir erlaubt“: im Dialog „Kostal-Gerätetest“ "
                          "setzen, wenn es bei dir erlaubt ist",
                          "part 2 needs the checkbox “Grid charging is allowed for me”: tick it in the “Kostal device test” "
@@ -145,14 +147,14 @@ TEXTE: dict[str, tuple[str, str]] = {
     "lud_nicht": ("der Akku lud vorher nicht wie befohlen: beim Schritt „Netzladen 500 W“ nachsehen und Teil 2 wiederholen",
                   "the battery was not charging as commanded before: look at the step “Grid charging 500 W” and repeat part "
                   "2"),
-    "unter_grenze": ("der Akku entlud vorher nicht von selbst mit mindestens 650 W: Teil 2 mit mindestens 1 kW Verbrauch "
-                     "wiederholen",
-                     "the battery was not discharging on its own with at least 650 W before: repeat part 2 with at least 1 "
-                     "kW of consumption"),
-    "entlud_nicht": ("der Akku entlud vorher nicht von selbst mit mindestens 650 W: Teil 2 mit mindestens 1 kW Verbrauch "
-                     "wiederholen",
-                     "the battery was not discharging on its own with at least 650 W before: repeat part 2 with at least 1 "
-                     "kW of consumption"),
+    "unter_grenze": ("der Akku entlud vorher nicht lange genug von selbst mit mindestens 650 W: beim Schritt „Nach dem "
+                     "Halten loslassen“ nachsehen und Teil 2 wiederholen",
+                     "the battery had not been discharging on its own with at least 650 W for long enough: look at the "
+                     "step “Let go after holding” and repeat part 2"),
+    "entlud_nicht": ("der Akku entlud vorher nicht lange genug von selbst mit mindestens 650 W: beim Schritt „Rückgabe "
+                     "nach dem Entladen“ nachsehen und Teil 2 wiederholen",
+                     "the battery had not been discharging on its own with at least 650 W for long enough: look at the "
+                     "step “Handing back after discharging” and repeat part 2"),
     "akku_begrenzt": ("der Akku lud, aber mit weniger als befohlen, vielleicht begrenzt er selbst: Teil 2 mit wärmerem Akku "
                       "oder bei 30 bis 60 % Ladestand wiederholen",
                       "the battery was charging, but with less than commanded, maybe it is limiting itself: repeat part 2 "
@@ -268,7 +270,9 @@ def vorbedingungen(gruende: list[str], *, netzladen: bool, ui: str | None, soc: 
         aus.append("wartezeit_zu_kurz")
     if schritt_s is not None and schritt_s < SCHRITT_MIN_S:
         aus.append("schritt_zu_kurz")
-    if soc is None or min_soc is None:
+    if KG.minimum_zu_hoch(min_soc, START_ABSTAND):  # dann hilft kein Laden, und Teil 1 nennt vielleicht noch das
+        aus = [*(g for g in aus if g not in ("ladestand", "unter_minimum", "minimum_zu_hoch")), "minimum_zu_hoch"]
+    elif soc is None or min_soc is None:
         if not gruende:  # sonst nennt Teil 1 den Grund schon (nicht lesbar, keine Verbindung)
             aus.append("unter_minimum_10")
     elif soc < min_soc + START_ABSTAND:
@@ -469,6 +473,15 @@ class Ablauf:
         if (h := self._hindernis(name)) is not None:
             return Schritt(name, {}, 0.0, ergebnis=h[0], grund=h[1])
         return self._plan(name)
+
+    def laenger(self, s: Schritt, messungen: Messungen) -> float:
+        """So viele Sekunden soll ``s`` nach seiner Zeit noch weitermessen (0 = nicht nötig): Der letzte Befehl gilt nicht
+        mehr, aber der Akku regelt noch nicht lange genug selbst. Geurteilt wird danach wie sonst."""
+        letzte = [w for _t, w in messungen if w is not None][-1:]
+        if not s.bis_regelt or not letzte or regelt_seit(messungen) is not None:
+            return 0.0
+        laeuft_an = letzte[0] > LAEDT_W if s.name == LOSLASSEN else not _nah(letzte[0])
+        return float(LAENGER_S) if s.name in (LOSLASSEN, RUECKGABE) and laeuft_an else 0.0
 
     # ---- 1034 mitlesen: ein anderes Programm, ein alter Sollwert
 

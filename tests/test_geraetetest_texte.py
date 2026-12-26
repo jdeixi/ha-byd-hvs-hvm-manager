@@ -177,12 +177,13 @@ class Dialog(unittest.TestCase):
                     self.assertIn(satz.format(KG.WIDERLEGT_S), self.texte(datei)[schritt]["data_description"][feld])
 
     def test_hoechstdauer(self):
-        """Mit den Vorgaben, alle Schritte bis zum Schluss: beim Kostal samt dem Warten nach dem letzten Schritt, beim SMA
-        samt „Automatik offen“ nach jedem Schritt, in dem er nicht von selbst zurückfiel."""
+        """Mit den Vorgaben, alle Schritte bis zum Schluss: beim Kostal samt dem Warten nach dem letzten Schritt und dem
+        längeren Warten nach dem Loslassen und der Rückgabe, beim SMA samt „Automatik offen“ nach jedem Schritt, in dem er nicht von selbst zurückfiel."""
         k = K2.Ablauf({"lade_max_w": 5000.0, "entlade_max_w": 5000.0, "min_soc": 10.0}, 1500.0,
                       schritt_s=KG.SCHRITT_S, wartezeit_s=180, hoch=True)
         s = S2.Ablauf(1500.0, schritt_s=SG.SCHRITT_S, rueckfall_s=SG.RUECKFALL_S, hoch=True, entladen=True)
         kostal_s = KG.VORLAUF_S + sum(k._plan(n).dauer_s for n in K2.SCHRITTE) + 180 + KG.NACHLAUF_S
+        kostal_s += 2 * K2.LAENGER_S
         sma_s = SG.VORLAUF_S + sum(x.dauer_s + x.still_s + (S2.DANACH_S if x.still_s else 0)
                                    for x in map(s._plan, S2.SCHRITTE))
         for datei, vorlage in (("strings.json", r"Part 2.*at most about (\d+) minutes"),

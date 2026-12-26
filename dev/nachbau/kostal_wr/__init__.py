@@ -36,7 +36,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                      "zeigt_sollwert", "wacht_auf", "nach_rueckfall_taub", "null_ist_frei"):
             if name in call.data:
                 setattr(nb, name, bool(call.data[name]))
-        for name in ("wartezeit_s", "sofort_s", "laden_hoechstens_w"):
+        for name in ("wartezeit_s", "sofort_s", "laden_hoechstens_w", "pause_s"):
             if name in call.data:
                 setattr(nb, name, float(call.data[name]))
         if "sollwert_nach_sperre" in call.data:

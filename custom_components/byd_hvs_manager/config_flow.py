@@ -1033,17 +1033,30 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                                      mode=NumberSelectorMode.BOX)),
         })
         return self.async_show_form(step_id="kostal_geraetetest", data_schema=schema, errors=errors,
-                                    description_placeholders={"soc_min": self._kostal_soc_min()})
+                                    description_placeholders=self._kostal_ladestand())
 
-    def _kostal_soc_min(self) -> str:
-        """Ladestand, den Teil 2 braucht: Mindest-Ladestand (1042) aus der letzten Lese-Probe + 10."""
+    def _kostal_ladestand(self) -> dict[str, str]:
+        """Ladestand, den Teil 2 braucht: Mindest-Ladestand (1042) aus der letzten Lese-Probe + 10, mit der Rechnung. Lässt
+        der Mindest-Ladestand keinen Platz mehr bis zum höchsten Ladestand beim Start, steht dabei, was dann hilft."""
+        sp, abstand = sprache(self.hass.config.language), _K2.START_ABSTAND
         wr = getattr(getattr(self._entry, "runtime_data", None), "wr", None)
+        min_soc = None  # leer auch, solange die Wortfolge nicht bestätigt ist
         if wr is not None and wr.probe and wr.ist(WR_TYP_KOSTAL):
-            min_soc = wr.art.sensoren(wr.probe["werte"]).get("min_soc")  # leer, solange die Wortfolge nicht bestätigt ist
-            if min_soc is not None:
-                return f"{min_soc + _K2.START_ABSTAND:g}"
-        return sprachen.satz(("Mindest-Ladestand + {abstand}", "minimum state of charge + {abstand}"), __name__,
-                             sprache(self.hass.config.language)).format(abstand=_K2.START_ABSTAND)
+            min_soc = wr.art.sensoren(wr.probe["werte"]).get("min_soc")
+        if min_soc is None:
+            return {"soc_min": sprachen.satz(("**Mindest-Ladestand + {abstand} %**",
+                                              "**minimum state of charge + {abstand} %**"), __name__, sp).format(
+                                                  abstand=abstand), "soc_hinweis": ""}
+        eng = min_soc + abstand >= _KG.SOC_START[1]
+        return {
+            "soc_min": sprachen.satz(("**{noetig} %** (Mindest-Ladestand {minimum} % + {abstand})",
+                                      "**{noetig} %** (minimum state of charge {minimum} % + {abstand})"), __name__,
+                                     sp).format(noetig=f"{min_soc + abstand:g}", minimum=f"{min_soc:g}", abstand=abstand),
+            "soc_hinweis": " " + sprachen.satz(
+                ("**Dein Mindest-Ladestand ist für Teil 2 zu hoch:** Stell ihn für den Test im Web-Portal tiefer und "
+                 "starte die Lese-Probe noch einmal. Nach dem Test stellst du ihn wieder zurück.",
+                 "**Your minimum state of charge is too high for part 2:** lower it in the web portal for the test and "
+                 "start the read probe again. Set it back after the test."), __name__, sp) if eng else ""}
 
     async def async_step_sma_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """SMA-Gerätetest (Stufe 4 des Testplans): erlauben, bestätigen, Netzladen, Entladen ins Netz, Rückfallzeit, Dauer je

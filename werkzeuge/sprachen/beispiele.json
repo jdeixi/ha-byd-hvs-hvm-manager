@@ -103,7 +103,8 @@
   "schritt_s": "120",
   "sensoren": "- Balancing Status Turm 1",
   "soc": "62",
-  "soc_min": "15",
+  "soc_hinweis": "",
+  "soc_min": "**15 %** (Mindest-Ladestand 5 % + 10)",
   "soll": "Laden aus Netz",
   "spreizung": "120",
   "stand": "80",
@@ -302,6 +303,11 @@
   },
   "karte:pv-energiefluss-card:sun_own": {
    "p": "100"
+  },
+  "python:config_flow:**{noetig} %** (minimum state of charge {minimum} % + {abstand})": {
+   "noetig": "15",
+   "minimum": "5",
+   "abstand": "10"
   },
   "python:vollladen_kern:{n} days": {
    "n": "3"
@@ -707,7 +713,7 @@
   "python:laden_halten_kern: (“Hold until” limited to {tage} days.)": {
    "tage": "7"
   },
-  "python:config_flow:minimum state of charge + {abstand}": {
+  "python:config_flow:**minimum state of charge + {abstand} %**": {
    "abstand": "10"
   },
   "python:geraetetest:Result not saved: {fehlt}": {

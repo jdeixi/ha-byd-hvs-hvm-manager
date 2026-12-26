@@ -3,9 +3,11 @@
 //   HA_CONTAINER=… HA_TEST_URL=… node dev/test_kostal_teil2_ha.mjs <Ordner>
 // Neuer Ordner je Lauf (der Test löscht am Ende den Eintrag). Was er der Reihe nach prüft, steht in dev/teil2_ha.mjs. Hier
 // steht, was beim Kostal gilt: elf Schritte, nur 1034/1038/1040, laden höchstens 3000 W, entladen höchstens 500 W, am Ende
-// beide Grenzen wieder offen. Nur Testdaten.
+// beide Grenzen wieder offen. Mit „pause“ hinter dem Ordner steht der Akku nach dem Rückfall aus „Entladen“ erst 75 s still,
+// dann wartet der Schritt „Rückgabe“ länger als sonst. Nur Testdaten.
 import { J, folge, teil2 } from "./teil2_ha.mjs";
 
+const PAUSE = process.argv.includes("pause");
 const SOLL = 1034, LADEN = 1038, ENTLADEN = 1040, OFFEN = 5000;
 const optionen = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 60, kt_netzladen: true, kt_schritt: 60,
   kt_ui: "V01.30.00", kt_hoch: true };
@@ -13,7 +15,7 @@ const optionen = { kt_erlaubt: true, kt_bestaetigt: true, kt_wartezeit: 60, kt_n
 await teil2({
   typ: "kostal", name: "Kostal", nb: "kostal_wr", port: 6502, geraet: 71, dialog: "kostal_geraetetest", optionen,
   netzladen: "kt_netzladen", schrittdauer: "kt_schritt",
-  nachbau: { wartezeit_s: 60 },
+  nachbau: { wartezeit_s: 60, ...(PAUSE && { pause_s: 75 }) },
   last: (w) => ({ werte: { 582: ["s16", w] } }),
   rueckweg: [[SOLL, 0], [LADEN, OFFEN], [ENTLADEN, OFFEN]],
   zuKurz: [["30 s je Schritt", { kt_schritt: 30 }, /mindestens 60 s je Schritt/],
@@ -21,15 +23,22 @@ await teil2({
   neueFelder: ["wr_anlage", "kt_ui", "kt_hoch"], altAbgelehnt: /UI/,
   ablehnungen: [
     ["Ladestand 57 % bei Mindest-Ladestand 50 %", { 1042: ["f32", 50] }, /10 Punkte/],
+    ["Mindest-Ladestand 72 %", { 1042: ["f32", 72] }, /zu hoch: im Web-Portal tiefer stellen/],
     ["1080 = 0", { 1080: ["u16", 0] }, /Extern über Protokoll \(Modbus TCP\)/],
   ],
-  async dialogPruefen({ dialog, check }) {
+  async dialogPruefen({ dialog, check, mitWerten }) {
     const f = await dialog();
     const feld = (k) => (f.data_schema || []).find((x) => x.name === k);
     check("Dialog: „Netzladen mit 1500 und 3000 W“ ab Werk aus, Feld für die UI-Version da",
       feld("kt_hoch")?.default === false && !!feld("kt_ui"), J((f.data_schema || []).map((x) => x.name)));
-    check("Dialog nennt den nötigen Ladestand für Teil 2 (5 % + 10)",
-      String(f.description_placeholders?.soc_min).startsWith("15"), J(f.description_placeholders));
+    const P = (x) => x.description_placeholders || {};
+    check("Dialog nennt den nötigen Ladestand für Teil 2 samt Rechnung (5 % + 10)",
+      P(f).soc_min === "**15 %** (Mindest-Ladestand 5 % + 10)" && P(f).soc_hinweis === "", J(P(f)));
+    await mitWerten({ 1042: ["f32", 72] }, async () => {
+      const g = P(await dialog());
+      check("Mindest-Ladestand 72 %: Der Dialog sagt, dass er zu hoch ist und was hilft",
+        g.soc_min === "**82 %** (Mindest-Ladestand 72 % + 10)" && /für Teil 2 zu hoch:\*\* Stell ihn/.test(g.soc_hinweis), J(g));
+    });
     const { kt_ui: _ui, ...ohne } = optionen;
     for (const [was, eingabe] of [["ohne UI-Version", ohne], ["UI-Version ohne Ziffer", { ...optionen, kt_ui: "neu" }],
       ["UI-Version nur aus Leerzeichen", { ...optionen, kt_ui: "  " }]]) {
@@ -69,8 +78,13 @@ await teil2({
       J(["A1", "A2", "A3", "A4"].map((k) => bf[k]?.code)) === J(["lebt_weiter", "steht", "regelt_selbst", "grenze_wirkt"]),
       J(bf));
     const z = sp.rueckfall?.entladen;
-    check("Speicher: Rückfall mit gemessener Zeit (60 s Wartezeit, Raster 10 s), Werte für „offen“",
-      z?.urteil === "faellt_zurueck" && z.zeit_s >= 55 && z.zeit_s <= 95 &&
+    const [von, bis] = PAUSE ? [125, 170] : [55, 95];
+    check(`Speicher: Rückfall mit gemessener Zeit (60 s Wartezeit${PAUSE ? " und 75 s Pause" : ""}, Raster 10 s), Werte für „offen“`,
+      z?.urteil === "faellt_zurueck" && z.zeit_s >= von && z.zeit_s <= bis &&
       sp.offen?.laden_w === OFFEN && sp.offen?.entladen_w === OFFEN, J([z, sp.offen]));
+  },
+  logbuch(lb, check) {
+    const n = lb.filter((z) => /entlädt noch nicht lange genug von selbst: höchstens 120 s länger warten/.test(z)).length;
+    check(PAUSE ? "Logbuch: Die Rückgabe wartete einmal länger" : "Logbuch: kein Schritt wartete länger", n === (PAUSE ? 1 : 0), n);
   },
 });

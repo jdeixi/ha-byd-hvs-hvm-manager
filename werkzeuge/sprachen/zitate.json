@@ -17,6 +17,7 @@
   "Aktiv": "dialog:selector/stufe/options/aktiv",
   "Alles zurücksetzen": "dialog:entity/button/zuruecksetzen/name",
   "Allgemein": "dialog:options/step/allgemein/title",
+  "Dein Mindest-Ladestand ist für Teil 2 zu hoch": "frei",
   "Ein": "ha:Ein (Zustand)",
   "Andere Wechselrichter": {
    "quelle": "dialog:options/step/reserve/description",
@@ -157,6 +158,7 @@
   "Löschen": "ha:Löschen",
   "manual": "wert",
   "Meldung an": "dialog:options/step/steuerung/data/steuerung_ziel",
+  "Mindest-Ladestand + {abstand} %": "frei",
   "Mit allen Häkchen darf 2.0": "frei",
   "Modbus / SunSpec (TCP)": {
    "fest": "Modbus / SunSpec (TCP)"
@@ -164,6 +166,7 @@
   "Modbus-Speicherreserve": {
    "fest": "Modbus storage reserve"
   },
+  "Nach dem Halten loslassen": "python:kostal_teil2:Let go after holding",
   "Netzladen 500 W": "python:kostal_geraetetest:Grid charging 500 W",
   "Netzladen ist bei mir erlaubt": "dialog:options/step/kostal_geraetetest/data/kt_netzladen",
   "Netzladen nach Strompreis": "dialog:options/step/preisladen/title",
@@ -199,6 +202,7 @@
   "Reparaturen": "ha:Reparaturen",
   "Reserve nachführen": "dialog:options/step/reserve/title",
   "Ressourcen": "ha:Ressourcen",
+  "Rückgabe nach dem Entladen": "python:kostal_teil2:Handing back after discharging",
   "Sanftes Netzladen": "dialog:options/step/netzladen_sanft/title",
   "Skript aus 1.x": "dialog:selector/bmslog_quelle/options/skript",
   "SMA Speicher-Steuermodus": "dialog:entity/select/sma_steuermodus_frei/name",

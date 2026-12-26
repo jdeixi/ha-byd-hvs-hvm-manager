@@ -180,6 +180,11 @@ class Feste(unittest.TestCase):
         for fehlt in ({"soc": None}, {"min_soc": None}, {"soc": None, "min_soc": None}):
             self.assertEqual(vb(**fehlt), ["unter_minimum_10"], fehlt)
             self.assertEqual(vb(["nicht_lesbar"], **fehlt), ["nicht_lesbar"], fehlt)  # Teil 1 nennt den Grund schon
+        self.assertEqual(vb(soc=80, min_soc=70.0), [])
+        self.assertEqual(vb(soc=79, min_soc=70.0), ["unter_minimum_10"])
+        for gruende in ([], ["ladestand"], ["unter_minimum"], ["minimum_zu_hoch"]):  # Laden hilft dann nicht (Z-164)
+            self.assertEqual(vb(["aktiv", *gruende], soc=79, min_soc=71.0), ["aktiv", "minimum_zu_hoch"], gruende)
+        self.assertEqual(vb(["nicht_lesbar"], soc=None, min_soc=71.0), ["nicht_lesbar", "minimum_zu_hoch"])
         self.assertEqual(vb(wartezeit_s=59), ["wartezeit_zu_kurz"])  # darunter sind „sofort“ und „abgelaufen“ eins
         self.assertEqual(vb(wartezeit_s=0), ["wartezeit_zu_kurz"])
         self.assertEqual(vb(schritt_s=59), ["schritt_zu_kurz"])  # darunter keine drei Messungen in der zweiten Hälfte
@@ -725,6 +730,35 @@ class Rueckgabe(unittest.TestCase):
             ab = fahren(mess={"rueckgabe": m})
             d = TE.uebernehmen(gut, RAHMEN, T2.ergebnisse(protokoll(ab), dict(VORHER)), JETZT)
             self.assertEqual(TE.rueckfall_urteil(d, RAHMEN, "entladen"), "faellt_zurueck", w)
+
+    def test_laenger_wenn_er_gerade_anlaeuft(self):
+        """Nach dem Rückfall stand der Akku noch still oder lief erst an: Statt „unklar“ misst der Schritt etwas länger.
+        Der Maßstab bleibt: drei Messungen hintereinander ab 650 W (Z-171)."""
+        def laenger(messungen, name="rueckgabe", **mess):
+            ab = fahren(name, mess=mess)
+            return ab.laenger(ab.schritt(name), messungen)
+        for ende in ((1500,), (900, 1500), (0,), (0, 0, 900), (320,), (-700,), (449,), (551,)):
+            m = [*flach(498, LANG)[:-len(ende)], *((LANG - 10.0 * n, float(w)) for n, w in zip((3, 2, 1)[-len(ende):], ende))]
+            self.assertEqual(laenger(m), T2.LAENGER_S, ende)
+        self.assertEqual(laenger(flach(498, LANG)), 0)  # hält den Befehl noch: ein Ergebnis
+        self.assertEqual(laenger(stufen((190, 498), (220, 1500))), 0)  # regelt schon
+        self.assertEqual(laenger([*flach(498, LANG)[:-1], (LANG - 10.0, None)]), 0)  # das Letzte, was er las, waren 498 W
+        self.assertEqual(laenger([(0.0, None)]), 0)
+        self.assertEqual(laenger(flach(0, LANG), entladen=flach(1500)), 0)  # wo kein Befehl galt, gibt es keinen Rückfall
+        anlauf = [*stufen((190, 498), (LANG - 20, 0), (LANG, 900)), *((LANG + 10.0 * n, 1500.0) for n in range(1))]
+        self.assertEqual(self.urteil(anlauf), ("faellt_zurueck", "faellt_zurueck", int(LANG) - 20))
+
+    def test_laenger_nur_nach_dem_loslassen_und_der_rueckgabe(self):
+        def laenger(name, messungen, **kw):
+            ab = fahren(name, **kw)
+            return ab.laenger(ab.schritt(name), messungen)
+        lief_an = [*flach(0, LANG)[:-1], (LANG - 10.0, 1500.0)]
+        self.assertEqual(laenger("loslassen", lief_an), T2.LAENGER_S)
+        self.assertEqual(laenger("loslassen", flach(0, LANG)), 0)  # steht noch: hält den Befehl, ein Ergebnis
+        self.assertEqual(laenger("loslassen", lief_an, mess={"halt": flach(1500)}), 0)  # regelte schon beim Halten
+        for name in T2.SCHRITTE:
+            if name not in ("loslassen", "rueckgabe"):
+                self.assertEqual(laenger(name, lief_an), 0, name)
 
     def test_nur_wenn_entladen_folgte(self):
         for davor in (1500, 0):

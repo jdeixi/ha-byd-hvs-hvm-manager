@@ -25,6 +25,14 @@ Behoben:
   Datei. Jetzt steht dort „<Kennung>“.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
+- **Kostal-Gerätetest Teil 2, „Rückgabe nach dem Entladen“:** Lief der Akku am Ende der Zeit gerade erst wieder an, stand im
+  Protokoll „kein klarer Schluss“, und „Entladen sperren“ fiel weg, mit dem falschen Rat, mehr Verbrauch einzuschalten. Jetzt misst
+  2.0 dort bis zu 2 Minuten länger, ebenso nach dem Loslassen. Bleibt es trotzdem unklar, nennt es den Schritt, an dem es liegt.
+  Geschrieben und geurteilt wird wie bisher, darum gelten gespeicherte Ergebnisse weiter. Der Test dauert höchstens rund 40 statt
+  35 Minuten.
+- **Kostal-Gerätetest bei hohem Mindest-Ladestand:** Im Dialog steht jetzt, wie 2.0 auf den nötigen Ladestand kommt, z. B. „25 %
+  (Mindest-Ladestand 15 % + 10)“. Liegt der Mindest-Ladestand so hoch, dass der Test nie starten kann, riet 2.0 trotzdem zum
+  Weiterladen. Jetzt sagt es, was hilft: ihn für den Test im Web-Portal tiefer stellen und danach wieder zurück.
 
 ## 2.0.0b21 (Vorabversion, nicht an einer Anlage getestet)
 

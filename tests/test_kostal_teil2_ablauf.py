@@ -229,6 +229,52 @@ class KostalTeil2(KostalLauf):
         self.assertEqual((TE.rueckfall_urteil(d, r, "entladen"), TE.rueckfall(d, r, "entladen")),
                          ("faellt_nicht_zurueck", None))
 
+    def pause(self, schritt: str, ab: int, bis: int):
+        """Der Akku steht von Verbindung ``ab`` in ``schritt`` an still und regelt ab Verbindung ``bis`` wieder."""
+        return lambda nb, _g, _w: nb.bei.extend([(schritt, ab, lambda: nb.setzen(fest_w=0.0)),
+                                                 (schritt, bis, lambda: nb.setzen(fest_w=None))])
+
+    def test_rueckgabe_wartet_laenger(self):
+        """Nach dem Rückfall steht der Akku erst still und läuft am Ende der Zeit gerade wieder an: Der Schritt misst weiter,
+        bis er sicher regelt. Geschrieben wird dabei nichts, und danach geht es wie sonst weiter (Z-171)."""
+        runden = (WARTEZEIT_S + NACHLAUF_S) // 10  # so viele Verbindungen hat der Schritt ohne Verlängerung
+        for bis in (runden - 1, runden, runden + 5):  # zwei, eine oder keine Messung ab 650 W vor dem Ende
+            with self.subTest(bis=bis):
+                x = self.fertig(self.pause("rueckgabe", 10, bis))
+                self.codes(x, {"rueckgabe": ("rueckfall", "faellt_zurueck"), "entladen_sperren": ("ergebnis", "folgt"),
+                               "freigeben": ("ergebnis", "folgt")})
+                self.assertEqual(folge(x.nb.runden), GANZ)
+                self.assertEqual(len(x.nb.im_schritt("rueckgabe")), bis + 2)  # hört nach der dritten auf
+                self.assertEqual([r.versuche for r in x.nb.im_schritt("rueckgabe") if r.versuche], [])
+                e = x.eintrag("rueckgabe")
+                self.assertLessEqual(abs(e["zeit_s"] - 10 * (bis - 1)), 10, e)
+                self.assertEqual(TE.rueckfall_urteil(x.speicher.daten, x.rahmen, "entladen"), "faellt_zurueck")
+                self.assertEqual(len([z for z in x.log if "höchstens 120 s länger warten" in z]), 1)
+        x = self.fertig(lambda nb, _g, _w: nb.setzen(pause_s=75.0))  # so auch am Nachbau in Home Assistant
+        self.codes(x, {"loslassen": ("code", "regelt_selbst"), "rueckgabe": ("rueckfall", "faellt_zurueck"),
+                       "entladen_sperren": ("ergebnis", "folgt")})
+        self.assertGreater(x.dauer("rueckgabe"), WARTEZEIT_S + NACHLAUF_S)
+        x = self.fertig(self.pause("rueckgabe", 10, runden - 2))  # drei vor dem Ende: nichts zu verlängern
+        self.assertFalse([z for z in x.log if "länger warten" in z])
+
+    def test_rueckgabe_wartet_nicht_ewig(self):
+        """Regelt er auch dann nicht, bleibt es bei „unklar“, und der Rückweg kommt wie sonst."""
+        x = self.fertig(self.pause("rueckgabe", 10, 99))
+        self.codes(x, {"rueckgabe": ("grund", "unklar"), "entladen_sperren": ("grund", "entlud_nicht")})
+        voll = WARTEZEIT_S + NACHLAUF_S + K2.LAENGER_S
+        self.assertTrue(voll - 15 <= x.dauer("rueckgabe") <= voll + 5, x.dauer("rueckgabe"))
+        self.assertEqual(TE.rueckfall_urteil(x.speicher.daten, x.rahmen, "entladen"), "nicht_gemessen")
+        self.nur_noch_messen(x, RUECKWEG)
+
+    def test_loslassen_wartet_laenger(self):
+        runden = (WARTEZEIT_S + NACHLAUF_S) // 10
+        x = self.fertig(self.pause("loslassen", 2, runden))
+        self.codes(x, {"loslassen": ("code", "regelt_selbst"), "grenze_nach_halt": ("code", "grenze_wirkt")})
+        self.assertEqual(len(x.nb.im_schritt("loslassen")), runden + 2)
+        x = self.fertig(self.pause("loslassen", 2, 99))  # stand die ganze Zeit: das ist ein Ergebnis
+        self.codes(x, {"loslassen": ("code", "haelt")})
+        self.assertLess(x.dauer("loslassen"), WARTEZEIT_S + NACHLAUF_S + 5)
+
     def test_rueckweg_am_schluss_gestoert(self):
         """Kommt er nicht an, noch einmal; geht auch das nicht oder drückt jemand den Knopf, endet der Lauf als Abbruch, und
         dessen Rückweg gilt. Was gemessen ist, bleibt."""

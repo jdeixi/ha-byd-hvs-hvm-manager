@@ -22,7 +22,8 @@ Dazu für Teil 2 des Gerätetests, jede denkbare Antwort des echten Geräts: ``s
 alter Sollwert gilt, solange 1038/1040 geschrieben werden), „sofort“ (weg, sobald 1038/1040 mehr als ``sofort_s`` nach dem
 letzten 1034 kommen) oder „wartezeit“ (läuft für sich nach ``wartezeit_s`` ab); ``wacht_auf`` (nach einem Rückfall macht das
 erste Schreiben von 1038/1040 den letzten Sollwert wieder gültig); ``nach_rueckfall_taub`` (danach wirkt nichts mehr);
-``null_ist_frei`` (1034 = 0 heißt: regelt selbst); ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal).
+``null_ist_frei`` (1034 = 0 heißt: regelt selbst); ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal); ``pause_s`` (fällt
+er aus einem Entladebefehl zurück, steht der Akku erst so lange still, bevor er wieder selbst regelt).
 
 Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (Register ohne jede Antwort), ``stumm``
 (gar keine Antwort), ``werte`` (Testwerte).
@@ -131,13 +132,16 @@ class Nachbau:
         """Schalter für Teil 2 des Gerätetests, ab Werk ohne Wirkung (Bedeutung: Kopf der Datei)."""
         self.sollwert_nach_sperre, self.sofort_s = "lebt", 5.0
         self.wacht_auf = self.nach_rueckfall_taub = self.null_ist_frei = False
-        self.laden_hoechstens_w = 0.0
+        self.laden_hoechstens_w = self.pause_s = 0.0
+        self._pause_bis = -math.inf
         self.rueckfaelle = 0  # so oft ist er schon auf intern zurückgefallen
         self._sollwert_zeit = -math.inf  # letztes Schreiben von 1034 (monotonic)
 
     def extern(self) -> bool:
         """Regelt der Nachbau gerade nach dem Befehl? Nach Ablauf der Wartezeit zurück auf intern."""
         if self.extern_bis is not None and time.monotonic() >= self.extern_bis:
+            if self.pause_s and self.wirkt.get(SOLLWERT, 0.0) > 0:
+                self._pause_bis = self.extern_bis + self.pause_s
             self.extern_bis, self.wirkt = None, {}
             self.rueckfaelle += 1
         if (self.sollwert_nach_sperre == "wartezeit" and SOLLWERT in self.wirkt
@@ -155,7 +159,7 @@ class Nachbau:
     def _akku_w(self, intern: float) -> float:
         """582 aus dem Befehl (extern) oder dem eingestellten Wert (intern), gekappt an 1038/1040."""
         if not self.extern() or self.folgt_nicht:
-            return intern
+            return 0.0 if time.monotonic() < self._pause_bis else intern
         p = self.wirkt.get(1034, intern)  # minus = laden, wie 582
         if self.null_ist_frei and self.wirkt.get(1034) == 0:
             p = intern

@@ -575,14 +575,15 @@ Der Test:
 
 1. Abends ohne Sonne starten, bei 30–80 % Ladestand und mindestens 10 Punkte über dem Mindest-Ladestand (1042). Wie viel
    Prozent das bei dir sind, steht nach der Lese-Probe im Dialog. Schalte einen gleichmäßigen Verbraucher mit mindestens
-   1 kW ein, z. B. einen Heizlüfter, und lass ihn bis zum Schluss an.
+   1 kW ein, z. B. einen Heizlüfter, und lass ihn bis zum Schluss an. Liegt der Mindest-Ladestand bei 70 % oder darüber, bleibt
+   dafür kein Platz: Stell ihn im Web-Portal für den Test tiefer und danach wieder zurück.
 2. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“. Auch gleich nach Teil 1: Die Probe gilt nur 10 Minuten.
 3. Knopf **Kostal-Gerätetest Teil 2 starten** (nur Admins). Sonst gelten dieselben Bedingungen wie für Teil 1. 2.0 misst
    zuerst 30 Sekunden. Entlädt der Akku dabei mit weniger als 800 W, endet Teil 2, ohne etwas zu schreiben. Den Grund nennt
    das Logbuch.
 4. Danach auch dieses Protokoll sichern und melden, dann das Häkchen herausnehmen.
 
-Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 35 Minuten, das Warten am Schluss mitgezählt:
+Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 40 Minuten, das Warten am Schluss mitgezählt:
 
 | Schritt | 2.0 schreibt | Dauer | zeigt |
 |---|---|---|---|
@@ -609,6 +610,8 @@ Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 35 M
   1500 und 3000 W. Dieser Strom kommt aus dem Netz, dazu der Verbrauch im Haus.
 - Regelt der Kostal nach „Entladen 500 W“ nicht erkennbar wieder selbst, schreibt 2.0 am Schluss einmal 1034 = 0 und die
   Grenzen von vorher.
+- **Etwas länger warten:** Gilt der letzte Befehl nach dem Loslassen oder nach der Rückgabe schon nicht mehr, regelt der Akku
+  aber noch nicht wieder selbst, wartet 2.0 dort bis zu 2 Minuten länger.
 - **Warten am Schluss:** Hat 2.0 so zurückgestellt, oder kam in den letzten beiden Schritten ein alter Sollwert zurück,
   schreibt 2.0 nichts mehr, wartet die Wartezeit plus 1 Minute und sieht nach, ob der Akku wieder selbst regelt. Erst dann ist
   der Test fertig. Regelt er nicht, sagt das Logbuch, was zu tun ist: mindestens 1 kW Verbrauch einschalten. Entlädt der Akku

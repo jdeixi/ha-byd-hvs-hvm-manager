@@ -133,9 +133,13 @@ TEXTE: dict[str, tuple[str, str]] = {
     "ladestand": ("der Ladestand liegt nicht zwischen 30 und 80 %: starten, sobald er in diesem Bereich liegt",
                   "the state of charge is not between 30 and 80 %: start once it is in this range"),
     "unter_minimum": ("der Ladestand liegt nicht mindestens 5 Punkte über dem Mindest-Ladestand (1042): den Akku erst "
-                      "weiter laden",
+                      "weiter laden, oder den Mindest-Ladestand im Web-Portal für den Test tiefer stellen",
                       "the state of charge is not at least 5 points above the minimum state of charge (1042): charge the "
-                      "battery further first"),
+                      "battery further first, or lower the minimum state of charge in the web portal for the test"),
+    "minimum_zu_hoch": ("der Mindest-Ladestand (1042) ist für den Test zu hoch: im Web-Portal tiefer stellen, neu starten "
+                        "und nach dem Test wieder zurückstellen",
+                        "the minimum state of charge (1042) is too high for the test: lower it in the web portal, start "
+                        "again and set it back after the test"),
     "grenzen_klein": ("die höchste Lade- oder Entladeleistung (1038, 1040) liegt bei 500 W oder darunter: prüfen, ob ein "
                       "anderes Programm sie gerade begrenzt, und später neu starten",
                       "the maximum charging or discharging power (1038, 1040) is at or below 500 W: check whether another "
@@ -271,6 +275,11 @@ def rueckweg(vorher: dict[str, Any]) -> dict[int, float]:
 VORHER = ("soc", "akku_w", "steuerung", "soc_genau", "min_soc", "lade_max_w", "entlade_max_w", "sollwert_w")
 
 
+def minimum_zu_hoch(min_soc: float | None, abstand: float) -> bool:
+    """Gibt es über dem Mindest-Ladestand (1042) keinen Ladestand mehr, bei dem der Test starten darf?"""
+    return min_soc is not None and min_soc + abstand > SOC_START[1]
+
+
 def vorbedingungen(*, kostal: bool, erlaubt: bool, laeuft: bool, probe: dict[str, Any] | None,
                    probe_alter_s: float | None, frisch: dict[str, Any] | None, fehler: str | None,
                    aktiv: list[str]) -> list[str]:
@@ -296,7 +305,9 @@ def vorbedingungen(*, kostal: bool, erlaubt: bool, laeuft: bool, probe: dict[str
     if frisch.get("soc") is not None and frisch.get("soc_genau") is not None and not wortfolge_geprueft(frisch):
         gruende.append("wortfolge")
     soc, min_soc = frisch.get("soc"), frisch.get("min_soc")
-    if soc is not None and not SOC_START[0] <= soc <= SOC_START[1]:
+    if minimum_zu_hoch(min_soc, START_ABSTAND):
+        gruende.append("minimum_zu_hoch")
+    elif soc is not None and not SOC_START[0] <= soc <= SOC_START[1]:
         gruende.append("ladestand")
     elif soc is not None and min_soc is not None and soc < min_soc + START_ABSTAND:
         gruende.append("unter_minimum")  # Laden sperren würde gegen das Nachladen des Kostal arbeiten

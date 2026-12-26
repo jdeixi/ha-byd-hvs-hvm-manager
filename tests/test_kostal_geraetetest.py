@@ -128,6 +128,15 @@ class Vorbedingungen(unittest.TestCase):
         self.assertEqual(vb(frisch=mit(45)), [])
         self.assertEqual(vb(frisch=mit(28)), ["ladestand"])
 
+    def test_minimum_zu_hoch(self):
+        """Startet er bei keinem Ladestand, hilft Laden nicht: Dann nennt er nur den Mindest-Ladestand (Z-164)."""
+        def mit(soc, minimum):
+            return {**VORHER, "soc": soc, "soc_genau": soc + 0.4, "min_soc": minimum}
+        self.assertEqual(vb(frisch=mit(80, 75.0)), [])
+        self.assertEqual(vb(frisch=mit(79, 75.0)), ["unter_minimum"])
+        for soc in (20, 79, 80, 95):
+            self.assertEqual(vb(frisch=mit(soc, 76.0)), ["minimum_zu_hoch"], soc)
+
     def test_grenzen_zu_gross_oder_keine_zahl(self):
         """Was ``kostal_schreiben`` nicht schreiben würde, kann auch nicht der Rückweg „von vorher“ sein: nicht starten
         (sonst bliebe nach „Laden sperren“ 1038 = 0 stehen, weil der Rückweg dieselbe Grenze ablehnt)."""
@@ -157,8 +166,8 @@ class Vorbedingungen(unittest.TestCase):
 
     def test_texte(self):
         for g in ("nicht_kostal", "nicht_erlaubt", "laeuft_schon", "probe_alt", "keine_verbindung", "nicht_lesbar",
-                  "nicht_modbus", "wortfolge", "ladestand", "unter_minimum", "grenzen_klein", "grenzen_gross", "aktiv", "knopf",
-                  "zuruecksetzen", "zurueck_abweichend",
+                  "nicht_modbus", "wortfolge", "ladestand", "unter_minimum", "minimum_zu_hoch", "grenzen_klein", "grenzen_gross",
+                  "aktiv", "knopf", "zuruecksetzen", "zurueck_abweichend",
                   "neuladen", "ladestand_abbruch", "lesefehler", "schreiben_abgelehnt", "zurueckgelesen", "fehler",
                   *KG.SCHRITTE, "vorlauf"):
             de, en = KG.TEXTE[g]

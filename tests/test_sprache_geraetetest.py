@@ -242,6 +242,8 @@ KOSTAL: dict[str, dict[str, Any]] = {
     "Teil 1, Rückfall nicht geprüft": {"teil": 1, "stellen": beim("zurueck", 3, lambda nb, _g: nb.last(570))},
     "Teil 2, fällt nie zurück": {"stellen": HAELT},
     "Teil 2, regelt nach dem Rückweg": {"stellen": lambda nb, *_a: nb.nur_in("rueckgabe", "freigeben", fest_w=500.0)},
+    "Teil 2, läuft nach der Rückgabe erst an": {"stellen": lambda nb, *_a: nb.bei.extend([
+        ("rueckgabe", 10, lambda: nb.setzen(fest_w=0.0)), ("rueckgabe", 16, lambda: nb.setzen(fest_w=None))])},
     "Teil 2, ein Urteil zurückgenommen": {"stellen": umlegen(sollwert_nach_sperre="sofort"), "kt_hoch": False},
     "Teil 2, beim Freigeben ohne Last": {"stellen": beim("entladen_sperren", 2, lambda nb, _g: nb.last(0))},
     "Teil 2, regelt am Ende vielleicht nicht": {"stellen": beim(
@@ -531,9 +533,30 @@ class Dialog(unittest.TestCase):
                              [mit_komma, {k: x.replace(",", ".") for k, x in mit_komma.items()}, mit_komma])
 
     def test_ladestand_fuer_teil_2(self) -> None:
+        """Ohne Lese-Probe die Regel, danach die Zahl samt Rechnung, und ab 70 % der Hinweis, was dann hilft (Z-164)."""
+        def zeigen(sp: str, minimum: float | None) -> dict[str, str]:
+            flow = self.dialog(sp, "kostal")
+            wr = SimpleNamespace(probe={"werte": {}}, ist=lambda typ: typ == "kostal",
+                                 art=SimpleNamespace(sensoren=lambda _w: {"min_soc": minimum}))
+            flow._entry.runtime_data = SimpleNamespace(wr=wr)  # noqa: SLF001
+            return flow._kostal_ladestand()  # noqa: SLF001
         with pruefsprache():
-            self.assertEqual([self.dialog(sp, "kostal")._kostal_soc_min() for sp in SPRACHEN],  # noqa: SLF001
-                             ["Mindest-Ladestand + 10", "minimum state of charge + 10", "⟦minimum state of charge + ⟧10"])
+            for je in ([self.dialog(sp, "kostal")._kostal_ladestand() for sp in SPRACHEN],  # noqa: SLF001
+                       [zeigen(sp, None) for sp in SPRACHEN]):
+                self.assertEqual(je, [{"soc_min": s, "soc_hinweis": ""} for s in (
+                    "**Mindest-Ladestand + 10 %**", "**minimum state of charge + 10 %**",
+                    "⟦**minimum state of charge + ⟧10⟦ %**⟧")])
+            de, en, dritte = (zeigen(sp, 15.0) for sp in SPRACHEN)
+            self.assertEqual(de, {"soc_min": "**25 %** (Mindest-Ladestand 15 % + 10)", "soc_hinweis": ""})
+            self.assertEqual(en, {"soc_min": "**25 %** (minimum state of charge 15 % + 10)", "soc_hinweis": ""})
+            self.assertEqual({k: ohne_klammern(v) for k, v in dritte.items()}, en)
+            self.assertEqual(zeigen("de", 69.0)["soc_hinweis"], "")
+            for minimum in (70.0, 95.0):
+                de, en, dritte = (zeigen(sp, minimum) for sp in SPRACHEN)
+                self.assertIn(f"**{minimum + 10:g} %** (Mindest-Ladestand {minimum:g} % + 10)", de["soc_min"])
+                self.assertTrue(de["soc_hinweis"].startswith(" **Dein Mindest-Ladestand ist für Teil 2 zu hoch:** "), de)
+                self.assertTrue(en["soc_hinweis"].startswith(" **Your minimum state of charge is too high for part 2:** "), en)
+                self.assertEqual({k: ohne_klammern(v) for k, v in dritte.items()}, en)
 
 
 if __name__ == "__main__":

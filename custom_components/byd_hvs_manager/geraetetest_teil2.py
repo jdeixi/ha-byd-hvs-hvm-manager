@@ -149,12 +149,27 @@ async def _kostal_schritt(gt: Any, ablauf: K2.Ablauf, s: K2.Schritt, nr: int) ->
             raise gt.Abbruch(K2.FREMD, f"{KG.SOLLWERT} = {fremd:.0f} W")
         return w
 
+    spaeter: list[tuple[float, float | None]] = []
+
     def regelt() -> bool:
-        return K2.regelt_seit(messungen) is not None
+        return K2.regelt_seit([*messungen, *spaeter]) is not None
+
+    async def messen(dauer_s: float, ziel: list[tuple[float, float | None]]) -> None:
+        await gt._takt(runde, dauer_s, s.name, ziel, soc_grenzen=K2.soc_grenzen(gt.vorher.get("min_soc")),
+                       zu_hoch=lambda w: K2.zu_hoch(s.name, w, ablauf.vorlauf_w), genug=regelt if s.bis_regelt else None)
 
     seit_s = 0.0 if s.schreiben else beginn - gt._satz_zeit
-    await gt._takt(runde, s.dauer_s, s.name, messungen, soc_grenzen=K2.soc_grenzen(gt.vorher.get("min_soc")),
-                   zu_hoch=lambda w: K2.zu_hoch(s.name, w, ablauf.vorlauf_w), genug=regelt if s.bis_regelt else None)
+    await messen(s.dauer_s, messungen)
+    if laenger_s := ablauf.laenger(s, messungen):
+        gt._log(sprachen.satz(
+            ("der letzte Befehl gilt offenbar nicht mehr, aber der Akku entlädt noch nicht lange genug von selbst: "
+             "höchstens {dauer_s:.0f} s länger warten",
+             "the last command is apparently no longer in effect, but the battery has not been discharging on its own for "
+             "long enough yet: wait at most {dauer_s:.0f} s longer"), __name__, sp).format(dauer_s=laenger_s))
+        gt._schritt_beginn(nr, s.name, laenger_s)
+        versatz = uhr() - beginn
+        await messen(laenger_s, spaeter)
+        messungen += [(t + versatz, w) for t, w in spaeter]
     _eintragen(gt, ablauf.auswerten(s.name, messungen, seit_s=seit_s, sollwerte=sollwerte),
                verlauf_w=verlauf(messungen), **gt._zurueckgelesen())
 

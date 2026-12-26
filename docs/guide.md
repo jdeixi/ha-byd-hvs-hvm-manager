@@ -573,7 +573,8 @@ The test:
 
 1. Start in the evening without sun, at a state of charge of 30–80 % and at least 10 points above the minimum state of charge
    (1042). After the read probe, the dialog shows how many percent that is for you. Switch on a steady appliance of at least
-   1 kW, e.g. a fan heater, and leave it on until the end.
+   1 kW, e.g. a fan heater, and leave it on until the end. If the minimum state of charge is 70 % or higher, there is no room
+   for this: lower it in the web portal for the test and set it back afterwards.
 2. Button **Start Kostal read probe**, wait for "passed". Do this right after part 1 as well: the probe only counts for 10
    minutes.
 3. Button **Start Kostal device test part 2** (admins only). Otherwise the same conditions apply as for part 1. 2.0 first
@@ -581,7 +582,7 @@ The test:
    anything. The logbook gives the reason.
 4. After that, save and report this log too, then untick "Allow the device test".
 
-The steps, together at most about 35 minutes with the defaults and a timeout of 180 s, including the wait at the end:
+The steps, together at most about 40 minutes with the defaults and a timeout of 180 s, including the wait at the end:
 
 | Step | 2.0 writes | Duration | shows |
 |---|---|---|---|
@@ -608,6 +609,8 @@ The steps, together at most about 35 minutes with the defaults and a timeout of 
   1500 and 3000 W. This power comes from the grid, on top of what the house uses.
 - If the Kostal does not clearly regulate by itself again after "Discharging 500 W", 2.0 writes 1034 = 0 and the limits from
   before once at the end.
+- **Waiting a little longer:** if the last command is no longer in effect after letting go or after handing back, but the battery
+  does not regulate by itself again yet, 2.0 waits up to 2 minutes longer there.
 - **Waiting at the end:** if 2.0 had to do that, or if an old setpoint came back in the last two steps, 2.0 writes nothing
   more, waits for the timeout plus 1 minute and checks whether the battery regulates by itself again. Only then is the test
   finished. If it does not, the logbook says what to do: switch on at least 1 kW of consumption. If the battery still does not
