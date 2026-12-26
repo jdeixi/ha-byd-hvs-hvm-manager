@@ -657,10 +657,12 @@ def ausgleich_haengt(hass: HomeAssistant) -> bool:
 @callback
 def ausgleich_sensor(hass: HomeAssistant) -> tuple[str, ...]:
     """(Ladestand des Ausgleichs-Haltens, Ladestand der Steuerung), wenn sie verschieden sind und „Ziel selbst suchen“ an ist
-    (der Feinwert ``a`` der Karte geht vor die Option, wie im Kern); sonst (). Nur wenn 2.0 beide Funktionen führt: Mit
-    Laden & Halten aus 1.x weiß 2.0 nicht, welchen Ladestand es liest."""
+    (der Feinwert ``a`` der Karte geht vor die Option, wie im Kern); sonst (). Nur wenn 2.0 beide Funktionen führt: Hält noch
+    die alte Automation (oder ist das nicht prüfbar), zählt deren Ladestand, und der Rat „Feld leeren“ könnte falsch sein."""
     eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
     if eigen is None or any(eigen.options.get(k) in (None, STUFE_AUS) for k in (CONF_AUSGLEICH_STUFE, CONF_HALTEN_STUFE)):
+        return ()
+    if altbestand.alte_halten(hass) != []:
         return ()
     o = eigen.options
     st = hass.states.get(str(o.get("ag_werte") or AUSGLEICH_ROLLEN["ag_werte"][1]))

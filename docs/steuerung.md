@@ -359,9 +359,10 @@ oft wochenlang nicht.
   Beim ersten Mal dabei sein.
 - Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
 - **Am Ende** kommt eine Meldung, ob der Akku voll wurde. Ob er es ist, weiß nur das BMS. Steht in der Akku-Steuerung der
-  Ladestand des Wechselrichters, trag im Dialog „Vollladen“ unter **Ladestand des BMS (%)** den von byd_hvs ein: Der
-  Wechselrichter zeigt die 100 % oft einige Sekunden früher. Fehlen dem BMS am Ende noch höchstens 5 %, wartet die Meldung
-  bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin ist die vom Ende des Ladens.
+  Ladestand des Wechselrichters, trag im Dialog „Vollladen“ unter **Helfer und Sensoren** (aufklappen) bei **Ladestand des
+  BMS (%)** den von byd_hvs ein: Der Wechselrichter zeigt die 100 % oft einige Sekunden früher. Fehlen dem BMS am Ende noch
+  höchstens 5 %, wartet die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin
+  ist die vom Ende des Ladens.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
@@ -494,7 +495,7 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Das Ausgleichs-Halten muss denselben
   Ladestand-Sensor benutzen wie die Akku-Steuerung. Ist das Feld „Ladestand (%)“ im Dialog leer oder steht dort derselbe
   Sensor, ist das so. Sind es zwei verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**, sobald auch Laden &
-  Halten in 2.0 an ist. Läuft es noch als alte Automation aus 1.x, sieh dort selbst nach: Auch sie muss denselben benutzen.
+  Halten in 2.0 an und die alte Automation dafür aus ist. Läuft die noch, sieh selbst nach: Auch sie muss denselben benutzen.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht

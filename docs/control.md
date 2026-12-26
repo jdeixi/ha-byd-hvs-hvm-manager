@@ -350,10 +350,10 @@ in winter often not for weeks.
 - If charge & hold is still running at the check time, for example a time slot of the schedule, it waits up to 5 minutes
   for it to end.
 - **At the end** a message says whether the battery got full. Only the BMS knows that. If battery control uses the state of
-  charge of the inverter, enter the one from byd_hvs in the "Full charge" dialog under **State of charge of the BMS (%)**:
-  the inverter often shows 100 % a few seconds earlier. If the BMS is still at most 5 % short at the end, the message waits up
-  to 3 minutes for it. If you end the charge yourself, it comes at once. The cell voltage in it is the one at the end of
-  charging.
+  charge of the inverter, enter the one from byd_hvs in the "Full charge" dialog under **Helpers and sensors** (unfold it) at
+  **State of charge of the BMS (%)**: the inverter often shows 100 % a few seconds earlier. If the BMS is still at most 5 %
+  short at the end, the message waits up to 3 minutes for it. If you end the charge yourself, it comes at once. The cell
+  voltage in it is the one at the end of charging.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging
@@ -484,8 +484,8 @@ If the battery came from 100 %, a real pass may turn out differently.
   recordings of a single system. If only one cell lags instead of a whole module, the search finds nothing.
 - **Requirement:** at least two modules per tower and the cell voltages from byd_hvs. The balancing hold must use the same
   state of charge sensor as battery control. It does if the field "State of charge (%)" in the dialog is empty or shows the
-  same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0. If that still
-  runs as the old automation from 1.x, check there yourself: it must use the same sensor, too.
+  same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0 and its old
+  automation from 1.x is off. If that one still runs, check there yourself: it must use the same sensor, too.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not

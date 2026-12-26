@@ -148,6 +148,19 @@ class Dialog(unittest.TestCase):
                 self.assertEqual(self.zeigt(schritt, {**o, "st_soc": WR}, alt)[opt], BMS)
                 self.assertNotIn(opt, self.speichern(schritt, {**RESERVE}, **{opt: BMS}))  # ohne alte Automation folgt er
 
+    def test_geleert_bleibt_nach_einem_fehler_leer(self) -> None:
+        """Ausgleichs-Halten ohne Notstromreserve: Der Dialog kommt mit „Eine Entität fehlt“ wieder, das geleerte Feld bleibt leer."""
+        alt = _auto("automation.alt", "fronius_akku_ausgleich.yaml", soc_entity=BMS)
+        for o in ({"st_soc": WR}, {"st_soc": WR, "ag_soc": BMS, "ausgleich_stufe": "aus"}):
+            with self.subTest(o), mock.patch.object(CF, "_ausgleich_schema") as schema, mock.patch.object(CF.altbestand, "alte_ausgleich", return_value=[]):
+                flow = self._flow(o, (alt,), None)
+                flow.async_show_form = lambda **kw: kw["errors"]
+                fehler = self._schritt(flow, "ausgleich", {"ausgleich_stufe": "aktiv", "entitaeten": {"ag_stufe": "input_select.x"}})
+                self.assertEqual(fehler, {"base": "ausgleich_unvollstaendig"})
+                gezeigt, vorgaben = schema.call_args.args[:2]
+                self.assertIsNone(gezeigt.get("ag_soc", vorgaben.get("ag_soc")))
+                self.assertEqual(gezeigt["ag_stufe"], "input_select.x")
+
     def test_nicht_verfuegbare_alte_verdeckt_nichts(self) -> None:
         """Die Blueprint-Datei fehlt, die alte Automation steht noch da: Der Dialog zeigt, was beim Umzug gemerkt wurde."""
         alt = SimpleNamespace(entity_id="automation.alt", referenced_blueprint="jdeixi/fronius_akku_vollladen.yaml", raw_blueprint_inputs=None)
@@ -196,6 +209,10 @@ class AlteAutomation(unittest.TestCase):
         # die Steuerung ist noch nicht eingerichtet: erst speichern, dann bleibt er auch, wenn man dort einen anderen wählt
         self.assertEqual(self.urteil({}, soc_entity=BMS), AR.SPEICHERN)
         self.assertEqual(self.urteil({}, {"vollladen": {"vl_soc": BMS}}), AR.WEG)
+        # beim Umzug wurde ein anderer gemerkt: Ohne die alte zeigte der Dialog den, also erst speichern
+        gemerkt = {"vollladen": {"vl_soc": BMS}}
+        self.assertEqual(self.urteil({"st_soc": WR}, gemerkt, soc_entity=WR), AR.SPEICHERN)
+        self.assertEqual(self.urteil({"st_soc": WR, **da}, gemerkt, soc_entity=WR), AR.WEG)
 
 
 @nur_neu
@@ -204,8 +221,17 @@ class Hinweis(unittest.TestCase):
 
     AN = {"ausgleich_stufe": "aktiv", "halten_stufe": "aktiv", "ag_suche": True, "st_soc": WR, "ag_soc": BMS}
 
-    def hinweis(self, karte: str | None = None, **o: Any) -> tuple[str, ...]:
-        return PR.ausgleich_sensor(_hass(optionen={**self.AN, **o}, zustaende={"input_text.akku_ausgleich_werte": karte} if karte else {}))
+    def hinweis(self, karte: str | None = None, alte: list[str] | None = (), **o: Any) -> tuple[str, ...]:
+        with mock.patch.object(AB, "alte_halten", return_value=None if alte is None else list(alte)):
+            return PR.ausgleich_sensor(_hass(optionen={**self.AN, **o}, zustaende={"input_text.akku_ausgleich_werte": karte} if karte else {}))
+
+    def test_die_alte_automation_haelt_noch(self) -> None:
+        """Dann zählt deren Ladestand: Der Rat „Feld leeren“ könnte die zwei erst verschieden machen."""
+        self.assertIs(PR.altbestand, AB)
+        for alte in (["automation.alt_halten"], None):  # None = nicht prüfbar
+            for stufe in ("beobachten", "aktiv"):
+                with self.subTest(alte=alte, stufe=stufe):
+                    self.assertEqual(self.hinweis(alte=alte, halten_stufe=stufe), ())
 
     def test_namen_der_optionen(self) -> None:
         self.assertLessEqual({k for k in self.AN if k.endswith("_stufe")}, {C.CONF_AUSGLEICH_STUFE, C.CONF_HALTEN_STUFE})

@@ -9,16 +9,18 @@ Neu:
 
 - **Neo 3 (0.5.6), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
-- **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog.** Steht in deiner Akku-Steuerung der Ladestand des Wechselrichters, trag
-  hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS; bisher konnte „Der Akku ist voll“ dann etwas zu früh
-  kommen. Bleibt das Feld leer, gilt wie bisher der aus der Akku-Steuerung. Richtest du „Vollladen“ nach dem Umzug von 1.x zum
-  ersten Mal ein, steht dort schon der Ladestand deiner alten Automation.
+- **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog,** unter „Helfer und Sensoren“ (aufklappen). Steht in deiner Akku-Steuerung
+  der Ladestand des Wechselrichters, trag hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS; bisher konnte
+  „Der Akku ist voll“ dann etwas zu früh kommen. Bleibt das Feld leer, gilt wie bisher der aus der Akku-Steuerung. Richtest du
+  „Vollladen“ nach dem Umzug von 1.x zum ersten Mal ein, steht dort schon der Ladestand deiner alten Automation. Bist du mit einer
+  früheren Vorabversion umgezogen und hast sie schon gelöscht, sieh nach, ob dort der von byd_hvs steht.
 - **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Ist beim Ausgleichs-Halten „Ziel selbst suchen“ an und liest es einen
   anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an
-  ist.
+  und die alte Automation dafür aus ist.
 - **Karte Akku-Steuerung 0.62.0** aus 1.x v1.78.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
-  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. „Bei 100 % halten“ aus 1.x v1.78.0 kann 2.0
-  noch nicht. Die Karte bietet es darum nicht an, solange 2.0 den Akku steuert.
+  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Die Rückfrage aus 1.x v1.78.0, ob ein
+  einzelner Lauf über 95 % das Entladen sperren soll, kennt 2.0 noch nicht. Die Karte stellt sie darum nicht, solange 2.0 den
+  Akku steuert. Für alle Läufe geht es wie bisher: **Laden & Halten → Erweitert → Halten über Entladesperre**.
 
 Behoben:
 
@@ -36,9 +38,10 @@ Behoben:
   Zahlen mit vielen Nachkommastellen und die Versionen bleiben lesbar.
 - **Nach einem Gerätetest** (Kostal, SMA) standen in den Diagnosedaten noch die alten Gründe, warum 2.0 nicht steuern darf, solange
   „2.0 darf diesen Akku steuern“ aus ist. Jetzt stimmen sie gleich nach dem Test. Gesteuert wird ohne das Häkchen weiterhin nichts.
-- **Vollladen** konnte „Beendet ohne 100 %“ melden, obwohl der Akku voll war: Der Wechselrichter zeigt die 100 % oft einige
-  Sekunden vor dem BMS. Fehlen dem BMS am Ende höchstens 5 %, wartet die Meldung jetzt bis zu 3 Minuten darauf, außer du hast
-  selbst beendet. Das hilft dir, wenn du das neue Feld oben ausfüllst. Liest alles denselben Sensor, ändert sich fast nichts.
+- **Vollladen** konnte „Beendet ohne 100 %“ melden, obwohl der Akku voll war, etwa wenn die Akku-Steuerung noch als alte
+  Automation lief und den Ladestand des Wechselrichters las: Der zeigt die 100 % oft einige Sekunden vor dem BMS. Fehlen dem BMS
+  am Ende höchstens 5 %, wartet die Meldung jetzt bis zu 3 Minuten darauf, außer du hast selbst beendet. Das hilft dir auch, wenn
+  du das neue Feld oben ausfüllst. Liest alles denselben Sensor, ändert sich fast nichts.
 - **Ausgleichs-Halten, „Ziel selbst suchen“:** War 2.0 zwischendurch eine Weile aus, konnte das Ziel über dem echten
   Ladestand liegen, und ein einzelner falscher Messwert, etwa 0 %, konnte das Ziel verstellen oder den Durchgang beenden.
   Die Anleitung sagt jetzt auch, wie viel tiefer die Suche bei einem langen Abfrageintervall anhält.

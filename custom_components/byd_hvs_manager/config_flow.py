@@ -1631,7 +1631,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                     if opt in neu and not neu[opt]:
                         data.pop(opt, None)
                 return self.async_create_entry(data=data)
-        jetzt = {**o, **(_flach(user_input) if user_input else {})}
+        # nach einem Fehler: Ein geleertes Feld fehlt in der Eingabe und soll leer bleiben, nicht den alten Wert wieder zeigen
+        jetzt = {**o, **({**dict.fromkeys(AUSGLEICH_ROLLEN), **_flach(user_input)} if user_input else {})}
         alte = altbestand.alte_ausgleich(self.hass, jetzt) or []
         return self.async_show_form(
             step_id="ausgleich",

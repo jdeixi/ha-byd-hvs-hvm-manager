@@ -21,7 +21,7 @@ def check(name, ok, info=""):
     print(("✓ " if ok else "✗ ") + name + (f"  ({info})" if info else ""))
 
 
-sauber = lambda t: D._ohne_ziel(D._sauber(t, ("/config/",), ("akku-keller",)))  # noqa: E731
+sauber = lambda t: D._sauber(D._kennungen(D._ohne_ziel(t)), ("/config/",), ("akku-keller",))  # noqa: E731 – wie am Ende der Diagnose
 roh = {"steuerung": {"stufe": "aktiv", "letzte": {"fehler": {
     "zeit": "2026-12-11T12:00:00+01:00", "dienst": "notify.mobile_app_testhandy",
     "text": "Fehler bei notify.mobile_app_testhandy: https://mein.example.org/akku?x=1 nicht erreichbar, "
@@ -68,6 +68,9 @@ for satz, soll in (("Value 99.0 for number.wr_a0b1c2d3e4f5_reserve is outside va
                    *((x, x) for x in ("Notstromreserve 5 → 12 % (z.b. 20261226)", "input_number.akku_ziel_ladestand: 80.0",
                                       "2026-12-26T12:00:00.123456+01:00", "Fassung 2.0.0b22"))):
     check(f"Satz: „{soll}“", D._kennungen(satz) == soll, D._kennungen(satz))
+for ziel in ("notify.mobile_app_a0b1c2d3e4f5_testhandy", "notify.mobile_app_x01x234y5678901234_testhandy"):  # Name hinter einer Kennung
+    check(f"Meldungsziel mit Kennung ganz weg ({len(ziel)} Zeichen)", sauber(ziel) == "notify.<…>"
+          and sauber(f"Action {ziel} not found") == "Action notify.<…> not found", sauber(ziel))
 # Schlüssel ändert _tief nicht: Helfer stehen schon ohne Nummer da
 helfer = D._helfer(SimpleNamespace(states=SimpleNamespace(async_all=lambda: [
     SimpleNamespace(entity_id="input_number.akku_x01x234y5678901234_ziel", state="80"),

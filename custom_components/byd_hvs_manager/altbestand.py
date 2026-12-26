@@ -1295,8 +1295,8 @@ def _eingaben_urteil(hass: HomeAssistant, art: str, options: dict[str, Any], gem
             anders = anders or not _gleich(options[k], v)
         elif k in SOC_WIE_STEUERUNG and _schon_gespeichert(art, options):  # keiner gespeichert = der der Steuerung
             anders = anders or not _gleich(v, options.get("st_soc") or STEUER_ROLLEN["st_soc"][1])
-        elif k in SOC_WIE_STEUERUNG and _gleich(v, options.get("st_soc")):
-            continue  # leer heißt dasselbe, der Dialog speichert es nicht
+        elif k in SOC_WIE_STEUERUNG and _gleich(v, options.get("st_soc")) and _gleich(merk.get(k, v), v):
+            continue  # leer heißt dasselbe, der Dialog speichert es nicht (und zeigt ohne die alte keinen anderen)
         elif k not in merk or not _gleich(merk[k], v):
             fehlt = True
     if anders or (fehlt and warnung):

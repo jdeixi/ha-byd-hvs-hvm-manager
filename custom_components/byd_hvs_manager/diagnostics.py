@@ -264,8 +264,9 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         if getattr(rt, "woche", None) is not None:
             data["wochenbericht"] = rt.woche.diagnose()
     data["wechselrichter"] = _wechselrichter(o, getattr(rt, "wr", None) if rt is not None else None)
-    # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen
-    data = _tief(data, lambda t: _ohne_ziel(sauber(_kennungen(t))))
+    # zweites Netz über alles: Fehlertexte der Funktionen bereinigen, Meldungsziele und Links überall ersetzen – diese zuerst:
+    # Mit „<Kennung>“ mitten im Namen eines Ziels bliebe der Rest des Namens stehen
+    data = _tief(data, lambda t: sauber(_kennungen(_ohne_ziel(t))))
     data = async_redact_data(data, _SCHWAERZEN)
     data["versionen"] = {DOMAIN: await _version(hass, DOMAIN), "byd_hvs": await _version(hass, BYD_DOMAIN),
                          "home_assistant": HA_VERSION, "sprache": hass.config.language}
