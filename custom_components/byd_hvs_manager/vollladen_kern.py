@@ -1,6 +1,6 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``fdc736f``
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``ae5f238``
 (Paket 1.78.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
 dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 

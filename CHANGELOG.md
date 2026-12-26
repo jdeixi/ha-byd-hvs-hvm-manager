@@ -17,7 +17,7 @@ Neu:
 - **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Ist beim Ausgleichs-Halten „Ziel selbst suchen“ an und liest es einen
   anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an
   und die alte Automation dafür aus ist.
-- **Karte Akku-Steuerung 0.62.0** aus 1.x v1.78.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
+- **Karte Akku-Steuerung 0.62.1** aus 1.x v1.78.1: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
   Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Die Rückfrage aus 1.x v1.78.0, ob ein
   einzelner Lauf über 95 % das Entladen sperren soll, kennt 2.0 noch nicht. Die Karte stellt sie darum nicht, solange 2.0 den
   Akku steuert. Für alle Läufe geht es wie bisher: **Laden & Halten → Erweitert → Halten über Entladesperre**.

@@ -755,7 +755,7 @@ def szenarien():
 ERSATZ = (("Home Assistant oder die Automation wurde danach neu gestartet, deshalb ist nicht bekannt, ob das BMS noch 100 % gemeldet hat.",
            "Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt: Das Warten darauf wurde unterbrochen, etwa durch einen "
            "Neustart."),
-          ("Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS still reported 100 %.",
+          ("Home Assistant or the automation was restarted afterwards, so it is not known whether the BMS went on to report 100 %.",
            "It is not known whether the BMS went on to report 100 %: waiting for it was interrupted, for example by a restart."))
 
 
