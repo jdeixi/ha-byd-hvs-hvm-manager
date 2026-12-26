@@ -1,6 +1,6 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``6215cf4``
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a4e868f``
 (Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
 dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
@@ -421,7 +421,9 @@ class Vollladen:
             yield Aufruf("input_boolean.turn_off", r.eingriff)
             # 1.x B-164: Endet die Akku-Steuerung nach dem Ladestand des Wechselrichters, meldet das BMS seine 100 % oft erst
             # Sekunden später. Fehlen ihm höchstens 5 Punkte, bis zu 3 min darauf warten und erst dann melden. Oben ist schon
-            # alles aufgeräumt. Hat ein Benutzer beendet, war das Ziel noch nicht erreicht: nicht warten.
+            # alles aufgeräumt. Hat ein Benutzer beendet, war das Ziel noch nicht erreicht: nicht warten. Die höchste Zelle in der
+            # Meldung ist die vom Ende, danach entspannt sie sich.
+            zelle = w.zustand(r.zelle_max)
             if not erreicht and soc >= voll_soc - 5 and a.user_id is None:
                 yield Warte(lambda: zahl(w.zustand(r.soc), -1) > voll_soc, 180)
             erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc
@@ -429,7 +431,7 @@ class Vollladen:
                 yield self._jetzt_setzen(w)
             yield self._meldung("ende", lambda t: (t["t_ende"], (
                 t["ende_voll"].format(soc=w.zustand(r.soc)) if erreicht else
-                t["ende_nicht"].format(soc=w.zustand(r.soc), v=w.zustand(r.zelle_max), n=self._tage(t, ganz(s.retry_days))))
+                t["ende_nicht"].format(soc=w.zustand(r.soc), v=zelle, n=self._tage(t, ganz(s.retry_days))))
                 + t["ende_rest"]))
             return
         # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------

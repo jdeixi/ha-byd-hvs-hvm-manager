@@ -1,6 +1,6 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``6215cf4``
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a4e868f``
 (Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -24,7 +24,9 @@ der Ladestand so tief ist wie davor (``l`` im Merker: der tiefste seit oben) ode
 als die untere Grenze stellt die Suche nur in dem Takt ein, in dem der Ladestand einen neuen Tiefststand meldet
 (``soc_sicher``): Steht er still, während der Akku weiter entlädt, läge die Reserve über dem echten Stand, und der
 Wechselrichter lüde aus dem Netz. Dasselbe nach einer Lücke in den Takten: Fällt er um mehr als 4 % auf einmal, zählt erst
-das nächste Fallen (``kein_sprung``, 1.x B-221). Ein einzelner falscher Ladestand gilt beim Senken 15 Minuten nicht (B-223).
+das nächste Fallen (``kein_sprung``, 1.x B-221), ebenso, wenn die Anzeige seit über 150 s steht (``frisch``): Dann war nur 2.0
+aus. Nach einem Neustart von Home Assistant hilft ``frisch`` nicht (1.x B-227, bekannt). Ein einzelner falscher Ladestand
+gilt beim Senken 15 Minuten nicht (B-223).
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -444,9 +446,13 @@ class Ausgleich:
         # nur Home Assistant nach (etwa ein geglätteter Sensor), liegt die Reserve über dem echten Stand
         # Fällt sie um mehr als 4 % auf einmal, waren 2.0 oder Home Assistant wohl länger aus: Dann steht l nur neu, gehalten wird
         # erst beim nächsten Fallen (sonst läge das Ziel bei einer Anzeige, die seither steht, über dem echten Stand). Nicht enger:
-        # Fragt byd_hvs nur alle 10 min ab, fällt sie bei 3 kW von selbst um fast 4 %, und die Suche fände nichts mehr
+        # Fragt byd_hvs nur alle 10 min ab, fällt sie bei 3 kW von selbst um fast 4 %, und die Suche fände nichts mehr. Ist sie
+        # weniger gefallen und steht seither (frisch: nicht in den letzten 150 s geändert), weiß auch niemand, wo der Akku
+        # wirklich ist: ebenso auf das nächste Fallen warten
         kein_sprung = bool(_zahl(soc) and m_l - soc <= 4)
-        soc_sicher = kein_sprung and bool(soc < such_unten + 1 or tief_neu)
+        soc_stand = w.geaendert(r.soc)
+        frisch = soc_stand is not None and (j - soc_stand).total_seconds() <= 150
+        soc_sicher = kein_sprung and bool(soc < such_unten + 1 or (tief_neu and frisch))
         # Abstand groß genug (nur zusammen mit „lesbar“ gültig). Angehalten wird erst, wenn danach neue Messwerte kamen
         # (modul[2] > m_u): Bei seltener Abfrage reichte sonst ein einzelner Ausreißer
         weit = len(modul) == 3 and modul[0] >= zahl(e.such_mv, 15) and tiefer

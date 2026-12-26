@@ -58675,6 +58675,1307 @@
    }
   },
   {
+   "name": "361 3 % tiefer, die Anzeige steht seit genau 150 s: gefunden bei 72",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 90
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":72,\"x\":2,\"u\":0,\"v\":0,\"l\":75.0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 72
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "Fenster gefunden: Modul 1 liegt 20 mV unter den anderen – hält bei 72 % · Ladestand 72 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "72.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":72,\"x\":2,\"u\":0,\"v\":0,\"l\":75.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":72,\"x\":2,\"u\":0,\"v\":0,\"l\":75.0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 72
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "window found: module 1 is 20 mV below the others – holds at 72 % · state of charge 72 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "72.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":72,\"x\":2,\"u\":0,\"v\":0,\"l\":75.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "361b … seit 151 s: merkt sich nur den Stand",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 91
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "361c … bleibt sie stehen, bleibt es dabei",
+   "minuten": 5,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "361d … beim nächsten Fallen gefunden",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    },
+    "ereignisse": [
+     [
+      130,
+      "sensor.ladestand",
+      "71.6",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":71,\"x\":2,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 71
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "Fenster gefunden: Modul 1 liegt 20 mV unter den anderen – hält bei 71 % · Ladestand 72 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "71.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":71,\"x\":2,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "71.6",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":71,\"x\":2,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 71
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Battery balancing hold",
+      "window found: module 1 is 20 mV below the others – holds at 71 % · state of charge 72 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "71.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":71,\"x\":2,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "71.6",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "361e derselbe Wert noch einmal gemeldet zählt nicht als Fallen",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    },
+    "ereignisse": [
+     [
+      50,
+      "sensor.ladestand",
+      "72.0",
+      null
+     ],
+     [
+      130,
+      "sensor.ladestand",
+      "72.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "362 an der unteren Grenze zählt das Alter nicht: gefunden bei 65",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":1796829600,\"v\":0,\"l\":68.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "65.4",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "65.4",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":2,\"u\":0,\"v\":0,\"l\":68.0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 65
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "Fenster gefunden: Modul 1 liegt 20 mV unter den anderen – hält bei 65 % · Ladestand 65 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":2,\"u\":0,\"v\":0,\"l\":68.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "65.4",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "65.4",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":2,\"u\":0,\"v\":0,\"l\":68.0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 65
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery balancing hold",
+      "window found: module 1 is 20 mV below the others – holds at 65 % · state of charge 65 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":2,\"u\":0,\"v\":0,\"l\":68.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "65.4",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "65.4",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "363 festes Ziel nach einer Pause: erst beim nächsten Fallen",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":75.0}",
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "363b … dann 70",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":75.0}",
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":1}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    },
+    "ereignisse": [
+     [
+      130,
+      "sensor.ladestand",
+      "71.5",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"x\":0,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 70
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Akku Ausgleichs-Halten",
+      "Zellwerte der Module seit 10 min nicht lesbar – festes Ziel 70 % · Ladestand 72 % · tiefste Zelle 3.300 V · höchste 3.340 V · Spreizung 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "70.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"x\":0,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "71.5",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":1796829300,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"x\":0,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 70
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Battery balancing hold",
+      "cell values of the modules unreadable for 10 min – fixed target 70 % · state of charge 72 % · lowest cell 3.300 V · highest 3.340 V · spread 40 mV",
+      "input_select.akku_ausgleich"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "70.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":70,\"x\":0,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "71.5",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "364 Suche nach einer Pause ausgeschaltet: Ziel bleibt bei 65",
+   "minuten": 1,
+   "welt": {
+    "merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":0,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       9.0
+      ]
+     ]
+    },
+    "ziel": "65.0",
+    "reserve": "72.0",
+    "werte": "{\"a\":0}",
+    "halten": "on",
+    "bis": 1796904000,
+    "soc": "72.0",
+    "lh": false,
+    "seit": {
+     "sensor.ladestand": 1200
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":0}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":0,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_halten_bis": "2026-12-10 12:00:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "65.0",
+     "input_select.akku_ausgleich": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"senken\",\"t\":1796829600,\"e\":1796904000,\"z\":50.0,\"g\":65,\"x\":1,\"u\":0,\"v\":0,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":0}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "72.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
+   "name": "365 nur beobachtet, nach einer Pause: noch kein Fund",
+   "minuten": 1,
+   "welt": {
+    "soc": "72.0",
+    "merker": "{\"s\":\"beob\",\"w\":\"\",\"d\":\"2026-12-09\",\"o\":1,\"u\":1796829600,\"l\":75.0}",
+    "mod": {
+     "kurve": [
+      [
+       90,
+       20.0
+      ]
+     ]
+    },
+    "seit": {
+     "sensor.ladestand": 1200
+    },
+    "stufe": "Nur beobachten",
+    "werte": "{\"a\":1}",
+    "lh": false
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"beob\",\"w\":\"\",\"d\":\"2026-12-09\",\"o\":1,\"u\":1796829600,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"beob\",\"w\":\"\",\"d\":\"2026-12-09\",\"o\":1,\"u\":1796829600,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_ausgleich_merker",
+      {
+       "value": "{\"s\":\"beob\",\"w\":\"\",\"d\":\"2026-12-09\",\"o\":1,\"u\":1796829600,\"l\":72.0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_halten_bis": "2026-12-08 15:30:00",
+     "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 15:30:00",
+     "input_number.akku_halten_reserve_vorher": "0.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_ausgleich": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aus",
+     "input_text.akku_ausgleich_merker": "{\"s\":\"beob\",\"w\":\"\",\"d\":\"2026-12-09\",\"o\":1,\"u\":1796829600,\"l\":72.0}",
+     "input_text.akku_ausgleich_werte": "{\"a\":1}",
+     "input_text.akku_halten_werte": "",
+     "input_text.akku_vollladen_merker": "",
+     "input_text.akku_vollladen_werte": "",
+     "number.notstromreserve": "5.0",
+     "sensor.byd_modules": "5",
+     "sensor.byd_tower_1_module_1": "3.29",
+     "sensor.byd_tower_1_module_2": "3.29",
+     "sensor.byd_tower_1_module_3": "3.29",
+     "sensor.byd_tower_1_module_4": "3.29",
+     "sensor.byd_tower_1_module_5": "3.29",
+     "sensor.hoechste_zelle": "3.34",
+     "sensor.ladestand": "72.0",
+     "sensor.netzstatus": "on_grid",
+     "sensor.spreizung": "40.0",
+     "sensor.tiefste_zelle": "3.3"
+    }
+   }
+  },
+  {
    "name": "Z01 Zufallsfolge",
    "minuten": 80,
    "welt": {

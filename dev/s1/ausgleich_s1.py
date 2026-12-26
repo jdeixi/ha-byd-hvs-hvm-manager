@@ -1319,6 +1319,24 @@ def szenarien():  # noqa: C901, PLR0915
     add("360b nur beobachtet, Sprung auf 64: Eintrag erst im Takt darauf", 1, c_o(1, l=64.0), soc="64.0", merker=beob_merker(o=1, u=0, l=70.0), mod=KEIN, **BE)
     add("360c … dann „hätte kein Fenster gefunden“", 2, lambda s: (merker(s).get("o") == 0 and len(logs(s, "hätte bis 65 %", "would have found no window")) == 1,
         f"{merker(s)} {logs(s)}"), soc="64.0", merker=beob_merker(o=1, u=0, l=70.0), mod=KEIN, **BE)
+    # Nur der Ablauf war aus, die Anzeige steht seither höchstens 4 % unter dem gemerkten Stand: Auch dann erst beim nächsten
+    # Fallen. Der Takt kommt 60 s nach dem Start, „seit“ 90 heißt dort 150 s
+    LANG = such_merker(u=T0S - 600, l=75.0)
+    def alt(soc, s=1200, **x):
+        return {**steht(soc), "seit": {SOC: s}, **x}
+    add("361 3 % tiefer, die Anzeige steht seit genau 150 s: gefunden bei 72", 1, c_fund(72), merker=LANG, mod=WEIT, **alt("72.0", 90))
+    add("361b … seit 151 s: merkt sich nur den Stand", 1, c_m(x=1, u=T0S - 600, l=72.0), merker=LANG, mod=WEIT, **alt("72.0", 91))
+    add("361c … bleibt sie stehen, bleibt es dabei", 5, c_m(x=1, u=T0S - 600, l=72.0), merker=LANG, mod=WEIT, **alt("72.0"))
+    add("361d … beim nächsten Fallen gefunden", 3, c_fund(71), merker=LANG, mod=WEIT, **alt("72.0", ereignisse=[[130, SOC, "71.6", None]]))
+    add("361e derselbe Wert noch einmal gemeldet zählt nicht als Fallen", 3, c_m(x=1, u=T0S - 600, l=72.0), merker=LANG, mod=WEIT,
+        **alt("72.0", ereignisse=[[50, SOC, "72.0", None], [130, SOC, "72.0", None]]))
+    add("362 an der unteren Grenze zählt das Alter nicht: gefunden bei 65", 1, c_fund(65), merker=such_merker(u=T0S - 600, l=68.0), mod=WEIT, **alt("65.4"))
+    add("363 festes Ziel nach einer Pause: erst beim nächsten Fallen", 1, c_m(x=1, l=72.0), merker=such_merker(v=T0S - 900, l=75.0), **alt("72.0"))
+    add("363b … dann 70", 3, c_fest(70), merker=such_merker(v=T0S - 900, l=75.0), **alt("72.0", ereignisse=[[130, SOC, "71.5", None]]))
+    add("364 Suche nach einer Pause ausgeschaltet: Ziel bleibt bei 65", 1, c_m(x=1, l=72.0), merker=such_merker(l=75.0), mod=KEIN,
+        **{**alt("72.0"), "werte": '{"a":0}'})
+    add("365 nur beobachtet, nach einer Pause: noch kein Fund", 1, lambda s: (merker(s).get("o") == 1 and not logs(s), f"{merker(s)} {logs(s)}"), soc="72.0",
+        merker=beob_merker(o=1, u=T0S - 600, l=75.0), mod=WEIT, seit={SOC: 1200}, **BE)
 
     # Zufallsfolgen (fest vorgegeben): Ladestand, Leistung, Zellwerte und Neustarts durcheinander. Geprüft wird die eine
     # Regel, auf die es ankommt: Über die untere Grenze geht das Ziel nur, wenn die Anzeige gerade so tief ist wie noch nie seit

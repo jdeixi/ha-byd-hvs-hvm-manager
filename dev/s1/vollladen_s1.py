@@ -652,6 +652,12 @@ def szenarien():
         **{**LAEDT, "soc": 99, "rate": 0.1})
     add("103 über der Abbruchspannung bei 97 %, danach 100 %: wartet, „voll“", 9, c_ende((91, "voll", "100"), voll=91, frei=70),
         **{**LAEDT, "soc": 97, "ereignisse": [(10, ZMAX, "3.72", None), (91, SOC, "100", None), (150, SOC, "99", None)]})
+    # Die Zelle entspannt sich ohne Ladestrom: In der Meldung steht die Spannung vom Ende, nicht die 3 Minuten danach
+    def c_zelle(s):
+        txt = [x[4] for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+        return c_ende((250, "nicht", "97"), frei=70)(s)[0] and "3.72 V" in txt[0] and "3.41" not in txt[0], f"{enden(s)} {txt}"
+    add("103a über der Abbruchspannung, wird nicht voll: die Meldung nennt die Zelle vom Abbruch", 9, c_zelle,
+        **{**LAEDT, "soc": 97, "ereignisse": [(10, ZMAX, "3.72", None), (80, ZMAX, "3.62", None), (130, ZMAX, "3.48", None), (190, ZMAX, "3.41", None)]})
     add("103b schon als voll gemerkt, die Anzeige steht wieder bei 99 %: gleich melden", 9, c_ende((10, "voll", "99")),
         **spaeter(soc=99, zuletzt=ts_text(B.T0.timestamp() - 600)))
     # während des Wartens

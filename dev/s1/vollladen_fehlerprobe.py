@@ -59,6 +59,7 @@ M = [
  ('zahl(w.zustand(r.soc), -1) > voll_soc, 180)', 'zahl(w.zustand(r.soc), -1) > voll_soc, 300)'),
  ('zahl(w.zustand(r.soc), -1) > voll_soc, 180)', 'zahl(w.zustand(r.soc), -1) >= 99, 180)'),
  ('            erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc\n', ''),
+ ('v=zelle, n=', 'v=w.zustand(r.zelle_max), n='),
  ('if "z" in memo and zahl(w.zustand(r.ziel), -1) == 100:', 'if "z" in memo:'),
  ('float(s.taper_power),\n                    float(self._endleistung(w, s))]:', 'float(s.taper_power)]:'),
  ('float(memo["ps"] if "ps" in memo else s.charge_power), float(s.charge_power), float(s.taper_power),', 'float(s.charge_power), float(s.taper_power),'),
@@ -104,7 +105,7 @@ M = [
  ('"alle": "alle {n} Tage"', '"alle": "alle {n} Tagen"'),
  ('return (t["tag"] if n == 1 else t["tage"]).format(n=n)', 'return t["tage"].format(n=n)'),
  ('alle=t["jeden"] if ganz(tage) == 1 else', 'alle=t["jeden"] if False else'),
- ('v=w.zustand(r.zelle_max), n=self._tage(t, ganz(s.retry_days))))', 'v=w.zustand(r.zelle_max), n=ganz(s.retry_days)))'),
+ ('v=zelle, n=self._tage(t, ganz(s.retry_days))))', 'v=zelle, n=ganz(s.retry_days)))'),
  ('tl["g_versuch"].format(n=self._tage(tl, ganz(s.retry_days))))', 'tl["g_versuch"].format(n=ganz(s.retry_days)))'),
  # 1.x B-189: auf das Ende von Laden & Halten warten, danach neu lesen
  ('"t": versuch, "ps"', '"t": int(w.jetzt().timestamp()), "ps"'),
