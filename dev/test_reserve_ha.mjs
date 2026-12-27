@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { haTest, kennungen } from "./ha_test.mjs";
+import { haTest, karteZaehlt, kennungen } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
 const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
@@ -305,6 +305,7 @@ async function leckAblauf(neuLaden) {  // derselbe Ablauf für 2.0 und 1.x; w oh
   s.schreiben = await reserveWerte();
   return s;
 }
+const t4b = await haJetzt();
 const s4b = await leckAblauf(async () => {
   await ha.fetchWithAuth(`/api/config/config_entries/entry/${eintrag.entry_id}/reload`, { method: "POST" });
   await bis(async () => (await diag())?.wirksam === "aktiv", 30000);
@@ -319,6 +320,10 @@ check("genau eine Meldung ans Handy, mit Ladestand, Reserve, Startwert und Unter
   && s4b.pushes[0][1].includes("Untergrenze 5 %") && !s4b.pushes[0][1].includes("in der Automation"), J(s4b.pushes));
 check("die Reserve folgt weiter und geht mit PV auf den Startwert", s4b.res === 40
   && J(s4b.schreiben) === J([40, 39, 38, 37, 36, 35, 34, 40, 20]), J(s4b.schreiben));
+{ // Prüfstand der Karte: hält, sechsmal gesenkt, zurück auf den Startwert = 8 Eingriffe, dazu die eine Warnung; auch ohne den Wortlaut
+  const z = await karteZaehlt(ha, t4b, [{ k: "res", mode: STUFE }]), soll = J({ res: { did: 8, would: 0, warn: 1 } });
+  check("Karte: 8 Eingriffe und 1 Warnung, nach Kennung", z.fragt && J(z.echt) === soll && J(z.nur) === soll, J(z));
+}
 await ruhe();
 // ohne Handy: Meldung in der Seitenleiste
 await svc("nachbau_handy", "abmelden");

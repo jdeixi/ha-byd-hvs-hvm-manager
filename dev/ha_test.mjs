@@ -66,3 +66,30 @@ export async function kennungen(ha, check, seit, ids) {
   check("Kennung: falsche Zeit gibt einen Fehler, ohne Entitäten kommt nichts", fehler === "invalid_start_time" && J(leer) === '{"eintraege":[]}', J({ fehler, leer }));
   return unsere.map((e) => ({ art: (passt(e)[0] || {}).art, reserve: (passt(e)[0] || {}).reserve, message: e.message }));
 }
+
+/* Was die mitgelieferte Karte „Akku-Steuerung“ im Prüfstand zählt (1.x B-201): ihr eigener Code (Kennungen holen, zuordnen, einordnen) mit den
+   Antworten dieses Home Assistant. defs = [{ k, mode }] wie in der Karte. Gibt je k { did, would, warn } zurück, einmal mit dem echten Wortlaut
+   und einmal mit unkenntlichen Meldungen (nur: gleiche Zahlen heißt, die Kennung entscheidet und nicht der Wortlaut). */
+export async function karteZaehlt(ha, seit, defs) {
+  const vm = await import("node:vm"), D = "byd_hvs_manager", ids = defs.map((d) => d.mode);
+  const F = new URL(`../custom_components/${D}/frontend/akku-steuerung-card.js`, import.meta.url);
+  class El { attachShadow() { return {}; } addEventListener() {} }
+  const speicher = { getItem: () => null, setItem() {}, removeItem() {} };
+  const w = { HTMLElement: El, customElements: { define() {}, get() {}, whenDefined: () => new Promise(() => {}) }, console: { ...console, info() {} },
+    setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, addEventListener() {}, location: { pathname: "/", hash: "" }, navigator: { language: "de" },
+    document: { addEventListener() {}, createElement: () => ({ style: {} }) }, localStorage: speicher, sessionStorage: speicher, performance: { getEntriesByType: () => [] }, Intl, Date };
+  w.window = w; w.globalThis = w; w.self = w; vm.createContext(w);
+  vm.runInContext(fs.readFileSync(F, "utf8") + "\n;globalThis.__N = { K: AkkuSteuerungCard, aksRevScan, aksLogArt, aksLogMerge };", w);
+  const N = w.__N, at = (e) => (typeof e.when === "number" ? e.when * 1000 : Date.parse(e.when));
+  const h = { config: await ha.callWS({ type: "get_config" }), callWS: ha.callWS };
+  let zeilen = [], arten = [];
+  for (let i = 0; i < 3; i++) {  // der Recorder schreibt nur alle paar Sekunden
+    await new Promise((r) => setTimeout(r, 7000));
+    zeilen = (await ha.callWS({ type: "logbook/get_events", start_time: seit, entity_ids: ids })).sort((x, y) => at(x) - at(y));
+    arten = await N.aksLogArt(h, seit, ids);
+    if (arten && zeilen.filter((e) => e.message && e.domain === D).length === arten.length) break;
+  }
+  const zahl = (rows) => Object.fromEntries(Object.entries(N.aksRevScan(N.aksLogMerge(rows, arten, at), defs, Date.parse(seit)))
+    .map(([k, R]) => [k, { did: R.did.length, would: R.would.length, warn: R.warn.length }]));
+  return { fragt: N.K.prototype._fbm20.call({ _hass: h }), echt: zahl(zeilen.map((e) => ({ ...e }))), nur: zahl(zeilen.map((e) => (e.message ? { ...e, message: "…" } : { ...e }))) };
+}

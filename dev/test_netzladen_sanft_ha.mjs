@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { haTest } from "./ha_test.mjs";
+import { haTest, karteZaehlt } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
 const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
@@ -184,6 +184,10 @@ check("Probelauf: Logbuch wie aktiv (2000 → 1200, 1200 → 600), mit Zusatz", 
 check("Probelauf: Wechselrichter und Merker unberührt", (await nl()) === 2000 && (await wert(MERKER)) === ""
   && J(await schreiben()) === J(["steuermodus=charge_from_grid", "netz_ladeleistung=2000"]),
   J({ nl: await wert(NL), m: await wert(MERKER), w: await schreiben() }));
+{ // Prüfstand der Karte: zwei Stufen beobachtet = zweimal „hätte“, auch ohne den Wortlaut (die Zeilen „würde … stellen“ zählen nicht)
+  const z = await karteZaehlt(ha, t3, [{ k: "gr", mode: STUFE }]), soll = J({ gr: { did: 0, would: 2, warn: 0 } });
+  check("Karte im Probelauf: zweimal „hätte“, kein Eingriff, nach Kennung", z.fragt && J(z.echt) === soll && J(z.nur) === soll, J(z));
+}
 await sanft("aus");
 await ruhe();
 
