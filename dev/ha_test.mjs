@@ -40,7 +40,8 @@ export async function haTest(dir) {
   };
 }
 
-/* Kennung der Logbuch-Zeilen (Z-183): byd_hvs_manager/logbuch gegen logbook/get_events, zugeordnet wie in der Karte (Entität und Zeit).
+/* Kennung der Logbuch-Zeilen (Z-183): byd_hvs_manager/logbuch gegen logbook/get_events, zugeordnet über Entität und genau gleiche Zeit.
+   Nicht auf 1 ms gerundet: 2.0 schreibt oft mehrere Zeilen in derselben Millisekunde.
    Jede Zeile von 2.0 hat genau einen Eintrag, Zeilen von 1.x und anderen keinen. Gibt [{ art, reserve, message }] zurück. */
 export async function kennungen(ha, check, seit, ids) {
   const D = "byd_hvs_manager", J = JSON.stringify;
@@ -52,11 +53,13 @@ export async function kennungen(ha, check, seit, ids) {
     arten = (await ha.callWS({ type: `${D}/logbuch`, start_time: seit, entity_ids: ids })).eintraege;
     if (zeilen.filter((e) => e.domain === D).length === arten.length) break;
   }
-  const passt = (e) => arten.filter((a) => a.entity_id === e.entity_id && Math.abs(a.when - e.when) <= 0.001);
+  const passt = (e) => arten.filter((a) => a.entity_id === e.entity_id && a.when === e.when);
   const unsere = zeilen.filter((e) => e.domain === D), fremde = zeilen.filter((e) => e.domain !== D);
   check(`Kennung: jede der ${unsere.length} Zeilen von 2.0 hat genau eine`, unsere.length > 0 && unsere.every((e) => passt(e).length === 1) && arten.length === unsere.length,
     J({ arten: arten.length, ohne: unsere.filter((e) => passt(e).length !== 1).slice(0, 5) }));
-  check(`Kennung: Zeit genau wie im Logbuch, ${fremde.length} Zeilen anderer Herkunft ohne`, unsere.every((e) => (passt(e)[0] || {}).when === e.when) && fremde.every((e) => passt(e).length === 0));
+  check(`Kennung: ${fremde.length} Zeilen anderer Herkunft ohne`, fremde.every((e) => passt(e).length === 0));
+  const ms = unsere.map((e) => `${e.entity_id}|${Math.round(e.when * 1000)}`);
+  console.log(`  (${ms.length - new Set(ms).size} Zeilen teilen sich die Millisekunde mit einer anderen)`);
   check("Kennung: nur bekannte Arten", arten.every((a) => ["warnung", "haette", "eingriff", "info"].includes(a.art)), J([...new Set(arten.map((a) => a.art))]));
   const fehler = await ha.callWS({ type: `${D}/logbuch`, start_time: "gestern", entity_ids: ids }).then(() => "", (e) => e.code);
   const leer = await ha.callWS({ type: `${D}/logbuch`, start_time: seit, entity_ids: [] });

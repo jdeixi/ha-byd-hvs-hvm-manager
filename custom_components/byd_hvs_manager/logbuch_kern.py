@@ -115,7 +115,8 @@ SQL = ("SELECT e.time_fired_ts, d.shared_data FROM events e JOIN event_types t O
 
 def eintraege(zeilen: Iterable[tuple], ids: Collection[str], domain: str) -> list[dict[str, Any]]:
     """(Zeit, Ereignisdaten als JSON) aus der Datenbank → Einträge mit Kennung zu diesen Entitäten. ``when`` ist unverändert
-    die Zeit, die auch ``logbook/get_events`` nennt: Daran findet die Karte die Zeile."""
+    die Zeit, die auch ``logbook/get_events`` nennt: Daran findet die Karte die Zeile. Sie muss genau vergleichen, denn 2.0
+    schreibt oft mehrere Zeilen in derselben Millisekunde (``when`` nie runden)."""
     aus = []
     for zeit, roh in zeilen:
         if zeit is None or not roh or '"art"' not in roh:
