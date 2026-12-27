@@ -1,5 +1,15 @@
 # BYD HVS/HVM Manager – Battery & Inverter Control
 
+<!-- ha-marketplace:exclude-start -->
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5)](docs/guide.md#install-and-set-up)
+[![code tests](https://img.shields.io/github/actions/workflow/status/jdeixi/ha-byd-hvs-hvm-manager/pruefung.yml?branch=main&label=code%20tests&logo=github)](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/actions/workflows/pruefung.yml)
+[![pre-release](https://img.shields.io/github/v/release/jdeixi/ha-byd-hvs-hvm-manager?include_prereleases&label=pre-release&color=orange)](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/releases)
+[![Home Assistant](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjdeixi%2Fha-byd-hvs-hvm-manager%2Fmain%2Fhacs.json&query=%24.homeassistant&prefix=%E2%89%A5%20&label=Home%20Assistant&logo=homeassistant&logoColor=white&color=18BCF2)](hacs.json)
+[![License](https://img.shields.io/github/license/jdeixi/ha-byd-hvs-hvm-manager)](LICENSE)
+[![languages: 12](https://img.shields.io/badge/languages-12-blue)](docs/guide.md#languages)
+[![donate: PayPal](https://img.shields.io/badge/donate-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/jdeixi)
+<!-- ha-marketplace:exclude-end -->
+
 > [!WARNING]
 > **In development and not tested.** So far the battery control has not controlled a real system, only test
 > installations with simulated devices. It writes to your inverter, and errors are possible. Use it at your own risk.

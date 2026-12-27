@@ -1,5 +1,15 @@
 # BYD HVS/HVM Manager – Akku- und Wechselrichter-Steuerung
 
+<!-- ha-marketplace:exclude-start -->
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5)](docs/anleitung.md#installieren-und-einrichten)
+[![Code-Tests](https://img.shields.io/github/actions/workflow/status/jdeixi/ha-byd-hvs-hvm-manager/pruefung.yml?branch=main&label=Code-Tests&logo=github)](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/actions/workflows/pruefung.yml)
+[![Vorabversion](https://img.shields.io/github/v/release/jdeixi/ha-byd-hvs-hvm-manager?include_prereleases&label=Vorabversion&color=orange)](https://github.com/jdeixi/ha-byd-hvs-hvm-manager/releases)
+[![Home Assistant](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjdeixi%2Fha-byd-hvs-hvm-manager%2Fmain%2Fhacs.json&query=%24.homeassistant&prefix=%E2%89%A5%20&label=Home%20Assistant&logo=homeassistant&logoColor=white&color=18BCF2)](hacs.json)
+[![Lizenz](https://img.shields.io/github/license/jdeixi/ha-byd-hvs-hvm-manager?label=Lizenz)](LICENSE)
+[![Sprachen: 12](https://img.shields.io/badge/Sprachen-12-blue)](docs/anleitung.md#sprachen)
+[![Spenden: PayPal](https://img.shields.io/badge/Spenden-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/jdeixi)
+<!-- ha-marketplace:exclude-end -->
+
 > [!WARNING]
 > **In Entwicklung und nicht getestet.** Die Akku-Steuerung hat bisher an keiner echten Anlage gesteuert, nur in
 > Test-Installationen mit nachgebauten Geräten. Sie schreibt in deinen Wechselrichter, Fehler sind möglich. Du nutzt
