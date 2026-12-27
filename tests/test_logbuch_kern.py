@@ -99,6 +99,13 @@ class PruefstandTest(unittest.TestCase):
         self.assertEqual(LK.reserve("res", "Reserve wieder auf den Startwert 40 % · Ladestand 45 %"), 40)
         self.assertIsNone(LK.reserve("gr", "senkt Netz-Ladeleistung 40 → 39 %"))
 
+    def test_keine_vergessen(self) -> None:
+        """Alle, die die Karte zählt. Fehlt ein Ablauf, nähme sie für ihn still wieder den Wortlaut."""
+        self.assertEqual({k for rollen in LK.AUTOMATIKEN.values() for k in rollen.values()}, set(LK.EINGRIFF_RE))
+        self.assertEqual({m.removesuffix("_kern") for m in LK.AUTOMATIKEN}, {
+            "ausgleich", "entlade_bremse", "kalibrierhilfe", "lade_bremse", "lade_grenze", "lastspitzen", "netzladen_sanft", "netzziel",
+            "reserve", "vollladen", "winter_schonung", "zeitplan"})
+
     def test_jede_rolle_gibt_es(self) -> None:
         for modul, rollen in LK.AUTOMATIKEN.items():
             code = (_ORDNER / f"{modul}.py").read_text(encoding="utf-8")
