@@ -15,7 +15,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Zahlen und Uhrzeiten bleiben im Format von HA)
  */
-const SV_VERSION = "0.4.3";
+const SV_VERSION = "0.4.4";
 
 const SV_COLORS = { pv: "#E8A21A", base: "#5B5FD6", surplus: "#14A38B", compare: "#7D8BA6" };
 // Vorgaben mit fester id (after verweist auf die id); der Anzeigename kommt aus _t("app.<id>")
@@ -39,12 +39,12 @@ const SV_I18N = {
   "nl":{"title":"Zonneverwachting","msg.loading":"Voorspelling wordt geladen…","msg.error":"Gegevens konden niet worden geladen.","msg.none":"Geen voorspelling beschikbaar.","day.today":"Vandaag","day.tomorrow":"Morgen","day.today_in":"vandaag","day.tomorrow_in":"morgen","bar.today":"Vandaag","bar.tomorrow":"Morgen","detail.rel":"{day}, {date}","app.washer":"Wasmachine","app.dryer":"Droger","app.default":"Apparaat","src.forecast":"Voorspelling","src.compare":"Vergelijking","src.string":"String {n}","src.plane":"Dakvlak {n}","sub.corrected":"gecorrigeerd met eigen metingen","tip.none":{"one":"de komende {n} dag nauwelijks zonne-overschot","other":"de komende {n} dagen nauwelijks zonne-overschot"},"tip.after":"daarna {from}–{to}","tip.good":"{day} {from}–{to}","tip.likely":"nog het best {day} {from}–{to}","tip.likely_unsure":"nog het best {day} {from}–{to} (onzeker)","tip.badge":"≈ {p} % zon","tip.title":"{name}: ca. {kw} kW gedurende {h} h","bar.aria":"{day}: ongeveer {kwh}","bar.aria_na":"{day}: geen gegevens","lg.pv":"verwacht zonnevermogen","lg.base":"basisverbruik (typisch)","lg.surplus":"overschot","lg.actual":"vandaag gemeten","lg.mark":"{forecast} (balken: {compare})","tt.pv":"verwachte zon","tt.base":"basisverbruik","tt.surplus":"overschot","tt.actual":"gemeten","note.cal":"Correctie op basis van de laatste {n} dagen: {list}{skipped}.","note.cal_skipped":{"one":" ({n} dag met sneeuw of storing niet meegeteld)","other":" ({n} dagen met sneeuw of storing niet meegeteld)"},"note.few_days":"Nog te weinig meetdagen voor een correctie – de waarden zijn de ruwe voorspellingen.","note.raw":"Ruwe voorspellingen zonder correctie (geef voor een correctie forecast_today_entities of compare.today_entity op).","note.y_bad":"Gisteren slechts {act} in plaats van de verwachte {exp}.","note.today_weak":"Vandaag tot nu toe {act} in plaats van de verwachte {exp}.","note.snow_today":{"one":"{names} levert vandaag bijna niets ({share} in plaats van de gebruikelijke {usual} van de productie) – waarschijnlijk sneeuw. Zolang die blijft liggen, ontbreekt ongeveer dit aandeel en zijn alle tips onzeker.","other":"{names} leveren vandaag bijna niets ({share} in plaats van de gebruikelijke {usual} van de productie) – waarschijnlijk sneeuw. Zolang die blijft liggen, ontbreekt ongeveer dit aandeel en zijn alle tips onzeker."},"note.snow_yesterday":{"one":"{names} leverde gisteren bijna niets ({share} in plaats van de gebruikelijke {usual} van de productie) – waarschijnlijk sneeuw. Zolang die blijft liggen, ontbreekt ongeveer dit aandeel en zijn alle tips onzeker.","other":"{names} leverden gisteren bijna niets ({share} in plaats van de gebruikelijke {usual} van de productie) – waarschijnlijk sneeuw. Zolang die blijft liggen, ontbreekt ongeveer dit aandeel en zijn alle tips onzeker."},"note.unsure":"Sneeuw, rijp of mist op de panelen? Zolang de installatie zo ver onder de verwachting blijft, zijn alle tips onzeker.","note.sun":"“Zon”: zoveel van de energiebehoefte van het apparaat dekt het verwachte overschot.","list.and":"{a} en {b}","card.name":"Zonneverwachting","card.desc":"Zonne-opbrengst voor de komende dagen en het beste moment voor wasmachine & co."}
 };
 // I18N-END
-// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → de; qps = Prüfsprache
+// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → en (B-202, vorher de); qps = Prüfsprache
 function svLang(config, hass) {
   const want = String((config && config.language && config.language !== "auto" ? config.language
     : hass && ((hass.locale && hass.locale.language) || hass.language)) || "de").toLowerCase();
   const base = want.split(/[-_]/)[0];
-  return base === "qps" ? "qps" : SV_I18N[base] ? base : "de";
+  return base === "qps" ? "qps" : SV_I18N[base] ? base : "en";
 }
 function svT(lang, key, vars) {
   let v = (SV_I18N[lang] && SV_I18N[lang][key]) ?? SV_I18N.de[key];

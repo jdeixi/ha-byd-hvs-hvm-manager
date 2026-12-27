@@ -14,7 +14,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Monatsnamen anderer Sprachen über Intl; Zahlen und Datum weiter in der Sprache von HA)
  */
-const PVS_VERSION = "0.8.1";
+const PVS_VERSION = "0.8.2";
 
 const PVS_DEFAULT_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", compare: "#7D8BA6" };
 // Ansichten: Wert (Konfiguration default_view, data-v – nicht übersetzen) und Schlüssel der Beschriftung
@@ -37,12 +37,12 @@ const PVS_I18N = {
   "nl":{"view.day":"Dag","view.month":"Maand","view.year":"Jaar","view.total":"Totaal","aria.unit":"Eenheid","aria.prev":"Vorige","aria.next":"Volgende","nav.current":"Naar huidige periode","msg.loading":"Statistieken laden…","msg.load_failed":"Statistieken konden niet worden geladen.","msg.day_loading":"Dagverloop laden…","msg.day_failed":"Dagverloop niet beschikbaar.","day.today":"Vandaag, {date}","day.tomorrow":"Morgen, {date}","label.month":"{month} {year}","label.since":"sinds {date}","fc.main":"Prognose","fc.compare":"Vergelijking","e.production":"Productie","e.production_prev":"Productie voorgaand jaar","e.self_used":"zelf gebruikt","e.exported":"teruggeleverd","e.consumption":"Verbruik","e.import":"Netafname","e.savings":"Besparing","e.savings_prev":"Besparing voorgaand jaar","e.feed_revenue":"Terugleveropbrengst","e.from_battery":"uit batterij","e.from_grid":"uit net","e.soc":"Batterij-SOC","e.forecast":"Prognose {name}","kpi.revenue":"Opbrengst {v}","kpi.cost":"Kosten {v}","kpi.savings_sub":"eigen stroom + teruglevering","kpi.self_consumption":"Eigen verbruik","kpi.autarky":"Zelfvoorziening","kpi.peak":"Piek","kpi.peak_at":"{p} kW om {time}","kpi.yield_time":"Productietijd","legend.cons_sun":"Verbruik uit zon","legend.own_saved":"eigen stroom (bespaard)","legend.import_paid":"Netafname (betaald)","legend.hint":"Tik op een staaf voor details","tip.own_power":"eigen stroom","tip.without_pv":"had zonder PV gekost","tip.saved":"bespaard","tip.paid":"betaald (netafname)","tip.from_own":"uit eigen stroom","tip.from_sun":"uit zon","tip.autarky":"Zelfvoorziening {n} %","tip.soc":"Batterij-SOC {n} %","tip.forecast_title":"{time} · Prognose","note.fc_partial":"{name} berekent voor deze dag niet alle dakvlakken – daarom geen waarde.","note.fc_partial_main":"De hoofdprognose berekent voor deze dag niet alle dakvlakken – daarom geen waarde.","note.fc_range":"{name} reikt niet zo ver in de toekomst.","note.fc_range_main":"De hoofdprognose reikt niet zo ver in de toekomst.","note.fc_two":"Twee prognoses ter vergelijking: {fs} en {om} wijken vaak duidelijk van elkaar af.","note.fc_today":"Prognose voor vandaag: {list}.","note.fc_part":"{name} {kwh}","note.fc_part_rest":"{name} {kwh}, nog {rest}","note.fallback_day":"Vóór de start van de zonnemeters: productie uit de reservemeter, zonder batterijverdeling (een AC-meter van de omvormer bevat ook de batterijontlading).","note.res_5min":"5-minutenwaarden","note.res_hour":"Uurwaarden (5-minutenwaarden zijn er alleen voor de laatste dagen)","note.grid_bat":"{v} ging van het net naar de batterij. Dat telt als afname van het net, niet als eigen stroom.","note.meter_total":"Totale meterstand van de zonnemeters: {v}.","note.fallback_until":"Tot {date} productie uit de reservemeter (een AC-meter van de omvormer bevat ook de batterijontlading en is dan iets te hoog).","note.partial_year":"* Jaar niet volledig geregistreerd.","note.price_cost":"Afnameprijs van elk uur uit de kosten die Home Assistant per netmeter vastlegt: kosten ÷ kWh, dus de prijs die toen gold.","note.price_mean":"Waar kosten ontbreken, geldt het uurgemiddelde van de prijssensor.","note.price_now":"Waar kosten ontbreken, geldt de prijs die vandaag bij die netmeter is ingevuld.","note.price_loading":"Uurprijzen voor afname worden geladen…","card.name":"PV-statistiek","card.desc":"PV-opbrengst, verbruik en besparing: dag, maand, jaar, totaal uit het energiedashboard"}
 };
 // I18N-END
-// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → de; qps = Prüfsprache
+// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → en (B-202, vorher de); qps = Prüfsprache
 function pvsLang(config, hass) {
   const want = String((config && config.language && config.language !== "auto" ? config.language
     : hass && ((hass.locale && hass.locale.language) || hass.language)) || "de").toLowerCase();
   const base = want.split(/[-_]/)[0];
-  return base === "qps" ? "qps" : PVS_I18N[base] ? base : "de";
+  return base === "qps" ? "qps" : PVS_I18N[base] ? base : "en";
 }
 function pvsT(lang, key, vars) {
   let v = (PVS_I18N[lang] && PVS_I18N[lang][key]) ?? PVS_I18N.de[key];

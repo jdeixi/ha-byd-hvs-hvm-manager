@@ -56,10 +56,11 @@ EIGENE_REIHE = (  # Reihenfolge im Lader; das Dashboard zuletzt, es fragt die Ka
 EIGENE_STATT_1X = frozenset({"pv-auswertung-neo3-card.js"})
 ZIEL = REPO / "custom_components" / "byd_hvs_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-# Paket 1.79.0 vom 27.12.2026 (d9b92de, noch nicht veröffentlicht, darum ohne Tag): Akku-Steuerung 0.63.0, Akku-Zellen 0.55.0. Davor
+# Paket 1.79.0 vom 27.12.2026 (ef2e7d5, noch nicht veröffentlicht, darum ohne Tag): Akku-Steuerung 0.63.0, Akku-Zellen 0.55.0,
+# Akku-Bilanz 0.6.4, PV-Statistik 0.8.2, MPPT-Heatmap 0.8.6, Sonnen-Vorschau 0.4.4, PV-Auswertung 0.13.4. Davor
 # v1.78.1 = ae5f238, v1.78.0 = a4e868f, v1.77.0 = dbfb1bc (Ausgleichs-Halten in ganzen Prozent, Suche), 1.75.1 = 0633b8d und
 # v1.73.2 = 7f74b91. Ältere Stände: git log -- werkzeuge/karten_holen.py
-STANDARD = "d9b92de"
+STANDARD = "ef2e7d5"
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub); leer, solange es keinen gibt
 STANDARD_TAG = ""
 LADER = "ha-byd-hvs-hvm-logger.js"

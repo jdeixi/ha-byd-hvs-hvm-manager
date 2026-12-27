@@ -2,12 +2,12 @@
 // Erzeugt von tools/paket_bauen.py; ?v=… sorgt dafür, dass Browser nach einem Update die neue Fassung laden.
 import "./akku-zellen-card.js?v=0.55.0";
 import "./akku-steuerung-card.js?v=0.63.0";
-import "./akku-bilanz-card.js?v=0.6.3";
-import "./pv-statistik-card.js?v=0.8.1";
-import "./mppt-heatmap-card.js?v=0.8.5";
-import "./sonnen-vorschau-card.js?v=0.4.3";
+import "./akku-bilanz-card.js?v=0.6.4";
+import "./pv-statistik-card.js?v=0.8.2";
+import "./mppt-heatmap-card.js?v=0.8.6";
+import "./sonnen-vorschau-card.js?v=0.4.4";
 import "./reiter-card.js?v=0.3.1";
-import "./pv-auswertung-neo-card.js?v=0.13.3";
+import "./pv-auswertung-neo-card.js?v=0.13.4";
 import "./daten-import-card.js?v=0.4.0";
 import "./byd-akku-dashboard-card.js?v=0.4.5";
 // 2.0: eigene Karten aus karten/ (werkzeuge/karten_holen.py)

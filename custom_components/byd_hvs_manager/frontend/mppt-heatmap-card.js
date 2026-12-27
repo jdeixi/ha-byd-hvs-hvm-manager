@@ -28,7 +28,7 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Zahlen und Datum im Format von HA; Monats-/Wochentagsnamen in der Kartensprache)
  */
-const MHC_VERSION = "0.8.5";
+const MHC_VERSION = "0.8.6";
 // kWp-Verlauf eines Strings: kwp_until { "JJJJ-MM-TT": kWp } = frühere Größe bis einschließlich diesem Tag
 function mhcKwpHist(u) {
   if (!u || typeof u !== "object" || Array.isArray(u)) return null;
@@ -59,12 +59,12 @@ const MHC_I18N = {
   "nl":{"view.year":"Jaar","view.month":"Maand","view.week":"Week","nav.prev":"Vorige","nav.next":"Volgende","scale.per_kwp":"per kWp","metric.prod":"Productie","metric.save":"Besparing","metric.cost":"Kosten","readout.hint":"Tik of beweeg de muis erover om dag, tijd en opbrengst te zien.","readout.prod":"{name} · {date} · {from}:00–{to}:00: {value} · dagtotaal {day} kWh","readout.bad":"foutieve waarde in de statistiek","readout.money":"{date} · {from}:00–{to}:00: {value} · dagtotaal {day}","readout.save":"{eur} bespaard ({kwh} eigen verbruik tegen {price})","readout.save_exp":"{eur} bespaard ({kwh} eigen verbruik tegen {price} + {kwh_exp} teruggeleverd tegen {price_exp})","readout.cost":"{eur} ({kwh} netafname tegen {price})","readout.day_net":"{eur} (laden uit net −{ded})","no_data":"geen gegevens","msg.loading":"Heatmap wordt geladen…","msg.load_failed":"Gegevens konden niet worden geladen.","msg.no_solar":"Geen zonnebronnen gevonden in het energiedashboard – geef strings: handmatig op.","msg.no_strings":"Geen strings.","err.strings":"strings: geef auto op of een lijst met minstens één string","week.label":"Week {w} · {range}","week.range":"{d1}–{d2} {mon2} {y}","week.range_2m":"{d1} {mon1} – {d2} {mon2} {y}","month.label":"{mon} {y}","axis.hour":"{h}:00","axis.day":"{wd} {d}","grp.inverter":"Omvormer {n}","grp.none":"Niet toegewezen","grp.count":{"one":"{n} string","other":"{n} strings"},"chip.show":"tik: tonen","chip.hide":"tik: verbergen","planned.none":"nog geen gegevens","meta.peak":"sterkste uur {from}:00–{to}:00","meta.bad":{"one":"{n} foutieve waarde","other":"{n} foutieve waarden"},"scale.per_hour":"{v} {unit} per uur","scale.bad":"foutieve waarde","cmp.title":"Opbrengst per kWp in de periode","money.save_title":"Besparing · hele huis","money.cost_title":"Kosten netafname · hele huis","money.meta_save":"{eur} in de periode · grootste besparing {from}:00–{to}:00","money.meta_cost":"{eur} in de periode · duurste uur {from}:00–{to}:00","money.note_save":"Besparing per uur = zelf verbruikte stroom (ook uit de batterij) × afnameprijs + teruglevering × terugleververgoeding, telkens met het tarief van die dag.","money.note_cost":"Kosten per uur = netafname × afnameprijs van die dag (zonder vaste kosten).","money.note_save_hourly":"Besparing per uur = zelf verbruikte stroom (ook uit de batterij) × afnameprijs van dat uur + teruglevering × terugleververgoeding van die dag.","money.note_cost_hourly":"Kosten per uur = netafname × afnameprijs van dat uur (zonder vaste kosten).","money.note_src_cost":"Afnameprijs van elk uur uit de kosten die Home Assistant per netmeter vastlegt: kosten ÷ kWh, dus de prijs die toen gold.","money.note_src_mean":"Waar kosten ontbreken, geldt het uurgemiddelde van de prijssensor.","money.note_src_now":"Waar kosten ontbreken, geldt de prijs die vandaag bij die netmeter is ingevuld.","money.note_net":"Totaal van de periode en de dag: min het laden van de batterij uit het net (tegen de prijs van dat uur), zoals in de statistiek; een dag telt nooit onder 0. De vakjes tonen elk uur apart.","card.name":"MPPT-heatmap","card.desc":"Opbrengst per uur per string als heatmap"}
 };
 // I18N-END
-// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → de; qps = Prüfsprache
+// Sprache: Konfiguration `language` (auto = HA), sonst hass.locale.language; Grundsprache; unbekannt → en (B-202, vorher de); qps = Prüfsprache
 function mhcLang(config, hass) {
   const want = String((config && config.language && config.language !== "auto" ? config.language
     : hass && ((hass.locale && hass.locale.language) || hass.language)) || "de").toLowerCase();
   const base = want.split(/[-_]/)[0];
-  return base === "qps" ? "qps" : MHC_I18N[base] ? base : "de";
+  return base === "qps" ? "qps" : MHC_I18N[base] ? base : "en";
 }
 function mhcT(lang, key, vars) {
   let v = (MHC_I18N[lang] && MHC_I18N[lang][key]) ?? MHC_I18N.de[key];
