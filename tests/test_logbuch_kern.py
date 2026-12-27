@@ -194,6 +194,9 @@ class LesenTest(unittest.TestCase):
             {"when": 300.654321, "entity_id": self.ID, "art": "info"}])
         self.assertEqual([x["entity_id"] for x in self._lesen(100, {self.ID, self.FREMD})], [self.ID, self.FREMD, self.ID])
         self.assertEqual(self._lesen(400, {self.ID}), [])
+        for art in ("info", "eingriff", "haette", "warnung"):  # genau gleiche Zeit: in der Reihenfolge des Schreibens
+            self._dazu(500.5, j(art=art))
+        self.assertEqual([x["art"] for x in self._lesen(500, {self.ID})], ["info", "eingriff", "haette", "warnung"])
 
 
 if __name__ == "__main__":

@@ -110,13 +110,14 @@ def kennung(kern: Any, entity_id: str | None, text: str | None, aktiv: bool) -> 
 
 SQL = ("SELECT e.time_fired_ts, d.shared_data FROM events e JOIN event_types t ON t.event_type_id = e.event_type_id "
        "JOIN event_data d ON d.data_id = e.data_id WHERE t.event_type = :typ AND e.time_fired_ts >= :von "
-       "ORDER BY e.time_fired_ts")
+       "ORDER BY e.time_fired_ts, e.event_id")
 
 
 def eintraege(zeilen: Iterable[tuple], ids: Collection[str], domain: str) -> list[dict[str, Any]]:
     """(Zeit, Ereignisdaten als JSON) aus der Datenbank → Einträge mit Kennung zu diesen Entitäten. ``when`` ist unverändert
     die Zeit, die auch ``logbook/get_events`` nennt: Daran findet die Karte die Zeile. Sie muss genau vergleichen, denn 2.0
-    schreibt oft mehrere Zeilen in derselben Millisekunde (``when`` nie runden)."""
+    schreibt oft mehrere Zeilen in derselben Millisekunde (``when`` nie runden). Bei genau gleicher Zeit gilt die Reihenfolge, in der
+    sie geschrieben wurden."""
     aus = []
     for zeit, roh in zeilen:
         if zeit is None or not roh or '"art"' not in roh:
