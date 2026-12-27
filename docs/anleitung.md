@@ -224,11 +224,12 @@ Ordner ein, den es schon gibt, am besten auf einem NAS. Dort entstehen jede Nach
 rund 6 MB je Tag. Bei HA OS bindest du die Freigabe unter **Einstellungen → System → Speicher → Netzwerkspeicher
 hinzufügen** ein (Verwendung „Freigabe“) und trägst `/share/<Name>` ein.
 
-**Modul getauscht am (nur nach einem Tausch).** Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein. Die
+**Modul getauscht am (nur nach einem Umbau).** Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein. Die
 Integration merkt das nicht selbst. „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ zählen dann nur,
 was nach diesem Tag kam. Bis genug Daten da sind, haben sie keinen Wert. Das Archiv selbst bleibt vollständig. Wieder
-löschen kannst du das Datum mit dem Haken darunter. Ist ein Modul dazugekommen oder weggefallen, brauchst du es nicht:
-Das merken „Ausgleich aufgeholt“ und „Rückstand je Modul“ an der Zahl der Module.
+löschen kannst du das Datum mit dem Haken darunter. Es gilt für alle Türme. Ist ein Modul dazugekommen oder weggefallen,
+trag den Tag auch ein: „Ausgleich aufgeholt“ und „Rückstand je Modul“ merken das meist an der Zahl der Module,
+„Schwächstes Modul“ nicht.
 
 ## Akku-Steuerung
 

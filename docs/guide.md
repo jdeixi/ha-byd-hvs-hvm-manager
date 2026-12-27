@@ -223,11 +223,11 @@ logs – folder**, preferably on a NAS. Files in the format of the BYD-Logger ar
 per day. On HA OS, add the share under **Settings → System → Storage → Add network storage** (usage "Share") and enter
 `/share/<name>`.
 
-**Module replaced on (only after a replacement).** If a module was replaced by an identical one, enter the day. The
+**Module replaced on (only after a change of modules).** If a module was replaced by an identical one, enter the day. The
 integration does not notice this by itself. "Weakest module", "Balancing caught up" and "Module lag" then only count what
 came after that day. Until there is enough data, they have no value. The archive itself stays complete. To clear the date
-again, tick the box below it. If a module was added or removed, you do not need it: "Balancing caught up" and "Module
-lag" notice that from the number of modules.
+again, tick the box below it. It applies to all towers. If a module was added or removed, enter the day as well:
+"Balancing caught up" and "Module lag" usually notice that from the number of modules, "Weakest module" does not.
 
 ## Battery control
 
