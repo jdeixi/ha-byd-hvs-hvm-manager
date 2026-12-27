@@ -252,7 +252,7 @@ adjusts it slowly. You do not see this anywhere else in Home Assistant.
 
 ## PV cards
 
-They only need the energy dashboard.
+They only need the energy dashboard with your meters.
 
 **Statistics:** production, self-consumption, feed-in, grid import and battery, by day, month, year or in total, in kWh
 or money.
@@ -265,7 +265,18 @@ glance.
 ![Heatmap](bilder/en/26-new-view-heatmap.png)
 
 **Solar forecast:** the yield of the next days and the best time for washing machine and dryer. It needs a solar
-forecast in the energy dashboard, e.g. Forecast.Solar.
+forecast in the energy dashboard, e.g. from Forecast.Solar. How to add it:
+
+1. Open **Settings → Dashboards**, in the "Energy" row **⋮ → Edit**. In older versions of Home Assistant tap the row
+   itself.
+2. Under **Solar panels** tap your solar production. If there is none yet, first **Add solar production** and choose the
+   meter of your PV system in kWh. It does not work without a meter.
+3. Under **Solar production forecast** choose **Add forecast**. This sets up Forecast.Solar: enter location,
+   declination, azimuth and power of the modules. Forecast.Solar is a service on the internet and receives these
+   details.
+4. The box next to the forecast must be ticked. **Save**.
+
+If you have several PV meters, each with its own forecast, tick the matching one for each meter.
 
 ![Solar forecast](bilder/en/25-new-view-forecast.png)
 
@@ -281,8 +292,8 @@ Three more tabs after "Battery". Each one appears only once Home Assistant has d
 The ranking of your individually measured devices, per month or year: consumption, cost, share of the home and average
 power. Below it you see how much no device explains. Tap a device for its last twelve months.
 
-**Needs:** devices under **Settings → Dashboards → Energy → Individual devices** ("Individual electrical devices" in newer
-versions). Costs appear if a price for power is entered there too.
+**Needs:** devices under **Settings → Dashboards**, "Energy" row → **⋮ → Edit**, section "Individual electrical devices"
+(in older versions tap the row, there "Individual devices"). Costs appear if a price for power is entered there too.
 
 ### Base load
 

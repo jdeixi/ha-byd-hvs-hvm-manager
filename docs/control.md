@@ -119,7 +119,7 @@ starting over. This way you keep almost all entities and their history:
 6. Select sensors with a new entity ID again. These are the ones of the PV strings: MPPT1 becomes "MPPT module 0", MPPT2
    becomes "MPPT module 1". If Home Assistant runs in German, or you renamed the inverter device or these
    entities, the power sensors and energy counters for charging and discharging the battery change too. Check here:
-   - **Settings → Dashboards → Energy**. The cards use these settings as well.
+   - **Settings → Dashboards**, "Energy" row → **⋮ → Edit**. The cards use these settings as well.
    - In 2.0 under **Configure → General**, if [energy counters](guide.md#archive-bms-log-and-meters) are already entered
      there.
    - In your automations and dashboards. All options and states have new names too, for example `charge_from_grid` instead

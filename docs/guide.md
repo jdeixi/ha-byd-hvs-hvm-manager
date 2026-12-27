@@ -67,7 +67,8 @@ real systems, with Kostal and with SMA. Warnings and archive have not been check
 - The **byd_hvs** integration (step 1).
 - For the control part: a Fronius **GEN24 Plus** and the **fronius_modbus** integration
   ([details](control.md#requirements)).
-- For statistics, balance and timeline: the **energy dashboard** of Home Assistant with solar, grid and battery.
+- For statistics, balance and timeline: the **energy dashboard** of Home Assistant with solar, grid and battery. To set it
+  up: **Settings → Dashboards**, "Energy" row → **⋮ → Edit** (in older versions tap the row).
 
 The display has been checked on an HVS with one tower. It also runs on one user's HVM with two towers. Nobody has
 compared all values there yet. Other sizes have been tested with simulated data.
@@ -292,6 +293,10 @@ step by step:
 3. **[Control by hand](#control-kostal-or-sma-by-hand-test)**: only after the device test and only with your ticks.
 
 The automatic functions still only control a Fronius. 2.0 can only read a Sungrow.
+
+**2.0 does not provide meters in kWh for these inverters,** only state of charge and power. But statistics, heatmap,
+balance and solar forecast need meters in the energy dashboard: solar, grid and battery. They have to come from another
+integration, for example the one for your inverter or your electricity meter.
 
 **A reminder to charge fully** already works with Kostal and SMA: create the helpers on the **Control** tab, choose the stage
 **Active** under **Configure → Full charge**, then set "Full charge" in the card to **Remind** and enter the number of days.
@@ -1105,7 +1110,7 @@ once it is right.
 
 | Problem | Solution |
 |---|---|
-| "No battery in the energy settings" | Settings → Dashboards → Energy, section "Home battery storage": one counter each for charging and discharging. |
+| "No battery in the energy settings" | Settings → Dashboards, "Energy" row → ⋮ → Edit, section "Home battery storage": one counter each for charging and discharging. |
 | "No electricity prices" | In the same dialog enter the prices for import and export at the grid. |
 | Timeline: "No forecast: the battery discharges, but …" | Values are missing for the home battery storage. Do not swap the counters and do not use the same one twice. After new counters it takes a good week. |
 

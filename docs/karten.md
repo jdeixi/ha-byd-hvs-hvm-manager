@@ -250,7 +250,7 @@ Knopf **Bilanz** oben rechts. Sie rechnet mit dem Energie-Dashboard und hat drei
 
 ## PV-Karten
 
-Sie brauchen nur das Energie-Dashboard.
+Sie brauchen nur das Energie-Dashboard mit deinen Zählern.
 
 **Statistik:** Produktion, Eigenverbrauch, Einspeisung, Netzbezug und Akku, je Tag, Monat, Jahr oder gesamt, in kWh oder
 Geld.
@@ -263,7 +263,18 @@ einen Blick.
 ![Heatmap](bilder/de/26-neue-ansicht-heatmap.png)
 
 **Sonnen-Vorschau:** der Ertrag der nächsten Tage und die beste Zeit für Waschmaschine und Trockner. Sie braucht eine
-Solarprognose im Energie-Dashboard, z. B. Forecast.Solar.
+Solarprognose im Energie-Dashboard, z. B. von Forecast.Solar. So trägst du sie ein:
+
+1. **Einstellungen → Dashboards** öffnen, in der Zeile „Energie“ auf **⋮ → Bearbeiten**. In älteren Fassungen von Home
+   Assistant tippst du auf die Zeile selbst.
+2. Unter **PV-Module** deine PV-Erzeugung antippen. Steht dort noch keine, zuerst **PV-Erzeugung hinzufügen** und den
+   Zähler deiner PV-Anlage in kWh wählen. Ohne Zähler geht es nicht.
+3. Unter **Prognose der PV-Erzeugung** auf **Prognose hinzufügen**. Das richtet Forecast.Solar ein: Standort, Neigung,
+   Ausrichtung und Leistung der Module eintragen. Forecast.Solar ist ein Dienst im Internet und bekommt diese Angaben.
+4. Das Häkchen bei der Prognose muss gesetzt sein. **Speichern**.
+
+Hast du mehrere PV-Zähler mit eigener Prognose, hak bei jedem seine an. Ältere Fassungen von Home Assistant nennen die
+PV-Erzeugung „Solarproduktion“.
 
 ![Sonnen-Vorschau](bilder/de/25-neue-ansicht-vorschau.png)
 
@@ -279,8 +290,9 @@ Drei weitere Reiter hinter „Akku“. Jeder erscheint erst, wenn Home Assistant
 Die Rangliste deiner einzeln gemessenen Geräte, je Monat oder Jahr: Verbrauch, Kosten, Anteil am Haus und mittlere
 Leistung. Darunter steht, wie viel kein Gerät erklärt. Ein Gerät antippen zeigt seine letzten zwölf Monate.
 
-**Braucht:** Geräte unter **Einstellungen → Dashboards → Energie → Einzelne Geräte** (in neueren Fassungen „Einzelne
-elektrische Geräte“). Kosten stehen da, wenn dort auch ein Strompreis eingetragen ist.
+**Braucht:** Geräte unter **Einstellungen → Dashboards**, Zeile „Energie“ → **⋮ → Bearbeiten**, Abschnitt „Einzelne
+elektrische Geräte“ (in älteren Fassungen auf die Zeile tippen, dort „Einzelne Geräte“). Kosten stehen da, wenn dort
+auch ein Strompreis eingetragen ist.
 
 ### Grundlast
 

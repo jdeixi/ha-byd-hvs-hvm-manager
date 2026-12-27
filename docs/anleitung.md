@@ -66,7 +66,8 @@ Anlagen, mit Kostal und mit SMA. Warnungen und Archiv sind dort noch nicht eigen
 - Die Integration **byd_hvs** (Schritt 1).
 - Für die Steuerung: ein Fronius **GEN24 Plus** und die Integration **fronius_modbus**
   ([Einzelheiten](steuerung.md#voraussetzungen)).
-- Für Statistik, Bilanz und Fahrplan: das **Energie-Dashboard** von Home Assistant mit Solar, Netz und Akku.
+- Für Statistik, Bilanz und Fahrplan: das **Energie-Dashboard** von Home Assistant mit Solar, Netz und Akku. Eintragen:
+  **Einstellungen → Dashboards**, Zeile „Energie“ → **⋮ → Bearbeiten** (in älteren Fassungen auf die Zeile tippen).
 
 Geprüft ist die Anzeige an einer HVS mit einem Turm. An einer HVM mit zwei Türmen läuft sie bei einem Nutzer. Ob dort
 alle Werte stimmen, hat noch niemand verglichen. Andere Größen sind mit nachgebauten Daten getestet.
@@ -296,6 +297,10 @@ geht mehr, Schritt für Schritt:
 3. **[Von Hand steuern](#kostal-oder-sma-steuern-von-hand-test)**: erst nach dem Gerätetest und nur mit deinen Häkchen.
 
 Die Automatiken steuern weiter nur Fronius. Einen Sungrow kann 2.0 nur lesen.
+
+**Zähler in kWh liefert 2.0 für diese Wechselrichter nicht,** nur Ladestand und Leistungen. Statistik, Heatmap, Bilanz
+und Sonnen-Vorschau brauchen aber Zähler im Energie-Dashboard: Sonne, Netz und Akku. Die müssen aus einer anderen
+Integration kommen, zum Beispiel der für deinen Wechselrichter oder deinen Stromzähler.
 
 **Ans Vollladen erinnern** kann 2.0 mit Kostal und SMA schon: Im Reiter **Steuerung** die Helfer anlegen, unter
 **Konfigurieren → Vollladen** die Stufe **Aktiv** wählen, dann in der Karte bei „Vollladen“ **Erinnern** und die Zahl der
@@ -1109,7 +1114,7 @@ verschwinden von selbst, wenn es passt.
 
 | Problem | Lösung |
 |---|---|
-| „Kein Akku in den Energie-Einstellungen“ | Einstellungen → Dashboards → Energie, Abschnitt „Heimspeicher“: je ein Zähler für Laden und Entladen. |
+| „Kein Akku in den Energie-Einstellungen“ | Einstellungen → Dashboards, Zeile „Energie“ → ⋮ → Bearbeiten, Abschnitt „Heimspeicher“: je ein Zähler für Laden und Entladen. |
 | „Keine Strompreise“ | Im selben Dialog beim Netz die Preise für Bezug und Einspeisung eintragen. |
 | Fahrplan: „Keine Prognose: Der Akku entlädt sich, aber …“ | Beim Heimspeicher fehlen Werte. Zähler nicht vertauschen und nicht zweimal denselben nehmen. Nach neuen Zählern dauert es gut eine Woche. |
 

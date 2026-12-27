@@ -125,7 +125,7 @@ anzufangen. So bleiben fast alle Entitäten und ihr Verlauf erhalten:
 6. Wähle Sensoren mit neuer Entitäts-ID neu. Das sind die der PV-Stränge: Aus MPPT1 wird „MPPT-Modul 0“, aus MPPT2
    „MPPT-Modul 1“. Steht Home Assistant auf Deutsch oder hast du das Gerät des Wechselrichters oder diese
    Entitäten umbenannt, sind es auch Leistung und Energiezähler fürs Laden und Entladen des Akkus. Sieh hier nach:
-   - **Einstellungen → Dashboards → Energie**. Daraus rechnen auch die Karten.
+   - **Einstellungen → Dashboards**, Zeile „Energie“ → **⋮ → Bearbeiten**. Daraus rechnen auch die Karten.
    - In 2.0 unter **Konfigurieren → Allgemein**, falls dort schon
      [Energiezähler](anleitung.md#archiv-bms-log-und-zähler) stehen.
    - In deinen Automationen und Dashboards. Auch alle Optionen und Zustände heißen neu, zum Beispiel beim Steuermodus
