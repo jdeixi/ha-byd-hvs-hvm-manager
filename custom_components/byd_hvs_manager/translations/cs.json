@@ -84,7 +84,9 @@
           "archiv_quelle": "Kdo zapisuje denní archiv",
           "akku_energie_laden": "Nabito do baterie – měřič energie (střídač)",
           "akku_energie_entladen": "Vybito z baterie – měřič energie (střídač)",
-          "tageslogs_ordner": "Denní logy – složka (formát BYD-Loggeru)"
+          "tageslogs_ordner": "Denní logy – složka (formát BYD-Loggeru)",
+          "modul_getauscht_am": "Modul vyměněn dne",
+          "modul_tausch_loeschen": "Smazat datum „Modul vyměněn dne“"
         },
         "data_description": {
           "abfrage_s": "Jak často se načítají hodnoty z baterie. Doporučeno: 30. Možných je 10 až 600 sekund. Interval v samotné integraci byd_hvs nechte na výchozí hodnotě (600 s), jinak se hodnoty z baterie čtou dvakrát. Při 0 platí jen interval z byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Jste tu poprvé? Pak zvolte „Integrace“. Každou noc od 00:20 zapíše předchozí den z databáze Home Assistantu do archivu a po restartu doplní chybějící dny z posledních 9 dní. „Skript z 1.x“ je jen pro přechod: zapisuje pak dál jeho automatizace a tlačítko volá shell_command.akku_archiv.",
           "akku_energie_laden": "Volitelné, jen společně s dalším polem. Archiv pak bere nabitou a vybitou energii ze střídače místo z BMS. Je to přesnější, protože BMS může při malém zatížení hlásit příliš malý proud. Fronius: zde „Storage charging lifetime energy“, v dalším poli „Storage discharging lifetime energy“, obojí z fronius_modbus. Všechny dny v archivu se jednou přepočítají. Funguje, jen když archiv zapisuje integrace.",
           "akku_energie_entladen": "Měřič vybité energie. Obě pole prázdná = energie z BMS.",
-          "tageslogs_ordner": "Volitelné, prázdné = vypnuto. Potřebné, jen když chcete soubory ve formátu „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl). Integrace tam pak každou noc zapíše předchozí den se všemi jednotlivými čteními: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log a …_BYD_BMS1_HA.log s dalšími hodnotami. Asi 6 MB za den, jen pro HVS s 1 až 3 věžemi. Zadejte úplnou cestu, složka už musí existovat: u Home Assistant OS např. sdílená síťová složka (/share/…), u Dockeru podsložka v připojeném svazku (např. /media/akkulogs/byd). Lze použít i /config/byd_hvs_logger/tage, ta se ale dostane do každé zálohy. Chybějící dny z posledních 9 dní se zapíšou hned po uložení. Cizí soubory se nikdy nepřepisují. Funguje, jen když archiv zapisuje integrace."
+          "tageslogs_ordner": "Volitelné, prázdné = vypnuto. Potřebné, jen když chcete soubory ve formátu „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl). Integrace tam pak každou noc zapíše předchozí den se všemi jednotlivými čteními: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log a …_BYD_BMS1_HA.log s dalšími hodnotami. Asi 6 MB za den, jen pro HVS s 1 až 3 věžemi. Zadejte úplnou cestu, složka už musí existovat: u Home Assistant OS např. sdílená síťová složka (/share/…), u Dockeru podsložka v připojeném svazku (např. /media/akkulogs/byd). Lze použít i /config/byd_hvs_logger/tage, ta se ale dostane do každé zálohy. Chybějící dny z posledních 9 dní se zapíšou hned po uložení. Cizí soubory se nikdy nepřepisují. Funguje, jen když archiv zapisuje integrace.",
+          "modul_getauscht_am": "Volitelné, prázdné = nikdy. Integrace nepozná výměnu modulu za stejný. S datem počítají „Nejslabší modul“, „Dohnáno vyrovnáváním“ a „Zaostávání podle modulu“ jen to, co přišlo po tomto dni. „Zaostávání podle modulu“ se kvůli tomu jednou začne učit znovu. Dokud není dost dat, nemají hodnotu. Když datum změníte ještě jednou, jen pozdější den smaže to, co se naučilo před ním.",
+          "modul_tausch_loeschen": "„Nejslabší modul“ a „Dohnáno vyrovnáváním“ pak počítají zase všechny dny. Co se „Zaostávání podle modulu“ naučilo od výměny, zůstane."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Zadejte prosím časový limit externího řízení z webového portálu.",
       "kt_ui": "Zadejte prosím verzi rozhraní (UI) z webového portálu: alespoň jedna číslice, nejvýše 40 znaků.",
       "smt_nicht_sma": "Test zařízení funguje jen se střídačem SMA se zadanou adresou (dialog „Střídač“).",
-      "smt_bestaetigen": "Potvrďte prosím, že jste na místě a že do střídače nezapisuje nic jiného."
+      "smt_bestaetigen": "Potvrďte prosím, že jste na místě a že do střídače nezapisuje nic jiného.",
+      "tausch_bad": "Vyberte datum nejpozději dnešní: den, kdy byl modul vyměněn. Chcete-li datum smazat, zaškrtněte políčko pod ním."
     }
   },
   "issues": {

@@ -477,8 +477,8 @@ wenn der Abstand bei fast leerem Akku über die Wochen kleiner wird.
 
 **Messen:** Zwei [experimentelle Sensoren](anleitung.md#experimentelle-sensoren) helfen dabei. Nach einem **zusätzlichen**
 Modul fängt „Rückstand je Modul“ neu an zu lernen, und „Ausgleich aufgeholt“ zählt nur Tage mit der neuen Modulzahl. Einen
-**Tausch** bei gleicher Zahl merken beide nicht: Vertraue dann „Ausgleich aufgeholt“ 30 Tage lang nicht und „Rückstand je
-Modul“ einige Monate nicht.
+**Tausch** bei gleicher Zahl merken beide nicht: Trag dann den Tag unter **Modul getauscht am**
+[ein](anleitung.md#archiv-bms-log-und-zähler).
 
 **Wird es nach einigen Wochen nicht besser** oder meldet der Akku Fehler: den Installateur oder BYD fragen. Module wieder
 ausbauen und einzeln angleichen ist Arbeit für den Fachbetrieb.

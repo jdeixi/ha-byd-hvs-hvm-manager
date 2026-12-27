@@ -84,7 +84,9 @@
           "archiv_quelle": "Archivo diario escrito por",
           "akku_energie_laden": "Cargado en la batería – contador de energía (inversor)",
           "akku_energie_entladen": "Descargado de la batería – contador de energía (inversor)",
-          "tageslogs_ordner": "Registros diarios – carpeta (formato del BYD-Logger)"
+          "tageslogs_ordner": "Registros diarios – carpeta (formato del BYD-Logger)",
+          "modul_getauscht_am": "Módulo sustituido el",
+          "modul_tausch_loeschen": "Borrar la fecha «Módulo sustituido el»"
         },
         "data_description": {
           "abfrage_s": "Con qué frecuencia se consultan los valores de la batería. Recomendado: 30. Se admiten de 10 a 600 segundos. Deja el intervalo del propio byd_hvs como viene de fábrica (600 s); de lo contrario, la batería se consulta dos veces. Con 0 solo vale el intervalo de byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "¿Primera vez aquí? Entonces elige «Integración». Cada noche, a partir de las 00:20, escribe en el archivo diario el día anterior, tomado de la base de datos de Home Assistant, y, tras un reinicio, completa los días que falten de los últimos 9 días. «Script de 1.x» es solo para la migración: en ese caso, sigue escribiendo la automatización de ese script y el botón llama a shell_command.akku_archiv.",
           "akku_energie_laden": "Opcional, solo junto con el campo siguiente. En ese caso, el archivo diario toma la energía cargada y descargada del inversor y no del BMS. Es más preciso, porque con poco consumo el BMS puede indicar una corriente demasiado baja. Fronius: aquí «Storage charging lifetime energy» y en el campo siguiente «Storage discharging lifetime energy», ambos de fronius_modbus. Todos los días del archivo se recalculan una vez. Solo funciona si es la integración la que escribe el archivo.",
           "akku_energie_entladen": "El contador de la energía descargada. Los dos campos vacíos = energía del BMS.",
-          "tageslogs_ordner": "Opcional, vacío = apagado. Solo hace falta si necesitas archivos en el formato del «BYD-Logger mit Ladeleistungsbegrenzung» (gen24_bydctrl). En ese caso, la integración escribe allí cada noche el día anterior con todas las consultas: AAAAMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log y …_BYD_BMS1_HA.log con valores adicionales. Unos 6 MB al día, solo para HVS de 1 a 3 torres. Escribe la ruta completa; la carpeta debe existir: con Home Assistant OS, p. ej., un recurso compartido de red (/share/…); con Docker, una subcarpeta en un volumen montado (p. ej. /media/akkulogs/byd). /config/byd_hvs_logger/tage también sirve, pero acaba en todas las copias de seguridad. Los días que falten de los últimos 9 días se escriben justo después de guardar. Los archivos ajenos no se sobrescriben nunca. Solo funciona si es la integración la que escribe el archivo diario."
+          "tageslogs_ordner": "Opcional, vacío = apagado. Solo hace falta si necesitas archivos en el formato del «BYD-Logger mit Ladeleistungsbegrenzung» (gen24_bydctrl). En ese caso, la integración escribe allí cada noche el día anterior con todas las consultas: AAAAMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log y …_BYD_BMS1_HA.log con valores adicionales. Unos 6 MB al día, solo para HVS de 1 a 3 torres. Escribe la ruta completa; la carpeta debe existir: con Home Assistant OS, p. ej., un recurso compartido de red (/share/…); con Docker, una subcarpeta en un volumen montado (p. ej. /media/akkulogs/byd). /config/byd_hvs_logger/tage también sirve, pero acaba en todas las copias de seguridad. Los días que falten de los últimos 9 días se escriben justo después de guardar. Los archivos ajenos no se sobrescriben nunca. Solo funciona si es la integración la que escribe el archivo diario.",
+          "modul_getauscht_am": "Opcional, vacío = nunca. La integración no puede saber si un módulo se sustituyó por otro igual. Con la fecha, «Módulo más débil», «Equilibrado recuperado» y «Retraso por módulo» solo cuentan lo que vino después de ese día. Para ello, «Retraso por módulo» empieza a aprender de nuevo una vez. Hasta que haya datos suficientes, no tienen valor. Si vuelves a cambiar la fecha, solo un día posterior borra lo aprendido antes.",
+          "modul_tausch_loeschen": "«Módulo más débil» y «Equilibrado recuperado» vuelven a contar entonces todos los días. Lo que «Retraso por módulo» ha aprendido desde la sustitución se conserva."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Indica el tiempo de espera del control externo que aparece en el portal web.",
       "kt_ui": "Indica la versión de la interfaz (UI) que aparece en el portal web: al menos una cifra, como máximo 40 caracteres.",
       "smt_nicht_sma": "La prueba del dispositivo solo funciona con un SMA con dirección (diálogo «Inversor»).",
-      "smt_bestaetigen": "Confirma que estás presente y que ninguna otra cosa escribe en el inversor."
+      "smt_bestaetigen": "Confirma que estás presente y que ninguna otra cosa escribe en el inversor.",
+      "tausch_bad": "Elige una fecha hasta hoy: el día en que se sustituyó el módulo. Para borrar la fecha, marca la casilla de debajo."
     }
   },
   "issues": {

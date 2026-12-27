@@ -90,6 +90,38 @@ check("2.0 lässt sich einrichten", r.type === "create_entry" && r.title === "BY
     ((a6.feld.selector || {}).select || {}).translation_key === "bmslog_h" && a6.feld.default === "0", J({ typ: a6.typ, gespeichert: a6.gespeichert, vorher: a6.feld.default }));
   a6 = await allgemein("0");
   check("Allgemein: zurück auf „aus“ (0)", a6.typ === "create_entry" && a6.gespeichert === 0 && a6.feld.default === "6", J({ typ: a6.typ, gespeichert: a6.gespeichert, vorher: a6.feld.default }));
+  // „Modul getauscht am“ (1.x 1.6.0): freiwilliges Datum bis heute; der Haken zum Löschen erscheint nur, wenn eines drinsteht
+  const OPT = "modul_getauscht_am", WEG = "modul_tausch_loeschen";
+  const zeitzone = (await ha.callWS({ type: "get_config" })).time_zone;
+  const tag = (d) => new Date(Date.now() + d * 864e5).toLocaleDateString("sv-SE", { timeZone: zeitzone });
+  const offen = async () => {
+    const o = await ha.api("/api/config/config_entries/options/flow", { handler: e.entry_id });
+    return ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, { next_step_id: "allgemein" });
+  };
+  const feldVon = (o, n) => (o.data_schema || []).find((x) => x.name === n);
+  const senden = async (mehr) => {
+    const o = await offen();
+    const daten = Object.fromEntries((o.data_schema || []).map((x) => [x.name, x.default ?? (x.description || {}).suggested_value])
+      .filter(([, v]) => v !== undefined && v !== null && v !== ""));
+    const r2 = await ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, { ...daten, ...mehr });
+    if (r2.type === "create_entry") { await sleep(1500); await warteAuf(NEU, "loaded"); }
+    return r2;
+  };
+  const inDiagnose = async () => (await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${e.entry_id}`)).json()).data.einstellungen[OPT];
+  let t = await offen();
+  check("Modul getauscht am: Datumsfeld, leer, ohne Haken zum Löschen", !!(feldVon(t, OPT) || {}).selector?.date && !(feldVon(t, OPT).description || {}).suggested_value && !feldVon(t, WEG), J(feldVon(t, OPT)));
+  t = await senden({ [OPT]: tag(1) });
+  check("Modul getauscht am: ein Tag in der Zukunft geht nicht", t.type === "form" && t.errors?.[OPT] === "tausch_bad", J(t.errors));
+  t = await senden({ [OPT]: tag(0) });
+  check("Modul getauscht am: heute geht", t.type === "create_entry" && (await inDiagnose()) === tag(0), J(t.type));
+  t = await offen();
+  check("Modul getauscht am: steht beim nächsten Öffnen da, mit Haken zum Löschen", (feldVon(t, OPT)?.description || {}).suggested_value === tag(0) && !!feldVon(t, WEG), J((t.data_schema || []).slice(-2)));
+  t = await senden({ [OPT]: tag(-7) });
+  check("Modul getauscht am: ein früherer Tag geht", t.type === "create_entry" && (await inDiagnose()) === tag(-7), J(t.type));
+  t = await senden({ [WEG]: true });
+  check("Modul getauscht am: Haken löscht das Datum", t.type === "create_entry" && !(await inDiagnose()), J(t.type));
+  t = await offen();
+  check("Modul getauscht am: danach wieder leer, ohne Haken", !(feldVon(t, OPT)?.description || {}).suggested_value && !feldVon(t, WEG), J((t.data_schema || []).slice(-2)));
 }
 check("2.0 läuft", await warteAuf(NEU, "loaded"), await zustand(NEU));
 const neu = (await eintraege(NEU))[0];

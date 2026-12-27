@@ -84,7 +84,9 @@
           "archiv_quelle": "Tagesarchiv schreiben durch",
           "akku_energie_laden": "Akku geladen – Energiezähler (Wechselrichter)",
           "akku_energie_entladen": "Akku entladen – Energiezähler (Wechselrichter)",
-          "tageslogs_ordner": "Tageslogs – Ordner (Format des BYD-Loggers)"
+          "tageslogs_ordner": "Tageslogs – Ordner (Format des BYD-Loggers)",
+          "modul_getauscht_am": "Modul getauscht am",
+          "modul_tausch_loeschen": "Datum „Modul getauscht am“ löschen"
         },
         "data_description": {
           "abfrage_s": "Wie oft die Werte des Akkus geholt werden. Empfohlen: 30. Möglich sind 10 bis 600 Sekunden. Das Intervall bei byd_hvs selbst ab Werk lassen (600 s), sonst wird der Akku doppelt gefragt. Bei 0 gilt nur das Intervall von byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Neu hier? Dann „Integration“. Sie schreibt jede Nacht ab 00:20 den Vortag aus der Datenbank von Home Assistant ins Archiv und holt nach einem Neustart fehlende Tage der letzten 9 Tage nach. „Skript aus 1.x“ ist nur für den Umzug: Dann schreibt dessen Automation weiter, und der Knopf ruft shell_command.akku_archiv auf.",
           "akku_energie_laden": "Freiwillig, nur zusammen mit dem nächsten Feld. Dann nimmt das Archiv die geladene und entladene Energie aus dem Wechselrichter statt vom BMS. Das ist genauer, denn das BMS kann bei kleiner Last zu wenig Strom melden. Fronius: hier „Speicher-Ladeenergie gesamt“, im nächsten Feld „Speicher-Entladeenergie gesamt“, beide von fronius_modbus. Alle Tage im Archiv werden einmal neu gerechnet. Geht nur, wenn die Integration das Archiv schreibt.",
           "akku_energie_entladen": "Der Zähler für die entladene Energie. Beide Felder leer = Energie vom BMS.",
-          "tageslogs_ordner": "Freiwillig, leer = aus. Nur nötig, wenn du Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl) brauchst. Dann schreibt die Integration jede Nacht den Vortag mit allen Abfragen dorthin: JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und …_BYD_BMS1_HA.log mit zusätzlichen Werten. Etwa 6 MB je Tag, nur für HVS mit 1 bis 3 Türmen. Den vollständigen Pfad eintippen, den Ordner muss es geben: bei Home Assistant OS z. B. eine Netzwerk-Freigabe (/share/…), bei Docker ein Unterordner in einem eingebundenen Volume (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage geht auch, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage kommen gleich nach dem Speichern. Fremde Dateien werden nie überschrieben. Geht nur, wenn die Integration das Archiv schreibt."
+          "tageslogs_ordner": "Freiwillig, leer = aus. Nur nötig, wenn du Dateien im Format des „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl) brauchst. Dann schreibt die Integration jede Nacht den Vortag mit allen Abfragen dorthin: JJJJMMTT_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log und …_BYD_BMS1_HA.log mit zusätzlichen Werten. Etwa 6 MB je Tag, nur für HVS mit 1 bis 3 Türmen. Den vollständigen Pfad eintippen, den Ordner muss es geben: bei Home Assistant OS z. B. eine Netzwerk-Freigabe (/share/…), bei Docker ein Unterordner in einem eingebundenen Volume (z. B. /media/akkulogs/byd). /config/byd_hvs_logger/tage geht auch, landet aber in jeder Sicherung. Fehlende Tage der letzten 9 Tage kommen gleich nach dem Speichern. Fremde Dateien werden nie überschrieben. Geht nur, wenn die Integration das Archiv schreibt.",
+          "modul_getauscht_am": "Freiwillig, leer = nie. Einen Tausch gegen ein gleiches Modul kann die Integration nicht erkennen. Mit dem Datum zählen „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ nur, was nach diesem Tag kam. „Rückstand je Modul“ lernt dafür einmal neu. Bis genug Daten da sind, haben sie keinen Wert. Stellst du das Datum noch einmal um, löscht nur ein späterer Tag, was davor gelernt wurde.",
+          "modul_tausch_loeschen": "„Schwächstes Modul“ und „Ausgleich aufgeholt“ zählen dann wieder alle Tage. Was „Rückstand je Modul“ seit dem Tausch gelernt hat, bleibt."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Bitte die Wartezeit der externen Steuerung aus dem Web-Portal eintragen.",
       "kt_ui": "Bitte die Version der Oberfläche (UI) aus dem Web-Portal eintragen: mindestens eine Ziffer, höchstens 40 Zeichen.",
       "smt_nicht_sma": "Der Gerätetest geht nur mit einem SMA mit Adresse (Dialog „Wechselrichter“).",
-      "smt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes an den Wechselrichter schreibt."
+      "smt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes an den Wechselrichter schreibt.",
+      "tausch_bad": "Bitte ein Datum bis heute wählen: den Tag, an dem das Modul getauscht wurde. Zum Löschen den Haken darunter setzen."
     }
   },
   "issues": {

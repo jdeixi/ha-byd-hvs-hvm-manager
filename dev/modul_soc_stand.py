@@ -61,7 +61,7 @@ def kern(komponente: str | Path):
     return mod
 
 
-def _abfragen(jetzt: float, takt: float = TAKT_S, lernen_s: float = LERNEN_S):
+def _abfragen(jetzt: float, takt: float = TAKT_S, lernen_s: float = LERNEN_S, versatz=VERSATZ_AH):
     """(t, Strom A, Zellspannungen je Modul) – Strom negativ = Laden."""
     t = jetzt - RUHE_BIS_JETZT_S - RUHE_S - LADEN_S - PAUSE_S - lernen_s
     gibt_nach = 1 + 0.235 * math.log(takt / 22) if takt > 25 else 1.0
@@ -77,24 +77,28 @@ def _abfragen(jetzt: float, takt: float = TAKT_S, lernen_s: float = LERNEN_S):
     q = 0.0
     for _ in range(int(LADEN_S / takt)):  # 3. laden
         q += STROM_A * takt / 3600
-        yield t, -STROM_A, [[U0 + STEIGUNG * (q + VERSATZ_AH[m]) + STROM_A * R_MODUL[m]] * ZELLEN for m in range(MODULE)]
+        yield t, -STROM_A, [[U0 + STEIGUNG * (q + versatz[m]) + STROM_A * R_MODUL[m]] * ZELLEN for m in range(MODULE)]
         t += takt
     for _ in range(int(RUHE_S / takt)):  # 4. Ruhe
-        yield t, 0.0, [[U0 + STEIGUNG * (q + VERSATZ_AH[m])] * ZELLEN for m in range(MODULE)]
+        yield t, 0.0, [[U0 + STEIGUNG * (q + versatz[m])] * ZELLEN for m in range(MODULE)]
         t += takt
 
 
-def recorder(jetzt: float, prefix: str = "byd", takt: float = TAKT_S, lernen_s: float = LERNEN_S) -> sqlite3.Connection:
-    """SQLite im Speicher mit den Tabellen, die archiv_core liest (states_meta, states, state_attributes)."""
-    con = sqlite3.connect(":memory:")
-    con.executescript("""
+def recorder(jetzt: float, prefix: str = "byd", takt: float = TAKT_S, lernen_s: float = LERNEN_S, versatz=VERSATZ_AH,
+             con: sqlite3.Connection | None = None) -> sqlite3.Connection:
+    """SQLite im Speicher mit den Tabellen, die archiv_core liest (states_meta, states, state_attributes). Mit ``con`` kommt der
+    Durchgang in eine schon gefüllte Datenbank dazu, mit ``versatz`` haben die Module eine andere Ladung (Modul-Tausch)."""
+    neu = con is None
+    con = con or sqlite3.connect(":memory:")
+    if neu:
+        con.executescript("""
         CREATE TABLE states_meta (metadata_id INTEGER PRIMARY KEY, entity_id TEXT);
         CREATE TABLE state_attributes (attributes_id INTEGER PRIMARY KEY, shared_attrs TEXT);
         CREATE TABLE states (state_id INTEGER PRIMARY KEY, metadata_id INTEGER, state TEXT, last_updated_ts REAL,
                              attributes_id INTEGER);
         CREATE INDEX ix ON states (metadata_id, last_updated_ts);
-    """)
-    meta = {}
+        """)
+    meta = {eid: i for i, eid in con.execute("SELECT metadata_id, entity_id FROM states_meta")}
 
     def mid(eid):
         if eid not in meta:
@@ -109,7 +113,7 @@ def recorder(jetzt: float, prefix: str = "byd", takt: float = TAKT_S, lernen_s: 
                     (mid(eid), state, t, aid))
 
     erste = True
-    for t, i, zellen in _abfragen(jetzt, takt, lernen_s):
+    for t, i, zellen in _abfragen(jetzt, takt, lernen_s, versatz):
         if erste:
             zeile(f"sensor.{prefix}_tower_1_soc_diagnosis", t - 1, str(SOC))
             erste = False

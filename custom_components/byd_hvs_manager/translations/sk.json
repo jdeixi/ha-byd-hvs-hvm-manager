@@ -84,7 +84,9 @@
           "archiv_quelle": "Denný archív zapisuje",
           "akku_energie_laden": "Nabíjanie batérie – merač energie (menič)",
           "akku_energie_entladen": "Vybíjanie batérie – merač energie (menič)",
-          "tageslogs_ordner": "Denné logy – priečinok (formát programu BYD-Logger)"
+          "tageslogs_ordner": "Denné logy – priečinok (formát programu BYD-Logger)",
+          "modul_getauscht_am": "Modul vymenený dňa",
+          "modul_tausch_loeschen": "Vymazať dátum „Modul vymenený dňa“"
         },
         "data_description": {
           "abfrage_s": "Ako často sa načítavajú hodnoty z batérie. Odporúčané: 30. Možných je 10 až 600 sekúnd. Interval v samotnej integrácii byd_hvs nechajte na predvolenej hodnote (600 s), inak sa batéria číta dvojmo. Pri 0 platí len interval z byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Ste tu prvýkrát? Zvoľte „Integrácia“. Každú noc od 00:20 zapíše predchádzajúci deň z databázy Home Assistanta do archívu a po reštarte doplní chýbajúce dni za posledných 9 dní. „Skript z 1.x“ je len na presun: ďalej potom zapisuje jeho automatizácia a tlačidlo volá shell_command.akku_archiv.",
           "akku_energie_laden": "Voliteľné, len spolu s nasledujúcim poľom. Archív potom berie nabitú a vybitú energiu z meniča, nie z BMS. Je to presnejšie, lebo BMS môže pri malej záťaži hlásiť príliš malý prúd. Fronius: sem „Storage charging lifetime energy“, do nasledujúceho poľa „Storage discharging lifetime energy“, oboje z fronius_modbus. Všetky dni v archíve sa raz prepočítajú. Funguje to, len keď archív zapisuje integrácia.",
           "akku_energie_entladen": "Merač vybitej energie. Obe polia prázdne = energia z BMS.",
-          "tageslogs_ordner": "Voliteľné, prázdne = vypnuté. Potrebné len vtedy, keď chcete súbory vo formáte programu „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl). Integrácia tam potom každú noc zapíše predchádzajúci deň so všetkými načítanými hodnotami: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log a …_BYD_BMS1_HA.log s doplnkovými hodnotami. Asi 6 MB za deň, len pre HVS s 1 až 3 vežami. Zadajte úplnú cestu, priečinok musí existovať: pri Home Assistant OS napr. zdieľaný sieťový priečinok (/share/…), pri Dockeri podpriečinok v pripojenom zväzku (napr. /media/akkulogs/byd). Dá sa použiť aj /config/byd_hvs_logger/tage, ten sa však dostane do každej zálohy. Chýbajúce dni za posledných 9 dní pribudnú hneď po uložení. Cudzie súbory sa nikdy neprepíšu. Funguje to, len keď archív zapisuje integrácia."
+          "tageslogs_ordner": "Voliteľné, prázdne = vypnuté. Potrebné len vtedy, keď chcete súbory vo formáte programu „BYD-Logger mit Ladeleistungsbegrenzung“ (gen24_bydctrl). Integrácia tam potom každú noc zapíše predchádzajúci deň so všetkými načítanými hodnotami: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log a …_BYD_BMS1_HA.log s doplnkovými hodnotami. Asi 6 MB za deň, len pre HVS s 1 až 3 vežami. Zadajte úplnú cestu, priečinok musí existovať: pri Home Assistant OS napr. zdieľaný sieťový priečinok (/share/…), pri Dockeri podpriečinok v pripojenom zväzku (napr. /media/akkulogs/byd). Dá sa použiť aj /config/byd_hvs_logger/tage, ten sa však dostane do každej zálohy. Chýbajúce dni za posledných 9 dní pribudnú hneď po uložení. Cudzie súbory sa nikdy neprepíšu. Funguje to, len keď archív zapisuje integrácia.",
+          "modul_getauscht_am": "Voliteľné, prázdne = nikdy. Integrácia nerozpozná výmenu modulu za rovnaký. S dátumom počítajú „Najslabší modul“, „Dobehnuté vyrovnávaním“ a „Zaostávanie podľa modulu“ len to, čo prišlo po tomto dni. „Zaostávanie podľa modulu“ sa preto raz začne učiť odznova. Kým nie je dosť údajov, nemajú hodnotu. Ak dátum zmeníte ešte raz, len neskorší deň vymaže to, čo sa naučilo pred ním.",
+          "modul_tausch_loeschen": "„Najslabší modul“ a „Dobehnuté vyrovnávaním“ potom počítajú opäť všetky dni. Čo sa „Zaostávanie podľa modulu“ naučilo od výmeny, zostane."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Zadajte, prosím, čakaciu dobu externého riadenia z webového portálu.",
       "kt_ui": "Zadajte, prosím, verziu rozhrania (UI) z webového portálu: aspoň jedna číslica, najviac 40 znakov.",
       "smt_nicht_sma": "Test zariadenia funguje len s meničom SMA so zadanou adresou (dialóg „Menič“).",
-      "smt_bestaetigen": "Potvrďte, prosím, že ste pri zariadení a že nič iné do meniča nezapisuje."
+      "smt_bestaetigen": "Potvrďte, prosím, že ste pri zariadení a že nič iné do meniča nezapisuje.",
+      "tausch_bad": "Vyberte dátum najneskôr dnešný: deň, keď bol modul vymenený. Ak chcete dátum vymazať, označte políčko pod ním."
     }
   },
   "issues": {

@@ -224,6 +224,12 @@ Ordner ein, den es schon gibt, am besten auf einem NAS. Dort entstehen jede Nach
 rund 6 MB je Tag. Bei HA OS bindest du die Freigabe unter **Einstellungen → System → Speicher → Netzwerkspeicher
 hinzufügen** ein (Verwendung „Freigabe“) und trägst `/share/<Name>` ein.
 
+**Modul getauscht am (nur nach einem Tausch).** Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein. Die
+Integration merkt das nicht selbst. „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ zählen dann nur,
+was nach diesem Tag kam. Bis genug Daten da sind, haben sie keinen Wert. Das Archiv selbst bleibt vollständig. Wieder
+löschen kannst du das Datum mit dem Haken darunter. Ist ein Modul dazugekommen oder weggefallen, brauchst du es nicht:
+Das merken „Ausgleich aufgeholt“ und „Rückstand je Modul“ an der Zahl der Module.
+
 ## Akku-Steuerung
 
 **Schritt 6, nur mit Fronius GEN24 Plus.** Kostal und SMA kann 2.0 testweise [von Hand
@@ -273,6 +279,8 @@ der Marke „exp.“.
   lang“.
 - Nach mindestens 5 Messungen über 21 Tage weiß er auch, ob ein Modul jeden Tag mehr Ladung verliert als die anderen
   („Dauerverlust 35 mAh/Tag“).
+- Nach einem Tausch gegen ein gleiches Modul den Tag unter **Modul getauscht am** eintragen
+  ([Archiv, BMS-Log und Zähler](#archiv-bms-log-und-zähler)). Dann lernt er einmal neu.
 
 ## Andere Wechselrichter (Test)
 

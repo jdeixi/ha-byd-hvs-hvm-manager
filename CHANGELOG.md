@@ -23,16 +23,27 @@ Neu:
   Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an und die alte Automation
   dafür aus ist. Steht das Ausgleichs-Halten in der Karte auf „Aus“, kommt er nicht. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster oder bricht ab. Mit „Ziel
   selbst suchen“ kann der Akku dadurch auch kurz aus dem Netz laden.
+- **„Modul getauscht am“** unter **Konfigurieren → Allgemein**: Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein.
+  „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ zählen dann nur, was danach kam. Von selbst kann 2.0 so
+  einen Tausch nicht erkennen. Hast du den Tag schon in 1.x eingetragen, kommt er beim Umzug mit.
+- **„Helfer anlegen“ in allen zwölf Sprachen:** Neue Helfer bekommen ihren Namen in der Sprache der Karte, bisher waren sie außer
+  auf Deutsch immer englisch. Schon angelegte behalten ihren Namen, die Entitäts-IDs sind überall gleich.
 - **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
   „0 W (0,00 C)“. Die Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Führt 2.0 eine Funktion
   aus, zeigen die Feineinstellungen nicht mehr die Werte der ausgeschalteten Automation von 1.x, sondern sagen, wo sie jetzt stehen.
 - **Logbuch-Zeilen mit Kennung:** Zu jeder Zeile der Automatiken merkt sich 2.0, ob es ein Eingriff, ein „hätte“, eine Warnung oder nur
-  eine Auskunft war. Damit muss die Karte das nicht mehr am Wortlaut erkennen. Zeilen von vor dem Update zählt sie wie bisher.
+  eine Auskunft war. Prüfstand und Rückblick der Karte „Akku-Steuerung“ richten sich danach und nicht mehr nach dem Wortlaut. Zeilen
+  von vor dem Update zählt sie wie bisher.
 - **Vollladen, Vorankündigung:** Sie kommt jetzt auch, wenn gerade Laden & Halten oder „Laden aus Netz“ läuft, mit dem Zusatz, dass es
   bis dahin beendet sein muss. Bisher fiel sie dann ohne Hinweis aus. Lädt der Akku gerade auf 100 %, kommt keine.
 
 Behoben:
 
+- **Leistungssensor in kW oder MW:** Hast du ihn in Home Assistant umgestellt, nahmen Tagesarchiv und Tageslogs die Zahl trotzdem als
+  Watt. Jetzt rechnen sie um. Schon geschriebene Tage ändern sich nicht.
+- **„Rückstand je Modul“** blieb leer, wenn nach einem Umbau Module mit einer anderen Zahl an Zellen im Turm steckten.
+- **Karten in anderen Sprachen:** Steht Home Assistant auf einer Sprache, die es hier nicht gibt, etwa Schwedisch, waren sieben Karten
+  deutsch. Jetzt sind alle englisch. Willst du weiter Deutsch, trag in der Karte `language: de` ein.
 - **Karten, „Zurück“ im Browser:** Ein offenes Fenster, etwa „Paket“ oder die Einzelheiten eines Moduls, blieb unsichtbar offen,
   wenn man mit „Zurück“ den Reiter wechselte. Danach reagierte die Seite auf keinen Klick mehr. Jetzt schließt es sich.
 - **Laden & Halten nach einer hängenden Entladesperre:** Ließ sie sich am Ende eines Laufs nicht lösen, hielt der nächste ebenfalls über

@@ -17,12 +17,14 @@ from homeassistant.config_entries import (ConfigEntry, ConfigEntryDisabler, Conf
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers.selector import (BooleanSelector, EntitySelector, EntitySelectorConfig, NumberSelector,
-                                            NumberSelectorConfig, NumberSelectorMode, SelectOptionDict, SelectSelector,
-                                            SelectSelectorConfig, SelectSelectorMode, TextSelector, TimeSelector)
+from homeassistant.helpers.selector import (BooleanSelector, DateSelector, EntitySelector, EntitySelectorConfig,
+                                            NumberSelector, NumberSelectorConfig, NumberSelectorMode, SelectOptionDict,
+                                            SelectSelector, SelectSelectorConfig, SelectSelectorMode, TextSelector,
+                                            TimeSelector)
 from homeassistant.util import dt as dt_util
 
-from . import adresse, altbestand, aufraeumen, befehle, karten, nebeneinander, pruefung, tuerme, umzug, warnungen_kern, wr_lesen
+from . import (adresse, altbestand, aufraeumen, befehle, health, karten, nebeneinander, pruefung, tuerme, umzug, warnungen_kern,
+               wr_lesen)
 from . import wochenbericht_kern as _WB
 from .ablauf import sprache
 from . import kostal_geraetetest as _KG
@@ -42,7 +44,7 @@ from .const import (CONF_WR_ANLAGE, CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, 
                     WR_LESEN_TYPEN, WR_TYP_FRONIUS, WR_TYP_KOSTAL, WR_TYP_SMA, WR_TYP_SUNGROW, WR_VORGABEN, CONF_PL_ATTRIBUT, CONF_PL_PREIS_MAX, CONF_PREISLADEN_STUFE, PREISLADEN_PFLICHT_GEMEINSAM,
                     PREISLADEN_ROLLEN, PREISLADEN_ZAHLEN, PREISLADEN_ZEITEN, ARCHIV_SOURCES, BMS_CHOICES, BMS_DEFAULT, BMS_SOURCES, CONF_ARCHIV_SOURCE, CONF_BMS,
                     CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_ENTLADE_BREMSE_STUFE, CONF_FRUEH_STUFE,
-                    CONF_HALTEN_STUFE, CONF_HOST, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
+                    CONF_HALTEN_STUFE, CONF_HOST, CONF_MODUL_TAUSCH, CONF_TAUSCH_LOESCHEN, CONF_LADESPERRE_STUFE, CONF_LADE_BREMSE_SKRIPT,
                     CONF_LADE_BREMSE_STUFE, CONF_LADE_GRENZE_SKRIPT, CONF_LADE_GRENZE_STUFE, LADE_GRENZE_LISTEN,
                     LADE_GRENZE_PFLICHT_BREMSE, LADE_GRENZE_PFLICHT_GEMEINSAM, LADE_GRENZE_ROLLEN, CONF_LOGS_DIR, CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_WINTER_STUFE, CONF_NZ_PROGNOSE_MIN, CONF_SANFT_STUFE, CONF_ZEITPLAN_STUFE, CONF_POLL, CONF_PORT, CONF_STEUER_ERLAUBT,
                     CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, CONF_VOLLLADEN_PRUEFZEIT,
@@ -73,7 +75,8 @@ _WR_BEFEHLE = {_SK.LADEN: ("Laden aus Netz", "Charge from grid"), _SK.ENTLADEN: 
 
 
 def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | None = None, archiv: str | None = None,
-            energy: dict | None = None, logs: str | None = None) -> vol.Schema:
+            energy: dict | None = None, logs: str | None = None, tausch: str | None = None,
+            loeschen: bool = False) -> vol.Schema:
     fields = {
         vol.Required(CONF_POLL, default=poll): vol.All(vol.Coerce(int), vol.Range(min=0, max=POLL_MAX)),
         # Auswahl mit Texten („aus“, „alle 3 h“): als Zahlenliste zeigte das Formular 0 = aus als leeres Feld (Z-060)
@@ -95,6 +98,11 @@ def _schema(poll: int, bms: int, akku: tuple[str | None, int], source: str | Non
                 EntitySelectorConfig(domain="sensor", device_class="energy"))
         # nur in den Optionen: Ordner für die Tageslogs im Format des BYD-Loggers (leer = aus)
         fields[vol.Optional(CONF_LOGS_DIR, description={"suggested_value": logs or ""})] = TextSelector()
+        # nur in den Optionen (1.x 1.6.0): Tag des letzten Modul-Tauschs (leer = nie). Das Datumsfeld von HA hat nichts zum
+        # Leeren – darum ein Haken dafür, sobald ein Datum drinsteht
+        fields[vol.Optional(CONF_MODUL_TAUSCH, description={"suggested_value": tausch})] = DateSelector()
+        if tausch:
+            fields[vol.Optional(CONF_TAUSCH_LOESCHEN, default=loeschen)] = bool
     return vol.Schema(fields)
 
 
@@ -1772,6 +1780,10 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         if user_input is not None:
             user_input = _bms_zahl(user_input)
             errors = _check(user_input)
+            roh = None if user_input.get(CONF_TAUSCH_LOESCHEN) else user_input.get(CONF_MODUL_TAUSCH)
+            tausch = health.tausch_tag(roh)
+            if roh and (tausch is None or tausch > dt_util.now().date()):
+                errors[CONF_MODUL_TAUSCH] = "tausch_bad"
             ein, eout = user_input.get(CONF_ENERGY_IN), user_input.get(CONF_ENERGY_OUT)
             if not errors and bool(ein) != bool(eout):
                 errors["base"] = "energy_both"
@@ -1801,11 +1813,18 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                         data.pop(key, None)
                 if not logs:  # geleertes Feld = ohne Tageslogs
                     data.pop(CONF_LOGS_DIR, None)
+                data.pop(CONF_TAUSCH_LOESCHEN, None)
+                if tausch:
+                    data[CONF_MODUL_TAUSCH] = tausch.isoformat()
+                else:  # Haken gesetzt oder Feld leer = nie getauscht
+                    data.pop(CONF_MODUL_TAUSCH, None)
                 return self.async_create_entry(data=data)
         src = o.get(CONF_BMS_SOURCE) or (rt.bms.source if rt else "intern")
         arc = o.get(CONF_ARCHIV_SOURCE) or (rt.archiv.source if rt else "intern")
         cur = user_input if user_input is not None else o
         return self.async_show_form(step_id="allgemein", data_schema=_schema(int(o.get(CONF_POLL, 0)), int(o.get(CONF_BMS, BMS_DEFAULT)),
                                                                         _akku(self.hass, dict(o), user_input), src, arc,
-                                                                        {k: cur.get(k) for k in _ENERGY}, str(cur.get(CONF_LOGS_DIR) or "")),
+                                                                        {k: cur.get(k) for k in _ENERGY}, str(cur.get(CONF_LOGS_DIR) or ""),
+                                                                        cur.get(CONF_MODUL_TAUSCH) or None,
+                                                                        bool(cur.get(CONF_TAUSCH_LOESCHEN))),
                                     errors=errors, description_placeholders=ph)

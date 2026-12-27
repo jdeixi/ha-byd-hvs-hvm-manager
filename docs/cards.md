@@ -480,8 +480,8 @@ balances. It is working if the gap at an almost empty battery gets smaller over 
 
 **Measuring:** two [experimental sensors](guide.md#experimental-sensors) help with this. After an **additional** module,
 "Module lag" starts learning again, and "Balancing caught up" only counts days with the new number of modules. They do not
-notice a **replacement** with the same number: then do not trust "Balancing caught up" for 30 days and "Module lag" for
-several months.
+notice a **replacement** with the same number: then enter the day under **Module replaced on**
+([how to](guide.md#archive-bms-log-and-meters)).
 
 **If it does not get better after a few weeks** or the battery reports errors: ask the installer or BYD. Removing modules
 again and equalising them individually is work for a specialist.

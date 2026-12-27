@@ -84,7 +84,9 @@
           "archiv_quelle": "Dagarchief schrijven door",
           "akku_energie_laden": "Batterij geladen – energiemeter (omvormer)",
           "akku_energie_entladen": "Batterij ontladen – energiemeter (omvormer)",
-          "tageslogs_ordner": "Daglogs – map (formaat van de BYD-Logger)"
+          "tageslogs_ordner": "Daglogs – map (formaat van de BYD-Logger)",
+          "modul_getauscht_am": "Module vervangen op",
+          "modul_tausch_loeschen": "Datum “Module vervangen op” wissen"
         },
         "data_description": {
           "abfrage_s": "Hoe vaak de waarden van de batterij worden opgehaald. Aanbevolen: 30. Mogelijk is 10 tot 600 seconden. Laat het interval bij byd_hvs zelf op de standaardwaarde staan (600 s), anders wordt de batterij dubbel uitgelezen. Bij 0 geldt alleen het interval van byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Nieuw hier? Kies dan “Integratie”. Die schrijft elke nacht vanaf 00:20 de vorige dag uit de database van Home Assistant naar het archief en haalt na een herstart ontbrekende dagen van de laatste 9 dagen in. “Script uit 1.x” is alleen voor de overstap: dan blijft de bijbehorende automatisering schrijven en roept de knop shell_command.akku_archiv aan.",
           "akku_energie_laden": "Optioneel, alleen samen met het volgende veld. Het archief haalt de geladen en ontladen energie dan uit de omvormer in plaats van uit het BMS. Dat is nauwkeuriger, want het BMS kan bij een kleine belasting te weinig stroom melden. Fronius: hier “Storage charging lifetime energy”, in het volgende veld “Storage discharging lifetime energy”, beide van fronius_modbus. Alle dagen in het archief worden één keer opnieuw berekend. Werkt alleen als de integratie het archief schrijft.",
           "akku_energie_entladen": "De meter voor de ontladen energie. Beide velden leeg = energie van het BMS.",
-          "tageslogs_ordner": "Optioneel, leeg = uit. Alleen nodig als je bestanden in het formaat van de “BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl) nodig hebt. De integratie schrijft dan elke nacht de vorige dag met alle uitlezingen daarheen: JJJJMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log en …_BYD_BMS1_HA.log met extra waarden. Ongeveer 6 MB per dag, alleen voor HVS met 1 tot en met 3 torens. Typ het volledige pad; de map moet al bestaan: bij Home Assistant OS bijv. een netwerkshare (/share/…), bij Docker een submap in een gekoppeld volume (bijv. /media/akkulogs/byd). /config/byd_hvs_logger/tage kan ook, maar komt in elke back-up terecht. Ontbrekende dagen van de laatste 9 dagen komen meteen na het opslaan. Bestanden die niet van de integratie zijn, worden nooit overschreven. Werkt alleen als de integratie het archief schrijft."
+          "tageslogs_ordner": "Optioneel, leeg = uit. Alleen nodig als je bestanden in het formaat van de “BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl) nodig hebt. De integratie schrijft dan elke nacht de vorige dag met alle uitlezingen daarheen: JJJJMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log en …_BYD_BMS1_HA.log met extra waarden. Ongeveer 6 MB per dag, alleen voor HVS met 1 tot en met 3 torens. Typ het volledige pad; de map moet al bestaan: bij Home Assistant OS bijv. een netwerkshare (/share/…), bij Docker een submap in een gekoppeld volume (bijv. /media/akkulogs/byd). /config/byd_hvs_logger/tage kan ook, maar komt in elke back-up terecht. Ontbrekende dagen van de laatste 9 dagen komen meteen na het opslaan. Bestanden die niet van de integratie zijn, worden nooit overschreven. Werkt alleen als de integratie het archief schrijft.",
+          "modul_getauscht_am": "Optioneel, leeg = nooit. De integratie kan niet zien dat een module door een gelijke is vervangen. Met de datum tellen “Zwakste module”, “Ingehaald door balanceren” en “Achterstand per module” alleen wat na die dag kwam. “Achterstand per module” begint daarvoor één keer opnieuw te leren. Zolang er niet genoeg gegevens zijn, hebben ze geen waarde. Verander je de datum nog eens, dan wist alleen een latere dag wat ervoor is geleerd.",
+          "modul_tausch_loeschen": "“Zwakste module” en “Ingehaald door balanceren” tellen dan weer alle dagen. Wat “Achterstand per module” sinds de vervanging heeft geleerd, blijft."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Vul de wachttijd van de externe besturing uit het webportaal in.",
       "kt_ui": "Vul de versie van de gebruikersinterface (UI) uit het webportaal in: minstens één cijfer, hoogstens 40 tekens.",
       "smt_nicht_sma": "De apparaattest werkt alleen met een SMA met een adres (dialoogvenster “Omvormer”).",
-      "smt_bestaetigen": "Bevestig dat je erbij bent en dat niets anders naar de omvormer schrijft."
+      "smt_bestaetigen": "Bevestig dat je erbij bent en dat niets anders naar de omvormer schrijft.",
+      "tausch_bad": "Kies een datum tot en met vandaag: de dag waarop de module is vervangen. Zet het vinkje eronder om de datum te wissen."
     }
   },
   "issues": {

@@ -84,7 +84,9 @@
           "archiv_quelle": "Dnevni arhiv zapisuje",
           "akku_energie_laden": "Punjenje baterije – brojilo energije (izmjenjivač)",
           "akku_energie_entladen": "Pražnjenje baterije – brojilo energije (izmjenjivač)",
-          "tageslogs_ordner": "Dnevni zapisnici – mapa (format BYD-Loggera)"
+          "tageslogs_ordner": "Dnevni zapisnici – mapa (format BYD-Loggera)",
+          "modul_getauscht_am": "Modul zamijenjen dana",
+          "modul_tausch_loeschen": "Izbriši datum „Modul zamijenjen dana”"
         },
         "data_description": {
           "abfrage_s": "Koliko se često očitavaju vrijednosti baterije. Preporučeno: 30. Moguće je od 10 do 600 sekundi. Interval u samoj integraciji byd_hvs ostavite na tvorničkoj vrijednosti (600 s), inače se baterija očitava dvostruko. Uz 0 vrijedi samo interval iz byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Prvi put ovdje? Tada odaberite „Integracija”. Ona svake noći od 00:20 zapisuje prethodni dan iz baze podataka Home Assistanta u arhiv, a nakon ponovnog pokretanja nadoknađuje dane koji nedostaju od zadnjih 9 dana. „Skripta iz 1.x” služi samo za prelazak: tada i dalje zapisuje stara automatizacija, a gumb poziva shell_command.akku_archiv.",
           "akku_energie_laden": "Neobavezno, samo zajedno sa sljedećim poljem. Arhiv tada uzima napunjenu i ispražnjenu energiju iz izmjenjivača umjesto iz BMS-a. To je točnije jer BMS pri malom opterećenju može javljati premalu struju. Fronius: ovdje „Storage charging lifetime energy”, a u sljedećem polju „Storage discharging lifetime energy”, oba iz fronius_modbus. Svi dani u arhivu jednom se ponovno izračunavaju. Radi samo ako arhiv zapisuje integracija.",
           "akku_energie_entladen": "Brojilo za ispražnjenu energiju. Oba polja prazna = energija iz BMS-a.",
-          "tageslogs_ordner": "Neobavezno, prazno = isključeno. Potrebno je samo ako trebate datoteke u formatu „BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Integracija tada svake noći u tu mapu zapisuje prethodni dan sa svim očitavanjima: GGGGMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log i …_BYD_BMS1_HA.log s dodatnim vrijednostima. Oko 6 MB po danu, samo za HVS s 1 do 3 tornja. Upišite punu putanju; mapa mora već postojati: kod sustava Home Assistant OS npr. dijeljena mrežna mapa (/share/…), kod Dockera podmapa u priključenom volumenu (npr. /media/akkulogs/byd). Moguće je i /config/byd_hvs_logger/tage, ali to onda ulazi u svaku sigurnosnu kopiju. Dani koji nedostaju od zadnjih 9 dana zapisuju se odmah nakon spremanja. Tuđe se datoteke nikad ne prebrisuju. Radi samo ako arhiv zapisuje integracija."
+          "tageslogs_ordner": "Neobavezno, prazno = isključeno. Potrebno je samo ako trebate datoteke u formatu „BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Integracija tada svake noći u tu mapu zapisuje prethodni dan sa svim očitavanjima: GGGGMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log i …_BYD_BMS1_HA.log s dodatnim vrijednostima. Oko 6 MB po danu, samo za HVS s 1 do 3 tornja. Upišite punu putanju; mapa mora već postojati: kod sustava Home Assistant OS npr. dijeljena mrežna mapa (/share/…), kod Dockera podmapa u priključenom volumenu (npr. /media/akkulogs/byd). Moguće je i /config/byd_hvs_logger/tage, ali to onda ulazi u svaku sigurnosnu kopiju. Dani koji nedostaju od zadnjih 9 dana zapisuju se odmah nakon spremanja. Tuđe se datoteke nikad ne prebrisuju. Radi samo ako arhiv zapisuje integracija.",
+          "modul_getauscht_am": "Neobavezno, prazno = nikad. Integracija ne može prepoznati zamjenu modula jednakim modulom. Uz datum „Najslabiji modul”, „Nadoknađeno uravnoteženjem” i „Zaostatak po modulu” broje samo ono što je došlo nakon tog dana. „Zaostatak po modulu” zato jednom počinje učiti ispočetka. Dok nema dovoljno podataka, nemaju vrijednost. Promijenite li datum još jednom, samo kasniji dan briše ono što je naučeno prije njega.",
+          "modul_tausch_loeschen": "„Najslabiji modul” i „Nadoknađeno uravnoteženjem” tada opet broje sve dane. Ono što je „Zaostatak po modulu” naučio od zamjene ostaje."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Upišite vrijeme čekanja vanjskog upravljanja iz web portala.",
       "kt_ui": "Upišite verziju sučelja (UI) iz web portala: najmanje jedna znamenka, najviše 40 znakova.",
       "smt_nicht_sma": "Test uređaja moguć je samo za izmjenjivač SMA s upisanom adresom (dijalog „Izmjenjivač”).",
-      "smt_bestaetigen": "Potvrdite da ste uz uređaj i da ništa drugo ne zapisuje u izmjenjivač."
+      "smt_bestaetigen": "Potvrdite da ste uz uređaj i da ništa drugo ne zapisuje u izmjenjivač.",
+      "tausch_bad": "Odaberite datum do danas: dan kada je modul zamijenjen. Za brisanje datuma označite kućicu ispod."
     }
   },
   "issues": {

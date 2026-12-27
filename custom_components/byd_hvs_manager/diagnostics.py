@@ -25,8 +25,8 @@ from homeassistant.loader import async_get_integration
 
 from . import adresse, pruefung
 from .const import (ARCHIV_SERVICE, BMS_DB_OLD, BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_ARCHIV_SOURCE, CONF_BMS,
-                    CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_POLL, CONF_PORT,
-                    CONF_WARN_ZIEL, CONF_WR_HOST, CONF_WR_TYP, DOMAIN, WR_TYP_FRONIUS)
+                    CONF_BMS_SOURCE, CONF_ENERGY_IN, CONF_ENERGY_OUT, CONF_HOST, CONF_LOGS_DIR, CONF_MODUL_TAUSCH,
+                    CONF_POLL, CONF_PORT, CONF_WARN_ZIEL, CONF_WR_HOST, CONF_WR_TYP, DOMAIN, WR_TYP_FRONIUS)
 
 # zweites Netz, falls so ein Schlüssel doch einmal in die Daten gerät
 # CONF_WARN_ZIEL: Name des Handy-Dienstes (notify.mobile_app_<Name>) – trägt meist einen Personennamen
@@ -277,7 +277,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             CONF_POLL: o.get(CONF_POLL, 0), CONF_BMS: o.get(CONF_BMS, BMS_DEFAULT),
             CONF_BMS_SOURCE: o.get(CONF_BMS_SOURCE), CONF_ARCHIV_SOURCE: o.get(CONF_ARCHIV_SOURCE),
             CONF_ENERGY_IN: _kennung(o.get(CONF_ENERGY_IN)), CONF_ENERGY_OUT: _kennung(o.get(CONF_ENERGY_OUT)),
-            "tageslogs": bool(o.get(CONF_LOGS_DIR)),
+            "tageslogs": bool(o.get(CONF_LOGS_DIR)), CONF_MODUL_TAUSCH: o.get(CONF_MODUL_TAUSCH),
             "akku_adresse_gesetzt": adresse.aus_optionen(o)[0] is not None,
         },
         "automationen": _automationen(hass),

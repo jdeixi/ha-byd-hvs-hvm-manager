@@ -223,6 +223,12 @@ logs – folder**, preferably on a NAS. Files in the format of the BYD-Logger ar
 per day. On HA OS, add the share under **Settings → System → Storage → Add network storage** (usage "Share") and enter
 `/share/<name>`.
 
+**Module replaced on (only after a replacement).** If a module was replaced by an identical one, enter the day. The
+integration does not notice this by itself. "Weakest module", "Balancing caught up" and "Module lag" then only count what
+came after that day. Until there is enough data, they have no value. The archive itself stays complete. To clear the date
+again, tick the box below it. If a module was added or removed, you do not need it: "Balancing caught up" and "Module
+lag" notice that from the number of modules.
+
 ## Battery control
 
 **Step 6, only with a Fronius GEN24 Plus.** As a test, 2.0 can
@@ -270,6 +276,8 @@ Checked on an HVS only.
   slow".
 - After at least 5 measurements over 21 days it also knows whether a module loses more charge every day than the others
   ("steady loss 35 mAh/day").
+- After a replacement with an identical module, enter the day under **Module replaced on**
+  ([Archive, BMS log and meters](#archive-bms-log-and-meters)). It then starts learning again once.
 
 ## Other inverters (test)
 

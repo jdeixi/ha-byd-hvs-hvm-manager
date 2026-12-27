@@ -84,7 +84,9 @@
           "archiv_quelle": "Écriture de l’archive journalière par",
           "akku_energie_laden": "Charge de la batterie – compteur d’énergie (onduleur)",
           "akku_energie_entladen": "Décharge de la batterie – compteur d’énergie (onduleur)",
-          "tageslogs_ordner": "Journaux quotidiens – dossier (format du BYD-Logger)"
+          "tageslogs_ordner": "Journaux quotidiens – dossier (format du BYD-Logger)",
+          "modul_getauscht_am": "Module remplacé le",
+          "modul_tausch_loeschen": "Effacer la date « Module remplacé le »"
         },
         "data_description": {
           "abfrage_s": "Fréquence de lecture des valeurs de la batterie. Recommandé : 30. Valeurs possibles : de 10 à 600 secondes. Laissez l’intervalle de byd_hvs lui-même sur sa valeur d’origine (600 s), sinon la batterie est interrogée deux fois. Avec 0, seul l’intervalle de byd_hvs s’applique.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Vous débutez ? Choisissez « Intégration ». Chaque nuit à partir de 00:20, elle écrit la journée de la veille dans l’archive depuis la base de données de Home Assistant et, après un redémarrage, rattrape les jours manquants des 9 derniers jours. « Script de 1.x » sert uniquement à la migration : son automatisation continue alors d’écrire, et le bouton appelle shell_command.akku_archiv.",
           "akku_energie_laden": "Facultatif, uniquement avec le champ suivant. L’archive reprend alors l’énergie chargée et déchargée mesurée par l’onduleur au lieu de celle du BMS. C’est plus précis, car à faible puissance le BMS peut indiquer un courant trop bas. Fronius : ici « Storage charging lifetime energy », dans le champ suivant « Storage discharging lifetime energy », tous deux de fronius_modbus. Tous les jours de l’archive sont recalculés une fois. Fonctionne uniquement si l’intégration écrit l’archive.",
           "akku_energie_entladen": "Le compteur de l’énergie déchargée. Les deux champs vides = énergie du BMS.",
-          "tageslogs_ordner": "Facultatif, vide = désactivé. Nécessaire uniquement si vous voulez des fichiers au format du « BYD-Logger mit Ladeleistungsbegrenzung » (gen24_bydctrl). Chaque nuit, l’intégration y écrit alors la journée de la veille, avec les valeurs de toutes les interrogations : AAAAMMJJ_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log et …_BYD_BMS1_HA.log avec des valeurs supplémentaires. Environ 6 Mo par jour, uniquement pour HVS avec 1 à 3 tours. Saisissez le chemin complet ; le dossier doit exister : avec Home Assistant OS, par exemple un partage réseau (/share/…), avec Docker un sous-dossier d’un volume monté (par exemple /media/akkulogs/byd). /config/byd_hvs_logger/tage fonctionne aussi, mais se retrouve dans chaque sauvegarde. Les jours manquants des 9 derniers jours sont écrits juste après l’enregistrement. Les fichiers d’une autre origine ne sont jamais écrasés. Fonctionne uniquement si l’intégration écrit l’archive."
+          "tageslogs_ordner": "Facultatif, vide = désactivé. Nécessaire uniquement si vous voulez des fichiers au format du « BYD-Logger mit Ladeleistungsbegrenzung » (gen24_bydctrl). Chaque nuit, l’intégration y écrit alors la journée de la veille, avec les valeurs de toutes les interrogations : AAAAMMJJ_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log et …_BYD_BMS1_HA.log avec des valeurs supplémentaires. Environ 6 Mo par jour, uniquement pour HVS avec 1 à 3 tours. Saisissez le chemin complet ; le dossier doit exister : avec Home Assistant OS, par exemple un partage réseau (/share/…), avec Docker un sous-dossier d’un volume monté (par exemple /media/akkulogs/byd). /config/byd_hvs_logger/tage fonctionne aussi, mais se retrouve dans chaque sauvegarde. Les jours manquants des 9 derniers jours sont écrits juste après l’enregistrement. Les fichiers d’une autre origine ne sont jamais écrasés. Fonctionne uniquement si l’intégration écrit l’archive.",
+          "modul_getauscht_am": "Facultatif, vide = jamais. L’intégration ne peut pas savoir qu’un module a été remplacé par un module identique. Avec cette date, « Module le plus faible », « Rattrapage par équilibrage » et « Retard par module » ne comptent que ce qui vient après ce jour. Pour cela, « Retard par module » recommence une fois son apprentissage. Tant qu’il n’y a pas assez de données, ils n’ont pas de valeur. Si vous modifiez encore la date, seul un jour plus tardif efface ce qui a été appris avant.",
+          "modul_tausch_loeschen": "« Module le plus faible » et « Rattrapage par équilibrage » comptent alors de nouveau tous les jours. Ce que « Retard par module » a appris depuis le remplacement est conservé."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Veuillez saisir le délai d’attente du pilotage externe indiqué dans le portail web.",
       "kt_ui": "Veuillez saisir la version de l’interface (UI) indiquée dans le portail web : au moins un chiffre, au plus 40 caractères.",
       "smt_nicht_sma": "Le test de l’appareil n’est possible qu’avec un onduleur SMA dont l’adresse est indiquée (boîte de dialogue « Onduleur »).",
-      "smt_bestaetigen": "Veuillez confirmer que vous êtes sur place et que rien d’autre n’écrit dans l’onduleur."
+      "smt_bestaetigen": "Veuillez confirmer que vous êtes sur place et que rien d’autre n’écrit dans l’onduleur.",
+      "tausch_bad": "Choisissez une date jusqu’à aujourd’hui : le jour où le module a été remplacé. Pour effacer la date, cochez la case en dessous."
     }
   },
   "issues": {

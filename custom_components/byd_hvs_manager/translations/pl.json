@@ -84,7 +84,9 @@
           "archiv_quelle": "Zapis archiwum dziennego przez",
           "akku_energie_laden": "Ładowanie baterii – licznik energii (falownik)",
           "akku_energie_entladen": "Rozładowanie baterii – licznik energii (falownik)",
-          "tageslogs_ordner": "Logi dzienne – folder (format BYD-Logger)"
+          "tageslogs_ordner": "Logi dzienne – folder (format BYD-Logger)",
+          "modul_getauscht_am": "Moduł wymieniono dnia",
+          "modul_tausch_loeschen": "Usuń datę „Moduł wymieniono dnia”"
         },
         "data_description": {
           "abfrage_s": "Jak często pobierane są wartości z baterii. Zalecane: 30. Możliwy zakres: od 10 do 600 sekund. W samej integracji byd_hvs pozostaw domyślny interwał (600 s), inaczej bateria będzie odpytywana podwójnie. Przy 0 obowiązuje tylko interwał z byd_hvs.",
@@ -95,7 +97,9 @@
           "archiv_quelle": "Pierwszy raz tutaj? Wybierz „Integracja”. Każdej nocy od 00:20 zapisuje ona poprzedni dzień z bazy danych Home Assistant do archiwum, a po ponownym uruchomieniu uzupełnia brakujące dni z ostatnich 9 dni. „Skrypt z 1.x” jest tylko na czas migracji: zapisuje wtedy nadal jego automatyzacja, a przycisk wywołuje shell_command.akku_archiv.",
           "akku_energie_laden": "Opcjonalnie, tylko razem z następnym polem. Archiwum bierze wtedy energię naładowaną i rozładowaną z falownika zamiast z BMS. To dokładniejsze, bo przy małym obciążeniu BMS może podawać zbyt mały prąd. Fronius: tutaj „Storage charging lifetime energy”, w następnym polu „Storage discharging lifetime energy”, oba z fronius_modbus. Wszystkie dni w archiwum zostaną raz przeliczone od nowa. Działa tylko wtedy, gdy archiwum zapisuje integracja.",
           "akku_energie_entladen": "Licznik energii rozładowanej. Oba pola puste = energia z BMS.",
-          "tageslogs_ordner": "Opcjonalnie, puste = wyłączone. Potrzebne tylko wtedy, gdy chcesz mieć pliki w formacie „BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Integracja zapisuje tam wtedy każdej nocy poprzedni dzień ze wszystkimi odczytami: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log i …_BYD_BMS1_HA.log z dodatkowymi wartościami. Około 6 MB dziennie, tylko dla HVS mających od 1 do 3 wież. Wpisz pełną ścieżkę, folder musi istnieć: w Home Assistant OS np. udział sieciowy (/share/…), w Dockerze podfolder w podłączonym wolumenie (np. /media/akkulogs/byd). /config/byd_hvs_logger/tage też działa, ale trafia do każdej kopii zapasowej. Brakujące dni z ostatnich 9 dni pojawią się zaraz po zapisaniu ustawień. Obce pliki nigdy nie są nadpisywane. Działa tylko wtedy, gdy archiwum zapisuje integracja."
+          "tageslogs_ordner": "Opcjonalnie, puste = wyłączone. Potrzebne tylko wtedy, gdy chcesz mieć pliki w formacie „BYD-Logger mit Ladeleistungsbegrenzung” (gen24_bydctrl). Integracja zapisuje tam wtedy każdej nocy poprzedni dzień ze wszystkimi odczytami: RRRRMMDD_BATT.log, …_BYD_BMS1.log, …_BYD_BMS1_SEC.log i …_BYD_BMS1_HA.log z dodatkowymi wartościami. Około 6 MB dziennie, tylko dla HVS mających od 1 do 3 wież. Wpisz pełną ścieżkę, folder musi istnieć: w Home Assistant OS np. udział sieciowy (/share/…), w Dockerze podfolder w podłączonym wolumenie (np. /media/akkulogs/byd). /config/byd_hvs_logger/tage też działa, ale trafia do każdej kopii zapasowej. Brakujące dni z ostatnich 9 dni pojawią się zaraz po zapisaniu ustawień. Obce pliki nigdy nie są nadpisywane. Działa tylko wtedy, gdy archiwum zapisuje integracja.",
+          "modul_getauscht_am": "Opcjonalnie, puste = nigdy. Integracja nie rozpozna wymiany modułu na taki sam. Po podaniu daty „Najsłabszy moduł”, „Nadrobione wyrównywaniem” i „Zaległość na moduł” liczą tylko to, co było po tym dniu. „Zaległość na moduł” zaczyna w tym celu raz uczyć się od nowa. Dopóki nie ma dość danych, nie mają wartości. Jeśli zmienisz datę jeszcze raz, tylko późniejszy dzień usuwa to, czego nauczono się wcześniej.",
+          "modul_tausch_loeschen": "„Najsłabszy moduł” i „Nadrobione wyrównywaniem” liczą wtedy znowu wszystkie dni. To, czego „Zaległość na moduł” nauczyła się od wymiany, zostaje."
         }
       },
       "warnungen": {
@@ -1038,7 +1042,8 @@
       "kt_wartezeit": "Wpisz czas oczekiwania sterowania zewnętrznego z portalu WWW.",
       "kt_ui": "Wpisz wersję interfejsu (UI) z portalu WWW: co najmniej jedna cyfra, najwyżej 40 znaków.",
       "smt_nicht_sma": "Test urządzenia działa tylko z falownikiem SMA z wpisanym adresem (okno dialogowe „Falownik”).",
-      "smt_bestaetigen": "Potwierdź, że jesteś na miejscu i nic innego nie zapisuje do falownika."
+      "smt_bestaetigen": "Potwierdź, że jesteś na miejscu i nic innego nie zapisuje do falownika.",
+      "tausch_bad": "Wybierz datę nie późniejszą niż dzisiaj: dzień wymiany modułu. Aby usunąć datę, zaznacz pole poniżej."
     }
   },
   "issues": {

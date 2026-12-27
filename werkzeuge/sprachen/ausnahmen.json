@@ -50,7 +50,8 @@
     "Bitte einen vollständigen Pfad eintippen, der mit / beginnt – z. B. /share/akkulogs (Home Assistant OS), /media/akkulogs/byd (Home Assistant Container: Pfad im Container) oder /config/byd_hvs_logger/tage.",
     "Das Format des BYD-Loggers gibt es bisher nur für HVS (hier {typ}).",
     "Das Format des BYD-Loggers hat Platz für höchstens {max} Türme (hier {n}).",
-    "{DOMAIN} Rückstand je Modul speichern"
+    "{DOMAIN} Rückstand je Modul speichern",
+    "{DOMAIN} Rückstand je Modul nach Modul-Tausch"
    ],
    "altbestand": [
     "Knöpfe in Meldungen",

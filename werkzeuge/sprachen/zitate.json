@@ -375,7 +375,11 @@
   "…-Lese-Probe starten": "frei",
   "⏱ Abfrage": "1x:akku-zellen-card:poll.btn",
   "Schalter in der Karte (Helfer)": "dialog:options/step/kalibrierhilfe/sections/entitaeten/data/kh_stufe",
-  "Zuletzt vollständig (Helfer)": "dialog:options/step/kalibrierhilfe/sections/entitaeten/data/kh_zuletzt"
+  "Zuletzt vollständig (Helfer)": "dialog:options/step/kalibrierhilfe/sections/entitaeten/data/kh_zuletzt",
+  "Modul getauscht am": "dialog:options/step/allgemein/data/modul_getauscht_am",
+  "Schwächstes Modul": "dialog:entity/sensor/schwaechstes_modul/name",
+  "Ausgleich aufgeholt": "dialog:entity/sensor/ausgleich_aufgeholt/name",
+  "Rückstand je Modul": "dialog:entity/sensor/modul_rueckstand/name"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {
