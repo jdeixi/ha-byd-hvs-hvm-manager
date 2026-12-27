@@ -33,7 +33,7 @@ Neu:
   aus, zeigen die Feineinstellungen nicht mehr die Werte der ausgeschalteten Automation von 1.x, sondern sagen, wo sie jetzt stehen.
 - **Logbuch-Zeilen mit Kennung:** Zu jeder Zeile der Automatiken merkt sich 2.0, ob es ein Eingriff, ein „hätte“, eine Warnung oder nur
   eine Auskunft war. Prüfstand und Rückblick der Karte „Akku-Steuerung“ richten sich danach und nicht mehr nach dem Wortlaut. Zeilen
-  von vor dem Update zählt sie wie bisher.
+  von vor dem Update zählt sie wie bisher. Beobachtet 2.0 das Vollladen nur, zählt jetzt auch dessen Start als „hätte“.
 - **Vollladen, Vorankündigung:** Sie kommt jetzt auch, wenn gerade Laden & Halten oder „Laden aus Netz“ läuft, mit dem Zusatz, dass es
   bis dahin beendet sein muss. Bisher fiel sie dann ohne Hinweis aus. Lädt der Akku gerade auf 100 %, kommt keine.
 

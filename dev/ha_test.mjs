@@ -68,10 +68,10 @@ export async function kennungen(ha, check, seit, ids) {
 }
 
 /* Was die mitgelieferte Karte „Akku-Steuerung“ im Prüfstand zählt (1.x B-201): ihr eigener Code (Kennungen holen, zuordnen, einordnen) mit den
-   Antworten dieses Home Assistant. defs = [{ k, mode }] wie in der Karte. Gibt je k { did, would, warn } zurück, einmal mit dem echten Wortlaut
+   Antworten dieses Home Assistant. defs = [{ k, mode, on? }] wie in der Karte. Gibt je k { did, would, warn } zurück, einmal mit dem echten Wortlaut
    und einmal mit unkenntlichen Meldungen (nur: gleiche Zahlen heißt, die Kennung entscheidet und nicht der Wortlaut). */
 export async function karteZaehlt(ha, seit, defs) {
-  const vm = await import("node:vm"), D = "byd_hvs_manager", ids = defs.map((d) => d.mode);
+  const vm = await import("node:vm"), D = "byd_hvs_manager", ids = defs.flatMap((d) => (d.on ? [d.mode, d.on] : [d.mode]));
   const F = new URL(`../custom_components/${D}/frontend/akku-steuerung-card.js`, import.meta.url);
   class El { attachShadow() { return {}; } addEventListener() {} }
   const speicher = { getItem: () => null, setItem() {}, removeItem() {} };

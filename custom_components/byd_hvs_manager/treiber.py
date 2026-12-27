@@ -792,7 +792,7 @@ class Treiber:
             titel, text = m.log or (m.titel, m.text)  # die Meldung in der Sprache des Logbuchs
             zeile = satz(("Nur beobachten – würde melden: {titel}: {text}", "Observe only – would notify: {titel}: {text}"),
                          __name__, logsprache(self.hass.config.language))
-            self._log(name, zeile.format(titel=titel, text=text), ent)
+            self._log(name, zeile.format(titel=titel, text=text), ent, anlass=m.anlass)
             return
         ziel = str(self.entry.options.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
         if ziel != WARN_SEITENLEISTE and self.hass.services.has_service("notify", ziel):
@@ -831,10 +831,10 @@ class Treiber:
         return replace(m, knoepfe=tuple(k for k in m.knoepfe if k.get("action") == "URI"))
 
     @callback
-    def _log(self, name: str, text: str, entity_id: str | None, zeile: str | None = None) -> None:
+    def _log(self, name: str, text: str, entity_id: str | None, zeile: str | None = None, anlass: str | None = None) -> None:
         """Ins Logbuch, mit Kennung für die Karte (logbuch_kern.py). ``zeile``: Text des Ablaufs, ohne ihn ist es eine eigene
-        Zeile des Treibers."""
-        felder = LK.kennung(self.kern, entity_id, zeile, self.wirksam() == STUFE_AKTIV)
+        Zeile des Treibers, mit ``anlass`` statt einer Meldung."""
+        felder = LK.kennung(self.kern, entity_id, zeile, self.wirksam() == STUFE_AKTIV, anlass)
         if not felder:
             async_log_entry(self.hass, name, text, DOMAIN, entity_id)
             return

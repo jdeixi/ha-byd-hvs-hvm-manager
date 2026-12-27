@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { haTest } from "./ha_test.mjs";
+import { haTest, karteZaehlt } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
 const BP_COMMIT = process.env.BP_COMMIT || "d9b92de"; // Paket 1.79.0
@@ -243,6 +243,10 @@ check("Probelauf: „würde Ziel auf 100“, Leistung 1500, Höchstdauer 10, Lad
     .every((x) => wuerde(log).some((m) => m.includes(x))), J(wuerde(log)));
 check("Probelauf: Helfer unberührt, kein Push", J(await helferWerte()) === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" })
   && (await wert(MERKER)) === "" && (await pushes()).length === 0, J({ h: await helferWerte(), m: await wert(MERKER), p: await pushes() }));
+{ // Prüfstand der Karte (Z-188): Der gedachte Start zählt einmal als „hätte“, obwohl der Merker „Eingriff“ aus bleibt
+  const z = await karteZaehlt(ha, t3, [{ k: "full", mode: STUFE, on: EINGRIFF }]), soll = J({ full: { did: 0, would: 1, warn: 0 } });
+  check("Karte im Probelauf: einmal „hätte“, kein Eingriff, nach Kennung", z.fragt && J(z.echt) === soll && J(z.nur) === soll, J(z));
+}
 await vollladen("aus");
 await ruhe();
 

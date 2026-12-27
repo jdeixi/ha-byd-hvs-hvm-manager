@@ -9,7 +9,8 @@ Bisher erkennen sie das am deutschen oder englischen Wortlaut. 2.0 legt darum zw
 
 Die Regeln sind die der Karte (``AKS_REV``, ``aksRevRes``), Wort für Wort; ``tests/test_logbuch_kern.py`` vergleicht sie mit
 der mitgelieferten Karte. Einziger Unterschied: Beobachtet 2.0 nur, hat es nichts getan, und es kann auch nichts misslungen
-sein. Eingriff und Warnung zählen dann als „hätte“, wie im Wochenbericht (``beobachtet`` in wochenbericht_kern.py).
+sein. Eingriff und Warnung zählen dann als „hätte“, wie im Wochenbericht (``beobachtet`` in wochenbericht_kern.py). Den
+gedachten Start des Vollladens erkennt die Karte am Wortlaut nicht (``GEDACHT``).
 
 Die Regeln brauchen die deutsche oder englische Zeile (``sprachen.logsprache``). Kommen die Zeilen einmal in weiteren
 Sprachen, muss der Ablauf die Art selbst nennen.
@@ -62,6 +63,10 @@ AUTOMATIKEN: dict[str, dict[str, str]] = {
     "lade_grenze_kern": {"stufe": "charge_cap"},
 }
 
+# Ablauf → Meldung, die für einen gedachten Eingriff steht (Z-188): Vollladen schreibt beim Start keine Zeile. Aktiv zählt die
+# Karte seinen Merker „Eingriff“; beobachtet 2.0 nur, bleibt der aus, und es bleibt nur „würde melden: … Lädt jetzt …“.
+GEDACHT = {"vollladen_kern": "start"}
+
 
 def automatik(kern: Any, entity_id: str | None) -> str | None:
     """Schlüssel der Automatik, zu deren Stufen-Helfer diese Zeile gehört, sonst None."""
@@ -89,16 +94,18 @@ def reserve(k: str, text: str) -> int | None:
     return int(m.group(m.lastindex)) if m else None
 
 
-def kennung(kern: Any, entity_id: str | None, text: str | None, aktiv: bool) -> dict[str, Any]:
+def kennung(kern: Any, entity_id: str | None, text: str | None, aktiv: bool, anlass: str | None = None) -> dict[str, Any]:
     """Felder für das Ereignis; leer, wenn die Karte diese Zeile nicht zählt.
 
     ``text``: Zeile des Ablaufs, ohne Zusatz des Treibers; None: eigene Zeile des Treibers („Nur beobachten – würde …“), sie
-    sagt nur, was der Ablauf ohnehin meldet. ``aktiv``: 2.0 schaltet wirklich."""
+    sagt nur, was der Ablauf ohnehin meldet. ``anlass``: Steht sie für eine Meldung des Ablaufs, deren Anlass (Ausnahme
+    ``GEDACHT``). ``aktiv``: 2.0 schaltet wirklich."""
     k = automatik(kern, entity_id)
     if k is None:
         return {}
     if text is None:
-        return {"art": INFO}
+        gedacht = not aktiv and anlass is not None and GEDACHT.get(type(kern).__module__.rpartition(".")[2]) == anlass
+        return {"art": HAETTE if gedacht else INFO}
     a = art(k, text)
     if not aktiv and a != INFO:
         a = HAETTE

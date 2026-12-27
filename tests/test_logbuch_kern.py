@@ -133,6 +133,18 @@ class KennungTest(unittest.TestCase):
     def test_eigene_zeile_des_treibers(self) -> None:
         """„Nur beobachten – würde melden: … ließ sich nicht …“ zählt nicht (nach dem Wortlaut war es eine Warnung)."""
         self.assertEqual(LK.kennung(self.kern, self.STUFE, None, False), {"art": "info"})
+        self.assertEqual(LK.kennung(self.kern, self.STUFE, None, False, "start"), {"art": "info"})
+
+    def test_vollladen_gedachter_start(self) -> None:
+        """Vollladen meldet den Start nur; im Probelauf zählt genau diese Zeile, sonst hieße es „kein Eingriff“ (Z-188)."""
+        k = _kern("vollladen_kern", stufe=self.STUFE)
+        for anlass, aktiv, soll in (("start", False, "haette"), ("start", True, "info"), (None, False, "info"), ("ende", False, "info"),
+                                    ("vorschau", False, "info"), ("erinnerung", False, "info"), ("fehler", False, "info")):
+            self.assertEqual(LK.kennung(k, self.STUFE, None, aktiv, anlass), {"art": soll}, (anlass, aktiv))
+        code = (_ORDNER / "vollladen_kern.py").read_text(encoding="utf-8")
+        self.assertEqual(code.count('_meldung("start"'), 1)  # sonst zählte ein Start mehrmals
+        for name in ("zeitplan", "winter_schonung", "ausgleich"):  # die anderen, die selbst laden, schreiben „startet: …“
+            self.assertTrue(any(LK.art(schluessel, de) == LK.EINGRIFF for _, schluessel, de, _ in _zeilen(name) if de.startswith("startet:")), name)
 
     def test_reserve(self) -> None:
         k = _kern("reserve_kern", stufe="input_select.res")
