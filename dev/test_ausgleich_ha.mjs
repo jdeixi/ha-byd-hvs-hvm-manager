@@ -291,6 +291,12 @@ const mitSuche = (soc) => optionen("ausgleich", { ausgleich_stufe: "beobachten",
 check("Dialog: Laden & Halten beobachten", (await optionen("laden_halten", { halten_stufe: "beobachten", entitaeten: { lh_reserve: RES }, notstrom: {},
   erweitert: {}, ladesperre: { ladesperre_stufe: "aus" } })).type === "create_entry");
 check("Dialog: „Ziel selbst suchen“ mit anderem Ladestand", (await mitSuche(ANDERER)).type === "create_entry");
+{ // Steht die Stufe in der Karte auf „Aus“, beginnt kein Durchgang: kein Hinweis (wie die Karte von 1.x)
+  await sleep(3000); const a = (await wert(STUFE)), p = (await diagAlle()).pruefung;
+  check("Stufe in der Karte „Aus“: kein Hinweis", a === "Aus" && p.ausgleich_sensor === false && p.ausgleich_sensor_fest === false && !(await issue("ausgleich_sensor")), J([a, p.ausgleich_sensor]));
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Nur beobachten" });
+  check("Dialog: noch einmal gespeichert (stößt die Prüfung an)", (await mitSuche(ANDERER)).type === "create_entry");
+}
 const i5 = await bis(async () => issue("ausgleich_sensor"), 200000);
 check("Hinweis „zwei verschiedene Ladestand-Sensoren“ nennt beide", !!i5 && (i5.translation_placeholders?.ausgleich_soc || "").includes(`[${ANDERER}]`)
   && (i5.translation_placeholders?.steuer_soc || "").includes(`[${SOC}]`), J(i5));
@@ -302,6 +308,7 @@ check("Dialog: Suche aus, weiter anderer Ladestand", (await optionen("ausgleich"
 check("ohne Suche: der andere Hinweis statt des ersten", (await bis(async () => (await issue("ausgleich_sensor_fest")) && !(await issue("ausgleich_sensor")), 200000)) !== null, J((await diagAlle()).hinweise));
 check("Dialog: wieder der Ladestand der Steuerung", (await mitSuche(SOC)).type === "create_entry");
 check("gleicher Sensor: Hinweis weg", (await bis(async () => !(await issue("ausgleich_sensor")) && !(await issue("ausgleich_sensor_fest")), 200000)) !== null, J((await diagAlle()).hinweise));
+await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
 await optionen("laden_halten", { halten_stufe: "aus", entitaeten: { lh_reserve: RES }, notstrom: {}, erweitert: {}, ladesperre: { ladesperre_stufe: "aus" } });
 check("Dialog: Ausgleichs-Halten aktiv, Suche aus", (await optionen("ausgleich", { ausgleich_stufe: "aktiv", entitaeten: EIGEN, notstrom: {}, einstellungen: {},
   suche: { ag_suche: false } })).type === "create_entry");
