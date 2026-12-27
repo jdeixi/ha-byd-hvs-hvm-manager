@@ -520,7 +520,8 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Voraussetzung:** mindestens zwei Module je Turm und die Zellspannungen aus byd_hvs. Das Ausgleichs-Halten muss denselben
   Ladestand-Sensor benutzen wie die Akku-Steuerung. Ist das Feld „Ladestand (%)“ im Dialog leer oder steht dort derselbe
   Sensor, ist das so. Sind es zwei verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**, sobald auch Laden &
-  Halten in 2.0 an und die alte Automation dafür aus ist. Läuft die noch, sieh selbst nach: Auch sie muss denselben benutzen.
+  Halten in 2.0 an und die alte Automation dafür aus ist. Steht das Ausgleichs-Halten in der Karte auf „Aus“, kommt der Hinweis
+  nicht. Läuft noch eine alte Automation für eine der beiden Funktionen, sieh selbst nach: Auch sie muss denselben benutzen.
   Das gilt auch ohne „Ziel selbst suchen“: Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster
   oder bricht ab.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder

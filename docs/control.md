@@ -511,7 +511,8 @@ If the battery came from 100 %, a real pass may turn out differently.
 - **Requirement:** at least two modules per tower and the cell voltages from byd_hvs. The balancing hold must use the same
   state of charge sensor as battery control. It does if the field "State of charge (%)" in the dialog is empty or shows the
   same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0 and its old
-  automation from 1.x is off. If that one still runs, check there yourself: it must use the same sensor, too.
+  automation from 1.x is off. With the balancing hold set to "Off" in the card, the notice does not appear. If an old automation
+  still runs for one of the two functions, check there yourself: it must use the same sensor, too.
   This also applies without "Find the target by itself": a difference of just 1 point can be enough for the run not to reach
   the window or to abort.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of

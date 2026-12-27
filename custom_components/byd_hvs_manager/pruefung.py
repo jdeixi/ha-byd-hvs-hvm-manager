@@ -663,13 +663,17 @@ def ausgleich_sensor(hass: HomeAssistant, mit_suche: bool = True) -> tuple[str, 
     (der Feinwert ``a`` der Karte geht vor die Option, wie im Kern); sonst (). Nur wenn 2.0 beide Funktionen führt: Hält noch
     die alte Automation (oder ist das nicht prüfbar), zählt deren Ladestand, und der Rat „Feld leeren“ könnte falsch sein.
     ``mit_suche=False``: ebenso, wenn die Suche aus ist – dann genügt schon etwa 1 Punkt Unterschied, und der Durchgang kommt
-    nicht ins Fenster oder bricht ab (1.x B-226, dort am Modell gerechnet)."""
+    nicht ins Fenster oder bricht ab (1.x B-226, dort am Modell gerechnet). Steht die Stufe in der Karte auf „Aus“, beginnt
+    kein Durchgang: dann (), wie in der Karte von 1.x."""
     eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
     if eigen is None or any(eigen.options.get(k) in (None, STUFE_AUS) for k in (CONF_AUSGLEICH_STUFE, CONF_HALTEN_STUFE)):
         return ()
     if altbestand.alte_halten(hass) != []:
         return ()
     o = eigen.options
+    stufe = hass.states.get(str(o.get("ag_stufe") or AUSGLEICH_ROLLEN["ag_stufe"][1]))
+    if stufe is not None and stufe.state == "Aus":
+        return ()
     st = hass.states.get(str(o.get("ag_werte") or AUSGLEICH_ROLLEN["ag_werte"][1]))
     try:
         a = json.loads(st.state).get("a") if st is not None and st.state.startswith("{") else None

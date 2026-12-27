@@ -254,6 +254,17 @@ class Hinweis(unittest.TestCase):
         self.assertEqual(self.hinweis(st_soc=None, ag_soc=EIGEN), (EIGEN, BMS))
         self.assertEqual(self.hinweis(ausgleich_stufe="beobachten"), (BMS, WR))
 
+    def test_stufe_der_karte(self) -> None:
+        """„Aus“ in der Karte: Es beginnt kein Durchgang, also kein Hinweis. Ohne Helfer oder ohne Wert zählt der Dialog."""
+        helfer = "input_select.akku_ausgleich"
+        self.assertEqual(C.AUSGLEICH_ROLLEN["ag_stufe"][1], helfer)
+        for wert, da in (("Aus", False), ("Nur beobachten", True), ("Aktiv", True), ("unavailable", True)):
+            for suche in (True, False):
+                for o, eid in (({}, helfer), ({"ag_stufe": "input_select.eigen"}, "input_select.eigen")):
+                    with self.subTest(wert=wert, suche=suche, eid=eid), mock.patch.object(AB, "alte_halten", return_value=[]):
+                        h = _hass(optionen={**self.AN, "ag_suche": suche, **o}, zustaende={eid: wert})
+                        self.assertEqual(PR.ausgleich_sensor(h, mit_suche=suche), (BMS, WR) if da else ())
+
     def test_gleich(self) -> None:
         for o in ({"ag_soc": WR}, {"ag_soc": None}, {"ag_soc": ""}, {"st_soc": None}, {"st_soc": BMS}):
             with self.subTest(o):

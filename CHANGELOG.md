@@ -21,7 +21,7 @@ Neu:
   früheren Vorabversion umgezogen und hast sie schon gelöscht, sieh nach, ob dort der von byd_hvs steht.
 - **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Liest das Ausgleichs-Halten einen anderen Ladestand als die
   Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an und die alte Automation
-  dafür aus ist. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster oder bricht ab. Mit „Ziel
+  dafür aus ist. Steht das Ausgleichs-Halten in der Karte auf „Aus“, kommt er nicht. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster oder bricht ab. Mit „Ziel
   selbst suchen“ kann der Akku dadurch auch kurz aus dem Netz laden.
 - **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
   „0 W (0,00 C)“. Die Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Führt 2.0 eine Funktion
