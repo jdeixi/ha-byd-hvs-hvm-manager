@@ -123,6 +123,10 @@ async def main():
         h.bus.async_listen("state_changed", lambda e: gestellt.append((time.time(), e.data["entity_id"], e.data["new_state"].state)))
         verbund = Verbund(h)
         t = Neu(h, verbund)
+        # nicht in der Sekunde eines Takts anfangen: Dann käme er sofort noch einmal, wie bei jedem Zeitplan von Home Assistant
+        while not 1 < time.time() % 3 < 2.5:
+            await asyncio.sleep(0.05)
+        takt_davor = int(float(h.states.get(TAKT).state))  # so oft war die alte schon dran, bevor 2.0 anfing
         t.async_start()
         check("2.0 beobachtet neben der alten", t.wirksam() == "beobachten", t.wirksam())
         await asyncio.sleep(0.2)
@@ -145,8 +149,8 @@ async def main():
         check("Dauer: dieselben Schritte wie die alte", art("dauer") == [f"dauer: {i} → {i + 1}" for i in range(3)], art("dauer"))
         check("Uhrzeit aus einem Helfer: dieselben Schritte wie die alte", art("uhr") == [f"uhr: {i} → {i + 1}" for i in range(3)], art("uhr"))
         n = int(float(h.states.get(TAKT).state))
-        check("Takt: dieselben Schritte wie die alte, jeder einmal", n >= 2 and art("takt") == [f"takt: {i} → {i + 1}" for i in range(n)],
-              (n, art("takt")))
+        check("Takt: dieselben Schritte wie die alte, jeder einmal", n - takt_davor >= 2 and art("takt") == [f"takt: {i} → {i + 1}" for i in range(takt_davor, n)],
+              (takt_davor, n, art("takt")))
         check("Nichts gestellt außer von der alten", sum(e == DAUER for _, e, _ in gestellt) == 3 and not verbund.schatten.get(MODUS),
               sum(e == DAUER for _, e, _ in gestellt))
 
