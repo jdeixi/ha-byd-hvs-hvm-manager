@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { haTest } from "./ha_test.mjs";
+import { haTest, kennungen } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
 const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
@@ -279,6 +279,14 @@ check("1.x: gleiche Schreibvorgänge wie 2.0", J(await geschrieben()) === J(list
 check("1.x: gleiches Logbuch wie 2.0", J(bremsZeilen(await logbuch(t8))) === J(log4), J({ bp: bremsZeilen(await logbuch(t8)), neu: log4 }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
+
+// ---- 9) Kennung der Logbuch-Zeilen (Z-183): seit dem Probelauf, dazwischen die Zeilen von 1.x ----
+const K = await kennungen(ha, check, t3, [STUFE]);
+const alle = (teil, art) => { const x = K.filter(teil); return x.length > 0 && x.every((e) => e.art === art); };
+check("Kennung: bremst aktiv = Eingriff, im Probelauf = „hätte“, gelöst und „würde …“ zählen nicht",
+  alle((e) => /^bremst auf/.test(e.message) && !/nur beobachtet/.test(e.message), "eingriff")
+  && alle((e) => /^bremst auf/.test(e.message) && /nur beobachtet/.test(e.message), "haette")
+  && alle((e) => /^(gelöst|Nur beobachten – würde)/.test(e.message), "info"), J(K.map((e) => [e.art, e.message.slice(0, 40)])));
 
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_lade_bremse", { method: "DELETE" });

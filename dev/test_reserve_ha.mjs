@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { haTest } from "./ha_test.mjs";
+import { haTest, kennungen } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
 const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
@@ -491,6 +491,14 @@ const s7d = await einschaltAblauf();
 check("1.x: Einschalten knapp über dem Startwert und höher gestellter Startwert gleich wie 2.0", J(s7d) === J(s4d), J({ bp: s7d, neu: s4d }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
+
+// ---- 8) Kennung der Logbuch-Zeilen (Z-183), mit der Reserve, die eine Zeile nennt ----
+const K = await kennungen(ha, check, t3, [STUFE]);
+const mitWert = K.filter((e) => /→ \d+ %/.test(e.message)), soll = (e) => Number(/→ (\d+) %/.exec(e.message)[1]);
+check("Kennung: Reserve als Zahl", mitWert.length > 0 && mitWert.every((e) => e.reserve === soll(e)), J(mitWert.map((e) => [e.reserve, e.message])));
+check("Kennung: „hält ab jetzt“ im Probelauf = „hätte“, aktiv = Eingriff, „ausgeschaltet“ zählt nicht",
+  K.some((e) => /^hält ab jetzt/.test(e.message) && e.art === "haette") && K.some((e) => /^hält ab jetzt/.test(e.message) && e.art === "eingriff")
+  && K.filter((e) => /^ausgeschaltet · Reserve wieder/.test(e.message)).every((e) => e.art === "info"), J(K.map((e) => [e.art, e.message.slice(0, 50)])));
 
 // ---- aufräumen ----
 await ha.fetchWithAuth("/api/config/automation/config/test_alte_reserve", { method: "DELETE" });

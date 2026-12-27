@@ -140,6 +140,19 @@ def fuer_recorder(hass: Any, stop: threading.Event, warten_s: float = WARTEN_S) 
     return lambda _db: Verbindung(ausfuehren)
 
 
+async def async_zeilen(hass: Any, sql: str, werte: dict[str, Any]) -> list[tuple]:
+    """Eine Abfrage aus der Ereignisschleife (:name-Platzhalter), nur lesend, im Datenbank-Executor des Recorders. Fehler
+    (kein Recorder, Datenbank nicht bereit) kommen durch."""
+    from homeassistant.helpers.recorder import get_instance, session_scope  # noqa: PLC0415 – nur in HA
+    from sqlalchemy import text  # noqa: PLC0415 – kommt mit dem Recorder
+
+    def abfrage() -> list[tuple]:
+        with session_scope(hass=hass, read_only=True) as sitzung:
+            return [tuple(z) for z in sitzung.execute(text(sql), werte).all()]
+
+    return await get_instance(hass).async_add_executor_job(abfrage)
+
+
 def dialekt(hass: Any) -> str | None:
     """Art der Recorder-Datenbank (sqlite, mysql, postgresql) – nur die Art, nie die Adresse (die kann Zugangsdaten
     enthalten). None, wenn der Recorder nicht läuft oder noch nicht verbunden ist."""

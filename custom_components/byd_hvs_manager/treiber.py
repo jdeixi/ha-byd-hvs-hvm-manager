@@ -49,7 +49,7 @@ from typing import Any
 
 from homeassistant.components.logbook import async_log_entry
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.const import EVENT_LOGBOOK_ENTRY, EVENT_STATE_CHANGED
 from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import (HomeAssistantError, InvalidEntityFormatError, NoEntitySpecifiedError,
                                       ServiceNotFound, TemplateError)
@@ -58,6 +58,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
 
+from . import logbuch_kern as LK
 from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
 from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 from .push import FRIST_LAUF_S, async_push
@@ -654,7 +655,7 @@ class Treiber:
             elif isinstance(schritt, Meldung):
                 await self._melde(schritt)
             elif isinstance(schritt, Logbuch):
-                self._log(schritt.name, self._zeile(schritt.text), schritt.entity_id)
+                self._log(schritt.name, self._zeile(schritt.text), schritt.entity_id, schritt.text)
 
     @callback
     def _schatten_pruefen(self) -> None:
@@ -830,8 +831,16 @@ class Treiber:
         return replace(m, knoepfe=tuple(k for k in m.knoepfe if k.get("action") == "URI"))
 
     @callback
-    def _log(self, name: str, text: str, entity_id: str | None) -> None:
-        async_log_entry(self.hass, name, text, DOMAIN, entity_id)
+    def _log(self, name: str, text: str, entity_id: str | None, zeile: str | None = None) -> None:
+        """Ins Logbuch, mit Kennung für die Karte (logbuch_kern.py). ``zeile``: Text des Ablaufs, ohne ihn ist es eine eigene
+        Zeile des Treibers."""
+        felder = LK.kennung(self.kern, entity_id, zeile, self.wirksam() == STUFE_AKTIV)
+        if not felder:
+            async_log_entry(self.hass, name, text, DOMAIN, entity_id)
+            return
+        # dasselbe Ereignis wie von async_log_entry, das keine weiteren Felder annimmt
+        self.hass.bus.async_fire(EVENT_LOGBOOK_ENTRY, {"name": name, "message": text, "domain": DOMAIN,
+                                                       "entity_id": entity_id, **felder})
 
     def diagnose(self) -> dict[str, Any]:
         return {"stufe": self.stufe, "wirksam": self.wirksam() if self.kern else STUFE_AUS, "laeuft": self.kern is not None,

@@ -259,7 +259,9 @@ await sleep(17000);
 await svc("input_boolean", "turn_on", { entity_id: FLAG });
 const p6 = await bis(async () => (await pushes()).find((m) => (m.message || "").startsWith("Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“)")), 100000);
 check("Fehler: Push „Achtung: … ließ sich nicht auf „block_charging“ stellen …“", !!p6, J((await pushes()).map((m) => m.message)));
-check("Fehler: Merker bleibt aus", (await wert(LSM)) === "off");
+// Seit 1.79.0 steht der Merker schon vor dem Versuch auf an und geht danach wieder aus. Fiel der Takt (alle 5 min) in die Fehlerzeit,
+// versucht gleich der nächste Lauf noch 60 s zu sperren
+check("Fehler: Merker nach dem letzten Versuch aus", (await bis(async () => (await wert(LSM)) === "off", 75000)) !== null, await wert(LSM));
 await nachbau({ fehler: false });
 await svc("nachbau_handy", "leeren");
 await svc("input_boolean", "turn_off", { entity_id: HALTEN });

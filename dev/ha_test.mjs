@@ -39,3 +39,27 @@ export async function haTest(dir) {
     api: async (p, b) => (await post(p, b, await frisch())).json(), close: () => ws.close(),
   };
 }
+
+/* Kennung der Logbuch-Zeilen (Z-183): byd_hvs_manager/logbuch gegen logbook/get_events, zugeordnet wie in der Karte (Entität und Zeit).
+   Jede Zeile von 2.0 hat genau einen Eintrag, Zeilen von 1.x und anderen keinen. Gibt [{ art, reserve, message }] zurück. */
+export async function kennungen(ha, check, seit, ids) {
+  const D = "byd_hvs_manager", J = JSON.stringify;
+  // Der Recorder schreibt nur alle paar Sekunden: warten, bis beide Antworten zur selben Datenbank gehören
+  let zeilen = [], arten = [];
+  for (let i = 0; i < 3; i++) {
+    await new Promise((r) => setTimeout(r, 7000));
+    zeilen = (await ha.callWS({ type: "logbook/get_events", start_time: seit, entity_ids: ids })).filter((e) => e.message);
+    arten = (await ha.callWS({ type: `${D}/logbuch`, start_time: seit, entity_ids: ids })).eintraege;
+    if (zeilen.filter((e) => e.domain === D).length === arten.length) break;
+  }
+  const passt = (e) => arten.filter((a) => a.entity_id === e.entity_id && Math.abs(a.when - e.when) <= 0.001);
+  const unsere = zeilen.filter((e) => e.domain === D), fremde = zeilen.filter((e) => e.domain !== D);
+  check(`Kennung: jede der ${unsere.length} Zeilen von 2.0 hat genau eine`, unsere.length > 0 && unsere.every((e) => passt(e).length === 1) && arten.length === unsere.length,
+    J({ arten: arten.length, ohne: unsere.filter((e) => passt(e).length !== 1).slice(0, 5) }));
+  check(`Kennung: Zeit genau wie im Logbuch, ${fremde.length} Zeilen anderer Herkunft ohne`, unsere.every((e) => (passt(e)[0] || {}).when === e.when) && fremde.every((e) => passt(e).length === 0));
+  check("Kennung: nur bekannte Arten", arten.every((a) => ["warnung", "haette", "eingriff", "info"].includes(a.art)), J([...new Set(arten.map((a) => a.art))]));
+  const fehler = await ha.callWS({ type: `${D}/logbuch`, start_time: "gestern", entity_ids: ids }).then(() => "", (e) => e.code);
+  const leer = await ha.callWS({ type: `${D}/logbuch`, start_time: seit, entity_ids: [] });
+  check("Kennung: falsche Zeit gibt einen Fehler, ohne Entitäten kommt nichts", fehler === "invalid_start_time" && J(leer) === '{"eintraege":[]}', J({ fehler, leer }));
+  return unsere.map((e) => ({ art: (passt(e)[0] || {}).art, reserve: (passt(e)[0] || {}).reserve, message: e.message }));
+}

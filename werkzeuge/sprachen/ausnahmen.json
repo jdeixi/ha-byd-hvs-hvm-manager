@@ -71,7 +71,8 @@
     "Heute ist noch nicht vollständig – nur mit --out in einen Testordner"
    ],
    "befehle": [
-    "BYD HVS/HVM Manager is not loaded"
+    "BYD HVS/HVM Manager is not loaded",
+    "Recorder not readable"
    ],
    "bmslog_core": [
     "SN Code was Changed",
@@ -180,6 +181,14 @@
    ],
    "winter_schonung_kern": [
     "Laden aus Netz"
+   ]
+  },
+  "muster": {
+   "logbuch_kern": [
+    "Ladeleistung auf \\d+ W gesenkt|^beendet:|charging power lowered to \\d+ W|^ended:",
+    "^(senkt Reserve|hält ab jetzt|Reserve (wieder )?auf den Startwert|lowers reserve|holding from now on|Reserve (back )?to the start value)",
+    "^(begrenzt das|holt|limits|draws)\\b",
+    "^(begrenzt die Ladeleistung|limits charging power)\\b"
    ]
   }
  },

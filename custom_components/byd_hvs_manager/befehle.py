@@ -21,6 +21,11 @@ Stand steht auch in den Attributen des Knopfs „Alles zurücksetzen“ (für ei
 Akku-Steuerungs-Karte (1.x B-101 Teil 2; Form in ``funktionen_kern.py``). Der ganze Stand kommt sofort und danach bei
 jeder Änderung (1 s Ruhe, nur wenn anders): Optionen, Eintrag geladen/entladen (Signal), an/aus oder Register einer
 ``automation.*`` (alte Automationen), Home Assistant fertig gestartet.
+
+``byd_hvs_manager/logbuch`` (Z-183, 1.x B-201) – was die Logbuch-Zeilen der Automatiken sind (Felder in ``logbuch_kern.py``),
+für Prüfstand und Rückblick der Akku-Steuerungs-Karte. ``logbook/get_events`` gibt nur Name, Text und Entität weiter. Offen für
+alle Benutzer wie dieser Befehl: Es gibt nur Kennungen von Zeilen, die dort zu lesen sind. Einträge ohne Kennung fehlen (1.x, andere
+Integrationen, vor dem Update), ohne lesbaren Recorder kommt der Fehler „recorder“. In beiden Fällen nimmt die Karte den Wortlaut.
 """
 
 from __future__ import annotations
@@ -33,7 +38,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.const import EVENT_LOGBOOK_ENTRY, EVENT_STATE_CHANGED
 from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -42,7 +47,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
-from . import funktionen_kern as FK, wr_lesen
+from . import funktionen_kern as FK, logbuch_kern as LK, recorder_lesen, wr_lesen
 from .const import CONF_WR_TYP, DOMAIN, ROLLEN_TABELLEN, WR_LESEN_TYPEN
 from .halten import halten_felder
 from .vollladen import pruefzeit
@@ -62,6 +67,7 @@ def async_anmelden(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_karten_1x)
     websocket_api.async_register_command(hass, ws_funktionen)
     websocket_api.async_register_command(hass, ws_zuruecksetzen)
+    websocket_api.async_register_command(hass, ws_logbuch)
     hass.data[_ANGEMELDET] = True
 
 
@@ -208,3 +214,26 @@ def ws_zuruecksetzen(hass: HomeAssistant, connection: websocket_api.ActiveConnec
             connection.send_error(msg["id"], str(err.translation_key or "fehler").removeprefix("zuruecksetzen_"), str(err))
             return
     connection.send_result(msg["id"], z.stand.als_dict())
+
+
+# ---- byd_hvs_manager/logbuch (Z-183, 1.x B-201) --------------------------------------------------------------------
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/logbuch", vol.Required("start_time"): str,
+                                  vol.Required("entity_ids"): [str]})
+@websocket_api.async_response
+async def ws_logbuch(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    von = dt_util.parse_datetime(msg["start_time"])
+    if von is None:
+        connection.send_error(msg["id"], "invalid_start_time", "Invalid start_time")
+        return
+    ids = set(msg["entity_ids"])
+    zeilen: list[tuple] = []
+    if ids:
+        try:
+            zeilen = await recorder_lesen.async_zeilen(hass, LK.SQL, {"typ": EVENT_LOGBOOK_ENTRY,
+                                                                      "von": dt_util.as_utc(von).timestamp()})
+        except Exception as err:  # noqa: BLE001 – kein Recorder, Datenbank nicht bereit: die Karte nimmt den Wortlaut
+            _LOGGER.debug("Kennungen der Logbuch-Zeilen nicht lesbar: %s", type(err).__name__)
+            connection.send_error(msg["id"], "recorder", "Recorder not readable")
+            return
+    connection.send_result(msg["id"], {"eintraege": LK.eintraege(zeilen, ids, DOMAIN)})

@@ -50,6 +50,7 @@ def _laden() -> dict[str, types.ModuleType]:
         n.__path__ = []
     ha["homeassistant.core"].callback = lambda f: f
     ha["homeassistant.components.logbook"].async_log_entry = lambda _h, *a: LOGBUCH.append(a)
+    ha["homeassistant.const"].EVENT_LOGBOOK_ENTRY = "logbook_entry"
     ha["homeassistant.util"].dt = ha["homeassistant.util.dt"]
     ha["homeassistant.util.dt"].utc_from_timestamp = lambda t: datetime.fromtimestamp(t, timezone.utc)
     ha["homeassistant.util.dt"].as_local = lambda d: d
@@ -61,13 +62,14 @@ def _laden() -> dict[str, types.ModuleType]:
                   if d.stem != "treiber" and "def _log_ziel" in d.read_text(encoding="utf-8")}
         module["treiber"] = importlib.import_module(f"{_PAKET}.treiber")
         module["sprachen"] = importlib.import_module(f"{_PAKET}.sprachen")
+        module["logbuch_kern"] = importlib.import_module(f"{_PAKET}.logbuch_kern")
         bleiben = {k: m for k, m in sys.modules.items() if k.startswith(_PAKET) and k not in vorher}
     sys.modules.update(bleiben)
     return module
 
 
 MODULE = _laden()
-T, SPR = MODULE.pop("treiber"), MODULE.pop("sprachen")
+T, SPR, LK = MODULE.pop("treiber"), MODULE.pop("sprachen"), MODULE.pop("logbuch_kern")
 
 
 def _kern(modul: str, sprache: str):
@@ -166,6 +168,57 @@ class TreiberTest(unittest.TestCase):
         asyncio.run(t._melde(B.A.Meldung("start", "Titolo", "Testo", log=("Title", "Text"))))
         self.assertEqual([(a[2]["title"], a[2]["message"]) for a in gerufen], [("Titolo", "Testo")])
         self.assertEqual(LOGBUCH, [])
+
+
+class KennungTest(unittest.TestCase):
+    """Die Zeilen der Automatiken tragen ihre Kennung im Ereignis (Z-183), alle anderen gehen den gewöhnlichen Weg."""
+
+    def _log(self, modul: str, stufe: str, *a) -> tuple[list, list]:
+        t = _treiber(modul, "de", _kern(modul, "de"), stufe)
+        ereignisse: list = []
+        t.hass.bus = types.SimpleNamespace(async_fire=lambda typ, daten: ereignisse.append((typ, daten)))
+        LOGBUCH.clear()
+        t._log(*(getattr(t.kern.r, x[1:]) if isinstance(x, str) and x.startswith("@") else x for x in a))
+        self.addCleanup(LOGBUCH.clear)
+        return ereignisse, list(LOGBUCH)
+
+    def test_jeder_ablauf_mit_seinem_helfer(self):
+        """Die echten Abläufe: Jede Rolle ist gesetzt und wird erkannt."""
+        self.assertLessEqual({m.removesuffix("_kern") for m in LK.AUTOMATIKEN}, set(MODULE))
+        for modul, rollen in LK.AUTOMATIKEN.items():
+            kern = _kern(modul.removesuffix("_kern"), "de")
+            for rolle, k in rollen.items():
+                with self.subTest(modul, rolle=rolle):
+                    self.assertEqual(LK.automatik(kern, getattr(kern.r, rolle)), k)
+        for modul in set(MODULE) - {m.removesuffix("_kern") for m in LK.AUTOMATIKEN}:
+            with self.subTest(modul):
+                kern = _kern(modul, "de")
+                self.assertIsNone(LK.automatik(kern, _treiber(modul, "de", kern)._log_ziel()[1]))
+
+    def test_im_ereignis(self):
+        text = "bremst auf 3.2 kW · Zelle M3"
+        for stufe, voll, art in (("aktiv", text, "eingriff"), ("beobachten", text + " (nur beobachtet)", "haette")):
+            with self.subTest(stufe):
+                ereignisse, log = self._log("lade_bremse", stufe, "Lade-Bremse", voll, "@stufe", text)
+                self.assertEqual(log, [])
+                (typ, d), = ereignisse
+                eid = _kern("lade_bremse", "de").r.stufe
+                self.assertEqual((typ, d), ("logbook_entry", {"name": "Lade-Bremse", "message": voll, "domain": T.DOMAIN,
+                                                              "entity_id": eid, "art": art}))
+
+    def test_eigene_zeile(self):
+        ereignisse, _ = self._log("lade_bremse", "beobachten", "Lade-Bremse", "Nur beobachten – würde melden: ließ sich nicht",
+                                  "@stufe")
+        self.assertEqual([d["art"] for _, d in ereignisse], ["info"])
+
+    def test_ohne_kennung(self):
+        ereignisse, log = self._log("halten", "aktiv", "Laden & Halten", "hält", "@halten", "hält")
+        self.assertEqual((ereignisse, len(log)), ([], 1))
+
+    def test_der_ablauf_reicht_seine_zeile_weiter(self):
+        """In ``_lauf``: die Zeile ohne Zusatz des Treibers, sonst zählte „(nur beobachtet)“ statt des Wortlauts."""
+        code = (_ORDNER / "treiber.py").read_text(encoding="utf-8")
+        self.assertIn("self._log(schritt.name, self._zeile(schritt.text), schritt.entity_id, schritt.text)", code)
 
 
 # ---- Wer die Sprachdatei lädt ----------------------------------------------------------------------------------------

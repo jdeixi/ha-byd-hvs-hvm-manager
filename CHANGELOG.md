@@ -26,6 +26,8 @@ Neu:
 - **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
   „0 W (0,00 C)“. Die Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Führt 2.0 eine Funktion
   aus, zeigen die Feineinstellungen nicht mehr die Werte der ausgeschalteten Automation von 1.x, sondern sagen, wo sie jetzt stehen.
+- **Logbuch-Zeilen mit Kennung:** Zu jeder Zeile der Automatiken merkt sich 2.0, ob es ein Eingriff, ein „hätte“, eine Warnung oder nur
+  eine Auskunft war. Damit muss die Karte das nicht mehr am Wortlaut erkennen. Zeilen von vor dem Update zählt sie wie bisher.
 - **Vollladen, Vorankündigung:** Sie kommt jetzt auch, wenn gerade Laden & Halten oder „Laden aus Netz“ läuft, mit dem Zusatz, dass es
   bis dahin beendet sein muss. Bisher fiel sie dann ohne Hinweis aus. Lädt der Akku gerade auf 100 %, kommt keine.
 
