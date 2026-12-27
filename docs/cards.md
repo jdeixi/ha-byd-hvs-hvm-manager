@@ -268,7 +268,7 @@ glance.
 forecast in the energy dashboard, e.g. from Forecast.Solar. How to add it:
 
 1. Open **Settings → Dashboards**, in the "Energy" row **⋮ → Edit**. In older versions of Home Assistant tap the row
-   itself.
+   itself. If you are already in the energy dashboard: the pencil at the top right, on a phone **⋮ → Edit dashboard**.
 2. Under **Solar panels** tap your solar production. If there is none yet, first **Add solar production** and choose the
    meter of your PV system in kWh. It does not work without a meter.
 3. Under **Solar production forecast** choose **Add forecast**. This sets up Forecast.Solar: enter location,

@@ -266,7 +266,8 @@ einen Blick.
 Solarprognose im Energie-Dashboard, z. B. von Forecast.Solar. So trägst du sie ein:
 
 1. **Einstellungen → Dashboards** öffnen, in der Zeile „Energie“ auf **⋮ → Bearbeiten**. In älteren Fassungen von Home
-   Assistant tippst du auf die Zeile selbst.
+   Assistant tippst du auf die Zeile selbst. Bist du schon im Energie-Dashboard: oben rechts der Stift, am Handy
+   **⋮ → Dashboard bearbeiten**.
 2. Unter **PV-Module** deine PV-Erzeugung antippen. Steht dort noch keine, zuerst **PV-Erzeugung hinzufügen** und den
    Zähler deiner PV-Anlage in kWh wählen. Ohne Zähler geht es nicht.
 3. Unter **Prognose der PV-Erzeugung** auf **Prognose hinzufügen**. Das richtet Forecast.Solar ein: Standort, Neigung,
