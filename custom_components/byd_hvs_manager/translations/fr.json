@@ -1178,6 +1178,10 @@
       "title": "Maintien d’équilibrage : deux capteurs d’état de charge différents",
       "description": "« Chercher la cible automatiquement » est activé. Mais le maintien d’équilibrage lit un autre état de charge ({ausgleich_soc}) que le pilotage batterie ({steuer_soc}). Si les deux affichent des valeurs différentes, la cible trouvée peut dépasser l’état de charge du pilotage batterie : la batterie charge alors brièvement depuis le réseau et le passage s’interrompt.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → ouvrir **Maintien d’équilibrage** et vider le champ « État de charge (%) ». Le capteur du pilotage batterie s’applique alors.\n\nCet avis disparaît de lui-même."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Maintien d’équilibrage : deux capteurs d’état de charge différents",
+      "description": "Le maintien d’équilibrage lit un autre état de charge ({ausgleich_soc}) que le pilotage batterie ({steuer_soc}). Si les deux affichent des valeurs différentes, 1 point d’écart peut déjà suffire : le passage n’atteint alors pas la fenêtre ou s’interrompt.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → ouvrir **Maintien d’équilibrage** et vider le champ « État de charge (%) ». Le capteur du pilotage batterie s’applique alors.\n\nCet avis disparaît de lui-même."
+    },
     "knoepfe_doppelt": {
       "title": "L’ancienne automatisation « Battery – buttons in notifications » est encore en marche",
       "description": "Les boutons dans les notifications de BYD HVS/HVM Manager sont sur « Actif », mais ces automatisations exécutent encore les actions des boutons : {knoepfe_links}. Pour qu’un bouton n’agisse pas deux fois, BYD HVS/HVM Manager se contente d’observer en attendant. Désactivez l’ancienne dans Paramètres → Automatisations et scènes (vous pourrez la supprimer plus tard). Rien n’est modifié à votre place ; cet avis disparaît de lui-même."

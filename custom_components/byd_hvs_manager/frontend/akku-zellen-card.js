@@ -99,7 +99,7 @@
  *
  * Aktualisiert das DOM nur an geänderten Stellen. Keine Abhängigkeiten, eine Datei.
  */
-const AZ_VERSION = "0.54.4";
+const AZ_VERSION = "0.55.0";
 const AZ_FINE_COL = "#7e57c2"; // Feinkalibrierung im Diagramm „Sprung des Ladestands“ (B-086)
 // „⏱ Abfrage“, die zum Lernen von „Rückstand je Modul“ empfohlen wird (s, B-134): Home Assistant wartet nach jedem Auslesen
 // 10 s bis zum nächsten – kürzer als 20 s bringt darum nur bei kleinen Akkus mehr Werte, aber überall mehr Last
@@ -515,8 +515,30 @@ t.addEventListener("pointerdown",function(e){tp=e.pointerType});
 t.addEventListener("click",function(e){e.stopPropagation();if(tip===t&&tp!=="mouse")hide();else tshow(t)})})(Q[n]);
 document.addEventListener("click",hide);window.addEventListener("scroll",function(){if((cur||tip)&&!matchMedia("(hover:hover)").matches)hide()},{passive:true})})();`;
 // Fenster: Am Ende (contain in .dbody) und wenn es nichts zu scrollen gibt, darf die Seite dahinter nicht mitscrollen
+// B-198 (0.55.0): Jedes Fenster merkt sich, wo es aufging (Pfad und Reiter); azOrtWeg schließt es, sobald man woanders ist („Zurück“ im Browser). Der
+// Reiter wird nur versteckt – das Fenster sähe man nicht mehr, es schluckte aber alle Klicks. Abgehängt (andere Seite): zu.
+// Läuft in der Akku-Steuerung darin gerade etwas (Blueprints, Helfer, Einrichtung), erst danach: Ihr eigenes Fenster bleibt so lange
+// offen und wäre in einem geschlossenen unsichtbar. Nach dem Abhängen kommt es mit der Karte wieder nach vorn.
+const azOrt = () => location.pathname + location.hash;
+const azLaeuft = (d) => [...d.querySelectorAll("akku-steuerung-card")].some((c) => [c._bp, c._help, c._setup].some((s) => s && s.run));
+function azOrtWeg(k, alle) {
+  clearTimeout(k._ortT);
+  const wo = azOrt();
+  for (const d of k.shadowRoot ? k.shadowRoot.querySelectorAll("dialog[open]") : []) {
+    if (!alle && (!d._wo || d._wo === wo)) continue;
+    if (azLaeuft(d)) { if (!alle) k._ortT = setTimeout(() => azOrtWeg(k), 1000); continue; }
+    d.close();
+  }
+}
+function azOrtAn(k, an) {
+  k._ortOn = k._ortOn || (() => azOrtWeg(k));
+  for (const t of ["location-changed", "hashchange", "popstate"]) window[an ? "addEventListener" : "removeEventListener"](t, k._ortOn);
+  if (!an) return azOrtWeg(k, true);
+  for (const d of k.shadowRoot ? k.shadowRoot.querySelectorAll("dialog[open]") : []) if (!d.matches(":modal")) { d.removeAttribute("open"); d.showModal(); }
+}
 function azDialog() {
   const d = document.createElement("dialog");
+  d.showModal = function () { this._wo = azOrt(); HTMLDialogElement.prototype.showModal.call(this); };
   d.addEventListener("wheel", (ev) => {
     if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; // Zoomen, seitlich scrollen
     for (const e of ev.composedPath()) {
@@ -1797,8 +1819,9 @@ class AkkuZellenCard extends HTMLElement {
   connectedCallback() {
     this._onResize = () => { clearTimeout(this._rz); this._rz = setTimeout(() => { this._sig = ""; this._draw(); if (this._dlg && this._dlg.open) this._renderDetail(true); }, 200); };
     window.addEventListener("resize", this._onResize);
+    azOrtAn(this, true);
   }
-  disconnectedCallback() { clearInterval(this._tick); this._rpPause(); this._card = null; window.removeEventListener("resize", this._onResize); if (azTipCur && azTipCur.el.getRootNode() === this.shadowRoot) azTipHide(); }
+  disconnectedCallback() { azOrtAn(this, false); clearInterval(this._tick); this._rpPause(); this._card = null; window.removeEventListener("resize", this._onResize); if (azTipCur && azTipCur.el.getRootNode() === this.shadowRoot) azTipHide(); }
 }
 
 /* ======================= Detailansicht eines Moduls ======================= */
@@ -5317,8 +5340,8 @@ class AzPaketFenster extends AkkuZellenCard {
     if (!this._staleAsked && this._hass) { this._staleAsked = true; const p = azStaleCheck(); if (p) p.then(() => { this._pkNAt = 0; this._draw(); }); }
     this.dispatchEvent(new Event("pk-punkt"));
   }
-  connectedCallback() { /* kein Takt, kein resize */ }
-  disconnectedCallback() { /* nichts zu beenden */ }
+  connectedCallback() { azOrtAn(this, true); /* kein Takt, kein resize */ }
+  disconnectedCallback() { azOrtAn(this, false); }
   punkte() { try { return this._config && this._hass ? this._pkIssues() : 0; } catch (e) { return 0; } }
   text(k, v) { return this._t(k, v); }
   oeffnen() { this._draw(); this._openPk(); }

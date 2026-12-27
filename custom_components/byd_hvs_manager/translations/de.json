@@ -1178,6 +1178,10 @@
       "title": "Ausgleichs-Halten: zwei verschiedene Ladestand-Sensoren",
       "description": "„Ziel selbst suchen“ ist an. Das Ausgleichs-Halten liest aber einen anderen Ladestand ({ausgleich_soc}) als die Akku-Steuerung ({steuer_soc}). Zeigen die beiden Verschiedenes, kann das gefundene Ziel über dem Ladestand der Steuerung liegen: Der Akku lädt dann kurz aus dem Netz, und der Durchgang bricht ab.\n\n**So geht es:** Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → **Ausgleichs-Halten** öffnen und das Feld „Ladestand (%)“ leeren. Dann gilt der Sensor der Akku-Steuerung.\n\nDieser Hinweis verschwindet von selbst."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Ausgleichs-Halten: zwei verschiedene Ladestand-Sensoren",
+      "description": "Das Ausgleichs-Halten liest einen anderen Ladestand ({ausgleich_soc}) als die Akku-Steuerung ({steuer_soc}). Zeigen die beiden Verschiedenes, kann schon 1 Punkt Unterschied genügen: Dann kommt der Durchgang nicht ins Fenster oder bricht ab.\n\n**So geht es:** Einstellungen → Geräte & Dienste → BYD HVS/HVM Manager → Konfigurieren → **Ausgleichs-Halten** öffnen und das Feld „Ladestand (%)“ leeren. Dann gilt der Sensor der Akku-Steuerung.\n\nDieser Hinweis verschwindet von selbst."
+    },
     "knoepfe_doppelt": {
       "title": "Alte Automation „Akku – Knöpfe in Meldungen“ läuft noch",
       "description": "Die Knöpfe in Meldungen von BYD HVS/HVM Manager stehen auf „Aktiv“, aber diese Automationen führen die Knöpfe noch aus: {knoepfe_links}. Damit ein Knopf nicht doppelt wirkt, beobachtet BYD HVS/HVM Manager bis dahin nur. Schalte die alte unter Einstellungen → Automationen & Szenen aus (löschen kannst du sie später). Für dich wird nichts geändert; dieser Hinweis verschwindet von selbst."

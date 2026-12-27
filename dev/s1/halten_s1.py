@@ -7,11 +7,13 @@
       fährt dieselben Szenarien mit laden_halten_kern.py, vergleicht jede Spur mit der eingefrorenen und prüft dazu die
       Erwartungen von 1.x
 
-Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (Stand ae5f238), dazu „n…“ für
+Szenarien und Erwartungen sind die aus ``dev/akku-steuerung/test_laden_halten.py`` von 1.x (Stand d9b92de), dazu „n…“ für
 Wege, die dort fehlen (n28: „aus“ nach „Halten bis“, ab Blueprint v1.44.6; n29: aus und gleich wieder ein, ab v1.45.1;
 n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Ab v1.74.0: k… andere schalten aus (B-187), r… wartende Läufe über
 die Notstromreserve (B-179), s… Ende über die Entladesperre (B-183, B-184), w1 Akku-Leistung in kW (B-196) – viele davon nach den Fällen,
-die 1.x in einem echten Home Assistant prüft. Ab v1.78.0 (B-206): E… Entladesperre nur für einen Lauf. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
+die 1.x in einem echten Home Assistant prüft. Ab v1.78.0 (B-206): E… Entladesperre nur für einen Lauf.
+Ab v1.79.0: F… Reserve im Halten nachgezogen (B-214), G… verpasstes Ende (B-216), s17 späte Sperre (B-217), J… Start gleich nach einem
+Ende (B-237), dazu n61–n95. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
 „Automatik“; TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 
 „x…“ sind **bewusste Abweichungen** (Kopf von laden_halten_kern.py): Dort hat der Kern eine eigene Erwartung, und seine Spur muss sich
@@ -524,9 +526,11 @@ def szenarien(P):
         user_events=start_halten(minuten_bis=240) + [(at(25), ZIEL, "60", U)])
 
     def d3(s):
-        a = sorted(im_wr(s, "auto") + im_wr(s, "auto", "steuerung"))
-        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and s.out == 100 and a and (a[-1] - TZD).total_seconds() <= 5), \
-            f"gelöst {(a[-1] - TZD).total_seconds():.0f} s nach der Sperre" if a else f"nicht gelöst; Steuermodus {s.st[STM]}"
+        # Das erste „auto“ nach der Sperre zählt: Ab 1.79.0 (B-217) schreibt Laden & Halten zur Sicherheit rund 10 s später noch einmal „auto“
+        b = im_wr(s, BLOCK) + im_wr(s, BLOCK, "steuerung")
+        a = [t for t in sorted(im_wr(s, "auto") + im_wr(s, "auto", "steuerung")) if t >= max(b + [TZD])]
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[STM] == "auto" and s.out == 100 and a and (a[0] - TZD).total_seconds() <= 5), \
+            f"gelöst {(a[0] - TZD).total_seconds():.0f} s nach der Sperre" if a else f"nicht gelöst; Steuermodus {s.st[STM]}"
     for d in (-1, 0, 1, 2):
         add(f"D3 Akku-Steuerung 1.38.0: Stromausfall {d:+d} s am Ziel", 30, d3, soc=46, eingaben=MB, direkt=True,
             user_events=start_halten() + [(TZD + timedelta(seconds=d), BACKUP, "on", None)])
@@ -768,6 +772,7 @@ def szenarien(P):
     add("n42 Sperre: fällt vor :00 weg, Modbus hängt bis 16:02:45 – „nachholen“ scheitert, der Abgleich setzt und meldet", 36, n42,
         soc=60, eingaben=MB, rueckfall=(at(28), True), modbus_tot=[(at(29, 58), at(32, 45))], user_events=start_halten(minuten_bis=240))
     neu_1_74(add, k_ende, lage, TZ, TZD)
+    neu_1_79(add, lage)
     return R
 
 
@@ -1052,9 +1057,9 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
             soc=60, ziel=90, eingaben={**MB, "grid_charge": False}, modbus_verloren=[(at(0), at(1, 12))],
             user_events=start_halten() + [(at(1, sek), MODUS, "Laden aus Netz", U)])
 
-    def s12b(s):
+    def s12b(s):  # ab 1.79.0 (B-217) wartet das Ende dabei 10 s auf eine späte Sperre und schreibt „auto“ nach
         e = [t for t, a, m in s.notes if a == "ende"]
-        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[MODUS] == "Automatik" and not fehler(s) and len(e) == 1 and e[0] <= at(1, 9)), \
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and s.st[MODUS] == "Automatik" and not fehler(s) and len(e) == 1 and e[0] <= at(1, 20)), \
             f"Lage {lage(s)}, Merker {s.st[MARKER]}, Ende {[f'{t:%H:%M:%S}' for t in e]}"
     add("s12 Sperre: … und gleich danach ausgeschaltet – das Ende kommt sofort dran", 6, s12b, soc=60, ziel=90,
         eingaben={**MB, "grid_charge": False}, modbus_verloren=[(at(0), at(1, 12))],
@@ -1299,11 +1304,326 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
     add("n59 Alte Sperre: Ladesperre geht während des Lösens an", 5, n_reserve(2, "60"), **stumm,
         user_events=haengt + [(at(1), HOLD, "on", U), (at(1, 10), W.LADESPERRE, "on", U)])
 
-    def n60(s):  # wie 1.x: Beim Auslösen war die alte Reserve noch gemerkt, darum gilt die Sperre nicht – die Meldung nennt die Notstromreserve
-        return (not s.errors and not fehler(s) and s.st[HOLD] == "on" and s.st[WERTE] == "{}" and not s.lh_modbus and s.st[RES] == "95"), \
+    def n60(s):  # ab 1.79.0 (B-237) zählt, was gilt, wenn der Start drankommt: Die Reserve ist zurückgestellt, 20 s später steht die Sperre
+        b = schrieb(s, BLOCK)
+        return (not s.errors and not fehler(s) and haelt(s) and s.st[WERTE] == "{}" and s.st[RES] == "5" and float(s.st[VORHER]) == 0
+                and [v for _, v in s.web] == [95, 5] and b and b[0] == at(10, 25)), \
             f"gesperrt {len(schrieb(s, BLOCK))}×, Merker {s.st[MARKER]}, Reserve {s.st[RES]} %, vorher {s.st[VORHER]}, Meldungen {[(a, m[:60]) for _, a, m in s.notes]}"
-    add("n60 Einmal-Sperre: Start, während der Lauf davor noch die Reserve zurückstellt – über die Reserve", 20, n60, soc=100, ziel=95, werte="", eingaben=AUSFALL, web_dauer=5,
+    add("n60 Einmal-Sperre: Start, während der Lauf davor noch die Reserve zurückstellt – sperrt danach", 20, n60, soc=100, ziel=95, werte="", eingaben=AUSFALL, web_dauer=5,
         user_events=start_halten(240) + [(at(10), HOLD, "off", U), (at(10, 1), ZIEL, "100.0", U)] + start_einmal(240, t=at(10, 2)))
+
+
+def neu_1_79(add, lage):  # noqa: C901 – eine Liste von Fällen
+    """Ab v1.79.0: B-214, B-216, B-217, B-237. F…, G…, J… und s17 sind die Abläufe des Tests von 1.x, n61 ff. füllen die Lücken."""
+    ZU_HOCH, NICHT = ("so lange zu hoch gehalten", "held too high until then"), ("gerade NICHT gehalten", "NOT being held right now")
+    NUR_ZIEL, NOCHMAL = ("Danach das Ziel noch einmal ändern", "Then change the target once more"), ("alle 15 Minuten", "every 15 minutes")
+    NACH, ZIEHT = ("Nachgeholt: Hält %d %%", "Caught up: Holding %d %%"), ("Nachgezogen: Hält %d %%", "Raised: Holding %d %%")
+    NUR = {"grid_charge": False}
+
+    def hin(s):
+        return [v for _, v in s.web]
+
+    def H(bis=240, t=at(1)):
+        return start_halten(minuten_bis=bis, t=t)
+
+    def beginnt(m, muster, n):
+        return any((m or "").startswith(x % n) for x in muster)
+
+    def nachgeholt(s, n):
+        return len([m for m in gehalten(s) if beginnt(m, NACH, n) or beginnt(m, ZIEHT, n)])
+
+    # ---- B-214: die Reserve im Halten nachziehen ----
+    def f1(s):
+        f = fehler(s)
+        return (not s.errors and s.st[RES] == "60" and hin(s) == [80, 60] and len(f) == 1 and beginnt(gehalten(s)[-1], NACH, 60)
+                and hat(f[0], ZU_HOCH) and hat(f[0], NOCHMAL) and not hat(f[0], NICHT)), f"geschrieben {hin(s)}, Fehler {[m[-150:] for m in f]}"
+    add("F1 Ziel gesenkt, Schreiben verloren: nachgeholt", 40, f1, soc=85, ziel=80, web_tot=[(at(5), at(9))], user_events=H() + [(at(5), ZIEL, "60.0", U)])
+    add("F1 Ziel gesenkt, Schreiben verloren, nur halten: nachgeholt", 40, f1, soc=85, ziel=80, web_tot=[(at(5), at(9))], eingaben=NUR,
+        user_events=H() + [(at(5), ZIEL, "60.0", U)])
+
+    def f2(s):
+        f = fehler(s)
+        return (not s.errors and hin(s) == [50, 59] and len(f) == 1 and nachgeholt(s, 59) == 1 and s.soc >= 59 and hat(f[0], NICHT)
+                and hat(f[0], NOCHMAL) and not hat(f[0], ZU_HOCH)), f"geschrieben {hin(s)}, Ladestand {s.soc:.1f} %, Fehler {[m[-150:] for m in f]}"
+    add("F2 Ziel angehoben, Schreiben nach dem Laden verloren: nachgeholt", 40, f2, soc=58, ziel=50, web_tot=[(at(5), at(16))],
+        user_events=H() + [(at(5), ZIEL, "60.0", U)])
+
+    def nur(*werte, meldungen=None):
+        def c(s):
+            return (not s.errors and hin(s) == list(werte) and len(gehalten(s)) == (len(werte) if meldungen is None else meldungen)), \
+                f"geschrieben {hin(s)}, Meldungen {len(gehalten(s))}, Ladestand {s.soc:.1f} %"
+        return c
+    add("F3 Ladestand sinkt unter die Reserve: kein Nachziehen", 235, nur(60), soc=62, ziel=60, user_events=H(),
+        stand=[(at(60 * i + 40), 60 - i) for i in range(4)])
+
+    def f4(*werte):
+        def c(s):
+            return nur(*werte)(s)[0] and all(beginnt(m, ZIEHT, v) for m, v in zip(gehalten(s)[1:], werte[1:])), nur(*werte)(s)[1]
+        return c
+    ABGEBROCHEN = [(at(8), MODUS, "Automatik", U)]
+    add("F4 Laden vor dem Ziel beendet, Sonne lädt weiter: Halten zieht nach", 120, f4(52, 62, 65, 70), soc=50, ziel=70, user_events=H() + ABGEBROCHEN,
+        stand=[(at(25), 54.5), (at(40), 61.4), (at(55), 62.6), (at(70), 66.0), (at(85), 75.0)])
+    add("F4 nur halten, Sonne lädt weiter: bleibt beim Stand", 120, nur(39), soc=40, ziel=70, eingaben=NUR, user_events=H(),
+        stand=[(at(25), 54.5), (at(70), 75.0)])
+    add("F4 Sensor zeigt 3 Punkte mehr als der Wechselrichter: kein Hochschaukeln", 235, nur(50), soc=45, ziel=90, soc_versatz=3,
+        user_events=H() + ABGEBROCHEN)
+    add("F5 Takt mitten im Schreiben (Ziel gesenkt): ein Schreiben, eine Meldung", 40, nur(80, 60), soc=85, ziel=80, web_dauer=8,
+        user_events=H() + [(at(14, 57), ZIEL, "60.0", U)])
+    add("F5 Takt mitten im Warten nach dem Laden: ein Schreiben, eine Meldung", 40, nur(50), soc=49, ziel=50, web_dauer=8,
+        user_events=H(t=at(9)) + [(at(14, 45), MODUS, "Automatik", U)], stand=[(at(14, 30), 50.4)])
+    add("F6 Ziel nicht lesbar: nichts schreiben", 40, nur(60), soc=62, ziel=60, user_events=H() + [(at(5), ZIEL, "unavailable", None)])
+
+    def f6b(s):
+        return (not s.errors and hin(s) == [38] and s.web[0][0] == at(30) and len(fehler(s)) == 1 and beginnt(gehalten(s)[0], NACH, 38)), \
+            f"geschrieben {hin(s)}, Fehler {len(fehler(s))}"
+    add("F6 nur halten, erstes Anheben verloren, Ladestand beim Takt nicht lesbar: später richtig", 60, f6b, soc=40, ziel=80, eingaben=NUR,
+        soc_weg=(at(14), at(17)), web_tot=[(at(0), at(5))], user_events=H())
+
+    def f7(s):
+        f = fehler(s)
+        return (not s.errors and hin(s) == [50] and len(f) == 1 and hat(f[0], NUR_ZIEL) and hat(f[0], NICHT) and not hat(f[0], NOCHMAL)), \
+            f"geschrieben {hin(s)}, Fehler {[m[-90:] for m in f]}"
+    add("F7 nur halten, Ziel angehoben, Schreiben verloren: ehrliche Meldung", 40, f7, soc=85, ziel=50, eingaben=NUR, web_tot=[(at(5), at(9))],
+        user_events=H() + [(at(5), ZIEL, "80.0", U)])
+
+    # Grenzen: wann nachgezogen wird …
+    def n61(werte, fehlt):
+        def c(s):
+            f = fehler(s)
+            return (not s.errors and hin(s) == werte and len(f) == 1 and hat(f[0], fehlt)), f"geschrieben {hin(s)}, Fehler {[m[:170] for m in f]}"
+        return c
+    for ziel, check in (("59.0", n61([60], NICHT)), ("58.0", n61([60, 58], ZU_HOCH))):
+        add(f"n61 Reserve: Ziel von 60 auf {ziel[:2]} gesenkt, Schreiben verloren – erst ab 2 Punkten nachgeholt", 40, check, soc=65, ziel=60,
+            web_tot=[(at(5), at(9))], user_events=H() + [(at(5), ZIEL, ziel, U)])
+    add("n62 Reserve: von Hand über die höchste Notstromreserve gestellt – der Takt senkt sie", 20, nur(95, 95), soc=100, ziel=100,
+        user_events=H(t=at(0, 5)) + [(at(5), RES, "98", U)])
+    add("n62 Reserve: von Hand 1 Punkt über der höchsten Notstromreserve – bleibt", 20, nur(95), soc=100, ziel=100,
+        user_events=H(t=at(0, 5)) + [(at(5), RES, "96", U)])
+    add("n63 Reserve: Ziel gesenkt, Schreiben verloren, Ladestand beim Takt nicht lesbar – gesenkt wird trotzdem", 20, nur(80, 60), soc=85, ziel=80,
+        web_tot=[(at(5), at(9))], soc_weg=(at(14), at(17)), user_events=H() + [(at(5), ZIEL, "60.0", U)])
+    for ziel, werte in (("4.0", (50,)), ("5.0", (50, 5))):
+        add(f"n64 Reserve: Ziel auf {ziel[0]} gesenkt, Schreiben verloren – unter 5 gilt das Ziel als nicht lesbar", 20, nur(*werte), soc=60,
+            web_tot=[(at(5), at(9))], user_events=H() + [(at(5), ZIEL, ziel, U)])
+
+    # … und was gilt, wenn der Takt erst wartet: Reserve, Ladestand oder Ziel sind dann anders als beim Auslösen
+    def spaeter(werte, um):
+        def c(s):
+            return (not s.errors and hin(s) == werte and s.web[-1][0] == um), f"geschrieben {[(f'{t:%H:%M:%S}', v) for t, v in s.web]}"
+        return c
+    spaet = {"soc": 60, "web_tot": [(at(14), at(15, 5))]}
+    add("n65 Reserve: beim Takt nicht lesbar, wieder da, bis er drankommt – erst der nächste holt nach", 32, spaeter([50], at(30)), **spaet,
+        user_events=H(t=at(14, 50)) + [(at(14, 55), RES, "unavailable", None), (at(15, 30), RES, "5", None)])
+    add("n66 Reserve: nicht mehr lesbar, bis der Takt drankommt – erst der nächste holt nach", 32, spaeter([50], at(30)), **spaet,
+        user_events=H(t=at(14, 50)) + [(at(15, 30), RES, "unavailable", None), (at(20), RES, "5", None)])
+    add("n67 Reserve: Ziel angehoben, Schreiben verloren, Ladestand beim Takt nicht lesbar – erst der nächste holt nach", 40,
+        spaeter([50, 59], at(30)), soc=58, ziel=50, web_tot=[(at(5), at(14))], soc_weg=(at(14, 30), at(17)), user_events=H() + [(at(5), ZIEL, "60.0", U)])
+    for name, ziel, web, res in (("steht noch auf dem Wert von vorher", 50, [(at(14), at(15, 5))], None),
+                                 ("steht zu tief", 60, [(at(14, 50), at(15, 5))], "40")):
+        add(f"n68 Reserve {name}, Ladestand beim Takt nicht lesbar, dann stellt sie jemand hoch – dieser Takt lässt sie", 24,
+            nur(*([] if res is None else [60]), meldungen=0 if res is None else 1), soc=62, ziel=ziel, web_tot=web, soc_weg=(at(14, 59), at(15, 2)),
+            user_events=(H(t=at(14, 50)) if res is None else H() + [(at(14, 40), RES, res, U), (at(14, 50), ZIEL, "61.0", U)])
+            + [(at(15, 30), RES, "90", U)])
+    add("n69 Reserve: Sonne lädt weiter – unter dem Ziel erst ab 10 Punkten, die letzten 5 Punkte ab 2", 80, f4(52, 62, 65, 67), soc=50, ziel=70,
+        user_events=H() + ABGEBROCHEN, stand=[(at(14), 62.9), (at(29), 64.9), (at(44), 65.9), (at(59), 66.9), (at(74), 67.9)])
+    add("n70 Reserve: Ziel über der höchsten Notstromreserve – die letzten 5 Punkte zählen bis zu ihr", 20, f4(84, 90), soc=82, ziel=100,
+        user_events=H() + ABGEBROCHEN, stand=[(at(14), 90.9)])
+    for stand, werte in ((51.9, (50,)), (52.9, (50, 52))):
+        add(f"n71 Reserve: Takt wartet hinter dem Anheben, Akku inzwischen bei {stand} % – nur ab 2 Punkten noch einmal", 25, f4(*werte), soc=48,
+            ziel=53, web_dauer=8, user_events=H(t=at(9)) + [(at(14, 45), MODUS, "Automatik", U)], stand=[(at(14, 40), 50.4), (at(14, 55), stand)])
+
+    def n72(s):
+        return (not s.errors and hin(s) == [6] and beginnt(gehalten(s)[0], NACH, 6)), f"geschrieben {hin(s)}, Meldungen {gehalten(s)}"
+    add("n72 Reserve: erstes Anheben um 1 Punkt verloren – nachgeholt", 20, n72, soc=6.9, ziel=50, eingaben=NUR, web_tot=[(at(0), at(5))], user_events=H())
+    add("n73 Reserve: Takt wartet hinter dem Senken, Ladestand beim Auslösen nicht lesbar – hebt nicht auf das Ziel an", 25, nur(80, 55), soc=85, ziel=80, eingaben=NUR,
+        web_dauer=8, stand=[(at(14, 30), 55.0)], soc_weg=(at(14, 59), at(15, 2)), user_events=H() + [(at(14, 57), ZIEL, "60.0", U)])
+    add("n74 Reserve: Ziel um 1 Punkt angehoben, nur halten – gleich geschrieben", 10, nur(50, 51), soc=60, eingaben=NUR,
+        user_events=H() + [(at(5), ZIEL, "51.0", U)])
+
+    # Neustart mitten im Halten
+    def n75(s):
+        return (not s.errors and hin(s) == [80, 60] and s.web[-1][0] == at(12) and beginnt(gehalten(s)[-1], NACH, 60)), \
+            f"geschrieben {[(f'{t:%H:%M:%S}', v) for t, v in s.web]}"
+    add("n75 Reserve: Ziel gesenkt, Schreiben verloren, Neustart – gleich nachgeholt", 20, n75, soc=85, ziel=80, web_tot=[(at(5), at(9))],
+        ha_aus=[(at(10), at(12))], user_events=H() + [(at(5), ZIEL, "60.0", U)])
+    add("n76 Reserve: Neustart, die Sonne hat inzwischen geladen – nachgezogen", 14, f4(52, 65), soc=50, ziel=70, ha_aus=[(at(10), at(12))],
+        user_events=H() + ABGEBROCHEN, stand=[(at(11), 65.9)])
+
+    # Was die Meldung verspricht, wenn das Schreiben nicht ankommt
+    def verspricht(satz, stelle=NICHT, hoch=False):
+        def c(s):
+            f = [m for t, a, m in s.notes if a == "fehler"][-1:]
+            anderer = NUR_ZIEL if satz is NOCHMAL else NOCHMAL
+            return (not s.errors and bool(f) and hat(f[0], satz) and hat(f[0], stelle) and not hat(f[0], anderer) and hat_hinweis(f[0]) == hoch), \
+                f"Fehler {[m[-220:] for m in f]}"
+        return c
+    add("n77 Reserve: Ziel von 100 auf 97 gesenkt, der Wechselrichter lehnt ab – zu hoch, mit Hinweis auf 95 %", 20, verspricht(NOCHMAL, ZU_HOCH, True),
+        soc=100, ziel=100, lehnt_ab=96, eingaben={"reserve_max": 100}, user_events=H(t=at(0, 5)) + [(at(5), RES, "100", U), (at(6), ZIEL, "97.0", U)])
+    for start, ziel, stand, satz in ((80, 90, 84.5, NUR_ZIEL), (80, 90, 85.5, NOCHMAL), (50, 90, 59.5, NUR_ZIEL), (50, 90, 60.5, NOCHMAL),
+                                     (85, 100, 89.5, NUR_ZIEL), (85, 100, 90.5, NOCHMAL)):
+        add(f"n78 Reserve: hält {start} %, Ziel {ziel} %, Laden bei {stand} % abgebrochen, Schreiben verloren – sagt, ob der Takt es nachholt", 14,
+            verspricht(satz), soc=start + 0.9, ziel=start, web_tot=[(at(5), at(14))],
+            user_events=H() + [(at(5), ZIEL, f"{ziel}.0", U), (at(6, 10), MODUS, "Automatik", U)], stand=[(at(6), stand)])
+
+    def n79(s):
+        return verspricht(NOCHMAL)(s)[0] and nur(55)(s)[0], f"{verspricht(NOCHMAL)(s)[1]}, {nur(55)(s)[1]}"
+    add("n79 Reserve: nur halten, noch nie angehoben, Ziel geändert – der Takt holt es nach", 20, n79, soc=60, ziel=50, eingaben=NUR,
+        web_tot=[(at(0), at(9))], user_events=H() + [(at(5), ZIEL, "55.0", U)])
+    add("n80 Reserve: nicht lesbar nach dem Schreiben – „NICHT gehalten“, neuer Versuch", 10, verspricht(NOCHMAL), soc=85, ziel=80, eingaben=NUR,
+        web_tot=[(at(5), at(9))], user_events=H() + [(at(5), ZIEL, "60.0", U), (at(5, 30), RES, "unavailable", None), (at(9), RES, "80", None)])
+
+    # ---- B-216: die Uhrzeit „Halten bis“ verpasst ----
+    VERPASST = ("Zeit abgelaufen, nachgeholt", "missed, caught up")
+
+    def zurueck_auf(s, n=5):
+        return [t for t, v in s.web if v == n]
+
+    def g1(spaetestens, fruehestens=at(45)):
+        def c(s):
+            e, z = ende_msg(s), zurueck_auf(s)
+            return (not s.errors and lage(s) == ("off", "Automatik", "5", 0) and s.st[STM] == "auto" and len(z) == 1 and fruehestens <= z[0] <= spaetestens
+                    and len(e) == 1 and hat(e[0], VERPASST)), f"Lage {lage(s)}, zurück um {[f'{t:%H:%M:%S}' for t in z]}, Meldungen {[m[:80] for m in e]}"
+        return c
+    AUS30 = [(at(29, 50), at(30, 10))]
+    add("G1 Ende verpasst (neu geladen): der Takt beendet", 60, g1(at(45, 5)), soc=62, ziel=60, auto_aus=AUS30, user_events=H(30))
+    add("G1 Ende verpasst beim Laden: der Takt beendet auch das Laden", 60, g1(at(47)), soc=40, ziel=80, auto_aus=AUS30, user_events=H(30))
+
+    def g2(s):
+        e = ende_msg(s)
+        return (not s.errors and lage(s)[2:] == ("5", 0) and s.st[HOLD] == "off" and len(zurueck_auf(s)) == 1 and len(e) == 1
+                and not hat(e[0], ("nachgeholt", "caught up"))), f"geschrieben {hin(s)}, Meldungen {[m[:60] for m in e]}"
+    add("G2 Ende genau zur Viertelstunde: einmal", 60, g2, soc=62, ziel=60, web_dauer=8, user_events=H(30))
+    add("G2 Ende beim Laden kurz vor der Viertelstunde: einmal", 60, g2, soc=40, ziel=80, web_dauer=8, user_events=H(29))
+
+    def g3(s):
+        return (not s.errors and lage(s)[2:] == ("5", 0) and s.st[HOLD] == "off" and len(fehler(s)) == 1 and len(ende_msg(s)) == 1), \
+            f"Lage {lage(s)}, Fehler {len(fehler(s))}, beendet {len(ende_msg(s))}"
+    add("G3 Ende zur Viertelstunde, Zurückschreiben scheitert: eine Warnung", 60, g3, soc=62, ziel=60, web_tot=[(at(29), at(34))], user_events=H(30))
+    add("G3 Ende um 14, Zurückschreiben scheitert: eine Warnung", 60, g3, soc=62, ziel=60, web_tot=[(at(28), at(34))], user_events=H(29))
+    add("G4 Ende verpasst, Zurückschreiben scheitert: eine Warnung", 90, g3, soc=62, ziel=60, auto_aus=AUS30, web_tot=[(at(44), at(49))],
+        user_events=H(30))
+
+    def g5(s):
+        return (not s.errors and NIE_RESERVE(s) and frei(s) and len(ende_msg(s)) == 1), \
+            f"Schalter {s.st[HOLD]}, Steuermodus {s.st[STM]}, Meldungen {len(ende_msg(s))}"
+    add("G5 Entladesperre: Ende verpasst, der Takt löst", 60, g5, soc=62, ziel=60, eingaben=MB, auto_aus=AUS30, user_events=H(30))
+
+    def g6(s):
+        return (not s.errors and lage(s) == ("on", "Automatik", "60", 5) and not ende_msg(s) and len(fehler(s)) == 1 and len(gehalten(s)) == 2), \
+            f"Lage {lage(s)}, beendet {len(ende_msg(s))}, Fehler {len(fehler(s))}, hält {len(gehalten(s))}"
+    add("G6 Zurückschreiben scheitert, neuer Start während des Nachholens: bleibt an", 60, g6, soc=62, ziel=60, web_tot=[(at(28), at(32, 30))],
+        user_events=H(29) + [(at(31, 58), BIS, at(200), U), (at(32), HOLD, "on", U)])
+
+    def g7(s):
+        return (not s.errors and lage(s) == ("off", "Automatik", "5", 0) and len(zurueck_auf(s)) == 1 and len(ende_msg(s)) == 1), \
+            f"zurückgestellt um {[f'{t:%H:%M:%S}' for t in zurueck_auf(s)]}, Meldungen {len(ende_msg(s))}"
+    add("G7 aus beim Laden kurz vor der Viertelstunde: einmal", 40, g7, soc=40, ziel=80, web_dauer=5, user_events=H() + [(at(14, 50), HOLD, "off", U)])
+    add("G7 aus im Halten kurz vor der Viertelstunde: einmal", 40, g7, soc=85, ziel=80, web_dauer=8, user_events=H() + [(at(14, 57), HOLD, "off", U)])
+
+    def n81(s):
+        return (not s.errors and hin(s) == [50] and s.st[HOLD] == "on" and not ende_msg(s)), f"geschrieben {hin(s)}, Schalter {s.st[HOLD]}"
+    add("n81 Reserve: „Halten bis“ nicht lesbar – der Takt beendet nicht", 20, n81, soc=60, auto_aus=[(at(5), at(6))],
+        user_events=H() + [(at(5, 30), BIS, None, None)])
+    add("n82 Reserve: Ende 1 min vor dem Takt verpasst – er beendet", 20, g1(at(15), at(15)), soc=60, auto_aus=[(at(13, 50), at(14, 10))], user_events=H(14))
+    add("n82 Reserve: Ende 59 s vor dem Takt verpasst – erst der nächste beendet", 40, g1(at(30), at(30)), soc=60, auto_aus=[(at(13, 50), at(14, 10))],
+        user_events=[(at(1), BIS, at(14, 1), U), (at(1), HOLD, "on", U)])
+    add("n83 Reserve: Neustart, während sie nach dem Ausschalten zurückgestellt wird – einmal", 8, g7, soc=60, web_dauer=30, neustart=[at(3, 10)],
+        user_events=H() + [(at(3), HOLD, "off", U)])
+    add("n84 Reserve: Stromausfall kurz vor „Halten bis“ – beide Enden, eine Meldung", 25, g7, soc=60, web_dauer=30, eingaben=AUSFALL,
+        user_events=H(20) + [(at(19, 40), BACKUP, "on", None)])
+
+    def n85(s):  # von Hand ist auch der Merker weg, sonst käme der Takt hier nicht vorbei
+        return (not s.errors and s.st[HOLD] == "on" and not ende_msg(s) and not s.web), f"Lage {lage(s)}, Meldungen {[m[:60] for _, _, m in s.notes]}"
+    add("n85 Verpasstes Ende: „Halten bis“ verlängert, während der Takt wartet – beendet nicht", 25, n85, soc=60, eingaben=MB,
+        modbus_verloren=[(at(9, 40), at(60))],
+        user_events=H(14) + [(at(9, 50), STM, "auto", None), (at(12, 55), ZIEL, "55.0", U), (at(15, 10), BIS, at(240), U), (at(16), MARKER, "off", U)])
+
+    # ---- B-237, B-085: wieder ein, während das Ende noch wartet; steht die Reserve schon auf „vorher“, gilt sie als zurückgestellt ----
+    for name, extra, vorher in (("gemerkt ist nichts mehr, die Reserve steht auf 0 – nichts geschrieben", [(at(4, 5), VORHER, "0.0", U)], 0),
+                                ("beides von Hand auf 7 gestellt – zählt als zurückgestellt", [(at(4, 5), VORHER, "7.0", U), (at(4, 5), RES, "7", U)], 1)):
+        def n86(s, vorher=vorher):
+            nullen = [x for x in s.spur if x[1] == "dienst" and x[3] == VORHER and x[4]["value"] == 0]
+            return (not s.errors and s.st[HOLD] == "on" and len(nullen) == vorher), f"Lage {lage(s)}, „vorher“ {len(nullen)}× auf 0"
+        add(f"n86 Reserve: aus beim Laden und wieder ein, {name}", 6, n86, soc=40, ziel=60, reserve=0,
+            user_events=H() + [(at(4), HOLD, "off", U), *extra, (at(4, 7), HOLD, "on", U)])
+
+    # ---- B-237: Der Start liest „vorher“ und die Ladesperre, wenn er drankommt ----
+    def j1(s):
+        return (not s.errors and haelt(s) and hin(s) == [95, 5] and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[WERTE] == "{}"), \
+            f"Lage {lage(s)}, geschrieben {hin(s)}, gesperrt um {[f'{t:%H:%M:%S}' for t in schrieb(s, BLOCK)]}"
+    WEG = [(at(8), HOLD, "off", U)]
+    voll = {"soc": 100, "ziel": 100, "werte": "", "eingaben": AUSFALL}
+    add("J1 Einmal-Sperre gleich nach einem Ende über die Reserve: sperrt, wenn sie zurück ist", 30, j1, **voll, web_dauer=8,
+        user_events=H() + WEG + start_einmal(240, t=at(8, 3)))
+
+    def j2(s):
+        return (not s.errors and lage(s) == ("on", "Automatik", "95", 5) and s.st[MARKER] == "off" and not s.lh_modbus), f"Lage {lage(s)}, Merker {s.st[MARKER]}"
+    add("J2 Einmal-Sperre, Zurückstellen scheitert: weiter über die Reserve", 14, j2, **voll, web_dauer=8, web_tot=[(at(7), at(11))],
+        user_events=H() + WEG + start_einmal(240, t=at(8, 3)))
+
+    def j3(s):
+        return (not s.errors and haelt(s) and not s.web and s.st[RES] == "5" and float(s.st[VORHER]) == 0), f"Lage {lage(s)}, geschrieben {hin(s)}"
+    for n in (3, 10, 20):
+        add(f"J3 beim Laden aus, {n} s später Start mit Einmal-Sperre: sperrt nach dem Laden", 70, j3, **{**voll, "soc": 85}, web_dauer=5,
+            user_events=H() + [(at(4), HOLD, "off", U)] + start_einmal(200, t=at(4, n)))
+
+    def n87(sperrt):
+        def c(s):
+            return (not s.errors and s.st[HOLD] == "on" and (haelt(s) if sperrt else s.st[MARKER] == "off" and s.st[RES] == "50")), \
+                f"Lage {lage(s)}, Merker {s.st[MARKER]}"
+        return c
+    for vor, nach in (("off", "on"), ("on", "off")):
+        add(f"n87 Entladesperre: der Start wartet, die Ladesperre geht inzwischen {'an – über die Reserve' if nach == 'on' else 'aus – sperrt'}", 16,
+            n87(nach == "off"), soc=60, eingaben=MB, modbus_verloren=[(at(9), at(10, 40))],
+            user_events=H() + [(at(10), HOLD, "off", U), (at(10, 1), W.LADESPERRE, vor, U), (at(10, 2), HOLD, "on", U), (at(10, 6), W.LADESPERRE, nach, U)])
+
+    def n88(s):
+        b = schrieb(s, BLOCK)
+        return (not s.errors and haelt(s) and b[:1] == [at(1, 20)] and b[1:] == [at(15)]), f"gesperrt um {[f'{t:%H:%M:%S}' for t in b]}"
+    add("n88 Entladesperre: eine Reserve ist noch gemerkt – 20 s Abstand nur beim Start", 20, n88, soc=60, eingaben=MB, vorher=5,
+        user_events=[(at(0, 59), MARKER, "on", U)] + H() + [(at(12), STM, "auto", None)])
+    for name, was in (("Schalter aus", (HOLD, "off", U)), ("Stromausfall", (BACKUP, "on", None))):
+        add(f"n89 Entladesperre: {name} in den 20 s nach dem Zurückstellen – keine Sperre", 12, lambda s: (not s.errors and frei(s) and not schrieb(s, BLOCK),
+            f"Lage {lage(s)}, gesperrt {len(schrieb(s, BLOCK))}×"), **voll, web_dauer=8, user_events=H() + WEG + start_einmal(240, t=at(8, 3)) + [(at(8, 15), *was)])
+
+    # ---- B-217: „Entladen sperren“ der Akku-Steuerung hängt und kommt erst nach ihrem „auto“ an ----
+    def s17(warnungen=0):
+        def c(s):
+            return (not s.errors and NIE_RESERVE(s) and frei(s) and s.out == 100 and len(ende_msg(s)) == 1 and len(fehler(s)) == warnungen), \
+                f"Lage {lage(s)}, Merker {s.st[MARKER]}, geschrieben {[(f'{t:%H:%M:%S}', o) for t, o in s.lh_modbus]}, Warnungen {len(fehler(s))}"
+        return c
+    # 12 s: Sie kommt genau während des zweiten „auto“ an. Der Merker bleibt dann an, und der 5-Minuten-Takt löst
+    for n, warnungen in ((3, 0), (8, 0), (12, 1)):
+        add(f"s17 Sperre: späte Sperre {n} s nach „auto“ – wird gelöst", 40, s17(warnungen), soc=40, ziel=80, eingaben=MB, modbus_tot=[(at(20), at(20, 15))],
+            spaet=[(at(20, 15 + n), BLOCK)], user_events=H(20))
+
+    def n90(s):
+        return (not s.errors and not s.web and s.st[HOLD] == "off" and len(ende_msg(s)) == 1 and hat(ende_msg(s)[0], VERPASST) and "5 %" not in ende_msg(s)[0]), \
+            f"Lage {lage(s)}, Meldungen {ende_msg(s)}"
+    add("n90 Reserve: Start und Ende verpasst, nichts gemerkt – der Takt schaltet nur aus", 20, n90, soc=60, user_events=H(10),
+        auto_aus=[(at(0, 50), at(1, 10)), (at(9, 50), at(10, 10))])
+
+    # ---- B-179: Stromausfall beendet, während „Ziel geändert“ oder der Takt wartet – nicht wieder anheben ----
+    for was, extra in (("Ziel geändert", [(at(15, 5), ZIEL, "55.0", U)]), ("der Takt will nachholen", [(at(5), ZIEL, "55.0", U)])):
+        add(f"n91 Reserve: Stromausfall beendet gerade, {was} – bleibt zurückgestellt", 25, g7, soc=60, web_dauer=30, eingaben=AUSFALL,
+            web_tot=[(at(4), at(10))] if extra[0][0] == at(5) else [], user_events=H() + [*extra, (at(14, 20), BACKUP, "on", None)])
+
+    # ---- B-214, B-237: Der Takt wartet hinter einem Schreiben, das nicht ankommt; es zählt, was beim Auslösen war UND was jetzt ist ----
+    AB_1450 = [(at(14, 50), at(16, 55))]
+    for was, ziel, neu, nach, extra in (("1 Punkt über dem Ziel", 61, "60.0", 60, {}), ("1 Punkt unter dem Ziel", 60, "61.0", 61, {}),
+                                        ("über dem Ladestand", 60, "61.0", 58, {"eingaben": NUR, "stand": [(at(14, 40), 58.0)]})):
+        add(f"n92 Reserve: beim Takt {was}, dann stellt sie jemand hoch – erst der nächste senkt sie", 32, spaeter([ziel, nach], at(30)), soc=62, ziel=ziel,
+            web_tot=AB_1450, user_events=H() + [(at(14, 50), ZIEL, neu, U), (at(15, 30), RES, "90", U)], **extra)
+    add("n93 Reserve: Ziel gesenkt, Schreiben verloren, dann von Hand auf 1 Punkt darüber gestellt – der Takt lässt sie", 24, nur(80, meldungen=1), soc=85,
+        ziel=80, web_tot=AB_1450, user_events=H() + [(at(14, 50), ZIEL, "60.0", U), (at(15, 30), RES, "61", U)])
+    add("n94 Reserve: Neustart, während der Takt nachholt – ein Schreiben, eine Meldung", 20, nur(80, 60), soc=85, ziel=80, web_dauer=8,
+        web_tot=[(at(5), at(9))], neustart=[at(15, 3)], user_events=H() + [(at(5), ZIEL, "60.0", U)])
+
+    def n95(s):
+        nullen = [x for x in s.spur if x[1] == "dienst" and x[3] == VORHER and x[4]["value"] == 0]
+        return (not s.errors and s.st[HOLD] == "on" and len(nullen) == 1), f"Lage {lage(s)}, „vorher“ {len(nullen)}× auf 0"
+    add("n95 Reserve: Zurückstellen scheitert, der Takt wartet, von Hand beides auf 7 und wieder ein – zählt als zurückgestellt", 20, n95, soc=60,
+        web_tot=[(at(14, 50), at(16, 59))],
+        user_events=H() + [(at(14, 57), HOLD, "off", U), (at(15, 10), VORHER, "7.0", U), (at(15, 10), RES, "7", U), (at(15, 20), HOLD, "on", U)])
 
 
 # ---- Ablauf, Einfrieren, Vergleich ----

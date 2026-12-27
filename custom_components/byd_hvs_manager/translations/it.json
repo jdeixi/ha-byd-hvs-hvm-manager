@@ -1178,6 +1178,10 @@
       "title": "Mantenimento per bilanciamento: due sensori diversi per lo stato di carica",
       "description": "«Ricerca automatica dell’obiettivo» è attiva. Il mantenimento per bilanciamento legge però uno stato di carica diverso ({ausgleich_soc}) da quello del controllo batteria ({steuer_soc}). Se i due mostrano valori diversi, l’obiettivo trovato può stare sopra lo stato di carica del controllo batteria: la batteria allora carica brevemente dalla rete e il passaggio si interrompe.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri **Mantenimento per bilanciamento** e svuota il campo «Stato di carica (%)». Allora vale il sensore del controllo batteria.\n\nQuesto avviso scompare da solo."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Mantenimento per bilanciamento: due sensori diversi per lo stato di carica",
+      "description": "Il mantenimento per bilanciamento legge uno stato di carica diverso ({ausgleich_soc}) da quello del controllo batteria ({steuer_soc}). Se i due mostrano valori diversi, può bastare 1 punto di differenza: il passaggio allora non raggiunge la finestra o si interrompe.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → apri **Mantenimento per bilanciamento** e svuota il campo «Stato di carica (%)». Allora vale il sensore del controllo batteria.\n\nQuesto avviso scompare da solo."
+    },
     "knoepfe_doppelt": {
       "title": "La vecchia automazione «Battery – buttons in notifications» è ancora attiva",
       "description": "I pulsanti nelle notifiche di BYD HVS/HVM Manager sono impostati su «Attivo», ma queste automazioni eseguono ancora i comandi dei pulsanti: {knoepfe_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così un pulsante non agisce due volte. Disattiva la vecchia automazione in Impostazioni → Automazioni e scenari (potrai eliminarla più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."

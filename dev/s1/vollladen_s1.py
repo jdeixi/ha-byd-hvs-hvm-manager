@@ -68,6 +68,9 @@ class Welt(B.Welt):
             a = B.T0.timestamp() + k["aussetzen"]
             self.set(AUSSETZEN, ts_text(a), None, init=True)
             self.attrs[AUSSETZEN] = {"timestamp": a}
+        for e in k.get("ohne", ()):  # diese Entitäten gibt es nicht
+            for d in (self.st, self.attrs, self.changed, self.updated, self.reported, self.ctx):
+                d.pop(e, None)
         self.haengt = set(k.get("haengt", ()))
         self.steuerung = k.get("steuerung", True)
 
@@ -340,9 +343,10 @@ def szenarien():
     add("39 Ziel vorher 150 (ungültig): Zurückstellen scheitert, weiter", 6, c39, ziel=150, rate=0.01,
         ereignisse=[(200, MODUS, "Automatik", U)])
 
-    def c40(s):
-        return not anlaesse(s), f"{anlaesse(s)}"
-    add("40 keine Vorankündigung, wenn Laden & Halten läuft", 3, c40, halten="on", eingaben={"check_time": "18:31:00", "announce_hours": 3})
+    def c40(s):  # bis 1.x 1.78.1: keine (B-194)
+        m = meldung(s, "vorschau")
+        return anlaesse(s) == ["vorschau"] and ("sofern Laden & Halten" in m or "provided charge & hold" in m), f"{anlaesse(s)} {m!r}"
+    add("40 Vorankündigung mit Vorbehalt, wenn Laden & Halten läuft", 3, c40, halten="on", eingaben={"check_time": "18:31:00", "announce_hours": 3})
 
     def c41(s):
         m = meldung(s, "vorschau")
@@ -605,13 +609,16 @@ def szenarien():
         add(f"{nr} keine Vorankündigung, wenn {was}", 3, ohne_vorschau, **kw, eingaben={"check_time": "18:31:00", "announce_hours": 3})
 
     # ---- 1.x B-164 (1.78.0): Die Akku-Steuerung endet bei 100 % des Wechselrichters, das BMS zeigt sie erst später ----
-    def enden(s):  # [(Sekunde, „voll“/„nicht“/„offen“/„war“, Ladestand in der Meldung)]
+    def enden(s):  # [(Sekunde, „voll“/„nicht“/„offen“/„war“/„unlesbar“/„dann“, Ladestand in der Meldung)]
         def art(m):  # offen = nicht bekannt, ob das BMS noch 100 % gemeldet hat; war = war voll, ist es aber nicht mehr (B-229)
-            return ("nicht" if "ohne 100 %" in m or "without reaching" in m else "offen" if "nicht bekannt" in m or "not known" in m
+            # unlesbar = Ladestand noch immer nicht lesbar; dann = am Ende nicht lesbar, jetzt schon (B-233)
+            return ("unlesbar" if "ist nicht lesbar" in m or "cannot be read" in m
+                    else "dann" if "war dabei nicht lesbar" in m or "could not be read" in m
+                    else "nicht" if "ohne 100 %" in m or "without reaching" in m else "offen" if "nicht bekannt" in m or "not known" in m
                     else "war" if "Der Akku war voll" in m or "The battery was full" in m else "voll")
         return [(x[0], art(x[4]),
                  next((z for z in ("89", "94", "95", "96", "97", "98", "99", "100") if f" {z} %" in x[4].replace("(", " ").replace(
-                     "ohne 100 %", "").replace("reaching 100 %", "").replace("noch 100 %", "").replace("report 100 %", "").replace("reported 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
+                     "ohne 100 %", "").replace("reaching 100 %", "").replace("noch 100 %", "").replace("dazwischen 100 %", "").replace("report 100 %", "").replace("reported 100 %", "")), "?")) for x in s.spur if x[1] == "meldung" and x[2] == "ende"]
 
     def c_ende(*soll, voll=None, frei=10, danach=()):
         """Meldungen ``soll``; „zuletzt voll“ gesetzt zur Sekunde ``voll`` (None = nie); aufgeräumt zur Sekunde ``frei``."""
@@ -650,7 +657,10 @@ def szenarien():
         **{**LAEDT, "soc": 98, "ereignisse": [(10, SOC, "100", None), (10, MODUS, "Automatik", U)]})
     add("101 bei 94 %: gleich melden", 9, c_ende((10, "nicht", "94")), **spaeter(soc=94))
     add("101b bei 95 %: 3 Minuten warten", 9, c_ende((190, "nicht", "95")), **spaeter(soc=95))
-    add("101c Ladestand nicht lesbar: gleich melden", 9, c_ende((10, "nicht", "?")), **spaeter(soc="unknown"))
+    # bis 1.x 1.78.1: gleich gemeldet, „Ladestand unknown“ (B-233)
+    add("101c Ladestand nicht lesbar: aufgeräumt, aber noch keine Meldung", 9, lambda s: (
+        not enden(s) and s.st[EINGRIFF] == "off" and s.st[ZIEL] == "80.0" and list(json.loads(s.st[MERKER])) == ["t", "w", "c"],
+        f"{enden(s)} {s.st[MERKER]}"), **spaeter(soc="unknown"))
     add("101d „Voll ab“ 95 %: bei 90 % warten", 9, c_ende((41, "voll", "96"), voll=41),
         **spaeter((41, SOC, "96", None), (100, SOC, "94", None), soc=90, eingaben={"check_time": "03:00:00", "full_soc": 95}))
     add("101e „Voll ab“ 95 %: bei 89 % nicht", 9, c_ende((10, "nicht", "89")), **spaeter(soc=89, eingaben={"check_time": "03:00:00", "full_soc": 95}))
@@ -738,7 +748,8 @@ def szenarien():
     add("109o Benutzer lädt inzwischen selbst: Meldung ja, sonst nichts anfassen", 9,
         c_nach((30, "offen", "98"), anders=("90.0", "3000.0", "4.0", "off", "Laden aus Netz")),
         **rest(4000, soc=60, neustart=[30], modus="Laden aus Netz", ziel=90, leistung=3000, dauer=4))
-    add("109p Text-Merker ohne Ladestand und Zelle: Ladestand von jetzt, „–“", 9, c_nach((30, "offen", "97"), zelle="–"),
+    # bis 1.x 1.78.1: „Beendet bei 97 % (höchste Zelle –)“ (B-233)
+    add("109p Text-Merker ohne Ladestand und Zelle: war nicht lesbar, Ladestand von jetzt", 9, c_nach((30, "dann", "97")),
         **rest(4000, soc=97, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000})))
     add("109r Ladestand mit Kommastelle: unverändert in der Meldung", 9, c_nach((30, "offen", "?"), zelle=" 98.5 % "),
         **rest(4000, soc=60, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98.5, "c": "3.5 V"})))
@@ -747,6 +758,143 @@ def szenarien():
     add("109q zur Prüfzeit fällig: der neue Start räumt die alte offene Meldung weg", 9, lambda s: (
         anlaesse(s) == ["start"] and set(json.loads(s.st[MERKER])) == {"z", "p", "d", "t", "ps", "ds"}, f"{anlaesse(s)} {s.st[MERKER]}"),
         **{**rest(5 * 86400, soc=60), "eingaben": {}})
+
+    # ---- 1.x B-233 (1.79.0): Ladestand am Ende des Ladens nicht lesbar – warten statt „Ladestand unavailable“ melden ----
+    def c_ohne(*soll, merk="twc", text=(), **kw):
+        """Wie ``c_ende``; ``merk`` = Schlüssel im Text-Merker beim Aufräumen, ``text`` = einer davon steht in der Meldung."""
+        def c(s):
+            ok, was = c_ende(*soll, **kw)(s)
+            erst = json.loads(schreib(s, MERKER)[0])
+            m = meldung(s, "ende")
+            return (ok and "".join(erst) == merk and (not text or any(x in m for x in text)) and "–" not in m.split(".")[0]
+                    and not any(x in m for x in ("unknown", "unavailable", "None"))), f"{was}, gemerkt {erst}, {m!r}"
+        return c
+
+    def unlesbar(*ereignisse, **kw):  # die Akku-Steuerung endet zur Sekunde 10, der Ladestand fehlt schon vorher
+        return spaeter(*ereignisse, **{"soc": "unknown", **kw})
+    add("110 Ladestand am Ende nicht lesbar, nach 30 s bei 100 %: „voll“", 9, c_ohne((40, "voll", "100"), voll=40),
+        **unlesbar((40, SOC, "100", None), (90, SOC, "99", None)))
+    add("110b … nach 30 s bei 98 %: nach 3 Minuten „ohne 100 %“", 9, c_ohne((190, "nicht", "98"), text=("98 %, höchste Zelle 3.35 V)", "98 %, highest cell 3.35 V)")),
+        **unlesbar((40, SOC, "98", None)))
+    add("110c … nach 30 s bei 60 %: ebenso", 9, c_ohne((190, "nicht", "?"), text=("Ladestand 60 %", "charge 60 %")), **unlesbar((40, SOC, "60", None)))
+    add("110d … nach 8 Minuten bei 100 %: der nächste Takt meldet „voll“", 13, c_ohne((600, "voll", "100"), voll=600),
+        **unlesbar((490, SOC, "100", None), (605, SOC, "99", None)))
+    add("110e … nach 8 Minuten bei 97 %: der Takt wartet noch einmal, dann der Ladestand von jetzt", 15,
+        c_ohne((780, "dann", "97"), text=("in 3 Tagen", "in 3 days")), **unlesbar((490, SOC, "97", None)))
+    add("110f … nach 25 Minuten bei 97 %: gleich mit dem nächsten Takt", 32, c_ohne((1800, "dann", "97")), **unlesbar((1500, SOC, "97", None)))
+    add("110g … kommt nicht wieder: nach einer halben Stunde ohne ihn, einmal", 62, c_ohne((2400, "unlesbar", "?"), text=("in 3 Tagen", "in 3 days")), **unlesbar())
+    add("110h … kommt im Warten nur kurz: bleibt offen, der Takt meldet den Stand von dann", 22, c_ohne((1200, "dann", "96")),
+        **unlesbar((50, SOC, "98", None), (150, SOC, "unavailable", None), (1000, SOC, "96", None)))
+    add("110i … höchste Zelle auch nicht lesbar: „–“ gemerkt, die Klammer entfällt", 9, c_ohne((190, "nicht", "98"), text=("(Ladestand 98 %).", "(state of charge 98 %).")),
+        **unlesbar((40, SOC, "98", None), zelle="unavailable"))
+    add("110j nur die höchste Zelle nicht lesbar: ohne sie melden", 9, c_ohne((190, "nicht", "98"), merk="twsc", text=("(Ladestand 98 %).", "(state of charge 98 %).")),
+        **spaeter(zelle="unknown"))
+    add("110k … und Neustart im Warten: „Beendet bei 98 %“ ohne Zelle", 9, lambda s: (
+        enden(s) == [(240, "offen", "98")] and meldung(s, "ende").startswith(("Beendet bei 98 %. ", "Ended at 98 %. ")), f"{meldung(s, 'ende')!r}"),
+        **spaeter(zelle="unavailable"), ha_aus=[(40, 60)])
+    add("110l Benutzer beendet, Ladestand nicht lesbar: gleich melden, nicht bekannt, ob voll", 9, c_ohne((10, "unlesbar", "?"), merk="t"),
+        **{**LAEDT, "soc": "unknown", "ereignisse": [(10, MODUS, "Automatik", U)]})
+    # 1.x nennt hier „( %)“: schon als voll gemerkt, der Ladestand aber gerade nicht lesbar
+    add("110m schon als voll gemerkt, Ladestand nicht lesbar: gleich „voll“, ohne Zahl", 9, c_ohne((10, "voll", "?"), merk="t"),
+        **unlesbar(zuletzt=ts_text(B.T0.timestamp() - 600)))
+    add("110n über der Abbruchspannung, Ladestand nicht lesbar: wartet, die Zelle vom Abbruch", 9,
+        c_ohne((250, "nicht", "97"), frei=70, text=("höchste Zelle 3.72 V)", "highest cell 3.72 V)")),
+        **{**LAEDT, "soc": "unknown", "ereignisse": [(10, ZMAX, "3.72", None), (100, ZMAX, "3.41", None), (130, SOC, "97", None)]})
+    add("110o Ende, während Home Assistant aus ist, Sensor beim Start noch weg: wartet", 9, c_ohne((80, "voll", "100"), voll=80, frei=60),
+        **unlesbar((80, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(5, 60)])
+    add("110p Neustart im Warten: der Start wartet weiter", 9, c_ohne((90, "voll", "100"), voll=90),
+        **unlesbar((90, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(40, 60)])
+    # Takt und Prüfzeit warten in der Schlange hinter dem Warten auf den Ladestand
+    IM_TAKT = {**LAEDT, "soc": "unknown"}
+    add("110q der Takt fällt ins Warten: danach gleich noch einmal warten, 100 % dabei – eine Meldung", 15, c_ohne((700, "voll", "100"), voll=700, frei=500),
+        **{**IM_TAKT, "ereignisse": [(500, MODUS, "Automatik", ST), (700, SOC, "100", None), (750, SOC, "99", None)]})
+    add("110r … er kommt nicht wieder: eine Meldung", 42, c_ohne((2400, "unlesbar", "?"), frei=500),
+        **{**IM_TAKT, "ereignisse": [(500, MODUS, "Automatik", ST)]})
+    add("110s Prüfzeit fällt ins Warten: kein zweites Vollladen", 15, lambda s: (
+        c_ohne((780, "dann", "98"))(s)[0] and anlaesse(s) == ["ende"] and len(logs(s)) == 1, f"{enden(s)} {logs(s)}"),
+        **unlesbar((300, SOC, "98", None), eingaben={}))
+
+    def ohne_s(alter, soc="unknown", **kw):
+        """Offene Meldung ohne Ladestand („s“ fehlt), das Laden endete ``alter`` Sekunden vor dem Start der Welt."""
+        e = int(B.T0.timestamp()) - alter
+        return rest(alter, soc=soc, merker=kw.pop("merker", json.dumps({"t": e - 7200, "w": e, "c": "3.512 V"})), **kw)
+    add("111 nach genau 30 Minuten (Sensor seit genau 10 Minuten weg): melden", 22, c_nach((600, "unlesbar", "?")), **ohne_s(1200))
+    add("111b 1 s früher: erst der nächste Takt", 22, c_nach((1200, "unlesbar", "?")), **ohne_s(1199))
+    add("111c Sensor erst seit 9:59 min weg: erst der nächste Takt", 22, c_nach((1200, "unlesbar", "?")),
+        **ohne_s(2400, soc=97, ereignisse=[(1, SOC, "unavailable", None)]))
+    add("111d Neustart nach 40 Minuten, Sensor noch weg, dann 96 %: nicht gleich „nicht lesbar“", 12, c_nach((600, "dann", "96")),
+        **ohne_s(2400, neustart=[30], ereignisse=[(40, SOC, "96", None)]))
+    add("111e … dann 100 %: „voll“", 12, c_nach((600, "voll", "100"), voll=(160,)), **ohne_s(2400, neustart=[30], ereignisse=[(40, SOC, "100", None)]))
+    add("111f den Sensor gibt es nicht mehr: gleich beim Start melden", 12, c_nach((30, "unlesbar", "?")), **ohne_s(2400, neustart=[30], ohne=[SOC]))
+    add("111g … vor Ablauf der 30 Minuten nicht", 12, c_nach(offen=True), **ohne_s(1000, neustart=[30], ohne=[SOC]))
+    add("111h mehr als 12 Stunden her: nur aufräumen", 12, c_nach(), **ohne_s(43201 - 600))
+    add("111i genau 12 Stunden her: gerade noch melden", 12, c_nach((600, "unlesbar", "?")), **ohne_s(43200 - 600))
+    add("111j Ladestand vom Ende bekannt: auch nach 30 Minuten weiter warten", 22, c_nach(offen=True), **rest(2400, soc="unknown"))
+    add("111k … dann der Ladestand vom Ende, nicht der von jetzt", 22, c_nach((1200, "offen", "98"), zelle="3.512 V"),
+        **rest(2400, soc="unknown", ereignisse=[(700, SOC, "96", None)]))
+    add("111l inzwischen als voll gemerkt, Ladestand weg: „war voll“", 12, c_nach((600, "war", "?")), **ohne_s(2400, zuletzt=ts_text(B.T0.timestamp() - 3000)))
+    add("111m nur neu geladen: der Takt wartet noch einmal, „s“ fehlt weiter", 15, lambda s: (
+        c_nach((780, "dann", "97"))(s)[0] and [list(json.loads(x)) for x in schreib(s, MERKER)] == [["t", "w", "c"], ["t"]], f"{enden(s)} {schreib(s, MERKER)}"),
+        **ohne_s(60, soc=97))
+    add("111n „s“ ist keine Zahl: gilt als nicht lesbar", 15, lambda s: (
+        c_nach((780, "dann", "97"))(s)[0] and [list(json.loads(x)) for x in schreib(s, MERKER)] == [["t", "w", "c"], ["t"]], f"{enden(s)} {schreib(s, MERKER)}"),
+        **ohne_s(60, soc=97, merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 60, "s": "unavailable", "c": "3.5 V"})))
+    add("111o Benutzer lädt inzwischen selbst: Meldung ja, sonst nichts anfassen", 12,
+        c_nach((600, "unlesbar", "?"), anders=("90.0", "3000.0", "4.0", "off", "Laden aus Netz")),
+        **ohne_s(2400, modus="Laden aus Netz", ziel=90, leistung=3000, dauer=4))
+    add("111p höchste Zelle am Ende nicht lesbar, jetzt schon: die Klammer entfällt trotzdem", 9, lambda s: (
+        c_nach((30, "offen", "98"))(s)[0] and "3.35" not in meldung(s, "ende"), f"{meldung(s, 'ende')!r}"),
+        **rest(4000, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98, "c": "–"})))
+    add("111q … dasselbe ohne „c“ im Text-Merker", 9, lambda s: (
+        c_nach((30, "offen", "98"))(s)[0] and "3.35" not in meldung(s, "ende"), f"{meldung(s, 'ende')!r}"),
+        **rest(4000, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98})))
+    add("111r … umgekehrt: die Zelle vom Ende steht in der Meldung", 9, c_nach((30, "offen", "98"), zelle="3.512 V"),
+        **rest(4000, neustart=[30], zelle="unavailable"))
+
+    # ---- 1.x B-194 (1.79.0): Vorankündigung auch bei Laden & Halten und „Laden aus Netz“, mit Vorbehalt ----
+    def c_vor(kwh, vorbehalt=None):
+        """Vorankündigung; ``kwh`` = genannte Menge (None = keine), ``vorbehalt`` = None, „halten“ oder „netz“."""
+        def c(s):
+            m = meldung(s, "vorschau")
+            soll = [("" if kwh is None else f" – {etwa} {kwh} kWh") + (texte[vorbehalt] if vorbehalt else "") + weiter for etwa, texte, weiter in (
+                ("etwa", {"halten": ", sofern Laden & Halten bis dahin beendet ist", "netz": ", sofern „Laden aus Netz“ bis dahin beendet ist"}, ". Wenn bis"),
+                ("about", {"halten": ", provided charge & hold has ended by then", "netz": ", provided “Charge from grid” has ended by then"}, ". If enough"))]
+            return anlaesse(s) == ["vorschau"] and any("100 %" + x in m for x in soll), f"{anlaesse(s)} {m!r}"
+        return c
+    ANK = {"check_time": "18:31:00", "announce_hours": 3}  # zur Sekunde 60
+    NETZ = {"modus": "Laden aus Netz", "soc": 50, "rate": 0}
+    add("112 Vorankündigung: Laden & Halten lädt aus dem Netz auf 60 %: Vorbehalt Laden & Halten", 3, c_vor("6.4", "halten"), halten="on", **NETZ, ziel=60, eingaben=ANK)
+    add("112b von Hand „Laden aus Netz“ auf 80 %: Vorbehalt „Laden aus Netz“", 3, c_vor("6.4", "netz"), **NETZ, eingaben=ANK)
+    add("112c … auf 99 %: ebenso", 3, c_vor("6.4", "netz"), **NETZ, ziel=99, eingaben=ANK)
+    add("112d … auf 100 %: keine", 3, ohne_vorschau, **NETZ, ziel=100, eingaben=ANK)
+    add("112e Laden & Halten lädt auf 100 %: keine", 3, ohne_vorschau, halten="on", **NETZ, ziel=100, eingaben=ANK)
+    add("112f „Laden aus Netz“, Ziel nicht lesbar: keine", 3, ohne_vorschau, **NETZ, steuerung=False, ereignisse=[(30, ZIEL, "unavailable", None)], eingaben=ANK)
+    add("112g Laden & Halten hält den vollen Akku: keine", 3, ohne_vorschau, halten="on", soc=100, eingaben=ANK)
+    add("112h … genau „voll ab“ (99.5 %) ist noch nicht voll: mit Vorbehalt", 3, c_vor("0.1", "halten"), halten="on", ereignisse=[(30, SOC, "99.5", None)], eingaben=ANK)
+    add("112i voll ohne Laden & Halten: wie bisher, ohne Vorbehalt", 3, c_vor("0.0"), soc=100, eingaben=ANK)
+    add("112j Laden & Halten, Ziel 100 % ohne Netzladen: mit Vorbehalt", 3, c_vor("1.3", "halten"), halten="on", ziel=100, eingaben=ANK)
+    add("112k Laden & Halten, Ladestand nicht lesbar: ohne Menge, mit Vorbehalt", 3, c_vor(None, "halten"), halten="on", soc="unknown", eingaben=ANK)
+    add("112l weder das eine noch das andere: kein Vorbehalt", 3, c_vor("1.3"), eingaben=ANK)
+    for nr, was, kw in (("112m", "„Entladen“ und Laden & Halten", {"modus": "Entladen", "halten": "on"}),
+                        ("112n", "Akku-Modus nicht lesbar", {"modus": "unavailable"}),
+                        ("112o", "der Wächter lädt selbst, Ziel inzwischen 90 %", {**NETZ, "ziel": 90, "eingriff": "on"}),
+                        ("112p", "Laden & Halten an, aber ausgesetzt", {"halten": "on", "aussetzen": 4 * 3600}),
+                        ("112q", "Laden & Halten an, letzter Versuch zu kurz her", {"halten": "on", "merker": '{"t":%d}' % int(vor_tagen(1))})):
+        add(f"{nr} keine Vorankündigung: {was}", 3, ohne_vorschau, **kw, eingaben=ANK)
+    KURZ = {"check_time": "15:35:00", "announce_hours": 0.05}  # Vorankündigung zur Sekunde 120, Prüfzeit 300
+    add("112r Laden & Halten endet nach der Vorankündigung: startet zur Prüfzeit", 6, lambda s: (
+        anlaesse(s) == ["vorschau", "start"] and [x[0] for x in s.spur if x[1] == "meldung"] == [120, 300], f"{s.spur[:2]} {anlaesse(s)}"),
+        halten="on", rate=0, ereignisse=[(200, HALTEN, "off", ST)], eingaben=KURZ)
+    add("112s … endet nicht: angekündigt, aber nicht gestartet", 11, lambda s: (
+        anlaesse(s) == ["vorschau"] and len(logs(s)) == 1 and logs(s)[0].endswith((": Laden & Halten läuft", ": charge & hold is running")), f"{anlaesse(s)} {logs(s)}"),
+        halten="on", eingaben=KURZ)
+    # 24 h vorher = dieselbe Minute wie die Prüfzeit: Die Vorankündigung wartet hinter ihr in der Schlange und liest erst dann
+    IN_SCHLANGE = {"check_time": "15:32:00", "announce_hours": 24}
+    add("112t Vorankündigung wartet hinter der Prüfzeit, die danach startet: keine", 4, lambda s: (
+        anlaesse(s) == ["start"], f"{anlaesse(s)} {logs(s)}"), halten="on", ereignisse=[H_AUS], eingaben=IN_SCHLANGE)
+    add("112u … Laden & Halten bleibt an: nicht gestartet, danach mit Vorbehalt angekündigt", 8, lambda s: (
+        c_vor("1.3", "halten")(s)[0] and [(x[0], x[1]) for x in s.spur] == [(426, "logbuch"), (426, "meldung")], f"{s.spur}"),
+        halten="on", eingaben=IN_SCHLANGE)
     return R
 
 

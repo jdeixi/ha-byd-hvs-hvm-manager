@@ -353,12 +353,12 @@ SANFT_BP_EINGABEN = {"cell_max_entity": "ns_zelle_max", "cell_max_no_entity": "n
 
 # Zeitplan (2.0, Baustein 3 – zeitplan.py, zeitplan_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Zeitplan“. Der
 # Helfer „Stufe Zeitplan“ von 1.x bleibt eine Rolle (die Karte schaltet ihn, die Karte schreibt auch die Zeiten).
-# Gemeinsam: Akku-Modus, Ziel, Ladestand und Schalter „Laden & Halten“ (Dialog „Akku-Steuerung“), „Halten bis“, gemerkte
-# Reserve und Notstromreserve (Dialog „Laden & Halten“), die Helfer und die Prüfzeit des Vollladen-Wächters (Dialog
-# „Vollladen“; die Helfer von 1.x als Vorgabe, auch wenn das Vollladen von 2.0 aus ist).
+# Gemeinsam: Akku-Modus, Ziel, Ladestand, Schalter „Laden & Halten“ und Merker der Entladesperre (Dialog „Akku-Steuerung“),
+# „Halten bis“, gemerkte Reserve und Notstromreserve (Dialog „Laden & Halten“), die Helfer und die Prüfzeit des
+# Vollladen-Wächters (Dialog „Vollladen“; die Helfer von 1.x als Vorgabe, auch wenn das Vollladen von 2.0 aus ist).
 CONF_ZEITPLAN_STUFE = "zeitplan_stufe"
 ZEITPLAN_GEMEINSAM = {  # Option → Feld in zeitplan_kern.ZeitplanRollen (Vorgaben aus STEUER/HALTEN/VOLLLADEN_ROLLEN)
-    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten",
+    "st_modus": "modus", "st_ziel": "ziel", "st_soc": "soc", "st_halten": "halten", "st_merker": "sperre",
     "lh_bis": "bis", "lh_vorher": "vorher", "lh_reserve": "reserve",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
     "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
@@ -444,13 +444,14 @@ RESERVE_BP_EINGABEN = {"soc_entity": "rn_soc", "reserve_entity": "rn_reserve", "
 
 # Winter-Schonung (2.0, Baustein 4 – winter_schonung.py, winter_schonung_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog
 # „Winter-Schonung“. Der Helfer „Akku Winter-Schonung“ von 1.x bleibt Rolle (die Karte schaltet ihn und schreibt die
-# Feineinstellungen). Gemeinsam (Vorgaben aus STEUER/HALTEN/ENTLADE_BREMSE/VOLLLADEN_ROLLEN): Akku-Modus, Ziel und Schalter
-# „Laden & Halten“ (Steuerung), „Halten bis“ und gemerkte Reserve (Laden & Halten), Merker der Kalibrierhilfe (Bremsen),
-# die Helfer und die Prüfzeit des Vollladen-Wächters. Tiefste Zelle, Ladestand, Notstromreserve und Notstrom-Sensoren
-# sind eigene Rollen; leer = die der Entlade-Bremse, der Steuerung bzw. von Laden & Halten.
+# Feineinstellungen). Gemeinsam (Vorgaben aus STEUER/HALTEN/ENTLADE_BREMSE/VOLLLADEN_ROLLEN): Akku-Modus, Ziel, Schalter
+# „Laden & Halten“ und Merker der Entladesperre (Steuerung), „Halten bis“ und gemerkte Reserve (Laden & Halten), Merker der
+# Kalibrierhilfe (Bremsen), die Helfer und die Prüfzeit des Vollladen-Wächters. Tiefste Zelle, Ladestand, Notstromreserve
+# und Notstrom-Sensoren sind eigene Rollen; leer = die der Entlade-Bremse, der Steuerung bzw. von Laden & Halten.
 CONF_WINTER_STUFE = "winter_stufe"
 WINTER_GEMEINSAM = {  # Option → Feld in winter_schonung_kern.WinterRollen
-    "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "lh_bis": "bis", "lh_vorher": "vorher", "eb_kalib": "kalib",
+    "st_modus": "modus", "st_ziel": "ziel", "st_halten": "halten", "st_merker": "sperre",
+    "lh_bis": "bis", "lh_vorher": "vorher", "eb_kalib": "kalib",
     "vl_stufe": "voll_stufe", "vl_zuletzt": "voll_zuletzt", "vl_tage": "voll_tage", "vl_werte": "voll_werte",
     "vl_aussetzen": "voll_aussetzen", "vl_merker": "voll_merker",
 }

@@ -176,8 +176,8 @@ def _netzziel(z: Zustand, r: Rollen) -> float:
 
 
 def nur_meldung(z: Zustand, r: Rollen) -> bool:
-    """Das Vollladen hat schon aufgeräumt und wartet nur noch mit seiner Meldung auf das BMS (Text-Merker „w“, bis 3 min) – kein
-    Grund, mit „Alles zurücksetzen“ zu warten (1.x B-229)."""
+    """Das Vollladen hat schon aufgeräumt und wartet nur noch mit seiner Meldung auf das BMS (Text-Merker „w“, bis 3 min,
+    ohne lesbaren Ladestand rund eine halbe Stunde) – kein Grund, mit „Alles zurücksetzen“ zu warten (1.x B-229)."""
     return not _an(z, r.vl_eingriff) and "w" in merker(z, r.vl_merker)
 
 

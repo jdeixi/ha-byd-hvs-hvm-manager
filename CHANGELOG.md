@@ -19,17 +19,41 @@ Neu:
   „Der Akku ist voll“ dann etwas zu früh kommen. Bleibt das Feld leer, gilt wie bisher der aus der Akku-Steuerung. Richtest du
   „Vollladen“ nach dem Umzug von 1.x zum ersten Mal ein, steht dort schon der Ladestand deiner alten Automation. Bist du mit einer
   früheren Vorabversion umgezogen und hast sie schon gelöscht, sieh nach, ob dort der von byd_hvs steht.
-- **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Ist beim Ausgleichs-Halten „Ziel selbst suchen“ an und liest es einen
-  anderen Ladestand als die Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an
-  und die alte Automation dafür aus ist.
-- **Karte Akku-Steuerung 0.62.1** aus 1.x v1.78.1: Fehlt der Helfer für die Ladeleistung, steht „–“ statt „0 W (0,00 C)“. Die
-  Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang.
+- **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Liest das Ausgleichs-Halten einen anderen Ladestand als die
+  Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an und die alte Automation
+  dafür aus ist. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster oder bricht ab. Mit „Ziel
+  selbst suchen“ kann der Akku dadurch auch kurz aus dem Netz laden.
+- **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
+  „0 W (0,00 C)“. Die Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Führt 2.0 eine Funktion
+  aus, zeigen die Feineinstellungen nicht mehr die Werte der ausgeschalteten Automation von 1.x, sondern sagen, wo sie jetzt stehen.
+- **Vollladen, Vorankündigung:** Sie kommt jetzt auch, wenn gerade Laden & Halten oder „Laden aus Netz“ läuft, mit dem Zusatz, dass es
+  bis dahin beendet sein muss. Bisher fiel sie dann ohne Hinweis aus. Lädt der Akku gerade auf 100 %, kommt keine.
 
 Behoben:
 
+- **Karten, „Zurück“ im Browser:** Ein offenes Fenster, etwa „Paket“ oder die Einzelheiten eines Moduls, blieb unsichtbar offen,
+  wenn man mit „Zurück“ den Reiter wechselte. Danach reagierte die Seite auf keinen Klick mehr. Jetzt schließt es sich.
 - **Laden & Halten nach einer hängenden Entladesperre:** Ließ sie sich am Ende eines Laufs nicht lösen, hielt der nächste ebenfalls über
   die Sperre, auch wenn er über die Notstromreserve halten sollte, etwa im Zeitplan. Jetzt löst der Start sie zuerst. Geht das
   nicht, startet er nicht und sagt, warum. Das Netzladen nach Strompreis wartet, bis sie gelöst ist.
+- **Laden & Halten, Reserve nachholen:** Kam eine Änderung des Ziels nicht am Wechselrichter an, weil der Web-Zugang gerade weg war,
+  blieb die Notstromreserve bis zum Ende auf dem alten Wert. Jetzt versucht es 2.0 alle 15 Minuten noch einmal. Weiter angehoben wird
+  nur mit Netzladen und nur, wenn der Akku höchstens 5 Punkte unter dem Ziel oder mindestens 10 über der Reserve steht. Sonst sagt
+  die Meldung, dass du das Ziel noch einmal ändern musst. Zwei Folgen: Stellst du die Reserve im Halten selbst über das Ziel, geht
+  sie nach höchstens 15 Minuten zurück. Und lädt die Sonne nach einem vorzeitig beendeten Netzladen weiter, zieht das Halten bis zum
+  Ziel mit.
+- **Laden & Halten, Ladestand nicht lesbar:** Ging das erste Anheben verloren und war der Ladestand beim nächsten Versuch gerade nicht
+  lesbar, wurde das Ziel selbst als Reserve gesetzt, und der Akku lud aus dem Netz, auch ohne Netzladen. Jetzt wartet 2.0.
+- **Laden & Halten, Ende:** Verpasst 2.0 die Endzeit doch einmal, beendet die nächste Prüfung das Halten nach höchstens 16 Minuten
+  („Zeit abgelaufen, nachgeholt“). Und kommt der Befehl zum Sperren des Entladens erst wenige Sekunden nach dem Ende an, wird die
+  Sperre wieder gelöst.
+- **Ladesperre beim Halten:** Startete Home Assistant genau beim Sperren neu oder kam der Befehl erst nach dem Ende an, konnte die
+  Sperre stehen bleiben, und der Akku lud nicht mehr. Jetzt löst sie sich auch dann. Startest du gleich nach dem Ende neu, bleiben dein
+  neues Ziel und die Ladesperre stehen, auch wenn der Wechselrichter langsam antwortet. Eine Sperre, die schon vorher von Hand gewählt
+  war, wird mit übernommen und am Ende gelöst. Ist der Steuermodus am Ende nicht lesbar, gilt sie nicht mehr als gelöst, sondern es
+  geht weiter, sobald er wieder da ist.
+- **Zeitplan und Winter-Schonung** warten mit dem Start, solange Laden & Halten eine Entladesperre noch nicht lösen konnte. Bisher lehnte
+  Laden & Halten den Start ab, und das Zeitfenster fiel aus.
 - **Akku-Leistung bei anderen Namen von byd_hvs.** Heißt der Sensor nicht `sensor.byd_power`, etwa mit der Seriennummer im Namen,
   fand ihn bisher nur das Ausgleichs-Halten. Lade-Bremse, Lade-Grenze, Entlade-Bremse, Laden & Halten, Ladesperre und
   Kalibrierhilfe rechneten ohne ihn, die Kalibrierhilfe auch ohne die Akku-Spannung. Jetzt finden ihn alle, und die Dialoge
@@ -57,8 +81,9 @@ Behoben:
   Automation lief und den Ladestand des Wechselrichters las: Der zeigt die 100 % oft einige Sekunden vor dem BMS. Fehlen dem BMS
   am Ende höchstens 5 %, wartet die Meldung jetzt bis zu 3 Minuten darauf, außer du hast selbst beendet. Das hilft dir auch, wenn
   du das neue Feld oben ausfüllst. Liest alles denselben Sensor, ändert sich fast nichts. Startet Home Assistant in diesen
-  3 Minuten neu, kommt die Meldung danach. Weiß 2.0 dann nicht, ob das BMS noch 100 % gemeldet hat, steht das darin. „Alles
-  zurücksetzen“ wartet nicht auf sie.
+  3 Minuten neu, kommt die Meldung danach. Weiß 2.0 dann nicht, ob das BMS noch 100 % gemeldet hat, steht das darin. Ist der
+  Ladestand am Ende gar nicht lesbar, wartet die Meldung ebenfalls. Kommt er nicht wieder, sagt sie nach etwa einer halben Stunde,
+  dass nicht bekannt ist, ob der Akku voll wurde. „Alles zurücksetzen“ wartet nicht auf sie.
 - **Ausgleichs-Halten, „Ziel selbst suchen“:** War 2.0 zwischendurch eine Weile aus, konnte das Ziel über dem echten
   Ladestand liegen, und ein einzelner falscher Messwert, etwa 0 %, konnte das Ziel verstellen oder den Durchgang beenden.
   Die Anleitung sagt jetzt auch, wie viel tiefer die Suche bei einem langen Abfrageintervall anhält.

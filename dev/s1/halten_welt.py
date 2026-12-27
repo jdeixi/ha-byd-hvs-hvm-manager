@@ -33,6 +33,14 @@ Zusatz für 1.75.1 (B-183, B-184, B-187, B-196):
 
 Zusatz für 1.78.1 (B-206): Laden & Halten schreibt in den Text-Helfer der Feineinstellungen (``werte_log``), und die Akku-Steuerung
 vergleicht wie in der ``Sim`` den **angezeigten** Ladestand (eine Kommastelle) mit dem Ziel.
+
+Zusatz für 1.79.0 (B-214, B-216, B-217, wie in der ``Sim``): ``auto_aus`` – Zeiträume, in denen nur diese Automation nicht läuft
+(ausgeschaltet oder „Automationen neu laden“, danach kein „start“). ``stand``: ``(Zeit, Ladestand)``, der Ladestand springt (Sonne,
+Eigenverbrauch über Stunden). ``spaet``: ``(Zeit, Option)``, ein hängen gebliebener Befehl der Akku-Steuerung kommt erst jetzt an.
+``soc_versatz``: Der Sensor zeigt so viele Punkte mehr als der Wechselrichter, und der lädt unter seiner Reserve aus dem Netz nach.
+``soc_weg``: ``(von, bis)``, der Ladestand ist nicht lesbar. Notstromreserve und Ziel dürfen als Ereignis „unavailable“ werden (der
+Wechselrichter behält dann, was er hatte), „Halten bis“ mit ``None``. Anders als in der ``Sim`` steht bei ``web_dauer`` auch das
+Schreiben selbst (``web``, Störung) erst dann in der Welt, wenn es wirkt.
 """
 from __future__ import annotations
 
@@ -86,12 +94,17 @@ class Welt:
     def __init__(self, aus, soc, reserve=5, ziel=50, storage=STM, modus="Automatik", user_events=(), modbus_tot=(), lehnt_ab=None,
                  standard_meldung=False, eingaben=None, werte=None, web_tot=(), neustart=(), modbus_verloren=(), rueckfall=None,
                  bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False, web_dauer=0,
-                 einheit=None, flackert=None, direkt_dauer=1, steuerung_verloren=(), meldung_dauer=0):
+                 einheit=None, flackert=None, direkt_dauer=1, steuerung_verloren=(), meldung_dauer=0, auto_aus=(), stand=(), spaet=(),
+                 soc_versatz=0, soc_weg=None):
         self.now, self.soc = T0, soc
         self.ids = 0
         self.einheit, self.flackert, self.direkt_dauer, self.meldung_dauer = einheit, flackert, direkt_dauer, meldung_dauer
         self.steuerung_verloren = [(_zeit(a), _zeit(b)) for a, b in steuerung_verloren]
         self.web_dauer, self.web_offen = web_dauer, []
+        self.auto_aus = [(_zeit(a), _zeit(b)) for a, b in auto_aus]
+        self.stand, self.spaet = [(_zeit(t), v) for t, v in stand], [(_zeit(t), o) for t, o in spaet]
+        self.soc_versatz, self.soc_weg = soc_versatz, tuple(_zeit(x) for x in soc_weg) if soc_weg else None
+        self.res = float(reserve)  # Notstromreserve im Wechselrichter
         self.web_tot = [(_zeit(a), _zeit(b)) for a, b in web_tot]
         self.neustart = [_zeit(t) for t in neustart]
         self.lehnt_ab, self.abgelehnt, self.seite = lehnt_ab, [], []
@@ -149,7 +162,11 @@ class Welt:
         self.set(e, dt.strftime("%Y-%m-%d %H:%M:%S"), user, init=init, parent=parent, cid=cid)
 
     def update_soc(self):
-        self.st[SOC] = f"{self.soc:.1f}"
+        if self.soc_versatz and self.st[STM] == "auto" and self.soc < self.res:  # lädt unter seiner Reserve nach
+            self.soc = min(self.res, self.soc + 2500 / 3600 / 128)
+        self.st[SOC] = f"{min(100, self.soc + self.soc_versatz):.1f}"
+        if self.soc_weg and self.soc_weg[0] <= self.now < self.soc_weg[1]:
+            self.st[SOC] = "unavailable"
 
     def on_state(self, e, old, new, user, parent):
         self.queue.extend(self.aus.auf_zustand(e, old, new, user, parent))
@@ -234,6 +251,8 @@ class Welt:
             self.web.append((self.now, v))
             self.stoer_bis = self.now + timedelta(seconds=STOER)
             self.set(RES, v, None, parent="lh")
+        self.soc = next((v for t, v in self.stand if t == self.now), self.soc)
+        self.pending += [[t, "steuermodus", o] for t, o in self.spaet if t == self.now]
         tot = any(a <= self.now < b for a, b in self.modbus_tot)
         geschrieben = False
         for p in [p for p in self.pending if p[0] <= self.now]:
@@ -282,7 +301,7 @@ class Welt:
                 self.pending.append([self.now + timedelta(seconds=4), "merker", BREMSE, "lb", "off"])
                 if skript:  # release_actions ohne Warten (script.turn_on): schreiben nach dem Merker noch einmal „auto“
                     self.pending.append([self.now + timedelta(seconds=4 + skript[0]), "steuermodus", "auto", "lb"])
-        if self.st[MODUS] == "Laden aus Netz" and float(self.st[SOC]) >= float(self.st[ZIEL]):
+        if self.st[MODUS] == "Laden aus Netz" and _flt(self.st[SOC], -1) >= _flt(self.st[ZIEL], 999):
             halten = self.st.get(HOLD) == "on" and self.st.get(MARKER) == "on"
             if (self.direkt and self.direkt_seit is None and halten and self.st.get(BREMSE) != "on" and self.st[STM] not in ("unavailable", "unknown")
                     and "block_discharging" in self.attrs[STM]["options"]):
@@ -293,7 +312,7 @@ class Welt:
                 self.direkt_seit = None
                 self.set(MODUS, "Automatik", None, parent="steuerung")
         mode = self.st[STM]
-        res = float(self.st[RES])
+        res = self.res = _flt(self.st[RES], self.res)
         if mode == "charge_from_grid":
             self.soc = min(100, self.soc + 2500 / 3600 / 128)
         elif mode == "discharge_to_grid":
@@ -312,7 +331,10 @@ class Welt:
         self.wechselrichter()
         for t, e, v, u in [x for x in self.user_events if x[0] == self.now]:
             u, parent, cid = (*u, None)[:3] if isinstance(u, (tuple, list)) else (u, None, None)  # (None, "knopf"[, "x"]): eine Automation
-            if e == BIS:
+            if e == BIS and v is None:  # nicht lesbar
+                self.attrs[e] = {}
+                self.set(e, "unavailable", u, parent=parent, cid=cid)
+            elif e == BIS:
                 self.set_dt(e, v, user=u, parent=parent, cid=cid)
             else:
                 if e == STM:
@@ -321,6 +343,10 @@ class Welt:
         if any(a <= self.now < b for a, b in self.ha_aus):
             self.queue, self.cur = [], None
             self.aus.ha_aus()
+            return
+        if any(a <= self.now < b for a, b in self.auto_aus):
+            self.queue, self.cur = [], None
+            self.aus.neu_geladen()
             return
         self.queue.extend(self.aus.takt(prev))
         while True:
@@ -418,6 +444,8 @@ class KernAusfuehrer:
 
     def ha_aus(self):
         self.tpl_prev = {}
+
+    neu_geladen = ha_aus
 
     def lauf_aus(self):
         pass
@@ -670,6 +698,9 @@ class BlueprintAusfuehrer:
     def ha_aus(self):
         self.tpl_prev = {}
         self.this_ctx = {"id": self.welt.neue_id(), "parent_id": None, "user_id": None}
+
+    def neu_geladen(self):
+        self.tpl_prev = {}
 
     def trig_ctx(self):
         ctx = self.g({})

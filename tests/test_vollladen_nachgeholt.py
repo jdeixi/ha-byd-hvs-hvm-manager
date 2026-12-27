@@ -18,11 +18,12 @@ import vollladen_s1 as S  # noqa: E402
 T0 = int(S.B.T0.timestamp())
 ENDE = T0 + 540  # eine Minute vor dem ersten Takt (600 s)
 OFFEN = json.dumps({"t": T0 - 7200, "w": ENDE, "s": 98, "c": "3.512 V"})
+OHNE_S = json.dumps({"t": T0 - 7200, "w": ENDE, "c": "3.512 V"})  # 1.x ab 1.79.0: Ladestand am Ende nicht lesbar (B-233)
 FERTIG = json.dumps({"t": T0 - 7200})
 
 
-def fahren(sprache: str = "de", ereignisse=()):
-    w = S.Welt(S.B.KernAusfuehrer(S.fabrik, sprache), soc=98, rate=0, steuerung=False, merker=OFFEN,
+def fahren(sprache: str = "de", ereignisse=(), merker: str = OFFEN):
+    w = S.Welt(S.B.KernAusfuehrer(S.fabrik, sprache), soc=98, rate=0, steuerung=False, merker=merker,
                eingaben={"check_time": "03:00:00"}, ereignisse=list(ereignisse))
     for _ in range(22 * 60):
         w.step()
@@ -50,6 +51,15 @@ class Nachgeholt(unittest.TestCase):
     def test_auch_wenn_das_bms_inzwischen_voll_ist(self) -> None:
         _, m, _ = fahren(ereignisse=[(700, S.MERKER, FERTIG, None), (700, S.SOC, "100", None)])
         self.assertEqual(m, [])
+
+    def test_ohne_ladestand_vom_ende(self) -> None:
+        w, m, _ = fahren(merker=OHNE_S)
+        self.assertEqual([x[0] for x in m], [780])
+        self.assertIn("war dabei nicht lesbar, jetzt sind es 98 %", m[0][4])
+        self.assertEqual(list(json.loads(w.st[S.MERKER])), ["t"])
+        # die alte Automation hat inzwischen selbst gemeldet
+        _, m, d = fahren(ereignisse=[(700, S.MERKER, FERTIG, None)], merker=OHNE_S)
+        self.assertEqual((m, [x for x in d if x[0] > 700]), ([], []))
 
 
 if __name__ == "__main__":

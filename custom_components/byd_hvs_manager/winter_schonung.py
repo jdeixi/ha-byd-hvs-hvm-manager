@@ -1,11 +1,11 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) in Home Assistant (Baustein 4, Z-035 im Backlog 2.0).
 
 Hängt den Ablauf aus winter_schonung_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben, Stufen
-und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Winter-Schonung“. Gemeinsam: Akku-Modus, Ziel und
-Schalter „Laden & Halten“ (Akku-Steuerung), „Halten bis“ und gemerkte Reserve (Laden & Halten), Merker der Kalibrierhilfe
-(Bremsen), die Helfer und die Prüfzeit des Vollladen-Wächters (Vollladen). Eigen: tiefste Zelle, Ladestand,
-Notstromreserve und Notstrom-Sensoren (leer = die der Entlade-Bremse, der Steuerung bzw. von Laden & Halten), die Helfer
-Stufe, Merker und Feineinstellungen.
+und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Winter-Schonung“. Gemeinsam: Akku-Modus, Ziel,
+Schalter „Laden & Halten“ und Merker der Entladesperre (Akku-Steuerung), „Halten bis“ und gemerkte Reserve (Laden &
+Halten), Merker der Kalibrierhilfe (Bremsen), die Helfer und die Prüfzeit des Vollladen-Wächters (Vollladen). Eigen:
+tiefste Zelle, Ladestand, Notstromreserve und Notstrom-Sensoren (leer = die der Entlade-Bremse, der Steuerung bzw. von
+Laden & Halten), die Helfer Stufe, Merker und Feineinstellungen.
 
 Die Winter-Schonung schreibt nie in den Wechselrichter: Sie setzt Ziel und „Halten bis“ und schaltet „Laden & Halten“ ein;
 laden und halten übernehmen die Steuerung und Laden & Halten.

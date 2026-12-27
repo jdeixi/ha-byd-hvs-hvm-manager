@@ -106,6 +106,7 @@
   "soc": "62",
   "soc_hinweis": "",
   "soc_min": "**15 %** (Mindest-Ladestand 5 % + 10)",
+  "sofern": ", sofern Laden & Halten bis dahin beendet ist",
   "soll": "Laden aus Netz",
   "spreizung": "120",
   "stand": "80",
@@ -813,6 +814,9 @@
   "python:laden_halten_kern:Warning: the backup reserve was not set to {h} % (it is {res} %). The battery is NOT being held right now{hoch} check the inverter or the web access of fronius_modbus.": {
    "hoch": ". Möglicherweise nimmt dein Wechselrichter keinen Wert über 95 % an. Sonst"
   },
+  "python:laden_halten_kern:Warning: the backup reserve was not set to {h} % (it is {res} %). The battery is held too high until then{hoch} check the inverter or the web access of fronius_modbus.": {
+   "hoch": ". Möglicherweise nimmt dein Wechselrichter keinen Wert über 95 % an. Sonst"
+  },
   "python:steuerung_kern:Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": {
    "soll": "1200",
    "jetzt": "2500"
@@ -846,13 +850,16 @@
   "python:laden_halten_kern: at {max} % (highest backup reserve)": "Lädt aus dem Netz bis 80 % und hält den Akku dann bis 14:30 bei 95 % (höchste Notstromreserve). („Halten bis“ auf 7 Tage begrenzt.) Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
   "python:laden_halten_kern:Charging ended before the target – ": "Laden vor dem Ziel beendet – Hält 62 % bis 14:30 (Notstromreserve). Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
   "python:laden_halten_kern:Caught up: ": "Nachgeholt: Hält 62 % bis 14:30 (Notstromreserve). Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+  "python:laden_halten_kern:Raised: ": "Nachgezogen: Hält 62 % bis 14:30 (Notstromreserve). Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
   "python:laden_halten_kern:. The inverter may not accept {h} % – in that case set the “Highest backup reserve” back to 95 % (fine settings of Charge & hold). Otherwise": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Möglicherweise nimmt der Wechselrichter 97 % nicht an – dann die „Höchste Notstromreserve“ wieder auf 95 % stellen (Feineinstellungen von Laden & Halten). Sonst Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen.",
   "python:laden_halten_kern: Retrying every 15 minutes.": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen. Neuer Versuch alle 15 Minuten.",
+  "python:laden_halten_kern: Then change the target once more.": "Achtung: Die Notstromreserve wurde nicht auf 62 % gesetzt (steht auf 40 %). Der Akku wird gerade NICHT gehalten – Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen. Danach das Ziel noch einmal ändern.",
   "python:laden_halten_kern:switched off": "Beendet (ausgeschaltet). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:power outage detected": "Beendet (Stromausfall erkannt). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:“Entladen” selected": "Beendet („Entladen“ gewählt). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:time ran out during a restart": "Beendet (Zeit während eines Neustarts abgelaufen). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:time is up": "Beendet (Zeit abgelaufen). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern:time is up – missed, caught up": "Beendet (Zeit abgelaufen, nachgeholt). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:power outage detected – the inverter releases the battery in backup operation": "Beendet (Stromausfall erkannt – der Wechselrichter gibt den Akku im Notstrom frei). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:caught up": "Beendet (nachgeholt). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:ladesperre_kern: Target state of charge back to {v} %.": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Ziel-Ladestand wieder 80 %.",
@@ -860,6 +867,8 @@
   "python:ladesperre_kern:discharging": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade entlädt der Akku – der Ziel-Ladestand steht danach wieder auf 80 %.",
   "python:vollladen_kern: Target, power and maximum duration of the battery control are back to what they were.": "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
   "python:vollladen_kern: – about {kwh} kWh": "Um 02:00 lädt er aus dem Netz auf 100 % – etwa 8 kWh. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+  "python:vollladen_kern:, provided charge & hold has ended by then": "Um 02:00 lädt er aus dem Netz auf 100 % – etwa 8 kWh, sofern Laden & Halten bis dahin beendet ist. Wenn bis dahin genug Sonne kommt: …",
+  "python:vollladen_kern:, provided “Charge from grid” has ended by then": "Um 02:00 lädt er aus dem Netz auf 100 % – etwa 8 kWh, sofern „Laden aus Netz“ bis dahin beendet ist. Wenn bis dahin genug Sonne kommt: …",
   "python:vollladen_kern:about {kwh} kWh, ": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Nur noch 1000 W, sobald die Spannung der höchsten Zelle hoch steigt.",
   "python:vollladen_kern:Only {p} W once the voltage of the highest cell gets high.": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Nur noch 1000 W, sobald die Spannung der höchsten Zelle hoch steigt.",
   "python:vollladen_kern:Towards the end “Gentle grid charging” lowers the power.": "Der Akku war seit 15 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – etwa 8 kWh, mit 2500 W, höchstens 6 h. Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",

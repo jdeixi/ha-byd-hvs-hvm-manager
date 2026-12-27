@@ -100,6 +100,27 @@ class StandTest(unittest.TestCase):
             with self.subTest(werte):
                 self.assertEqual(PL.preis_rollen({**pflicht, **werte}, "text.merker").sperre, sperre)
 
+    def test_zeitplan_und_winter_kennen_die_entladesperre(self):
+        """Ebenso Zeitplan und Winter-Schonung: Ohne eigenen Eintrag gilt die Vorgabe der Akku-Steuerung (1.x 1.79.0, B-236)."""
+        vorgabe = "input_boolean.akku_halten_sperre_eingriff"
+        for modul, rollen in (("zeitplan", "zeitplan_rollen"), ("winter_schonung", "winter_rollen")):
+            for werte, sperre in (({}, vorgabe), ({"st_merker": ""}, vorgabe), ({"st_merker": "input_boolean.eigener"}, "input_boolean.eigener")):
+                with self.subTest(modul=modul, werte=werte):
+                    r = getattr(TT.MODULE[modul], rollen)({"lh_reserve": "number.reserve", **werte})
+                    self.assertEqual(r.sperre, sperre)
+
+    def test_zeitplan_und_winter_beobachten_jede_rolle(self):
+        """Was der Kern liest, meldet der Verbund an: Neben der alten Automation zählt sonst nicht der zuletzt gemeldete Stand."""
+        for modul, rollen, kern in (("zeitplan", "zeitplan_rollen", lambda m, r: m.ZP.Zeitplan(r)),
+                                    ("winter_schonung", "winter_rollen", lambda m, r: m.WS.WinterSchonung(r))):
+            with self.subTest(modul):
+                m = TT.MODULE[modul]
+                r = getattr(m, rollen)({"lh_reserve": "number.reserve", "lh_backup": ["binary_sensor.notstrom"],
+                                        "lh_netzstatus": ["sensor.netzstatus"]})
+                ids = {e for v in vars(r).values() for e in (v if isinstance(v, tuple) else (v,)) if e}
+                self.assertIn(r.sperre, ids)
+                self.assertEqual(set(kern(m, r).beobachtet()), ids)
+
 
 class TageszeitTest(unittest.TestCase):
     """HA ruft eine feste Uhrzeit 0,05 bis 0,5 s danach auf, und später, wenn es gerade beschäftigt war."""

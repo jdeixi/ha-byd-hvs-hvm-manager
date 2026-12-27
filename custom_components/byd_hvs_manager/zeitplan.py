@@ -1,9 +1,10 @@
 """Zeitplan in Home Assistant (Baustein 3, Z-034 im Backlog 2.0).
 
 Hängt den Ablauf aus zeitplan_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben, Stufen und
-Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Zeitplan“. Gemeinsam: Akku-Modus, Ziel, Ladestand und
-Schalter „Laden & Halten“ (Akku-Steuerung), „Halten bis“, gemerkte Reserve und Notstromreserve (Laden & Halten), die
-Helfer und die Prüfzeit des Vollladen-Wächters (Vollladen). Eigen: die Helfer Stufe, Zeiten und Merker.
+Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Zeitplan“. Gemeinsam: Akku-Modus, Ziel, Ladestand,
+Schalter „Laden & Halten“ und Merker der Entladesperre (Akku-Steuerung), „Halten bis“, gemerkte Reserve und
+Notstromreserve (Laden & Halten), die Helfer und die Prüfzeit des Vollladen-Wächters (Vollladen). Eigen: die Helfer
+Stufe, Zeiten und Merker.
 
 **Zwei Stufen:** Der Helfer „Stufe Zeitplan“ von 1.x bleibt der Schalter der Karte (Aus / Nur beobachten / Aktiv). Die
 Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Automation „Zeitplan“ an ist (Z-031) –

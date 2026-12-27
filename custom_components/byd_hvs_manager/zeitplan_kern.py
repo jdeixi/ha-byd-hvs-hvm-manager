@@ -1,18 +1,19 @@
 """Zeitplan (Laden & Halten nach Uhrzeit) ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_zeitplan(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``d9b92de``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Startet „Laden & Halten“ zu festen Uhrzeiten (Text-Helfer der Karte, je Zeitfenster „23:00-05:00 60 1234567“: Beginn
 und Ende, Ziel in % oder „-“ = nur halten, Wochentage des Beginns). Am Beginn jedes Zeitfensters entscheidet er genau
 einmal (Merker), ob er startet: nicht, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft, der
 Vollladen-Wächter in dieser Zeit laden will, der Ladestand beim reinen Halten unter 10 % liegt oder weniger als
-15 Minuten übrig sind. Startet er, merkt er sich das Ziel und stellt es nach dem Ende wieder zurück (außer jemand hat
-es inzwischen geändert) – aber erst, wenn der Akku-Modus seit 30 s wieder „Automatik“ ist: Beginnt zum Ende des
-Zeitfensters das Vollladen, gehört das Ziel so lange ihm. Ein Zeitfenster, das in dieser Zeit beginnt, setzt aus (Merker
-bleibt „an“, dazu ``w``). Stufe während des Zeitfensters umgestellt oder Zeitfenster gelöscht: beendet Laden & Halten
-über „Halten bis“. Schreibt nie selbst in den Wechselrichter.
+15 Minuten übrig sind. Räumt Laden & Halten gerade noch auf (gemerkte Reserve, Entladesperre), wartet er. Startet er,
+merkt er sich das Ziel und stellt es nach dem Ende wieder zurück (außer jemand hat es inzwischen geändert) – aber erst,
+wenn der Akku-Modus seit 30 s wieder „Automatik“ ist: Beginnt zum Ende des Zeitfensters das Vollladen, gehört das Ziel so
+lange ihm. Ein Zeitfenster, das in dieser Zeit beginnt, setzt aus (Merker bleibt „an“, dazu ``w``). Stufe während des
+Zeitfensters umgestellt oder Zeitfenster gelöscht: beendet Laden & Halten über „Halten bis“. Schreibt nie selbst in den
+Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -102,6 +103,7 @@ class ZeitplanRollen:
     vorher: str  # input_number „gemerkte Notstromreserve“ von Laden & Halten
     ziel: str  # input_number „Ziel-Ladestand“
     modus: str  # Akku-Modus der Steuerung
+    sperre: str | None = None  # Merker „hält über Entladesperre“ von Laden & Halten
     voll_stufe: str | None = None  # Stufe „Vollladen“
     voll_zuletzt: str | None = None  # „zuletzt voll“
     voll_tage: str | None = None  # „spätestens alle … Tage voll“
@@ -151,8 +153,8 @@ class Zeitplan:
 
     def beobachtet(self) -> list[str]:
         r = self.r
-        ids = [r.reserve, r.soc, r.stufe, r.plan, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.voll_stufe,
-               r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen, r.voll_merker]
+        ids = [r.reserve, r.soc, r.stufe, r.plan, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.sperre,
+               r.voll_stufe, r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen, r.voll_merker]
         return [e for e in ids if e]
 
     # ---- Schnappschuss beim Auslösen: oberste Variablen und Bedingung --------------------------------------------------
@@ -269,11 +271,13 @@ class Zeitplan:
             return
 
         # ---------- 2) Neues Zeitfenster: einmal entscheiden ----------
+        # wartet, solange Laden & Halten seine Reserve noch zurückstellt oder seine Entladesperre noch nicht gelöst hat
+        # (1.x 1.79.0, B-236) – sonst lehnt es den Start ab, und das Zeitfenster fiele aus
         if not (stufe in (BEOBACHTEN, AKTIV) and von_ts > 0
                 and (von_ts > m_t or (von_ts == m_t and m_s == "beob" and stufe == AKTIV))
                 and ist_zahl(w.zustand(r.reserve)) and ist_zahl(w.zustand(r.soc))
                 and w.zustand(r.modus) not in ("unavailable", "unknown")
-                and ((halten == "off" and zahl(w.zustand(r.vorher), 0) < 5)
+                and ((halten == "off" and zahl(w.zustand(r.vorher), 0) < 5 and w.zustand(r.sperre) != "on")
                      or (halten == "on" and zahl(bis_attr, 0) > jetzt + 300))):
             return
         wahl = next(f for f in fenster if f[0] == von_ts)

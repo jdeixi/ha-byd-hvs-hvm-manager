@@ -18,8 +18,8 @@ Gegen Fehlalarm:
   Automation derselben Art ist an. Geprüft auch gleich nach jedem Ein- oder Ausschalten einer Automation.
 - „Kopf-Sensoren deaktiviert“ (ab 1.0.1): „Modules“, „Module Cell Count“ oder bei mehreren Türmen „Towers“ von
   byd_hvs ist deaktiviert und keiner mit derselben Kennung lebt; nur wenn byd_hvs lebt und Modul-Sensoren da sind.
-- „Zwei verschiedene Ladestand-Sensoren“ (ab 2.0.0b22): „Ziel selbst suchen“ ist an, und das Ausgleichs-Halten liest einen
-  anderen Ladestand als die Akku-Steuerung.
+- „Zwei verschiedene Ladestand-Sensoren“ (ab 2.0.0b22): Das Ausgleichs-Halten liest einen anderen Ladestand als die
+  Akku-Steuerung. Mit und ohne „Ziel selbst suchen“ ist die Folge verschieden, darum zwei Texte.
 
 „Ignorieren“ bleibt: Home Assistant vergisst es, sobald ein Hinweis gelöscht wird. Beim bloßen Neuladen der Integration
 (z. B. nach „Konfigurieren“) bleiben die Hinweise deshalb stehen; entfernt werden sie, wenn die Ursache weg ist oder die
@@ -123,6 +123,7 @@ class Hinweise:
             self._timer = None
         self.befund = b = pruefung.pruefen(self.hass)
         soll = pruefung.hinweise(b)
+        soc2 = b.ausgleich_sensor or b.ausgleich_sensor_fest
         _LOGGER.debug("Prüfung: Befund %s, gemeldet %s, zuvor gesehen %s", sorted(soll), sorted(self.aktiv), sorted(self._gesehen))
         for key in pruefung.HINWEISE:
             if key in soll and (key in self.aktiv or key in self._gesehen):
@@ -157,7 +158,7 @@ class Hinweise:
                                               "winter_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.winter_doppelt),
                                               # ab 2.0, Baustein 5
                                               "kalib_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.kalib_doppelt),
-                                              "ausgleich_soc": _link(b.ausgleich_sensor[:1]), "steuer_soc": _link(b.ausgleich_sensor[1:]),
+                                              "ausgleich_soc": _link(soc2[:1]), "steuer_soc": _link(soc2[1:]),
                                               "ausgleich_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.ausgleich_doppelt),
                                               "knoepfe_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.knoepfe_doppelt),
                                               "woche_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.woche_doppelt),

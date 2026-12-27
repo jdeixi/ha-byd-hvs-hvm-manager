@@ -1,16 +1,17 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) ohne Home Assistant – Baustein 4 (Z-035).
 
 Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
-``47cf212`` (Paket 1.76.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+``d9b92de`` (Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
 und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Liegt der Akku fast leer (Ladestand höchstens 5 %) und die tiefste Zelle dabei viele Stunden unter der Schwelle (3,00 V,
 6 Stunden), startet sie „Laden & Halten“: aus dem Netz auf das Ziel laden (10 %) und dort halten (24 Stunden). Danach
 steht das Ziel wieder wie vorher (außer jemand hat es inzwischen geändert), und die Zählung beginnt von vorn. Sie setzt
 aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist, ein Stromausfall erkannt ist, die
-Kalibrierhilfe eingreift oder der Vollladen-Wächter in dieser Zeit ohnehin laden will. Stufe während des Haltens
-umgestellt: beendet Laden & Halten über „Halten bis“. Wird nach dem Halten aus dem Netz geladen (etwa vom Vollladen) oder
-von Hand entladen, stellt sie das Ziel erst danach zurück. Schreibt nie selbst in den Wechselrichter.
+Kalibrierhilfe eingreift oder der Vollladen-Wächter in dieser Zeit ohnehin laden will. Räumt Laden & Halten gerade noch
+auf (gemerkte Reserve, Entladesperre), wartet sie. Stufe während des Haltens umgestellt: beendet Laden & Halten über
+„Halten bis“. Wird nach dem Halten aus dem Netz geladen (etwa vom Vollladen) oder von Hand entladen, stellt sie das Ziel
+erst danach zurück. Schreibt nie selbst in den Wechselrichter.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -95,6 +96,7 @@ class WinterRollen:
     kalib: str  # Merker „Kalibrierhilfe greift ein“
     reserve: str  # number „Notstromreserve“ (nur gelesen: startet nur, solange sie lesbar ist)
     werte: str | None = None  # Feineinstellungen der Karte (u, s, h, z, d)
+    sperre: str | None = None  # Merker „hält über Entladesperre“ von Laden & Halten
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
     voll_stufe: str | None = None  # Stufe „Vollladen“
@@ -178,8 +180,8 @@ class WinterSchonung:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_min, r.soc, r.stufe, r.merker, r.halten, r.bis, r.vorher, r.ziel, r.modus, r.kalib, r.reserve,
-               r.werte, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage, r.voll_werte, r.voll_aussetzen,
-               r.voll_merker]
+               r.werte, r.sperre, *r.backup, *r.netzstatus, r.voll_stufe, r.voll_zuletzt, r.voll_tage, r.voll_werte,
+               r.voll_aussetzen, r.voll_merker]
         return [e for e in ids if e]
 
     # ---- Schnappschuss beim Auslösen: oberste Variablen und Bedingung --------------------------------------------------
@@ -239,7 +241,8 @@ class WinterSchonung:
         hoch = bool((_zahl(soc) and soc > zahl(max_soc, 5) + 1) or (umin_ok and umin >= zahl(spannung, 3.0) + 0.02))
         lange = bool(m_a > 0 and jetzt - m_a >= zahl(stunden, 6) * 3600)
         bereit = bool(stufe in STUFEN and halten in ("on", "off") and w.gibt_es(r.merker) and st(r.merker) != "unavailable")
-        frei = bool((halten == "on" or zahl(st(r.vorher), 0) < 5) and ist_zahl(st(r.reserve))
+        # Laden & Halten hat seine Reserve zurückgestellt und seine Entladesperre gelöst (1.x 1.79.0, B-236)
+        frei = bool((halten == "on" or (zahl(st(r.vorher), 0) < 5 and st(r.sperre) != "on")) and ist_zahl(st(r.reserve))
                     and st(r.modus) not in ("unavailable", "unknown"))
         bis_ts = _nativ(jetzt + int(zahl(halten_h, 24) * 3600))
         ziel = _nativ(int(min([max([_rund0(zahl(ziel_in, 10)), 10]), 100])))

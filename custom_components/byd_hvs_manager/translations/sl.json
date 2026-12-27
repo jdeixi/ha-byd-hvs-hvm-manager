@@ -1178,6 +1178,10 @@
       "title": "Zadrževanje za izravnavo: dva različna senzorja stanja napolnjenosti",
       "description": "„Samodejno iskanje cilja“ je vklopljeno. Zadrževanje za izravnavo pa bere drugo stanje napolnjenosti ({ausgleich_soc}) kot upravljanje baterije ({steuer_soc}). Če kažeta različni vrednosti, je najdeni cilj lahko nad stanjem napolnjenosti, ki ga uporablja upravljanje baterije: baterija se takrat na kratko polni iz omrežja in prehod se prekine.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite **Zadrževanje za izravnavo** in izpraznite polje „Stanje napolnjenosti (%)“. Potem velja senzor iz upravljanja baterije.\n\nTo obvestilo izgine samo od sebe."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Zadrževanje za izravnavo: dva različna senzorja stanja napolnjenosti",
+      "description": "Zadrževanje za izravnavo bere drugo stanje napolnjenosti ({ausgleich_soc}) kot upravljanje baterije ({steuer_soc}). Če kažeta različni vrednosti, lahko zadostuje že 1 točka razlike: prehod takrat ne doseže okna ali se prekine.\n\n**Kaj storiti:** Nastavitve → Naprave in servisi → BYD HVS/HVM Manager → Nastavi → odprite **Zadrževanje za izravnavo** in izpraznite polje „Stanje napolnjenosti (%)“. Potem velja senzor iz upravljanja baterije.\n\nTo obvestilo izgine samo od sebe."
+    },
     "knoepfe_doppelt": {
       "title": "Stara avtomatizacija „Battery – buttons in notifications“ je še vklopljena",
       "description": "Gumbi v obvestilih integracije BYD HVS/HVM Manager so na „Aktivno“, vendar te avtomatizacije še izvajajo ukaze gumbov: {knoepfe_links}. Da gumb ne učinkuje dvakrat, BYD HVS/HVM Manager do takrat samo opazuje. Staro izklopite pod Nastavitve → Avtomatizacije in scene (izbrišete jo lahko pozneje). Integracija ne spremeni ničesar namesto vas; to obvestilo izgine samo od sebe."

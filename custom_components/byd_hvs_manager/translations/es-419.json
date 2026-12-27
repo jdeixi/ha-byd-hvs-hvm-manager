@@ -1178,6 +1178,10 @@
       "title": "Mantener para equilibrar: dos sensores de estado de carga distintos",
       "description": "«Buscar el objetivo automáticamente» está activado. Pero Mantener para equilibrar lee un estado de carga distinto ({ausgleich_soc}) del que usa el control de batería ({steuer_soc}). Si los dos muestran valores diferentes, el objetivo encontrado puede quedar por encima del estado de carga del control de batería: entonces la batería carga brevemente desde la red y la pasada se interrumpe.\n\n**Así se hace:** Configuración → Dispositivos y servicios → BYD HVS/HVM Manager → Configurar → abre **Mantener para equilibrar** y vacía el campo «Estado de carga (%)». Entonces se usa el sensor del control de batería.\n\nEste aviso desaparece por sí solo."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Mantener para equilibrar: dos sensores de estado de carga distintos",
+      "description": "Mantener para equilibrar lee un estado de carga distinto ({ausgleich_soc}) del que usa el control de batería ({steuer_soc}). Si los dos muestran valores diferentes, puede bastar 1 punto de diferencia: entonces la pasada no llega a la ventana o se interrumpe.\n\n**Así se hace:** Configuración → Dispositivos y servicios → BYD HVS/HVM Manager → Configurar → abre **Mantener para equilibrar** y vacía el campo «Estado de carga (%)». Entonces se usa el sensor del control de batería.\n\nEste aviso desaparece por sí solo."
+    },
     "knoepfe_doppelt": {
       "title": "La automatización antigua «Battery – buttons in notifications» sigue activa",
       "description": "Los botones en las notificaciones de BYD HVS/HVM Manager están en «Activo», pero estas automatizaciones siguen ejecutando los botones: {knoepfe_links}. Para que un botón no actúe dos veces, mientras tanto BYD HVS/HVM Manager solo observa. Desactiva la antigua en Configuración → Automatizaciones y escenas (más adelante puedes eliminarla). No se cambia nada automáticamente; este aviso desaparece por sí solo."

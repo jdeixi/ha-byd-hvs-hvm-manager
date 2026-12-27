@@ -1178,6 +1178,10 @@
       "title": "Balancing hold: two different state-of-charge sensors",
       "description": "“Find the target by itself” is on. But the balancing hold reads a different state of charge ({ausgleich_soc}) than battery control ({steuer_soc}). If the two show different values, the target it finds can lie above the state of charge of battery control: the battery then briefly charges from the grid and the run aborts.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open **Balancing hold** and clear the field “State of charge (%)”. Then the sensor from battery control applies.\n\nThis notice disappears by itself."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Balancing hold: two different state-of-charge sensors",
+      "description": "The balancing hold reads a different state of charge ({ausgleich_soc}) than battery control ({steuer_soc}). If the two show different values, a difference of just 1 point can be enough: the run then does not reach the window or aborts.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → open **Balancing hold** and clear the field “State of charge (%)”. Then the sensor from battery control applies.\n\nThis notice disappears by itself."
+    },
     "knoepfe_doppelt": {
       "title": "Old automation “Battery – buttons in notifications” is still running",
       "description": "The buttons in notifications of BYD HVS/HVM Manager are set to “Active”, but these automations still carry out the buttons: {knoepfe_links}. So that a button does not act twice, BYD HVS/HVM Manager only observes until then. Turn the old one off under Settings → Automations & scenes (you can delete it later). Nothing is changed for you; this notice disappears by itself."

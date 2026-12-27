@@ -1178,6 +1178,10 @@
       "title": "Utrzymanie do wyrównania: dwa różne czujniki stanu naładowania",
       "description": "„Automatyczne szukanie celu” jest włączone. Utrzymanie do wyrównania odczytuje jednak inny stan naładowania ({ausgleich_soc}) niż sterowanie baterią ({steuer_soc}). Jeśli oba pokazują różne wartości, znaleziony cel może leżeć powyżej stanu naładowania, z którego korzysta sterowanie baterią: bateria ładuje się wtedy na krótko z sieci, a przebieg się przerywa.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → otwórz **Utrzymanie do wyrównania** i wyczyść pole „Stan naładowania (%)”. Wtedy obowiązuje czujnik ze sterowania baterią.\n\nTen komunikat zniknie sam."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Utrzymanie do wyrównania: dwa różne czujniki stanu naładowania",
+      "description": "Utrzymanie do wyrównania odczytuje inny stan naładowania ({ausgleich_soc}) niż sterowanie baterią ({steuer_soc}). Jeśli oba pokazują różne wartości, może wystarczyć już 1 punkt różnicy: przebieg nie dochodzi wtedy do okna albo się przerywa.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → otwórz **Utrzymanie do wyrównania** i wyczyść pole „Stan naładowania (%)”. Wtedy obowiązuje czujnik ze sterowania baterią.\n\nTen komunikat zniknie sam."
+    },
     "knoepfe_doppelt": {
       "title": "Stara automatyzacja „Battery – buttons in notifications” nadal działa",
       "description": "Przyciski w powiadomieniach z BYD HVS/HVM Manager są ustawione na „Aktywny”, ale te automatyzacje nadal je obsługują: {knoepfe_links}. Aby przycisk nie działał podwójnie, BYD HVS/HVM Manager tylko obserwuje, dopóki te automatyzacje są włączone. Wyłącz starą automatyzację w Ustawienia → Automatyzacje oraz sceny (usunąć możesz ją później). Nic nie zostanie zmienione automatycznie; ten komunikat zniknie sam."

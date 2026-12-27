@@ -85,6 +85,9 @@ class OhneSteuerung(unittest.TestCase):
         welt = {"eingaben": {"check_time": "18:31:00", "announce_hours": 3}}
         self.assertEqual(S.anlaesse(lauf(ohne=False, **welt)), ["vorschau"])
         self.assertEqual(S.anlaesse(lauf(**welt)), [])
+        # auch nicht mit Vorbehalt (1.x B-194)
+        self.assertEqual(S.anlaesse(lauf(ohne=False, halten="on", **welt)), ["vorschau"])
+        self.assertEqual(S.anlaesse(lauf(halten="on", **welt)), [])
 
     def test_wartet_nicht_auf_laden_und_halten(self):
         # mit Steuerung wartet er auf das Ende (Sekunde 122 + 6 s), ohne erinnert er wie bisher zur Prüfzeit (Sekunde 120)

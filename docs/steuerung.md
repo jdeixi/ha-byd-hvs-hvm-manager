@@ -314,6 +314,8 @@ Gut zu wissen:
 - **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
   wieder da.
 - **„Entladen“ von Hand** danach entlädt bis zum Ziel des Haltens. Erst dann kommt das alte Ziel zurück.
+- **Alle 15 Minuten sieht 2.0 nach,** ob die Reserve stimmt, und holt eine verlorene Änderung nach. Stellst du die Reserve im
+  Halten selbst über das Ziel, geht sie darum zurück.
 - **„Jetzt beenden“ am Handy** und eine eigene Automation, die den Schalter ausschaltet, beenden auch ein laufendes
   Netzladen. Wählst du danach „Laden aus Netz“ neu, läuft dieses Laden weiter.
 
@@ -357,7 +359,7 @@ Startet Laden & Halten zu festen Zeiten, z. B. für günstigen Nachtstrom.
 
 Leistung und Höchstdauer kommen aus der Akku-Steuerung. Höchstens 8 Zeiten, je mindestens 30 Minuten. Der Zeitplan setzt
 aus, wenn der Akku-Modus nicht „Automatik“ ist, Laden & Halten schon läuft oder das Vollladen dran ist. Den Grund nennt
-die Karte.
+die Karte. Ließ sich eine Entladesperre vom letzten Laden & Halten noch nicht lösen, startet er, sobald das gelungen ist.
 
 Lohnt sich nur, wenn der Strom beim Laden mindestens etwa 15 % billiger ist. So viel geht beim Laden und Entladen
 verloren.
@@ -374,7 +376,8 @@ oft wochenlang nicht.
 - **Neuer Versuch:** Wird der Akku beim Laden nicht voll, versucht er es frühestens nach 3 Tagen wieder. Zeitplan,
   Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis rechnen das mit und setzen bis dahin nicht aus.
 - **Erinnern:** nur eine Meldung. **Aktiv:** lädt aus dem Netz auf 100 %, mit 1,5 kW.
-- 3 Stunden vorher kommt eine Ankündigung. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
+- 3 Stunden vorher kommt eine Ankündigung. Läuft dann noch Laden & Halten oder „Laden aus Netz“, steht dabei, dass es bis dahin
+  beendet sein muss. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
   Beim ersten Mal dabei sein.
 - Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
@@ -382,7 +385,8 @@ oft wochenlang nicht.
   Ladestand des Wechselrichters, trag im Dialog „Vollladen“ unter **Helfer und Sensoren** (aufklappen) bei **Ladestand des
   BMS (%)** den von byd_hvs ein: Der Wechselrichter zeigt die 100 % oft einige Sekunden früher. Fehlen dem BMS am Ende noch
   höchstens 5 %, wartet die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin
-  ist die vom Ende des Ladens. Startet Home Assistant in dieser Zeit neu, kommt die Meldung danach.
+  ist die vom Ende des Ladens. Startet Home Assistant in dieser Zeit neu, kommt die Meldung danach. Ist der Ladestand gar nicht
+  lesbar, wartet sie etwa eine halbe Stunde und sagt dann, dass nicht bekannt ist, ob der Akku voll wurde.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
 
 ## Sanftes Netzladen
@@ -469,7 +473,8 @@ Hast du eine Zelle, die schon unter 2,9 V fällt? Dann lass sie aus.
 ## Winter-Schonung
 
 Für den Winter mit wenig PV und einem schwachen Modul. Liegt der Akku fast leer (bis 5 %) und die tiefste Zelle 6
-Stunden lang unter 3,00 V, lädt sie über Laden & Halten auf 10 % und hält das 24 Stunden.
+Stunden lang unter 3,00 V, lädt sie über Laden & Halten auf 10 % und hält das 24 Stunden. Ist eine Entladesperre vom letzten
+Laden & Halten noch nicht gelöst, wartet sie darauf.
 
 **Noch an keiner Anlage gelaufen.** Ob langes Liegen fast leer der Zelle schadet und ob 10 % helfen, kann nur der
 Hersteller sagen. Läuft eine Reklamation, frag vorher dort.
@@ -516,6 +521,8 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
   Ladestand-Sensor benutzen wie die Akku-Steuerung. Ist das Feld „Ladestand (%)“ im Dialog leer oder steht dort derselbe
   Sensor, ist das so. Sind es zwei verschiedene, meldet 2.0 das unter **Einstellungen → Reparaturen**, sobald auch Laden &
   Halten in 2.0 an und die alte Automation dafür aus ist. Läuft die noch, sieh selbst nach: Auch sie muss denselben benutzen.
+  Das gilt auch ohne „Ziel selbst suchen“: Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster
+  oder bricht ab.
 - **Lädt der Akku zwischendurch** (Sonne), zählt der Abstand nicht. Danach sucht 2.0 erst weiter, wenn der Ladestand wieder
   so tief ist wie davor. Dass er lädt, sieht 2.0 an der Akku-Leistung aus dem Dialog „Laden & Halten“.
 - **Angehalten wird nur, wenn der angezeigte Ladestand gerade gefallen ist.** Bleibt die Anzeige stehen, hält die Suche nicht
@@ -618,6 +625,9 @@ Der Teil steht nur in der Karte und hat keinen Menüpunkt. Nicht umstellen, wäh
 Hält den Akku für den Einbau eines Moduls auf etwa 30 %, auch wenn die Sonne scheint. Einrichten: Menü **Laden &
 Halten** → Abschnitt **Ladesperre beim Halten** → Stufe **Aktiv**. Gestartet wird sie in der Akku-Karte unter [Modul
 nachrüsten](karten.md#modul-nachrüsten-oder-tauschen).
+
+Am Ende löst 2.0 die Sperre, auch eine, die du schon vorher von Hand gewählt hast. Ist der Wechselrichter gerade nicht
+lesbar, holt 2.0 das nach, sobald er wieder da ist, und versucht es alle 5 Minuten.
 
 **Fällt Home Assistant aus, bleibt das Laden gesperrt**, bis jemand den Steuermodus wieder auf `auto` stellt. Darum nur
 für die Tage bis zum Einbau benutzen.
@@ -758,7 +768,7 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
 | fronius_modbus: Anmeldung schlägt fehl, obwohl das Passwort stimmt | Firmware des Wechselrichters ansehen, siehe [Voraussetzungen](#voraussetzungen). Nach einem Update das Passwort der gewählten Rolle in der Fronius-Oberfläche neu setzen, Wechselrichter und Home Assistant neu starten, dann neu anmelden. Das Update allein reichte nicht bei jedem. |
 | „Die Entladesperre vom letzten Lauf ist noch nicht gelöst“ | Der Wechselrichter nahm „auto“ nicht an. 2.0 versucht es alle 5 Minuten wieder. Ist fronius_modbus erreichbar? Danach Laden & Halten noch einmal starten. |
-| „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. |
+| „Die Notstromreserve wurde nicht auf … % gesetzt“ | Über 95 % nimmt der Wechselrichter den Wert womöglich nicht an: „Höchste Notstromreserve“ auf 95 %. Sonst Benutzer und Passwort in fronius_modbus prüfen. Die Meldung sagt, ob der Akku gerade nicht oder nach einem gesenkten Ziel zu hoch gehalten wird. 2.0 versucht es alle 15 Minuten wieder. Steht dort „Danach das Ziel noch einmal ändern“, tut es das nicht: Ziel dann selbst noch einmal ändern. |
 | „Reserve hat nicht gehalten“, oder die Reserve sinkt alle 15 Minuten mit | Im Verlauf den Ladestand des Wechselrichters und die „Notstromreserve“ nebeneinander ansehen. **Ladestand unter der Reserve:** Der Wechselrichter hält sie nicht. Zuerst: Ist am Wechselrichter Notstrom (PV Point oder Full Backup) eingerichtet? Ohne hielt er sie an einer Anlage nicht, mit PV Point schon. Steht der Speicher-Steuermodus auf `auto`? Ändert eine Automation die Reserve? **Ladestand auf oder über der Reserve:** Menü → Reserve nachführen: Unter „Ladestand (%)“ steht ein Sensor, der tiefer liegt. Den des Wechselrichters eintragen. Bis das geklärt ist: Stufe „Aus“. |
 | Lade-Bremse oder Lade-Grenze greift nicht | Nur im Akku-Modus „Automatik“, nur beim Laden aus PV, nur mit beiden Stufen auf „Aktiv“. |
 | Lastspitzen: keine Balken | Menü → Lastspitzen muss an sein. Der erste Wert kommt nach einer vollen Viertelstunde. |

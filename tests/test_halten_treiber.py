@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 import importlib
 from itertools import count
@@ -205,6 +206,41 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
         await self.lauf(a)
         self.assertEqual((a.st[a.r.steuermodus].state, a.st[a.r.reserve].state, a.st[a.r.merker].state), ("auto", "90", "off"))
         self.assertNotIn("input_text.set_value", [d for d, _e, _c in a.dienste])
+
+    async def test_gleich_nach_einem_ende(self):
+        """1.x B-237: Der Start wartet hinter dem Ende, das die Reserve erst zurückstellt. „vorher“ und die Ladesperre zählen von da."""
+        for ladesperre, soll in ((None, ("block_discharging", "5", "on")), ("on", ("auto", "90", "off"))):
+            with self.subTest(ladesperre=ladesperre):
+                a = self.anlage("aktiv")
+                r = a.r
+                a._setzen(r.halten, "on", Context())  # noqa: SLF001
+                a._setzen(r.vorher, "5", Context())  # noqa: SLF001
+                if ladesperre:
+                    a.t._kern_setzen(H.LH.LadenHalten(replace(r, ladesperre="input_boolean.ladesperre"), a.t.kern.e))  # noqa: SLF001
+                    a._setzen("input_boolean.ladesperre", "off", Context())  # noqa: SLF001
+                dienst = a._dienst  # noqa: SLF001
+
+                async def schreiben(domain, name, daten, blocking=True, context=None, a=a, r=r, dienst=dienst, ladesperre=ladesperre):
+                    if domain == "number" and a.st[r.halten].state == "off":  # das Ende schreibt gerade die Reserve: wieder ein
+                        self.assertEqual((a.t.welt.laeuft(), a.st[r.vorher].state), (True, "5"))
+                        a.aendern(r.halten, "on", Context(user_id="ich"))
+                        if ladesperre:
+                            a.aendern("input_boolean.ladesperre", ladesperre, Context(user_id="ich"))
+                    await dienst(domain, name, daten, blocking, context)
+
+                fristen = []
+
+                async def warte(bedingung, frist, fristen=fristen):  # ohne echte Wartezeit
+                    fristen.append(frist)
+                    return bedingung()
+
+                a.hass.services.async_call, a.t._warte = schreiben, warte  # noqa: SLF001
+                sleep = asyncio.sleep
+                with mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+                    a.aendern(r.halten, "off", Context(user_id="ich"))
+                    await a.fertig()
+                self.assertEqual((a.st[r.steuermodus].state, a.st[r.reserve].state, a.st[r.merker].state), soll)
+                self.assertEqual((a.st[r.halten].state, 20 in fristen), ("on", not ladesperre))  # 20 s Abstand nur vor der Sperre
 
     def gedacht(self, a):
         return {k: s.zustand for k, s in a.verbund.schatten.items()}

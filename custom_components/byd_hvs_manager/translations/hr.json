@@ -1178,6 +1178,10 @@
       "title": "Zadržavanje za izjednačavanje: dva različita senzora stanja napunjenosti",
       "description": "„Automatsko traženje cilja” je uključeno. Zadržavanje za izjednačavanje ipak čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, pronađeni cilj može biti iznad stanja napunjenosti koje koristi upravljanje baterijom: baterija se tada nakratko puni iz mreže i prolaz se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za izjednačavanje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Zadržavanje za izjednačavanje: dva različita senzora stanja napunjenosti",
+      "description": "Zadržavanje za izjednačavanje čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, može biti dovoljan već 1 bod razlike: prolaz tada ne doseže prozor ili se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za izjednačavanje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
+    },
     "knoepfe_doppelt": {
       "title": "Stara automatizacija „Battery – buttons in notifications” još je uključena",
       "description": "U integraciji BYD HVS/HVM Manager gumbi u obavijestima postavljeni su na „Aktivno”, ali ove automatizacije još izvršavaju radnje tih gumba: {knoepfe_links}. Kako gumb ne bi djelovao dvaput, BYD HVS/HVM Manager dotad samo promatra. Staru isključite pod Postavke → Automatizacije i scene (izbrisati je možete kasnije). Integracija ništa ne mijenja umjesto vas; ova napomena nestaje sama od sebe."

@@ -85,6 +85,7 @@ LADE_GRENZE_HAENGT = "lade_grenze_haengt"  # … der Wechselrichter begrenzt (Me
 RESERVE_HAENGT = "reserve_haengt"  # ab 2.0, Baustein 4: Reserve verstellt (Merker „Aktiv“), niemand führt nach
 LASTSPITZEN_ZAEHLT_NICHT = "lastspitzen_zaehlt_nicht"  # ab 2.0, Baustein 4: Monatsspitzen da, aber niemand zählt
 AUSGLEICH_SENSOR = "ausgleich_sensor"  # ab 2.0.0b22: „Ziel selbst suchen“ liest einen anderen Ladestand als die Steuerung
+AUSGLEICH_SENSOR_FEST = "ausgleich_sensor_fest"  # ab 2.0.0b22: dasselbe ohne Suche (1.x B-226)
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
@@ -92,7 +93,7 @@ HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VER
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
             LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
             KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT, LADE_GRENZE_DOPPELT,
-            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR)
+            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR, AUSGLEICH_SENSOR_FEST)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -182,6 +183,7 @@ class Befund:
     # Laden & Halten (die beiden Entitäts-IDs): Liegt seiner höher, kann das gesuchte Ziel über dem der Steuerung liegen –
     # dann lädt sie kurz aus dem Netz, und der Durchgang bricht ab
     ausgleich_sensor: tuple[str, ...] = ()
+    ausgleich_sensor_fest: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -195,7 +197,8 @@ class Befund:
                 "reserve_doppelt": len(self.reserve_doppelt), "winter_doppelt": len(self.winter_doppelt),
                 "kalib_doppelt": len(self.kalib_doppelt), "ausgleich_doppelt": len(self.ausgleich_doppelt),
                 "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt),
-                "lade_grenze_doppelt": len(self.lade_grenze_doppelt), "ausgleich_sensor": bool(self.ausgleich_sensor)}
+                "lade_grenze_doppelt": len(self.lade_grenze_doppelt), "ausgleich_sensor": bool(self.ausgleich_sensor),
+                "ausgleich_sensor_fest": bool(self.ausgleich_sensor_fest)}
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -655,10 +658,12 @@ def ausgleich_haengt(hass: HomeAssistant) -> bool:
 
 
 @callback
-def ausgleich_sensor(hass: HomeAssistant) -> tuple[str, ...]:
+def ausgleich_sensor(hass: HomeAssistant, mit_suche: bool = True) -> tuple[str, ...]:
     """(Ladestand des Ausgleichs-Haltens, Ladestand der Steuerung), wenn sie verschieden sind und „Ziel selbst suchen“ an ist
     (der Feinwert ``a`` der Karte geht vor die Option, wie im Kern); sonst (). Nur wenn 2.0 beide Funktionen führt: Hält noch
-    die alte Automation (oder ist das nicht prüfbar), zählt deren Ladestand, und der Rat „Feld leeren“ könnte falsch sein."""
+    die alte Automation (oder ist das nicht prüfbar), zählt deren Ladestand, und der Rat „Feld leeren“ könnte falsch sein.
+    ``mit_suche=False``: ebenso, wenn die Suche aus ist – dann genügt schon etwa 1 Punkt Unterschied, und der Durchgang kommt
+    nicht ins Fenster oder bricht ab (1.x B-226, dort am Modell gerechnet)."""
     eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
     if eigen is None or any(eigen.options.get(k) in (None, STUFE_AUS) for k in (CONF_AUSGLEICH_STUFE, CONF_HALTEN_STUFE)):
         return ()
@@ -673,7 +678,7 @@ def ausgleich_sensor(hass: HomeAssistant) -> tuple[str, ...]:
     suche = True if a in [1, "1", "true", "on"] else False if a in [0, "0", "false", "off"] else o.get(AUSGLEICH_SUCHE) is True
     steuerung = str(o.get("st_soc") or STEUER_ROLLEN["st_soc"][1]).strip()
     eigener = str(o.get("ag_soc") or steuerung).strip()
-    return (eigener, steuerung) if suche and eigener != steuerung else ()
+    return (eigener, steuerung) if suche is mit_suche and eigener != steuerung else ()
 
 
 @callback
@@ -720,6 +725,7 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "ausgleich_doppelt": ausgleich_doppelt(hass),
               "ausgleich_haengt": ausgleich_haengt(hass),
               "ausgleich_sensor": ausgleich_sensor(hass),
+              "ausgleich_sensor_fest": ausgleich_sensor(hass, mit_suche=False),
               "knoepfe_doppelt": knoepfe_doppelt(hass),
               "woche_doppelt": woche_doppelt(hass)}
     if not eintraege:
@@ -785,6 +791,7 @@ def hinweise(b: Befund) -> set[str]:
                | ({AUSGLEICH_DOPPELT} if b.ausgleich_doppelt else set())
                | ({AUSGLEICH_HAENGT} if b.ausgleich_haengt else set())
                | ({AUSGLEICH_SENSOR} if b.ausgleich_sensor else set())
+               | ({AUSGLEICH_SENSOR_FEST} if b.ausgleich_sensor_fest else set())
                | ({KNOEPFE_DOPPELT} if b.knoepfe_doppelt else set())
                | ({WOCHE_DOPPELT} if b.woche_doppelt else set()))
     if not b.byd:

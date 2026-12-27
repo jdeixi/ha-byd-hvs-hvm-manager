@@ -1178,6 +1178,10 @@
       "title": "Manter para equilibrar: dois sensores de estado de carga diferentes",
       "description": "«Procurar o alvo automaticamente» está ligado. Mas «Manter para equilibrar» lê um estado de carga diferente ({ausgleich_soc}) do da gestão da bateria ({steuer_soc}). Se os dois mostrarem valores diferentes, o alvo encontrado pode ficar acima do estado de carga da gestão da bateria: a bateria carrega então brevemente da rede e a passagem é interrompida.\n\n**Como resolver:** Configuração → Dispositivos & serviços → BYD HVS/HVM Manager → Configurar → abrir **Manter para equilibrar** e esvaziar o campo «Estado de carga (%)». Passa então a valer o sensor da gestão da bateria.\n\nEste aviso desaparece sozinho."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Manter para equilibrar: dois sensores de estado de carga diferentes",
+      "description": "«Manter para equilibrar» lê um estado de carga diferente ({ausgleich_soc}) do da gestão da bateria ({steuer_soc}). Se os dois mostrarem valores diferentes, pode bastar 1 ponto de diferença: a passagem não chega então à janela ou é interrompida.\n\n**Como resolver:** Configuração → Dispositivos & serviços → BYD HVS/HVM Manager → Configurar → abrir **Manter para equilibrar** e esvaziar o campo «Estado de carga (%)». Passa então a valer o sensor da gestão da bateria.\n\nEste aviso desaparece sozinho."
+    },
     "knoepfe_doppelt": {
       "title": "Automação antiga «Battery – buttons in notifications» ainda ligada",
       "description": "Os botões nas notificações do BYD HVS/HVM Manager estão em «Ativo», mas estas automações ainda executam os botões: {knoepfe_links}. Enquanto estiverem ligadas, o BYD HVS/HVM Manager apenas observa, para que um botão não atue em duplicado. Desligue as antigas em Configuração → Automatizações & cenários (pode eliminá-las mais tarde). Nada é alterado automaticamente; este aviso desaparece sozinho."

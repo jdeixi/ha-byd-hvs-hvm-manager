@@ -5,10 +5,12 @@
   python3 dev/s1/ladesperre_s1.py pruefen [-v]
       fährt dieselben Szenarien mit ladesperre_kern.py und vergleicht jede Spur mit der eingefrorenen
 
-1.x hat für die Ladesperre keinen Ablauf-Test. Die Szenarien hier decken jeden Zweig des Blueprints ab (sperren, erneut
-sperren, lösen bei Ende, lösen bei Schalter aus / anderem Modus, „lädt trotz Sperre“), dazu Fehler am Wechselrichter,
-Neustart, liegengebliebene Schalter, eine volle Schlange, das Ende, während geladen oder entladen wird (ab 34), und die
-Akku-Leistung in kW (ab 52; ``einheit``, ohne Angabe hat der Sensor keine).
+1.x hat für die Ladesperre erst ab 1.79.0 einen Ablauf-Test (``dev/akku-steuerung/test_ladesperre.py``). Die Szenarien hier
+decken jeden Zweig des Blueprints ab (sperren, erneut sperren, lösen bei Ende, lösen bei Schalter aus / anderem Modus, „lädt
+trotz Sperre“), dazu Fehler am Wechselrichter, Neustart, liegengebliebene Schalter, eine volle Schlange, das Ende, während
+geladen oder entladen wird (ab 34), die Akku-Leistung in kW (ab 52; ``einheit``, ohne Angabe hat der Sensor keine) und „keine
+Sperre ohne Merker“ (1.x B-215, ab 58): abgebrochene Läufe, verspätete Befehle, ein nicht lesbarer Steuermodus und ein neuer
+Start, während das Ende noch löst.
 """
 from __future__ import annotations
 
@@ -34,7 +36,11 @@ LH = (None, "lh")  # von einer Automation (Laden & Halten) geschaltet
 
 
 class Welt(B.Welt):
-    """Helfer von 1.x, Speicher-Steuermodus (1 s bis er steht), vereinfachte Akku-Steuerung (Akku-Modus → Steuermodus)."""
+    """Helfer von 1.x, Speicher-Steuermodus (1 s bis er steht), vereinfachte Akku-Steuerung (Akku-Modus → Steuermodus).
+
+    Zeiträume, in denen ein Befehl an den Wechselrichter anders läuft: ``modbus_verloren`` (Fehler), ``haengt`` (kein Fehler, kommt
+    nie an), ``spaet`` (kommt erst am Ende des Zeitraums an). ``auto_aus``: Nur diese Automation läuft nicht („Automationen neu
+    laden“): laufende und wartende Läufe weg, danach kein „start“."""
 
     def anfang(self):
         k = self.kw
@@ -47,18 +53,35 @@ class Welt(B.Welt):
             self.attrs[POWER] = {"unit_of_measurement": k["einheit"]}
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self.haengt = [(B.zeit(a), B.zeit(b)) for a, b in k.get("haengt", ())]
+        self.spaet = [(B.zeit(a), B.zeit(b)) for a, b in k.get("spaet", ())]
+        self.auto_aus = [(B.zeit(a), B.zeit(b)) for a, b in k.get("auto_aus", ())]
 
     def eingaben_vorgabe(self):
         return {"storage_mode_entity": STM}
 
+    def _ruht(self):
+        return any(a <= self.now < b for a, b in self.auto_aus)
+
+    def neu(self, items):
+        if not self._ruht():
+            super().neu(items)
+
+    def _befehl(self, option, wer):
+        """Ein Befehl an den Wechselrichter: wirkt nach 1 s, in ``spaet`` erst am Ende des Zeitraums."""
+        an = max([self.now + timedelta(seconds=1)] + [b for a, b in self.spaet if a <= self.now < b])
+        self.pending.append((an, option, wer))
+
     def physik(self):
+        if self._ruht():
+            self.queue, self.cur = [], None
+            self.aus.ha_aus()
         for p in [p for p in self.pending if p[0] <= self.now]:
             self.pending.remove(p)
             self.set(STM, p[1], None, parent=p[2])
 
     def nach_zustand(self, e, old, new, user, parent):
         if e == MODUS and new in SOLL:  # Akku-Steuerung (vereinfacht): nach 1 s den Steuermodus setzen
-            self.pending.append((self.now + timedelta(seconds=1), SOLL[new], "steuerung"))
+            self._befehl(SOLL[new], "steuerung")
 
     def _dienst(self, a, ent, data):
         if a == "select.select_option":
@@ -69,7 +92,7 @@ class Welt(B.Welt):
                 raise TimeoutError("Modbus: keine Antwort")
             if any(x <= self.now < y for x, y in self.haengt):
                 return
-            self.pending.append((self.now + timedelta(seconds=1), data["option"], "ls"))
+            self._befehl(data["option"], "ls")
         elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
             self.set(ent, "on" if a.endswith("on") else "off", None, parent="ls")
         elif a == "input_number.set_value":
@@ -94,6 +117,16 @@ def anlaesse(s):
 def gesperrt(s):
     """Sekunden, in denen „Laden sperren“ geschrieben wurde."""
     return [x[0] for x in s.spur if x[1] == "dienst" and x[4].get("option") == BLOCK]
+
+
+def befehle(s):
+    """(Sekunde, Option) – alles, was an den Steuermodus ging."""
+    return [(x[0], x[4]["option"]) for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]
+
+
+def merker(s):
+    """(Sekunde, on/off) – jedes Schalten des Merkers."""
+    return [(x[0], x[2].rsplit("_", 1)[1]) for x in s.spur if x[1] == "dienst" and x[3] == MARKER]
 
 
 def log_mit(s, teil):
@@ -214,7 +247,9 @@ def szenarien():
         ereignisse=[(120, FLAG, "off", U)])
 
     def c21(s):
-        return (bool(s.verworfen) and s.st[MARKER] == "off"), f"verworfen {len(s.verworfen)}"
+        m = [x for _, x in merker(s)]  # an vor jedem Versuch, danach wieder aus; am Ende läuft gerade einer (1.79.0)
+        return (bool(s.verworfen) and len(m) > 2 and m == ["on", "off"] * (len(m) // 2) + ["on"]), \
+            f"verworfen {len(s.verworfen)}, Merker {merker(s)}"
     add("21 volle Schlange", 4, c21, haengt=[(0, 9999)],
         ereignisse=[(10, FLAG, "on", U), (12, HOLD, "on", U)]
         + [(40 + i, STM, ("pv_charge_limit", "auto")[i % 2], (None, "fronius")) for i in range(14)])
@@ -231,8 +266,7 @@ def szenarien():
     add("23 Karte merkt das Ziel kurz vor dem Takt", 11, c23, sperre="on", ereignisse=[(250, ZV, "40.0", U)])
 
     def c24(s):
-        return (anlaesse(s) == ["ende"] and not [x for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]), \
-            f"Meldungen {anlaesse(s)}"
+        return (anlaesse(s) == ["ende"] and befehle(s) == [(75, "auto")]), f"Meldungen {anlaesse(s)}, Befehle {befehle(s)}"  # 1.79.0
     add("24 Ende, Steuermodus steht schon auf auto", 3, c24, halten="on", sperre="on", merker="on", wr="auto",
         ereignisse=[(60, HOLD, "off", U)])
 
@@ -318,14 +352,17 @@ def szenarien():
                 and s.st[ZV] == "0.0"), f"Ziel bei {ziel_auf(s)}, Meldungen {anlaesse(s)}, Logbuch {s.logbuch}"
     add("40 „Entladen“ schon vor dem Ende: keine Meldung, Ziel danach", 20, c40, **ENDE,
         ereignisse=[(60, MODUS, "Entladen", U), (200, HOLD, "off", U), (900, MODUS, "Automatik", None)])
-    # der Modus wechselt, während die Sperre gelöst wird: Es zählt der Modus danach
-    add("41 Laden beginnt, während das Lösen noch dauert", 20, c_spaeter(1015, los=231), **ENDE, haengt=[(200, 9999)],
+    # der Modus wechselt, während die Sperre gelöst wird: Seit 1.79.0 zählt der Modus davor (Schalter und Ziel kommen zuerst)
+    def c41(s):
+        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [215] and not nachgeholt(s) and s.st[ZV] == "0.0" and merker(s) == [(231, "off")]
+                and ("wieder 80 %" in s.notes[0][2] or "back to 80 %" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
+    add("41 Laden beginnt, während das Lösen noch dauert", 20, c41, **ENDE, haengt=[(200, 9999)],
         ereignisse=[(200, HOLD, "off", LH), (230, MODUS, "Laden aus Netz", (None, "vl")), (1000, MODUS, "Automatik", (None, "vl"))])
 
     def c42(s):
-        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [232] and not nachgeholt(s) and s.st[ZV] == "0.0"
-                and ("wieder 80 %" in s.notes[0][2] or "back to 80 %" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
-    add("42 Laden endet, während das Lösen noch dauert: Ziel gleich zurück", 10, c42, **ENDE, haengt=[(200, 9999)],
+        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [277] and len(nachgeholt(s)) == 1 and s.st[ZV] == "0.0" and merker(s) == [(232, "off")]
+                and ("danach wieder auf 80 %" in s.notes[0][2] or "at 80 % afterwards" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
+    add("42 Laden endet, während das Lösen noch dauert: Ziel, sobald es eine Minute ruhig ist", 10, c42, **ENDE, haengt=[(200, 9999)],
         ereignisse=[(200, HOLD, "off", LH), (203, MODUS, "Laden aus Netz", (None, "vl")), (210, STM, BLOCK, (None, "fronius")),
                     (231, MODUS, "Automatik", (None, "vl"))])
 
@@ -362,7 +399,7 @@ def szenarien():
     add("50 altes Ziel genau 10", 6, c50, vorher=10)
 
     def c51(s):
-        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [91] and not nachgeholt(s)), f"Ziel bei {ziel_auf(s)}, Logbuch {s.logbuch}"
+        return (anlaesse(s) == ["ende"] and ziel_auf(s) == [90] and not nachgeholt(s)), f"Ziel bei {ziel_auf(s)}, Logbuch {s.logbuch}"
     add("51 erst Ladesperre aus, gleich danach Halten aus: Ziel mit der Meldung zurück, kein Nachholen", 3, c51, **ENDE,
         ereignisse=[(60, FLAG, "off", U), (62, HOLD, "off", U)])
 
@@ -376,6 +413,161 @@ def szenarien():
     add("55 Akku-Leistung in MW", 10, c_laedt("-0.0005 MW"), **GESPERRT, einheit="MW", ereignisse=[(60, POWER, "-0.0005", None)])
     add("56 Akku-Leistung mit Einheit W", 10, c_laedt("-500.0 W"), **GESPERRT, einheit="W", ereignisse=[(60, POWER, "-500.0", None)])
     add("57 Akku-Leistung ohne Einheit gilt als W", 10, c_laedt("-500.0 W"), **GESPERRT, ereignisse=[(60, POWER, "-500.0", None)])
+
+    # ---- Keine Sperre ohne Merker (1.x B-215, 1.79.0) ----
+    START = [(8, ZV, "80.0", U), (10, FLAG, "on", U), (12, HOLD, "on", U)]  # wie die Karte; gesperrt wird bei 25
+    WR = (None, "fronius")
+
+    def erwarte(meldungen, wr=None, mk=None, ende="frei", worte=((), ()), logs=None, ziel="80.0"):
+        """``wr``: alle Befehle an den Steuermodus, ``mk``: jedes Schalten des Merkers; ``worte``: Teile der ersten Meldung (de, en);
+        ``ende``: „frei“ (alles aufgeräumt, Ziel zurück), „gesperrt“ (mit Merker) oder None."""
+        def c(s):
+            zust = [s.st[x] for x in (STM, MARKER, FLAG, ZIEL, ZV)]
+            ok = {"frei": zust == ["auto", "off", "off", ziel, "0.0"], "gesperrt": zust[:3] == [BLOCK, "on", "on"], None: True}[ende]
+            erste = s.notes[0][2] if s.notes else ""
+            return (ok and anlaesse(s) == meldungen and (wr is None or befehle(s) == wr) and (mk is None or merker(s) == mk)
+                    and any(all(x in erste for x in w) for w in worte) and (logs is None or len(s.logbuch) == logs)), \
+                f"Ende {zust}, Befehle {befehle(s)}, Merker {merker(s)}, Meldungen {s.notes}, Logbuch {s.logbuch}"
+        return c
+    UNKLAR = (("vielleicht noch gesperrt",), ("may still be blocked",))
+
+    # der Lauf bricht gleich nach dem Sperren ab
+    add("58 Neustart gleich nach dem Sperren, Ende während HA aus: der Start löst", 17,
+        erwarte(["ende"], [(25, BLOCK), (900, "auto")], [(25, "on"), (901, "off")]), ha_aus=[(26, 900)], ereignisse=START + [(500, HOLD, "off", U)])
+    add("59 Neustart gleich nach dem Sperren, Halten läuft weiter", 14,
+        erwarte(["ende"], [(25, BLOCK), (715, "auto")], [(25, "on"), (716, "off")]), ha_aus=[(26, 60)], ereignisse=START + [(700, HOLD, "off", U)])
+    add("60 Automationen neu geladen gleich nach dem Sperren, Ende noch vor dem nächsten Takt", 6,
+        erwarte(["ende"], [(25, BLOCK), (135, "auto")], [(25, "on"), (136, "off")]), auto_aus=[(26, 27)], ereignisse=START + [(120, HOLD, "off", U)])
+
+    # der Befehl kommt an, als kein Lauf mehr auf ihn wartet
+    add("61 Befehl kommt verspätet an: Merker nachgesetzt, am Ende gelöst", 17,
+        erwarte(["fehler", "fehler", "sperre", "ende"], [(25, BLOCK), (100, BLOCK), (300, BLOCK), (915, "auto")],
+                [(25, "on"), (85, "off"), (100, "on"), (160, "off"), (300, "on"), (360, "off"), (400, "on"), (916, "off")]),
+        spaet=[(20, 400)], ereignisse=START + [(900, HOLD, "off", U)])
+    add("62 Befehl kommt erst nach dem Ende an: „auto“ hinterher", 12,
+        erwarte(["fehler", "fehler"], [(25, BLOCK), (100, BLOCK), (215, "auto")]), spaet=[(20, 400)], ereignisse=START + [(200, HOLD, "off", U)])
+    add("63 Ende, während der Lauf noch auf die Sperre wartet, Befehl kommt danach an", 12,
+        erwarte(["fehler"], [(25, BLOCK), (100, "auto")], [(25, "on"), (85, "off")]), spaet=[(20, 400)], ereignisse=START + [(40, HOLD, "off", U)])
+    add("64 Ladesperre aus, bevor der Befehl ankommt: „auto“ hinterher", 12,
+        lambda s: (befehle(s) == [(25, BLOCK), (100, BLOCK), (215, "auto")] and s.st[STM] == "auto" and s.st[MARKER] == "off" and s.st[HOLD] == "on"
+                   and not s.logbuch, f"Befehle {befehle(s)}, Steuermodus {s.st[STM]}, Logbuch {s.logbuch}"),
+        spaet=[(20, 400)], ereignisse=START + [(200, FLAG, "off", U)])
+    c_nichts = lambda s: (not s.spur, f"Spur {s.spur[:3]}")  # noqa: E731
+    add("65 Ladesperre aus, nicht gesperrt, Akku-Modus „Entladen“: kein „auto“", 4, c_nichts, halten="on", sperre="on", modus="Entladen",
+        ereignisse=[(60, FLAG, "off", U)])
+    add("66 Ladesperre aus, nicht gesperrt, Steuermodus steht auf etwas anderem: kein „auto“", 4, c_nichts, halten="on", sperre="on",
+        wr="pv_charge_limit", ereignisse=[(60, FLAG, "off", U)])
+    add("67 Ladesperre aus, Merker an, Steuermodus steht schon auf auto: nur der Merker geht aus", 6,
+        lambda s: (not befehle(s) and merker(s) == [(75, "off")] and len(s.logbuch) == 1 and not s.notes, f"Spur {s.spur}"),
+        **dict(GESPERRT, wr="auto"), ereignisse=[(60, FLAG, "off", U)])
+
+    # die Sperre steht schon ohne Merker da
+    add("68 „Laden sperren“ stand schon vor dem Start: übernommen, am Ende gelöst", 12,
+        erwarte(["sperre", "ende"], [(615, "auto")], [(25, "on"), (616, "off")], logs=0), wr=BLOCK, ereignisse=START + [(600, HOLD, "off", U)])
+    add("69 Sperre ohne Merker im Halten: der Takt setzt ihn nach", 11, erwarte(["sperre"], [], [(300, "on")], "gesperrt", logs=0),
+        halten="on", sperre="on", wr=BLOCK)
+
+    # Steuermodus beim Sperren nicht lesbar: Der Merker bleibt an
+    add("70 beim Sperren nicht lesbar, dann gesperrt: eigene Meldung, danach nur das Logbuch", 7,
+        erwarte(["fehler"], [(25, BLOCK), (200, BLOCK)], [(25, "on")], "gesperrt", (("gerade nicht lesbar", "sobald er wieder da ist"),
+                ("cannot be read right now", "as soon as it is back")), 1),
+        modbus_verloren=[(0, 30)], ereignisse=START + [(40, STM, "unavailable", WR), (200, STM, "auto", WR)])
+    add("71 im Takt beim Sperren nicht lesbar: keine Meldung, Merker bleibt", 10,
+        erwarte([], [(300, BLOCK), (500, BLOCK)], [(300, "on")], "gesperrt", logs=1), halten="on", sperre="on", haengt=[(290, 330)],
+        ereignisse=[(320, STM, "unknown", WR), (500, STM, "auto", WR)])
+    add("72 beim Sperren leerer Steuermodus: gilt als lesbar, Merker wieder aus", 4,
+        erwarte(["fehler"], [(25, BLOCK)], [(25, "on"), (85, "off")], None, (("ließ sich nicht",), ("could not be set",))),
+        modbus_verloren=[(0, 30)], ereignisse=START + [(40, STM, "", WR)])
+
+    # Steuermodus am Ende nicht lesbar: nicht gelöst, aber Schalter und Ziel sind schon zurück
+    def zuerst(c, sek=75):
+        """dazu: Schalter aus und Ziel zurück bei ``sek``, vor jedem Befehl"""
+        def d(s):
+            ok, msg = c(s)
+            aus = [x[0] for x in s.spur if x[1] == "dienst" and x[3] == FLAG]
+            return ok and aus == [sek] and ziel_auf(s) == [sek] and s.spur[0][3] == FLAG, f"Schalter aus {aus}, Ziel {ziel_auf(s)}, {msg}"
+        return d
+    add("73 am Ende kurz nicht lesbar, dann noch gesperrt", 6, zuerst(erwarte(["ende"], [(100, "auto")], [(101, "off")])), **ENDE,
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "unavailable", WR), (100, STM, BLOCK, WR)])
+    add("74 am Ende kurz nicht lesbar, dann auf auto", 6, zuerst(erwarte(["ende"], [(100, "auto")], [(100, "off")])), **ENDE,
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "unknown", WR), (100, STM, "auto", WR)])
+    add("75 am Ende lange nicht lesbar: eine Meldung, gelöst, sobald er wieder da ist", 9,
+        zuerst(erwarte(["fehler", "ende"], [(400, "auto")], [(401, "off")], worte=UNKLAR)), **ENDE,
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "unavailable", WR), (400, STM, BLOCK, WR)])
+    add("76 Lösen kommt nicht an, dann nicht lesbar: nicht gelöst", 9,
+        zuerst(erwarte(["fehler", "ende"], [(75, "auto"), (400, "auto")], [(400, "off")], worte=UNKLAR)), **ENDE, haengt=[(70, 80)],
+        ereignisse=[(60, HOLD, "off", U), (90, STM, "unknown", WR), (400, STM, "auto", WR)])
+    add("77 beim Lösen kurz nicht lesbar: wartet auf „auto“", 6, zuerst(erwarte(["ende"], [(75, "auto")], [(100, "off")])), **ENDE,
+        spaet=[(70, 100)], ereignisse=[(60, HOLD, "off", U), (80, STM, "unavailable", WR)])
+    add("78 am Ende leerer Steuermodus: wartet nicht", 4, erwarte(["ende"], [], [(75, "off")], None), **ENDE,
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "none", WR)])
+    add("79 der Start kann nicht lösen: Meldung, danach still bis zum Ende", 12,
+        erwarte(["fehler", "ende"], [(480, "auto"), (555, "auto"), (615, "auto")], [(616, "off")], worte=(("lädt NICHT",), ("is NOT charging",))),
+        **ENDE, ha_aus=[(100, 480)], haengt=[(470, 590)], ereignisse=[(200, HOLD, "off", U)])
+
+    # neu gestartet, während das Ende noch löst: Schalter und Ziel gehören dem neuen Lauf
+    NEU = [(90, FLAG, "on", U), (90, ZIEL, "30.0", U), (90, ZV, "80.0", U), (94, HOLD, "on", U)]
+
+    def c_neu(meldungen, wr):
+        def c(s):
+            return (erwarte(meldungen, wr, None, "gesperrt")(s)[0] and s.st[HOLD] == "on" and s.st[ZIEL] == "30.0" and s.st[ZV] == "80.0"
+                    and ziel_auf(s) == [75]), erwarte([])(s)[1]
+        return c
+    add("80 neu gestartet, während am Ende nicht lesbar", 8, c_neu(["sperre"], [(110, "auto"), (111, BLOCK)]), **ENDE,
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "unavailable", WR), (110, STM, BLOCK, WR)] + NEU)
+    add("81 neu gestartet, während das Lösen hängt", 8, c_neu(["sperre"], [(75, "auto"), (135, BLOCK)]), **ENDE, spaet=[(70, 120)],
+        ereignisse=[(60, HOLD, "off", U)] + NEU)
+    add("82 neu gestartet, das Lösen kam nicht an: keine Meldung, die Sperre gilt weiter", 8, c_neu([], [(75, "auto")]), **ENDE,
+        haengt=[(70, 130)], ereignisse=[(60, HOLD, "off", U)] + NEU)
+
+    # „auto“ am Ende nur hinterher, wenn der Steuermodus schon darauf steht und der Akku-Modus „Automatik“ ist
+    c_schalter = lambda s: ([x[2:4] for x in s.spur] == [("input_boolean.turn_off", FLAG)], f"Spur {s.spur}")  # noqa: E731
+    add("83 liegengebliebener Schalter, Akku-Modus „Entladen“: kein „auto“", 6, c_schalter, sperre="on", modus="Entladen")
+    add("84 liegengebliebener Schalter, Steuermodus steht auf etwas anderem: kein „auto“", 6, c_schalter, sperre="on", wr="pv_charge_limit")
+    add("85 Ende mit Merker, Steuermodus steht auf etwas anderem: kein „auto“", 4, erwarte(["ende"], [], [(75, "off")], None),
+        **dict(ENDE, wr="pv_charge_limit"), ereignisse=[(60, HOLD, "off", U)])
+
+    # Takt mitten in einem anderen Lauf
+    add("86 Takt mitten im ersten Sperren", 10,
+        erwarte(["fehler", "sperre"], [(300, BLOCK), (375, BLOCK)], [(300, "on"), (360, "off"), (375, "on")], "gesperrt"),
+        haengt=[(290, 350)], ereignisse=[(285, FLAG, "on", U), (287, HOLD, "on", U)])
+    add("87 Takt mitten im Lösen", 10, zuerst(erwarte(["fehler", "ende"], [(265, "auto"), (340, "auto")], [(341, "off")]), 265), **ENDE,
+        haengt=[(260, 330)], ereignisse=[(250, HOLD, "off", U)])
+
+    # Ladesperre im Halten aus, Steuermodus nicht lesbar
+    def c_aus(sek, wr):
+        return lambda s: (merker(s) == [(sek, "off")] and befehle(s) == wr and len(s.logbuch) == 1 and not s.notes and s.st[STM] == "auto",
+                          f"Befehle {befehle(s)}, Merker {merker(s)}, Logbuch {s.logbuch}")
+    add("88 Ladesperre aus, nach dem Befehl nicht lesbar: nicht gelöst", 9, c_aus(401, [(75, "auto"), (400, "auto")]), **GESPERRT,
+        haengt=[(70, 80)], ereignisse=[(60, FLAG, "off", U), (90, STM, "unavailable", WR), (400, STM, BLOCK, WR)])
+    add("89 Ladesperre aus, beim Lösen kurz nicht lesbar: wartet auf „auto“", 6, c_aus(100, [(75, "auto")]), **GESPERRT, spaet=[(70, 100)],
+        ereignisse=[(60, FLAG, "off", U), (80, STM, "unknown", WR)])
+
+    # Lücke in 1.x (gemeldet, nicht behoben): Kommt der Befehl in den 15 s zwischen dem Ausschalten und dem Lauf dazu an, ist der
+    # Merker schon aus und der Steuermodus nicht mehr „auto“ – die Sperre bleibt stehen
+    def c_bleibt(s):
+        return s.st[STM] == BLOCK and s.st[MARKER] == "off" and s.st[HOLD] == "off", f"Steuermodus {s.st[STM]}, Merker {merker(s)}"
+    add("90 Befehl kommt gleich nach dem Ende an: Die Sperre bleibt stehen (wie 1.x)", 12, c_bleibt, spaet=[(20, 205)],
+        ereignisse=START + [(200, HOLD, "off", U)])
+    add("91 Befehl kommt gleich nach „Ladesperre aus“ an: Die Sperre bleibt stehen (wie 1.x)", 17, c_bleibt, spaet=[(20, 205)],
+        ereignisse=START + [(200, FLAG, "off", U), (700, HOLD, "off", U)])
+
+    # Randfälle: wann gelesen und worauf gewartet wird
+    add("92 Ladesperre aus, leerer Steuermodus: nichts", 4, c_nichts, **dict(GESPERRT, wr="none"), ereignisse=[(60, FLAG, "off", U)])
+    add("93 liegengebliebener Schalter, Steuermodus nicht lesbar: wartet nicht, kein „auto“ danach", 8, c_schalter, sperre="on", wr="unavailable",
+        ereignisse=[(320, STM, "auto", WR)])
+    add("94 am Ende kurz nicht lesbar, dabei von Hand „Entladen“: kein „auto“ hinterher", 6,
+        zuerst(erwarte(["ende"], [], [(100, "off")], None, (("darf wieder laden",), ("may charge again",)))), **ENDE, spaet=[(95, 130)],
+        ereignisse=[(60, HOLD, "off", U), (65, STM, "unavailable", WR), (99, MODUS, "Entladen", U), (100, STM, "auto", WR)])
+    add("95 Ladesperre aus, an und wieder aus, während das Lösen hängt: Der erste Lauf löst", 6,
+        c_aus(110, [(75, "auto"), (125, "auto"), (140, "auto")]), **GESPERRT, spaet=[(70, 110)],
+        ereignisse=[(60, FLAG, "off", U), (80, STM, "unknown", WR), (82, FLAG, "on", U), (84, FLAG, "off", U)])
+    add("96 „auto“ am Ende hinterher scheitert: der Lauf geht weiter", 4,
+        lambda s: (len(s.fehlversuche) == 1 and erwarte(["ende"], [(75, "auto")], [(75, "off")])(s)[0], f"Spur {s.spur}"),
+        **dict(ENDE, wr="auto"), modbus_verloren=[(60, 90)], ereignisse=[(60, HOLD, "off", U)])
+    add("97 Ladesperre aus, „auto“ hinterher scheitert: kein Abbruch", 4,
+        lambda s: (befehle(s) == [(75, "auto")] and len(s.fehlversuche) == 1 and not s.errors and not s.notes, f"Spur {s.spur}"),
+        halten="on", sperre="on", modbus_verloren=[(60, 90)], ereignisse=[(60, FLAG, "off", U)])
     return R
 
 

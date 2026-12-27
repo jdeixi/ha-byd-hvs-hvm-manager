@@ -1178,6 +1178,10 @@
       "title": "Držení pro vyrovnání: dva různé senzory stavu nabití",
       "description": "„Automaticky hledat cíl“ je zapnuto. Držení pro vyrovnání ale čte jiný stav nabití ({ausgleich_soc}) než řízení baterie ({steuer_soc}). Pokud oba ukazují něco jiného, může nalezený cíl ležet nad stavem nabití, se kterým pracuje řízení baterie: baterie se pak krátce nabíjí ze sítě a průchod se přeruší.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Držení pro vyrovnání** a vymažte pole „Stav nabití (%)“. Pak platí senzor z řízení baterie.\n\nToto upozornění zmizí samo."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Držení pro vyrovnání: dva různé senzory stavu nabití",
+      "description": "Držení pro vyrovnání čte jiný stav nabití ({ausgleich_soc}) než řízení baterie ({steuer_soc}). Pokud oba ukazují něco jiného, může stačit už rozdíl 1 bodu: průchod pak nedosáhne okna nebo se přeruší.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Držení pro vyrovnání** a vymažte pole „Stav nabití (%)“. Pak platí senzor z řízení baterie.\n\nToto upozornění zmizí samo."
+    },
     "knoepfe_doppelt": {
       "title": "Stará automatizace „Battery – buttons in notifications“ stále běží",
       "description": "Tlačítka v oznámeních v integraci BYD HVS/HVM Manager jsou nastavena na „Aktivní“, ale tyto automatizace povely tlačítek stále provádějí: {knoepfe_links}. Aby tlačítko nezapůsobilo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."

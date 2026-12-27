@@ -217,13 +217,25 @@ class AlteAutomation(unittest.TestCase):
 
 @nur_neu
 class Hinweis(unittest.TestCase):
-    """„Zwei verschiedene Ladestand-Sensoren“: nur mit „Ziel selbst suchen“, und nur, wenn 2.0 beide Funktionen führt."""
+    """„Zwei verschiedene Ladestand-Sensoren“: ein Text mit, einer ohne „Ziel selbst suchen“; nur, wenn 2.0 beide Funktionen führt."""
 
     AN = {"ausgleich_stufe": "aktiv", "halten_stufe": "aktiv", "ag_suche": True, "st_soc": WR, "ag_soc": BMS}
 
-    def hinweis(self, karte: str | None = None, alte: list[str] | None = (), **o: Any) -> tuple[str, ...]:
+    def hinweis(self, karte: str | None = None, alte: list[str] | None = (), fest: bool = False, **o: Any) -> tuple[str, ...]:
         with mock.patch.object(AB, "alte_halten", return_value=None if alte is None else list(alte)):
-            return PR.ausgleich_sensor(_hass(optionen={**self.AN, **o}, zustaende={"input_text.akku_ausgleich_werte": karte} if karte else {}))
+            return PR.ausgleich_sensor(_hass(optionen={**self.AN, **o}, zustaende={"input_text.akku_ausgleich_werte": karte} if karte else {}),
+                                       mit_suche=not fest)
+
+    def test_ohne_suche(self) -> None:
+        """1.x B-226: Ohne Suche derselbe Vergleich, aber der andere Text. Nie beide zugleich."""
+        for suche in (True, False, None):
+            for o in ({}, {"ag_soc": WR}, {"ag_soc": ""}, {"halten_stufe": "aus"}, {"ausgleich_stufe": "aus"}):
+                with self.subTest(suche=suche, o=o):
+                    mit, ohne = (self.hinweis(ag_suche=suche, fest=f, **o) for f in (False, True))
+                    self.assertEqual((mit, ohne), ((), ()) if o else (((BMS, WR), ()) if suche else ((), (BMS, WR))))
+        self.assertEqual(self.hinweis('{"a":0}', fest=True), (BMS, WR))
+        self.assertEqual(self.hinweis('{"a":1}', fest=True, ag_suche=False), ())
+        self.assertEqual(self.hinweis(fest=True, ag_suche=False, alte=["automation.alt_halten"]), ())
 
     def test_die_alte_automation_haelt_noch(self) -> None:
         """Dann zählt deren Ladestand: Der Rat „Feld leeren“ könnte die zwei erst verschieden machen."""
@@ -264,6 +276,11 @@ class Hinweis(unittest.TestCase):
         self.assertIs(b.as_dict()["ausgleich_sensor"], True)
         self.assertEqual(PR.hinweise(b), {PR.AUSGLEICH_SENSOR})
         self.assertIn(PR.AUSGLEICH_SENSOR, PR.HINWEISE)
+        b = PR.Befund(True, True, 1, 1, 5, 5, (), True, None, ausgleich_sensor_fest=(BMS, WR))
+        self.assertIs(b.as_dict()["ausgleich_sensor_fest"], True)
+        self.assertIs(b.as_dict()["ausgleich_sensor"], False)
+        self.assertEqual(PR.hinweise(b), {PR.AUSGLEICH_SENSOR_FEST})
+        self.assertIn(PR.AUSGLEICH_SENSOR_FEST, PR.HINWEISE)
 
 
 if __name__ == "__main__":

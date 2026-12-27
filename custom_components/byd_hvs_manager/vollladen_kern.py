@@ -1,7 +1,7 @@
 """Vollladen-Wächter ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``ae5f238``
-(Paket 1.78.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
+Übertragen aus dem Blueprint ``fronius_akku_vollladen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``d9b92de``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch
 dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Merkt sich, wann der Ladestand des BMS zuletzt voll war. Ist das länger her als eingestellt, dann zur Prüfzeit: Stufe
@@ -10,7 +10,9 @@ Höchstdauer vorher merken, danach zurückstellen). Zellschutz: über der Bremss
 wenn „Sanftes Netzladen“ aktiv ist), über der Abbruchspannung beenden. Vorankündigung einige Stunden vorher;
 „Nächste Ladung aussetzen“ (Helfer) verschiebt. Räumt Laden & Halten zur Prüfzeit noch auf, wartet der Wächter bis zu
 5 Minuten auf dessen Ende (1.x B-189, Z-142). Zeigt der Wechselrichter 100 % früher als das BMS, wartet die Meldung am
-Ende bis zu 3 Minuten auf dessen 100 % (1.x B-164); unterbricht das ein Neustart, kommt sie danach (1.x B-229).
+Ende bis zu 3 Minuten auf dessen 100 % (1.x B-164); unterbricht das ein Neustart, kommt sie danach (1.x B-229). Ist der
+Ladestand am Ende nicht lesbar, wartet sie ebenso; nach etwa einer halben Stunde kommt sie ohne ihn (1.x B-233). Läuft zur
+Zeit der Vorankündigung noch Laden & Halten oder „Laden aus Netz“, kommt sie mit Vorbehalt (1.x B-194).
 
 **Bewusst anders als der Blueprint (Z-174):** „Beendet bei … %“ nennt als Grund eine Unterbrechung statt eines Neustarts (in 2.0
 genügt dafür ein Wechsel der Stufe). Und hat die alte Automation inzwischen selbst gemeldet, sagt 2.0 nichts mehr
@@ -73,14 +75,23 @@ TEXTE = {
         "t_ende": "Akku – Vollladen beendet",
         "ende_voll": "Der Akku ist voll ({soc} %). Der Ladestand des BMS ist jetzt am genauesten.",
         "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n}.",
+        "ende_nicht_ohne": "Beendet ohne 100 % (Ladestand {soc} %). Neuer Versuch frühestens in {n}.",
         "ende_war": "Der Akku war voll. Der Ladestand des BMS ist damit wieder am genauesten.",
         "ende_offen": "Beendet bei {soc} % (höchste Zelle {v}). Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt: Das "
                       "Warten darauf wurde unterbrochen, etwa durch einen Neustart. Neuer Versuch frühestens in {n}.",
+        "ende_offen_ohne": "Beendet bei {soc} %. Ob das BMS danach noch 100 % gemeldet hat, ist nicht bekannt: Das Warten darauf "
+                           "wurde unterbrochen, etwa durch einen Neustart. Neuer Versuch frühestens in {n}.",
+        "ende_unlesbar": "Beendet. Der Ladestand des BMS ist nicht lesbar, deshalb ist nicht bekannt, ob der Akku voll wurde. "
+                         "Neuer Versuch frühestens in {n}.",
+        "ende_spaeter": "Beendet. Der Ladestand des BMS war dabei nicht lesbar, jetzt sind es {soc} %. Ob es dazwischen 100 % "
+                        "gemeldet hat, ist nicht bekannt. Neuer Versuch frühestens in {n}.",
         "ende_rest": " Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher.",
         "t_vorschau": "Akku – Vollladen um {uhr}",
-        "vorschau": "Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin "
-                    "genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
+        "vorschau": "Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}{sofern}. Wenn bis "
+                    "dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.",
         "vorschau_kwh": " – etwa {kwh} kWh",
+        "sofern_halten": ", sofern Laden & Halten bis dahin beendet ist",
+        "sofern_netz": ", sofern „Laden aus Netz“ bis dahin beendet ist",
         "ausgesetzt": "fällig (seit {tage} nicht voll), ausgesetzt bis {bis}",
         "ausgesetzt_fmt": "%d.%m. %H:%M",
         "t_erinnern": "Akku – bitte einmal voll laden",
@@ -116,14 +127,23 @@ TEXTE = {
         "ende_voll": "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.",
         "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the "
                       "earliest.",
+        "ende_nicht_ohne": "Ended without reaching 100 % (state of charge {soc} %). New attempt in {n} at the earliest.",
         "ende_war": "The battery was full. The state of charge of the BMS is therefore at its most accurate again.",
         "ende_offen": "Ended at {soc} % (highest cell {v}). It is not known whether the BMS went on to report 100 %: waiting for it "
                       "was interrupted, for example by a restart. New attempt in {n} at the earliest.",
+        "ende_offen_ohne": "Ended at {soc} %. It is not known whether the BMS went on to report 100 %: waiting for it was "
+                           "interrupted, for example by a restart. New attempt in {n} at the earliest.",
+        "ende_unlesbar": "Ended. The state of charge of the BMS cannot be read, so it is not known whether the battery became "
+                         "full. New attempt in {n} at the earliest.",
+        "ende_spaeter": "Ended. The state of charge of the BMS could not be read at that moment; now it is {soc} %. Whether it "
+                        "reported 100 % in between is not known. New attempt in {n} at the earliest.",
         "ende_rest": " Target, power and maximum duration of the battery control are back to what they were.",
         "t_vorschau": "Battery – full charge at {uhr}",
-        "vorschau": "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough "
-                    "sun is coming until then: “Skip next charge” in the battery control card.",
+        "vorschau": "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}{sofern}. "
+                    "If enough sun is coming until then: “Skip next charge” in the battery control card.",
         "vorschau_kwh": " – about {kwh} kWh",
+        "sofern_halten": ", provided charge & hold has ended by then",
+        "sofern_netz": ", provided “Charge from grid” has ended by then",
         "ausgesetzt": "due (not full for {tage}), skipped until {bis}",
         "ausgesetzt_fmt": "%d %b %H:%M",
         "t_erinnern": "Battery – please charge it fully once",
@@ -368,6 +388,12 @@ class Vollladen:
         return (self._an(w, r.halten, "on") or zahl(w.zustand(r.halten_vorher), 0) >= 5
                 or self._an(w, r.halten_sperre, "on"))
 
+    @staticmethod
+    def _seit(w: Welt, ent: str) -> float:
+        """``(now() - e.last_changed).total_seconds()``; ohne Entität unendlich (dort genügt ``expand(…) | count == 0``)."""
+        g = w.geaendert(ent)
+        return (w.jetzt() - g).total_seconds() if g is not None else float("inf")
+
     def _endleistung(self, w: Welt, s: Schnappschuss) -> Any:
         return max([s.taper_power, zahl(w.attribut(self.r.leistung, "min"), 0)])
 
@@ -419,20 +445,25 @@ class Vollladen:
         # 1.x B-229: Hat ein Neustart von Home Assistant oder ein Neuladen von 2.0 das Warten auf das BMS (unten) unterbrochen, steht im
         # Text-Merker noch „w“ (Ende des Ladens, dazu Ladestand und höchste Zelle von da). Aufgeräumt ist dann schon, es fehlt nur die
         # Meldung: beim Start oder beim nächsten Takt nachholen – erst, wenn der Ladestand wieder lesbar ist (nach 12 h aufgeben).
+        # 1.x B-233: War er schon am Ende des Ladens nicht lesbar, fehlt „s“, und es geht ebenso weiter. Bleibt er eine halbe Stunde
+        # weg, kommt die Meldung ohne ihn (nicht kurz nach einem Neustart: da ist er erst seit Kurzem weg).
         rest = (not eingriff and "w" in memo and a.id in ("start", "takt")
-                and (soc >= 0 or not 900 <= jetzt - zahl(memo["w"], 0) <= 43200))
+                and (soc >= 0 or not 900 <= jetzt - zahl(memo["w"], 0) <= 43200
+                     or ("s" not in memo and jetzt - zahl(memo["w"], 0) >= 1800 and self._seit(w, r.soc) >= 600)))
         if rest or (eingriff and modus != LADEN and a.id in ("modus", "start", "takt")):
             ende_ts = zahl(memo["w"], 0) if rest else jetzt
             erreicht = (last_ts > 0 and last_ts >= versuch_ts - 60) or soc > voll_soc
-            # Ladestand und höchste Zelle vom Ende (die Zelle entspannt sich danach)
-            ende_soc = memo.get("s", _vorlage(w.zustand(r.soc))) if rest else _vorlage(w.zustand(r.soc))
+            # Ladestand und höchste Zelle vom Ende (die Zelle entspannt sich danach); leer bzw. „–“ = war nicht lesbar
+            ende_soc = memo.get("s", "") if rest else w.zustand(r.soc)
+            ende_soc = _vorlage(ende_soc) if ist_zahl(ende_soc) else ""
             zelle = w.zustand(r.zelle_max)
-            ende_zelle = memo.get("c", "–") if rest else zelle + " V"
+            ende_zelle = memo.get("c", "–") if rest else zelle + " V" if ist_zahl(zelle) else "–"
             # 1.x B-164: Endet die Akku-Steuerung nach dem Ladestand des Wechselrichters, meldet das BMS seine 100 % oft erst
             # Sekunden später. Fehlen ihm höchstens 5 Punkte, bis zu 3 min darauf warten und erst dann melden. Vorher ist schon
             # alles aufgeräumt. Hat ein Benutzer beendet, war das Ziel noch nicht erreicht: nicht warten. Nach einer Unterbrechung
-            # nur in den ersten 15 min danach.
-            warten = not erreicht and (jetzt - ende_ts < 900 if rest else soc >= voll_soc - 5 and a.user_id is None)
+            # nur in den ersten 15 min danach. Ebenso warten, wenn der Ladestand gerade nicht lesbar ist (1.x B-233).
+            warten = not erreicht and (jetzt - ende_ts < 900 if rest
+                                       else (soc < 0 or soc >= voll_soc - 5) and a.user_id is None)
             if "z" in memo and zahl(w.zustand(r.ziel), -1) == 100:
                 yield Aufruf("input_number.set_value", r.ziel, {"value": _vorlage(memo["z"])}, weiter=True)
             if "p" in memo and zahl(w.zustand(r.leistung), -1) in [
@@ -444,11 +475,12 @@ class Vollladen:
                 yield Aufruf("input_number.set_value", r.dauer, {"value": _vorlage(memo["d"])}, weiter=True)
             fertig = _json({"t": ganz(versuch_ts)})
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({
-                "t": ganz(versuch_ts), "w": ganz(ende_ts), "s": ende_soc, "c": str(ende_zelle)}) if warten else fertig})
+                "t": ganz(versuch_ts), "w": ganz(ende_ts), **({} if ende_soc == "" else {"s": ende_soc}),
+                "c": str(ende_zelle)}) if warten else fertig})
             yield Aufruf("input_boolean.turn_off", r.eingriff)
             if warten:
                 yield Warte(lambda: zahl(w.zustand(r.soc), -1) > voll_soc, 180)
-                if rest and zahl(w.zustand(r.soc), -1) < 0:
+                if (rest or ende_soc == "") and zahl(w.zustand(r.soc), -1) < 0:
                     return  # Ladestand noch nicht lesbar: „w“ bleibt stehen, der nächste Takt versucht es wieder
                 # Nur 2.0: Wartet die alte Automation von 1.x selbst (kein Neustart), sieht der Takt von 2.0 ihr „w“ und wartet mit.
                 # Hat sie inzwischen gemeldet, ist „w“ weg und nichts mehr zu sagen (sonst käme die Meldung doppelt)
@@ -461,28 +493,39 @@ class Vollladen:
             if rest and w.jetzt().timestamp() - ende_ts > 43200:
                 return  # war Home Assistant danach länger als 12 h aus, sagt die Meldung nichts mehr
             # nachgeholt und nicht (mehr) voll: der Ladestand vom Ende – was das BMS in der Unterbrechung gemeldet hat, weiß hier niemand
+            # (am Ende nicht lesbar: der von jetzt; leer = noch immer nicht lesbar)
             soc_text = w.zustand(r.soc)
             jetzt_voll = zahl(soc_text, -1) > voll_soc
-            stand = _vorlage(soc_text) if jetzt_voll or (not rest and ist_zahl(soc_text)) else ende_soc
-            yield self._meldung("ende", lambda t: (t["t_ende"], (
-                t["ende_voll"].format(soc=stand) if erreicht and (jetzt_voll or not rest) else t["ende_war"] if erreicht else
-                t["ende_offen"].format(soc=stand, v=ende_zelle, n=self._tage(t, ganz(s.retry_days))) if rest else
-                t["ende_nicht"].format(soc=stand, v=zelle, n=self._tage(t, ganz(s.retry_days))))
-                + t["ende_rest"]))
+            stand = _vorlage(soc_text) if jetzt_voll or ((not rest or ende_soc == "") and ist_zahl(soc_text)) else ende_soc
+            if erreicht:
+                schluessel = "ende_voll" if jetzt_voll or not rest else "ende_war"
+            elif stand == "":
+                schluessel = "ende_unlesbar"
+            elif rest and ende_soc == "":
+                schluessel = "ende_spaeter"
+            else:  # ohne „höchste Zelle“, wenn sie am Ende nicht lesbar war
+                schluessel = ("ende_offen" if rest else "ende_nicht") + ("_ohne" if ende_zelle == "–" else "")
+            yield self._meldung("ende", lambda t: (t["t_ende"], t[schluessel].format(
+                soc=stand, v=ende_zelle if rest else zelle, n=self._tage(t, ganz(s.retry_days))) + t["ende_rest"]))
             return
         # ---------- „zuletzt voll“ noch unbekannt → ab jetzt zählen ----------
         if last_ts == 0 and (a.id == "start" or (a.id == "takt" and UNBEKANNT.search(w.zustand(r.zuletzt)))):
             yield self._jetzt_setzen(w)
             return
         # ---------- Vorankündigung: startet der Wächter zur nächsten Prüfzeit? ----------
-        if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff and modus == AUTOMATIK and not self._an(w, r.halten, "on")
+        # 1.x B-194: Läuft gerade Laden & Halten (etwa ein Zeitfenster) oder „Laden aus Netz“, kann er es danach trotzdem: ankündigen,
+        # mit Vorbehalt. Lädt es gerade auf 100 % oder hält es dort, ist der Akku zur Prüfzeit voll – dann nicht.
+        if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff
+                and (modus == AUTOMATIK or (modus == LADEN and zahl(w.zustand(r.ziel), 100) < 100))
+                and not (self._an(w, r.halten, "on") and soc > voll_soc)
                 and last_ts > 0 and pruef_ts - bezug_ts >= tage * 86400 - 1800
                 and not (versuch_ts > 0 and last_ts < versuch_ts - 60 and pruef_ts - versuch_ts < s.retry_days * 86400)
                 and skip_ts <= pruef_ts):
             uhr = zeit_text(w, pruef_ts, "%H:%M")
+            sofern = "sofern_halten" if self._an(w, r.halten, "on") else "sofern_netz" if modus != AUTOMATIK else None
             yield self._meldung("vorschau", lambda t: (t["t_vorschau"].format(uhr=uhr), t["vorschau"].format(
                 tage=self._tage(t, max([runden((pruef_ts - last_ts) / 86400), 1])), uhr=uhr,
-                kwh=t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else "")),
+                kwh=t["vorschau_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else "", sofern=t[sofern] if sofern else "")),
                                 (knopf_voll(pruef_ts, self.e.sprache), *self.knoepfe))
             return
         # ---------- Prüfzeit ----------

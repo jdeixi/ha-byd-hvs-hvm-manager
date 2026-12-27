@@ -284,7 +284,7 @@ check("aktiv: beendet (Laden & Halten aus) – Ziel wieder 50, Merker fertig", (
   J(await helferWerte()));
 await ruhe();
 
-// ---- 5b) Hinweis „zwei verschiedene Ladestand-Sensoren“ (Z-173): nur mit „Ziel selbst suchen“, geht mit dem gleichen Sensor weg ----
+// ---- 5b) Hinweis „zwei verschiedene Ladestand-Sensoren“ (Z-173): je ein Text mit und ohne „Ziel selbst suchen“, geht mit dem gleichen Sensor weg ----
 const ANDERER = "sensor.test_anderer_ladestand";
 await ha.fetchWithAuth(`/api/states/${ANDERER}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ state: "31", attributes: { unit_of_measurement: "%" } }) });
 const mitSuche = (soc) => optionen("ausgleich", { ausgleich_stufe: "beobachten", entitaeten: { ...EIGEN, ag_soc: soc }, notstrom: {}, einstellungen: {}, suche: { ag_suche: true } });
@@ -296,8 +296,12 @@ check("Hinweis „zwei verschiedene Ladestand-Sensoren“ nennt beide", !!i5 && 
   && (i5.translation_placeholders?.steuer_soc || "").includes(`[${SOC}]`), J(i5));
 const d5 = await diagAlle();
 check("Diagnose: Hinweis ohne die Namen", d5.pruefung.ausgleich_sensor === true && d5.hinweise.gemeldet.includes("ausgleich_sensor"), J(d5.hinweise));
+// ohne Suche derselbe Hinweis mit anderem Text (1.x B-226)
+check("Dialog: Suche aus, weiter anderer Ladestand", (await optionen("ausgleich", { ausgleich_stufe: "beobachten", entitaeten: { ...EIGEN, ag_soc: ANDERER }, notstrom: {}, einstellungen: {},
+  suche: { ag_suche: false } })).type === "create_entry");
+check("ohne Suche: der andere Hinweis statt des ersten", (await bis(async () => (await issue("ausgleich_sensor_fest")) && !(await issue("ausgleich_sensor")), 200000)) !== null, J((await diagAlle()).hinweise));
 check("Dialog: wieder der Ladestand der Steuerung", (await mitSuche(SOC)).type === "create_entry");
-check("gleicher Sensor: Hinweis weg", (await bis(async () => !(await issue("ausgleich_sensor")), 200000)) !== null, J((await diagAlle()).hinweise));
+check("gleicher Sensor: Hinweis weg", (await bis(async () => !(await issue("ausgleich_sensor")) && !(await issue("ausgleich_sensor_fest")), 200000)) !== null, J((await diagAlle()).hinweise));
 await optionen("laden_halten", { halten_stufe: "aus", entitaeten: { lh_reserve: RES }, notstrom: {}, erweitert: {}, ladesperre: { ladesperre_stufe: "aus" } });
 check("Dialog: Ausgleichs-Halten aktiv, Suche aus", (await optionen("ausgleich", { ausgleich_stufe: "aktiv", entitaeten: EIGEN, notstrom: {}, einstellungen: {},
   suche: { ag_suche: false } })).type === "create_entry");

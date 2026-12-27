@@ -44,6 +44,13 @@
      [
       47,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      47,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -52,17 +59,35 @@
      ],
      [
       48,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      48,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
       "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 30 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ],
+     [
+      1215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 40.0
+      }
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
      ],
      [
       1215,
@@ -79,31 +104,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      1216,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      1216,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 40.0
-      }
-     ],
-     [
-      1216,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       1216,
@@ -130,6 +130,13 @@
      [
       47,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      47,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -138,17 +145,35 @@
      ],
      [
       48,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      48,
       "meldung",
       "sperre",
       "Battery – charge block",
       "Charging blocked (PV and grid) while charge & hold is running – target 30 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ],
+     [
+      1215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 40.0
+      }
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
      ],
      [
       1215,
@@ -165,31 +190,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      1216,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      1216,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 40.0
-      }
-     ],
-     [
-      1216,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       1216,
@@ -254,18 +254,18 @@
      [
       615,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      616,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       616,
@@ -292,18 +292,18 @@
      [
       615,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      616,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       616,
@@ -613,18 +613,18 @@
      [
       600,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       601,
@@ -651,18 +651,18 @@
      [
       600,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       601,
@@ -715,6 +715,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -728,10 +735,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -749,10 +770,24 @@
      ],
      [
       160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       300,
@@ -769,6 +804,20 @@
       "TimeoutError: Modbus: keine Antwort"
      ],
      [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
       600,
       "dienst",
       "select.select_option",
@@ -776,13 +825,6 @@
       {
        "option": "block_charging"
       }
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       601,
@@ -809,6 +851,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -822,10 +871,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -843,10 +906,24 @@
      ],
      [
       160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
       "meldung",
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       300,
@@ -863,6 +940,20 @@
       "TimeoutError: Modbus: keine Antwort"
      ],
      [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
       600,
       "dienst",
       "select.select_option",
@@ -870,13 +961,6 @@
       {
        "option": "block_charging"
       }
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       601,
@@ -929,6 +1013,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -937,10 +1028,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -953,10 +1058,24 @@
      ],
      [
       160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       300,
@@ -966,6 +1085,13 @@
       {
        "option": "block_charging"
       }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ]
     ],
     "zustaende": {
@@ -985,6 +1111,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -993,10 +1126,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -1009,10 +1156,24 @@
      ],
      [
       160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
       "meldung",
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       300,
@@ -1022,6 +1183,13 @@
       {
        "option": "block_charging"
       }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ]
     ],
     "zustaende": {
@@ -1066,6 +1234,31 @@
      [
       1215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 40.0
+      }
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1079,35 +1272,24 @@
      ],
      [
       1275,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      1275,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 40.0
-      }
-     ],
-     [
-      1275,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
-     ],
-     [
-      1275,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
       "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      1290,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1290,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
      ],
      [
       1500,
@@ -1164,6 +1346,31 @@
      [
       1215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 40.0
+      }
+     ],
+     [
+      1215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1177,35 +1384,24 @@
      ],
      [
       1275,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      1275,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 40.0
-      }
-     ],
-     [
-      1275,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
-     ],
-     [
-      1275,
       "meldung",
       "fehler",
       "Battery – charge block ended",
       "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      1290,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1290,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
      ],
      [
       1500,
@@ -1348,6 +1544,13 @@
      [
       600,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1359,13 +1562,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -1393,6 +1589,13 @@
      [
       600,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1404,13 +1607,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      601,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -1467,6 +1663,15 @@
       {
        "value": 0
       }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ]
     ],
     "zustaende": {
@@ -1507,6 +1712,15 @@
       {
        "value": 0
       }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ]
     ],
     "zustaende": {
@@ -1545,6 +1759,31 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1557,31 +1796,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 100
-      }
-     ],
-     [
-      76,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       76,
@@ -1608,6 +1822,31 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 100
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1620,31 +1859,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 100
-      }
-     ],
-     [
-      76,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       76,
@@ -1690,6 +1904,13 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1701,13 +1922,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -1735,6 +1949,13 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1746,13 +1967,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      76,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -1807,6 +2021,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1820,10 +2041,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -1838,6 +2073,13 @@
       100,
       "fehlversuch",
       "ValueError: Option block_charging is not valid"
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       160,
@@ -1864,6 +2106,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1877,10 +2126,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -1895,6 +2158,13 @@
       100,
       "fehlversuch",
       "ValueError: Option block_charging is not valid"
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       160,
@@ -1951,18 +2221,18 @@
      [
       400,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      401,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       401,
@@ -1989,18 +2259,18 @@
      [
       400,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      401,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       401,
@@ -2075,6 +2345,15 @@
       {
        "value": 0
       }
+     ],
+     [
+      40,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ]
     ],
     "zustaende": {
@@ -2114,6 +2393,15 @@
       "input_number.akku_halten_ziel_vorher",
       {
        "value": 0
+      }
+     ],
+     [
+      40,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
       }
      ]
     ],
@@ -2178,18 +2466,18 @@
      [
       615,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      616,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       616,
@@ -2230,18 +2518,18 @@
      [
       615,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "block_charging"
       }
-     ],
-     [
-      616,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
      ],
      [
       616,
@@ -2641,105 +2929,10 @@
      [
       25,
       "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "block_charging"
-      }
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
-     [
-      48,
-      "verworfen",
-      "wr"
-     ],
-     [
-      49,
-      "verworfen",
-      "wr"
-     ],
-     [
-      50,
-      "verworfen",
-      "wr"
-     ],
-     [
-      51,
-      "verworfen",
-      "wr"
-     ],
-     [
-      52,
-      "verworfen",
-      "wr"
-     ],
-     [
-      53,
-      "verworfen",
-      "wr"
-     ],
-     [
-      85,
-      "meldung",
-      "fehler",
-      "Akku – Ladesperre",
-      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
-     ],
-     [
-      100,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "block_charging"
-      }
-     ],
-     [
-      160,
-      "meldung",
-      "fehler",
-      "Akku – Ladesperre",
-      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
-     ],
-     [
-      160,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "block_charging"
-      }
-     ],
-     [
-      220,
-      "meldung",
-      "fehler",
-      "Akku – Ladesperre",
-      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
-     ],
-     [
-      220,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "block_charging"
-      }
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_halten_ladesperre": "on",
-     "input_boolean.akku_halten_sperre_eingriff": "off",
-     "input_boolean.akku_laden_halten": "on",
-     "input_boolean.akku_ladesperre_eingriff": "off",
-     "input_number.akku_halten_ziel_vorher": "0.0",
-     "input_number.akku_ziel_ladestand": "50.0",
-     "input_select.akku_modus": "Automatik",
-     "select.steuermodus": "auto",
-     "sensor.byd_power": "0"
-    }
-   },
-   "en": {
-    "spur": [
      [
       25,
       "dienst",
@@ -2781,10 +2974,24 @@
      ],
      [
       85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
       "meldung",
       "fehler",
-      "Battery – charge block",
-      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       100,
@@ -2797,10 +3004,24 @@
      ],
      [
       160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
       "meldung",
       "fehler",
-      "Battery – charge block",
-      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       160,
@@ -2813,10 +3034,24 @@
      ],
      [
       220,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      220,
       "meldung",
       "fehler",
-      "Battery – charge block",
-      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      220,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       220,
@@ -2832,7 +3067,158 @@
      "input_boolean.akku_halten_ladesperre": "on",
      "input_boolean.akku_halten_sperre_eingriff": "off",
      "input_boolean.akku_laden_halten": "on",
-     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      48,
+      "verworfen",
+      "wr"
+     ],
+     [
+      49,
+      "verworfen",
+      "wr"
+     ],
+     [
+      50,
+      "verworfen",
+      "wr"
+     ],
+     [
+      51,
+      "verworfen",
+      "wr"
+     ],
+     [
+      52,
+      "verworfen",
+      "wr"
+     ],
+     [
+      53,
+      "verworfen",
+      "wr"
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      220,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      220,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      220,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      220,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "50.0",
      "input_select.akku_modus": "Automatik",
@@ -2880,6 +3266,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2888,17 +3281,17 @@
      ],
      [
       26,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      26,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
       "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
      ],
      [
       135,
@@ -2914,13 +3307,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      136,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -2948,6 +3334,13 @@
      [
       25,
       "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2956,17 +3349,17 @@
      ],
      [
       26,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      26,
       "meldung",
       "sperre",
       "Battery – charge block",
       "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
      ],
      [
       135,
@@ -2982,13 +3375,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      136,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -3052,6 +3438,15 @@
       {
        "value": 0
       }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ]
     ],
     "zustaende": {
@@ -3092,6 +3487,15 @@
       {
        "value": 0
       }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ]
     ],
     "zustaende": {
@@ -3130,14 +3534,23 @@
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       75,
       "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -3166,14 +3579,23 @@
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       75,
       "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -3670,6 +4092,13 @@
      [
       480,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      480,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3681,13 +4110,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      481,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -3715,6 +4137,13 @@
      [
       480,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      480,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3726,13 +4155,6 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      481,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
@@ -3784,6 +4206,13 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3792,17 +4221,19 @@
      ],
      [
       135,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      135,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
       "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      150,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ],
      [
       300,
@@ -3840,6 +4271,13 @@
      [
       75,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3848,17 +4286,19 @@
      ],
      [
       135,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      135,
       "meldung",
       "fehler",
       "Battery – charge block ended",
       "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      150,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
      ],
      [
       300,
@@ -4142,14 +4582,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4203,14 +4643,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4304,14 +4744,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4340,14 +4780,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4407,14 +4847,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4468,14 +4908,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4560,14 +5000,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4621,14 +5061,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4707,14 +5147,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4743,14 +5183,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4837,14 +5277,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -4898,14 +5338,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -5157,6 +5597,31 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5172,42 +5637,10 @@
      ],
      [
       231,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      231,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
-      "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade lädt der Akku aus dem Netz – der Ziel-Ladestand steht danach wieder auf 80 %."
-     ],
-     [
-      1015,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      1015,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
-     ],
-     [
-      1015,
-      "logbuch",
-      "Akku Ladesperre",
-      "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
-      "input_boolean.akku_halten_ladesperre"
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
      ]
     ],
     "zustaende": {
@@ -5227,6 +5660,31 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5242,42 +5700,10 @@
      ],
      [
       231,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
-     ],
-     [
-      231,
       "meldung",
       "ende",
       "Battery – charge block ended",
-      "Charge & hold has ended, the charge block is lifted. The battery is charging from the grid right now – the target state of charge will be back at 80 % afterwards."
-     ],
-     [
-      1015,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      1015,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
-     ],
-     [
-      1015,
-      "logbuch",
-      "Battery charge block",
-      "target state of charge back to 80 % (charge & hold had already ended)",
-      "input_boolean.akku_halten_ladesperre"
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
      ]
     ],
     "zustaende": {
@@ -5294,7 +5720,7 @@
    }
   },
   {
-   "name": "42 Laden endet, während das Lösen noch dauert: Ziel gleich zurück",
+   "name": "42 Laden endet, während das Lösen noch dauert: Ziel, sobald es eine Minute ruhig ist",
    "minuten": 10,
    "welt": {
     "halten": "on",
@@ -5352,6 +5778,13 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5367,13 +5800,13 @@
      ],
      [
       232,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade lädt der Akku aus dem Netz – der Ziel-Ladestand steht danach wieder auf 80 %."
      ],
      [
-      232,
+      277,
       "dienst",
       "input_number.set_value",
       "input_number.akku_ziel_ladestand",
@@ -5382,7 +5815,7 @@
       }
      ],
      [
-      232,
+      277,
       "dienst",
       "input_number.set_value",
       "input_number.akku_halten_ziel_vorher",
@@ -5391,11 +5824,11 @@
       }
      ],
      [
-      232,
-      "meldung",
-      "ende",
-      "Akku – Ladesperre beendet",
-      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+      277,
+      "logbuch",
+      "Akku Ladesperre",
+      "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
+      "input_boolean.akku_halten_ladesperre"
      ]
     ],
     "zustaende": {
@@ -5415,6 +5848,13 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5430,13 +5870,13 @@
      ],
      [
       232,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended, the charge block is lifted. The battery is charging from the grid right now – the target state of charge will be back at 80 % afterwards."
      ],
      [
-      232,
+      277,
       "dienst",
       "input_number.set_value",
       "input_number.akku_ziel_ladestand",
@@ -5445,7 +5885,7 @@
       }
      ],
      [
-      232,
+      277,
       "dienst",
       "input_number.set_value",
       "input_number.akku_halten_ziel_vorher",
@@ -5454,11 +5894,11 @@
       }
      ],
      [
-      232,
-      "meldung",
-      "ende",
-      "Battery – charge block ended",
-      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+      277,
+      "logbuch",
+      "Battery charge block",
+      "target state of charge back to 80 % (charge & hold had already ended)",
+      "input_boolean.akku_halten_ladesperre"
      ]
     ],
     "zustaende": {
@@ -5769,14 +6209,14 @@
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -5805,14 +6245,14 @@
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       75,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -5895,18 +6335,18 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "auto"
       }
-     ],
-     [
-      275,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
      ],
      [
       275,
@@ -5916,7 +6356,7 @@
       "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
      ],
      [
-      600,
+      290,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -5925,14 +6365,59 @@
       }
      ],
      [
-      601,
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      410,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      485,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      545,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      605,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      606,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
-      601,
+      606,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -5981,18 +6466,18 @@
      [
       215,
       "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
        "option": "auto"
       }
-     ],
-     [
-      275,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
-      {}
      ],
      [
       275,
@@ -6002,7 +6487,7 @@
       "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
      ],
      [
-      600,
+      290,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -6011,14 +6496,59 @@
       }
      ],
      [
-      601,
+      350,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      410,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      485,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      545,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      605,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      606,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
-      601,
+      606,
       "meldung",
       "ende",
       "Battery – charge block ended",
@@ -6105,14 +6635,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -6166,14 +6696,14 @@
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "input_boolean.akku_halten_ladesperre",
       {}
      ],
      [
       215,
       "dienst",
       "input_boolean.turn_off",
-      "input_boolean.akku_halten_ladesperre",
+      "input_boolean.akku_ladesperre_eingriff",
       {}
      ],
      [
@@ -6338,6 +6868,24 @@
      [
       90,
       "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      90,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6350,24 +6898,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      91,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      91,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       91,
@@ -6394,6 +6924,24 @@
      [
       90,
       "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      90,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      90,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6406,24 +6954,6 @@
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
       {}
-     ],
-     [
-      91,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_ziel_ladestand",
-      {
-       "value": 80.0
-      }
-     ],
-     [
-      91,
-      "dienst",
-      "input_number.set_value",
-      "input_number.akku_halten_ziel_vorher",
-      {
-       "value": 0
-      }
      ],
      [
       91,
@@ -6807,6 +7337,6214 @@
      "input_select.akku_modus": "Automatik",
      "select.steuermodus": "block_charging",
      "sensor.byd_power": "-500.0"
+    }
+   }
+  },
+  {
+   "name": "58 Neustart gleich nach dem Sperren, Ende während HA aus: der Start löst",
+   "minuten": 17,
+   "welt": {
+    "ha_aus": [
+     [
+      26,
+      900
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      500,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      901,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      901,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      901,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "59 Neustart gleich nach dem Sperren, Halten läuft weiter",
+   "minuten": 14,
+   "welt": {
+    "ha_aus": [
+     [
+      26,
+      60
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      700,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      716,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      716,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      716,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      716,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "60 Automationen neu geladen gleich nach dem Sperren, Ende noch vor dem nächsten Takt",
+   "minuten": 6,
+   "welt": {
+    "auto_aus": [
+     [
+      26,
+      27
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      120,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      136,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      136,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "61 Befehl kommt verspätet an: Merker nachgesetzt, am Ende gelöst",
+   "minuten": 17,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      400
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      900,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ],
+     [
+      915,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      915,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      915,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      915,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      916,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      916,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ],
+     [
+      915,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      915,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      915,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      915,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      916,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      916,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "62 Befehl kommt erst nach dem Ende an: „auto“ hinterher",
+   "minuten": 12,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      400
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      200,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "63 Ende, während der Lauf noch auf die Sperre wartet, Befehl kommt danach an",
+   "minuten": 12,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      400
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      40,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "64 Ladesperre aus, bevor der Befehl ankommt: „auto“ hinterher",
+   "minuten": 12,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      400
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      200,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "65 Ladesperre aus, nicht gesperrt, Akku-Modus „Entladen“: kein „auto“",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "modus": "Entladen",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "66 Ladesperre aus, nicht gesperrt, Steuermodus steht auf etwas anderem: kein „auto“",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "wr": "pv_charge_limit",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "67 Ladesperre aus, Merker an, Steuermodus steht schon auf auto: nur der Merker geht aus",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "auto",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "logbuch",
+      "Akku Ladesperre",
+      "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "logbuch",
+      "Battery charge block",
+      "released (charge block switched off), charge & hold keeps running",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "68 „Laden sperren“ stand schon vor dem Start: übernommen, am Ende gelöst",
+   "minuten": 12,
+   "welt": {
+    "wr": "block_charging",
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      600,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ],
+     [
+      615,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      615,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      616,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ],
+     [
+      615,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      615,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      616,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "69 Sperre ohne Merker im Halten: der Takt setzt ihn nach",
+   "minuten": 11,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "wr": "block_charging"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "70 beim Sperren nicht lesbar, dann gesperrt: eigene Meldung, danach nur das Logbuch",
+   "minuten": 7,
+   "welt": {
+    "modbus_verloren": [
+     [
+      0,
+      30
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      40,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      200,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      25,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Der Wechselrichter ist gerade nicht lesbar. Das Laden wird gesperrt, sobald er wieder da ist."
+     ],
+     [
+      200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Akku Ladesperre",
+      "erneut gesperrt (Steuermodus stand auf „auto“)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      25,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "The inverter cannot be read right now. Charging will be blocked as soon as it is back."
+     ],
+     [
+      200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      201,
+      "logbuch",
+      "Battery charge block",
+      "blocked again (control mode was “auto”)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "71 im Takt beim Sperren nicht lesbar: keine Meldung, Merker bleibt",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "haengt": [
+     [
+      290,
+      330
+     ]
+    ],
+    "ereignisse": [
+     [
+      320,
+      "select.steuermodus",
+      "unknown",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      500,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      501,
+      "logbuch",
+      "Akku Ladesperre",
+      "erneut gesperrt (Steuermodus stand auf „auto“)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      500,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      501,
+      "logbuch",
+      "Battery charge block",
+      "blocked again (control mode was “auto”)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "72 beim Sperren leerer Steuermodus: gilt als lesbar, Merker wieder aus",
+   "minuten": 4,
+   "welt": {
+    "modbus_verloren": [
+     [
+      0,
+      30
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      40,
+      "select.steuermodus",
+      "",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      25,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      25,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “”). The battery can still charge. Retrying every 5 minutes."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "73 am Ende kurz nicht lesbar, dann noch gesperrt",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      100,
+      "select.steuermodus",
+      "block_charging",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "74 am Ende kurz nicht lesbar, dann auf auto",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "unknown",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      100,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "75 am Ende lange nicht lesbar: eine Meldung, gelöst, sobald er wieder da ist",
+   "minuten": 9,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      400,
+      "select.steuermodus",
+      "block_charging",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „unavailable“ – das Laden ist vielleicht noch gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Battery – charge block ended",
+      "Charge & hold has ended, but the control mode is still “unavailable” – charging may still be blocked. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "76 Lösen kommt nicht an, dann nicht lesbar: nicht gelöst",
+   "minuten": 9,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "haengt": [
+     [
+      70,
+      80
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      90,
+      "select.steuermodus",
+      "unknown",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      400,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „unknown“ – das Laden ist vielleicht noch gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      400,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Battery – charge block ended",
+      "Charge & hold has ended, but the control mode is still “unknown” – charging may still be blocked. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      400,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "77 beim Lösen kurz nicht lesbar: wartet auf „auto“",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "spaet": [
+     [
+      70,
+      100
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      80,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "78 am Ende leerer Steuermodus: wartet nicht",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "none",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "79 der Start kann nicht lösen: Meldung, danach still bis zum Ende",
+   "minuten": 12,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ha_aus": [
+     [
+      100,
+      480
+     ]
+    ],
+    "haengt": [
+     [
+      470,
+      590
+     ]
+    ],
+    "ereignisse": [
+     [
+      200,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      540,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      555,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      616,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      480,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      480,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      540,
+      "meldung",
+      "fehler",
+      "Battery – charge block ended",
+      "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      555,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      615,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      616,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "80 neu gestartet, während am Ende nicht lesbar",
+   "minuten": 8,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      110,
+      "select.steuermodus",
+      "block_charging",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      90,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_ziel_ladestand",
+      "30.0",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      94,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      111,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      112,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 30 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      111,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      112,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 30 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "81 neu gestartet, während das Lösen hängt",
+   "minuten": 8,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "spaet": [
+     [
+      70,
+      120
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_ziel_ladestand",
+      "30.0",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      94,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      136,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 30 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      120,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      136,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 30 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "82 neu gestartet, das Lösen kam nicht an: keine Meldung, die Sperre gilt weiter",
+   "minuten": 8,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "haengt": [
+     [
+      70,
+      130
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_ziel_ladestand",
+      "30.0",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      94,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "30.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "83 liegengebliebener Schalter, Akku-Modus „Entladen“: kein „auto“",
+   "minuten": 6,
+   "welt": {
+    "sperre": "on",
+    "modus": "Entladen"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "84 liegengebliebener Schalter, Steuermodus steht auf etwas anderem: kein „auto“",
+   "minuten": 6,
+   "welt": {
+    "sperre": "on",
+    "wr": "pv_charge_limit"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "85 Ende mit Merker, Steuermodus steht auf etwas anderem: kein „auto“",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "pv_charge_limit",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "86 Takt mitten im ersten Sperren",
+   "minuten": 10,
+   "welt": {
+    "haengt": [
+     [
+      290,
+      350
+     ]
+    ],
+    "ereignisse": [
+     [
+      285,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      287,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      360,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      375,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      375,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      376,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      360,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      375,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      375,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      376,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "87 Takt mitten im Lösen",
+   "minuten": 10,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "haengt": [
+     [
+      260,
+      330
+     ]
+    ],
+    "ereignisse": [
+     [
+      250,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      265,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      265,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      265,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      265,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      325,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      340,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      341,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      341,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      265,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      265,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      265,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      265,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      325,
+      "meldung",
+      "fehler",
+      "Battery – charge block ended",
+      "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      340,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      341,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      341,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "88 Ladesperre aus, nach dem Befehl nicht lesbar: nicht gelöst",
+   "minuten": 9,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "haengt": [
+     [
+      70,
+      80
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ],
+     [
+      90,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      400,
+      "select.steuermodus",
+      "block_charging",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "logbuch",
+      "Akku Ladesperre",
+      "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      400,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      401,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "logbuch",
+      "Battery charge block",
+      "released (charge block switched off), charge & hold keeps running",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "89 Ladesperre aus, beim Lösen kurz nicht lesbar: wartet auf „auto“",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "spaet": [
+     [
+      70,
+      100
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ],
+     [
+      80,
+      "select.steuermodus",
+      "unknown",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "logbuch",
+      "Akku Ladesperre",
+      "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "logbuch",
+      "Battery charge block",
+      "released (charge block switched off), charge & hold keeps running",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "90 Befehl kommt gleich nach dem Ende an: Die Sperre bleibt stehen (wie 1.x)",
+   "minuten": 12,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      205
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      200,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      215,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "91 Befehl kommt gleich nach „Ladesperre aus“ an: Die Sperre bleibt stehen (wie 1.x)",
+   "minuten": 17,
+   "welt": {
+    "spaet": [
+     [
+      20,
+      205
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      200,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ],
+     [
+      700,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      715,
+      "logbuch",
+      "Akku Ladesperre",
+      "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      715,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      715,
+      "logbuch",
+      "Battery charge block",
+      "target state of charge back to 80 % (charge & hold had already ended)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "92 Ladesperre aus, leerer Steuermodus: nichts",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "none",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "93 liegengebliebener Schalter, Steuermodus nicht lesbar: wartet nicht, kein „auto“ danach",
+   "minuten": 8,
+   "welt": {
+    "sperre": "on",
+    "wr": "unavailable",
+    "ereignisse": [
+     [
+      320,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "94 am Ende kurz nicht lesbar, dabei von Hand „Entladen“: kein „auto“ hinterher",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "spaet": [
+     [
+      95,
+      130
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      65,
+      "select.steuermodus",
+      "unavailable",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      99,
+      "input_select.akku_modus",
+      "Entladen",
+      "nutzer"
+     ],
+     [
+      100,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "95 Ladesperre aus, an und wieder aus, während das Lösen hängt: Der erste Lauf löst",
+   "minuten": 6,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "spaet": [
+     [
+      70,
+      110
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ],
+     [
+      80,
+      "select.steuermodus",
+      "unknown",
+      [
+       null,
+       "fronius"
+      ]
+     ],
+     [
+      82,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      84,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      110,
+      "logbuch",
+      "Akku Ladesperre",
+      "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      125,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      110,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      110,
+      "logbuch",
+      "Battery charge block",
+      "released (charge block switched off), charge & hold keeps running",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      125,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      140,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "96 „auto“ am Ende hinterher scheitert: der Lauf geht weiter",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "auto",
+    "vorher": 80,
+    "modbus_verloren": [
+     [
+      60,
+      90
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "97 Ladesperre aus, „auto“ hinterher scheitert: kein Abbruch",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "modbus_verloren": [
+     [
+      60,
+      90
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      75,
+      "fehlversuch",
+      "TimeoutError: Modbus: keine Antwort"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
     }
    }
   }

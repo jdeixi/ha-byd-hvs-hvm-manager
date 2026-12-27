@@ -6,7 +6,8 @@
 Die Welt: Start Mittwoch 15:30 (UTC), Akku-Modus „Automatik“, Ladestand 40 %, Ziel 80 %, Laden & Halten aus. Laden &
 Halten ist nachgebildet, soweit der Zeitplan es sieht: Schalter an → nach 2 s ist die Notstromreserve gemerkt
 („Reserve vorher“ 7); zu „Halten bis“ geht der Schalter aus, 5 s danach ist die Reserve zurück („Reserve vorher“ 0).
-``lh=False``: Laden & Halten läuft nicht (nichts beendet es). Die Zeiten der Karte setzen die Szenarien.
+``lh=False``: Laden & Halten läuft nicht (nichts beendet es). Die Zeiten der Karte setzen die Szenarien. Den Merker „hält
+über Entladesperre“ gibt es nur, wo ein Szenario ihn nennt (``sperre``).
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ ZIEL, MODUS = "input_number.akku_ziel_ladestand", "input_select.akku_modus"
 V_STUFE, V_ZULETZT, V_TAGE = "input_select.akku_vollladen", "input_datetime.akku_zuletzt_voll", "input_number.akku_vollladen_tage"
 V_WERTE, V_AUSSETZEN = "input_text.akku_vollladen_werte", "input_datetime.akku_vollladen_aussetzen"
 V_MERKER = "input_text.akku_vollladen_merker"
+SPERRE = "input_boolean.akku_halten_sperre_eingriff"
 T0S = int(B.T0.timestamp())
 TAG = 86400
 
@@ -56,6 +58,8 @@ class Welt(B.Welt):
                  ZIEL: k.get("ziel", "80.0"), MODUS: k.get("modus", "Automatik"), V_STUFE: k.get("v_stufe", "Aus"),
                  V_TAGE: k.get("v_tage", "14.0"), V_WERTE: k.get("v_werte", ""),
                  V_MERKER: k.get("v_merker", "")}
+        if "sperre" in k:
+            werte[SPERRE] = k["sperre"]
         for e, v in werte.items():
             self.set(e, v, None, init=True)
         self._zeit(BIS, k.get("bis", T0S - TAG), init=True)
@@ -76,7 +80,7 @@ class Welt(B.Welt):
                 "hold_entity": HALTEN, "until_entity": BIS, "before_entity": VORHER, "target_entity": ZIEL, "mode_entity": MODUS,
                 "full_stage_entity": V_STUFE, "full_last_entity": V_ZULETZT, "full_days_entity": V_TAGE,
                 "full_values_entity": V_WERTE, "full_skip_entity": V_AUSSETZEN,
-                "full_memo_entity": V_MERKER}
+                "full_memo_entity": V_MERKER, "block_marker_entity": SPERRE}
 
     def physik(self):
         for p in sorted([p for p in self.pending if p[0] <= self.now], key=lambda p: p[0]):
@@ -116,7 +120,7 @@ def fabrik(e, sprache):
     r = ZP.ZeitplanRollen(reserve=RES, soc=SOC, stufe=STUFE, plan=PLAN, merker=MERKER, halten=HALTEN, bis=BIS, vorher=VORHER,
                           ziel=ZIEL, modus=MODUS, voll_stufe=V_STUFE, voll_zuletzt=V_ZULETZT, voll_tage=V_TAGE,
                           voll_werte=V_WERTE, voll_aussetzen=V_AUSSETZEN,
-                          voll_merker=V_MERKER)
+                          voll_merker=V_MERKER, sperre=e.get("block_marker_entity", SPERRE) or None)
     return ZP.Zeitplan(r, ZP.ZeitplanEinstellungen(pruefzeit=e.get("full_check_time", "01:00:00"),
                                                      neuer_versuch=e.get("full_retry_days", 3), sprache=sprache))
 
@@ -604,6 +608,91 @@ def szenarien():  # noqa: C901
         return (an(s) == 0 and len(logs(s)) == 1
                 and len(logs(s, "setzt aus: Akku-Modus ist „Pause“", "skips: battery mode is “Pause”")) == 1), f"Logbuch {logs(s)}"
     add("104 Akku-Modus mit fremdem Namen: steht in beiden Sprachen, wie er ist", 5, c104, plan=F1, modus="Pause")
+
+    # ---- 1.x 1.79.0 (B-236): Laden & Halten hat seine Entladesperre noch nicht gelöst (Merker an) ----
+    def startet_um(sek):
+        """Startet genau einmal, bei ``sek``; davor schreibt niemand."""
+        def c(s):
+            return (an(s) == 1 and s.spur[0][0] == sek and not setzt_aus(s)), f"Spur {s.spur[:1]}, Logbuch {logs(s)}"
+        return c
+
+    def nichts(s):
+        return not s.spur, f"Spur {s.spur[:2]}"
+    add("105 Entladesperre löst sich im ganzen Zeitfenster nicht: wartet, dann fällt es ohne Eintrag aus", 33, nichts,
+        plan=f"15:32-16:00 60 {ALLE}", sperre="on")
+    add("106 Entladesperre löst sich nach 5 min: startet beim nächsten Takt", 9, startet_um(420), plan=F1, sperre="on",
+        ereignisse=[(400, SPERRE, "off", None)])
+    add("107 Merker aus: startet", 5, startet_um(120), plan=F1, sperre="off")
+    add("108 Merker nicht lesbar: startet", 5, startet_um(120), plan=F1, sperre="unavailable")
+    add("109 Merker „unknown“: startet", 5, startet_um(120), plan=F1, sperre="unknown")
+    add("110 Eingabe leer, der Helfer steht auf an: startet", 5, startet_um(120), plan=F1, sperre="on",
+        eingaben={"block_marker_entity": ""})
+    add("111 anderer Merker als Eingabe: der zählt", 5, nichts, plan=F1, sperre="off",
+        eingaben={"block_marker_entity": "input_boolean.eigener"}, ereignisse=[(30, "input_boolean.eigener", "on", None)])
+
+    def c112(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "aus" and m["w"] == "halten" and len(setzt_aus(s)) == 1), f"Merker {m}, Logbuch {logs(s)}"
+    add("112 Laden & Halten läuft noch lange, hält über die Entladesperre: setzt aus wie sonst", 8, c112, plan=F1, halten="on",
+        bis=T0S + 3 * 3600, sperre="on")
+    add("113 Laden & Halten endet gleich, seine Entladesperre löst sich 3 min danach: startet dann", 12, startet_um(420), plan=F1,
+        halten="on", bis=T0S + 200, sperre="on", ereignisse=[(380, SPERRE, "off", None)])
+    add("114 Entladesperre gelöst, Reserve noch nicht zurück: wartet weiter", 12, startet_um(480), plan=F1, vorher="7.0", sperre="on",
+        ereignisse=[(300, SPERRE, "off", None), (440, VORHER, "0.0", None)])
+    add("115 Reserve zurück, Entladesperre noch nicht gelöst: wartet weiter", 12, startet_um(480), plan=F1, vorher="7.0", sperre="on",
+        ereignisse=[(300, VORHER, "0.0", None), (440, SPERRE, "off", None)])
+
+    def c116(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "beob" and s.spur[0][0] == 420 and len(logs(s, "nur beobachtet", "observed only")) == 1), \
+            f"Merker {m}, Spur {s.spur[:1]}"
+    add("116 Nur beobachten: wartet ebenso, dann „nur beobachtet“", 9, c116, plan=F1, stufe="Nur beobachten", sperre="on",
+        ereignisse=[(400, SPERRE, "off", None)])
+
+    def c117(s):
+        x = [z[0] for z in s.spur if z[2] == "input_boolean.turn_on"]
+        return (x == [420] and merker(s)["s"] == "an"), f"Starts {x}, Merker {merker(s)}"
+    add("117 beobachtet, dann „Aktiv“, während die Entladesperre hängt: startet danach", 9, c117, plan=F1, stufe="Nur beobachten",
+        sperre="off", ereignisse=[(150, SPERRE, "on", None), (200, STUFE, "Aktiv", U), (400, SPERRE, "off", None)])
+
+    def c118(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "aus" and m["w"] == "kurz" and s.spur[0][0] == 960), f"Merker {m}, Spur {s.spur[:1]}"
+    add("118 Entladesperre löst sich erst 14 min vor dem Ende: setzt aus, zu kurz", 18, c118, plan=f"15:32-16:00 60 {ALLE}",
+        sperre="on", ereignisse=[(930, SPERRE, "off", None)])
+
+    def c119(s):
+        m = merker(s)
+        return (an(s) == 0 and m["s"] == "aus" and m["w"] == "modus" and s.spur[0][0] == 420), f"Merker {m}, Spur {s.spur[:1]}"
+    add("119 Akku-Modus nicht Automatik und Entladesperre hängt: setzt erst danach aus", 9, c119, plan=F1, modus="Laden aus Netz",
+        sperre="on", ereignisse=[(400, SPERRE, "off", None)])
+    add("120 Home Assistant beim Beginn aus, Entladesperre hängt noch: startet erst, wenn sie gelöst ist", 16, startet_um(780),
+        plan=F1, sperre="on", ha_aus=[(60, 600)], ereignisse=[(750, SPERRE, "off", None)])
+    add("121 Merker geht genau zum Takt aus: startet in diesem Takt", 6, startet_um(240), plan=F1, sperre="on",
+        ereignisse=[(240, SPERRE, "off", None)])
+    add("122 Merker geht genau zum Beginn an: wartet", 6, nichts, plan=F1, sperre="off", ereignisse=[(120, SPERRE, "on", None)])
+
+    # Laden & Halten hält über die Entladesperre (Merker an ab dem Start) und kann sie am Ende nicht lösen
+    def c123(s):
+        starts = [x[0] for x in s.spur if x[2] == "input_boolean.turn_on"]
+        return (starts == [120, 2220] and zurueck(s) == [1860] and merker(s)["t"] == um("16:00") and s.st[ZIEL] == "70.0"
+                and not setzt_aus(s)), f"Starts {starts}, Ziel zurück bei {zurueck(s)}, Merker {merker(s)}"
+    add("123 Entladesperre hängt am Ende: räumt auf, das anschließende Zeitfenster startet erst danach", 40, c123,
+        plan=f"15:32-16:00 60 {ALLE};16:00-17:00 70 {ALLE}", sperre="off", ereignisse=[(125, SPERRE, "on", None), (2200, SPERRE, "off", None)])
+
+    def c124(s):
+        return (bool(logs(s, "vorzeitig (Stufe Aus)", "early (stage Off)")) and merker(s)["s"] == "fertig" and s.st[ZIEL] == "80.0"), \
+            f"Merker {merker(s)}, Logbuch {logs(s)}"
+    add("124 Stufe „Aus“, während über die Entladesperre gehalten wird: beendet vorzeitig, räumt auf", 12, c124, plan=F1, sperre="off",
+        ereignisse=[(125, SPERRE, "on", None), (330, STUFE, "Aus", U)])
+
+    def c125(s):
+        m = merker(s)
+        return (an(s) == 1 and len(setzt_aus(s)) == 1 and m["s"] == "an" and m["t"] == um("16:10") and m["w"] == "modus"), \
+            f"Merker {m}, Logbuch {logs(s)}"
+    add("125 noch nicht aufgeräumt (Modus „Entladen“), Entladesperre hängt, nächstes Zeitfenster: setzt aus wie sonst", 45, c125,
+        plan=f"15:32-16:00 60 {ALLE};16:10-17:30 70 {ALLE}", sperre="off",
+        ereignisse=[(125, SPERRE, "on", None), (1805, MODUS, "Entladen", U)])
     return R
 
 

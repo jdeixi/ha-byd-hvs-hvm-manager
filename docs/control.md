@@ -304,6 +304,8 @@ Good to know:
 - **3 days at most.** You can change this in the dialog.
 - **Full charge at the end:** if the full charge starts right then, it finishes first. Only then is the old target back.
 - **Manual "Discharge"** afterwards discharges down to the target of the hold. Only then does the old target return.
+- **Every 15 minutes 2.0 checks** whether the reserve is right and catches up on a change that got lost. If you set the reserve
+  above the target yourself while holding, it therefore goes back.
 - **"Stop now" on the phone** and an automation of your own that turns the switch off also end grid charging that is still
   running. If you then pick "Charge from grid" again, that charge keeps running.
 
@@ -347,7 +349,7 @@ Starts charge & hold at fixed times, e.g. for cheap night electricity.
 
 Power and maximum duration come from battery control. Up to 8 times, at least 30 minutes each. The schedule skips when
 the battery mode is not "Automatic", charge & hold is already running or the full charge is due. The card gives the
-reason.
+reason. If a discharge block from the last charge & hold could not be released yet, it starts as soon as that has worked.
 
 It only pays off if the electricity is at least about 15 % cheaper while charging. That is what charging and discharging
 lose.
@@ -364,7 +366,8 @@ in winter often not for weeks.
 - **New attempt:** if the battery does not get full while charging, it tries again after 3 days at the earliest.
   Schedule, winter care, balancing hold and grid charging by price take this into account and do not pause until then.
 - **Remind:** only a message. **Active:** charges from the grid to 100 %, at 1.5 kW.
-- An announcement comes 3 hours before. **Skip next charge** postpones it by one day.
+- An announcement comes 3 hours before. If charge & hold or "Charge from grid" is still running then, it adds that this has to end
+  before the full charge. **Skip next charge** postpones it by one day.
 - **At night / During the day:** "During the day" charges only after the calibration aid, from 10:30. This has not been
   tested on any system yet. Be there the first time.
 - If charge & hold is still running at the check time, for example a time slot of the schedule, it waits up to 5 minutes
@@ -374,6 +377,8 @@ in winter often not for weeks.
   **State of charge of the BMS (%)**: the inverter often shows 100 % a few seconds earlier. If the BMS is still at most 5 %
   short at the end, the message waits up to 3 minutes for it. If you end the charge yourself, it comes at once. The cell
   voltage in it is the one at the end of charging. If Home Assistant restarts during this time, the message comes afterwards.
+  If the state of charge cannot be read at all, it waits for about half an hour and then says that it is not known whether the
+  battery got full.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging
@@ -460,7 +465,8 @@ Do you have a cell that already drops below 2.9 V? Then leave it off.
 ## Winter care
 
 For winters with little PV and a weak module. If the battery is almost empty (up to 5 %) and the lowest cell has been
-below 3.00 V for 6 hours, it charges to 10 % via charge & hold and holds that for 24 hours.
+below 3.00 V for 6 hours, it charges to 10 % via charge & hold and holds that for 24 hours. If a discharge block from the last
+charge & hold is not released yet, it waits for that.
 
 **Not yet run on any system.** Only the manufacturer can say whether lying almost empty for long harms the cell and
 whether 10 % helps. If a warranty claim is open, ask there first.
@@ -506,6 +512,8 @@ If the battery came from 100 %, a real pass may turn out differently.
   state of charge sensor as battery control. It does if the field "State of charge (%)" in the dialog is empty or shows the
   same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0 and its old
   automation from 1.x is off. If that one still runs, check there yourself: it must use the same sensor, too.
+  This also applies without "Find the target by itself": a difference of just 1 point can be enough for the run not to reach
+  the window or to abort.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
@@ -606,6 +614,9 @@ This part is only in the card and has no menu entry. Do not change it while char
 Keeps the battery at about 30 % for the installation of a module, even when the sun shines. Setup: menu **Charge &
 hold** → section **Charge block while holding** → **Active**. You start it in the battery card under [Add a
 module](cards.md#add-or-replace-a-module).
+
+At the end 2.0 releases the block, even one that you had already chosen by hand before. If the inverter cannot be read at
+that moment, 2.0 does it as soon as it is back and retries every 5 minutes.
 
 **If Home Assistant fails, charging stays blocked** until someone sets the control mode back to `auto`. So only use it
 for the days until the installation.
@@ -742,7 +753,7 @@ First look under **Settings → Repairs** and in the **logbook**.
 | "Backup reserve not found" | fronius_modbus needs web access. |
 | fronius_modbus: the login fails although the password is right | Check the inverter firmware, see [Requirements](#requirements). After an update, set the password of the chosen role again in the Fronius web interface, restart the inverter and Home Assistant, then log in again. The update alone was not enough for everyone. |
 | Message: the discharge block of the last run is not released yet | The inverter did not accept "auto". 2.0 tries again every 5 minutes. Is fronius_modbus reachable? Then start charge & hold again. |
-| Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. |
+| Message: the backup reserve was not set | Above 95 % the inverter may not accept the value: set the highest backup reserve to 95 %. Otherwise check user and password in fronius_modbus. The message says whether the battery is not being held right now or, after the target was lowered, held too high. 2.0 retries every 15 minutes. If it says "Then change the target once more", it does not: change the target once more yourself. |
 | "Reserve did not hold", or the reserve goes down every 15 minutes | In the history, compare the state of charge of the inverter with the "Backup reserve". **State of charge below the reserve:** the inverter does not hold it. First: is backup power (PV Point or Full Backup) set up on the inverter? Without it, one inverter did not hold it; with PV Point it did. Is the storage control mode on `auto`? Does an automation change the reserve? **State of charge at or above the reserve:** menu → Follow-down reserve: "State of charge (%)" holds a sensor that reads lower. Enter the one of the inverter. Until this is settled: stage "Off". |
 | Charge brake or charge limit does not act | Only in the battery mode "Automatic", only when charging from PV, only with both stages on "Active". |
 | Peak loads: no bars | Menu → Peak loads must be on. The first value comes after a full quarter-hour. |

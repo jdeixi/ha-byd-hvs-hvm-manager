@@ -1178,6 +1178,10 @@
       "title": "Vasthouden voor balanceren: twee verschillende laadtoestandsensoren",
       "description": "“Doel zelf zoeken” staat aan. Vasthouden voor balanceren leest echter een andere laadtoestand ({ausgleich_soc}) dan de batterijbesturing ({steuer_soc}). Geven die twee iets anders aan, dan kan het gevonden doel boven de laadtoestand van de batterijbesturing liggen: de batterij laadt dan kort uit het net en de doorgang breekt af.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Vasthouden voor balanceren** openen en het veld “Laadtoestand (%)” leegmaken. Dan geldt de sensor uit de batterijbesturing.\n\nDeze melding verdwijnt vanzelf."
     },
+    "ausgleich_sensor_fest": {
+      "title": "Vasthouden voor balanceren: twee verschillende laadtoestandsensoren",
+      "description": "Vasthouden voor balanceren leest een andere laadtoestand ({ausgleich_soc}) dan de batterijbesturing ({steuer_soc}). Geven die twee iets anders aan, dan kan al 1 punt verschil genoeg zijn: de doorgang bereikt dan het venster niet of breekt af.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Vasthouden voor balanceren** openen en het veld “Laadtoestand (%)” leegmaken. Dan geldt de sensor uit de batterijbesturing.\n\nDeze melding verdwijnt vanzelf."
+    },
     "knoepfe_doppelt": {
       "title": "Oude automatisering “Battery – buttons in notifications” staat nog aan",
       "description": "De knoppen in meldingen van BYD HVS/HVM Manager staan op “Actief”, maar deze automatiseringen voeren de knoppen nog uit: {knoepfe_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo werkt een knop niet dubbel. Schakel de oude automatisering uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
