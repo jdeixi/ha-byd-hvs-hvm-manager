@@ -86,7 +86,7 @@ class Neu(AusloeserTreiber):
         self.beobachtet |= {DAUER, TAKT, UHR}  # wie bei echten Abläufen: Der Schatten fällt, wenn die alte stellt
         return True
 
-    def _log(self, _name, text, _entity_id=None):
+    def _log(self, _name, text, _entity_id=None, _zeile=None):
         self.zeilen.append((time.time(), text.partition(" (")[0]))  # ohne „(2.0 is observing)“
 
 
