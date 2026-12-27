@@ -107,7 +107,8 @@ anderes: Sie ändert Akku, Steuerung und Einstrahlung, nicht den Energiefluss.
 - **Balken** = Spannung einer Zelle. Die gestrichelte Linie ist der Median, also die mittlere Zelle.
 - **Farbe** = Abstand zum Median: grün normal, gelb ab 60 mV tiefer, rot ab 120 mV tiefer, blau ab 60 mV höher.
 - **Zellnamen:** `M1.15` ist Modul 1, Zelle 15. Bei mehreren Türmen `T2.M1.15`.
-- **Ausgleich:** Zellen, die das BMS gerade ausgleicht, haben einen türkisen Punkt.
+- **Ausgleich:** Zellen, die das BMS gerade ausgleicht, haben einen türkisen Punkt. Unten in der Karte, neben der Skala,
+  kannst du auf **Balken** umstellen. Dann haben diese Zellen statt des Punkts einen türkisen Streifen.
 - **Ladestand:** mit einer Kommastelle, wenn es Zehntel gibt. Bei einem Turm liefert der Akku sie mit. Bei mehreren
   Türmen steht der Gesamtwert in ganzen Prozent. Die Akku-Steuerung zeigt dieselbe Zahl. Der
   Energiefluss nimmt den Wert aus den Energie-Einstellungen, sonst den vom Fronius-Wechselrichter, sonst den vom Akku. Er
@@ -475,10 +476,11 @@ Ladung als die anderen, sieht das so aus:
 Den Akku normal benutzen und regelmäßig voll laden. Steht er meist fast leer, gleicht das BMS kaum aus. Es geht voran,
 wenn der Abstand bei fast leerem Akku über die Wochen kleiner wird.
 
-**Messen:** Zwei [experimentelle Sensoren](anleitung.md#experimentelle-sensoren) helfen dabei. Nach einem **zusätzlichen**
-Modul fängt „Rückstand je Modul“ neu an zu lernen, und „Ausgleich aufgeholt“ zählt nur Tage mit der neuen Modulzahl. Einen
-**Tausch** bei gleicher Zahl merken beide nicht: Trag dann den Tag unter **Modul getauscht am**
-[ein](anleitung.md#archiv-bms-log-und-zähler).
+**Messen:** Zwei [experimentelle Sensoren](anleitung.md#experimentelle-sensoren) helfen dabei. Nach einem
+**zusätzlichen** Modul fängt „Rückstand je Modul“ neu an zu lernen, und „Ausgleich aufgeholt“ zählt nur Tage mit der
+neuen Modulzahl. Trag den Tag trotzdem unter **Modul getauscht am** [ein](anleitung.md#archiv-bms-log-und-zähler), denn
+„Schwächstes Modul“ merkt es nicht. Einen **Tausch** bei gleicher Zahl merkt keiner der drei von selbst: Trag den Tag
+auch dann ein.
 
 **Wird es nach einigen Wochen nicht besser** oder meldet der Akku Fehler: den Installateur oder BYD fragen. Module wieder
 ausbauen und einzeln angleichen ist Arbeit für den Fachbetrieb.
@@ -561,6 +563,7 @@ Die wichtigsten Schlüssel der Akku-Karte:
 | `warn_mv` / `alarm_mv` | 60 / 120 | ab so viel mV unter dem Median gelb / rot |
 | `trend` | – | `{ entity: sensor.akku_schwachste_zelle_abweichung, days: 90 }` |
 | `minmax` | `off` | Min/Max beim Öffnen: `today` oder `24h` |
+| `balancing_style` | `dots` | Ausgleich als Punkt (`dots`) oder Balken (`bars`), bis du es unten in der Karte umstellst. Das merkt sich jedes Gerät |
 | `forced` | `{ reserve: 5 }` | Mindest-Ladestand des Wechselrichters in %, für die Zwangsnachladungen |
 | `history_marks` | – | eigene Markierung: `[{ date: 2026-12-05, text: Modul 1 getauscht }]` |
 | `entities` | – | Sensoren mit anderem Namen: `{ soc: sensor.…, power: sensor.… }` |

@@ -33,8 +33,8 @@ Sungrow, SMA und GoodWe ([mehr](docs/steuerung.md#reserve-nachführen)).
 
 **SMA, Kostal Plenticore oder Sungrow SH-RT (Test):** 2.0 kann sie lesen. SMA und Kostal kann es auf deinen Befehl auch
 steuern: aus dem Netz laden, entladen, Laden oder Entladen sperren. Ab Werk ist das aus. Es geht erst nach einem
-Gerätetest, der kurz etwas schreibt, und nur mit deinen Häkchen. Ausprobiert ist das Steuern bisher nur an nachgebauten
-Geräten ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
+Gerätetest, der kurz etwas schreibt, und nur mit deinen Häkchen. Der Gerätetest lief schon an je einem echten Kostal und
+SMA, das Steuern bisher nur an nachgebauten Geräten ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 
 ![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
 

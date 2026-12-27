@@ -107,7 +107,8 @@ something else: it changes battery, control and irradiance, not the energy flow.
 - **Colour** = distance to the median: green normal, yellow from 60 mV below, red from 120 mV below, blue from 60 mV
   above.
 - **Cell names:** `M1.15` is module 1, cell 15. With several towers `T2.M1.15`.
-- **Balancing:** cells that the BMS is balancing right now have a turquoise dot.
+- **Balancing:** cells that the BMS is balancing right now have a turquoise dot. At the bottom of the card, next to the
+  scale, you can switch to **Bars**. These cells then have a turquoise strip instead of the dot.
 - **State of charge:** with one decimal if tenths are available. With one tower the battery provides them. With
   several towers the total is shown in whole percent. The battery control shows the same number. The
   energy flow uses the value from the energy settings, otherwise the one from the Fronius inverter, otherwise the one from
@@ -479,9 +480,9 @@ the battery normally and charge it fully on a regular basis. If it is almost emp
 balances. It is working if the gap at an almost empty battery gets smaller over the weeks.
 
 **Measuring:** two [experimental sensors](guide.md#experimental-sensors) help with this. After an **additional** module,
-"Module lag" starts learning again, and "Balancing caught up" only counts days with the new number of modules. They do not
-notice a **replacement** with the same number: then enter the day under **Module replaced on**
-([how to](guide.md#archive-bms-log-and-meters)).
+"Module lag" starts learning again, and "Balancing caught up" only counts days with the new number of modules. Enter the
+day under **Module replaced on** anyway ([how to](guide.md#archive-bms-log-and-meters)), because "Weakest module" does
+not notice it. None of the three notices a **replacement** with the same number by itself: enter the day then too.
 
 **If it does not get better after a few weeks** or the battery reports errors: ask the installer or BYD. Removing modules
 again and equalising them individually is work for a specialist.
@@ -562,6 +563,7 @@ The most important keys of the battery card:
 | `warn_mv` / `alarm_mv` | 60 / 120 | yellow / red from this many mV below the median |
 | `trend` | – | `{ entity: sensor.akku_schwachste_zelle_abweichung, days: 90 }` |
 | `minmax` | `off` | min/max on opening: `today` or `24h` |
+| `balancing_style` | `dots` | balancing as a dot (`dots`) or bar (`bars`), until you switch it at the bottom of the card. Each device remembers that |
 | `forced` | `{ reserve: 5 }` | minimum state of charge of the inverter in %, for the forced recharges |
 | `history_marks` | – | a mark of your own: `[{ date: 2026-12-05, text: Module 1 replaced }]` |
 | `entities` | – | sensors with a different name: `{ soc: sensor.…, power: sensor.… }` |
@@ -633,9 +635,9 @@ More keys of the card (directly in a single card, in the dashboard below `energi
 
 ## Configure consumers, base load and irradiance
 
-In the "BYD Akku" dashboard: ✏ → Edit dashboard. At the bottom there is a choice for each tab: **show if there is data for
-it** (default), **always show** or **do not show**. Below that you open the settings of the cards. For a single card:
-**Edit**.
+In the "BYD battery" dashboard: ✏ → Edit dashboard. At the bottom there is a choice for each tab: **show if there is
+data for it** (default), **always show** or **do not show**. Below that you open the settings of the cards. For a single
+card: **Edit**.
 
 In the code editor of the dashboard it looks like this:
 

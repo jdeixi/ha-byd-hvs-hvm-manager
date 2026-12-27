@@ -54,8 +54,8 @@ Du kannst nach jeder Stufe aufhören. Alles bis dahin läuft für sich:
 | **Warnen:** Meldungen aufs Handy | 4 und 5 |
 | **Steuern:** nur mit Fronius GEN24 Plus | 6 |
 
-Anzeigen und Warnen lesen nur den Akku. Im Programm spricht nichts gegen einen anderen Wechselrichter, ausprobiert hat es
-noch niemand.
+Anzeigen und Warnen lesen nur den Akku, der Wechselrichter ist dafür egal. Ohne Fronius läuft 2.0 schon an zwei echten
+Anlagen, mit Kostal und mit SMA. Warnungen und Archiv sind dort noch nicht eigens geprüft.
 
 ## Voraussetzungen
 
@@ -302,9 +302,11 @@ Die Automatiken steuern weiter nur Fronius. Einen Sungrow kann 2.0 nur lesen.
 Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden kann das Vollladen dort
 noch nicht.
 
-**Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal Plenticore
-und einem echten SMA Sunny Tripower Smart Energy. Das Steuern von Hand und das Lesen eines Sungrow sind bisher nur an
-nachgebauten Geräten ausprobiert.
+**Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal
+Plenticore und einem echten SMA Sunny Tripower Smart Energy. Zwei Schritte sind noch offen: „Laden sperren“ bei beiden
+und „Entladen“ beim SMA. „Laden sperren“ lässt sich nur prüfen, während der Akku mit Sonne lädt. „Entladen“ beim SMA
+geht dann auch, oder wenn das Haus weniger als 200 W braucht. Das Steuern von Hand und das Lesen eines Sungrow sind
+bisher nur an nachgebauten Geräten ausprobiert.
 
 ### SMA
 
@@ -345,8 +347,9 @@ auf „Nur beobachten“. Der Test hat zwei Teile mit je einem Knopf. Hier steht
 
 An einem echten Sunny Tripower Smart Energy 5.0 lief Teil 1 am 22.12.2026 ganz durch. Der Wechselrichter folgte in
 sieben von acht Schritten; „Laden sperren“ war abends ohne Sonne nicht prüfbar. Der Akku lag dabei etwa 60 W neben dem
-Befehl: 440 W bei „entladen 500 W“, 560 W bei „laden 500 W“. Der Rückfall kam nach gut 5 Minuten. Ob er mehr entlädt,
-als das Haus braucht, zeigte dieser Lauf nicht: Das Haus brauchte rund 2 kW.
+Befehl: 440 W bei „entladen 500 W“, 560 W bei „laden 500 W“. Der Rückfall kam nach gut 5 Minuten. „Entladen“ zählt
+trotzdem noch nicht als gezeigt: Das Haus brauchte rund 2 kW, der Akku entlud also schon vorher, und eine bloße Grenze
+von 500 W sähe genauso aus.
 
 2.0 schreibt die Betriebsart (41259) und die Lade- und Entladegrenzen (40793–40801). Teil 1 erzwingt höchstens 500 W. Den
 Sollwert (40149/40151), die Reserve und andere Einstellungen schreibt 2.0 nie. Die Schritte von Teil 1, je 2 Minuten:
@@ -547,10 +550,12 @@ Vor dem Test:
 Der Test:
 
 1. Knopf **Kostal-Lese-Probe starten**, warten bis „bestanden“.
-2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und mindestens
-   5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die Batteriesteuerung auf Modbus
-   steht. Lade- und Entladegrenze (1038, 1040) müssen über 500 W liegen: Steht dort weniger, begrenzt sie vielleicht gerade
-   ein anderes Programm. Sonst sagt eine Meldung, was fehlt.
+2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und
+   mindestens 5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die
+   Batteriesteuerung auf Modbus steht. Lade- und Entladegrenze (1038, 1040) müssen über 500 W liegen: Steht dort
+   weniger, begrenzt sie vielleicht gerade ein anderes Programm. Sonst sagt eine Meldung, was fehlt. Liegt der
+   Mindest-Ladestand über 75 %, startet der Test nie. Stell ihn dann im Web-Portal für den Test tiefer und danach wieder
+   zurück, am besten deutlich unter 70 %: Sonst bleibt für den Schritt „Entladen“ und für Teil 2 kein Platz.
 3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit (mit 180 s etwa 15 Minuten). Der Sensor zeigt den Schritt, die Attribute das
    Protokoll mit den gemessenen Leistungen, das Logbuch jeden Schritt.
 4. **Kostal-Gerätetest abbrechen** hört sofort auf zu schreiben. Danach schreibt 2.0 genau einmal 1034 = 0 und die
@@ -920,7 +925,9 @@ Danach gilt:
 Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
 
 1. Im Menü die Stufe **Nur beobachten** wählen. Ein paar Tage im Logbuch vergleichen, was 2.0 getan hätte und was die
-   alte Automation getan hat. Bei Funktionen, die in der Karte auf „Aktiv“ stehen, steht dort beim Öffnen grau „Alte
+   alte Automation getan hat. Zeilen von 2.0 tragen den Zusatz „(nur beobachtet)“ oder „(2.0 beobachtet)“, wenn sie es
+   nicht schon selbst sagen. Kleine Unterschiede sind normal: Eine Zeile von 2.0 kann auch eine Minute vor der Zeile der
+   alten Automation stehen. Bei Funktionen, die in der Karte auf „Aktiv“ stehen, steht dort beim Öffnen grau „Alte
    Automation steuert, 2.0 beobachtet“. So soll es sein. Akku-Steuerung und Laden & Halten haben diesen Hinweis nicht.
 2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen. Nur, wenn der
    Akku-Modus auf „Automatik“ steht und gerade nichts lädt, hält oder bremst. Sonst beendet es niemand. Beim Netzladen
@@ -1049,6 +1056,8 @@ Kroatisch, Slowakisch und Niederländisch. Es nimmt die Sprache von Home Assista
   Vorhandene behalten ihre. Überall gleich sind die IDs der vier Kennzahlen zu den Zellen (z. B.
   `sensor.akku_zellen_spreizung`) und bei Kostal und SMA die von Speicher-Steuermodus, Netz-Ladeleistung und
   Netz-Entladeleistung.
+- **Helfer** bekommen ihren Namen beim Anlegen in der Sprache der Karte. Schon angelegte behalten ihren. Ihre IDs sind
+  überall gleich, z. B. `input_select.akku_modus`.
 
 ## HA Container oder Core
 

@@ -304,8 +304,12 @@ Good to know:
 - **3 days at most.** You can change this in the dialog.
 - **Full charge at the end:** if the full charge starts right then, it finishes first. Only then is the old target back.
 - **Manual "Discharge"** afterwards discharges down to the target of the hold. Only then does the old target return.
-- **Every 15 minutes 2.0 checks** whether the reserve is right and catches up on a change that got lost. If you set the reserve
-  above the target yourself while holding, it therefore goes back.
+- **Every 15 minutes 2.0 checks** whether the reserve is right and catches up on a change that got lost. If you set the
+  reserve above the target yourself while holding, it therefore goes back. 2.0 can only raise the reserve further if
+  "Charge from the grid up to the target first" is on in the dialog. The battery must also be at most 5 points below the
+  target or at least 10 above the reserve. If grid charging ends early and the sun then charges on, the hold follows up
+  to the target this way. If raising the reserve fails and 2.0 does not catch up on it, the warning says that you have
+  to change the target once more.
 - **"Stop now" on the phone** and an automation of your own that turns the switch off also end grid charging that is still
   running. If you then pick "Charge from grid" again, that charge keeps running.
 
@@ -322,7 +326,7 @@ If the target is above the highest backup reserve (95 % by default), the card as
 **Caution:** it has not been tested whether the inverter releases the battery during a power cut in spite of the block.
 In the worst case the battery is full and the house is dark. In the menu "Charge & hold" under "Detect a power outage",
 enter a sensor; then 2.0 releases the block during a power cut as long as Home Assistant is running. For announced power
-cuts, use the reserve.
+cuts, use the reserve. In 2.0, holding at 100 % has not yet run on a real system.
 
 Only admins are asked, and only if charge & hold is set to "Active" in 2.0. If the old automation from 1.x still does the
 work, the card also asks with package 1.78.0 or newer. The automation then releases the block, so the sensor for the power
@@ -366,8 +370,9 @@ in winter often not for weeks.
 - **New attempt:** if the battery does not get full while charging, it tries again after 3 days at the earliest.
   Schedule, winter care, balancing hold and grid charging by price take this into account and do not pause until then.
 - **Remind:** only a message. **Active:** charges from the grid to 100 %, at 1.5 kW.
-- An announcement comes 3 hours before. If charge & hold or "Charge from grid" is still running then, it adds that this has to end
-  before the full charge. **Skip next charge** postpones it by one day.
+- An announcement comes 3 hours before. If charge & hold or "Charge from grid" is still running then, it adds that this
+  has to end before the full charge. If the battery is charging from the grid to 100 % right then, there is no
+  announcement. **Skip next charge** postpones the full charge by one day.
 - **At night / During the day:** "During the day" charges only after the calibration aid, from 10:30. This has not been
   tested on any system yet. Be there the first time.
 - If charge & hold is still running at the check time, for example a time slot of the schedule, it waits up to 5 minutes
@@ -414,7 +419,8 @@ This is how it works:
 
 All values are in the dialog. It skips when charge & hold is already running, the battery mode is not "Automatic", a
 power cut is detected, the calibration aid is active, the full charge is due, the schedule uses the hours or the battery
-is already full enough. Every decision is in the logbook under "Grid charging by price".
+is already full enough. If a discharge block from the last charge & hold is not released yet, it waits for that. Every
+decision is in the logbook under "Grid charging by price".
 
 The card does not know this function yet. Set the stage in the menu or on the "BYD HVS/HVM Manager" device. First a
 few nights on **Observe only**.
@@ -566,14 +572,14 @@ hold it (seen on one system, [Requirements](#requirements)).
 **Other inverters:** Any number in % works as the backup reserve, not only the one of fronius_modbus. The function was
 developed and observed only on a Fronius GEN24, never tested on other inverters.
 
-- **Sungrow, SMA and GoodWe:** no "Active", only "Observe". A Sungrow recharges from the grid as soon as the state of
+- **Sungrow, SMA and GoodWe:** no "Active", only "Observe only". A Sungrow recharges from the grid as soon as the state of
   charge is below the reserve, according to one user report at full power. But this function deliberately keeps the
   reserve just above the state of charge. SMA and GoodWe store the reserve permanently in the device and do not intend it
   for continuous writing. If 2.0 recognises one of these makers (by the number's name, the integration or the device), the
   dialog does not allow "Active". If 2.0 does not recognise it, the warning still applies.
 - **Others:** "Active" only after the tick "Other inverter: warning read". On an HVS the function writes about 3 times a
   day. If the inverter does not accept the value, it retries every 5 minutes for 30 minutes, then once an hour.
-- "Observe" writes nothing to the inverter. The logbook shows what the function would have done.
+- "Observe only" writes nothing to the inverter. The logbook shows what the function would have done.
 
 ## Peak loads
 

@@ -55,8 +55,8 @@ You can stop after any stage. Everything up to there works on its own:
 | **Warn:** messages on your phone | 4 and 5 |
 | **Control:** only with a Fronius GEN24 Plus | 6 |
 
-Showing and warning only read the battery. Nothing in the program rules out another inverter, but nobody has tried it
-yet.
+Showing and warning only read the battery, the inverter does not matter for that. Without Fronius, 2.0 already runs on two
+real systems, with Kostal and with SMA. Warnings and archive have not been checked separately there yet.
 
 ## Requirements
 
@@ -298,8 +298,11 @@ The automatic functions still only control a Fronius. 2.0 can only read a Sungro
 If the battery has not been full for that long, a message arrives at the check time. The full charge cannot charge the
 battery there yet.
 
-**Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a real
-SMA Sunny Tripower Smart Energy. Control by hand and reading a Sungrow have so far only been tried with simulated devices.
+**Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a
+real SMA Sunny Tripower Smart Energy. Two steps are still open: "Block charging" on both inverters and "Discharging" on
+the SMA. "Block charging" can only be checked while the battery is charging from the sun. "Discharging" on the SMA can
+be checked then too, or while the house uses less than 200 W. Control by hand and reading a Sungrow have so far only
+been tried with simulated devices.
 
 ### SMA
 
@@ -339,8 +342,9 @@ stays on "Observe only". The test has two parts with one button each. This is pa
 
 On a real Sunny Tripower Smart Energy 5.0 part 1 ran to the end on 22 December 2026. The inverter followed in seven of
 eight steps; "Block charging" could not be checked, because there was no sun in the evening. The battery was about 60 W
-off the command: 440 W at "discharge 500 W", 560 W at "charge 500 W". The fallback came after a good 5 minutes. This run
-did not show whether it discharges more than the house needs: the house was using about 2 kW.
+off the command: 440 W at "discharge 500 W", 560 W at "charge 500 W". The fallback came after a good 5 minutes.
+"Discharging" still does not count as shown: the house was using about 2 kW, so the battery was already discharging
+before, and a mere limit of 500 W would look the same.
 
 2.0 writes the operating mode (41259) and the charge and discharge limits (40793–40801). Part 1 forces at most 500 W. 2.0
 never writes the setpoint (40149/40151), the reserve or other settings. The steps of part 1, 2 minutes each:
@@ -488,7 +492,7 @@ what 2.0 would send to the inverter.
 4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, 1038 =
    5200 W, 1040 = 5200 W, every 15 s". 1034 is the command. 1038 and 1040 are the charge and discharge limit, fully open
    here: when controlling, 2.0 always writes them too. While observing, nothing changes on the inverter. The line
-   belongs to the helper **Akku Modus**, not to the device "BYD HVS/HVM Manager": look in the activity without a filter
+   belongs to the helper **Battery mode**, not to the device "BYD HVS/HVM Manager": look in the activity without a filter
    or at the helper. The card says "Would charge from the grid to …".
 5. Finally press **Stop now**. While only observing, the mode does not end by itself.
 
@@ -543,10 +547,12 @@ Before the test:
 The test:
 
 1. Button **Start Kostal read probe**, wait for "passed".
-2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at least
-   5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus. The charge
-   and discharge limits (1038, 1040) must be above 500 W: if they are lower, another program may be limiting them right now.
-   Otherwise a message says what is missing.
+2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at
+   least 5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus.
+   The charge and discharge limits (1038, 1040) must be above 500 W: if they are lower, another program may be limiting
+   them right now. Otherwise a message says what is missing. If the minimum state of charge is above 75 %, the test
+   never starts. Then lower it in the web portal for the test and set it back afterwards, preferably to well below 70 %:
+   otherwise there is no room for the step "Discharging" and for part 2.
 3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows the step, its attributes the
    log with the measured power, the logbook every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
@@ -919,8 +925,10 @@ After that:
 One function at a time, preferably battery control first:
 
 1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
-   what the old automation did. Functions set to "Active" in the card then say in grey "Old automation in control, 2.0
-   observes" when you open them. That is how it should be. Battery control and charge & hold do not have this note.
+   what the old automation did. Lines from 2.0 end with "(observed only)" or "(2.0 is observing)" unless they already
+   say so. Small differences are normal: a line from 2.0 can also appear one minute before the line of the old
+   automation. Functions set to "Active" in the card then say in grey "Old automation in control, 2.0 observes" when you
+   open them. That is how it should be. Battery control and charge & hold do not have this note.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet. Only do this while the
    battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it. For charging from
    the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery the warning needs
@@ -1044,6 +1052,8 @@ It uses the language of Home Assistant, and English for any other.
 - **Entity IDs:** new entities get German IDs on a German system and English ones on any other. Existing entities keep
   theirs. The same everywhere: the IDs of the four key figures of the cells (e.g. `sensor.akku_zellen_spreizung`) and,
   with Kostal and SMA, those of the storage control mode, grid charge power and grid discharge power.
+- **Helpers** get their name in the language of the card when they are created. Existing ones keep theirs. Their IDs are
+  the same everywhere, e.g. `input_select.akku_modus`.
 
 ## HA Container or Core
 

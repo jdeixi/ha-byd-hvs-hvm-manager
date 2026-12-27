@@ -314,8 +314,12 @@ Gut zu wissen:
 - **Vollladen zum Ende:** Beginnt gerade dann das Vollladen, lädt es zuerst fertig. Erst danach steht das alte Ziel
   wieder da.
 - **„Entladen“ von Hand** danach entlädt bis zum Ziel des Haltens. Erst dann kommt das alte Ziel zurück.
-- **Alle 15 Minuten sieht 2.0 nach,** ob die Reserve stimmt, und holt eine verlorene Änderung nach. Stellst du die Reserve im
-  Halten selbst über das Ziel, geht sie darum zurück.
+- **Alle 15 Minuten sieht 2.0 nach,** ob die Reserve stimmt, und holt eine verlorene Änderung nach. Stellst du die
+  Reserve im Halten selbst über das Ziel, geht sie darum zurück. Weiter anheben kann 2.0 die Reserve nur, wenn im Dialog
+  „Vorher aus dem Netz bis zum Ziel laden“ an ist. Dazu muss der Akku höchstens 5 Punkte unter dem Ziel oder mindestens
+  10 über der Reserve stehen. Endet das Netzladen vorzeitig und lädt danach die Sonne weiter, zieht das Halten so bis
+  zum Ziel mit. Kommt ein Anheben nicht an und holt 2.0 es nicht nach, sagt die Warnung, dass du das Ziel noch einmal
+  ändern musst.
 - **„Jetzt beenden“ am Handy** und eine eigene Automation, die den Schalter ausschaltet, beenden auch ein laufendes
   Netzladen. Wählst du danach „Laden aus Netz“ neu, läuft dieses Laden weiter.
 
@@ -332,7 +336,7 @@ Liegt das Ziel über der höchsten Notstromreserve (ab Werk 95 %), fragt die Kar
 **Achtung:** Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht getestet. Schlimmstenfalls
 ist der Akku voll und das Haus dunkel. Trag im Menü „Laden & Halten“ unter „Stromausfall erkennen“ einen Sensor
 ein, dann löst 2.0 die Sperre bei einem Ausfall, solange Home Assistant läuft. Für angekündigte Abschaltungen nimm die
-Reserve.
+Reserve. An einer echten Anlage ist das Halten bei 100 % in 2.0 noch nicht gelaufen.
 
 Gefragt werden nur Admins und nur, wenn Laden & Halten in 2.0 auf „Aktiv“ steht. Steuert bei dir noch die alte Automation
 aus 1.x, fragt die Karte ab Paket 1.78.0 auch. Dann löst die Automation die Sperre, und der Sensor für den Stromausfall
@@ -376,8 +380,9 @@ oft wochenlang nicht.
 - **Neuer Versuch:** Wird der Akku beim Laden nicht voll, versucht er es frühestens nach 3 Tagen wieder. Zeitplan,
   Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis rechnen das mit und setzen bis dahin nicht aus.
 - **Erinnern:** nur eine Meldung. **Aktiv:** lädt aus dem Netz auf 100 %, mit 1,5 kW.
-- 3 Stunden vorher kommt eine Ankündigung. Läuft dann noch Laden & Halten oder „Laden aus Netz“, steht dabei, dass es bis dahin
-  beendet sein muss. **Nächste Ladung aussetzen** verschiebt es um einen Tag.
+- 3 Stunden vorher kommt eine Ankündigung. Läuft dann noch Laden & Halten oder „Laden aus Netz“, steht dabei, dass es
+  bis dahin beendet sein muss. Lädt der Akku gerade aus dem Netz auf 100 %, kommt keine Ankündigung. **Nächste Ladung
+  aussetzen** verschiebt das Vollladen um einen Tag.
 - **Nachts / Tagsüber:** „Tagsüber“ lädt erst nach der Kalibrierhilfe, ab 10:30. Das ist noch an keiner Anlage getestet.
   Beim ersten Mal dabei sein.
 - Läuft zur Prüfzeit noch Laden & Halten, etwa ein Zeitfenster des Zeitplans, wartet es bis zu 5 Minuten auf dessen Ende.
@@ -423,7 +428,8 @@ So arbeitet sie:
 
 Alle Werte stehen im Dialog. Sie setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist,
 Notstrom erkannt ist, die Kalibrierhilfe eingreift, das Vollladen fällig ist, der Zeitplan die Stunden belegt oder der
-Akku schon voll genug ist. Jede Entscheidung steht im Logbuch unter „Netzladen nach Strompreis“.
+Akku schon voll genug ist. Ist eine Entladesperre vom letzten Laden & Halten noch nicht gelöst, wartet sie darauf. Jede
+Entscheidung steht im Logbuch unter „Netzladen nach Strompreis“.
 
 Die Karte kennt diese Funktion noch nicht. Die Stufe stellst du im Menü oder am Gerät „BYD HVS/HVM Manager“. Erst
 ein paar Nächte **Nur beobachten**.
