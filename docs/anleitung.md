@@ -994,9 +994,10 @@ Entfernen; ältere Karten melden stattdessen jede Karte orange als „mehrfach g
 
 - Im Marketplace das Karten-Paket öffnen → **Deinstallieren**. Die Ressource nimmt der Marketplace dabei selbst heraus.
 - Hattest du die Karten von Hand eingetragen (etwa `/local/…`): unter **Einstellungen → Dashboards → ⋮ → Ressourcen**
-  die Zeile mit `ha-byd-hvs-hvm-logger.js` löschen. Hast du die Karten einzeln eingetragen, löschst du jede Zeile, die
-  im Fenster „Paket“ „mehrfach geladen“ meldet, etwa `akku-zellen-card.js`. Bis dahin ist die Meldung harmlos: Es läuft
-  immer nur eine der beiden Karten. Auf dem Rückweg zu 1.x brauchst du die Zeilen wieder.
+  die Zeile mit `ha-byd-hvs-hvm-logger.js` löschen. Hast du die Karten einzeln eingetragen, nennt das Fenster „Paket“ oben
+  in einem grauen Hinweis die Dateien, deren Zeilen du dort löschst, etwa `akku-zellen-card.js`. Bis dahin ist das harmlos:
+  Es läuft immer nur eine der beiden Karten. Steht eine Zeile orange auf „mehrfach geladen“, läuft gerade die ältere, oder
+  die Karte ist öfter als zweimal eingetragen: Dann solltest du aufräumen. Auf dem Rückweg zu 1.x brauchst du die Zeilen wieder.
 - Danach die Seite ganz neu laden (siehe oben).
 
 Hat ein Browser das Paket geladen, nennt es die Liste mit Fassung und Uhrzeit (gemerkt bis zum nächsten Neustart von

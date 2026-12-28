@@ -19,10 +19,10 @@ Neu:
   „Der Akku ist voll“ dann etwas zu früh kommen. Bleibt das Feld leer, gilt wie bisher der aus der Akku-Steuerung. Richtest du
   „Vollladen“ nach dem Umzug von 1.x zum ersten Mal ein, steht dort schon der Ladestand deiner alten Automation. Bist du mit einer
   früheren Vorabversion umgezogen und hast sie schon gelöscht, sieh nach, ob dort der von byd_hvs steht.
-- **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Liest das Ausgleichs-Halten einen anderen Ladestand als die
-  Akku-Steuerung, steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an und die alte Automation
-  dafür aus ist. Steht das Ausgleichs-Halten in der Karte auf „Aus“, kommt er nicht. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins Fenster oder bricht ab. Mit „Ziel
-  selbst suchen“ kann der Akku dadurch auch kurz aus dem Netz laden.
+- **Hinweis bei zwei verschiedenen Ladestand-Sensoren:** Liest das Ausgleichs-Halten einen anderen Ladestand als die Akku-Steuerung,
+  steht das unter **Einstellungen → Reparaturen**, wenn auch Laden & Halten in 2.0 an und die alte Automation dafür aus ist. Steht das
+  Ausgleichs-Halten in der Karte auf „Aus“, kommt er nicht. Schon 1 Punkt Unterschied kann genügen, und der Durchgang kommt nicht ins
+  Fenster oder bricht ab. Mit „Ziel selbst suchen“ kann der Akku dadurch auch kurz aus dem Netz laden.
 - **„Modul getauscht am“** unter **Konfigurieren → Allgemein**: Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein.
   „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ zählen dann nur, was danach kam. Von selbst kann 2.0 so
   einen Tausch nicht erkennen. Hast du den Tag schon in 1.x eingetragen, kommt er beim Umzug mit.
@@ -34,7 +34,7 @@ Neu:
   aufgeklappt. Bisher übersah man ihn leicht.
 - **„Helfer anlegen“ in allen zwölf Sprachen:** Neue Helfer bekommen ihren Namen in der Sprache der Karte, bisher waren sie außer
   auf Deutsch immer englisch. Schon angelegte behalten ihren Namen, die Entitäts-IDs sind überall gleich.
-- **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
+- **Karten Akku-Steuerung 0.63.1 und Akku-Zellen 0.55.1** aus 1.x 1.79.1: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
   „0 W (0,00 C)“. Die Statuszeile des Ausgleichs-Haltens nennt die Suche auch nach dem ersten Durchgang. Führt 2.0 eine Funktion
   aus, zeigen die Feineinstellungen nicht mehr die Werte der ausgeschalteten Automation von 1.x, sondern sagen, wo sie jetzt stehen.
 - **Logbuch-Zeilen mit Kennung:** Zu jeder Zeile der Automatiken merkt sich 2.0, ob es ein Eingriff, ein „hätte“, eine Warnung oder nur
@@ -81,6 +81,8 @@ Behoben:
 - **Karte „Akku-Steuerung“:** Der Prüfstand sagte „kein Eingriff nötig“, auch wenn die Funktion beim Beobachten eingegriffen hätte. Jetzt
   steht dort „schaltet nicht“ oder an wie vielen Tagen sie eingegriffen hätte. Änderst du bei Lastspitzen, Einspeisen oder Lade-Grenze zwei
   Werte schnell nacheinander, bleiben jetzt beide. Mit `hold: false` und eingeblendetem Zeitplan stürzt sie nicht mehr ab.
+- **Fenster „Paket“ nach dem Umzug:** Standen Karten von 1.x noch einzeln unter Ressourcen, meldete es jede orange als „mehrfach
+  geladen“. 2.0 bringt sie selbst mit, es läuft immer nur eine. Jetzt ist das ein grauer Hinweis, der die Einträge nennt, die weg können.
 - **Weg zu den Energie-Einstellungen:** Vier Karten (Grundlast, Verbraucher, Einstrahlung und Neo 3) nannten den Weg, den es in neuen
   Fassungen von Home Assistant so nicht mehr gibt. Jetzt steht dort „Einstellungen → Dashboards → Energie → ⋮ → Bearbeiten“.
 - **SMA steuern, „Entladen“ gesperrt:** Lief der Schritt im Gerätetest schon, konnte aber nichts zeigen, nannte der Hinweis trotzdem das

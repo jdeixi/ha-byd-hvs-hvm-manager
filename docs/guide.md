@@ -993,9 +993,10 @@ to remove it; older cards report every card in orange as "loaded more than once"
 
 - In the Marketplace open the card package → **Uninstall**. The Marketplace removes the resource itself.
 - If you added the cards by hand (e.g. `/local/…`): under **Settings → Dashboards → ⋮ → Resources** delete the line with
-  `ha-byd-hvs-hvm-logger.js`. If you added the cards one by one, delete every line that the "Package" window reports as
-  "loaded more than once", for example `akku-zellen-card.js`. Until then the message is harmless: only one of the two
-  cards ever runs. If you go back to 1.x, you need the lines again.
+  `ha-byd-hvs-hvm-logger.js`. If you added the cards one by one, the "Package" window names the files at the top in a grey
+  hint; delete their lines there, for example `akku-zellen-card.js`. Until then this is harmless: only one of the two cards
+  ever runs. If a line is orange and says "loaded more than once", the older card is running or the card is listed more than
+  twice: then you should clean up. If you go back to 1.x, you need the lines again.
 - Then fully reload the page (see above).
 
 If a browser has loaded the package, the list names it with version and time (kept until the next Home Assistant
