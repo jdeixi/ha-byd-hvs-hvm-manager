@@ -33,7 +33,8 @@ and not on Sungrow, SMA or GoodWe ([more](docs/control.md#follow-down-reserve)).
 **SMA, Kostal Plenticore or Sungrow SH-RT (test):** 2.0 can read them. At your command it can also control SMA and Kostal:
 charge from the grid, discharge, block charging or discharging. This is off by default. It only works after a device
 test, which briefly writes something, and only with your ticks. The device test has already run on one real Kostal and
-one real SMA, the control so far only on simulated devices ([more](docs/guide.md#other-inverters-test)).
+one real SMA. Of the control, only charging from the grid has run once for a short time on a real SMA, everything else only
+on simulated devices ([more](docs/guide.md#other-inverters-test)).
 
 ![Energy flow: the whole system in one picture](docs/bilder/en/56-energy-flow.png)
 

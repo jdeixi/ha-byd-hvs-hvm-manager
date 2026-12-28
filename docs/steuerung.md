@@ -90,7 +90,8 @@ Meldungen und Wochenbericht.
 **Kostal oder SMA (Test):** Statt fronius_modbus nimmt die Steuerung drei Entitäten von 2.0. Ab Werk schreiben sie nichts,
 und es geht nur „Nur beobachten“. Einrichten: Anleitung → [SMA](anleitung.md#sma) bzw.
 [Kostal](anleitung.md#akku-steuerung-nur-beobachten-test). Nach dem Gerätetest kannst du 2.0 mit Häkchen erlauben, wirklich
-zu schreiben. Dann gehen **Laden aus Netz** und **Entladen** von Hand, bisher nur an nachgebauten Geräten ausprobiert
+zu schreiben. Dann gehen **Laden aus Netz** und **Entladen** von Hand, bisher fast nur an nachgebauten Geräten ausprobiert:
+An einem echten SMA lief einmal kurz das Netzladen
 ([Kostal oder SMA steuern](anleitung.md#kostal-oder-sma-steuern-von-hand-test)). Die anderen Funktionen auf dieser Seite
 schreiben dort weiter nichts.
 

@@ -312,8 +312,9 @@ noch nicht.
 **Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal
 Plenticore und einem echten SMA Sunny Tripower Smart Energy. Zwei Schritte sind noch offen: „Laden sperren“ bei beiden
 und „Entladen“ beim SMA. „Laden sperren“ lässt sich nur prüfen, während der Akku mit Sonne lädt. „Entladen“ beim SMA
-geht dann auch, oder wenn das Haus weniger als 200 W braucht. Das Steuern von Hand und das Lesen eines Sungrow sind
-bisher nur an nachgebauten Geräten ausprobiert.
+geht dann auch, oder wenn das Haus weniger als 200 W braucht. Vom Steuern von Hand lief an einem echten Gerät erst einmal
+kurz das Netzladen, an einem SMA. Alles andere davon und das Lesen eines Sungrow sind nur an nachgebauten Geräten
+ausprobiert.
 
 ### SMA
 

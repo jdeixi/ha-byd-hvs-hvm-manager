@@ -308,8 +308,9 @@ battery there yet.
 **Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a
 real SMA Sunny Tripower Smart Energy. Two steps are still open: "Block charging" on both inverters and "Discharging" on
 the SMA. "Block charging" can only be checked while the battery is charging from the sun. "Discharging" on the SMA can
-be checked then too, or while the house uses less than 200 W. Control by hand and reading a Sungrow have so far only
-been tried with simulated devices.
+be checked then too, or while the house uses less than 200 W. Of the control by hand, only charging from the grid has run
+on a real device so far, once for a short time on an SMA. The rest of it and reading a Sungrow have only been tried with
+simulated devices.
 
 ### SMA
 

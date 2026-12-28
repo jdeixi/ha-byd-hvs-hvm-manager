@@ -89,8 +89,9 @@ their stage only in the menu.
 **Kostal or SMA (test):** instead of fronius_modbus the control uses three entities of 2.0. By default they write nothing,
 and only "Observe only" works. Setup: guide → [SMA](guide.md#sma) or [Kostal](guide.md#battery-control-observe-only-test).
 After the device test you can allow 2.0 with ticks to really write. Then **Charge from grid** and **Discharge** work by hand,
-so far only tried with simulated devices ([Control Kostal or SMA](guide.md#control-kostal-or-sma-by-hand-test)). The other
-functions on this page still write nothing there.
+so far almost only tried with simulated devices: on a real SMA, charging from the grid ran once for a short time
+([Control Kostal or SMA](guide.md#control-kostal-or-sma-by-hand-test)). The other functions on this page still write nothing
+there.
 
 > **Only one controller.** No second program may control the storage via Modbus, e.g. evcc or the charging power limit
 > of the BYD-Logger. No schedule in the inverter either. Otherwise they overwrite each other.
