@@ -163,7 +163,7 @@ M = [
   'direkt_gesperrt = sperre_direkt and self._haelt(w)'),
  ('o.entladen, o.sperren, "unavailable"', 'o.entladen, "unavailable"'),
  # B-175: was eine andere Funktion seither gestellt hat, bleibt
- ('and not sperre_bleibt and not seither_gestellt and not ende_fertig:', 'and not sperre_bleibt and not ende_fertig:'),
+ ('and not sperre_bleibt and not seither_gestellt and not ende_fertig\n', 'and not sperre_bleibt and not ende_fertig\n'),
  # „auto“ steht schon, Laden & Halten hält wieder (w17, w18, Lade-Bremse 18, ohne Option 19)
  ('or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)', 'or (False and a.alt == LADEN and not self._an(w, r.bremse)'),
  ('or (ist == o.auto and a.alt == LADEN and not self._an(w, r.bremse)', 'or (ist == o.auto and not self._an(w, r.bremse)'),
@@ -180,8 +180,8 @@ M = [
  ('and seit is not None and gestellt is not None and gestellt > seit)', ')'),
  # ---- ab 1.74.0 ----
  # B-178: der Lauf, der den Modus beendet, stellt einmal um
- ('and not seither_gestellt and not ende_fertig:', 'and not seither_gestellt:'),
- ('if w.zustand(r.steuermodus) in FEHLT:\n                yield Warte(', 'if False:\n                yield Warte('),
+ ('and not seither_gestellt and not ende_fertig\n', 'and not seither_gestellt\n'),
+ ('                yield SICHERN\n                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)\n', '                yield SICHERN\n'),
  ('w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)', 'w.zustand(r.steuermodus) not in FEHLT, 15)'),
  ('w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)',
   'w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 14)'),
@@ -299,14 +299,31 @@ M = [
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return True or (len(self.e.erlaubt) > 0'),
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id not in ("einstellung", "direkt") and (len(self.e.erlaubt) > 0'),
- # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
- ('            yield SICHERN\n            # ab 1.74.0 (B-178)', '            # ab 1.74.0 (B-178)'),
- ('if (a.id == "modus" and not gesperrt and a.alt is not None', 'if (not gesperrt and a.alt is not None'),
- ('if (a.id == "modus" and not gesperrt and a.alt is not None', 'if (a.id == "modus" and a.alt is not None'),
- ('and a.alt != a.neu\n                and a.neu not in ("unavailable", "unknown")):', 'and a.alt != a.neu):'),
+ # 1.x 1.79.0: Helfer gleich sichern (B-251), 1.79.1: „auto“ davor (B-269)
+ ('            if wr_weg:\n                yield SICHERN\n', '            if wr_weg:\n'),
+ ('            if not wr_weg:\n                yield SICHERN\n', ''),
+ ('            if not wr_weg:\n                yield SICHERN\n', '            yield SICHERN\n'),
+ ('            wr_weg = w.zustand(r.steuermodus) in FEHLT\n', '            yield SICHERN\n            wr_weg = w.zustand(r.steuermodus) in FEHLT\n'),
+ ('            wr_weg = w.zustand(r.steuermodus) in FEHLT\n', '            wr_weg = True\n'),
+ ('sichern = (a.id == "modus" and not gesperrt and', 'sichern = (not gesperrt and'),
+ ('sichern = (a.id == "modus" and not gesperrt and', 'sichern = (a.id == "modus" and'),
+ ('\n                   and a.neu not in ("unavailable", "unknown"))', ')'),
  ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.neu is not None and a.alt != a.neu\n'),
  ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.alt is not None and a.alt != a.neu\n'),
  ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.alt is not None and a.neu is not None\n'),
+ ('        if sichern and a.neu != AUTOMATIK:\n', '        if sichern:\n'),
+ ('        if sichern and a.neu != AUTOMATIK:\n', '        if sichern and a.neu == LADEN:\n'),
+ ('        if sichern and a.neu != AUTOMATIK:\n            yield SICHERN\n', ''),
+ ('sichern_danach = sichern and a.neu == AUTOMATIK and schreiben and ist not in ("unavailable", "unknown")', 'sichern_danach = False'),
+ ('and schreiben and ist not in ("unavailable", "unknown")', 'and schreiben'),
+ ('and a.neu == AUTOMATIK and schreiben and ist', 'and a.neu == AUTOMATIK and ist'),
+ ('sichern_danach = sichern and a.neu == AUTOMATIK and', 'sichern_danach = sichern and'),
+ ('if sichern and a.neu == AUTOMATIK and not sichern_danach:\n                yield SICHERN\n', 'if False:\n                yield SICHERN\n'),
+ ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and a.neu == AUTOMATIK:'),
+ ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and not sichern_danach:'),
+ ('if sichern_danach and i == 1:', 'if sichern_danach:'),
+ ('if sichern_danach and i == 1:', 'if i == 1:'),
+ ('                        if sichern_danach and i == 1:\n                            yield SICHERN\n', ''),
 ]
 
 GLEICHWERTIG = {

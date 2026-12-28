@@ -1,7 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Zuletzt geändert mit 1.74.0: Der Lauf, der einen Modus beendet, stellt den Steuermodus einmal um und führt die
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``7c5f587``
+(Paket 1.79.1). Zuletzt geändert mit 1.79.0: Jeder Wechsel des Akku-Modus wird gleich gesichert (B-251), und mit 1.79.1: Am Ende
+kommt „auto“ davor, sonst ist die Lade-Bremse schneller (B-269). Mit 1.74.0: Der Lauf, der einen Modus beendet, stellt den Steuermodus einmal um und führt die
 Zusatz-Aktionen gleich aus (B-178), Zusatz-Aktionen und Meldung laufen nebeneinander (B-180), Ziel und Ende werden erst im Lauf
 gelesen (B-182), bei laufendem Modus gilt auch die Entladesperre als liegen geblieben (B-183), vor jedem Versuch wird noch einmal
 gelesen (B-184); mit 1.75.0 der Akku-Modus im englischen Text auf Englisch (B-208). Ziel ist dasselbe Verhalten, nicht ein
@@ -346,11 +347,13 @@ class Grundsteuerung:
                 else:
                     yield self._log(tl["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
             yield from self._automatik(w, r.modus)
-            # Gleich sichern (1.x B-251): Der Lauf für den Moduswechsel wartet, bis dieser hier samt Meldung fertig ist. Nach einem
-            # Absturz dazwischen lüde der Akku sonst noch einmal.
-            yield SICHERN
-            # ab 1.74.0 (B-178): Ist der Wechselrichter gerade nicht erreichbar, bis 15 s warten – ein Befehl jetzt ginge verloren
-            if w.zustand(r.steuermodus) in FEHLT:
+            # Bis „auto“ geschrieben ist, kommt hier nichts, was dauert (1.x B-269): Der Wechsel auf „Automatik“ weckt auch Lade-Bremse
+            # und Lade-Grenze. Sind sie schneller, hebt „auto“ ihre Begrenzung bis zu ihrem nächsten Takt wieder auf.
+            wr_weg = w.zustand(r.steuermodus) in FEHLT
+            # ab 1.74.0 (B-178): Ist der Wechselrichter gerade nicht erreichbar, sichern und bis 15 s warten – ein Befehl jetzt ginge
+            # verloren
+            if wr_weg:
+                yield SICHERN
                 yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)
             # ab 1.73.2 (B-175): den Steuermodus gleich hier auf „auto“, vor der Meldung. Der Abgleich nach dem Wechsel auf
             # „Automatik“ ist ein eigener Lauf und wartet, bis dieser fertig ist – so lange lüde oder entlüde der Akku weiter.
@@ -362,6 +365,10 @@ class Grundsteuerung:
                     or (w.zustand(r.steuermodus) == o.auto and not self._haelt(w))
                     or (sperre_direkt and w.zustand(r.steuermodus) == o.sperren and not self._haelt(w))):
                 yield Aufruf("select.select_option", r.steuermodus, {"option": o.auto}, weiter=True)
+            # Gleich sichern (1.x B-251): Der Lauf für den Moduswechsel wartet, bis dieser hier samt Meldung fertig ist. Nach einem
+            # Absturz dazwischen lüde der Akku sonst noch einmal.
+            if not wr_weg:
+                yield SICHERN
             # bis 16 s nach dem Wechsel auf „Automatik“ warten, ob „auto“ ankommt
             if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) in (beendet, *FEHLT):
                 rest = 16 - (w.jetzt() - (w.geaendert(r.modus) or w.jetzt())).total_seconds()
@@ -380,8 +387,10 @@ class Grundsteuerung:
 
         # Jeden Wechsel des Akku-Modus gleich sichern, sobald „Ende“ steht und bevor der Wechselrichter umgestellt wird (1.x B-251):
         # Nach einem Absturz wäre das Laden aus dem Netz sonst vergessen – oder es begänne von selbst neu, obwohl es schon beendet war.
-        if (a.id == "modus" and not gesperrt and a.alt is not None and a.neu is not None and a.alt != a.neu
-                and a.neu not in ("unavailable", "unknown")):
+        # Bei „Automatik“ kommt „auto“ zuerst (1.x B-269), dann sichert der Abgleich.
+        sichern = (a.id == "modus" and not gesperrt and a.alt is not None and a.neu is not None and a.alt != a.neu
+                   and a.neu not in ("unavailable", "unknown"))
+        if sichern and a.neu != AUTOMATIK:
             yield SICHERN
 
         # ---- ab 1.47.0 (B-073): Stand vor dem Abgleich, für den Rückfall-Hinweis am Ende ----
@@ -434,10 +443,16 @@ class Grundsteuerung:
             ende_fertig = (a.id == "modus" and a.daten != NACHHOLEN and modus == AUTOMATIK and ist == o.auto and a.neu is not None
                            and a.user_id is None and a.alt in (LADEN, ENTLADEN) and nach is not None
                            and (nach >= 0 or self._beendet == seit) and nach <= 15 and not self._haelt(w))
+            schreiben = soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt and not ende_fertig
+            # Wechsel auf „Automatik“: gleich nach dem ersten Schreiben von „auto“ sichern (1.x B-269). Ist nichts zu schreiben oder der
+            # Wechselrichter nicht erreichbar, gleich hier
+            sichern_danach = sichern and a.neu == AUTOMATIK and schreiben and ist not in ("unavailable", "unknown")
+            if sichern and a.neu == AUTOMATIK and not sichern_danach:
+                yield SICHERN
             # Handbetrieb: nicht zurückstellen, nur ins Logbuch (bei der Prüfung höchstens alle 30 Minuten)
             if hand and abweichung and soll != "" and (a.id != "pruefung" or w.jetzt().minute % 30 < 5):
                 yield self._log(tl["hand"].format(bis=zeit_text(w, hb_ts, tl["hand_zeit"]), ist=ist, modus=self._modus(tl, modus)))
-            if soll != "" and (a.id == "modus" or korrektur) and not sperre_bleibt and not seither_gestellt and not ende_fertig:
+            if schreiben:
                 # bis zu 5 Versuche: setzen, bis 10 s auf den neuen Zustand warten, sonst 10/20/30/40 s Pause
                 # ab 1.74.0 (B-184): vor jedem Versuch noch einmal lesen. War der Wechselrichter gerade nicht verfügbar, stand die
                 # Entladesperre von Laden & Halten vielleicht schon – dann nicht mit „auto“ aufheben.
@@ -447,6 +462,8 @@ class Grundsteuerung:
                     i += 1
                     if not sperre_da():
                         yield Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
+                        if sichern_danach and i == 1:
+                            yield SICHERN
                         yield Warte(lambda: w.zustand(r.steuermodus) == soll, 10)
                         if w.zustand(r.steuermodus) != soll and i < 5:
                             yield Pause(i * 10)
