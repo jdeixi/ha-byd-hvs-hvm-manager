@@ -434,7 +434,7 @@ lowering.
 
 It only works in the battery mode "Automatic". While it is active, charge limit, calibration aid and holding via the
 discharge block wait. With a full battery and sunshine this can take hours. If the highest cell voltage is briefly missing,
-it waits and only releases after 10 minutes without a value.
+it waits and only releases after 15 minutes without a value.
 
 ## Charge limit
 
@@ -533,7 +533,7 @@ If the battery came from 100 %, a real pass may turn out differently.
 - **If the display lags behind the battery,** the search cannot tell. If the value of the BMS itself lags, the inverter usually
   works with it too and does not recharge. If it lags only in Home Assistant, for example a smoothed sensor, the target is
   above the real state, and the inverter may recharge from the grid. So do not use a smoothed sensor here.
-- **Cell values unreadable for 10 minutes:** then a fixed target applies, the middle one of the last three found values,
+- **Cell values unreadable for 15 minutes:** then a fixed target applies, the middle one of the last three found values,
   otherwise the "window", but never more than the state of charge shown. They also count as unreadable if they do not change
   in a tower for 30 minutes. If you switch the search off during a pass, the "window" always applies.
 - **The fixed target, too, only comes** once the displayed state of charge drops about 0.5 % lower than before in this pass.

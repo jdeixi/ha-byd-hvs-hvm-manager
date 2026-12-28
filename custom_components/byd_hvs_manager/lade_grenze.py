@@ -1,4 +1,4 @@
-"""Lade-Grenze (höchste Ladeleistung aus PV) in Home Assistant – aus 1.x (B-102), Stand 0633b8d (Paket 1.75.1).
+"""Lade-Grenze (höchste Ladeleistung aus PV) in Home Assistant – aus 1.x (B-102), Stand a2f6ff9 (Paket 1.79.0).
 
 Hängt den Ablauf aus lade_grenze_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben, Stufen
 und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Bremsen“. Eine Option je Entität: Akku-Modus,

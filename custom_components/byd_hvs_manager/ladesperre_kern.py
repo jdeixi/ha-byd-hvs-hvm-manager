@@ -1,6 +1,6 @@
 """Ladesperre beim Halten ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``d9b92de``
+Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
 (Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
@@ -14,6 +14,9 @@ Ladesperre nicht (der Steuermodus kann nicht beides).
 Lauf dazwischen ab, räumt der Takt auf. Steht die Sperre schon ohne Merker da (der Befehl kam verspätet an, oder sie war von
 Hand gewählt), wird er nachgesetzt. Am Ende kommen Schalter und Ziel zuerst, dann wird gewartet und gelöst: Startet jemand
 Laden & Halten in der Zwischenzeit neu, gehören sie schon dem neuen Lauf. Ein nicht lesbarer Steuermodus gilt nicht als gelöst.
+Kommt ein hängender Befehl genau am Ende doch noch an (``nachzuegler``), wird auch diese Sperre gelöst. Fehlt der Helfer für den Merker,
+wird nicht gesperrt, sondern gemeldet. Beginn und Ende werden gleich gesichert (B-251): Home Assistant merkt sich Helfer sonst nur alle
+15 Minuten, und nach einem Absturz bliebe „Laden sperren“ stehen.
 
 **Wie Home Assistant (mode: queued, max 10):** Der Blueprint hat keine Bedingung und keine obersten Variablen, die vom
 Zustand abhängen – alles wird im Lauf gelesen (nach der Pause von 15 s bei „halten“, „sperre“, „modus“).
@@ -27,6 +30,7 @@ from typing import Any
 
 from .ablauf import (
     FEHLT,
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -58,6 +62,7 @@ TEXTE = {
         "ende_ziel": " Ziel-Ladestand wieder {v} %.",
         "ende_spaeter": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade {was} – der Ziel-Ladestand steht danach "
                         "wieder auf {v} %.",
+        "ende_gleich": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Der Ziel-Ladestand steht gleich wieder auf {v} %.",
         "ende_laden": "lädt der Akku aus dem Netz",
         "ende_entladen": "entlädt der Akku",
         "nachgeholt": "Ziel-Ladestand wieder {v} % (Laden & Halten war schon beendet)",
@@ -71,6 +76,8 @@ TEXTE = {
         "sperre_nicht": "Achtung: Der Steuermodus ließ sich nicht auf „{opt}“ stellen (steht auf „{ist}“). Der Akku kann "
                         "weiter laden. Neuer Versuch alle 5 Minuten.",
         "sperre_unklar": "Der Wechselrichter ist gerade nicht lesbar. Das Laden wird gesperrt, sobald er wieder da ist.",
+        "helfer_fehlt": "Das Laden wird nicht gesperrt: Der Helfer „{merker}“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht "
+                        "sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten.",
         "erneut": "erneut gesperrt (Steuermodus stand auf „{wr}“)",
         "geloest": "gelöst ({grund}), Laden & Halten läuft weiter",
         "grund_aus": "Ladesperre ausgeschaltet",
@@ -88,6 +95,8 @@ TEXTE = {
         "ende_ziel": " Target state of charge back to {v} %.",
         "ende_spaeter": "Charge & hold has ended, the charge block is lifted. The battery is {was} right now – the target "
                         "state of charge will be back at {v} % afterwards.",
+        "ende_gleich": "Charge & hold has ended, the charge block is lifted. The target state of charge is about to go back to "
+                       "{v} %.",
         "ende_laden": "charging from the grid",
         "ende_entladen": "discharging",
         "nachgeholt": "target state of charge back to {v} % (charge & hold had already ended)",
@@ -101,6 +110,8 @@ TEXTE = {
         "sperre_nicht": "Warning: the control mode could not be set to “{opt}” (it is “{ist}”). The battery can still "
                         "charge. Retrying every 5 minutes.",
         "sperre_unklar": "The inverter cannot be read right now. Charging will be blocked as soon as it is back.",
+        "helfer_fehlt": "Charging is not being blocked: the helper “{merker}” is missing. Without it the block could not be lifted "
+                        "reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold.",
         "erneut": "blocked again (control mode was “{wr}”)",
         "geloest": "released ({grund}), charge & hold keeps running",
         "grund_aus": "charge block switched off",
@@ -190,20 +201,33 @@ class Ladesperre:
 
     def _frei(self, w: Welt) -> bool:
         """Der Steuermodus steht lesbar auf etwas anderem als „Laden sperren“ (nicht lesbar heißt nicht gelöst)"""
-        return w.zustand(self.r.steuermodus) not in (self.e.opt_sperren, *FEHLT)
+        return w.zustand(self.r.steuermodus) not in (self.e.opt_sperren, *NICHT_DA)
 
-    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+    def _haelt(self, w: Welt) -> bool:
+        """Laden & Halten hält über die Entladesperre (eigener Merker): Dann gehört ihm der Steuermodus."""
+        return self.r.halten_merker not in ("", None) and w.zustand(self.r.halten_merker) == "on"
+
+    def _zuletzt(self, w: Welt) -> bool:
+        """Der Schalter „Ladesperre“ wurde nicht vor „Laden & Halten“ geschaltet."""
+        halten, sperre = w.geaendert(self.r.halten), w.geaendert(self.r.sperre)
+        return sperre is not None and (halten is None or sperre >= halten)
+
+    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912 – folgt dem Blueprint
         r, e, tl = self.r, self.e, self.tl
         if a.id in ("halten", "sperre", "modus"):
             yield Pause(15)
         an = w.zustand(r.halten) == "on"
         sperre = w.zustand(r.sperre) == "on"
-        eingriff = w.zustand(r.merker) == "on"
         automatik = w.zustand(r.modus) == AUTOMATIK
         wr = w.zustand(r.steuermodus)
         wr_da = wr not in NICHT_DA
-        entladesperre = r.halten_merker not in ("", None) and w.zustand(r.halten_merker) == "on"
-        soll = an and sperre and automatik and not entladesperre
+        # Merker aus, weil alle Versuche gescheitert waren, und der hängende Befehl kam genau am Ende doch noch an: Das ist unsere Sperre
+        nachzuegler = (not an and sperre and a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")
+        eingriff = w.zustand(r.merker) == "on" or nachzuegler
+        entladesperre = self._haelt(w)
+        # Ohne Merker (Helfer gelöscht oder umbenannt) wüsste niemand, dass gesperrt ist: dann nicht sperren, sondern melden
+        merker_da = w.zustand(r.merker) in ("on", "off")
+        soll = an and sperre and automatik and not entladesperre and merker_da
         vorher = zahl(w.zustand(r.ziel_vorher), 0)
         # Solange aus dem Netz geladen (Vollladen: 100 %) oder entladen wird, gehört das Ziel diesem Modus: das alte bleibt
         # gemerkt und kommt 15 s nach dem Moduswechsel oder im 5-Minuten-Takt (1.61.4, 1.61.5). Sonst hörte das Laden beim
@@ -214,6 +238,8 @@ class Ladesperre:
 
         # ---------- Laden & Halten ist aus (gleich warum): Schalter aus, Ziel zurück (nicht, solange belegt), Sperre lösen ----------
         if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):
+            if nachzuegler:
+                yield Aufruf("input_boolean.turn_on", r.merker)
             # Schalter und Ziel zuerst, ohne zu warten: Startet jemand Laden & Halten in der Zwischenzeit neu, gehören sie schon
             # dem neuen Lauf
             if sperre:
@@ -226,21 +252,25 @@ class Ladesperre:
                     yield Logbuch(tl["log"], tl["nachgeholt"].format(v=ganz(vorher)), r.sperre)
             # Nicht lesbar: kurz abwarten; bleibt es dabei, bleibt der Merker an, und der 5-Minuten-Takt löst
             if eingriff and not wr_da:
-                yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT, 60)
+                yield Warte(lambda: w.zustand(r.steuermodus) not in NICHT_DA, 60)
             if eingriff and w.zustand(r.steuermodus) == e.opt_sperren:
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
                 yield Warte(lambda: self._frei(w), 60)
-            elif (sperre or eingriff) and w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK:
+            elif (sperre or eingriff) and w.zustand(r.steuermodus) == e.opt_auto and w.zustand(r.modus) == AUTOMATIK and not self._haelt(w):
                 # „auto“, obwohl gesperrt werden sollte: Hängt der Befehl zum Sperren noch, folgt ihm so einer, der wieder löst
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
             geloest = not eingriff or self._frei(w)
             if eingriff and geloest:
                 yield Aufruf("input_boolean.turn_off", r.merker)
+            if sperre or zurueck or (eingriff and geloest):  # auch das Ende sichern, sonst sperrte es nach einem Absturz wieder
+                yield SICHERN
             # melden nur, wenn wirklich gesperrt war: beim Ende einmal, misslungenes Lösen beim ersten Mal. Läuft Laden & Halten
             # schon wieder, meldet der neue Lauf
             if eingriff and (geloest or a.id in ("halten", "start")) and w.zustand(r.halten) != "on":
                 def ende(t: Any) -> str:
                     if geloest and vorher >= 10 and not zurueck:
+                        if w.zustand(r.modus) not in (LADEN, ENTLADEN):
+                            return t["ende_gleich"].format(v=ganz(vorher))
                         was = t["ende_entladen"] if w.zustand(r.modus) == ENTLADEN else t["ende_laden"]
                         return t["ende_spaeter"].format(was=was, v=ganz(vorher))
                     if geloest:
@@ -255,13 +285,18 @@ class Ladesperre:
         if soll and wr_da and (wr != e.opt_sperren or not eingriff):
             if not eingriff:  # vor dem Sperren: Bricht der Lauf danach ab, räumt der Takt auf
                 yield Aufruf("input_boolean.turn_on", r.merker)
+                # Im Takt erst sichern, wenn es gesperrt ist: Nimmt der Wechselrichter die Sperre nicht an, wäre es sonst alle 5 Minuten
+                if a.id != "takt":
+                    yield SICHERN
             if wr != e.opt_sperren:
                 yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_sperren}, weiter=True)
                 yield Warte(lambda: w.zustand(r.steuermodus) == e.opt_sperren, 60)
             ok = w.zustand(r.steuermodus) == e.opt_sperren
+            if a.id == "takt" and not eingriff and (ok or w.zustand(r.steuermodus) in NICHT_DA):
+                yield SICHERN
             # Merker wieder aus, damit es gemeldet wird, wenn es später klappt. Kommt der Befehl doch noch an, setzt ihn der Auslöser
             # „wr“ nach. Ist der Steuermodus nicht lesbar, bleibt er an
-            if not ok and not eingriff and w.zustand(r.steuermodus) not in FEHLT:
+            if not ok and not eingriff and w.zustand(r.steuermodus) not in NICHT_DA:
                 yield Aufruf("input_boolean.turn_off", r.merker)
             if ok and eingriff:
                 yield Logbuch(tl["log"], tl["erneut"].format(wr=wr), r.sperre)
@@ -270,13 +305,20 @@ class Ladesperre:
                     if ok:
                         return t["sperre_ok"].format(ziel=ganz(ziel))
                     ist = w.zustand(r.steuermodus)
-                    return t["sperre_unklar"] if ist in FEHLT else t["sperre_nicht"].format(opt=e.opt_sperren, ist=ist)
+                    return t["sperre_unklar"] if ist in NICHT_DA else t["sperre_nicht"].format(opt=e.opt_sperren, ist=ist)
 
                 yield self._melde("sperre" if ok else "fehler", "titel", gesperrt)
             return
 
+        # ---------- Merker fehlt: nicht sperren, einmal melden (die Karte schaltet erst die Ladesperre und Sekunden später Laden & Halten ein) ----------
+        if an and sperre and automatik and not entladesperre and not merker_da and (
+                a.id in ("halten", "start") or (a.id == "sperre" and self._zuletzt(w))):
+            yield self._melde("fehler", "titel", lambda t: t["helfer_fehlt"].format(merker=r.merker))
+            return
+
         # ---------- Schalter im Halten aus, bevor die Sperre angekommen ist: „auto“ hinterherschicken (siehe oben) ----------
-        if an and not sperre and not eingriff and a.id == "sperre" and automatik and wr == e.opt_auto:
+        # Nicht, wenn Laden & Halten schon wieder hält und selbst über die Entladesperre: „auto“ höbe sie auf
+        if an and not sperre and not eingriff and not entladesperre and a.id == "sperre" and automatik and wr == e.opt_auto:
             yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_auto}, weiter=True)
             return
 
@@ -287,6 +329,7 @@ class Ladesperre:
                 yield Warte(lambda: self._frei(w), 60)
             if self._frei(w):
                 yield Aufruf("input_boolean.turn_off", r.merker)
+                yield SICHERN
                 grund = tl["grund_aus"] if not sperre else tl["grund_modus"].format(modus=helferwert(w.zustand(r.modus), e.sprache))
                 yield Logbuch(tl["log"], tl["geloest"].format(grund=grund), r.sperre)
             return

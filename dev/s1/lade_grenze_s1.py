@@ -3,7 +3,7 @@
   python3 dev/s1/lade_grenze_s1.py golden <blueprint_de.yaml> <blueprint_en.yaml>   (braucht jinja2, pyyaml)
   python3 dev/s1/lade_grenze_s1.py pruefen [-v]
 
-Blueprint aus 1.x ``0633b8d`` (Paket 1.75.1): ``git show 0633b8d:blueprints/automation/fronius_akku_lade_grenze.yaml``.
+Blueprint aus 1.x ``a2f6ff9`` (Paket 1.79.0): ``git show a2f6ff9:blueprints/automation/fronius_akku_lade_grenze.yaml``.
 
 Die Welt: PV liefert ``pv`` Watt zum Laden; steht der Steuermodus auf „PV-Ladebegrenzung“ oder „Entladen sperren“ und
 ist die Zahl „PV-Ladebegrenzung“ lesbar, lädt der Akku höchstens damit. Der Wechselrichter übernimmt Steuermodus und Zahl
@@ -59,8 +59,11 @@ class Welt(B.Welt):
         self.attrs[STM] = {"options": list(OPTIONEN)}
         self.attrs[PVL] = {"min": 0.0, "max": self.maxw, "step": 100.0}
         self.verloren = [(B.zeit(a), B.zeit(b), x) for a, b, *x in k.get("verloren", ())]
+        self.p_weg = [(B.zeit(a), B.zeit(b)) for a, b in k.get("p_weg", ())]
         self.stumm = [(B.zeit(a), B.zeit(b), x) for a, b, *x in k.get("stumm", ())]
         self._leistung()
+        for e, x in k.get("seit", {}).items():  # Sekunden seit der letzten Änderung (sonst 0)
+            self.changed[e] = B.T0 - B.timedelta(seconds=x)
 
     def eingaben_vorgabe(self):
         return {"soc_entity": SOC, "power_entity": POWER, "cap_mode_entity": STUFE, "cap_values_entity": WERTE,
@@ -73,6 +76,8 @@ class Welt(B.Welt):
         if self.st[STM] in (PV, BLOCK) and B._is_number(self.st[PVL]):
             laden = min(laden, float(self.st[PVL]))
         neu = str(-round(laden) / 1000 if self.kw.get("einheit") == "kW" else float(-round(laden)))
+        if any(a <= self.now < b for a, b in self.p_weg):
+            neu = "unavailable"
         if self.st.get(POWER) != neu and self.aus is not None:
             self.set(POWER, neu, None)
         else:
@@ -297,13 +302,13 @@ def szenarien():  # noqa: C901, PLR0915
     def c25(s):
         m = merker(s)
         return (s.st[STM] == BLOCK and m.get("g") == "halten" and zahlen(s) == [5000, 5000]
-                and bool(logs(s, "während Laden & Halten", "while charge & hold"))), f"Merker {s.st[MERKER]}, Zahlen {zahlen(s)}"
+                and bool(logs(s, "während das Entladen gesperrt ist", "while discharging is blocked"))), f"Merker {s.st[MERKER]}, Zahlen {zahlen(s)}"
     add("25 Laden & Halten sperrt, Zahl springt aufs Maximum: Grenze in der Sperre", 5, c25, block_max=True,
         ereignisse=[(100, STM, BLOCK, ST)])
 
     def c26(s):
         return (s.st[STM] == BLOCK and s.st[MERKER] == "" and zahlen(s)[-1:] == [12800.0]
-                and bool(logs(s, "sperrt weiter das Entladen", "keeps blocking"))), f"Logbuch {s.logbuch}"
+                and bool(logs(s, "das Entladen bleibt gesperrt", "discharging stays blocked"))), f"Logbuch {s.logbuch}"
     add("26 in der Sperre unter Start − 3: Maximum, Sperre bleibt", 6, c26, block_max=True,
         ereignisse=[(100, STM, BLOCK, ST), (200, SOC, "70", None)])
 
@@ -461,8 +466,11 @@ def szenarien():  # noqa: C901, PLR0915
         ereignisse=[(16, EINGRIFF, "on", (None, "lade_bremse"))], pv_ab=[(16, 3000)])
 
     def c58(s):
-        return s.st[STM] == AUTO and bool(logs(s, "Ladestand -1 %", "state of charge -1 %")), f"Logbuch {s.logbuch}"
-    add("58 Ladestand nicht verfügbar während der Grenze: lösen", 4, c58, ereignisse=[(100, SOC, "unavailable", None)])
+        zeile = [(int((z - B.T0).total_seconds()), m) for z, m in s.logbuch if "gelöst" in m or "released" in m]
+        return (s.st[STM] == AUTO and len(zeile) == 1 and 1005 <= zeile[0][0] < 1040
+                and zeile[0][1] in ("gelöst (Ladestand nicht lesbar) · lädt 5 kW · Ladestand –",
+                                    "released (state of charge not readable) · charging 5 kW · state of charge –")), f"{zeile}"
+    add("58 Ladestand seit 15 min nicht verfügbar während der Grenze: lösen", 18, c58, ereignisse=[(100, SOC, "unavailable", None)])
 
     def c59(s):
         return zahlen(s) == [5000], f"Zahlen {zahlen(s)}"
@@ -551,7 +559,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("75 je Turm, 2 Türme, 3 kW: 6 kW", 3, je_turm(6000, ""), pv=13000, werte='{"p":3000,"t":1}')
     add("76 je Turm, 4 Türme, 4 kW: 16 kW, höchstens das Maximum der Zahl", 3, je_turm(12800, ""), pv=13000, tuerme="4",
         werte='{"p":4000,"t":1}')
-    add("77 je Turm, Anzahl nicht verfügbar: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="unavailable", werte='{"p":3000,"t":1}')
+    add("77 je Turm, Anzahl nicht verfügbar: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="unavailable", seit={TUERME: 900}, werte='{"p":3000,"t":1}')
     add("78 je Turm, Anzahl 5: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="5", werte='{"p":3000,"t":1}')
     add("79 je Turm, Anzahl 0: ein Turm", 3, je_turm(3000, ""), pv=13000, tuerme="0", werte='{"p":3000,"t":1}')
     add("80 nicht je Turm (t = 0), 2 Türme: 3 kW", 3, je_turm(3000, ""), pv=13000, werte='{"p":3000,"t":0}')
@@ -581,6 +589,91 @@ def szenarien():  # noqa: C901, PLR0915
         return zahlen(s) == [5000] and s.st[POWER] == "-4.0", f"Zahlen {zahlen(s)}"
     add("87 Akku-Leistung in kW, lädt genau 4 kW (80 %): begrenzen", 3, c87, pv=4000, einheit="kW")
     add("88 Akku-Leistung in kW, Nur beobachten, wie 11", 5, c11, stufe="Nur beobachten", pv_ab=[(150, 3000)], einheit="kW")
+
+    # ---- 1.x 1.79.0: kurze Ausfälle der BYD-Sensoren (B-238) ----
+    WEG = "unavailable"
+
+    def wann(s, *teile):
+        return [int((z - B.T0).total_seconds()) for z, m in s.logbuch if any(t in m for t in teile)]
+
+    def c_ruhig(s):  # weder geschrieben noch gemeldet
+        return not s.spur, f"Spur {s.spur[:4]}"
+
+    def c_bleibt(s):
+        return s.st[STM] == PV and s.st[PVL] == "5000.0" and merker(s).get("s") == "an" and not logs(s, "gelöst", "released"), f"{s.st[MERKER]} {s.logbuch}"
+
+    def c_loest(sek, *grund):
+        def c(s):
+            return (wann(s, *(f"{'gelöst' if i == 0 else 'released'} ({g})" for i, g in enumerate(grund))) == [sek] and s.st[STM] == AUTO), f"{s.logbuch}"
+        return c
+    UNLESBAR = ("Ladestand nicht lesbar", "state of charge not readable")
+    AN = dict(wr=PV, pvl=5000, merker='{"s":"an","w":5000,"t":1}')
+    add("90 Ladestand 14 min nicht verfügbar: bleibt begrenzt", 18, c_bleibt, ereignisse=[(100, SOC, WEG, None), (940, SOC, "85", None)])
+    add("90b … kommt mit 70 % wieder: löst erst dann", 10, lambda s: (s.st[STM] == AUTO and 400 <= wann(s, "gelöst", "released")[0] < 440, f"{s.logbuch}"),
+        ereignisse=[(100, SOC, WEG, None), (400, SOC, "70", None)])
+    add("90c genau 15 min zum Takt: löst", 1, c_loest(19, *UNLESBAR), **AN, soc=WEG, seit={SOC: 885})
+    add("90d … 1 s weniger: erst im Takt darauf", 2, c_loest(49, *UNLESBAR), **AN, soc=WEG, seit={SOC: 884})
+    add("91 auto, Ladestand kurz weg: begrenzt nicht neu", 3, c_ruhig, soc=WEG)
+    add("91b … „immer“: begrenzt", 3, c1, soc=WEG, werte='{"p":5000,"s":80,"a":1}')
+    add("91c … Merker „an“, aber der Wechselrichter steht auf auto: räumt auf, begrenzt nicht", 2, lambda s: (not modi(s) and s.st[MERKER] == "", f"{s.spur}"),
+        soc=WEG, merker='{"s":"an","w":5000,"t":1}')
+    add("92 eigene Grenze ohne Merker, Ladestand kurz weg, Zahl passt: übernimmt", 2, lambda s: (merker(s).get("w") == 5000 and not zahlen(s) and s.st[STM] == PV, f"{s.spur}"),
+        wr=PV, pvl=5060, soc=WEG)
+    add("92b … Zahl 61 W daneben: nicht ihre, löst", 2, lambda s: (s.st[STM] == AUTO and bool(logs(s, *UNLESBAR)), f"{s.spur}"), wr=PV, pvl=5061, soc=WEG)
+    add("92c … 61 W darunter: ebenso", 2, lambda s: (s.st[STM] == AUTO and bool(logs(s, *UNLESBAR)), f"{s.spur}"), wr=PV, pvl=4939, soc=WEG)
+    add("92d … mit Merker, Zahl weit daneben: stellt nach", 2, lambda s: (zahlen(s) == [5000] and s.st[STM] == PV, f"{s.spur}"), **{**AN, "pvl": 3000}, soc=WEG)
+    # Leistung
+    add("93 Wolke, dann die Leistung kurz weg: gelöst wird erst, wenn sie wieder da ist", 9, lambda s: (
+        400 <= wann(s, "gelöst (lädt nicht mehr)", "released (no longer charging)")[0] < 435, f"{s.logbuch}"), pv_ab=[(100, 20)], p_weg=[(130, 400)])
+    add("93b Leistung beim Laden kurz weg: kein Leerlauf gemerkt", 9, lambda s: (c_bleibt(s)[0] and "q" not in merker(s), f"{s.st[MERKER]}"), p_weg=[(130, 500)])
+    add("93c … 15 min weg: zählt als 0 W, 2 min später gelöst", 21, lambda s: (
+        s.st[STM] == AUTO and 1140 <= wann(s, "gelöst (lädt nicht mehr)", "released (no longer charging)")[0] < 1190, f"{s.logbuch}"), p_weg=[(130, 1300)])
+    add("93d Leerlauf gemerkt, lädt inzwischen wieder: löst nicht", 2, lambda s: (c_bleibt(s)[0] and "q" not in merker(s), f"{s.spur}"),
+        **{**AN, "merker": '{"s":"an","w":5000,"t":1,"q":%d}' % (int(B.T0.timestamp()) - 600)})
+    add("93e auto, Leistung weg: begrenzt nicht", 3, c_ruhig, p_weg=[(0, 200)])
+    # Zahl der Türme
+    TURM = '{"p":3000,"t":1}'
+    AN2 = dict(wr=PV, pvl=6000, merker='{"s":"an","w":6000,"t":1}', pv=13000, werte=TURM)
+    add("94 je Turm, Anzahl kurz weg: die Grenze bleibt bei 6 kW", 5, lambda s: (s.st[PVL] == "6000.0" and not zahlen(s) and merker(s).get("w") == 6000, f"{s.spur}"),
+        **AN2, ereignisse=[(20, TUERME, WEG, None)])
+    add("94b … verstellt: zurück auf 6 kW", 5, lambda s: (zahlen(s) == [6000], f"{s.spur}"), **AN2, ereignisse=[(20, TUERME, WEG, None), (100, PVL, "9000.0", FREMD)])
+    add("94c … 15 min weg: ein Turm, 3 kW", 18, lambda s: (zahlen(s) == [3000] and merker(s).get("w") == 3000, f"{s.spur}"), **AN2, ereignisse=[(20, TUERME, WEG, None)])
+    add("94d … Merker „beob“: zählt nicht als Grenze", 3, c_ruhig, **{**AN2, "wr": AUTO, "merker": '{"s":"beob","b":1,"w":6000,"t":1}'}, stufe="Nur beobachten", tuerme=WEG)
+    add("94e … Merker „beob“, dann „Aktiv“: begrenzt nicht, der Merker geht weg", 3, lambda s: (not zahlen(s) and s.st[STM] == AUTO and s.st[MERKER] == "", f"{s.spur}"),
+        **{**AN2, "wr": AUTO, "merker": '{"s":"beob","b":1,"w":6000,"t":1}'}, tuerme=WEG)
+    add("95 je Turm, Anzahl kurz weg, auto: begrenzt nicht", 3, c_ruhig, pv=13000, werte=TURM, tuerme=WEG)
+    add("95b … nicht je Turm: begrenzt", 3, c1, tuerme=WEG)
+    add("95c … PV-Ladebegrenzung ohne Merker, 9 kW: Finger weg", 3, c_ruhig, pv=13000, werte=TURM, tuerme=WEG, wr=PV, pvl=9000)
+    add("95d … und der Ladestand ist auch weg: ebenso", 3, c_ruhig, pv=13000, werte=TURM, tuerme=WEG, soc=WEG, wr=PV, pvl=9000)
+    add("95e … Entladen gesperrt, Zahl auf dem Maximum: ebenso", 3, c_ruhig, pv=13000, werte=TURM, tuerme=WEG, wr=BLOCK)
+    add("95f … mit Merker: 6 kW auch in der Sperre", 3, lambda s: (zahlen(s) == [6000] and merker(s).get("g") == "halten", f"{s.spur}"), pv=13000, werte=TURM,
+        tuerme=WEG, wr=BLOCK, merker='{"s":"an","w":6000,"t":1}')
+    # Nur beobachten: Ein kurzer Ausfall schaltet nicht um
+    BEOB = dict(stufe="Nur beobachten", merker='{"s":"beob","b":1,"w":5000,"t":1}')
+    NICHT = dict(stufe="Nur beobachten", merker='{"s":"beob","b":0,"w":5000,"t":1}')
+    add("96 würde begrenzen, Ladestand kurz weg: bleibt dabei", 5, c_ruhig, **BEOB, soc=WEG)
+    add("96b … 15 min: würde lösen", 17, lambda s: (merker(s).get("b") == 0 and wann(s, "würde lösen", "would release") == [915]
+                                                    and bool(logs(s, "Ladestand –", "state of charge –")), f"{s.logbuch}"), **BEOB, soc=WEG)
+    add("96c … Leistung kurz weg: bleibt dabei", 5, c_ruhig, **BEOB, p_weg=[(0, 9999)])
+    add("96d … 15 min: würde lösen", 17, lambda s: (merker(s).get("b") == 0, f"{s.logbuch}"), **BEOB, p_weg=[(0, 9999)])
+    add("96e … Anzahl der Türme kurz weg, lädt nur noch 1 kW: bleibt dabei", 5, c_ruhig, **{**BEOB, "werte": TURM}, tuerme=WEG, pv=1000)
+    add("97 würde nicht begrenzen, Ladestand kurz weg: bleibt dabei", 5, c_ruhig, **NICHT, soc=WEG)
+    add("97b … Anzahl der Türme kurz weg, lädt 13 kW: bleibt dabei", 5, c_ruhig, **{**NICHT, "werte": TURM}, tuerme=WEG, pv=13000)
+
+    # ---- 1.x 1.79.0: Beginn und Ende gleich sichern (B-251) ----
+    def c_sichern(*vor):
+        def c(s):
+            d = [x for x in s.spur if x[1] == "dienst"]
+            ist = [d[i - 1][4]["value"][:9] for i, x in enumerate(d) if x[2] == B.SICHERN]
+            return ist == list(vor), f"{ist} {d}"
+        return c
+    AN_, ENDE = '{"s":"an"', ""
+    add("98 Beginn sichert, das Lösen von selbst nicht", 8, c_sichern(AN_), pv_ab=[(120, 20)])
+    add("98b ausgeschaltet: auch das Ende", 4, c_sichern(AN_, ENDE), ereignisse=[(100, STUFE, "Aus", U)])
+    add("98c Beginn und Ende in der Sperre", 6, c_sichern(AN_, ENDE), wr=BLOCK, ereignisse=[(200, SOC, "70", None)])
+    add("98d in der Sperre nachgestellt: nicht noch einmal", 5, c_sichern(AN_), block_max=True, ereignisse=[(100, STM, BLOCK, ST)])
+    add("98e neuer Versuch bald nach einer Warnung: sichert nicht", 3, c_sichern(), merker='{"f":%d}' % (int(B.T0.timestamp()) - 600))
+    add("98f … nach 30 Minuten wieder", 3, c_sichern(AN_), merker='{"f":%d}' % (int(B.T0.timestamp()) - 1785))
     return R
 
 
@@ -597,7 +690,7 @@ def spur(w):
 
 
 def golden(de, en):
-    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "quelle": "1.x 0633b8d", "szenarien": []}
+    out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "quelle": "1.x a2f6ff9", "szenarien": []}
     fehlt = 0
     for sz in szenarien():
         eintrag = {"name": sz["name"], "minuten": sz["minuten"], "welt": json.loads(json.dumps(sz["welt"]))}

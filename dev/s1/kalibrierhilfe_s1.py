@@ -138,7 +138,8 @@ def logs(s, *teile):
 
 
 def dienste(s, a=None):
-    return [(x[0], x[2], x[3], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[0], x[2], x[3], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def begrenzt(s):
@@ -167,9 +168,9 @@ def szenarien():  # noqa: C901, PLR0915
     # ---- Begrenzen ----
     def c1(s):
         d = dienste(s)
-        return (c_begrenzt(s)[0] and [x[:3] for x in d] == [(60, "select.select_option", STM), (62, "number.set_value", EGR),
-                                                          (62, "input_boolean.turn_on", EINGRIFF)]
-                and d[1][3] == {"value": 1300}
+        return (c_begrenzt(s)[0] and [x[:3] for x in d] == [(60, "select.select_option", STM), (60, "input_boolean.turn_on", EINGRIFF),
+                                                          (62, "number.set_value", EGR)]
+                and d[2][3] == {"value": 1300}
                 and logs(s) in (["begrenzt Entladen auf 1300 W (1.7 A je Turm) bis 17:00 Uhr · Ladestand 25 % · tiefste Zelle 3.200 V"],
                                 ["limits discharging to 1300 W (1.7 A per tower) until 17:00 · state of charge 25 % · lowest cell 3.200 V"])), \
             f"Spur {s.spur}"
@@ -278,11 +279,12 @@ def szenarien():  # noqa: C901, PLR0915
         def c(s):
             d = dienste(s)
             n = [x[1] for x in d]
-            soll = (["number.set_value", "select.select_option"] if wr else []) + ["input_boolean.turn_off"] + \
-                (["input_datetime.set_datetime"] if fertig else [])
+            soll = (["input_datetime.set_datetime"] if fertig else []) + (["number.set_value", "select.select_option"] if wr else []) + \
+                ["input_boolean.turn_off"]
             ok = (n == soll and s.st[EINGRIFF] == "off" and len(logs(s, f"gelöst ({grund_de})", f"released ({grund_en})")) == 1
                   and len([x for x in s.spur if x[1] == "meldung"]) == (1 if fertig else 0))
             if wr:
+                d = d[1:] if fertig else d
                 ok = ok and d[0][3] == {"value": 12800} and d[1][3] == {"option": "auto"} and d[1][0] - d[0][0] == 2
             return ok, f"Spur {s.spur}"
         return c
@@ -293,8 +295,8 @@ def szenarien():  # noqa: C901, PLR0915
     def c59(s):
         d = dienste(s, "input_datetime.set_datetime")
         m = [x for x in s.spur if x[1] == "meldung"]
-        return (c_geloest("Durchgang vollständig", "run complete", fertig=True)(s)[0] and d[0][3] == {"timestamp": T0S + 64}
-                and s.st[ZULETZT] == ts_text(T0S + 64)
+        return (c_geloest("Durchgang vollständig", "run complete", fertig=True)(s)[0] and d[0][3] == {"timestamp": T0S + 60}
+                and s.st[ZULETZT] == ts_text(T0S + 60)
                 and m[0][3] in ("Akku: Kalibrierhilfe-Durchgang vollständig", "Battery: calibration aid run complete")
                 and ("2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V" in m[0][4]
                      or "2.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V" in m[0][4])), \
@@ -345,7 +347,7 @@ def szenarien():  # noqa: C901, PLR0915
         **LAEUFT, ereignisse=[(20, ZULETZT, {"state": ts_text(T0S), "attrs": {"timestamp": T0S}}, B.U)])
 
     def c77(s):
-        n = [x[2] for x in s.spur if x[1] == "dienst"]
+        n = [x[1] for x in dienste(s)]
         return n == ["number.set_value", "select.select_option", "script.raten_zuruecksetzen", "input_boolean.turn_off"], f"Spur {s.spur}"
     add("77 Lösen mit Aktion danach (Skript)", 2, c77, **LAEUFT, stufe="Aus", neustart=[3],
         eingaben={"release_actions": [{"action": "script.raten_zuruecksetzen"}]})
@@ -360,8 +362,8 @@ def szenarien():  # noqa: C901, PLR0915
     add("79 Modbus weg beim Lösen: Abbruch, Merker bleibt", 2, c79, **LAEUFT, stufe="Aus", neustart=[3], modbus_verloren=[(0, 200)])
 
     def c80(s):
-        return (len(s.errors) == 1 and s.st[EINGRIFF] == "off" and s.st[STM] == GRENZE and not logs(s)), f"Spur {s.spur}"
-    add("80 Grenze lässt sich beim Begrenzen nicht schreiben: Abbruch, danach nichts mehr", 4, c80, grenze_verloren=[(0, 300)])
+        return (len(s.errors) == 4 and s.st[EINGRIFF] == "on" and s.st[STM] == GRENZE and not logs(s)), f"Spur {s.spur}"
+    add("80 Grenze lässt sich beim Begrenzen nicht schreiben: gemerkt ist sie, jede Minute ein neuer Versuch (1.x B-251)", 4, c80, grenze_verloren=[(0, 300)])
 
     def c81(s):
         d = dienste(s, "input_datetime.set_datetime")
@@ -471,18 +473,56 @@ def szenarien():  # noqa: C901, PLR0915
     add("118 Akku-Leistung fällt nach 3 h aus: kein Durchgang", 3, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_weg=[(30, 9999)])
 
     def c_fehlt(s):
-        return (c_geloest("Akku-Leistung fehlt seit 10 Minuten", "battery power missing for 10 minutes")(s)[0]
-                and dienste(s)[0][0] == 660), f"Spur {s.spur}"
-    add("119 Akku-Leistung fehlt 10 min, Eingriff seit 3 h: gelöst, kein Durchgang", 13, c_fehlt, **LAEUFT, seit={EINGRIFF: 3 * STD},
+        return (c_geloest("Akku-Leistung fehlt seit 15 Minuten", "battery power missing for 15 minutes")(s)[0]
+                and dienste(s)[0][0] == 960), f"Spur {s.spur}"
+    add("119 Akku-Leistung fehlt 15 min, Eingriff seit 3 h: gelöst, kein Durchgang", 18, c_fehlt, **LAEUFT, seit={EINGRIFF: 3 * STD},
         p_weg=[(30, 9999)])
-    add("120 Akku-Leistung fehlt 10 min, Eingriff seit 1 h: gelöst", 13, c_fehlt, **LAEUFT, seit={EINGRIFF: STD}, p_weg=[(30, 9999)])
+    add("120 Akku-Leistung fehlt 15 min, Eingriff seit 1 h: gelöst", 18, c_fehlt, **LAEUFT, seit={EINGRIFF: STD}, p_weg=[(30, 9999)])
     add("121 Akku-Leistung fehlt 5 min und kommt wieder: nichts", 13, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_weg=[(30, 330)])
+    add("121b … 14 min (eine gescheiterte Abfrage alle 10 min): nichts", 18, c_nichts, **LAEUFT, seit={EINGRIFF: 3 * STD}, p_weg=[(30, 870)])
     add("122 Akku-Leistung fehlt, Zelle unter 3,14 V nach 3 h: Durchgang vollständig", 3,
         c_geloest("Durchgang vollständig", "run complete", fertig=True), **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="3.13", p_weg=[(30, 9999)])
 
     def c123(s):
         return (c_geloest("Stufe Aus", "stage Off")(s)[0] and len(logs(s, "tiefste Zelle 0.000 V", "lowest cell 0.000 V")) == 1), f"{logs(s)}"
     add("123 Lösen, tiefste Zelle nicht lesbar: Logbuch nennt 0.000 V", 1, c123, **LAEUFT, zmin="unavailable", ereignisse=[(20, STUFE, "Aus", B.U)])
+
+    # ---- 1.x 1.79.0 (B-251): der Merker steht vor der Leistung – kam sie nicht an, noch einmal, und nie als vollständig zählen ----
+    HOCH = {**LAEUFT, "egr": "12800.0"}
+
+    def c_nochmal(*sek, wert=1300):
+        def c(s):
+            d = [x[0] for x in dienste(s, "number.set_value") if x[3] == {"value": wert}]
+            n = logs(s, f"Entladen war noch nicht begrenzt – stellt noch einmal auf {wert} W", f"discharging was not limited yet – setting it to {wert} W again")
+            return d == list(sek) and len(n) <= len(d) and s.st[EINGRIFF] == "on", f"{d} {n}"
+        return c
+    add("124 die Leistung kam beim Beginn nicht an: eine Minute später noch einmal", 5, lambda s: (
+        c_nochmal(62, 120)(s)[0] and s.st[EGR] == "1300.0" and len(logs(s, "noch einmal", "again")) == 1, f"{s.spur}"), grenze_verloren=[(0, 70)])
+    add("125 … klappt nie: nach 10 Minuten keine Versuche mehr", 14, c_nochmal(62, *range(120, 660, 60)), grenze_verloren=[(0, 9999)])
+    add("126 nach 3 h stellt sich heraus, dass nichts begrenzt war: gelöst, kein Durchgang", 3,
+        c_geloest("Entladen war nicht begrenzt", "discharging was not limited"), **HOCH, seit={EINGRIFF: 3 * STD}, zmin="3.13")
+    add("127 … der Akku steht", 13, c_geloest("Entladen war nicht begrenzt", "discharging was not limited"), **HOCH, seit={EINGRIFF: 3 * STD},
+        ereignisse=[(30, LEER, "on", None)])
+    add("128 … Laden & Halten beginnt gerade: nicht noch einmal", 3, c_nichts, **HOCH, seit={EINGRIFF: 60, HALTEN: 30}, halten="on")
+    KURZ = {EINGRIFF: 60}
+    add("129 Grenze 2500 W bei zwei Türmen: nicht zu hoch", 3, c_nichts, **{**LAEUFT, "egr": "2500.0"}, seit=KURZ)
+    add("129b 2600 W: zu hoch", 2, c_nochmal(60), **{**LAEUFT, "egr": "2600.0"}, seit=KURZ)
+    for nr, n in (("130", "unavailable"), ("131", "7")):
+        add(f"{nr} Zahl der Türme „{n}“: es zählen vier, 4800 W sind nicht zu hoch", 3, c_nichts, **{**LAEUFT, "egr": "4800.0"}, seit=KURZ, tuerme=n)
+    add("130b … 4900 W schon", 2, c_nochmal(60, wert=600), **{**LAEUFT, "egr": "4900.0"}, seit=KURZ, tuerme="unavailable")
+    add("132 Akku-Spannung nicht lesbar: nichts gilt als zu hoch", 3, c_nichts, **HOCH, seit=KURZ, ubat="unavailable")
+    add("132b Akku-Spannung 90 V (unglaubhaft): ebenso", 3, c_nichts, **HOCH, seit=KURZ, ubat="90.0")
+    add("133 Entladebegrenzung nicht lesbar: ebenso", 3, c_nichts, **{**LAEUFT, "egr": "unavailable"}, seit=KURZ)
+    add("134 Merker erst 29 s alt: noch nicht", 1, c_nichts, **HOCH, seit={EINGRIFF: -31})
+    add("134b 30 s: noch einmal", 1, c_nochmal(60), **HOCH, seit={EINGRIFF: -30})
+    add("134c 600 s: nicht mehr", 1, c_nichts, **HOCH, seit={EINGRIFF: 540})
+    add("134d der Merker ist aus, „Entladen begrenzen“ von Hand gestellt: Finger weg", 3, c_nichts, **{**HOCH, "eingriff": "off"}, seit=KURZ)
+    add("134e die Lade-Bremse greift ein: das ist der Grund, nicht die Begrenzung", 2, c_geloest("Lade-Bremse greift ein", "charge brake is intervening"),
+        **HOCH, seit={EINGRIFF: 3 * STD}, bremse="on")
+    add("135 Durchgang vollständig, „auto“ scheitert: das Datum steht, der nächste Takt löst wegen der Pause", 3, lambda s: (
+        [x[0] for x in dienste(s, "input_datetime.set_datetime")] == [60] and s.st[EINGRIFF] == "off" and s.st[STM] == "auto"
+        and len(logs(s, "gelöst (Pause", "released (pause", "released (break")) == 1, f"{s.spur}"), **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="3.13",
+        modbus_verloren=[(61, 70)])
     return R
 
 

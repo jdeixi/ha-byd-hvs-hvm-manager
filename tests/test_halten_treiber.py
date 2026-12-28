@@ -195,8 +195,9 @@ class NurEinLauf(unittest.IsolatedAsyncioTestCase):
     async def test_aktiv(self):
         a = self.anlage("aktiv")
         await self.lauf(a)
-        self.assertEqual([(d, e) for d, e, _c in a.dienste][:3],
-                         [("input_text.set_value", a.r.werte), ("input_boolean.turn_on", a.r.merker), ("select.select_option", a.r.steuermodus)])
+        self.assertEqual([(d, e) for d, e, _c in a.dienste][:4],  # Merker gleich sichern, dann erst sperren (1.x B-251)
+                         [("input_text.set_value", a.r.werte), ("input_boolean.turn_on", a.r.merker), ("homeassistant.save_persistent_states", None),
+                          ("select.select_option", a.r.steuermodus)])
         self.assertEqual((a.st[a.r.werte].state, a.st[a.r.steuermodus].state, a.st[a.r.reserve].state, a.st[a.r.halten].state),
                          ('{"o":90}', "block_discharging", "50", "on"))
 

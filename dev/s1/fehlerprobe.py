@@ -16,6 +16,13 @@ REPO = Path(__file__).resolve().parents[2]
 SRC = Path(os.environ.get("FBM_KOMPONENTE") or REPO / "custom_components" / "byd_hvs_manager")
 
 
+def _heil(skript):
+    """Ohne Änderung muss alles gleich sein – sonst gälte jede Änderung als gefangen."""
+    r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / skript), "pruefen"], env=dict(os.environ, FBM_KOMPONENTE=str(SRC), FP_KURZ="1"),
+                       capture_output=True, text=True)
+    return r.returncode == 0
+
+
 def _eine(datei, skript, a, b, gleichwertig):
     """Eine Änderung: (gefangen oder gleichwertig, Text für die Zeile)."""
     d = tempfile.mkdtemp()
@@ -25,6 +32,10 @@ def _eine(datei, skript, a, b, gleichwertig):
         t = p.read_text(encoding="utf-8")
         if t.count(a) != 1:
             return False, f"PASST NICHT ({t.count(a)}×): {a[:60]!r}"
+        try:
+            compile(t.replace(a, b), datei, "exec")
+        except SyntaxError as e:  # fiele immer durch und prüfte nichts
+            return False, f"SYNTAXFEHLER ({e.msg}): {b[:60]!r}"
         p.write_text(t.replace(a, b), encoding="utf-8")
         r = subprocess.run([sys.executable, str(REPO / "dev" / "s1" / skript), "pruefen"],
                            env=dict(os.environ, FBM_KOMPONENTE=d + "/k", FP_KURZ="1"), capture_output=True, text=True)
@@ -38,6 +49,9 @@ def _eine(datei, skript, a, b, gleichwertig):
 
 def probe(datei, skript, aenderungen, gleichwertig=()):
     """Alle Änderungen, mehrere zugleich (FP_ZUGLEICH, sonst die halbe Zahl der Kerne)."""
+    if not _heil(skript):
+        print(f"{skript} ist schon ohne Änderung rot – erst dort nachsehen")
+        return False
     aenderungen = aenderungen[int(os.environ.get("FP_AB") or 0):]  # nur ab dieser Nummer (neu ergänzte stehen hinten)
     zugleich = int(os.environ.get("FP_ZUGLEICH") or max(1, (os.cpu_count() or 2) // 2))
     gut = 0

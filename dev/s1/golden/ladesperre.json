@@ -51,6 +51,13 @@
      [
       47,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      47,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -107,6 +114,13 @@
      ],
      [
       1216,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1216,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -132,6 +146,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      47,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -189,6 +210,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      1216,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -261,6 +289,13 @@
      [
       615,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      615,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -294,6 +329,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -446,6 +488,13 @@
      ],
      [
       136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      136,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -480,6 +529,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -531,6 +587,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Akku-Modus „Entladen“), Laden & Halten läuft weiter",
@@ -556,6 +619,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -628,6 +698,13 @@
      ],
      [
       601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      601,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
@@ -663,6 +740,13 @@
       {
        "option": "block_charging"
       }
+     ],
+     [
+      601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       601,
@@ -722,6 +806,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -752,6 +843,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -828,6 +926,13 @@
      ],
      [
       601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      601,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
@@ -853,6 +958,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -888,6 +1000,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -961,6 +1080,13 @@
       {
        "option": "block_charging"
       }
+     ],
+     [
+      601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       601,
@@ -1020,6 +1146,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1045,6 +1178,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1118,6 +1258,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1143,6 +1290,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1272,6 +1426,13 @@
      ],
      [
       1275,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1275,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -1319,6 +1480,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      1801,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1384,6 +1552,13 @@
      ],
      [
       1275,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1275,
       "meldung",
       "fehler",
       "Battery – charge block ended",
@@ -1431,6 +1606,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      1801,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1566,6 +1748,13 @@
      ],
      [
       601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      601,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -1607,6 +1796,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1672,6 +1868,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1721,6 +1924,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1799,6 +2009,13 @@
      ],
      [
       76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      76,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -1858,6 +2075,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1926,6 +2150,13 @@
      ],
      [
       76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      76,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -1967,6 +2198,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2028,6 +2266,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2058,6 +2303,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2113,6 +2365,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2143,6 +2402,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2228,6 +2494,13 @@
      [
       400,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      400,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2261,6 +2534,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2354,6 +2634,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      40,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -2403,6 +2690,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      40,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -2458,6 +2752,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Akku-Modus „Laden aus Netz“), Laden & Halten läuft weiter",
@@ -2468,6 +2769,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2510,6 +2818,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "logbuch",
       "Battery charge block",
       "released (battery mode “Charge from grid”), charge & hold keeps running",
@@ -2520,6 +2835,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      615,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2688,6 +3010,13 @@
      ],
      [
       601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      601,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -2750,6 +3079,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      601,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2936,6 +3272,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2996,6 +3339,13 @@
      [
       100,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3026,6 +3376,13 @@
      [
       160,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      160,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3051,6 +3408,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      220,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3087,6 +3451,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3147,6 +3518,13 @@
      [
       100,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3177,6 +3555,13 @@
      [
       160,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      160,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3202,6 +3587,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      220,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3273,6 +3665,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3311,6 +3710,13 @@
      ],
      [
       136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      136,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -3336,6 +3742,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3375,6 +3788,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3447,6 +3867,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -3496,6 +3923,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -3555,6 +3989,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -3596,6 +4037,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3824,6 +4272,13 @@
      ],
      [
       401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      401,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -3858,6 +4313,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4007,6 +4469,13 @@
      ],
      [
       301,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      301,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Akku-Modus „unavailable“), Laden & Halten läuft weiter",
@@ -4041,6 +4510,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      301,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4114,6 +4590,13 @@
      ],
      [
       481,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      481,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -4155,6 +4638,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      481,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4221,6 +4711,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -4283,6 +4780,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       135,
@@ -4375,6 +4879,13 @@
      ],
      [
       91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      91,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -4409,6 +4920,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4464,6 +4982,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 15 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4504,6 +5029,13 @@
       "Battery charge block",
       "target state of charge back to 15 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4594,6 +5126,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -4623,6 +5162,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      1015,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4651,6 +5197,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4684,6 +5237,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      1015,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4756,6 +5316,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -4788,6 +5355,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4859,6 +5433,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -4888,6 +5469,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4916,6 +5504,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -4949,6 +5544,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5012,6 +5614,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -5041,6 +5650,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5069,6 +5685,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5102,6 +5725,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5159,6 +5789,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -5191,6 +5828,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5289,6 +5933,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -5318,6 +5969,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5346,6 +6004,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5379,6 +6044,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5435,6 +6107,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Akku-Modus „Entladen“), Laden & Halten läuft weiter",
@@ -5445,6 +6124,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5471,6 +6157,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5496,6 +6189,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "logbuch",
       "Battery charge block",
       "released (battery mode “Discharge”), charge & hold keeps running",
@@ -5506,6 +6206,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5532,6 +6239,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5637,6 +6351,13 @@
      ],
      [
       231,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      231,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -5696,6 +6417,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      231,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5800,10 +6528,17 @@
      ],
      [
       232,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      232,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
-      "Laden & Halten ist beendet, die Ladesperre ist gelöst. Gerade lädt der Akku aus dem Netz – der Ziel-Ladestand steht danach wieder auf 80 %."
+      "Laden & Halten ist beendet, die Ladesperre ist gelöst. Der Ziel-Ladestand steht gleich wieder auf 80 %."
      ],
      [
       277,
@@ -5829,6 +6564,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      277,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5870,10 +6612,17 @@
      ],
      [
       232,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      232,
       "meldung",
       "ende",
       "Battery – charge block ended",
-      "Charge & hold has ended, the charge block is lifted. The battery is charging from the grid right now – the target state of charge will be back at 80 % afterwards."
+      "Charge & hold has ended, the charge block is lifted. The target state of charge is about to go back to 80 %."
      ],
      [
       277,
@@ -5899,6 +6648,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      277,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6021,6 +6777,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6061,6 +6824,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6124,6 +6894,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      480,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6164,6 +6941,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      480,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6221,6 +7005,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -6253,6 +7044,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6350,6 +7148,13 @@
      ],
      [
       275,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      275,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -6418,6 +7223,13 @@
      ],
      [
       606,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      606,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -6447,6 +7259,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      1015,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6478,6 +7297,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      275,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       275,
@@ -6549,6 +7375,13 @@
      ],
      [
       606,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      606,
       "meldung",
       "ende",
       "Battery – charge block ended",
@@ -6578,6 +7411,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      1015,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6647,6 +7487,13 @@
      ],
      [
       215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      215,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -6676,6 +7523,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6704,6 +7558,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6737,6 +7598,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      915,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6784,6 +7652,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 10 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6824,6 +7699,13 @@
       "Battery charge block",
       "target state of charge back to 10 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6901,6 +7783,13 @@
      ],
      [
       91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      91,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -6953,6 +7842,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7389,6 +8285,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7434,6 +8337,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      901,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7468,6 +8378,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7513,6 +8430,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      901,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7585,6 +8509,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7630,6 +8561,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      716,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7664,6 +8602,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7709,6 +8654,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      716,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7781,6 +8733,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7826,6 +8785,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7860,6 +8826,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7905,6 +8878,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      136,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7977,6 +8957,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8002,6 +8989,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8055,6 +9049,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8107,6 +9108,13 @@
      ],
      [
       916,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      916,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -8137,6 +9145,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8162,6 +9177,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8219,6 +9241,13 @@
      ],
      [
       400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      400,
       "meldung",
       "sperre",
       "Battery – charge block",
@@ -8263,6 +9292,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      916,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8335,6 +9371,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8360,6 +9403,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8418,6 +9468,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8444,6 +9501,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8469,6 +9533,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8527,6 +9598,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      215,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8591,6 +9669,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8644,6 +9729,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8665,6 +9757,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8723,6 +9822,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8787,6 +9893,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8812,6 +9925,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8871,6 +9991,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8896,6 +10023,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -9062,6 +10196,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -9087,6 +10228,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -9153,6 +10301,13 @@
      ],
      [
       25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
@@ -9201,6 +10356,13 @@
      ],
      [
       616,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      616,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -9226,6 +10388,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -9278,6 +10447,13 @@
      ],
      [
       616,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      616,
       "meldung",
       "ende",
       "Battery – charge block ended",
@@ -9316,6 +10492,13 @@
      ],
      [
       300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
       "meldung",
       "sperre",
       "Akku – Ladesperre",
@@ -9341,6 +10524,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -9425,6 +10615,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9479,6 +10676,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -9584,6 +10788,13 @@
       }
      ],
      [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       500,
       "dienst",
       "select.select_option",
@@ -9631,6 +10842,13 @@
       }
      ],
      [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       500,
       "dienst",
       "select.select_option",
@@ -9661,7 +10879,7 @@
    }
   },
   {
-   "name": "72 beim Sperren leerer Steuermodus: gilt als lesbar, Merker wieder aus",
+   "name": "72 beim Sperren leerer Steuermodus: gilt als nicht lesbar, Merker bleibt an",
    "minuten": 4,
    "welt": {
     "modbus_verloren": [
@@ -9712,6 +10930,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9725,24 +10950,17 @@
      ],
      [
       85,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      85,
       "meldung",
       "fehler",
       "Akku – Ladesperre",
-      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+      "Der Wechselrichter ist gerade nicht lesbar. Das Laden wird gesperrt, sobald er wieder da ist."
      ]
     ],
     "zustaende": {
      "input_boolean.akku_halten_ladesperre": "on",
      "input_boolean.akku_halten_sperre_eingriff": "off",
      "input_boolean.akku_laden_halten": "on",
-     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
      "input_number.akku_halten_ziel_vorher": "80.0",
      "input_number.akku_ziel_ladestand": "50.0",
      "input_select.akku_modus": "Automatik",
@@ -9762,6 +10980,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9775,24 +11000,17 @@
      ],
      [
       85,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
-      {}
-     ],
-     [
-      85,
       "meldung",
       "fehler",
       "Battery – charge block",
-      "Warning: the control mode could not be set to “block_charging” (it is “”). The battery can still charge. Retrying every 5 minutes."
+      "The inverter cannot be read right now. Charging will be blocked as soon as it is back."
      ]
     ],
     "zustaende": {
      "input_boolean.akku_halten_ladesperre": "on",
      "input_boolean.akku_halten_sperre_eingriff": "off",
      "input_boolean.akku_laden_halten": "on",
-     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
      "input_number.akku_halten_ziel_vorher": "80.0",
      "input_number.akku_ziel_ladestand": "50.0",
      "input_select.akku_modus": "Automatik",
@@ -9882,6 +11100,13 @@
      ],
      [
       101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -9941,6 +11166,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10045,6 +11277,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -10104,6 +11343,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10192,6 +11438,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -10211,6 +11464,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10262,6 +11522,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "meldung",
       "fehler",
       "Battery – charge block ended",
@@ -10281,6 +11548,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10384,6 +11658,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -10403,6 +11684,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10463,6 +11751,13 @@
      ],
      [
       135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
       "meldung",
       "fehler",
       "Battery – charge block ended",
@@ -10482,6 +11777,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10583,6 +11885,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -10646,6 +11955,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "meldung",
       "ende",
       "Battery – charge block ended",
@@ -10666,7 +11982,7 @@
    }
   },
   {
-   "name": "78 am Ende leerer Steuermodus: wartet nicht",
+   "name": "78 am Ende leerer Steuermodus: wartet, nicht gelöst",
    "minuten": 4,
    "welt": {
     "halten": "on",
@@ -10720,25 +12036,25 @@
       }
      ],
      [
-      75,
+      135,
       "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
-      75,
+      135,
       "meldung",
-      "ende",
+      "fehler",
       "Akku – Ladesperre beendet",
-      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „none“ – das Laden ist vielleicht noch gesperrt. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
      ]
     ],
     "zustaende": {
      "input_boolean.akku_halten_ladesperre": "off",
      "input_boolean.akku_halten_sperre_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "80.0",
      "input_select.akku_modus": "Automatik",
@@ -10774,25 +12090,25 @@
       }
      ],
      [
-      75,
+      135,
       "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_ladesperre_eingriff",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
-      75,
+      135,
       "meldung",
-      "ende",
+      "fehler",
       "Battery – charge block ended",
-      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+      "Charge & hold has ended, but the control mode is still “none” – charging may still be blocked. Check the inverter or fronius_modbus; retrying every 5 minutes."
      ]
     ],
     "zustaende": {
      "input_boolean.akku_halten_ladesperre": "off",
      "input_boolean.akku_halten_sperre_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "80.0",
      "input_select.akku_modus": "Automatik",
@@ -10869,6 +12185,13 @@
      ],
      [
       540,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      540,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -10897,6 +12220,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10957,6 +12287,13 @@
      ],
      [
       540,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      540,
       "meldung",
       "fehler",
       "Battery – charge block ended",
@@ -10985,6 +12322,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      616,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11114,8 +12458,22 @@
      [
       111,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      111,
+      "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11193,8 +12551,22 @@
      [
       111,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      111,
+      "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      111,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11319,10 +12691,24 @@
       {}
      ],
      [
+      120,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       135,
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11398,10 +12784,24 @@
       {}
      ],
      [
+      120,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       135,
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11517,6 +12917,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -11566,6 +12973,13 @@
       {
        "option": "auto"
       }
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -11596,6 +13010,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
       {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -11617,6 +13038,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -11648,6 +13076,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
       {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -11669,6 +13104,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -11739,6 +13181,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -11789,6 +13238,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11849,6 +13305,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -11874,6 +13337,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      375,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -11917,6 +13387,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -11942,6 +13419,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      375,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12036,6 +13520,13 @@
      ],
      [
       325,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      325,
       "meldung",
       "fehler",
       "Akku – Ladesperre beendet",
@@ -12055,6 +13546,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      341,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12115,6 +13613,13 @@
      ],
      [
       325,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      325,
       "meldung",
       "fehler",
       "Battery – charge block ended",
@@ -12134,6 +13639,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      341,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12227,6 +13739,13 @@
      ],
      [
       401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      401,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -12270,6 +13789,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      401,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12345,6 +13871,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -12383,6 +13916,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "logbuch",
       "Battery charge block",
       "released (charge block switched off), charge & hold keeps running",
@@ -12403,7 +13943,7 @@
    }
   },
   {
-   "name": "90 Befehl kommt gleich nach dem Ende an: Die Sperre bleibt stehen (wie 1.x)",
+   "name": "90 Befehl kommt gleich nach dem Ende an: auch diese Sperre wird gelöst",
    "minuten": 12,
    "welt": {
     "spaet": [
@@ -12451,6 +13991,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12481,6 +14028,13 @@
      [
       100,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12500,6 +14054,13 @@
       "fehler",
       "Akku – Ladesperre",
       "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       215,
@@ -12525,6 +14086,36 @@
       {
        "value": 0
       }
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      216,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      216,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      216,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
      ]
     ],
     "zustaende": {
@@ -12535,7 +14126,7 @@
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "80.0",
      "input_select.akku_modus": "Automatik",
-     "select.steuermodus": "block_charging",
+     "select.steuermodus": "auto",
      "sensor.byd_power": "0"
     }
    },
@@ -12551,6 +14142,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12581,6 +14179,13 @@
      [
       100,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12600,6 +14205,13 @@
       "fehler",
       "Battery – charge block",
       "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      215,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
      ],
      [
       215,
@@ -12625,6 +14237,36 @@
       {
        "value": 0
       }
+     ],
+     [
+      215,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      216,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      216,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      216,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
      ]
     ],
     "zustaende": {
@@ -12635,7 +14277,7 @@
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "80.0",
      "input_select.akku_modus": "Automatik",
-     "select.steuermodus": "block_charging",
+     "select.steuermodus": "auto",
      "sensor.byd_power": "0"
     }
    }
@@ -12695,6 +14337,13 @@
      [
       25,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12720,6 +14369,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12769,6 +14425,13 @@
       "Akku Ladesperre",
       "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      715,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -12790,6 +14453,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12820,6 +14490,13 @@
       "dienst",
       "input_boolean.turn_on",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12869,6 +14546,13 @@
       "Battery charge block",
       "target state of charge back to 80 % (charge & hold had already ended)",
       "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      715,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -12956,6 +14640,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
       {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -12977,6 +14668,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -13077,6 +14775,13 @@
      ],
      [
       100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -13127,6 +14832,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -13214,6 +14926,13 @@
      ],
      [
       110,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      110,
       "logbuch",
       "Akku Ladesperre",
       "gelöst (Ladesperre ausgeschaltet), Laden & Halten läuft weiter",
@@ -13266,6 +14985,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      110,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -13381,6 +15107,13 @@
      ],
      [
       75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      75,
       "meldung",
       "ende",
       "Akku – Ladesperre beendet",
@@ -13445,6 +15178,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -13542,6 +15282,2602 @@
      "input_boolean.akku_ladesperre_eingriff": "off",
      "input_number.akku_halten_ziel_vorher": "0.0",
      "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "98 Start: Sperre ohne Merker, Schalter noch an: gelöst",
+   "minuten": 4,
+   "welt": {
+    "sperre": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "neustart": [
+     100
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "98b … im Takt: nur der Schalter und das Ziel",
+   "minuten": 7,
+   "welt": {
+    "sperre": "on",
+    "wr": "block_charging",
+    "vorher": 80
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "98c … Start, Steuermodus auf etwas anderem: nicht unsere",
+   "minuten": 4,
+   "welt": {
+    "sperre": "on",
+    "wr": "block_discharging",
+    "vorher": 80,
+    "neustart": [
+     100
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "98d … der Schalter ist aus: nicht unsere",
+   "minuten": 4,
+   "welt": {
+    "sperre": "off",
+    "wr": "block_charging",
+    "vorher": 80,
+    "neustart": [
+     100
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "logbuch",
+      "Akku Ladesperre",
+      "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "logbuch",
+      "Battery charge block",
+      "target state of charge back to 80 % (charge & hold had already ended)",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "98e Start mitten im Halten, Sperre ohne Merker: nur der Merker",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "wr": "block_charging",
+    "neustart": [
+     100
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99 Helfer fehlt: eine Meldung beim Start von Laden & Halten, keine Sperre",
+   "minuten": 11,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      40,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      40,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99b … Ladesperre erst im Halten an: eine Meldung",
+   "minuten": 11,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "halten": "on",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99c … beides in derselben Sekunde",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ],
+     [
+      90,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ],
+     [
+      90,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99d … beim Start von Home Assistant",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "halten": "on",
+    "sperre": "on",
+    "neustart": [
+     100
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99e … ohne Ladesperre: nichts",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99f … Laden & Halten hält über die Entladesperre: nichts",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "halten_merker": "on",
+    "ereignisse": [
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99g … Akku-Modus „Entladen“: nichts",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "modus": "Entladen",
+    "ereignisse": [
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Entladen",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99h … Ladesperre wieder aus, ohne dass etwas geschah",
+   "minuten": 4,
+   "welt": {
+    "ohne": [
+     "input_boolean.akku_ladesperre_eingriff"
+    ],
+    "halten": "on",
+    "sperre": "on",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "99i Helfer nicht verfügbar: ebenso",
+   "minuten": 4,
+   "welt": {
+    "merker": "unavailable",
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      40,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Das Laden wird nicht gesperrt: Der Helfer „input_boolean.akku_ladesperre_eingriff“ fehlt. Ohne ihn ließe sich die Sperre am Ende nicht sicher lösen. In der Akku-Steuerung „Helfer anlegen“ wählen, danach Laden & Halten neu starten."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "unavailable",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      40,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Charging is not being blocked: the helper “input_boolean.akku_ladesperre_eingriff” is missing. Without it the block could not be lifted reliably at the end. Choose “Create helpers” in the battery control, then restart Charge & hold."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "unavailable",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "100 liegengebliebener Schalter, Entladesperre aktiv: kein „auto“",
+   "minuten": 6,
+   "welt": {
+    "sperre": "on",
+    "halten_merker": "on"
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "100b … sie beginnt erst, während der Steuermodus nicht lesbar ist",
+   "minuten": 5,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "unavailable",
+    "vorher": 80,
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      90,
+      "input_boolean.akku_halten_sperre_eingriff",
+      "on",
+      [
+       null,
+       "lh"
+      ]
+     ],
+     [
+      100,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto). Ziel-Ladestand wieder 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto). Target state of charge back to 80 %."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "100c Ladesperre aus, bevor sie angekommen ist, Entladesperre aktiv: kein „auto“",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "halten_merker": "on",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_halten_ladesperre",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101 der Wechselrichter nimmt die Sperre nie an: nur die Versuche beim Beginn werden gesichert",
+   "minuten": 16,
+   "welt": {
+    "haengt": [
+     [
+      0,
+      9999
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      660,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      660,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101b … im Takt gelingt sie: auch das",
+   "minuten": 11,
+   "welt": {
+    "haengt": [
+     [
+      0,
+      290
+     ]
+    ],
+    "ereignisse": [
+     [
+      8,
+      "input_number.akku_halten_ziel_vorher",
+      "80.0",
+      "nutzer"
+     ],
+     [
+      10,
+      "input_boolean.akku_halten_ladesperre",
+      "on",
+      "nutzer"
+     ],
+     [
+      12,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre",
+      "Achtung: Der Steuermodus ließ sich nicht auf „block_charging“ stellen (steht auf „auto“). Der Akku kann weiter laden. Neuer Versuch alle 5 Minuten."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      301,
+      "meldung",
+      "sperre",
+      "Akku – Ladesperre",
+      "Laden gesperrt (PV und Netz), solange Laden & Halten läuft – Ziel 50 %. Nach unten hält die Notstromreserve; bei Stromausfall gibt der Wechselrichter das Entladen frei, die Ladesperre löst aber nur Home Assistant."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      25,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      25,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      85,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      85,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      100,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      160,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      160,
+      "meldung",
+      "fehler",
+      "Battery – charge block",
+      "Warning: the control mode could not be set to “block_charging” (it is “auto”). The battery can still charge. Retrying every 5 minutes."
+     ],
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      301,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      301,
+      "meldung",
+      "sperre",
+      "Battery – charge block",
+      "Charging blocked (PV and grid) while charge & hold is running – target 50 %. Downwards the backup reserve holds; in a power outage the inverter releases the discharging, but only Home Assistant releases the charge block."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "80.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101c … im Takt ist er nach dem Befehl leer: auch das",
+   "minuten": 7,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "haengt": [
+     [
+      290,
+      330
+     ]
+    ],
+    "ereignisse": [
+     [
+      320,
+      "select.steuermodus",
+      "none",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "none",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101d erneut sperren: nicht",
+   "minuten": 7,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "ereignisse": [
+     [
+      100,
+      "select.steuermodus",
+      "auto",
+      [
+       null,
+       "fronius"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      101,
+      "logbuch",
+      "Akku Ladesperre",
+      "erneut gesperrt (Steuermodus stand auf „auto“)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      100,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "block_charging"
+      }
+     ],
+     [
+      101,
+      "logbuch",
+      "Battery charge block",
+      "blocked again (control mode was “auto”)",
+      "input_boolean.akku_halten_ladesperre"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101e Ende: Schalter und Ziel gleich, das misslungene Lösen im Takt nicht noch einmal",
+   "minuten": 12,
+   "welt": {
+    "halten": "on",
+    "sperre": "on",
+    "merker": "on",
+    "wr": "block_charging",
+    "vorher": 80,
+    "haengt": [
+     [
+      50,
+      9999
+     ]
+    ],
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „block_charging“ – der Akku lädt NICHT. Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten."
+     ],
+     [
+      150,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_ladesperre",
+      {}
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      135,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      135,
+      "meldung",
+      "fehler",
+      "Battery – charge block ended",
+      "Charge & hold has ended, but the control mode is still “block_charging” – the battery is NOT charging. Check the inverter or fronius_modbus; retrying every 5 minutes."
+     ],
+     [
+      150,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "on",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "block_charging",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101f Ende ohne Schalter und Ziel: das Lösen",
+   "minuten": 4,
+   "welt": {
+    "halten": "on",
+    "sperre": "off",
+    "merker": "on",
+    "wr": "block_charging",
+    "ereignisse": [
+     [
+      60,
+      "input_boolean.akku_laden_halten",
+      "off",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      76,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      76,
+      "meldung",
+      "ende",
+      "Akku – Ladesperre beendet",
+      "Laden & Halten ist beendet – der Akku darf wieder laden (Steuermodus auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      75,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      76,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_ladesperre_eingriff",
+      {}
+     ],
+     [
+      76,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      76,
+      "meldung",
+      "ende",
+      "Battery – charge block ended",
+      "Charge & hold has ended – the battery may charge again (control mode auto)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "50.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   }
+  },
+  {
+   "name": "101g nur das Ziel nachgeholt: auch das",
+   "minuten": 6,
+   "welt": {
+    "vorher": 80
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Ladesperre",
+      "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_halten_ziel_vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery charge block",
+      "target state of charge back to 80 % (charge & hold had already ended)",
+      "input_boolean.akku_halten_ladesperre"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_ladesperre_eingriff": "off",
+     "input_number.akku_halten_ziel_vorher": "0.0",
+     "input_number.akku_ziel_ladestand": "80.0",
      "input_select.akku_modus": "Automatik",
      "select.steuermodus": "auto",
      "sensor.byd_power": "0"

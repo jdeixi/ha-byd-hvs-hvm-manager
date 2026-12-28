@@ -1,7 +1,7 @@
 """Lade-Grenze (höchste Ladeleistung aus PV) ohne Home Assistant – 1.x B-102, Z-011 im Backlog 2.0.
 
-Übertragen aus dem Blueprint ``fronius_akku_lade_grenze(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
+Übertragen aus dem Blueprint ``fronius_akku_lade_grenze(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand
 ``dev/s1/lade_grenze_s1.py`` fährt Blueprint und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben
 und gemeldet wird (S-1).
 
@@ -13,6 +13,9 @@ wann der Akku nicht mehr lädt. Gelöst wird nach 2 min ohne Laden (< 50 W), 3 P
 oder wenn die Stufe nicht mehr „Aktiv“ ist: Zahl aufs Maximum, „auto“ (drei Versuche), danach ein Skript. Während Laden &
 Halten das Entladen sperrt („Entladen sperren“), schreibt sie nur die Zahl. Die Lade-Bremse hat Vorrang. Andere Modi
 (Laden aus Netz, Entladen, Ladesperre, Kalibrierhilfe): nichts schreiben, Merker leeren.
+
+**Kurze Ausfälle** (1.x B-238): Liefert ein Sensor des Akkus erst seit weniger als 15 Minuten keine Zahl, bleibt, was eingestellt ist, und
+nichts Neues beginnt. Danach gilt: Ladestand unbekannt (lösen), 0 W, ein Turm. Beginn und Ende werden gleich gesichert (B-251).
 
 **Merker** (Text-Helfer, JSON wie ``to_json``): ``s`` („an“ = begrenzt, „beob“ = nur beobachtet), ``w`` Grenze in W,
 ``t`` seit wann, ``q`` lädt nicht seit, ``f`` letzte Warnung (höchstens alle 30 min), ``b`` würde begrenzen, ``g``
@@ -34,6 +37,7 @@ import json
 from typing import Any
 
 from .ablauf import (
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -47,6 +51,7 @@ from .ablauf import (
     Welt,
     ganz,
     ist_zahl,
+    kurz_weg,
     runden,
     watt,
     zahl,
@@ -62,9 +67,10 @@ TEXTE = {
     "de": {
         "log": "Akku Lade-Grenze",
         "titel": "Akku – Lade-Grenze",
-        "lage": "lädt {kw} kW · Ladestand {soc} %",
+        "lage": "lädt {kw} kW · Ladestand {soc}",
         "l_stufe": "Stufe „{stufe}“",
         "l_notstrom": "Stromausfall",
+        "l_unlesbar": "Ladestand nicht lesbar",
         "l_soc": "Ladestand unter {soc} %",
         "l_laedt": "lädt nicht mehr",
         "geloest": "gelöst ({grund}) · {lage}",
@@ -74,8 +80,8 @@ TEXTE = {
         "nachgestellt": "PV-Ladebegrenzung stand auf {zahl} W – auf {p} nachgestellt",
         "zahl_nein": "Achtung: Die PV-Ladebegrenzung ließ sich nicht auf {p} stellen (steht auf {ist})",
         "halten_nein": "Achtung: Die PV-Ladebegrenzung ließ sich nicht auf {ziel} W stellen (steht auf {ist})",
-        "halten": "begrenzt die Ladeleistung auf {p}, während Laden & Halten das Entladen sperrt · {lage}",
-        "halten_geloest": "gelöst ({grund}) – Laden & Halten sperrt weiter das Entladen",
+        "halten": "begrenzt die Ladeleistung auf {p}, während das Entladen gesperrt ist · {lage}",
+        "halten_geloest": "gelöst ({grund}) – das Entladen bleibt gesperrt",
         "anderer_modus": "anderer Akku-Modus",
         "pv_nein": "Achtung: Der Speicher-Steuermodus ließ sich nicht auf „{opt}“ stellen (steht auf „{ist}“) – der Akku "
                    "lädt ohne Grenze. Neuer Versuch im nächsten Takt.",
@@ -90,9 +96,10 @@ TEXTE = {
     "en": {
         "log": "Battery charge limit",
         "titel": "Battery – charge limit",
-        "lage": "charging {kw} kW · state of charge {soc} %",
+        "lage": "charging {kw} kW · state of charge {soc}",
         "l_stufe": "stage “{stufe}”",
         "l_notstrom": "power outage",
+        "l_unlesbar": "state of charge not readable",
         "l_soc": "state of charge below {soc} %",
         "l_laedt": "no longer charging",
         "geloest": "released ({grund}) · {lage}",
@@ -102,8 +109,8 @@ TEXTE = {
         "nachgestellt": "PV charge limit was {zahl} W – set back to {p}",
         "zahl_nein": "Warning: The PV charge limit could not be set to {p} (it is {ist})",
         "halten_nein": "Warning: The PV charge limit could not be set to {ziel} W (it is {ist})",
-        "halten": "limits charging power to {p} while charge & hold blocks discharging · {lage}",
-        "halten_geloest": "released ({grund}) – charge & hold keeps blocking discharging",
+        "halten": "limits charging power to {p} while discharging is blocked · {lage}",
+        "halten_geloest": "released ({grund}) – discharging stays blocked",
         "anderer_modus": "other battery mode",
         "pv_nein": "Warning: The storage control mode could not be set to “{opt}” (it is “{ist}”) – the battery charges "
                    "without a limit. Next attempt in the next cycle.",
@@ -225,7 +232,13 @@ class LadeGrenze:
         # Türme, erst dann begrenzt; ohne gültige Anzahl (1 bis 4) ein Turm
         n = ganz(st(r.tuerme) if r.tuerme else "unknown", 0)
         tuerme = n if ganz(werte.get("t", 0), 0) == 1 and 1 <= n <= 4 else 1
-        p = runden(min([max([zahl(werte.get("p", 5000), 5000) * tuerme, 100]), maxw]))
+        # Sensoren, die erst seit weniger als 15 Minuten keine Zahl liefern (B-238)
+        soc_kurz, p_kurz = kurz_weg(w, r.soc), kurz_weg(w, r.leistung)
+        turm_kurz = ganz(werte.get("t", 0), 0) == 1 and kurz_weg(w, r.tuerme)
+        # Anzahl kurz weg: Die Grenze aus dem eigenen Merker gilt weiter. Ohne ihn ist sie offen – dann nichts begrenzen
+        p_merker = ganz(merker.get("w", 0), 0) if turm_kurz and merker.get("s", "") == "an" else 0
+        p_offen = turm_kurz and p_merker == 0
+        p = runden(min([max([p_merker if p_merker > 0 else zahl(werte.get("p", 5000), 5000) * tuerme, 100]), maxw]))
         ab = _nativ(min([max([zahl(werte.get("s", 80), 80), 0]), 100]))
         immer = ganz(werte.get("a", 0), 0) == 1
         soc = _nativ(zahl(st(r.soc), -1))
@@ -242,17 +255,21 @@ class LadeGrenze:
         # eingreift (dann hat ein früherer Lauf gewählt und konnte den Merker nicht mehr schreiben)
         eigen = m_s == "an" or (stufe == AKTIV and wr == e.opt_pv_grenze and automatik and st(r.bremse_eingriff) != "on")
         # Ladestand-Bedingung; einmal begrenzt, erst 3 Punkte unter dem Startwert lösen
-        soc_ok = immer or (soc >= 0 and soc >= ab - (3 if eigen else 0))
+        # Ladestand kurz weg: Steht die eigene Grenze (laut Merker oder Zahl), gilt die Bedingung weiter; neu begrenzt wird ohne ihn nicht
+        soc_ok = (immer or (soc >= 0 and soc >= ab - (3 if eigen else 0))
+                  or (eigen and wr != e.opt_auto and soc_kurz and (m_s == "an" or p_offen or abs(zahl_wert - p) <= 60)))
         soll = stufe == AKTIV and automatik and not notstrom and soc_ok
         p_txt = f"{self._kw(p)} kW"
-        lage = t["lage"].format(kw=self._kw(laden), soc=ganz(runden(soc), 0))
+        lage = t["lage"].format(kw=self._kw(laden), soc=f"{ganz(runden(soc), 0)} %" if soc >= 0 else "–")
         if stufe != AKTIV:
             loesen = t["l_stufe"].format(stufe=helferwert(stufe, e.sprache))
         elif notstrom:
             loesen = t["l_notstrom"]
+        elif not soc_ok and soc < 0:
+            loesen = t["l_unlesbar"]
         elif not soc_ok:
             loesen = t["l_soc"].format(soc=ganz(runden(ab - 3), 0))
-        elif m_q > 0 and jetzt - m_q >= 120:
+        elif m_q > 0 and jetzt - m_q >= 120 and laden < 50 and not p_kurz:
             loesen = t["l_laedt"]
         else:
             loesen = ""
@@ -278,6 +295,9 @@ class LadeGrenze:
                     break
             if w.zustand(r.steuermodus) == e.opt_auto:
                 yield Aufruf("input_text.set_value", r.merker, {"value": ""})
+                # ausgeschaltet: auch das sichern, sonst begrenzte sie nach einem Absturz wieder. Löst sie von selbst, räumt der nächste Takt auf
+                if stufe != AKTIV:
+                    yield SICHERN
                 yield Logbuch(t["log"], t["geloest"].format(grund=loesen, lage=lage), r.stufe)
                 yield Pause(3)
                 if e.skript:
@@ -294,8 +314,8 @@ class LadeGrenze:
 
         # 3) Eigene Grenze steht: Leerlauf merken (für „lädt nicht mehr“) und die Zahl nachprüfen (± 60 W)
         if eigen and wr == e.opt_pv_grenze:
-            q_neu = (m_q if m_q > 0 else jetzt) if laden < 50 else 0
-            nachstellen = automatik and zahl_da and abs(zahl_wert - p) > 60
+            q_neu = m_q if p_kurz else (m_q if m_q > 0 else jetzt) if laden < 50 else 0
+            nachstellen = automatik and zahl_da and not p_offen and abs(zahl_wert - p) > 60
             if nachstellen:
                 i = 0
                 while True:
@@ -315,7 +335,7 @@ class LadeGrenze:
                 else:
                     text = t["zahl_nein"].format(p=p_txt, ist=st(r.pv_grenze))
                 yield Logbuch(t["log"], text, r.stufe)
-            if m_s != "an" or q_neu != m_q or f_neu != m_f or w_alt != ganz(p, 0) or merker.get("g", "") != "":
+            if not p_offen and (m_s != "an" or q_neu != m_q or f_neu != m_f or w_alt != ganz(p, 0) or merker.get("g", "") != ""):
                 m: dict[str, Any] = {"s": "an", "w": ganz(p, 0), "t": merker.get("t", jetzt)}
                 if q_neu > 0:
                     m["q"] = q_neu
@@ -326,7 +346,7 @@ class LadeGrenze:
 
         # 4) Laden & Halten sperrt das Entladen: Die Grenze bleibt in der PV-Ladebegrenzung stehen. Nicht mehr gewollt:
         #    zurück auf das Maximum – das Entladen bleibt gesperrt.
-        if wr == e.opt_sperren and zahl_da and ((soll and abs(zahl_wert - p) > 60)
+        if wr == e.opt_sperren and zahl_da and ((soll and not p_offen and abs(zahl_wert - p) > 60)
                                                  or (not soll and m_s == "an" and zahl_wert < maxw - 60)):
             ziel = _nativ(p if soll else maxw)
             i = 0
@@ -348,6 +368,8 @@ class LadeGrenze:
             else:
                 wert = ""
             yield Aufruf("input_text.set_value", r.merker, {"value": wert})
+            if not soll or m_s != "an":  # Beginn und Ende, nicht jeden Versuch
+                yield SICHERN
             if not (ok or warnen):
                 return
             if not ok:
@@ -360,8 +382,10 @@ class LadeGrenze:
             return
 
         # 5) Begrenzen: Wechselrichter auf „auto“, Akku lädt mit mindestens 80 % der Grenze. Merker zuerst.
-        if wr == e.opt_auto and soll and not bremse and laden >= 0.8 * p:
+        if wr == e.opt_auto and soll and not p_offen and not bremse and laden >= 0.8 * p:
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"s": "an", "w": ganz(p, 0), "t": jetzt})})
+            if warnen and m_s != "an":  # gleich sichern: Nach einem Absturz bliebe die Grenze sonst stehen (B-251)
+                yield SICHERN
             i = 0
             while True:
                 i += 1
@@ -400,8 +424,9 @@ class LadeGrenze:
         # 6) Nur beobachten: ins Logbuch, wann die Grenze greifen würde (Merker b = würde gerade begrenzen)
         if stufe == BEOBACHTEN:
             an = ganz(merker.get("b", 0), 0) == 1
-            wuerde = (automatik and not notstrom and (immer or (soc >= 0 and soc >= ab - (3 if an else 0)))
-                      and laden >= (0.8 * p if an else p + 100))
+            # fehlt ein Wert erst kurz, schaltet das nicht um (B-238)
+            wuerde = (automatik and not notstrom and (immer or (soc >= 0 and soc >= ab - (3 if an else 0)) or (an and soc_kurz))
+                      and (an if turm_kurz or p_kurz else laden >= (0.8 * p if an else p + 100)))
             if m_s != "beob" or an != wuerde:
                 yield Aufruf("input_text.set_value", r.merker,
                              {"value": _json({"s": "beob", "b": 1 if wuerde else 0, "w": ganz(p, 0), "t": jetzt})})

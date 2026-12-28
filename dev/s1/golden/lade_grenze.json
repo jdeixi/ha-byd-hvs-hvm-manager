@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_lade_grenze.yaml",
  "blueprint_en": "fronius_akku_lade_grenze_en.yaml",
- "quelle": "1.x 0633b8d",
+ "quelle": "1.x a2f6ff9",
  "szenarien": [
   {
    "name": "1 lädt 6 kW ab 85 %: begrenzen auf 5 kW, danach ruhig",
@@ -17,6 +17,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -71,6 +78,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -144,6 +158,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -248,6 +269,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -370,6 +398,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -454,6 +489,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -560,6 +602,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -610,6 +659,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -721,6 +777,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -771,6 +834,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -881,6 +951,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -931,6 +1008,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -1003,6 +1087,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1054,6 +1145,13 @@
      ],
      [
       104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      104,
       "logbuch",
       "Akku Lade-Grenze",
       "gelöst (Stufe „Aus“) · lädt 5 kW · Ladestand 85 %",
@@ -1087,6 +1185,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -1142,6 +1247,13 @@
      ],
      [
       104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      104,
       "logbuch",
       "Battery charge limit",
       "released (stage “Off”) · charging 5 kW · state of charge 85 %",
@@ -1189,6 +1301,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -1241,6 +1360,13 @@
       {
        "value": ""
       }
+     ],
+     [
+      104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       104,
@@ -1302,6 +1428,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1350,6 +1483,13 @@
       {
        "value": ""
       }
+     ],
+     [
+      104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       104,
@@ -1837,6 +1977,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1921,6 +2068,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -2027,6 +2181,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2111,6 +2272,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -2271,6 +2439,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2337,6 +2512,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -2449,6 +2631,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2495,6 +2684,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830412}"
       }
+     ],
+     [
+      212,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       212,
@@ -2553,6 +2749,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2599,6 +2802,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830412}"
       }
+     ],
+     [
+      212,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       212,
@@ -2680,6 +2890,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2746,6 +2963,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -2837,6 +3061,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2921,6 +3152,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3039,6 +3277,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3089,6 +3334,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3174,6 +3426,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3224,6 +3483,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3299,6 +3565,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3349,6 +3622,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3425,6 +3705,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3469,7 +3756,7 @@
       106,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -3500,6 +3787,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3548,7 +3842,7 @@
       106,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -3607,6 +3901,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3651,7 +3952,7 @@
       106,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -3674,9 +3975,16 @@
      ],
      [
       226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
       "logbuch",
       "Akku Lade-Grenze",
-      "gelöst (Ladestand unter 77 %) – Laden & Halten sperrt weiter das Entladen",
+      "gelöst (Ladestand unter 77 %) – das Entladen bleibt gesperrt",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -3707,6 +4015,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3755,7 +4070,7 @@
       106,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -3778,9 +4093,16 @@
      ],
      [
       226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
       "logbuch",
       "Battery charge limit",
-      "released (state of charge below 77 %) – charge & hold keeps blocking discharging",
+      "released (state of charge below 77 %) – discharging stays blocked",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -3839,6 +4161,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3883,7 +4212,7 @@
       106,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -3906,9 +4235,16 @@
      ],
      [
       201,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      201,
       "logbuch",
       "Akku Lade-Grenze",
-      "gelöst (anderer Akku-Modus) – Laden & Halten sperrt weiter das Entladen",
+      "gelöst (anderer Akku-Modus) – das Entladen bleibt gesperrt",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -3939,6 +4275,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -3987,7 +4330,7 @@
       106,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -4010,9 +4353,16 @@
      ],
      [
       201,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      201,
       "logbuch",
       "Battery charge limit",
-      "released (other battery mode) – charge & hold keeps blocking discharging",
+      "released (other battery mode) – discharging stays blocked",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -4074,6 +4424,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4118,7 +4475,7 @@
       106,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -4187,6 +4544,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4231,7 +4595,7 @@
       106,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -4315,9 +4679,16 @@
      ],
      [
       16,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      16,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -4360,9 +4731,16 @@
      ],
      [
       16,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      16,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -4645,6 +5023,13 @@
      [
       45,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      45,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4695,6 +5080,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830245}"
       }
+     ],
+     [
+      45,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       45,
@@ -4836,6 +5228,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4902,6 +5301,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -4990,6 +5396,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5065,6 +5478,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5156,6 +5576,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5206,6 +5633,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":12800,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5273,6 +5707,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5332,6 +5773,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":12000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5406,6 +5854,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5456,6 +5911,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5521,6 +5983,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5571,6 +6040,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5636,6 +6112,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5686,6 +6169,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":4500,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -5753,6 +6243,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -6020,6 +6517,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -6304,6 +6808,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6444,6 +6955,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -6605,6 +7123,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6714,6 +7239,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -6848,6 +7380,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -7081,6 +7620,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -7339,6 +7885,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7501,6 +8054,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -7692,6 +8252,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -7898,6 +8465,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8120,6 +8694,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8170,6 +8751,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8240,6 +8828,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8290,6 +8885,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8358,6 +8960,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8442,6 +9051,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8546,6 +9162,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8614,6 +9237,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8702,6 +9332,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8761,6 +9398,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8839,6 +9483,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -8927,6 +9578,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9082,6 +9740,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9133,6 +9798,13 @@
      ],
      [
       104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      104,
       "logbuch",
       "Akku Lade-Grenze",
       "gelöst (Stufe „unavailable“) · lädt 5 kW · Ladestand 85 %",
@@ -9166,6 +9838,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9218,6 +9897,13 @@
       {
        "value": ""
       }
+     ],
+     [
+      104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       104,
@@ -9503,8 +10189,8 @@
    }
   },
   {
-   "name": "58 Ladestand nicht verfügbar während der Grenze: lösen",
-   "minuten": 4,
+   "name": "58 Ladestand seit 15 min nicht verfügbar während der Grenze: lösen",
+   "minuten": 18,
    "welt": {
     "ereignisse": [
      [
@@ -9525,6 +10211,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9552,7 +10245,7 @@
       "input_select.akku_lade_grenze"
      ],
      [
-      105,
+      1005,
       "dienst",
       "number.set_value",
       "number.pv_ladegrenze",
@@ -9561,7 +10254,7 @@
       }
      ],
      [
-      108,
+      1008,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9570,7 +10263,7 @@
       }
      ],
      [
-      109,
+      1009,
       "dienst",
       "input_text.set_value",
       "input_text.akku_lade_grenze_merker",
@@ -9579,10 +10272,10 @@
       }
      ],
      [
-      109,
+      1009,
       "logbuch",
       "Akku Lade-Grenze",
-      "gelöst (Ladestand unter 77 %) · lädt 5 kW · Ladestand -1 %",
+      "gelöst (Ladestand nicht lesbar) · lädt 5 kW · Ladestand –",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -9617,6 +10310,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9640,7 +10340,7 @@
       "input_select.akku_lade_grenze"
      ],
      [
-      105,
+      1005,
       "dienst",
       "number.set_value",
       "number.pv_ladegrenze",
@@ -9649,7 +10349,7 @@
       }
      ],
      [
-      108,
+      1008,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9658,7 +10358,7 @@
       }
      ],
      [
-      109,
+      1009,
       "dienst",
       "input_text.set_value",
       "input_text.akku_lade_grenze_merker",
@@ -9667,10 +10367,10 @@
       }
      ],
      [
-      109,
+      1009,
       "logbuch",
       "Battery charge limit",
-      "released (state of charge below 77 %) · charging 5 kW · state of charge -1 %",
+      "released (state of charge not readable) · charging 5 kW · state of charge –",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -9709,6 +10409,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9763,6 +10470,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9828,6 +10542,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9878,6 +10599,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -9956,6 +10684,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10006,6 +10741,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -10185,6 +10927,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10283,6 +11032,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -10401,6 +11157,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10451,6 +11214,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -10532,6 +11302,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10582,6 +11359,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -10657,6 +11441,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10707,6 +11498,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -10785,6 +11583,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -11071,6 +11876,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -11546,6 +12358,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -11590,7 +12409,7 @@
       106,
       "logbuch",
       "Akku Lade-Grenze",
-      "begrenzt die Ladeleistung auf 5 kW, während Laden & Halten das Entladen sperrt · lädt 6 kW · Ladestand 85 %",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -11613,9 +12432,16 @@
      ],
      [
       226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
       "logbuch",
       "Akku Lade-Grenze",
-      "gelöst (Ladestand unter 77 %) – Laden & Halten sperrt weiter das Entladen",
+      "gelöst (Ladestand unter 77 %) – das Entladen bleibt gesperrt",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -11646,6 +12472,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -11694,7 +12527,7 @@
       106,
       "logbuch",
       "Battery charge limit",
-      "limits charging power to 5 kW while charge & hold blocks discharging · charging 6 kW · state of charge 85 %",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
       "input_select.akku_lade_grenze"
      ],
      [
@@ -11717,9 +12550,16 @@
      ],
      [
       226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
       "logbuch",
       "Battery charge limit",
-      "released (state of charge below 77 %) – charge & hold keeps blocking discharging",
+      "released (state of charge below 77 %) – discharging stays blocked",
       "input_select.akku_lade_grenze"
      ]
     ],
@@ -12045,6 +12885,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12095,6 +12942,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12162,6 +13016,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12216,6 +13077,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12263,6 +13131,9 @@
    "welt": {
     "pv": 13000,
     "tuerme": "unavailable",
+    "seit": {
+     "sensor.byd_towers": 900
+    },
     "werte": "{\"p\":3000,\"t\":1}"
    },
    "de": {
@@ -12275,6 +13146,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12329,6 +13207,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12396,6 +13281,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12446,6 +13338,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12513,6 +13412,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12563,6 +13469,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12629,6 +13542,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12679,6 +13599,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12746,6 +13673,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12796,6 +13730,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":9000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12863,6 +13804,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12913,6 +13861,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -12980,6 +13935,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13030,6 +13992,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":100,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13097,6 +14066,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13147,6 +14123,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":6000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13214,6 +14197,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13273,6 +14263,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":12000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13356,6 +14353,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13431,6 +14435,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":3000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13530,6 +14541,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13634,6 +14652,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13750,6 +14775,13 @@
      [
       15,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13800,6 +14832,13 @@
       {
        "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
       }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       15,
@@ -13957,6 +14996,4212 @@
      "number.pv_ladegrenze": "unavailable",
      "select.steuermodus": "auto",
      "sensor.byd_power": "-3.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "90 Ladestand 14 min nicht verfügbar: bleibt begrenzt",
+   "minuten": 18,
+   "welt": {
+    "ereignisse": [
+     [
+      100,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ],
+     [
+      940,
+      "sensor.byd_soc",
+      "85",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "90b … kommt mit 70 % wieder: löst erst dann",
+   "minuten": 10,
+   "welt": {
+    "ereignisse": [
+     [
+      100,
+      "sensor.byd_soc",
+      "unavailable",
+      null
+     ],
+     [
+      400,
+      "sensor.byd_soc",
+      "70",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      405,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      408,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      409,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      409,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand unter 77 %) · lädt 5 kW · Ladestand 70 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      405,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      408,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      409,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      409,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge below 77 %) · charging 5 kW · state of charge 70 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "90c genau 15 min zum Takt: löst",
+   "minuten": 1,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 5000,
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+    "soc": "unavailable",
+    "seit": {
+     "sensor.byd_soc": 885
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand nicht lesbar) · lädt 5 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge not readable) · charging 5 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "90d … 1 s weniger: erst im Takt darauf",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 5000,
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+    "soc": "unavailable",
+    "seit": {
+     "sensor.byd_soc": 884
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      45,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      48,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      49,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      49,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand nicht lesbar) · lädt 5 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      45,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      48,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      49,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      49,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge not readable) · charging 5 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "91 auto, Ladestand kurz weg: begrenzt nicht neu",
+   "minuten": 3,
+   "welt": {
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "91b … „immer“: begrenzt",
+   "minuten": 3,
+   "welt": {
+    "soc": "unavailable",
+    "werte": "{\"p\":5000,\"s\":80,\"a\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":5000,\"s\":80,\"a\":1}",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":5000,\"s\":80,\"a\":1}",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "91c … Merker „an“, aber der Wechselrichter steht auf auto: räumt auf, begrenzt nicht",
+   "minuten": 2,
+   "welt": {
+    "soc": "unavailable",
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      15,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "Wechselrichter steht wieder auf „auto“ – die Grenze greift wieder, sobald der Akku nahe an ihr lädt",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      15,
+      "logbuch",
+      "Battery charge limit",
+      "Inverter is on “auto” again – the limit applies again as soon as the battery charges close to it",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "92 eigene Grenze ohne Merker, Ladestand kurz weg, Zahl passt: übernimmt",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 5060,
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5060.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5060.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5060.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5060.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "92b … Zahl 61 W daneben: nicht ihre, löst",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 5061,
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand nicht lesbar) · lädt 5,1 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge not readable) · charging 5.1 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "92c … 61 W darunter: ebenso",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 4939,
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand nicht lesbar) · lädt 4,9 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      18,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      19,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      19,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge not readable) · charging 4.9 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "92d … mit Merker, Zahl weit daneben: stellt nach",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 3000,
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "PV-Ladebegrenzung stand auf 3000 W – auf 5 kW nachgestellt",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Battery charge limit",
+      "PV charge limit was 3000 W – set back to 5 kW",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "93 Wolke, dann die Leistung kurz weg: gelöst wird erst, wenn sie wieder da ist",
+   "minuten": 9,
+   "welt": {
+    "pv_ab": [
+     [
+      100,
+      20
+     ]
+    ],
+    "p_weg": [
+     [
+      130,
+      400
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      105,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830305}"
+      }
+     ],
+     [
+      405,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      408,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      409,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      409,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (lädt nicht mehr) · lädt 0 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      105,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830305}"
+      }
+     ],
+     [
+      405,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      408,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      409,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      409,
+      "logbuch",
+      "Battery charge limit",
+      "released (no longer charging) · charging 0 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "93b Leistung beim Laden kurz weg: kein Leerlauf gemerkt",
+   "minuten": 9,
+   "welt": {
+    "p_weg": [
+     [
+      130,
+      500
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "93c … 15 min weg: zählt als 0 W, 2 min später gelöst",
+   "minuten": 21,
+   "welt": {
+    "p_weg": [
+     [
+      130,
+      1300
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      1035,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796831235}"
+      }
+     ],
+     [
+      1155,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      1158,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1159,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      1159,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (lädt nicht mehr) · lädt 0 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      1035,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796831235}"
+      }
+     ],
+     [
+      1155,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      1158,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1159,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      1159,
+      "logbuch",
+      "Battery charge limit",
+      "released (no longer charging) · charging 0 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "93d Leerlauf gemerkt, lädt inzwischen wieder: löst nicht",
+   "minuten": 2,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 5000,
+    "merker": "{\"s\":\"an\",\"w\":5000,\"t\":1,\"q\":1796829600}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "93e auto, Leistung weg: begrenzt nicht",
+   "minuten": 3,
+   "welt": {
+    "p_weg": [
+     [
+      0,
+      200
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "94 je Turm, Anzahl kurz weg: die Grenze bleibt bei 6 kW",
+   "minuten": 5,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 6000,
+    "merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "ereignisse": [
+     [
+      20,
+      "sensor.byd_towers",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "94b … verstellt: zurück auf 6 kW",
+   "minuten": 5,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 6000,
+    "merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "ereignisse": [
+     [
+      20,
+      "sensor.byd_towers",
+      "unavailable",
+      null
+     ],
+     [
+      100,
+      "number.pv_ladegrenze",
+      "9000.0",
+      [
+       null,
+       "fremd"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "PV-Ladebegrenzung stand auf 9000 W – auf 6 kW nachgestellt",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Battery charge limit",
+      "PV charge limit was 9000 W – set back to 6 kW",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "94c … 15 min weg: ein Turm, 3 kW",
+   "minuten": 18,
+   "welt": {
+    "wr": "pv_charge_limit",
+    "pvl": 6000,
+    "merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}",
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "ereignisse": [
+     [
+      20,
+      "sensor.byd_towers",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      945,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      946,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung jetzt auf 3 kW (geändert) · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      946,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      945,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 3000
+      }
+     ],
+     [
+      946,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 3 kW now (changed) · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      946,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":3000,\"t\":1}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":3000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "3000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-3000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "94d … Merker „beob“: zählt nicht als Grenze",
+   "minuten": 3,
+   "welt": {
+    "wr": "auto",
+    "pvl": 6000,
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":6000,\"t\":1}",
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "stufe": "Nur beobachten",
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":6000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "94e … Merker „beob“, dann „Aktiv“: begrenzt nicht, der Merker geht weg",
+   "minuten": 3,
+   "welt": {
+    "wr": "auto",
+    "pvl": 6000,
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":6000,\"t\":1}",
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95 je Turm, Anzahl kurz weg, auto: begrenzt nicht",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95b … nicht je Turm: begrenzt",
+   "minuten": 3,
+   "welt": {
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95c … PV-Ladebegrenzung ohne Merker, 9 kW: Finger weg",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "wr": "pv_charge_limit",
+    "pvl": 9000
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95d … und der Ladestand ist auch weg: ebenso",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "soc": "unavailable",
+    "wr": "pv_charge_limit",
+    "pvl": 9000
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "9000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-9000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95e … Entladen gesperrt, Zahl auf dem Maximum: ebenso",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "wr": "block_discharging"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-12800.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-12800.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "95f … mit Merker: 6 kW auch in der Sperre",
+   "minuten": 3,
+   "welt": {
+    "pv": 13000,
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "wr": "block_discharging",
+    "merker": "{\"s\":\"an\",\"w\":6000,\"t\":1}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 6 kW, während das Entladen gesperrt ist · lädt 12,8 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1,\"g\":\"halten\"}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 6000
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":6000,\"t\":1,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      16,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 6 kW while discharging is blocked · charging 12.8 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":6000,\"t\":1,\"g\":\"halten\"}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "6000.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "96 würde begrenzen, Ladestand kurz weg: bleibt dabei",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "96b … 15 min: würde lösen",
+   "minuten": 17,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      915,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}"
+      }
+     ],
+     [
+      915,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "würde lösen (nur beobachtet) · lädt 6 kW · Ladestand –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      915,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}"
+      }
+     ],
+     [
+      915,
+      "logbuch",
+      "Battery charge limit",
+      "would release (observed only) · charging 6 kW · state of charge –",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "96c … Leistung kurz weg: bleibt dabei",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+    "p_weg": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "96d … 15 min: würde lösen",
+   "minuten": 17,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+    "p_weg": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      915,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}"
+      }
+     ],
+     [
+      915,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "würde lösen (nur beobachtet) · lädt 0 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      915,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}"
+      }
+     ],
+     [
+      915,
+      "logbuch",
+      "Battery charge limit",
+      "would release (observed only) · charging 0 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1796831115}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "96e … Anzahl der Türme kurz weg, lädt nur noch 1 kW: bleibt dabei",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "pv": 1000
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-1000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":1,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-1000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "97 würde nicht begrenzen, Ladestand kurz weg: bleibt dabei",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+    "soc": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "unavailable",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "97b … Anzahl der Türme kurz weg, lädt 13 kW: bleibt dabei",
+   "minuten": 5,
+   "welt": {
+    "stufe": "Nur beobachten",
+    "merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+    "werte": "{\"p\":3000,\"t\":1}",
+    "tuerme": "unavailable",
+    "pv": 13000
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"beob\",\"b\":0,\"w\":5000,\"t\":1}",
+     "input_text.akku_lade_grenze_werte": "{\"p\":3000,\"t\":1}",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-13000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "unavailable",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98 Beginn sichert, das Lösen von selbst nicht",
+   "minuten": 8,
+   "welt": {
+    "pv_ab": [
+     [
+      120,
+      20
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      135,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830335}"
+      }
+     ],
+     [
+      255,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      258,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      259,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      259,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (lädt nicht mehr) · lädt 0 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      135,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"q\":1796830335}"
+      }
+     ],
+     [
+      255,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      258,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      259,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      259,
+      "logbuch",
+      "Battery charge limit",
+      "released (no longer charging) · charging 0 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-20.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98b ausgeschaltet: auch das Ende",
+   "minuten": 4,
+   "welt": {
+    "ereignisse": [
+     [
+      100,
+      "input_select.akku_lade_grenze",
+      "Aus",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      104,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      104,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Stufe „Aus“) · lädt 5 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      100,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      103,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      104,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      104,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      104,
+      "logbuch",
+      "Battery charge limit",
+      "released (stage “Off”) · charging 5 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "unavailable",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98c Beginn und Ende in der Sperre",
+   "minuten": 6,
+   "welt": {
+    "wr": "block_discharging",
+    "ereignisse": [
+     [
+      200,
+      "sensor.byd_soc",
+      "70",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      16,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      225,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      226,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "gelöst (Ladestand unter 77 %) – das Entladen bleibt gesperrt",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      16,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      225,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 12800.0
+      }
+     ],
+     [
+      226,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": ""
+      }
+     ],
+     [
+      226,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      226,
+      "logbuch",
+      "Battery charge limit",
+      "released (state of charge below 77 %) – discharging stays blocked",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "12800.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-6000.0",
+     "sensor.byd_soc": "70",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98d in der Sperre nachgestellt: nicht noch einmal",
+   "minuten": 5,
+   "welt": {
+    "block_max": true,
+    "ereignisse": [
+     [
+      100,
+      "select.steuermodus",
+      "block_discharging",
+      [
+       null,
+       "steuerung"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW, während das Entladen gesperrt ist · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ],
+     [
+      105,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      106,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}"
+      }
+     ],
+     [
+      106,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW while discharging is blocked · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215,\"g\":\"halten\"}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "block_discharging",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98e neuer Versuch bald nach einer Warnung: sichert nicht",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"f\":1796829600}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   }
+  },
+  {
+   "name": "98f … nach 30 Minuten wieder",
+   "minuten": 3,
+   "welt": {
+    "merker": "{\"f\":1796828415}"
+   },
+   "de": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Akku Lade-Grenze",
+      "begrenzt die Ladeleistung auf 5 kW · lädt 6 kW · Ladestand 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
+     "sensor.byd_soc": "85",
+     "sensor.byd_towers": "2",
+     "sensor.netzstatus": "on_grid"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      15,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lade_grenze_merker",
+      {
+       "value": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}"
+      }
+     ],
+     [
+      15,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      15,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "pv_charge_limit"
+      }
+     ],
+     [
+      16,
+      "dienst",
+      "number.set_value",
+      "number.pv_ladegrenze",
+      {
+       "value": 5000
+      }
+     ],
+     [
+      17,
+      "logbuch",
+      "Battery charge limit",
+      "limits charging power to 5 kW · charging 6 kW · state of charge 85 %",
+      "input_select.akku_lade_grenze"
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.notstrom": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_number.akku_bremse_grenze": "0.0",
+     "input_select.akku_lade_bremse": "Aus",
+     "input_select.akku_lade_grenze": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_lade_grenze_merker": "{\"s\":\"an\",\"w\":5000,\"t\":1796830215}",
+     "input_text.akku_lade_grenze_werte": "",
+     "number.pv_ladegrenze": "5000.0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.byd_power": "-5000.0",
      "sensor.byd_soc": "85",
      "sensor.byd_towers": "2",
      "sensor.netzstatus": "on_grid"

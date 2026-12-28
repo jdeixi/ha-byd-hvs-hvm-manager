@@ -112,12 +112,12 @@ class AusgleichKernTest(unittest.TestCase):
                                     self.assertTrue(all(z <= 65 for z in ziele), ziele)
 
     def test_ohne_zellwerte(self):
-        """Festes Ziel nach 10 Minuten, aber erst, wenn die Anzeige um 0,5 fällt."""
+        """Festes Ziel nach 15 Minuten (1.x B-238), aber erst, wenn die Anzeige um 0,5 fällt."""
         self.assertIsNone(lauf(Welt(mv=None, v=TS - 9999, l=72.0))[1])
-        self.assertIsNone(lauf(Welt(mv=None, v=TS - 599, l=72.5))[1])
-        aufgabe, ziel, log = lauf(Welt(mv=None, v=TS - 600, l=72.5))
+        self.assertIsNone(lauf(Welt(mv=None, v=TS - 899, l=72.5))[1])
+        aufgabe, ziel, log = lauf(Welt(mv=None, v=TS - 900, l=72.5))
         self.assertEqual((aufgabe, ziel), ("ersatz", 70))
-        self.assertIn("seit 10 min nicht lesbar – festes Ziel 70 %", log[0])
+        self.assertIn("seit 15 min nicht lesbar – festes Ziel 70 %", log[0])
 
     def test_treiber_nimmt_leistung_und_vorzeichen_von_laden_halten(self):
         o = {"lh_reserve": "number.reserve"}

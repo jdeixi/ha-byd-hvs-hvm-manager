@@ -272,7 +272,8 @@ def merker(s):
 
 
 def dienste(s, a=None):
-    return [(x[0], x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[0], x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def szenarien():  # noqa: C901, PLR0915
@@ -457,8 +458,23 @@ def szenarien():  # noqa: C901, PLR0915
                 "window missed: after 20 min lowest cell not above 3.21 V or spread below 25 mV – the BMS probably does not balance here")
     add("50 Fenster, Zelle 3,205 V: verfehlt", 2, c_ende("endet", "ends", *VERFEHLT, "verfehlt"), merker=fenster_merker(), zmin="3.205", **F)
     add("51 Fenster, Spreizung 24 mV: verfehlt", 2, c_ende("endet", "ends", *VERFEHLT, "verfehlt"), merker=fenster_merker(), spread="24.0", **F)
-    add("52 Fenster, Spreizung nicht lesbar: verfehlt", 2, c_ende("endet", "ends", *VERFEHLT, "verfehlt"), merker=fenster_merker(),
-        spread="unavailable", **F)
+    UNLESBAR = ("Fenster verfehlt: tiefste Zelle oder Spreizung nicht lesbar", "window missed: lowest cell or spread not readable")
+    WEG = {ZMIN: 900, SPREAD: 900}  # schon beim Start 15 min nicht lesbar
+    add("52 Fenster, Spreizung seit 15 min nicht lesbar: verfehlt", 2, c_ende("endet", "ends", *UNLESBAR, "verfehlt"), merker=fenster_merker(),
+        spread="unavailable", seit=WEG, **F)
+    add("52b … erst kurz: wartet", 13, c_nichts, merker=fenster_merker(), spread="unavailable", seit={SPREAD: 60}, **F)
+    add("52c … genau 15 min zum Takt: verfehlt", 1, c_ende("endet", "ends", *UNLESBAR, "verfehlt"), merker=fenster_merker(), spread="unavailable",
+        seit={SPREAD: 840}, **F)
+    add("52d … 1 s weniger: wartet", 1, c_nichts, merker=fenster_merker(), spread="unavailable", seit={SPREAD: 839}, **F)
+    add("52e … kommt wieder und reicht: passt", 5, lambda s: (merker(s).get("c") == 1 and len(logs(s)) == 1, f"{merker(s)} {logs(s)}"), merker=fenster_merker(),
+        spread="unavailable", ereignisse=[[150, SPREAD, "40.0", None]], seit={SPREAD: 60}, **F)
+    add("52f Zelle kurz weg, Spreizung schon zu klein: wartet trotzdem", 5, c_nichts, merker=fenster_merker(), spread="10.0", zmin="unavailable",
+        seit={ZMIN: 60}, **F)
+    add("52g Spreizung kurz weg, Zelle schon zu tief: wartet trotzdem", 5, c_nichts, merker=fenster_merker(), zmin="3.205", spread="unknown",
+        seit={SPREAD: 60}, **F)
+    add("52h Spreizung 1200 mV (unmöglich, aber eine Zahl): verfehlt sofort, nicht lesbar", 2, c_ende("endet", "ends", *UNLESBAR, "verfehlt"),
+        merker=fenster_merker(), spread="1200", **F)
+    add("52i Zelle 2,1 V (unmöglich): ebenso", 2, c_ende("endet", "ends", *UNLESBAR, "verfehlt"), merker=fenster_merker(), zmin="2.1", **F)
     add("53 Fenster, Zelle genau 3,21 V und Spreizung 25 mV: passt", 2, c48, merker=fenster_merker(), zmin="3.21", spread="25.0", **F)
     add("54 Eingaben Prüfung 10 min, 3,25 V, 30 mV: verfehlt mit diesen Zahlen", 2,
         c_ende("endet", "ends", "Fenster verfehlt: nach 10 min tiefste Zelle nicht über 3.25 V oder Spreizung unter 30 mV",
@@ -643,8 +659,8 @@ def szenarien():  # noqa: C901, PLR0915
     add("119 senken, Reserve genau 70,5 %: im Fenster", 2,
         lambda s: (merker(s).get("s") == "fenster", f"Merker {merker(s)}"), merker=lauf_merker("senken", g=70), ziel="70.0",
         halten="on", soc="70.0", reserve="70.5", bis=MORGEN_12, lh=False)
-    add("120 Fenster seit 20 min, tiefste Zelle nicht lesbar: verfehlt", 2, c_ende("endet", "ends", *VERFEHLT, "verfehlt"),
-        merker=fenster_merker(), **{**F, "zmin": "unavailable"})
+    add("120 Fenster seit 20 min, tiefste Zelle nicht lesbar: verfehlt", 2, c_ende("endet", "ends", *UNLESBAR, "verfehlt"),
+        merker=fenster_merker(), seit=WEG, **{**F, "zmin": "unavailable"})
 
     def c121(s):
         return (len(logs(s, "endet: Stufe „Nur beobachten“ · Ladestand – % · tiefste Zelle – V · höchste – V · Spreizung – mV",
@@ -868,7 +884,7 @@ def szenarien():  # noqa: C901, PLR0915
         return not logs(s, "Fenster gefunden", "window found", "festes Ziel", "fixed target") and merker(s).get("x") == 1, \
             f"Merker {merker(s)}, Logbuch {logs(s)}"
 
-    def c_fest(ziel, de="Zellwerte der Module seit 10 min nicht lesbar", en="cell values of the modules unreadable for 10 min"):
+    def c_fest(ziel, de="Zellwerte der Module seit 15 min nicht lesbar", en="cell values of the modules unreadable for 15 min"):
         def c(s):
             m = merker(s)
             return (m.get("g") == ziel and m.get("x") == 0 and s.st[ZIEL] == str(float(ziel))
@@ -962,28 +978,28 @@ def szenarien():  # noqa: C901, PLR0915
     for i, (name, v) in enumerate(kaputt.items()):
         add(f"{228 + i} Zellwerte {name}: merkt sich, seit wann", 1, lambda s: (merker(s).get("v") == T0S + 60 and not logs(s), f"{merker(s)}"),
             merker=such_merker(), mod={"statt": {"1.3": v}}, **steht("72.0"))
-    add("238 seit 10 min nicht lesbar: festes Ziel 70", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5), mod={"statt": {"1.3": None}}, **steht("72.0"))
-    add("239 erst 9 min nicht lesbar: wartet", 1, c_kein_fund, merker=such_merker(v=T0S - 480, l=72.5), mod={"statt": {"1.3": None}}, **steht("72.0"))
-    add("240 gar keine Modul-Sensoren: festes Ziel 70", 11, c_fest(70), merker=such_merker(), **steht("72.0"), ereignisse=[[650, SOC, "71.4", None]])
-    add("241 festes Ziel nie über dem Ladestand (67,8 → 67)", 1, c_fest(67), merker=such_merker(v=T0S - 540, l=68.3), **steht("67.8"))
+    add("238 seit 15 min nicht lesbar: festes Ziel 70", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5), mod={"statt": {"1.3": None}}, **steht("72.0"))
+    add("239 erst 14 min nicht lesbar: wartet", 1, c_kein_fund, merker=such_merker(v=T0S - 780, l=72.5), mod={"statt": {"1.3": None}}, **steht("72.0"))
+    add("240 gar keine Modul-Sensoren: festes Ziel 70", 17, c_fest(70), merker=such_merker(), **steht("72.0"), ereignisse=[[950, SOC, "71.4", None]])
+    add("241 festes Ziel nie über dem Ladestand (67,8 → 67)", 1, c_fest(67), merker=such_merker(v=T0S - 840, l=68.3), **steht("67.8"))
     add("242 Ladestand nicht lesbar: wartet mit dem festen Ziel", 2, c_kein_fund, merker=such_merker(v=T0S - 900), **{**steht("72.0"), "soc": "unknown"})
     add("243 wieder lesbar: vergisst, seit wann", 1, lambda s: (merker(s).get("v") == 0 and not logs(s), f"{merker(s)}"),
         merker=such_merker(v=T0S - 300), mod={"kurve": [[90, 9.0]]}, **steht("72.0"))
-    add("244 nur ein Modul im Turm: nicht vergleichbar", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5), mod={"n": 1}, **steht("72.0"))
-    add("245 zweiter Turm mit nur einem Modul-Sensor: nicht vergleichbar", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5), mod=WEIT,
+    add("244 nur ein Modul im Turm: nicht vergleichbar", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5), mod={"n": 1}, **steht("72.0"))
+    add("245 zweiter Turm mit nur einem Modul-Sensor: nicht vergleichbar", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5), mod=WEIT,
         ereignisse=[[10, "sensor.byd_tower_2_module_1", {"state": "3.29", "attrs": {"cell_voltages": [3290] * 32}}, None]], **steht("72.0"))
-    add("246 ein Modul fehlt (vier von fünf)", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5), mod={**WEIT, "n": 4, "soll": 5}, **steht("72.0"))
+    add("246 ein Modul fehlt (vier von fünf)", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5), mod={**WEIT, "n": 4, "soll": 5}, **steht("72.0"))
     add("247 Modulzahl unbekannt: die vorhandenen zählen", 2, c_fund(72), merker=such_merker(u=T0S - 170, l=72.3), mod={**WEIT, "soll": None}, **steht("72.0"))
-    add("248 seit 20 min nicht gemeldet: gilt nicht", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5), mod={**WEIT, "alter": 1200}, **steht("72.0"))
+    add("248 seit 20 min nicht gemeldet: gilt nicht", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5), mod={**WEIT, "alter": 1200}, **steht("72.0"))
     add("249 vor 14 min gemeldet: gilt noch", 1, lambda s: (merker(s).get("u") == T0S + 60, f"{merker(s)}"), merker=such_merker(), mod={**WEIT, "alter": 840}, **steht("72.0"))
     add("250 Abstand und Ausfall zugleich: der Abstand zählt nach dem Ausfall neu", 1, lambda s: (merker(s).get("u") == 0 and merker(s).get("v") == T0S + 60, f"{merker(s)}"),
         merker=such_merker(u=T0S - 120), mod={**WEIT, "statt": {"1.3": None}}, **steht("72.0"))
 
-    add("250b ein Modul ohne Werte, Modulzahl unbekannt: gilt nicht", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=72.5),
+    add("250b ein Modul ohne Werte, Modulzahl unbekannt: gilt nicht", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=72.5),
         mod={**WEIT, "soll": None, "statt": {"1.3": None}}, **steht("72.0"))
 
     # Ersatz aus den gefundenen Zielen
-    NL = dict(merker=such_merker(v=T0S - 540, l=78.5), **steht("78.0"))
+    NL = dict(merker=such_merker(v=T0S - 840, l=78.5), **steht("78.0"))
     add("251 Ersatz: der mittlere von dreien", 1, c_fest(73), gelernt=gelernt(75, 73, 69), **NL)
     add("252 Ersatz: bei zweien der höhere", 1, c_fest(74), gelernt=gelernt(72, 74), **NL)
     add("253 Ersatz: einer", 1, c_fest(66), gelernt=gelernt(66), **NL)
@@ -996,7 +1012,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("260 Ersatz: zu tiefe Ziele (40 und 45) zählen nicht", 1, c_fest(71), gelernt=gelernt(40, 71, 45), **NL)
     add("260b Ersatz: zu hohe Ziele (95 und 90) zählen nicht", 1, c_fest(71), gelernt=gelernt(95, 71, 90), **NL)
     add("261 Ersatz: gefundenes Ziel 79 bei oben 80: höchstens 75", 1, c_fest(75), gelernt=gelernt(79), **NL)
-    add("262 Ersatz: Fenster der Karte (74)", 1, c_fest(74), merker=such_merker(v=T0S - 540, l=78.5), **{**steht("78.0"), "werte": '{"a":1,"f":74}'})
+    add("262 Ersatz: Fenster der Karte (74)", 1, c_fest(74), merker=such_merker(v=T0S - 840, l=78.5), **{**steht("78.0"), "werte": '{"a":1,"f":74}'})
     add("263 ohne Helfer für die gefundenen Ziele", 1, c_fest(70), eingaben={"learn_entity": "", "cal_last_entity": ""}, **NL)
     add_s("264 Vorhaben ohne lesbare Zellwerte nennt das gelernte Ziel", 2, lambda s: (
         len(logs(s, "bleibt das so, gilt 73 %", "if that stays so, 73 % applies")) == 1, f"{logs(s)}"), werte=AN, gelernt=gelernt(75, 73, 69), lh=False)
@@ -1196,19 +1212,19 @@ def szenarien():  # noqa: C901, PLR0915
     # Ein höheres Ziel als die untere Grenze nur in dem Takt, in dem die Anzeige einen neuen Tiefststand meldet: Steht sie still,
     # während der Akku weiter entlädt, lüde der Wechselrichter sonst aus dem Netz
     AUSSETZER = [[70, SOC, "unavailable", None], [130, SOC, "72.0", None]]  # danach sieht der alte Wert frisch aus
-    BLIND = dict(merker=such_merker(v=T0S - 540, l=72.0))
+    BLIND = dict(merker=such_merker(v=T0S - 840, l=72.0))
     LEER_STEHT = lambda s: (merker(s).get("x") == 1 and not logs(s) and s.st[ZIEL] == "65.0", f"{merker(s)} {logs(s)}")
-    add("328 Zellwerte 10 min weg, Anzeige steht: wartet", 2, LEER_STEHT, **BLIND, **steht("72.0"))
+    add("328 Zellwerte 15 min weg, Anzeige steht: wartet", 2, LEER_STEHT, **BLIND, **steht("72.0"))
     add("328b … auch nach 40 min und mit gelernten Zielen", 2, LEER_STEHT, merker=such_merker(v=T0S - 2340, l=72.0), gelernt=gelernt(75, 74), **steht("72.0"))
     add("328c … auch wenn der Sensor kurz ausfällt", 4, LEER_STEHT, **BLIND, **steht("72.0"), ereignisse=AUSSETZER)
     add("328d … auch nach einem Neustart", 5, LEER_STEHT, **BLIND, **steht("72.0"), ha_aus=[[70, 150]])
     add("328e … auch wenn sie höher steht als der tiefste Stand", 2, LEER_STEHT, **BLIND, **steht("78.0"))
     add("328f fällt nur um 0,4: wartet", 2, LEER_STEHT, **BLIND, **steht("71.6"))
     add("328g fällt um 0,5: festes Ziel 70", 1, c_fest(70), **BLIND, **steht("71.5"))
-    add("328h 65,9 (weniger als 1 % über der unteren Grenze): festes Ziel auch ohne neuen Tiefststand", 1, c_fest(65), merker=such_merker(v=T0S - 540, l=65.9), **steht("65.9"))
-    add("328i bei 66,0 noch nicht", 2, LEER_STEHT, merker=such_merker(v=T0S - 540, l=66.0), **steht("66.0"))
-    add("328j noch kein tiefster Stand gemerkt: merkt ihn sich nur", 2, c_m(l=72.0, v=T0S - 540, x=1), merker=such_merker(v=T0S - 540, l=0), **steht("72.0"))
-    add("328k untere Grenze 70: bei 70,9 festes Ziel 70", 1, c_fest(70), merker=such_merker(v=T0S - 540, l=70.9, g=70), **{**steht("70.9"), "ziel": "70.0"})
+    add("328h 65,9 (weniger als 1 % über der unteren Grenze): festes Ziel auch ohne neuen Tiefststand", 1, c_fest(65), merker=such_merker(v=T0S - 840, l=65.9), **steht("65.9"))
+    add("328i bei 66,0 noch nicht", 2, LEER_STEHT, merker=such_merker(v=T0S - 840, l=66.0), **steht("66.0"))
+    add("328j noch kein tiefster Stand gemerkt: merkt ihn sich nur", 2, c_m(l=72.0, v=T0S - 840, x=1), merker=such_merker(v=T0S - 840, l=0), **steht("72.0"))
+    add("328k untere Grenze 70: bei 70,9 festes Ziel 70", 1, c_fest(70), merker=such_merker(v=T0S - 840, l=70.9, g=70), **{**steht("70.9"), "ziel": "70.0"})
     add("328l … auch wenn er gerade lädt: wartet", 2, LEER_STEHT, **BLIND, **LAD, **steht("72.0"))
     add("329 Abstand reicht, Anzeige steht: hält noch nicht an", 2, c_nichts, merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **steht("72.0"))
     add("329b … sobald sie fällt, schon", 2, c_fund(71), merker=such_merker(u=T0S - 170, l=72.0), mod=WEIT, **steht("72.0"), ereignisse=[[70, SOC, "71.8", None]])

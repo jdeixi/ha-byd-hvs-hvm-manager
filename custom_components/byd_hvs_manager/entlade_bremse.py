@@ -2,7 +2,7 @@
 
 Hängt den Ablauf aus entlade_bremse_kern.py an Home Assistant (Auslöser: ausloeser_treiber.py; Schlange, Schreiben,
 Stufen und Schatten: treiber.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Bremsen“. Gemeinsam mit der Steuerung:
-Akku-Modus, Ladestand, Schalter „Laden & Halten“. Die Notstromreserve und die Notstrom-Sensoren sind eigene Rollen; leer
+Akku-Modus, Ladestand, Schalter „Laden & Halten“ und dessen gemerkte Reserve. Die Notstromreserve und die Notstrom-Sensoren sind eigene Rollen; leer
 = die von Laden & Halten. Eigen: tiefste Zelle, Akku-Leistung, die Helfer der Bremse (Stufe, Eingriff, Merker,
 Feineinstellungen), der Merker der Kalibrierhilfe und der Sensor „SOC-Sprung unten“ (für die Ausnahme alle N Tage).
 
@@ -10,7 +10,7 @@ Feineinstellungen), der Merker der Kalibrierhilfe und der Sensor „SOC-Sprung u
 Aktiv). Die Stufe der Integration sagt nur, wer ausführt: „Aktiv“ gilt nur, solange keine alte Entlade-Bremse an ist
 (Z-031) – auch keine handgeschriebene, die den Merker oder die Stufe der Bremse nennt.
 
-**Wie Home Assistant (mode: queued, max: 5).**
+**Wie Home Assistant (mode: queued, max: 10).**
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from . import entlade_bremse_kern as EB
 from .ablauf import sprache
 from .ausloeser_treiber import AusloeserTreiber
 from .const import (CONF_ENTLADE_BREMSE_STUFE, DOMAIN, ENTLADE_BREMSE_EINSTELLUNGEN, ENTLADE_BREMSE_GEMEINSAM,
-                    ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS)
+                    ENTLADE_BREMSE_LISTEN, ENTLADE_BREMSE_ROLLEN, HALTEN_ROLLEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS)
 from .steuerung import stufe
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,6 +55,7 @@ def entlade_bremse_rollen(options: dict[str, Any], leer_sensor: str | None = Non
         if pflicht and not wert:
             return None
         werte[feld] = wert
+    werte["halten_vorher"] = str(options.get("lh_vorher") or HALTEN_ROLLEN["lh_vorher"][1]).strip() or None
     for opt, (feld, ersatz) in ENTLADE_BREMSE_LISTEN.items():
         werte[feld] = _liste(options[opt] if opt in options else options.get(ersatz))
     return EB.EntladeBremseRollen(**werte)
@@ -86,7 +87,7 @@ class EntladeBremseTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_ENTLADE_BREMSE_STUFE, "lh_reserve", "lh_backup", "lh_netzstatus", *ENTLADE_BREMSE_GEMEINSAM,
+        keys = (CONF_ENTLADE_BREMSE_STUFE, "lh_reserve", "lh_vorher", "lh_backup", "lh_netzstatus", *ENTLADE_BREMSE_GEMEINSAM,
                 *ENTLADE_BREMSE_ROLLEN, *ENTLADE_BREMSE_LISTEN, *ENTLADE_BREMSE_EINSTELLUNGEN)
         return tuple(str(o.get(k)) for k in keys)
 

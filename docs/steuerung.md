@@ -442,7 +442,7 @@ ein voller Akku allein lösen sie nicht: Steigt die Zelle bei vollem Akku weiter
 
 Sie arbeitet nur im Akku-Modus „Automatik“. Solange sie eingreift, warten Lade-Grenze, Kalibrierhilfe und das Halten über
 Entladesperre. Bei vollem Akku und Sonne kann das Stunden dauern. Fällt die höchste Zellspannung kurz aus, wartet sie ab
-und löst erst nach 10 Minuten ohne Wert.
+und löst erst nach 15 Minuten ohne Wert.
 
 ## Lade-Grenze
 
@@ -542,7 +542,7 @@ Kam der Akku von 100 %, kann ein echter Durchgang anders ausfallen.
 - **Läuft die Anzeige dem Akku hinterher,** erkennt die Suche das nicht. Hinkt schon der Wert des BMS nach, rechnet in der Regel
   auch der Wechselrichter damit und lädt nicht nach. Hinkt er nur in Home Assistant nach, etwa ein geglätteter Sensor, liegt
   das Ziel über dem echten Stand, und der Wechselrichter kann nachladen. Nimm dafür also keinen geglätteten Sensor.
-- **Zellwerte 10 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
+- **Zellwerte 15 Minuten nicht lesbar:** Dann gilt ein festes Ziel, der mittlere der letzten drei gefundenen Werte, sonst
   das „Fenster“, aber nie mehr als der angezeigte Ladestand. Als nicht lesbar gelten sie auch, wenn sie sich in einem Turm
   30 Minuten lang nicht ändern. Schaltest du die Suche mitten im Durchgang aus, gilt immer das „Fenster“.
 - **Auch das feste Ziel kommt erst,** wenn der angezeigte Ladestand etwa 0,5 % tiefer fällt als bisher in diesem Durchgang.

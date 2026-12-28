@@ -1,6 +1,6 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a4e868f``
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
 (Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -15,7 +15,7 @@ erst danach. Schreibt nie selbst in den Wechselrichter.
 **Ziel selbst suchen** (experimentell, 1.x B-213, Vorgabe aus): Statt auf ein festes Ziel zu senken, vergleicht sie beim
 Entladen jede Minute die Module eines Turms (Median ihrer Zellen). Liegt das schwächste ``such_minuten`` lang mindestens
 ``such_mv`` unter dem Mittel der anderen, hält sie beim jetzigen Ladestand an. Findet sie bis ``such_unten`` nichts, endet
-der Durchgang; sind die Zellwerte 10 Minuten nicht lesbar, gilt ein festes Ziel. In 1.x stehen die Modul-Sensoren als
+der Durchgang; sind die Zellwerte 15 Minuten nicht lesbar, gilt ein festes Ziel. In 1.x stehen die Modul-Sensoren als
 Präfix in den Eingaben, hier gibt sie der Treiber (``module``: byd_hvs aus den Kennzahlen, auch mit Seriennummer in der ID);
 die Akku-Leistung (ob er gerade lädt) ist hier die von „Laden & Halten“, mit dem Vorzeichen von dort.
 
@@ -27,6 +27,9 @@ Wechselrichter lüde aus dem Netz. Dasselbe nach einer Lücke in den Takten: Fä
 das nächste Fallen (``kein_sprung``, 1.x B-221), ebenso, wenn die Anzeige seit über 150 s steht (``frisch``): Dann war nur 2.0
 aus. Nach einem Neustart von Home Assistant hilft ``frisch`` nicht (1.x B-227, bekannt). Ein einzelner falscher Ladestand
 gilt beim Senken 15 Minuten nicht (B-223).
+
+**Kurze Ausfälle** (1.x B-238): Sind tiefste Zelle oder Spreizung erst seit weniger als 15 Minuten nicht lesbar, wartet die Prüfung des
+Fensters. Neues Ziel und Ende werden gleich gesichert (B-251); den Beginn sichert Laden & Halten.
 
 **Zwei Stufen:** Die Stufe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur beobachten``,
 ``Aktiv``; auch im englischen Blueprint diese Werte, nur seine Texte nennen Stufe und Akku-Modus englisch –
@@ -46,7 +49,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, ist_zahl, watt_faktor, zahl, zeit_text
+from .ablauf import SICHERN, AufTageszeit, AufTakt, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, ist_zahl, kurz_weg, watt_faktor, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
@@ -58,6 +61,8 @@ AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"  # Option
 UHR = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 UNBEKANNT = re.compile(r"00:00:00$")  # „zuletzt voll“ genau 00:00:00 = noch nicht bekannt
 LAEUFT = ("laden", "senken", "fenster", "ende")
+# danach gleich sichern; „starten“ fehlt mit Absicht: Dabei sichert Laden & Halten – früher wäre es ein halber Stand (1.x B-251)
+GLEICH_SICHERN = ("senken", "gefunden", "ersatz", "stufe", "abbruch", "verfehlt", "ausgeglichen", "leer", "hand", "ende")
 
 TEXTE = {
     "de": {
@@ -89,6 +94,7 @@ TEXTE = {
         "hand_ziel": "Ziel",
         "hand_bis": "„Halten bis“",
         "w_stufe": "Stufe „{stufe}“",
+        "w_unlesbar": "Fenster verfehlt: tiefste Zelle oder Spreizung nicht lesbar",
         "w_verfehlt": "Fenster verfehlt: nach {m} min tiefste Zelle nicht über {u} V oder Spreizung unter {s} mV – hier gleicht "
                       "das BMS wohl nicht aus",
         "w_ausgeglichen": "ausgeglichen: Spreizung {m} min unter {s} mV",
@@ -99,7 +105,7 @@ TEXTE = {
         "senken_suche": "hält oben ({oben} %): sucht das Fenster, während das Haus den Akku entlädt – höchstens bis {ziel} % · {lage}",
         "gefunden": "Fenster gefunden: {fund} – hält bei {ziel} %{zuletzt} · {lage}",
         "zuletzt": " (zuletzt {liste} %)",
-        "ersatz": "Zellwerte der Module seit 10 min nicht lesbar – festes Ziel {ziel} % · {lage}",
+        "ersatz": "Zellwerte der Module seit 15 min nicht lesbar – festes Ziel {ziel} % · {lage}",
         "suche_aus": "Suche ausgeschaltet – festes Ziel {ziel} % · {lage}",
         "o_fund": "würde hier anhalten (nur beobachtet): Ziel {ziel} %, {fund}{von_voll} · {lage}",
         "o_leer": "hätte bis {unten} % kein Fenster gefunden{von_voll} · {lage}",
@@ -142,6 +148,7 @@ TEXTE = {
         "hand_ziel": "target",
         "hand_bis": "“Hold until”",
         "w_stufe": "stage “{stufe}”",
+        "w_unlesbar": "window missed: lowest cell or spread not readable",
         "w_verfehlt": "window missed: after {m} min lowest cell not above {u} V or spread below {s} mV – the BMS probably "
                       "does not balance here",
         "w_ausgeglichen": "balanced: spread {m} min below {s} mV",
@@ -153,7 +160,7 @@ TEXTE = {
                         "most · {lage}",
         "gefunden": "window found: {fund} – holds at {ziel} %{zuletzt} · {lage}",
         "zuletzt": " (before: {liste} %)",
-        "ersatz": "cell values of the modules unreadable for 10 min – fixed target {ziel} % · {lage}",
+        "ersatz": "cell values of the modules unreadable for 15 min – fixed target {ziel} % · {lage}",
         "suche_aus": "search switched off – fixed target {ziel} % · {lage}",
         "o_fund": "would stop here (observed only): target {ziel} %, {fund}{von_voll} · {lage}",
         "o_leer": "would have found no window down to {unten} %{von_voll} · {lage}",
@@ -528,7 +535,7 @@ class Ausgleich:
                 elif m_l > 0 and _zahl(soc) and soc >= oben:
                     aufgabe = "l_weg"
                 elif len(modul) != 3:
-                    aufgabe = ("v_merken" if m_v == 0 else "ersatz" if jetzt - m_v >= 600 and soc_sicher
+                    aufgabe = ("v_merken" if m_v == 0 else "ersatz" if jetzt - m_v >= 900 and soc_sicher
                                else "l_merken" if l_neu else "")
                 elif weit and soc <= oben - 1 and laedt:
                     aufgabe = "uv_null" if m_v > 0 else "l_merken" if l_neu else ""
@@ -546,7 +553,8 @@ class Ausgleich:
                            and ("x" not in merker or reserve >= fenster - 1) else "")
             elif m_s == "fenster":
                 if m_c == 0:
-                    if jetzt - m_f >= zahl(e.pruef_minuten, 20) * 60:
+                    # ein Wert fehlt erst kurz: warten, auch wenn der andere schon zu niedrig ist (B-238)
+                    if jetzt - m_f >= zahl(e.pruef_minuten, 20) * 60 and not (kurz_weg(w, r.zelle_min) or kurz_weg(w, r.spreizung)):
                         aufgabe = ("geprueft" if umin_ok and umin >= zahl(e.fenster_zelle, 3.21) and spread_ok
                                    and spread >= zahl(e.fenster_spreizung, 25) else "verfehlt")
                 elif spread_ok and spread < zahl(e.ende_spreizung, 20):
@@ -647,6 +655,8 @@ class Ausgleich:
                 warum_txt = t["w_stufe"].format(stufe=helferwert(s["stufe"], e.sprache))
             elif aufgabe == "abbruch":
                 warum_txt = abbruch_txt
+            elif aufgabe == "verfehlt" and not (s["umin_ok"] and s["spread_ok"]):
+                warum_txt = t["w_unlesbar"]
             elif aufgabe == "verfehlt":
                 warum_txt = t["w_verfehlt"].format(m=ganz(e.pruef_minuten), u=_f2(zahl(e.fenster_zelle, 3.21)),
                                                    s=ganz(e.fenster_spreizung))
@@ -729,3 +739,6 @@ class Ausgleich:
             yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s["bis_ts"]})
             yield Aufruf("input_boolean.turn_on", r.halten)
             yield log(t["startet"].format(vorhaben=vorhaben, lage=lage))
+
+        if aufgabe in GLEICH_SICHERN:
+            yield SICHERN

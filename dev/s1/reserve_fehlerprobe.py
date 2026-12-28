@@ -172,7 +172,7 @@ M = [
  ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if (lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n'),
  ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if (fremd or lt_neu != m_lt or ht_neu != m_ht or n_neu != m_n or w_neu != m_w\n'),
  ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or w_neu != m_w\n'),
- ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if fremd or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n'),
+ ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if (fremd or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n'),
  ('if (fremd or lt_neu != m_lt or ht_neu != m_ht or i_neu != m_i or n_neu != m_n or w_neu != m_w\n', 'if (fremd or lt_neu != m_lt or i_neu != m_i or n_neu != m_n or w_neu != m_w\n'),
  ('yield merke(g=(res if fremd else m_g), lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu, f=f_rest, w=w_neu)', 'yield merke(g=m_g, lt=lt_neu, ht=ht_neu, i=i_neu, n=n_neu, f=f_rest, w=w_neu)'),
  # Entlädt der Akku trotz Reserve? (1.x B-136, Z-061)

@@ -18,6 +18,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -25,13 +39,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -72,6 +79,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -79,13 +100,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -182,6 +196,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -189,13 +217,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -236,6 +257,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -243,13 +278,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -351,6 +379,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -358,13 +400,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -405,6 +440,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -412,13 +461,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -667,6 +709,20 @@
       }
      ],
      [
+      180,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       182,
       "dienst",
       "number.set_value",
@@ -674,13 +730,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      182,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       182,
@@ -721,6 +770,20 @@
       }
      ],
      [
+      180,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       182,
       "dienst",
       "number.set_value",
@@ -728,13 +791,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      182,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       182,
@@ -831,6 +887,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -838,13 +908,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -885,6 +948,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -892,13 +969,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -995,6 +1065,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1002,13 +1086,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1049,6 +1126,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1056,13 +1147,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1210,6 +1294,20 @@
       }
      ],
      [
+      1800,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1802,
       "dienst",
       "number.set_value",
@@ -1217,13 +1315,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      1802,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       1802,
@@ -1264,6 +1355,20 @@
       }
      ],
      [
+      1800,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1802,
       "dienst",
       "number.set_value",
@@ -1271,13 +1376,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      1802,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       1802,
@@ -1374,6 +1472,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1381,13 +1493,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1428,6 +1533,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1435,13 +1554,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1489,6 +1601,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1496,13 +1622,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1543,6 +1662,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1550,13 +1683,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1703,6 +1829,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1710,13 +1850,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1757,6 +1890,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1764,13 +1911,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1819,6 +1959,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1826,13 +1980,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1873,6 +2020,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1880,13 +2041,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1934,6 +2088,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1941,13 +2109,6 @@
       {
        "value": 800
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -1988,6 +2149,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -1995,13 +2170,6 @@
       {
        "value": 800
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2049,6 +2217,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2056,13 +2238,6 @@
       {
        "value": 1500
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2103,6 +2278,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2110,13 +2299,6 @@
       {
        "value": 1500
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2164,6 +2346,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2171,13 +2367,6 @@
       {
        "value": 400
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2218,6 +2407,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2225,13 +2428,6 @@
       {
        "value": 400
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2281,6 +2477,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2288,13 +2498,6 @@
       {
        "value": 800
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2335,6 +2538,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2342,13 +2559,6 @@
       {
        "value": 800
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2396,6 +2606,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2403,13 +2627,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2450,6 +2667,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2457,13 +2688,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2511,6 +2735,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2518,13 +2756,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2565,6 +2796,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2572,13 +2817,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2626,6 +2864,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2633,13 +2885,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2680,6 +2925,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2687,13 +2946,6 @@
       {
        "value": 600
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2741,6 +2993,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2748,13 +3014,6 @@
       {
        "value": 100
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2795,6 +3054,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2802,13 +3075,6 @@
       {
        "value": 100
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2857,6 +3123,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2864,13 +3144,6 @@
       {
        "value": 2200
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2911,6 +3184,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -2918,13 +3205,6 @@
       {
        "value": 2200
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -2972,6 +3252,20 @@
       }
      ],
      [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       602,
       "dienst",
       "number.set_value",
@@ -2979,13 +3273,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      602,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       602,
@@ -3026,6 +3313,20 @@
       }
      ],
      [
+      600,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       602,
       "dienst",
       "number.set_value",
@@ -3033,13 +3334,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      602,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       602,
@@ -3087,6 +3381,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3094,13 +3402,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3141,6 +3442,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3148,13 +3463,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3252,6 +3560,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3259,13 +3581,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3306,6 +3621,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3313,13 +3642,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3368,6 +3690,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3375,13 +3711,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3422,6 +3751,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3429,13 +3772,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3533,6 +3869,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3540,13 +3890,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3587,6 +3930,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3594,13 +3951,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3648,6 +3998,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3655,13 +4019,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3702,6 +4059,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3709,13 +4080,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3820,6 +4184,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3827,13 +4205,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -3874,6 +4245,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -3881,13 +4266,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -4482,6 +4860,20 @@
       }
      ],
      [
+      10,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       12,
       "dienst",
       "number.set_value",
@@ -4489,13 +4881,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      12,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       12,
@@ -4536,6 +4921,20 @@
       }
      ],
      [
+      10,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       12,
       "dienst",
       "number.set_value",
@@ -4543,13 +4942,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      12,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       12,
@@ -4599,6 +4991,20 @@
       }
      ],
      [
+      5,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      5,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       7,
       "dienst",
       "number.set_value",
@@ -4606,13 +5012,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      7,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       7,
@@ -4653,6 +5052,20 @@
       }
      ],
      [
+      5,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      5,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       7,
       "dienst",
       "number.set_value",
@@ -4660,13 +5073,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      7,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       7,
@@ -4782,6 +5188,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -4789,13 +5209,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -4836,6 +5249,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -4843,13 +5270,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -4927,6 +5347,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (tiefste Zelle unter 3.14 V nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.130 V",
@@ -4981,6 +5408,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Battery calibration aid",
       "released (lowest cell below 3.14 V after less than 2 h) · state of charge 25 % · lowest cell 3.130 V",
@@ -5031,73 +5465,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "2000.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.13",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "off"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -5125,19 +5498,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -5151,7 +5599,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -5184,73 +5632,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "2000.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.13",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "off"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -5278,19 +5665,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -5304,7 +5766,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -5361,6 +5823,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (tiefste Zelle unter 3.14 V nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.130 V",
@@ -5415,6 +5884,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Battery calibration aid",
       "released (lowest cell below 3.14 V after less than 2 h) · state of charge 25 % · lowest cell 3.130 V",
@@ -5458,73 +5934,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig, Akku entlädt nicht mehr) · Ladestand 25 % · tiefste Zelle 3.200 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "0.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.2",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "on"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -5552,19 +5967,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete, battery no longer discharging) · state of charge 25 % · lowest cell 3.200 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig, Akku entlädt nicht mehr) · Ladestand 25 % · tiefste Zelle 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "on"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete, battery no longer discharging) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -5578,7 +6068,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -5642,6 +6132,13 @@
      ],
      [
       664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      664,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku steht nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -5692,6 +6189,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5824,6 +6328,13 @@
      ],
      [
       304,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      304,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Zeitfenster vorbei) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -5874,6 +6385,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      304,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5949,6 +6467,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Nur beobachten) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -5999,6 +6524,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6074,6 +6606,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6124,6 +6663,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6199,6 +6745,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku lädt) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6249,6 +6802,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6383,6 +6943,13 @@
      ],
      [
       364,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      364,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Laden & Halten läuft) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6433,6 +7000,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      364,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6517,6 +7091,13 @@
      ],
      [
       364,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      364,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Laden & Halten läuft) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6567,6 +7148,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      364,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6642,6 +7230,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (anderer Akku-Modus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6692,6 +7287,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6767,6 +7369,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Lade-Bremse greift ein) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6817,6 +7426,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6874,6 +7490,13 @@
      ],
      [
       60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Wechselrichter anderweitig umgestellt (auto)) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -6906,6 +7529,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6981,6 +7611,13 @@
      ],
      [
       244,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      244,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -7031,6 +7668,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      244,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7111,6 +7755,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Pause nach einem Durchgang) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -7161,6 +7812,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7246,6 +7904,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -7303,6 +7968,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7385,6 +8057,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -7440,6 +8119,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7674,7 +8360,7 @@
    }
   },
   {
-   "name": "80 Grenze lässt sich beim Begrenzen nicht schreiben: Abbruch, danach nichts mehr",
+   "name": "80 Grenze lässt sich beim Begrenzen nicht schreiben: gemerkt ist sie, jede Minute ein neuer Versuch (1.x B-251)",
    "minuten": 4,
    "welt": {
     "grenze_verloren": [
@@ -7696,6 +8382,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -7708,11 +8408,53 @@
       62,
       "abbruch",
       "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
      ]
     ],
     "zustaende": {
      "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
      "input_boolean.akku_laden_halten": "off",
      "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
@@ -7741,6 +8483,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -7753,11 +8509,53 @@
       62,
       "abbruch",
       "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
      ]
     ],
     "zustaende": {
      "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
      "input_boolean.akku_laden_halten": "off",
      "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
@@ -7803,8 +8601,24 @@
      [
       30600,
       "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796860801
+      }
+     ],
+     [
+      30600,
+      "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      30600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7813,15 +8627,6 @@
       "Akku Kalibrierhilfe",
       "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
       "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      30600,
-      "dienst",
-      "input_datetime.set_datetime",
-      "input_datetime.akku_kalibrierhilfe_zuletzt",
-      {
-       "timestamp": 1796860801
-      }
      ],
      [
       30600,
@@ -7855,8 +8660,24 @@
      [
       30600,
       "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796860801
+      }
+     ],
+     [
+      30600,
+      "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      30600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -7865,15 +8686,6 @@
       "Battery calibration aid",
       "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
       "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      30600,
-      "dienst",
-      "input_datetime.set_datetime",
-      "input_datetime.akku_kalibrierhilfe_zuletzt",
-      {
-       "timestamp": 1796860801
-      }
      ],
      [
       30600,
@@ -7921,73 +8733,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.190 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "2.5 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.190 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "{\"f\":\"3.2\"}",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "2000.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.19",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "off"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -8015,19 +8766,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete) · state of charge 25 % · lowest cell 3.190 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.190 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "2.5 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.190 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "{\"f\":\"3.2\"}",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.19",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 3.190 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -8041,7 +8867,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "{\"f\":\"3.2\"}",
@@ -8099,6 +8925,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (tiefste Zelle unter 3.0 V nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 2.990 V",
@@ -8149,6 +8982,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8327,6 +9167,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 26 % · tiefste Zelle 3.188 V",
@@ -8381,6 +9228,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Battery calibration aid",
       "released (stage Off) · state of charge 26 % · lowest cell 3.188 V",
@@ -8427,6 +9281,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8434,13 +9302,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -8480,6 +9341,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8487,13 +9362,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -8613,6 +9481,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku steht nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -8663,6 +9538,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8763,6 +9645,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8770,13 +9666,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -8817,6 +9706,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8824,13 +9727,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -8930,6 +9826,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8937,13 +9847,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -8984,6 +9887,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -8991,13 +9908,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9068,6 +9978,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (tiefste Zelle unter 3 V nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 2.990 V",
@@ -9122,6 +10039,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Battery calibration aid",
       "released (lowest cell below 3 V after less than 2 h) · state of charge 25 % · lowest cell 2.990 V",
@@ -9167,6 +10091,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9174,13 +10112,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9221,6 +10152,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9228,13 +10173,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9350,6 +10288,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9357,13 +10309,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9404,6 +10349,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9411,13 +10370,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9465,6 +10417,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9472,13 +10438,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9519,6 +10478,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -9526,13 +10499,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -9604,6 +10570,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku steht nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -9658,6 +10631,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Battery calibration aid",
       "released (battery at rest after less than 2 h) · state of charge 25 % · lowest cell 3.200 V",
@@ -9708,73 +10688,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig, Akku entlädt nicht mehr) · Ladestand 25 % · tiefste Zelle 3.200 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "0.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.2",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "on"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -9802,19 +10721,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete, battery no longer discharging) · state of charge 25 % · lowest cell 3.200 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig, Akku entlädt nicht mehr) · Ladestand 25 % · tiefste Zelle 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "on"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete, battery no longer discharging) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -9828,7 +10822,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -9888,6 +10882,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -9938,6 +10939,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10166,6 +11174,13 @@
      ],
      [
       664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      664,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku steht nach weniger als 2 h) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -10216,6 +11231,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10288,6 +11310,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -10338,6 +11367,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10410,6 +11446,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -10464,6 +11507,13 @@
      ],
      [
       7,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      7,
       "logbuch",
       "Battery calibration aid",
       "released (stage Off) · state of charge 25 % · lowest cell 3.200 V",
@@ -10508,6 +11558,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -10515,13 +11579,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -10562,6 +11619,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -10569,13 +11640,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -10706,6 +11770,13 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Akku lädt) · Ladestand 25 % · tiefste Zelle 3.200 V",
@@ -10756,6 +11827,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -10979,73 +12057,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 2.501 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 2.501 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "2000.0",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "2.501",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "off"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -11073,19 +12090,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete) · state of charge 25 % · lowest cell 2.501 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 2.501 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 2.501 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "2.501",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 2.501 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -11099,7 +12191,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -11182,6 +12274,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -11189,13 +12295,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -11236,6 +12335,20 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       62,
       "dienst",
       "number.set_value",
@@ -11243,13 +12356,6 @@
       {
        "value": 1300
       }
-     ],
-     [
-      62,
-      "dienst",
-      "input_boolean.turn_on",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
      ],
      [
       62,
@@ -11390,8 +12496,8 @@
    }
   },
   {
-   "name": "119 Akku-Leistung fehlt 10 min, Eingriff seit 3 h: gelöst, kein Durchgang",
-   "minuten": 13,
+   "name": "119 Akku-Leistung fehlt 15 min, Eingriff seit 3 h: gelöst, kein Durchgang",
+   "minuten": 18,
    "welt": {
     "eingriff": "on",
     "wr": "discharge_limit",
@@ -11409,7 +12515,7 @@
    "de": {
     "spur": [
      [
-      660,
+      960,
       "dienst",
       "number.set_value",
       "number.entladegrenze",
@@ -11418,7 +12524,7 @@
       }
      ],
      [
-      662,
+      962,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -11427,17 +12533,24 @@
       }
      ],
      [
-      664,
+      964,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
       {}
      ],
      [
-      664,
+      964,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      964,
       "logbuch",
       "Akku Kalibrierhilfe",
-      "gelöst (Akku-Leistung fehlt seit 10 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "gelöst (Akku-Leistung fehlt seit 15 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -11463,7 +12576,7 @@
    "en": {
     "spur": [
      [
-      660,
+      960,
       "dienst",
       "number.set_value",
       "number.entladegrenze",
@@ -11472,7 +12585,7 @@
       }
      ],
      [
-      662,
+      962,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -11481,17 +12594,24 @@
       }
      ],
      [
-      664,
+      964,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
       {}
      ],
      [
-      664,
+      964,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      964,
       "logbuch",
       "Battery calibration aid",
-      "released (battery power missing for 10 minutes) · state of charge 25 % · lowest cell 3.200 V",
+      "released (battery power missing for 15 minutes) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -11516,8 +12636,8 @@
    }
   },
   {
-   "name": "120 Akku-Leistung fehlt 10 min, Eingriff seit 1 h: gelöst",
-   "minuten": 13,
+   "name": "120 Akku-Leistung fehlt 15 min, Eingriff seit 1 h: gelöst",
+   "minuten": 18,
    "welt": {
     "eingriff": "on",
     "wr": "discharge_limit",
@@ -11535,7 +12655,7 @@
    "de": {
     "spur": [
      [
-      660,
+      960,
       "dienst",
       "number.set_value",
       "number.entladegrenze",
@@ -11544,7 +12664,7 @@
       }
      ],
      [
-      662,
+      962,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -11553,17 +12673,24 @@
       }
      ],
      [
-      664,
+      964,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
       {}
      ],
      [
-      664,
+      964,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      964,
       "logbuch",
       "Akku Kalibrierhilfe",
-      "gelöst (Akku-Leistung fehlt seit 10 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "gelöst (Akku-Leistung fehlt seit 15 Minuten) · Ladestand 25 % · tiefste Zelle 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -11589,7 +12716,7 @@
    "en": {
     "spur": [
      [
-      660,
+      960,
       "dienst",
       "number.set_value",
       "number.entladegrenze",
@@ -11598,7 +12725,7 @@
       }
      ],
      [
-      662,
+      962,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -11607,17 +12734,24 @@
       }
      ],
      [
-      664,
+      964,
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_kalibrierhilfe_eingriff",
       {}
      ],
      [
-      664,
+      964,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      964,
       "logbuch",
       "Battery calibration aid",
-      "released (battery power missing for 10 minutes) · state of charge 25 % · lowest cell 3.200 V",
+      "released (battery power missing for 15 minutes) · state of charge 25 % · lowest cell 3.200 V",
       "input_select.akku_kalibrierhilfe"
      ]
     ],
@@ -11702,6 +12836,66 @@
    }
   },
   {
+   "name": "121b … 14 min (eine gescheiterte Abfrage alle 10 min): nichts",
+   "minuten": 18,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "p_weg": [
+     [
+      30,
+      870
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
    "name": "122 Akku-Leistung fehlt, Zelle unter 3,14 V nach 3 h: Durchgang vollständig",
    "minuten": 3,
    "welt": {
@@ -11724,73 +12918,12 @@
      [
       60,
       "dienst",
-      "number.set_value",
-      "number.entladegrenze",
-      {
-       "value": 12800
-      }
-     ],
-     [
-      62,
-      "dienst",
-      "select.select_option",
-      "select.steuermodus",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      64,
-      "dienst",
-      "input_boolean.turn_off",
-      "input_boolean.akku_kalibrierhilfe_eingriff",
-      {}
-     ],
-     [
-      64,
-      "logbuch",
-      "Akku Kalibrierhilfe",
-      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
-      "input_select.akku_kalibrierhilfe"
-     ],
-     [
-      64,
-      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
      ],
-     [
-      64,
-      "meldung",
-      "",
-      "Akku: Kalibrierhilfe-Durchgang vollständig",
-      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
-     ]
-    ],
-    "zustaende": {
-     "input_boolean.akku_bremse_eingriff": "off",
-     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
-     "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
-     "input_select.akku_kalibrierhilfe": "Aktiv",
-     "input_select.akku_modus": "Automatik",
-     "input_text.akku_kalibrierhilfe_werte": "",
-     "number.entladegrenze": "12800.0",
-     "select.steuermodus": "auto",
-     "sensor.akkuspannung": "409.6",
-     "sensor.byd_power": "unavailable",
-     "sensor.byd_soc": "25.0",
-     "sensor.tuerme": "2",
-     "sensor.zelle_min": "3.13",
-     "sim.hauslast": "2000",
-     "sim.reserve_erreicht": "off"
-    }
-   },
-   "en": {
-    "spur": [
      [
       60,
       "dienst",
@@ -11818,19 +12951,94 @@
      ],
      [
       64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
       "logbuch",
-      "Battery calibration aid",
-      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "Akku Kalibrierhilfe",
+      "gelöst (Durchgang vollständig) · Ladestand 25 % · tiefste Zelle 3.130 V",
       "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
+      "meldung",
+      "",
+      "Akku: Kalibrierhilfe-Durchgang vollständig",
+      "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "unavailable",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_kalibrierhilfe_zuletzt",
       {
-       "timestamp": 1796830264
+       "timestamp": 1796830260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (run complete) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
      ],
      [
       64,
@@ -11844,7 +13052,7 @@
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_kalibrierhilfe_eingriff": "off",
      "input_boolean.akku_laden_halten": "off",
-     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:04",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
      "input_select.akku_kalibrierhilfe": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_kalibrierhilfe_werte": "",
@@ -11906,6 +13114,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Akku Kalibrierhilfe",
       "gelöst (Stufe Aus) · Ladestand 25 % · tiefste Zelle 0.000 V",
@@ -11960,6 +13175,13 @@
      ],
      [
       24,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      24,
       "logbuch",
       "Battery calibration aid",
       "released (stage Off) · state of charge 25 % · lowest cell 0.000 V",
@@ -11981,6 +13203,1978 @@
      "sensor.byd_soc": "25.0",
      "sensor.tuerme": "2",
      "sensor.zelle_min": "unavailable",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "124 die Leistung kam beim Beginn nicht an: eine Minute später noch einmal",
+   "minuten": 5,
+   "welt": {
+    "grenze_verloren": [
+     [
+      0,
+      70
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Entladen war noch nicht begrenzt – stellt noch einmal auf 1300 W",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "logbuch",
+      "Battery calibration aid",
+      "discharging was not limited yet – setting it to 1300 W again",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "125 … klappt nie: nach 10 Minuten keine Versuche mehr",
+   "minuten": 14,
+   "welt": {
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "126 nach 3 h stellt sich heraus, dass nichts begrenzt war: gelöst, kein Durchgang",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "zmin": "3.13"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Entladen war nicht begrenzt) · Ladestand 25 % · tiefste Zelle 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (discharging was not limited) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "127 … der Akku steht",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "ereignisse": [
+     [
+      30,
+      "sim.reserve_erreicht",
+      "on",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Entladen war nicht begrenzt) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "on"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      662,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      664,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      664,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      664,
+      "logbuch",
+      "Battery calibration aid",
+      "released (discharging was not limited) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "0.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "on"
+    }
+   }
+  },
+  {
+   "name": "128 … Laden & Halten beginnt gerade: nicht noch einmal",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60,
+     "input_boolean.akku_laden_halten": 30
+    },
+    "halten": "on"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "129 Grenze 2500 W bei zwei Türmen: nicht zu hoch",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "2500.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "2500.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "2500.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "129b 2600 W: zu hoch",
+   "minuten": 2,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "2600.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Entladen war noch nicht begrenzt – stellt noch einmal auf 1300 W",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery calibration aid",
+      "discharging was not limited yet – setting it to 1300 W again",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "130 Zahl der Türme „unavailable“: es zählen vier, 4800 W sind nicht zu hoch",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "4800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    },
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "131 Zahl der Türme „7“: es zählen vier, 4800 W sind nicht zu hoch",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "4800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    },
+    "tuerme": "7"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "7",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "7",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "130b … 4900 W schon",
+   "minuten": 2,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "4900.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    },
+    "tuerme": "unavailable"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Entladen war noch nicht begrenzt – stellt noch einmal auf 600 W",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "600.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "600.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery calibration aid",
+      "discharging was not limited yet – setting it to 600 W again",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "600.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "600.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "132 Akku-Spannung nicht lesbar: nichts gilt als zu hoch",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    },
+    "ubat": "unavailable"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "unavailable",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "unavailable",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "132b Akku-Spannung 90 V (unglaubhaft): ebenso",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    },
+    "ubat": "90.0"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "90.0",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "90.0",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "133 Entladebegrenzung nicht lesbar: ebenso",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "unavailable",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "unavailable",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "unavailable",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "134 Merker erst 29 s alt: noch nicht",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": -31
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "134b 30 s: noch einmal",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": -30
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Entladen war noch nicht begrenzt – stellt noch einmal auf 1300 W",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery calibration aid",
+      "discharging was not limited yet – setting it to 1300 W again",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "134c 600 s: nicht mehr",
+   "minuten": 1,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 540
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "134d der Merker ist aus, „Entladen begrenzen“ von Hand gestellt: Finger weg",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "off",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 60
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "134e die Lade-Bremse greift ein: das ist der Grund, nicht die Begrenzung",
+   "minuten": 2,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "bremse": "on"
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Lade-Bremse greift ein) · Ladestand 25 % · tiefste Zelle 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      64,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery calibration aid",
+      "released (charge brake is intervening) · state of charge 25 % · lowest cell 3.200 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "on",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "135 Durchgang vollständig, „auto“ scheitert: das Datum steht, der nächste Takt löst wegen der Pause",
+   "minuten": 3,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "1300.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 10800
+    },
+    "zmin": "3.13",
+    "modbus_verloren": [
+     [
+      61,
+      70
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      122,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      124,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      124,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      124,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "gelöst (Pause nach einem Durchgang) · Ladestand 25 % · tiefste Zelle 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_kalibrierhilfe_zuletzt",
+      {
+       "timestamp": 1796830260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      62,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: keine Antwort"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 12800
+      }
+     ],
+     [
+      122,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      124,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      124,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      124,
+      "logbuch",
+      "Battery calibration aid",
+      "released (pause after a run) · state of charge 25 % · lowest cell 3.130 V",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-12-09 15:31:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "auto",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.13",
      "sim.hauslast": "2000",
      "sim.reserve_erreicht": "off"
     }

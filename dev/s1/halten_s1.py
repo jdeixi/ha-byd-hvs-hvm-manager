@@ -24,7 +24,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 import hashlib
 import json
+import os
 from pathlib import Path
+import random
 import re
 import sys
 
@@ -773,6 +775,15 @@ def szenarien(P):
         soc=60, eingaben=MB, rueckfall=(at(28), True), modbus_tot=[(at(29, 58), at(32, 45))], user_events=start_halten(minuten_bis=240))
     neu_1_74(add, k_ende, lage, TZ, TZD)
     neu_1_79(add, lage)
+    _b238(add)
+    _b238_rand(add)
+    _b251(add)
+    for i in ENG:
+        minuten, kw = zufall_eng(i)
+        add(f"e{i} zufällige Abfolge um einen Ausfall", minuten, _mit_lage(lambda s: True), **kw)
+    for i in ZUFALL:
+        minuten, kw = zufall(i)
+        add(f"r{i} zufällige Abfolge", minuten, _mit_lage(lambda s: True), **kw)
     return R
 
 
@@ -1392,7 +1403,7 @@ def neu_1_79(add, lage):  # noqa: C901 – eine Liste von Fällen
             f = fehler(s)
             return (not s.errors and hin(s) == werte and len(f) == 1 and hat(f[0], fehlt)), f"geschrieben {hin(s)}, Fehler {[m[:170] for m in f]}"
         return c
-    for ziel, check in (("59.0", n61([60], NICHT)), ("58.0", n61([60, 58], ZU_HOCH))):
+    for ziel, check in (("59.0", n61([60], ZU_HOCH)), ("58.0", n61([60, 58], ZU_HOCH))):
         add(f"n61 Reserve: Ziel von 60 auf {ziel[:2]} gesenkt, Schreiben verloren – erst ab 2 Punkten nachgeholt", 40, check, soc=65, ziel=60,
             web_tot=[(at(5), at(9))], user_events=H() + [(at(5), ZIEL, ziel, U)])
     add("n62 Reserve: von Hand über die höchste Notstromreserve gestellt – der Takt senkt sie", 20, nur(95, 95), soc=100, ziel=100,
@@ -1626,6 +1637,340 @@ def neu_1_79(add, lage):  # noqa: C901 – eine Liste von Fällen
         user_events=H() + [(at(14, 57), HOLD, "off", U), (at(15, 10), VORHER, "7.0", U), (at(15, 10), RES, "7", U), (at(15, 20), HOLD, "on", U)])
 
 
+def _netz(s):
+    return [b for a, b, w in s.modbus if w.startswith("steuermodus=charge_from_grid")]
+
+
+def _hin(s):
+    return [v for _, v in s.web]
+
+
+def _weg(m, s=0, dauer=40):
+    """Der Ladestand fällt 10 s vor dem Ereignis aus."""
+    return (at(m, s) - timedelta(seconds=10), at(m, s) + timedelta(seconds=dauer - 10))
+
+
+UNLESBAR = ("Der Ladestand ist nicht lesbar", "The state of charge cannot be read")
+ENTL = ("Inzwischen wurde „Entladen“ gewählt", "“Discharge” was selected")
+ABBR = ("Der Start wurde unterbrochen", "The start was interrupted")
+BLEIBT = ("Es bleibt bei 50 % Notstromreserve", "The backup reserve stays at 50 %")
+SPERRE_WAEHLEN = ("Dabei die Entladesperre noch einmal wählen", "Select the discharge block again")
+NUR_HALTEN = {"grid_charge": False}
+
+
+def _unlesbar(s):
+    return [m for m in fehler(s) if hat(m, UNLESBAR)]
+
+
+def _lage(s):
+    return (f"Reserve {s.st[RES]}, Modus {s.st[MODUS]}, Schalter {s.st[HOLD]}, vorher {s.st[VORHER]}, Merker {s.st.get(MARKER)}, Steuermodus {s.st[STM]}, "
+            f"Ladestand {s.soc:.1f} %, geschrieben {_hin(s)}, gesichert {len(s.gesichert)}×, Meldungen {[(f'{t:%H:%M:%S}', a) for t, a, _ in s.notes]}")
+
+
+def _mit_lage(f):
+    return lambda s: (not s.errors and bool(f(s)), _lage(s) + (f", ABBRUCH {s.errors}" if s.errors else ""))
+
+
+def _b238(add):
+    """Ladestand kurz nicht lesbar (1.x 1.79.0). ``K…`` und „Warten …“ sind die Abläufe des Tests von 1.x, ``k2x`` ff. füllen die Lücken."""
+    def H(bis=240, t=at(1)):
+        return start_halten(minuten_bis=bis, t=t)
+
+    def nur(werte, laden=0):
+        return _mit_lage(lambda s: _hin(s) == werte and len(_netz(s)) == laden and not fehler(s))
+    for d in (20, 40, 150):
+        add(f"K1 Ladestand {d} s weg beim Einschalten: lädt, hält dann", 80, _mit_lage(
+            lambda s: len(_netz(s)) == 1 and _hin(s) == [60] and s.web[0][0] > _netz(s)[0] + timedelta(minutes=5) and s.soc >= 59.9 and not fehler(s)),
+            soc=40, ziel=60, soc_weg=_weg(1, dauer=d), user_events=H())
+    add("K2 Ladestand weg beim Einschalten, nur halten: hält den Ladestand", 40, nur([39]), soc=40, ziel=80, eingaben=NUR_HALTEN, soc_weg=_weg(1), user_events=H())
+    add("K5 Ladestand weg beim Einschalten, Netzladen läuft schon: läuft weiter", 60, _mit_lage(
+        lambda s: _hin(s) == [60] and not _netz(s) and s.soc >= 59.9 and all(b > at(25) for _, b, w in s.modbus if w == "steuermodus=auto")),
+        soc=50, ziel=60, modus="Laden aus Netz", soc_weg=_weg(1), user_events=H())
+    add("K2 Ladestand weg am Ende des Ladens: hält den erreichten Stand", 60, nur([52], 1), soc=50, ziel=80, soc_weg=_weg(8),
+        user_events=H() + [(at(8), MODUS, "Automatik", U)])
+    add("K2 Ladestand weg, Ziel im Halten angehoben: lädt nach", 60, nur([60, 70], 1), soc=62, ziel=60, soc_weg=_weg(5), user_events=H() + [(at(5), ZIEL, "70.0", U)])
+    add("K2 Ladestand weg, Ziel gesenkt: senkt sofort", 6, nur([60, 50]), soc=62, ziel=60, soc_weg=(at(4), at(30)), user_events=H() + [(at(5), ZIEL, "50.0", U)])
+    add("K2 Ladestand weg, Ziel gesenkt, liegt aber über der Reserve", 30, nur([40, 40]), soc=40.5, ziel=80, eingaben=NUR_HALTEN, soc_weg=_weg(5),
+        user_events=H() + [(at(5), ZIEL, "70.0", U)])
+
+    def k6(s):
+        return s.st[HOLD] == "off" and not _hin(s) and not s.lh_modbus and float(s.st[VORHER]) == 0 and len(_unlesbar(s)) == 1 and len(s.notes) == 1
+    for m in (9, 13):
+        add(f"K6 Ladestand bleibt {m} min weg beim Einschalten: startet nicht", 40, _mit_lage(k6), soc=40, ziel=60, soc_weg=(at(0), at(m)), user_events=H())
+        add(f"K6 Ladestand schon {m} min weg, dann eingeschaltet: startet nicht", 40, _mit_lage(k6), soc=40, ziel=60, soc_weg=(at(0), at(40)), user_events=H(t=at(m)))
+    add("K6 Ladestand bleibt weg beim Einschalten, laufendes Netzladen bleibt", 8, _mit_lage(lambda s: k6(s) and s.st[MODUS] == "Laden aus Netz"), soc=40, ziel=60,
+        modus="Laden aus Netz", soc_weg=(at(0), at(13)), user_events=H())
+    add("K6 Entladesperre: Ladestand bleibt weg beim Einschalten: startet nicht", 40, _mit_lage(lambda s: k6(s) and not hat(s.notes[0][2], SPERRE_WAEHLEN)),
+        soc=40, ziel=60, eingaben=MB, soc_weg=(at(0), at(13)), user_events=H())
+    add("K6 Einmal-Sperre: Ladestand bleibt weg: startet nicht, sagt „Entladesperre noch einmal wählen“", 20,
+        _mit_lage(lambda s: k6(s) and hat(s.notes[0][2], SPERRE_WAEHLEN)), soc=90, ziel=98, eingaben=AUSFALL, werte="", soc_weg=(at(0), at(13)), user_events=start_einmal(240))
+    add("K1 Einmal-Sperre: Ladestand 40 s weg: lädt, sperrt dann", 40, _mit_lage(lambda s: NIE_RESERVE(s) and len(_netz(s)) == 1 and haelt(s) and s.soc >= 97.9),
+        soc=95, ziel=98, eingaben=AUSFALL, werte="", soc_weg=_weg(1), user_events=start_einmal(240))
+    add("K7 Ladestand bleibt weg am Ende des Ladens: Takt holt nach", 50, _mit_lage(lambda s: len(_unlesbar(s)) == 1 and len(_hin(s)) == 1 and 50 <= _hin(s)[0] <= 53),
+        soc=50, ziel=80, soc_weg=(at(7, 50), at(20)), user_events=H() + [(at(8), MODUS, "Automatik", U)])
+    add("K8 Ladestand bleibt weg, Ziel angehoben: Meldung, Reserve bleibt", 14, _mit_lage(
+        lambda s: _hin(s) == [60] and len(_unlesbar(s)) == 1 and s.st[HOLD] == "on" and s.st[MODUS] == "Automatik"), soc=62, ziel=60, soc_weg=(at(4), at(40)),
+        user_events=H() + [(at(5), ZIEL, "70.0", U)])
+    add("K8 Entladesperre: Ladestand bleibt weg, Ziel angehoben: Meldung, hält weiter", 14, _mit_lage(
+        lambda s: NIE_RESERVE(s) and len(_unlesbar(s)) == 1 and haelt(s)), soc=62, ziel=60, eingaben=MB, soc_weg=(at(4), at(40)), user_events=H() + [(at(5), ZIEL, "70.0", U)])
+    add("K9 Entladesperre: Ladestand weg beim Einschalten: lädt, sperrt dann", 80, _mit_lage(
+        lambda s: NIE_RESERVE(s) and len(_netz(s)) == 1 and len(schrieb(s, BLOCK)) == 1 and schrieb(s, BLOCK)[0] > _netz(s)[0] + timedelta(minutes=5) and haelt(s) and s.soc >= 59.9),
+        soc=40, ziel=60, eingaben=MB, soc_weg=_weg(1), user_events=H())
+    add("K9 Entladesperre: Ladestand weg, Ziel angehoben: lädt nach", 60, _mit_lage(lambda s: NIE_RESERVE(s) and len(_netz(s)) == 1 and haelt(s) and s.soc >= 69.9),
+        soc=62, ziel=60, eingaben=MB, soc_weg=_weg(5), user_events=H() + [(at(5), ZIEL, "70.0", U)])
+    add("K9 Entladesperre ohne Netzladen: sperrt sofort, ohne „Hält 0 %“", 20, _mit_lage(
+        lambda s: NIE_RESERVE(s) and not _netz(s) and len(schrieb(s, BLOCK)) == 1 and (schrieb(s, BLOCK)[0] - at(1)).total_seconds() < 10
+        and not any(" 0 %" in (m or "") for _, _, m in s.notes)), soc=40, ziel=60, eingaben=dict(MB, grid_charge=False), soc_weg=_weg(1), user_events=H())
+
+    def k10(s):
+        return not _hin(s) and s.st[HOLD] == "off" and float(s.st[VORHER]) == 0 and not s.lh_modbus and not _netz(s)
+    add("K10 Warten auf den Ladestand, dabei ausgeschaltet", 30, _mit_lage(lambda s: k10(s) and not s.notes), soc=40, ziel=60, soc_weg=(at(0), at(4)),
+        user_events=H() + [(at(2), HOLD, "off", U)])
+    add("K10 Warten auf den Ladestand, dabei Stromausfall", 30, _mit_lage(k10), soc=40, ziel=60, eingaben=AUSFALL, soc_weg=(at(0), at(4)),
+        user_events=H() + [(at(2), BACKUP, "on", None)])
+    add("K10 Warten nach dem Laden, dabei „Entladen“ gewählt", 30, _mit_lage(lambda s: not _hin(s) and not fehler(s) and s.st[RES] == "5" and s.st[MODUS] == "Entladen"),
+        soc=50, ziel=80, soc_weg=(at(7, 50), at(10)), user_events=H() + [(at(8), MODUS, "Automatik", U), (at(9), MODUS, "Entladen", U)])
+
+    # ---- Während der Start auf den Ladestand wartet (0:50 bis 1:40, Start bei 1:00), passiert noch etwas ----
+    def zuletzt(reserve, modus="Automatik", halten="on", texte=None, gut=lambda s: True):
+        return _mit_lage(lambda s: (s.st[RES], s.st[MODUS], s.st[HOLD]) == (str(reserve), modus, halten) and (texte is None or len(s.notes) == texte)
+                         and not kollision(s) and gut(s))
+
+    def letzte(s, was):
+        return bool(s.notes) and hat(s.notes[-1][2], was)
+    luecke = (at(0, 50), at(1, 40))
+
+    def warten(name, minuten, check, soc=50, soc_weg=luecke, **kw):
+        add("K20 Warten beim Einschalten: " + name, minuten, check, soc=soc, soc_weg=soc_weg, **kw)
+    warten("neues Ziel gilt", 60, zuletzt(60, texte=2, gut=lambda s: len(_netz(s)) == 1 and s.soc >= 59.8), ziel=40, user_events=H() + [(at(1, 20), ZIEL, "60.0", U)])
+    warten("neues Ziel, nur halten: hält nur einmal", 20, zuletzt(49, texte=1), ziel=40, eingaben=NUR_HALTEN, user_events=H() + [(at(1, 20), ZIEL, "60.0", U)])
+    for name, ein in (("Reserve", None), ("Entladesperre", MB)):
+        for von in ("Automatik", "Laden aus Netz"):
+            warten(f"„Entladen“ gewählt gilt ({name}, vorher {von})", 20, zuletzt(5, "Entladen", "off", 1, lambda s: letzte(s, ENTL) and not _netz(s)
+                   and not s.lh_modbus and s.st[MARKER] == "off"), ziel=80, modus=von, eingaben=ein, user_events=H() + [(at(1, 20), MODUS, "Entladen", U)])
+        warten(f"„Halten bis“ auf jetzt gestellt ({name})", 20, zuletzt(5, halten="off", texte=1, gut=lambda s: not s.web and not _netz(s) and not s.lh_modbus
+               and s.notes[0][1] == "ende" and s.notes[0][0] < at(2)), ziel=80, eingaben=ein, user_events=H() + [(at(1, 20), BIS, at(1, 20), (None, "zeitplan"))])
+        for was, kw in (("Automationen neu geladen", {"auto_aus": [(at(2), at(2, 5))]}), ("Home Assistant neu gestartet", {"ha_aus": [(at(2), at(3))]})):
+            warten(f"{was}: gemeldet statt „läuft“ ({name})", 20, zuletzt(5, halten="off", texte=1, gut=lambda s: letzte(s, ABBR) and float(s.st[VORHER]) == 0
+                   and s.st[MARKER] == "off"), ziel=80, eingaben=ein, soc_weg=(at(0, 50), at(3)), user_events=H(), **kw)
+    warten("Laden endet am Ziel", 12, zuletzt(59, texte=1, gut=lambda s: len(_hin(s)) == 1 and not _netz(s)), soc=58.6, ziel=60, modus="Laden aus Netz",
+           soc_weg=(at(0, 50), at(3, 20)), user_events=H() + [(at(3, 20), MODUS, "Automatik", None)])
+    for name, ein in (("von Hand vor dem Ziel", None), ("bei „nur halten“", NUR_HALTEN)):
+        warten(f"Laden endet {name}", 20, zuletzt(50, texte=1, gut=lambda s: len(_hin(s)) == 1 and not _netz(s)), ziel=80, modus="Laden aus Netz", eingaben=ein,
+               user_events=H() + [(at(1, 39), MODUS, "Automatik", U)])
+    warten("Laden endet von Hand (Entladesperre)", 20, zuletzt(5, texte=1, gut=lambda s: haelt(s) and not _netz(s)), ziel=80, modus="Laden aus Netz", eingaben=MB,
+           user_events=H() + [(at(1, 39), MODUS, "Automatik", U)])
+    warten("„Entladen“ lief, endet beim Warten: erst Modbus, dann die Reserve", 20, zuletzt(49, texte=1), ziel=80, modus="Entladen", eingaben=NUR_HALTEN,
+           user_events=H() + [(at(1, 38), MODUS, "Automatik", U)])
+    warten("„Entladen“ lief, endet beim Warten (Entladesperre)", 20, zuletzt(5, texte=1, gut=haelt), ziel=50, modus="Entladen", eingaben=dict(MB),
+           user_events=H() + [(at(1, 38), MODUS, "Automatik", U)])
+    warten("„Halten bis“ in 6 min, Ausfall 100 s: startet noch", 5, zuletzt(5, "Laden aus Netz", texte=1), soc=40, ziel=60, soc_weg=(at(0, 50), at(2, 30)), user_events=H(7))
+    warten("„Halten bis“ in 6 min, Ausfall 100 s: startet noch (Entladesperre)", 5, zuletzt(5, "Laden aus Netz", texte=1), soc=40, ziel=60, eingaben=MB,
+           soc_weg=(at(0, 50), at(2, 30)), user_events=H(7))
+
+    # ---- Der Ladestand bleibt über 3 min weg: Es steht nur da, was auch passiert ----
+    def ohne_minus(s):
+        return not any("-1 %" in (m or "") for _, _, m in s.notes)
+    add("K30 Nachladen endet, Ladestand bleibt weg: sagt, dass die Reserve bleibt", 40, _mit_lage(
+        lambda s: _hin(s) == [50] and len(_unlesbar(s)) == 1 and hat(s.notes[-1][2], BLEIBT)), soc=50.6, ziel=50, soc_weg=(at(7, 50), at(13)),
+        user_events=H() + [(at(2), ZIEL, "90.0", U), (at(8), MODUS, "Automatik", U)])
+    add("K30 Laden endet, Reserve steht schon auf dem Ziel: kein Warten, keine Warnung", 20, _mit_lage(lambda s: _hin(s) == [60, 60] and not fehler(s) and ohne_minus(s)),
+        soc=62, ziel=60, soc_weg=(at(7, 50), at(15)), user_events=H() + [(at(4), MODUS, "Laden aus Netz", U), (at(8), MODUS, "Automatik", U)])
+    add("K30 Ziel viermal geändert im langen Ausfall: eine Meldung", 20, _mit_lage(lambda s: _hin(s) == [60] and len(_unlesbar(s)) == 1), soc=62, ziel=60,
+        soc_weg=(at(4), at(34)), user_events=H() + [(at(5, 5 * i), ZIEL, str(65.0 + 5 * i), U) for i in range(4)])
+    add("K30 Ziel geändert, „Halten bis“ kommt beim Warten: endet pünktlich, ohne Warnung", 15, _mit_lage(
+        lambda s: _hin(s) == [60, 5] and s.web[-1][0] <= at(10, 2) and not fehler(s) and ohne_minus(s)), soc=62, ziel=60, soc_weg=(at(4), at(34)),
+        user_events=H(10) + [(at(8, 30), ZIEL, "70.0", U)])
+    add("K30 Ziel von 95 auf 100 % im Ausfall: lädt nach", 40, _mit_lage(lambda s: s.soc >= 98 and len(_netz(s)) == 1 and ohne_minus(s)), soc=96, ziel=95, lehnt_ab=96,
+        soc_weg=(at(4, 50), at(5, 30)), user_events=H() + [(at(5), ZIEL, "100.0", U)])
+    add("K30 Ende von Hand, Ladestand weg: Meldung ohne Ladestand", 20, _mit_lage(lambda s: _hin(s) == [60, 5] and not hat(s.notes[-1][2], ("Akku ", "battery "))),
+        soc=62, ziel=60, soc_weg=(at(4), at(34)), user_events=H() + [(at(9), HOLD, "off", U)])
+    add("K30 Entladesperre: Ende von Hand, Ladestand weg: Meldung ohne Ladestand", 20, _mit_lage(lambda s: frei(s) and " %" not in s.notes[-1][2]), soc=62, ziel=60,
+        eingaben=MB, soc_weg=(at(4), at(34)), user_events=H() + [(at(9), HOLD, "off", U)])
+    add("K30 „Halten bis“ kurz nicht verfügbar: hält weiter", 20, _mit_lage(lambda s: s.st[HOLD] == "on" and _hin(s) == [60] and len(s.notes) == 1), soc=62, ziel=60,
+        user_events=H() + [(at(5), BIS, None, None), (at(5, 20), BIS, at(240), None)])
+
+    # ---- Schreiben verloren: „neuer Versuch“ steht nur da, wenn der Takt es wirklich nachholt ----
+    versuch, zu_hoch = ("Neuer Versuch alle 15 Minuten", "every 15 minutes"), ("zu hoch gehalten", "held too high")
+
+    def verloren(nochmal, oben, holt):
+        return _mit_lage(lambda s: len(fehler(s)) == 1 and hat(fehler(s)[0], versuch) != nochmal and hat(fehler(s)[0], zu_hoch) == oben and int(s.st[RES]) == holt)
+    for name, z0, z1, kw, e in (("um 1 Punkt gesenkt", 60, 59, {}, verloren(True, True, 60)), ("um 10 Punkte gesenkt", 60, 50, {}, verloren(False, True, 50)),
+                                ("unter die Dauerreserve gesenkt", 80, 70, {"reserve": 80}, verloren(False, True, 70))):
+        add(f"K31 Ziel {name}, Schreiben verloren: die Meldung stimmt", 40, e, soc=85, ziel=z0, web_tot=[(at(4, 50), at(10))],
+            user_events=H() + [(at(5), ZIEL, str(float(z1)), U)], **kw)
+    add("K31 nur halten, Ziel angehoben, Reserve danach nicht lesbar: „Ziel noch einmal ändern“", 14, _mit_lage(
+        lambda s: len(fehler(s)) == 1 and not hat(fehler(s)[0], versuch)), soc=70, ziel=60, eingaben=NUR_HALTEN, web_tot=[(at(4, 50), at(12))],
+        user_events=H() + [(at(5), ZIEL, "70.0", U), (at(5, 1), RES, "unavailable", None), (at(12), RES, "60", None)])
+
+
+def _b238_rand(add):
+    """Randfälle rund um den Ausfall: eingereihte Läufe, letzte Minute, zwei Dinge in derselben Sekunde."""
+    H = start_halten
+
+    def rand(name, minuten, check, **kw):
+        add("K40 " + name, minuten, _mit_lage(check), **kw)
+
+    def steht(reserve, halten="on", modus="Automatik", texte=None):
+        return lambda s: (s.st[RES], s.st[HOLD], s.st[MODUS]) == (str(reserve), halten, modus) and (texte is None or len(s.notes) == texte)
+    rand("Merker von Hand aus, dann neues Ziel: erst der Takt sagt etwas", 14, lambda s: s.st[HOLD] == "on" and s.sperre and len(s.notes) == 1, soc=62, ziel=60, eingaben=MB,
+         soc_weg=(at(4, 50), at(20)), user_events=H(240) + [(at(4), MARKER, "off", U), (at(5), ZIEL, "70.0", U)])
+    rand("Entladesperre: neues Ziel wartet in der Schlange, dann fehlt der Ladestand: lädt nach", 25, lambda s: len(_netz(s)) == 1 and not _unlesbar(s), soc=62, ziel=60,
+         eingaben=MB, soc_weg=(at(1, 10), at(3)), modbus_tot=[(at(0, 55), at(1, 30))], user_events=H(240) + [(at(1, 5), ZIEL, "70.0", U)])
+    rand("Entladesperre lässt sich nicht lösen, neues Ziel ohne Ladestand: löst sie", 20, lambda s: frei(s) and s.modbus[-1][1] < at(14), soc=62, ziel=60, eingaben=MB,
+         soc_weg=(at(13, 10), at(18)), modbus_tot=[(at(7, 50), at(13, 10))], user_events=H(240) + [(at(8), HOLD, "off", U), (at(13, 20), ZIEL, "70.0", U)])
+    rand("Merker von Hand an, Laden endet ohne Ladestand: sperrt sofort", 25, lambda s: schrieb(s, BLOCK)[0] < at(9), soc=50, ziel=80, soc_weg=(at(7, 50), at(9, 30)),
+         user_events=H(240) + [(at(7), MARKER, "on", U), (at(8), MODUS, "Automatik", U)])
+    rand("nur halten, neues Ziel über der Höchstreserve: keine Warnung", 14, lambda s: _hin(s)[:1] == [95] and not _unlesbar(s), soc=97.5, ziel=96, eingaben=NUR_HALTEN,
+         lehnt_ab=96, soc_weg=(at(4, 50), at(14)), user_events=H(240) + [(at(5), ZIEL, "100.0", U)])
+    rand("neues Ziel, beim Warten „Laden aus Netz“ und zurück: eine Warnung", 14, lambda s: steht(60)(s) and len(_unlesbar(s)) == 1, soc=62, ziel=60, soc_weg=(at(4, 50), at(14)),
+         user_events=H(240) + [(at(5), ZIEL, "70.0", U), (at(5, 50), MODUS, "Laden aus Netz", U), (at(6, 40), MODUS, "Automatik", U)])
+    rand("Laden endet beim Warten, die Reserve steht schon da: meldet, dass es hält", 14, steht(50, texte=1), soc=50, ziel=80, modus="Laden aus Netz", reserve=50,
+         soc_weg=(at(0, 50), at(1, 40)), user_events=H(240) + [(at(1, 39), MODUS, "Automatik", U)])
+    rand("aus und wieder ein, „Laden aus Netz“ endet in der Schlange: lädt trotzdem", 40, lambda s: s.st[HOLD] == "on" and s.st[MODUS] == "Laden aus Netz" and s.soc > 50, soc=40, ziel=60, web_dauer=40,
+         user_events=H(240) + [(at(4), HOLD, "off", U), (at(4, 3), HOLD, "on", U), (at(4, 6), MODUS, "Laden aus Netz", U), (at(4, 10), MODUS, "Automatik", U)])
+    rand("Entladesperre: Ladestand kommt genau in der letzten Minute zurück", 14, frei, soc=62, ziel=60, eingaben=MB, soc_weg=(at(7, 50), at(9)),
+         user_events=H(10) + [(at(8), ZIEL, "70.0", U)])
+    rand("beim Warten zugleich ausgeschaltet und „Entladen“: keine Meldung", 14, steht(5, "off", "Entladen", 0), soc=40, ziel=60, soc_weg=(at(0, 50), at(6)),
+         user_events=H(240) + [(at(1, 20), HOLD, "off", U), (at(1, 20), MODUS, "Entladen", U)])
+    rand("„vorher“ im Takt nicht lesbar: hält weiter", 25, steht(60, texte=1), soc=62, ziel=60,
+         user_events=H(240) + [(at(14, 50), VORHER, "unavailable", None), (at(15, 20), VORHER, "5.0", None)])
+    rand("im Takt eingeschaltet, gleich danach „Halten bis“ auf jetzt: endet, nicht „unterbrochen“", 25, lambda s: steht(5, "off", texte=1)(s) and not hat(s.notes[0][2], ABBR),
+         soc=62, ziel=60, soc_weg=(at(14, 20), at(22)), user_events=H(240, at(15)) + [(at(15, 30), BIS, at(15, 30), U)])
+    rand("Entladesperre: aus, ein und „Entladen“ in derselben Sekunde", 14, lambda s: s.st[HOLD] == "off" and s.st[MODUS] == "Entladen" and s.st[MARKER] == "off", soc=62, ziel=60,
+         eingaben=MB, user_events=H(240) + [(at(8), HOLD, "off", U), (at(8), HOLD, "on", U), (at(8), MODUS, "Entladen", U)])
+
+
+def _b251(add):
+    """Home Assistant stürzt ab (1.x 1.79.0): Gesichert ist nur, was der Ablauf selbst sichern ließ."""
+    def aus(s):
+        return (s.st[HOLD] == "off" and float(s.st[VORHER]) == 0 and s.st[MARKER] == "off" and s.st[RES] == "5" and not s.sperre and s.st[STM] == "auto")
+    for name, ein in (("Reserve", None), ("Entladesperre", MB)):
+        grund = {"soc": 80, "ziel": 50, "eingaben": ein}
+        for wann, minute in (("gleich nach dem Beginn", 3), ("nach 10 min", 11)):
+            ab = [(at(minute), at(minute + 2))]
+            add(f"P1 Absturz {wann}: hält weiter ({name})", 30, _mit_lage(lambda s: s.st[HOLD] == "on" and (s.st[RES] == "50" or s.sperre)), **grund, absturz=ab,
+                user_events=start_halten())
+            add(f"P1 Absturz {wann}: stellt zur Endzeit zurück ({name})", 60, _mit_lage(lambda s: aus(s) and len(s.gesichert) == 2), **grund, absturz=ab,
+                user_events=start_halten())
+        add(f"P2 Absturz nach dem Ausschalten von Hand: bleibt aus ({name})", 60, _mit_lage(lambda s: aus(s) and len(s.gesichert) == 3), **grund,
+            absturz=[(at(24), at(26))], user_events=start_halten(120) + [(at(20), HOLD, "off", U)])
+        add(f"P3 Absturz gleich nach dem Ausschalten, noch nicht zurückgestellt: bleibt aus ({name})", 60, _mit_lage(aus), **grund, web_dauer=40,
+            absturz=[(at(20, 3) if ein else at(20, 20), at(22))], user_events=start_halten(600) + [(at(20), HOLD, "off", U)])
+        add(f"P4 beim Laden ausgeschaltet: kein halber Stand gesichert ({name})", 30, _mit_lage(
+            lambda s: aus(s) and s.st[MODUS] == "Automatik" and not s.halb and len(s.gesichert) > 1 and at(8) <= s.gesichert[-2] <= at(8, 2)), soc=20, ziel=50, eingaben=ein,
+            user_events=start_halten(120) + [(at(8), HOLD, "off", U)])
+        add(f"P5 erst laden: davor kein halber Stand gesichert ({name})", 5, _mit_lage(lambda s: s.st[MODUS] == "Laden aus Netz" and not s.gesichert), soc=20, ziel=50,
+            eingaben=ein, user_events=start_halten(120))
+        add(f"P5 lädt schon aus dem Netz: gleich gesichert ({name})", 5, _mit_lage(lambda s: s.st[MODUS] == "Laden aus Netz" and len(s.gesichert) == 1), soc=20, ziel=50,
+            modus="Laden aus Netz", eingaben=ein, user_events=start_halten(120))
+        add(f"P6 ohne Absturz: zweimal gesichert, nie im Takt ({name})", 170, _mit_lage(lambda s: aus(s) and len(s.gesichert) == 2), **grund, user_events=start_halten(150))
+    add("P7 Zeit im Neustart abgelaufen, Reserve erst 10 s später da: gleich zurück", 24, _mit_lage(aus), soc=80, ziel=50, ha_aus=[(at(16), at(20))],
+        web_tot=[(at(16), at(20, 10))], user_events=start_halten(18) + [(at(16), RES, "unavailable", None), (at(20, 10), RES, "50", None)])
+
+
+# ---- Zufällige Abfolgen: Ausfälle des Ladestands, Umschalten, Neustarts und Abstürze durcheinander ----
+
+ZUFALL = (*range(60), 151)
+ENG = (*range(40), 84, 97, 107, 162, 197, 241, 262, 447, 535)
+# Nicht dabei sind Folgen, in denen der Blueprint sein eigenes Ausschalten für ein fremdes hält, weil schon ein Lauf wartet (z. B. 330, 464)
+
+
+def zufall(i):
+    """Ein Ablauf aus der Kennzahl ``i``: (Minuten, Welt)."""
+    z = random.Random(7000 + i)
+    ein = z.choice([None, None, {"backup_entities": [BACKUP]}, NUR_HALTEN, MB, MB, dict(MB, grid_charge=False)])
+    minuten = z.choice([25, 35, 45])
+    def t(a=0, b=None):
+        return at(0, z.randrange(int(a * 60) + 1, int((b or minuten - 3) * 60)))
+    beginn = at(1, z.randrange(0, 60))
+    kw = {"soc": z.choice([30, 47, 50, 58, 62, 80, 96]), "ziel": z.choice([40, 50, 60, 70, 95, 100]), "eingaben": ein,
+          "modus": z.choice(["Automatik"] * 3 + ["Laden aus Netz", "Entladen"])}
+    ereig = start_halten(z.choice([7, 15, 20, 30, 240]), beginn)
+    wer = [U, U, (None, "zeitplan"), None]
+    for _ in range(z.randrange(1, 5)):
+        art, wann = z.random(), t(1.2) if z.random() < 0.6 else at(1) + timedelta(seconds=z.randrange(20, 300))
+        if art < 0.25:
+            ereig.append((wann, ZIEL, str(float(z.choice([40, 50, 59, 60, 61, 70, 90, 100]))), z.choice(wer)))
+        elif art < 0.45:
+            ereig.append((wann, MODUS, z.choice(["Automatik", "Automatik", "Laden aus Netz", "Entladen"]), z.choice(wer)))
+        elif art < 0.65:
+            ereig.append((wann, HOLD, "off", U))
+            if z.random() < 0.5:
+                ereig += start_halten(z.choice([20, 40, 240]), wann + timedelta(seconds=z.choice([5, 40, 200])))
+        elif art < 0.78:
+            ereig.append((wann, BIS, wann + timedelta(seconds=z.choice([0, 60, 400, 3000])), z.choice(wer)))
+        elif art < 0.88:
+            ereig.append((wann, RES, z.choice(["5", "20", "60", "90"]), U))
+        elif ein and BACKUP in ein.get("backup_entities", ()):
+            ereig += [(wann, BACKUP, "on", None), (wann + timedelta(seconds=z.choice([30, 400])), BACKUP, "off", None)]
+    kw["user_events"] = sorted(ereig, key=lambda x: x[0])
+    weg = []
+    for start in [beginn - timedelta(seconds=z.randrange(1, 40))] * (z.random() < 0.6) + [x[0] - timedelta(seconds=5) for x in ereig[2:] if z.random() < 0.4]:
+        weg.append((start, start + timedelta(seconds=z.choice([20, 40, 100, 175, 240, 700]))))
+    if weg:
+        kw["soc_weg"] = sorted(weg)
+    if z.random() < 0.35:
+        kw["web_dauer"] = z.choice([5, 40, 130])
+    if z.random() < 0.2:
+        a = t(1)
+        kw["web_tot"] = [(a, a + timedelta(minutes=z.choice([2, 5, 12])))]
+    x = z.random()
+    if x < 0.45:
+        a = t(1.2, 12)
+        kw["auto_aus" if x < 0.15 else "ha_aus" if x < 0.3 else "absturz"] = [(a, a + timedelta(seconds=z.choice([5, 40, 90, 400])))]
+    return minuten, kw
+
+
+def zufall_eng(i):
+    """Wie ``zufall``, aber eng um einen Ausfall des Ladestands: beim Einschalten, am Ende des Ladens oder beim neuen Ziel. (Minuten, Welt)"""
+    z = random.Random(90000 + i)
+    ein = z.choice([None, None, NUR_HALTEN, NUR_HALTEN, MB, MB, dict(MB, grid_charge=False), AUSFALL])
+    lage, soc, ziel = z.choice(["start", "start", "geladen", "ziel", "ziel"]), z.choice([47, 58.7, 62, 80, 97]), z.choice([40, 50, 58, 60, 70, 96, 100])
+    kw = {"soc": soc, "ziel": ziel, "eingaben": ein, "modus": z.choice(["Automatik", "Automatik", "Laden aus Netz", "Entladen"]) if lage == "start" else "Automatik"}
+    for name, werte in (("vorher", (0, 0, 0, 10)), ("ladesperre", ("off", "off", "on")), ("merker", ("off", "off", "off", "on")), ("reserve", (5, 5, 20, 60))):
+        kw[name] = z.choice(werte)
+    dann = at(1) if lage == "start" else at(z.choice([4, 6, 8]))  # da passiert es; der Ladestand ist dann schon weg
+    ende = z.choice([6, 7, 9, 12, 60, 240])
+    ereig = start_einmal(ende) if ein is AUSFALL and z.random() < 0.7 else start_halten(ende)
+    if ein is AUSFALL:
+        kw["werte"] = ""
+    if lage == "geladen":
+        ereig += [(dann - timedelta(seconds=z.choice([30, 90])), MODUS, "Laden aus Netz", U), (dann, MODUS, z.choice(["Automatik", "Automatik", "Entladen"]), z.choice([U, None]))]
+    elif lage == "ziel":
+        ereig.append((dann, ZIEL, str(float(z.choice([40, 50, 57, 61, 70, 90, 97, 100]))), U))
+    weg = dann - timedelta(seconds=z.choice([1, 5, 30]))
+    zurueck = weg + timedelta(seconds=z.choice([20, 60, 100, 170, 185, 300, 900]))
+    kw["soc_weg"] = [(weg, zurueck)]
+    for _ in range(z.choice([0, 1, 1, 2, 3])):
+        wann, art = dann + timedelta(seconds=z.choice([0, 1, 10, 50, 100, 178, 181, 200, 260])), z.random()
+        wer = z.choice([U, (None, "zeitplan"), None])
+        if art < 0.3:
+            ereig.append((wann, ZIEL, str(float(z.choice([40, 50, 57, 61, 70, 90, 97, 100]))), wer))
+        elif art < 0.55:
+            ereig.append((wann, MODUS, z.choice(["Automatik", "Automatik", "Laden aus Netz", "Entladen"]), wer))
+        elif art < 0.7:
+            ereig.append((wann, HOLD, "off", U))
+            if z.random() < 0.6:
+                ereig += start_halten(z.choice([9, 60]), wann + timedelta(seconds=z.choice([3, 30])))
+        elif art < 0.85:
+            ereig.append((wann, BIS, wann + timedelta(seconds=z.choice([0, 59, 90, 200, 3000, 5 * 86400])), wer))
+        elif ein and BACKUP in ein.get("backup_entities", ()):
+            ereig += [(wann, BACKUP, "on", None), (wann + timedelta(seconds=z.choice([30, 400])), BACKUP, "off", None)]
+        elif z.random() < 0.5:
+            ereig.append((wann, MARKER, z.choice(["off", "on"]), U))
+        else:
+            kw[z.choice(["auto_aus", "ha_aus"])] = [(wann, wann + timedelta(seconds=z.choice([5, 60, 200])))]
+    kw["user_events"] = sorted(ereig, key=lambda x: x[0])
+    if z.random() < 0.15:
+        kw["web_dauer"] = z.choice([5, 40])
+    if z.random() < 0.1:
+        kw["web_tot"] = [(dann, dann + timedelta(minutes=z.choice([2, 8])))]
+    if z.random() < 0.15:
+        kw["lehnt_ab"] = 96
+    return z.choice([18, 24, 35]), kw
+
+
 # ---- Ablauf, Einfrieren, Vergleich ----
 
 def _kodieren(x):
@@ -1714,11 +2059,20 @@ def golden(de, en):
     print(f"\n{len(out['szenarien'])} Szenarien eingefroren, Erwartungen von 1.x mit dem Blueprint verfehlt: {fehlt}")
 
 
+MONATE = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _datum_en(x):
+    """Der englische Blueprint von 1.79.0 schreibt „Halten bis“ über die Notstromreserve im deutschen Format („02.12. 16:15“). Fehler dort,
+    an 1.x gemeldet; der Kern bleibt bei „02 Dec 16:15“. Nur Meldungen, nur im Englischen."""
+    return re.sub(r"(?<=until )(\d\d)\.(\d\d)\. (?=\d\d:\d\d)", lambda m: f"{m[1]} {MONATE[int(m[2]) - 1]} ", x) if isinstance(x, str) else x
+
+
 def pruefen(laut=False):
     g = json.loads(GOLDEN.read_text(encoding="utf-8"))
     P = _dekodieren(g["proben"])
     liste = {sz["name"]: sz for sz in szenarien(P)}
-    ok = gesamt = erwartung = anders = abweichungen = 0
+    ok = gesamt = erwartung = anders = abweichungen = datum = 0
     for eintrag in g["szenarien"]:
         sz = liste.get(eintrag["name"])
         if sz is None or _def(sz) != {k: eintrag[k] for k in ("name", "minuten", "welt")}:
@@ -1733,6 +2087,10 @@ def pruefen(laut=False):
             erwartung += not e_ok
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
             soll = eintrag[sprache]
+            if sprache == "en":
+                roh = soll["spur"]
+                soll = dict(soll, spur=[[_datum_en(x) for x in z] if z[1] == "meldung" else z for z in roh])
+                datum += soll["spur"] != roh
             if sz["kern"]:  # bewusste Abweichung: eigene Erwartung, und die Spur muss sich unterscheiden
                 gesamt -= 1
                 anders += e_ok and ist != soll
@@ -1746,6 +2104,8 @@ def pruefen(laut=False):
                 if laut:
                     print(f"ok  {sz['name']} [{sprache}]: {msg}")
                 continue
+            if os.environ.get("FP_KURZ"):  # Fehlerprobe: Der erste Unterschied genügt
+                return False
             print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung von 1.x verfehlt: {msg}"))
             for k in ("zustaende", "soc", "spitze", "sperre", "raten"):
                 if ist[k] != soll[k]:
@@ -1763,7 +2123,8 @@ def pruefen(laut=False):
     print(f"{'ok ' if still else 'FEHLER'} ohne Merker: die vier Auslöser der Sperre starten keinen Lauf")
     print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch), Erwartungen von 1.x verfehlt: {erwartung}, "
           f"bewusste Abweichungen belegt: {anders}/{abweichungen}")
-    return ok == gesamt and still and anders == abweichungen
+    print(f"deutsches Datum im englischen Blueprint: {datum} Spuren" if datum else "FEHLER kein deutsches Datum mehr im Blueprint: ``_datum_en`` entfernen")
+    return ok == gesamt and still and anders == abweichungen and datum > 0
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ LH = (None, "lh")
 class Welt(B.Welt):
     def anfang(self):
         k = self.kw
-        self.pv = float(k.get("pv", 0))
+        self.pv, self.pvl = float(k.get("pv", 0)), 0.0
         for e, v in {ZMAX: k.get("zelle", 3.30), SOC: k.get("soc", 60), ZNR: k.get("nr", 40), ZJM: k.get("zellen", 32),
                      STUFE: k.get("stufe", "Aktiv"), START: "3.45", FREI: "3.37", MINP: "1800.0",
                      GRENZE: str(float(k.get("grenze", 0))), EINGRIFF: k.get("eingriff", "off"), MODUS: k.get("modus", "Automatik"),
@@ -66,7 +66,8 @@ class Welt(B.Welt):
     def _leistung(self):
         laden = self.pv
         if self.st[STM] == PVLIM:
-            laden = min(laden, B._flt(self.st[PVL], 0))
+            self.pvl = B._flt(self.st[PVL], self.pvl)  # nicht lesbar: der Wechselrichter begrenzt weiter wie zuletzt
+            laden = min(laden, self.pvl)
         neu = str(float(-round(laden)) / {"kW": 1000, "MW": 1000000}.get(self.kw.get("einheit"), 1))
         if any(a <= self.now < b for a, b in self.leistung_weg):
             neu = "unavailable"
@@ -368,8 +369,8 @@ def szenarien():
         return bool(logs(s, "gelöst (lädt seit 10 Minuten nicht)") or logs(s, "released (not charging for 10 minutes)"))
 
     def zelle_weg(s):
-        return bool(logs(s, "gelöst (höchste Zellspannung fehlt seit 10 Minuten) · Ladestand 60 %")
-                    or logs(s, "released (highest cell voltage missing for 10 minutes) · state of charge 60 %"))
+        return bool(logs(s, "gelöst (höchste Zellspannung fehlt seit 15 Minuten) · Ladestand 60 %")
+                    or logs(s, "released (highest cell voltage missing for 15 minutes) · state of charge 60 %"))
 
     def c44(s):
         g = geloest(s)
@@ -401,8 +402,12 @@ def szenarien():
 
     def c49(s):
         g = geloest(s)
-        return (len(g) == 1 and 720 <= g[0] < 730 and zelle_weg(s) and s.st[STM] == "auto"), f"gelöst {g}, Logbuch {s.logbuch[-1:]}"
-    add("49 Zellspannung 10 Minuten weg: lösen, ohne Zelle im Text", 13, c49, **HEISS,
+        return (len(g) == 1 and 1020 <= g[0] < 1030 and zelle_weg(s) and s.st[STM] == "auto"), f"gelöst {g}, Logbuch {s.logbuch[-1:]}"
+    add("48b Zellspannung 14 Minuten weg (eine gescheiterte Abfrage alle 10 Minuten): nicht lösen, danach weiter senken", 18, lambda s: (
+        not geloest(s) and grenzen(s) == [3200, 2600, 2100, 1800] and not [x for x in s.spur if 100 <= x[0] < 940],
+        f"Grenzen {grenzen(s)}, gelöst {geloest(s)}"), **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "unavailable", None), (940, ZMAX, "3.46", None)])
+    add("49 Zellspannung 15 Minuten weg: lösen, ohne Zelle im Text", 18, c49, **HEISS,
         ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, "unavailable", None)])
 
     def c50(s):
@@ -415,7 +420,7 @@ def szenarien():
     add("51 Zellspannung 4,2 V ohne laufende Bremse: nicht bremsen", 3, c51, **HEISS, zelle=4.2)
 
     def c52(s):
-        return (geloest(s) and geloest(s)[0] < 40 and bool(logs(s, "fehlt seit 10 Minuten") or logs(s, "missing for 10 minutes"))), f"gelöst {geloest(s)}"
+        return (geloest(s) and geloest(s)[0] < 40 and bool(logs(s, "fehlt seit 15 Minuten") or logs(s, "missing for 15 minutes"))), f"gelöst {geloest(s)}"
     add("52 den Sensor der höchsten Zelle gibt es nicht: gleich lösen", 2, c52, **HEISS, eingriff="on", grenze=2600, wr=PVLIM, pvl=2600,
         ohne=[ZMAX])
 
@@ -533,6 +538,38 @@ def szenarien():
             f"Logbuch {s.logbuch[-1:]}"
     add("73 Nur beobachten, die Lade-Grenze begrenzt: beim Lösen kein „zurück an die Lade-Grenze“", 3, c73, **dict(LG, stufe="Nur beobachten"),
         ereignisse=[(20, ZMAX, "3.46", None), (95, ZMAX, "3.30", None)])
+
+    # ---- 1.x 1.79.0 (B-251): nach einem Absturz ab der wirklichen Grenze weiter; Beginn und Ende gleich sichern ----
+    def erste(*soll):
+        return lambda s: (grenzen(s)[:len(soll)] == list(soll) and len(grenzen(s)) >= len(soll), f"Grenzen {grenzen(s)}")
+    NACH = dict(HEISS, eingriff="on", grenze=3200, wr=PVLIM, zelle=3.46)
+    add("74 gemerkt 3200 W, der Wechselrichter steht auf 2600 W: weiter mit 2100 W", 2, erste(2100), **NACH, pvl=2600)
+    add("75 … steht schon auf der Mindestleistung: nichts zu senken", 2, lambda s: (not grenzen(s), f"Grenzen {grenzen(s)}"), **NACH, pvl=1800)
+    add("76 … die Begrenzung ist nicht lesbar: weiter mit dem gemerkten Wert", 2, lambda s: (
+        "2600.0" in [str(float(x[4]["value"])) for x in s.spur if x[2] == "input_number.set_value"], f"{s.spur}"), **NACH, pvl=3200,
+        ereignisse=[(5, PVL, "unavailable", None)])
+    add("77 … steht höher als gemerkt: 2600 W", 2, erste(2600), **NACH, pvl=4000)
+    add("77b … der Wechselrichter steht von außen auf „auto“: seine Begrenzung zählt nicht, 2600 W", 2, erste(2600), **dict(NACH, wr="auto"), pvl=1900)
+    add("77c Zelle und Laden fehlen beide schon lange: Grund ist das Laden", 18, lambda s: (len(geloest(s)) == 1 and ruht(s), f"{s.logbuch}"),
+        stufe="Aktiv", pv=0, eingriff="on", grenze=3200, wr="unavailable", zelle="unavailable", ereignisse=[(1000, STM, PVLIM, U)])
+    add("78 „Nur beobachten“, die Lade-Grenze begrenzt auf 2400 W: gerechnet wird mit dem gemerkten Wert", 2, lambda s: (
+        not grenzen(s) and bool(logs(s, "auf 2.6 kW") or logs(s, "to 2.6 kW")), f"{s.st[GRENZE]} {s.logbuch}"),
+        **dict(NACH, stufe="Nur beobachten", eingriff="off"), pvl=2400)
+
+    def c_sichern(*soll):
+        """An diesen Stellen wird gesichert: was davor steht."""
+        def c(s):
+            d = [(x[2], x[3]) for x in s.spur if x[1] == "dienst"]
+            n = [(d[i - 1], d[i + 1][0] if i + 1 < len(d) else None) for i, x in enumerate(d) if x[0] == B.SICHERN]
+            return n == list(soll), f"{n}"
+        return c
+    AN, ENDE = (("input_boolean.turn_on", EINGRIFF), "number.set_value"), (("input_number.set_value", GRENZE), None)
+    add("79 Beginn und Ende sichern, dazwischen nicht", 6, c_sichern(AN, ENDE), **HEISS, ereignisse=[(20, ZMAX, "3.46", None), (250, ZMAX, "3.36", None)])
+    add("80 … auch, wenn der Steuermodus schon steht", 2, c_sichern(AN), **LG, ereignisse=[(20, ZMAX, "3.46", None)])
+    add("81 Wechselrichter von außen umgestellt: sichert", 3, c_sichern(AN, ENDE), **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (95, ZMAX, "3.40", None), (100, STM, "block_discharging", U)])
+    add("82 „Nur beobachten“: sichert nicht", 5, c_sichern(), stufe="Nur beobachten", pv=4000,
+        ereignisse=[(20, ZMAX, "3.47", None), (200, ZMAX, "3.30", None)])
     return R
 
 

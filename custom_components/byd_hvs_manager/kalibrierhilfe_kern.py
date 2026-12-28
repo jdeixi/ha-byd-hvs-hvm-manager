@@ -1,7 +1,7 @@
 """Kalibrierhilfe (SOC-Feinkalibrierung des BMS begünstigen) ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Im Zeitfenster (02:00–10:00) und unter dem Start-Ladestand (30 %) begrenzt sie das Entladen auf Strom × Türme ×
@@ -10,7 +10,11 @@ mindestens 2 Stunden und tiefster Zelle unter „Durchgang fertig unter“ (3,14
 – ist der Durchgang vollständig: Sie löst, merkt sich die Zeit und hilft frühestens nach der Pause (3 Tage) wieder.
 Gelöst wird auch am Ende des Fensters, beim Laden, bei Stufe ≠ „Aktiv“, Akku-Modus ≠ „Automatik“, solange die
 Lade-Bremse eingreift, während Laden & Halten (nach 5 Minuten) und wenn der Akku vorher still steht. Die tiefste Zelle
-zählt nur zwischen 2,5 und 4,0 V, und eine fehlende Akku-Leistung ist kein „entlädt nicht mehr“ (1.x B-191).
+zählt nur zwischen 2,5 und 4,0 V, und eine fehlende Akku-Leistung ist kein „entlädt nicht mehr“ (1.x B-191); erst nach 15 Minuten
+ohne sie wird gelöst (B-238).
+
+**Nach einem Absturz** (B-251): Der Merker steht vor der Leistung und ist gleich gesichert. Kam die Leistung nicht an, entlädt der Akku
+unbegrenzt – in den ersten 10 Minuten schreibt die Kalibrierhilfe sie noch einmal, und als vollständig zählt so ein Durchgang nie.
 
 **Zwei Stufen:** Die Stufe der Kalibrierhilfe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -29,6 +33,8 @@ import re
 from typing import Any
 
 from .ablauf import (
+    KURZ_S,
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -72,7 +78,9 @@ TEXTE = {
         "g_modus": "anderer Akku-Modus",
         "g_bremse": "Lade-Bremse greift ein",
         "g_steht": "Akku steht nach weniger als 2 h",
-        "g_leistung": "Akku-Leistung fehlt seit 10 Minuten",
+        "g_leistung": "Akku-Leistung fehlt seit 15 Minuten",
+        "g_hoch": "Entladen war nicht begrenzt",
+        "nochmal": "Entladen war noch nicht begrenzt – stellt noch einmal auf {w} W",
         "g_wr": "Wechselrichter anderweitig umgestellt ({wr})",
         "geloest": "gelöst ({grund}) · Ladestand {soc} % · tiefste Zelle {umin} V",
         "titel": "Akku: Kalibrierhilfe-Durchgang vollständig",
@@ -97,7 +105,9 @@ TEXTE = {
         "g_modus": "other battery mode",
         "g_bremse": "charge brake is intervening",
         "g_steht": "battery at rest after less than 2 h",
-        "g_leistung": "battery power missing for 10 minutes",
+        "g_leistung": "battery power missing for 15 minutes",
+        "g_hoch": "discharging was not limited",
+        "nochmal": "discharging was not limited yet – setting it to {w} W again",
         "g_wr": "inverter changed by something else ({wr})",
         "geloest": "released ({grund}) · state of charge {soc} % · lowest cell {umin} V",
         "titel": "Battery: calibration aid run complete",
@@ -248,7 +258,8 @@ class Kalibrierhilfe:
         laden = p < -100
         halten = bool(r.halten) and self._st(w, r.halten) == "on"
         halten_s = self._seit(w, r.halten)
-        steht = p < 50 and w.geaendert(r.leistung) is not None and self._seit(w, r.leistung) >= 600
+        # fehlt die Leistung ganz, erst nach 15 Minuten: Eine gescheiterte Abfrage von byd_hvs dauert ab Werk etwas über 10 (B-238)
+        steht = p < 50 and w.geaendert(r.leistung) is not None and self._seit(w, r.leistung) >= (600 if p_da else KURZ_S)
         im_fenster = _im_fenster(s.start, s.ende, j.strftime("%H:%M:%S"))
         letzte = 0 if UNBEKANNT.search(self._st(w, r.zuletzt)) else zahl(w.attribut(r.zuletzt, "timestamp"), 0)
         faellig = letzte == 0 or (j.timestamp() - letzte) >= zahl(s.tage, 3) * 86400
@@ -259,7 +270,13 @@ class Kalibrierhilfe:
         # unmögliche Werte (Aussetzer, Messfehler) sind weder „unter dem Stoppwert“ noch hoch genug zum Begrenzen (1.x B-191)
         umin_ok = ist_zahl(self._st(w, r.zelle_min)) and 2.5 < umin < 4.0
         durch_fenster = umin_ok and umin < stopp
-        fertig = eingriff and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))
+        # Der Merker steht vor der Leistung (B-251). Kam sie nicht an, entlädt der Akku unbegrenzt: noch einmal schreiben, nie als vollständig
+        # zählen. Mit Abstand über dem, was einstellbar ist (1,9 A je Turm) – nicht über limit_w, das ändert sich mit der Einstellung. Fehlt
+        # die Zahl der Türme, zählen vier; ohne glaubhafte Akku-Spannung gilt nichts als zu hoch.
+        grenze_ist = self._st(w, r.entladegrenze)
+        viele = towers if 1 <= ganz(self._st(w, r.tuerme), 0) <= 4 else 4
+        zu_hoch = eingriff and wr == e.opt_grenze and ist_zahl(grenze_ist) and ubat > 100 and zahl(grenze_ist, 0) > viele * 1.9 * ubat * 1.5 + 200
+        fertig = eingriff and not zu_hoch and merker_s >= 7200 and not halten and (durch_fenster or (p < 50 and p_da and halten_s >= 300))
 
         # ---------- 1) lösen ----------
         if eingriff and wr_da and (fertig or not faellig or stufe != AKTIV or not im_fenster or laden or durch_fenster
@@ -277,6 +294,8 @@ class Kalibrierhilfe:
                 grund = t["g_laedt"]
             elif halten:
                 grund = t["g_halten"]
+            elif zu_hoch and (durch_fenster or steht):
+                grund = t["g_hoch"]
             elif durch_fenster:
                 grund = t["g_zelle"].format(u=s.stopp)
             elif not automatik:
@@ -287,6 +306,10 @@ class Kalibrierhilfe:
                 grund = t["g_steht"] if p_da else t["g_leistung"]
             else:
                 grund = t["g_wr"].format(wr=wr)
+            if fertig:  # das Datum zuerst: Scheitert danach das Umstellen, löst der nächste Takt wegen der Pause
+                jetzt = w.jetzt()
+                ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)
+                yield Aufruf("input_datetime.set_datetime", r.zuletzt, {"timestamp": ts}, weiter=True)
             if wr == e.opt_grenze:
                 yield Aufruf("number.set_value", r.entladegrenze, {"value": hoechstens_max(w, r.entladegrenze, e.freigabe)},
                              weiter=True)
@@ -296,15 +319,19 @@ class Kalibrierhilfe:
                 if e.skript:
                     yield Aufruf(e.skript)
             yield Aufruf("input_boolean.turn_off", r.eingriff)
+            yield SICHERN  # auch das Ende (B-251)
             yield Logbuch(t["log"], t["geloest"].format(grund=grund, soc=runden(soc), umin=_v3(umin)), r.stufe)
             if fertig:
-                jetzt = w.jetzt()
-                ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)
-                yield Aufruf("input_datetime.set_datetime", r.zuletzt, {"timestamp": ts})
                 text, log_text = (x["meldung"].format(h=round(merker_s / 3600, 1), w=limit_w, umin=_v3(umin),
                                                       wie=x["fenster"] if durch_fenster else x["reserve"])
                                   for x in (self.t, t))
                 yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
+            return
+
+        # ---------- 1b) die Leistung vom Beginn kam nicht an: noch einmal ----------
+        if zu_hoch and 30 <= merker_s < 600 and not halten:
+            yield Aufruf("number.set_value", r.entladegrenze, {"value": limit_w})
+            yield Logbuch(t["log"], t["nochmal"].format(w=limit_w), r.stufe)
             return
 
         # ---------- 2) begrenzen (Stufe Aktiv) ----------
@@ -312,9 +339,11 @@ class Kalibrierhilfe:
         if (not eingriff and stufe == AKTIV and im_fenster and faellig and automatik and not bremse and unter
                 and wr == e.opt_auto and pause_ok and not halten and halten_s >= 300 and p >= 50):
             yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_grenze})
+            # gleich merken und sichern, vor der Leistung (B-251): Sonst löste die Begrenzung nach einem Absturz niemand mehr
+            yield Aufruf("input_boolean.turn_on", r.eingriff)
+            yield SICHERN
             yield Pause(2)
             yield Aufruf("number.set_value", r.entladegrenze, {"value": limit_w})
-            yield Aufruf("input_boolean.turn_on", r.eingriff)
             yield Logbuch(t["log"], t["begrenzt"].format(w=limit_w, i=s.strom, bis=str(s.ende)[:5], soc=runden(soc),
                                                          umin=_v3(umin)), r.stufe)
             return

@@ -39,7 +39,9 @@ Zusatz für 1.79.0 (B-214, B-216, B-217, wie in der ``Sim``): ``auto_aus`` – Z
 Eigenverbrauch über Stunden). ``spaet``: ``(Zeit, Option)``, ein hängen gebliebener Befehl der Akku-Steuerung kommt erst jetzt an.
 ``soc_versatz``: Der Sensor zeigt so viele Punkte mehr als der Wechselrichter, und der lädt unter seiner Reserve aus dem Netz nach.
 ``soc_weg``: ``(von, bis)``, der Ladestand ist nicht lesbar. Notstromreserve und Ziel dürfen als Ereignis „unavailable“ werden (der
-Wechselrichter behält dann, was er hatte), „Halten bis“ mit ``None``. Anders als in der ``Sim`` steht bei ``web_dauer`` auch das
+Wechselrichter behält dann, was er hatte), „Halten bis“ mit ``None``. ``soc_weg`` darf auch eine Liste solcher Zeiten sein. ``absturz``: wie
+``ha_aus``, aber danach stehen in den Helfern die zuletzt gesicherten Werte (B-251) – vom Anfang oder vom letzten
+``homeassistant.save_persistent_states``; die Sicherung von Home Assistant alle 15 min fehlt (der ungünstigste Fall). Anders als in der ``Sim`` steht bei ``web_dauer`` auch das
 Schreiben selbst (``web``, Störung) erst dann in der Welt, wenn es wirkt.
 """
 from __future__ import annotations
@@ -95,7 +97,7 @@ class Welt:
                  standard_meldung=False, eingaben=None, werte=None, web_tot=(), neustart=(), modbus_verloren=(), rueckfall=None,
                  bremse=(), ohne=(), optionen=None, ladesperre="off", vorher=0.0, merker="off", ha_aus=(), anzeige=None, direkt=False, web_dauer=0,
                  einheit=None, flackert=None, direkt_dauer=1, steuerung_verloren=(), meldung_dauer=0, auto_aus=(), stand=(), spaet=(),
-                 soc_versatz=0, soc_weg=None):
+                 soc_versatz=0, soc_weg=None, absturz=()):
         self.now, self.soc = T0, soc
         self.ids = 0
         self.einheit, self.flackert, self.direkt_dauer, self.meldung_dauer = einheit, flackert, direkt_dauer, meldung_dauer
@@ -103,7 +105,9 @@ class Welt:
         self.web_dauer, self.web_offen = web_dauer, []
         self.auto_aus = [(_zeit(a), _zeit(b)) for a, b in auto_aus]
         self.stand, self.spaet = [(_zeit(t), v) for t, v in stand], [(_zeit(t), o) for t, o in spaet]
-        self.soc_versatz, self.soc_weg = soc_versatz, tuple(_zeit(x) for x in soc_weg) if soc_weg else None
+        weg = [] if not soc_weg else soc_weg if isinstance(soc_weg[0], (list, tuple)) else [soc_weg]
+        self.soc_versatz, self.soc_weg = soc_versatz, [(_zeit(a), _zeit(b)) for a, b in weg]
+        self.absturz, self.platte, self.gesichert, self.halb = [(_zeit(a), _zeit(b)) for a, b in absturz], None, [], 0
         self.res = float(reserve)  # Notstromreserve im Wechselrichter
         self.web_tot = [(_zeit(a), _zeit(b)) for a, b in web_tot]
         self.neustart = [_zeit(t) for t in neustart]
@@ -115,7 +119,7 @@ class Welt:
         self.rueckfall = (_zeit(rueckfall[0]), rueckfall[1]) if rueckfall else None
         # (ein, aus[, skript]): skript = Sekunden nach dem Merker „aus“, bis ihr Rücksetz-Skript noch einmal „auto“ schreibt
         self.bremse = [(_zeit(x[0]), _zeit(x[1]), *x[2:]) for x in bremse]
-        self.ha_aus, self.anzeige = [(_zeit(a), _zeit(b)) for a, b in ha_aus], dict(anzeige or {})
+        self.ha_aus, self.anzeige = [(_zeit(a), _zeit(b)) for a, b in ha_aus] + self.absturz, dict(anzeige or {})
         self.direkt, self.direkt_seit = direkt, None
         self.neustart += [b for _, b in self.ha_aus]
         self.out = 100
@@ -165,7 +169,7 @@ class Welt:
         if self.soc_versatz and self.st[STM] == "auto" and self.soc < self.res:  # lädt unter seiner Reserve nach
             self.soc = min(self.res, self.soc + 2500 / 3600 / 128)
         self.st[SOC] = f"{min(100, self.soc + self.soc_versatz):.1f}"
-        if self.soc_weg and self.soc_weg[0] <= self.now < self.soc_weg[1]:
+        if any(a <= self.now < b for a, b in self.soc_weg):
             self.st[SOC] = "unavailable"
 
     def on_state(self, e, old, new, user, parent):
@@ -177,6 +181,15 @@ class Welt:
                     and self.st.get(MARKER) == "on"):
                 self.pending.append([self.now + timedelta(seconds=1), "steuermodus", SOLL[new]])
 
+    def sichern(self):  # Home Assistant schreibt den Stand aller Helfer auf die Platte
+        self.platte = {e: (v, dict(self.attrs.get(e, {}))) for e, v in self.st.items() if e.startswith("input_")}
+
+    def nach_absturz(self):  # der gesicherte Stand; „seit wann“ beginnt neu
+        for e, (v, attrs) in self.platte.items():
+            self.st[e], self.changed[e], self.ctx[e] = v, self.now, St(id=self.neue_id(), user_id=None, parent_id=None)
+            if attrs:
+                self.attrs[e] = attrs
+
     # ---- Dienste und Ausgaben (gemeinsam für beide Ausführer) ----
     def zeit(self):
         return int((self.now - T0).total_seconds())
@@ -187,6 +200,9 @@ class Welt:
         try:
             if a == "homeassistant.save_persistent_states":  # 1.x B-251: Helfer gleich sichern, ohne Ziel und Daten
                 assert not ent and not data, (a, ent, data)
+                self.sichern()
+                self.gesichert.append(self.now)
+                self.halb += self.st[HOLD] == "off" and self.st[MODUS] == "Laden aus Netz"
                 return
             self._dienst(a, ent, data, cid)
         except AssertionError:
@@ -330,6 +346,8 @@ class Welt:
 
     def step(self):
         prev = self.now
+        if self.platte is None:
+            self.sichern()
         self.now += timedelta(seconds=1)
         self.wechselrichter()
         for t, e, v, u in [x for x in self.user_events if x[0] == self.now]:
@@ -346,6 +364,8 @@ class Welt:
         if any(a <= self.now < b for a, b in self.ha_aus):
             self.queue, self.cur = [], None
             self.aus.ha_aus()
+            if any(self.now == b - timedelta(seconds=1) for _, b in self.absturz):
+                self.nach_absturz()
             return
         if any(a <= self.now < b for a, b in self.auto_aus):
             self.queue, self.cur = [], None

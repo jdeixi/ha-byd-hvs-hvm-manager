@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import timedelta
 import json
 from pathlib import Path
+import random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,7 +29,13 @@ STUFE, EINGRIFF = "input_select.akku_entlade_bremse", "input_boolean.akku_entlad
 MERKER, WERTE = "input_text.akku_entlade_bremse_merker", "input_text.akku_entlade_bremse_werte"
 MODUS, HALTEN, KALIB = "input_select.akku_modus", "input_boolean.akku_laden_halten", "input_boolean.akku_kalibrierhilfe_eingriff"
 RES = "number.notstromreserve"
+VORHER = "input_number.akku_halten_reserve_vorher"  # Reserve, die sich Laden & Halten gemerkt hat (1.x B-239)
 LH = (None, "lh")
+
+
+def mk(v=5, g=12, vor=3600, **x):
+    """Merker, wie ihn die Bremse schreibt; ``vor``: Sekunden vor dem Beginn des Ablaufs."""
+    return json.dumps({"v": v, "g": g, **x, "t": int(B.T0.timestamp()) - vor})
 
 
 def tage_her(n):
@@ -42,7 +49,7 @@ class Welt(B.Welt):
         for e, v in {ZMIN: k.get("zelle", 3.05), SOC: k.get("soc", 12), ZNR: k.get("nr", 40), ZJM: k.get("zellen", 32),
                      STUFE: k.get("stufe", "Aktiv"), EINGRIFF: k.get("eingriff", "off"), MERKER: k.get("merker", ""),
                      WERTE: k.get("werte", ""), MODUS: k.get("modus", "Automatik"), HALTEN: k.get("halten", "off"),
-                     KALIB: k.get("kalib", "off"), RES: str(k.get("reserve", "5.0")), BACKUP: "off", NETZ: "on_grid",
+                     KALIB: k.get("kalib", "off"), VORHER: k.get("vorher", "0.0"), RES: str(k.get("reserve", "5.0")), BACKUP: "off", NETZ: "on_grid",
                      LEER: "0", POWER: "0"}.items():
             self.set(e, v, None, init=True)
         self.attrs[LEER] = {"zeit": k.get("leer", tage_her(3))}
@@ -51,12 +58,16 @@ class Welt(B.Welt):
         self.verloren = [(B.zeit(a), B.zeit(b)) for a, b in k.get("modbus_verloren", ())]
         self.haengt = [(B.zeit(a), B.zeit(b)) for a, b in k.get("haengt", ())]
         self._leistung()
+        for e, x in k.get("seit", {}).items():  # Sekunden seit der letzten Änderung (sonst 0)
+            self.changed[e] = B.T0 - timedelta(seconds=x)
+        for e in k.get("ohne", ()):
+            del self.st[e]
 
     def eingaben_vorgabe(self):
         return {"cell_min_entity": ZMIN, "power_entity": POWER, "soc_entity": SOC, "cell_min_no_entity": ZNR,
                 "cells_per_module_entity": ZJM, "last_empty_entity": LEER, "backup_entities": [BACKUP],
                 "grid_status_entities": [NETZ], "stage_entity": STUFE, "active_entity": EINGRIFF, "memo_entity": MERKER,
-                "values_entity": WERTE, "mode_entity": MODUS, "hold_entity": HALTEN, "cal_active_entity": KALIB,
+                "values_entity": WERTE, "mode_entity": MODUS, "hold_entity": HALTEN, "hold_before_entity": VORHER, "cal_active_entity": KALIB,
                 "reserve_entity": RES}
 
     def _leistung(self):
@@ -88,7 +99,7 @@ class Welt(B.Welt):
                 raise TimeoutError("Modbus: keine Antwort")
             if any(x <= self.now < y for x, y in self.haengt):
                 return
-            self.pending.append((self.now + timedelta(seconds=1), ent, str(float(data["value"]))))
+            self.pending.append((self.now + timedelta(seconds=self.kw.get("traege", 1)), ent, str(float(data["value"]))))
         elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
             self.set(ent, "on" if a.endswith("on") else "off", None, parent="eb")
         elif a == "input_text.set_value":
@@ -100,7 +111,7 @@ class Welt(B.Welt):
 
 def fabrik(e, sprache):
     r = EB.EntladeBremseRollen(zelle_min=ZMIN, leistung=POWER, soc=SOC, stufe=STUFE, eingriff=EINGRIFF, merker=MERKER, modus=MODUS,
-                               halten=HALTEN, kalib=KALIB, reserve=RES, zelle_nr=ZNR, zellen_je_modul=ZJM, leer=LEER, werte=WERTE,
+                               halten=HALTEN, kalib=KALIB, reserve=RES, zelle_nr=ZNR, zellen_je_modul=ZJM, leer=LEER, werte=WERTE, halten_vorher=VORHER,
                                backup=tuple(e.get("backup_entities", [BACKUP])), netzstatus=tuple(e.get("grid_status_entities", [NETZ])))
     return EB.EntladeBremse(r, EB.EntladeBremseEinstellungen(schwelle=e.get("stop_voltage", 3.0), max_soc=e.get("max_soc", 25),
                                                              ausnahme_tage=e.get("exception_days", 14), sprache=sprache))
@@ -133,7 +144,7 @@ def szenarien():
                 and bool(logs(s, "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 %",
                               "released (state of charge 15 % – above the reserve again) · backup reserve back to 5 %"))), \
             f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
-    add("1 bremsen, Ladestand steigt, lösen", 12, c1,
+    add("1 bremsen, Ladestand steigt, lösen", 21, c1,
         ereignisse=TIEF + [(300, SOC, "15", None), (300, ZMIN, "3.10", None)], last_ab=[(300, -500)])
 
     def c2(s):
@@ -159,7 +170,7 @@ def szenarien():
         return (reserven(s) == [12, 5] and merker(s) == "" and bool(logs(s, "Reserve bleibt bei Laden & Halten", "reserve stays with charge & hold"))
                 and bool(logs(s, "aufgeräumt · Notstromreserve wieder 5 %", "cleaned up · backup reserve back to 5 %"))), \
             f"Reserven {reserven(s)}, Merker {merker(s)!r}, Logbuch {s.logbuch}"
-    add("6 Laden & Halten übernimmt, danach aufräumen", 10, c6,
+    add("6 Laden & Halten übernimmt, danach aufräumen", 21, c6,
         ereignisse=TIEF + [(200, HALTEN, "on", U), (450, ZMIN, "3.10", None), (500, HALTEN, "off", U)])
 
     def c7(s):
@@ -193,14 +204,14 @@ def szenarien():
 
     def c14(s):
         return (not s.fehlversuche and bool(logs(s, "ließ sich nicht auf 12 % setzen", "could not be set to 12 %"))
-                and merker(s) == ""), f"Logbuch {s.logbuch}"
-    add("14 Schreiben geht still verloren", 4, c14, haengt=[(70, 200)], ereignisse=TIEF)
+                and '"v": 5, "g": 12' in merker(s)), f"Logbuch {s.logbuch}"
+    add("14 Schreiben geht still verloren: der Merker bleibt", 4, c14, haengt=[(70, 200)], ereignisse=TIEF)
 
     def c15(s):
         g = [m for m in logs(s, "gelöst", "released")]
         return (reserven(s) == [12] and merker(s) == "" and len(g) == 1 and "wieder 5 %" not in g[0] and "back to 5 %" not in g[0]), \
             f"Reserven {reserven(s)}, Merker {merker(s)!r}, Logbuch {s.logbuch}"
-    add("15 Reserve von außen geändert: nicht zurückstellen, Merker später leeren", 12, c15,
+    add("15 Reserve von außen geändert: nicht zurückstellen, Merker später leeren", 21, c15,
         ereignisse=TIEF + [(200, RES, "8.0", U), (300, SOC, "15", None), (300, ZMIN, "3.10", None), (450, RES, "5.0", U)],
         last_ab=[(300, -500)])
 
@@ -212,7 +223,7 @@ def szenarien():
     def c17(s):
         return (reserven(s) == [5] and merker(s) == "" and bool(logs(s, "aufgeräumt", "cleaned up"))), f"Logbuch {s.logbuch}"
     frisch = '{"v": 5, "g": 12, "t": %d}' % int((B.T0 - timedelta(hours=1)).timestamp())
-    add("17 Neustart mit liegengebliebener Reserve: aufräumen", 3, c17, merker=frisch, reserve="12.0", soc=40, neustart=[5])
+    add("17 Neustart mit liegengebliebener Reserve: aufräumen", 11, c17, merker=frisch, reserve="12.0", soc=40, neustart=[5])
 
     def c18(s):
         b = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"]
@@ -296,7 +307,7 @@ def szenarien():
     def c35(s):
         return (bool(s.fehlversuche) and reserven(s) == [12, 5, 5] and merker(s) == ""
                 and bool(logs(s, "aufgeräumt", "cleaned up"))), f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
-    add("35 Modbus weg beim Lösen: der Takt räumt auf", 11, c35, modbus_verloren=[(400, 500)],
+    add("35 Modbus weg beim Lösen: der Takt räumt auf", 21, c35, modbus_verloren=[(400, 500)],
         ereignisse=TIEF + [(300, SOC, "15", None), (300, ZMIN, "3.10", None)], last_ab=[(300, -500)])
 
     def c36(s):
@@ -365,6 +376,154 @@ def szenarien():
     def c51(s):
         return reserven(s) == [12] and s.st[RES] == "12.0" and merker(s) != "", f"Reserven {reserven(s)}, Merker {merker(s)!r}"
     add("51 Laden & Halten übernimmt und läuft weiter: der Takt räumt noch nicht auf", 12, c51, ereignisse=TIEF + [(200, HALTEN, "on", U)])
+
+    # ---- 1.x 1.79.0 (B-239): Wann ist der Merker erledigt? ----
+    def leer(*sek):
+        """Zu diesen Sekunden leert die Bremse den Merker (und stellt nichts)."""
+        def c(s):
+            ist = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "input_text.set_value" and x[4]["value"] == ""]
+            return ist == list(sek) and not reserven(s), f"geleert {ist}, Spur {s.spur}"
+        return c
+    ALT = dict(merker=mk(), soc=40, zelle=3.1)
+    add("52 Reserve steht seit langem auf „vorher“: der Takt leert", 11, leer(600), **ALT, seit={RES: 3600})
+    add("52b … Reserve erst seit 5 min anders: noch nicht", 21, leer(1200), **ALT, ereignisse=[(300, RES, "7.0", U)])
+    add("52c … 1 s länger: leert", 11, leer(600), **ALT, ereignisse=[(299, RES, "7.0", U)])
+    add("52d … letztes Bremsen vor 5 min: noch nicht", 11, leer(), **{**ALT, "merker": mk(vor=-300)}, seit={RES: 3600})
+    add("52e … 1 s länger: leert", 11, leer(600), **{**ALT, "merker": mk(vor=-299)}, seit={RES: 3600})
+    add("52f Laden & Halten will noch 20 % zurückstellen (seit 50 min aus): nicht leeren", 11, leer(), **ALT, vorher="20.0", seit={RES: 3600, HALTEN: 3000})
+    add("52g … seit 2 h aus: seine Automation ist wohl aus, leert", 11, leer(600), **ALT, vorher="20.0", seit={RES: 3600, HALTEN: 6600})
+    add("52h … 1 s weniger: nicht", 11, leer(), **ALT, vorher="20.0", seit={RES: 3600, HALTEN: 6599})
+    add("52i … gemerkt sind nur 4: zählt nicht, leert", 11, leer(600), **ALT, vorher="4.0", seit={RES: 3600, HALTEN: 3000})
+    add("52j … den Schalter gibt es nicht: leert", 11, leer(600), **ALT, vorher="20.0", seit={RES: 3600}, ohne=[HALTEN])
+    add("52k Reserve nicht verfügbar: nicht leeren", 11, leer(), **ALT, reserve="unavailable", seit={RES: 3600})
+    add("52l nur der Takt und der Start leeren, eine Einstellung nicht", 5, leer(), **ALT, seit={RES: 3600}, ereignisse=[(30, STUFE, "Nur beobachten", U)])
+    add("52m beim Start", 1, leer(5), **ALT, seit={RES: 3600}, neustart=[5])
+    add("52n Laden & Halten läuft: nicht leeren", 11, leer(), **ALT, seit={RES: 3600}, halten="on")
+    add("52o derselbe Takt leert und bremst", 14, lambda s: (
+        [x[0] for x in s.spur if x[1] == "dienst"][:2] == [600, 600] and reserven(s) == [12] and '"v": 6, "g": 12' in merker(s) and s.st[EINGRIFF] == "on", f"{s.spur}"),
+        merker=mk(), reserve="6.0", seit={RES: 3600}, ereignisse=[(570, ZMIN, "2.95", None)])
+
+    # ---- Laden & Halten ist aus, stellt seine Reserve aber noch zurück ----
+    HAENGT = dict(merker=mk(), reserve="12.0", soc=40, zelle=3.1, vorher="20.0")
+    add("53 noch nicht aufräumen", 11, lambda s: (not s.spur, f"{s.spur}"), **HAENGT, seit={HALTEN: 600})
+    add("53b … nach 30 min doch", 11, lambda s: (reserven(s) == [5] and bool(logs(s, "aufgeräumt", "cleaned up")), f"{s.spur}"), **HAENGT, seit={HALTEN: 1200})
+    add("53c … 1 s weniger: nicht", 11, lambda s: (not s.spur, f"{s.spur}"), **HAENGT, seit={HALTEN: 1199})
+    add("53d … gemerkt sind genau 5: wartet", 11, lambda s: (not s.spur, f"{s.spur}"), **{**HAENGT, "vorher": "5.0"}, seit={HALTEN: 600})
+    add("53e … den Schalter gibt es nicht: räumt auf", 11, lambda s: (reserven(s) == [5], f"{s.spur}"), **HAENGT, ohne=[HALTEN])
+    add("54 Zelle tief: bremst erst nach 30 min und merkt sich die 20 % von Laden & Halten", 34, lambda s: (
+        reserven(s) == [12] and '"v": 20, "g": 12, "t"' in merker(s) and [x[0] for x in s.spur][0] == 1800, f"{s.spur}"), vorher="20.0", ereignisse=TIEF, leckt=True)
+    add("54b … Nur beobachten: sagt es gleich", 3, c2, vorher="20.0", stufe="Nur beobachten", ereignisse=TIEF)
+
+    # ---- Erneut bremsen, solange die eigene Reserve noch steht: das alte „vorher“ gilt weiter ----
+    def c_wieder(teil, res=(14,)):
+        return lambda s: (reserven(s) == list(res) and teil in merker(s) and s.st[EINGRIFF] == "on", f"{s.spur}")
+    NOCH = dict(merker=mk(), reserve="12.0", soc=14, leckt=True, ereignisse=TIEF)
+    add("55 Reserve noch 12 %, Ladestand 14 %: merkt sich 5 und 12", 4, c_wieder('"v": 5, "g": 14, "a": 12, "t"'), **NOCH)
+    add("55b … auch, wenn 12 der Wert davor war", 4, c_wieder('"v": 5, "g": 14, "a": 12, "t"'), **{**NOCH, "merker": mk(g=13, a=12)})
+    add("55c … Laden & Halten hat sich die 12 gemerkt", 4, c_wieder('"v": 5, "g": 14, "a": 12, "t"'), **{**NOCH, "reserve": "9.0"}, vorher="12.0", seit={HALTEN: 3000})
+    add("55d … jemand hat 9 eingestellt: das gilt", 4, c_wieder('"v": 9, "g": 14, "t"'), **{**NOCH, "reserve": "9.0"})
+    add("55e danach lösen: zurück auf 5", 8, lambda s: (reserven(s) == [14, 5] and s.st[EINGRIFF] == "off", f"{s.spur}"),
+        **{**NOCH, "ereignisse": TIEF + [(200, STUFE, "Aus", U)]})
+    add("55f … steht wieder der Wert davor (12): beim Lösen zurück auf 5", 8, lambda s: (reserven(s) == [14, 5], f"{s.spur}"),
+        **{**NOCH, "ereignisse": TIEF + [(190, RES, "12.0", U), (200, STUFE, "Aus", U)]})
+    add("55g nach dem Lösen kommt der Wert davor (12) zurück: räumt auf", 11, lambda s: (reserven(s) == [14, 5, 5] and s.st[RES] == "5.0", f"{s.spur}"),
+        **{**NOCH, "ereignisse": TIEF + [(200, STUFE, "Aus", U), (400, RES, "12.0", LH)]})
+
+    # ---- Der Web-Zugang schreibt spät ----
+    add("56 Reserve kommt nach 90 s an: gebremst", 5, lambda s: (s.st[EINGRIFF] == "on" and bool(logs(s, "bremst:", "brakes:")), f"{s.logbuch}"), traege=90, ereignisse=TIEF)
+    add("56b … erst nach 130 s: misslungen, der Takt räumt sie weg", 24, lambda s: (
+        reserven(s)[:2] == [12, 5] and bool(logs(s, "ließ sich nicht auf 12 %", "could not be set to 12 %")) and s.st[RES] == "5.0", f"{s.spur}"),
+        traege=130, ereignisse=TIEF + [(230, ZMIN, "3.10", None)])
+    add("56c lösen, die alte Reserve kommt nach 90 s an", 9, lambda s: (bool(logs(s, "· Notstromreserve wieder 5 %", "· backup reserve back to 5 %")), f"{s.logbuch}"),
+        traege=90, ereignisse=TIEF + [(300, STUFE, "Aus", U)])
+    add("56d aufräumen, die alte Reserve kommt nach 90 s an", 4, lambda s: (bool(logs(s, "aufgeräumt", "cleaned up")), f"{s.logbuch}"),
+        traege=90, merker=mk(), reserve="12.0", soc=40, neustart=[5])
+
+    # ---- Läufe, die gewartet haben, rechnen mit alten Werten ----
+    add("57 zweimal gleich nacheinander umgestellt: gelöst wird einmal", 8, lambda s: (reserven(s) == [12, 5] and len(logs(s, "gelöst", "released")) == 1, f"{s.spur}"),
+        traege=20, ereignisse=TIEF + [(200, STUFE, "Aus", U), (205, MODUS, "Entladen", U)])
+    add("57b der Takt wartet hinter dem Bremsen: bremst nicht noch einmal", 14, lambda s: (reserven(s) == [12] and s.st[EINGRIFF] == "on", f"{s.spur}"),
+        traege=40, leckt=True, ereignisse=[(520, ZMIN, "2.95", None)])
+    add("57c … und leert den Merker nicht", 14, lambda s: (reserven(s) == [12] and '"v": 6, "g": 12' in merker(s), f"{s.spur}"),
+        traege=40, leckt=True, merker=mk(), reserve="6.0", seit={RES: 3600}, ereignisse=[(520, ZMIN, "2.95", None)])
+    add("57d der Takt wartet hinter dem Aufräumen: räumt nicht noch einmal auf", 14, lambda s: (reserven(s) == [5], f"{s.spur}"),
+        traege=40, merker=mk(), reserve="12.0", soc=40, ereignisse=[(580, STUFE, "Nur beobachten", U)])
+    add("57e Laden & Halten beginnt, während der Takt wartet: nicht mehr aufräumen", 14, lambda s: (True, f"{s.spur}"),
+        traege=100, merker=mk(), reserve="12.0", soc=40, haengt=[(570, 620)], ereignisse=[(580, STUFE, "Nur beobachten", U), (650, HALTEN, "on", U)])
+    add("57f … und nicht mehr bremsen", 14, lambda s: (True, f"{s.spur}"),
+        traege=200, leckt=True, ereignisse=[(520, ZMIN, "2.95", None), (650, HALTEN, "on", U)])
+    add("57g der Takt bremst nach einem misslungenen Versuch mit dem frischen Merker", 14, lambda s: (s.st[EINGRIFF] == "on" and '"v": 5, "g": 12, "t"' in merker(s), f"{s.spur}"),
+        leckt=True, haengt=[(570, 700)], ereignisse=[(520, ZMIN, "2.95", None)])
+    add("57h … inzwischen steht die Reserve anders", 14, lambda s: (True, f"{s.spur}"),
+        leckt=True, haengt=[(570, 700)], ereignisse=[(520, ZMIN, "2.95", None), (690, RES, "8.0", U)])
+    # Drei Läufe räumen vergeblich auf (je 2 min), der Takt von 600 s kommt erst um 920 s dran und sieht dann schon anderes
+    DREI = [(560, STUFE, "Nur beobachten", U), (565, STUFE, "Aus", U), (570, STUFE, "Nur beobachten", U), (594, RES, "7.0", U)]
+    WART = dict(merker=mk(), reserve="12.0", soc=40, haengt=[(0, 1100)])
+
+    def geleert(*sek):
+        def c(s):
+            ist = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "input_text.set_value" and x[4]["value"] == ""]
+            return ist == list(sek), f"geleert {ist}, Spur {s.spur}"
+        return c
+    add("59 der Takt kommt spät dran und leert", 17, geleert(920), **WART, ereignisse=DREI)
+    add("59b … beim Auslösen lief Laden & Halten: nicht", 17, geleert(), **WART, ereignisse=DREI + [(590, HALTEN, "on", U), (650, HALTEN, "off", U)])
+    add("59c … beim Auslösen stand der Eingriff: nicht", 17, geleert(), **WART, ereignisse=DREI + [(595, EINGRIFF, "on", U), (650, EINGRIFF, "off", U)])
+    add("59d … inzwischen steht der Eingriff: nicht", 17, geleert(), **WART, ereignisse=DREI + [(900, EINGRIFF, "on", U)])
+    add("59e … inzwischen läuft Laden & Halten: nicht", 17, geleert(), **WART, ereignisse=DREI + [(900, HALTEN, "on", U)])
+    add("60 beim Auslösen lief Laden & Halten, jetzt nicht mehr: erst der Lauf vom Ausschalten bremst", 14, lambda s: (
+        reserven(s) == [12, 12] and bool(logs(s, "2.940 V")), f"{s.spur}"), haengt=[(570, 690)], leckt=True,
+        ereignisse=[(520, ZMIN, "2.95", None), (590, HALTEN, "on", U), (610, ZMIN, "2.94", None), (620, HALTEN, "off", U)])
+    add("60b … aufräumen auch nicht, solange es zurückstellt", 14, lambda s: (reserven(s) == [5], f"{s.spur}"), merker=mk(), reserve="12.0", soc=40,
+        haengt=[(570, 690)], ereignisse=[(580, STUFE, "Nur beobachten", U), (590, HALTEN, "on", U), (591, VORHER, "20.0", LH), (620, HALTEN, "off", U)])
+    add("60c der Takt wartet hinter dem erneuten Bremsen: räumt dessen Reserve nicht weg", 14, lambda s: (
+        reserven(s) == [14] and s.st[RES] == "14.0" and s.st[EINGRIFF] == "on", f"{s.spur}"),
+        **{**NOCH, "ereignisse": [(520, ZMIN, "2.95", None)]}, traege=40)
+    add("60d … der Merker ist inzwischen ein anderer: er zählt, wie er jetzt ist", 14, lambda s: ('"v": 12, "g": 14, "t"' in merker(s), f"{s.spur}"),
+        merker=mk(), reserve="12.0", soc=13.5, leckt=True, stufe="Aus", haengt=[(0, 735)],
+        ereignisse=[(500, STUFE, "Aktiv", U), (520, ZMIN, "2.95", None), (595, RES, "9.0", U), (700, RES, "12.0", LH)])
+    add("60e Laden & Halten hat sich 5 % gemerkt: die gelten als vorher", 4, c_wieder('"v": 5, "g": 14, "t"'), reserve="9.0", soc=14, leckt=True,
+        ereignisse=TIEF, vorher="5.0", seit={HALTEN: 3000})
+    add("58 viele Umstellungen während des Wartens: keine geht verloren", 9, lambda s: (s.st[EINGRIFF] == "off", f"{s.spur}"), traege=100,
+        ereignisse=TIEF + [(200, STUFE, "Aus", U)] + [(205 + 5 * i, STUFE, ("Aktiv", "Aus")[i % 2], U) for i in range(9)] + [(255, ZMIN, "3.05", None)])
+
+    # ---- Zufallsfolgen (fest vorgegeben): Zelle, Ladestand, Laden & Halten, Umstellungen und träge Schreibwege durcheinander ----
+    for i in range(70):
+        z = random.Random(500 + i)
+        ereig, zeit_, halten = [], 0, False
+        while zeit_ < 95 * 60:
+            zeit_ += z.randint(5, 420)
+            art = z.random()
+            if art < 0.28:
+                ereig.append([zeit_, ZMIN, z.choice(["2.95", "2.95", "2.98", "3.05", "3.10", "unavailable"]), None])
+            elif art < 0.5:
+                ereig.append([zeit_, SOC, str(z.choice([6, 11.4, 12, 14.2, 15, 18, 23, 26, 31])), None])
+            elif art < 0.68:  # Laden & Halten: beim Beginn merkt es sich die Reserve, nach dem Ende stellt es sie (manchmal spät) zurück
+                halten = not halten
+                if halten:
+                    gemerkt = z.choice(["5.0", "12.0", "15.0", "20.0"])
+                    ereig += [[zeit_, HALTEN, "on", None], [zeit_ + 1, VORHER, gemerkt, None], [zeit_ + 4, RES, "60.0", None]]
+                else:
+                    spaet = z.choice([2, 2, 40, 900, 2500])
+                    ereig += [[zeit_, HALTEN, "off", None], [zeit_ + spaet, RES, gemerkt, None], [zeit_ + spaet + 1, VORHER, "0.0", None]]
+            elif art < 0.8:
+                ereig.append([zeit_, STUFE, z.choice(["Aktiv", "Aktiv", "Aktiv", "Nur beobachten", "Aus"]), None])
+            elif art < 0.86:
+                ereig.append([zeit_, MODUS, z.choice(["Automatik", "Automatik", "Laden aus Netz"]), None])
+            elif art < 0.92:
+                ereig.append([zeit_, RES, z.choice(["5.0", "8.0", "12.0", "unavailable"]), None])
+            elif art < 0.96:
+                ereig.append([zeit_, BACKUP, z.choice(["on", "off"]), None])
+            else:
+                ereig.append([zeit_, KALIB, z.choice(["on", "off"]), None])
+        kw = dict(zelle=z.choice([2.95, 3.05]), soc=z.choice([11.4, 12, 15]), last=z.choice([300, 800, 2500]), traege=z.choice([1, 1, 20, 90, 130]),
+                  ereignisse=sorted(ereig, key=lambda x: x[0]), leckt=z.random() < 0.2)
+        if z.random() < 0.3:
+            kw.update(merker=mk(vor=z.choice([60, 3600, 400000]), **({"a": 15} if z.random() < 0.5 else {})), reserve=z.choice(["5.0", "12.0", "15.0"]))
+        if z.random() < 0.3:
+            kw["haengt"] = [[a, a + z.randint(30, 900)] for a in (z.randint(60, 4000),)]
+        if z.random() < 0.25:
+            kw["ha_aus"] = [[a, a + z.randint(20, 400)] for a in (60 * z.randint(5, 80),)]
+        add(f"z{i} Zufallsfolge", 100, lambda s: (True, f"Reserven {reserven(s)}, Merker {merker(s)!r}"), **kw)
     return R
 
 

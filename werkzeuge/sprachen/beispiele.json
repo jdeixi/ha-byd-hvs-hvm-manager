@@ -239,7 +239,9 @@
    "soc": "62",
    "v": "15",
    "ist": "Automatik",
-   "grund": "Uhrzeit erreicht"
+   "grund": "Uhrzeit erreicht",
+   "akku": ", Akku 62 %",
+   "sperre": " Dabei die Entladesperre noch einmal wählen."
   },
   "python:ladesperre_kern": {
    "v": "80",
@@ -854,6 +856,9 @@
   "python:laden_halten_kern:. The inverter may not accept {h} % – in that case set the “Highest backup reserve” back to 95 % (fine settings of Charge & hold). Otherwise": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Möglicherweise nimmt der Wechselrichter 97 % nicht an – dann die „Höchste Notstromreserve“ wieder auf 95 % stellen (Feineinstellungen von Laden & Halten). Sonst Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen.",
   "python:laden_halten_kern: Retrying every 15 minutes.": "Achtung: Die Notstromreserve wurde nicht auf 97 % gesetzt (steht auf 15 %). Der Akku wird gerade NICHT gehalten. Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen. Neuer Versuch alle 15 Minuten.",
   "python:laden_halten_kern: Then change the target once more.": "Achtung: Die Notstromreserve wurde nicht auf 62 % gesetzt (steht auf 40 %). Der Akku wird gerade NICHT gehalten – Wechselrichter bzw. Web-Zugang von fronius_modbus prüfen. Danach das Ziel noch einmal ändern.",
+  "python:laden_halten_kern: Battery {soc} %.": "Beendet (Uhrzeit erreicht). Entladesperre gelöst. Akku 62 %.",
+  "python:laden_halten_kern:, battery {soc} %": "Beendet (ausgeschaltet). Notstromreserve wieder 15 %, Akku 62 %.",
+  "python:laden_halten_kern: Select the discharge block again when you do.": "Der Ladestand ist nicht lesbar (unavailable). Laden & Halten noch einmal starten, sobald er wieder da ist. Dabei die Entladesperre noch einmal wählen.",
   "python:laden_halten_kern:switched off": "Beendet (ausgeschaltet). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:power outage detected": "Beendet (Stromausfall erkannt). Notstromreserve wieder 15 %, Akku 62 %.",
   "python:laden_halten_kern:“Entladen” selected": "Beendet („Entladen“ gewählt). Notstromreserve wieder 15 %, Akku 62 %.",

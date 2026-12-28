@@ -1,7 +1,7 @@
 """Lade-Bremse (Zellschutz) ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_lade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_lade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Steigt die höchste Zelle beim Laden über den Startwert, begrenzt die Bremse die PV-Ladeleistung (Steuermodus
@@ -12,12 +12,14 @@ Freigabewert, nach 10 min ohne Ladung, in einem anderen Akku-Modus oder wenn die
 **Nicht zu früh lösen** (B-190, ab 1.74.0): Eine Wolke oder ein voller Akku allein löst nicht mehr; eine laufende Bremse
 senkt auch über 99,5 % weiter. „Lädt nicht“ gilt erst nach 10 min: vom Auslöser „ruhe“ (auch wenn die Leistung um 0 W
 schwankt) oder weil sich die Leistung so lange nicht geändert hat (etwa nach einem Neustart). Eine höchste Zelle
-außerhalb von 2,5 bis 4,0 V oder ohne Wert zählt nicht als niedrig: Die Bremse wartet ab und löst nach 10 min ohne Wert.
+außerhalb von 2,5 bis 4,0 V oder ohne Wert zählt nicht als niedrig: Die Bremse wartet ab und löst nach 15 min ohne Wert (B-238:
+Eine einzelne gescheiterte Abfrage dauert bei byd_hvs ab Werk etwas über 10 min).
 
 **Die gemerkte Grenze** zählt auf „Aktiv“ nur, solange die Bremse eingreift. Sonst ist sie ein Rest (aus „Nur beobachten“
 oder von einem gescheiterten Befehl): Die Bremse fängt bei der jetzigen Ladeleistung an oder setzt sie auf 0 – die
 Lade-Grenze liest „Aktiv und Grenze über 0“ als Eingriff und wartet. Zeigt der Wechselrichter im Eingriff über 200 W mehr
-als gewollt, schreibt die Bremse noch einmal, auch bei der Mindestleistung. Zwischen zwei Schritten liegen mindestens 25 s.
+als gewollt, schreibt die Bremse noch einmal, auch bei der Mindestleistung. Zeigt er weniger, geht sie von dort weiter: Nach einem
+Absturz ist oft nur die erste, höhere Stufe gemerkt (B-251). Beginn und Ende sichert sie gleich. Zwischen zwei Schritten liegen mindestens 25 s.
 
 **Mit der Lade-Grenze** (ab 1.53.0): Begrenzt die Lade-Grenze gerade (ihr Merker „an“, ihre Stufe „Aktiv“), gibt die
 Bremse beim Lösen an sie zurück – nur die PV-Ladebegrenzung auf deren Grenze (höchstens das Maximum der Zahl), der
@@ -40,6 +42,8 @@ import json
 from typing import Any
 
 from .ablauf import (
+    KURZ_S,
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -62,7 +66,7 @@ from .sprachen import komma, logsprache, texte
 AUTOMATIK = "Automatik"
 NICHT_DA = ("unavailable", "unknown", "none", "")
 AUS, BEOBACHTEN, AKTIV = "Aus", "Nur beobachten", "Aktiv"  # Werte des Helfers „Stufe der Lade-Bremse“ (auch englisch)
-RUHE_S = 600  # so lange nicht geladen oder keine gültige Zellspannung: lösen (1.x B-190)
+RUHE_S = 600  # so lange nicht geladen: lösen (1.x B-190); ohne gültige Zellspannung erst nach KURZ_S (B-238)
 
 TEXTE = {
     "de": {
@@ -72,7 +76,7 @@ TEXTE = {
         "g_modus": "anderer Akku-Modus gewählt",
         "g_zelle": "höchste Zelle unter {v} V",
         "g_ruht": "lädt seit 10 Minuten nicht",
-        "g_zelle_weg": "höchste Zellspannung fehlt seit 10 Minuten",
+        "g_zelle_weg": "höchste Zellspannung fehlt seit 15 Minuten",
         "geloest": "gelöst ({grund}) · höchste Zelle {zelle} {umax} V · Ladestand {soc} %",
         "geloest_ohne": "gelöst ({grund}) · Ladestand {soc} %",
         "bremst": "bremst",
@@ -88,7 +92,7 @@ TEXTE = {
         "g_modus": "other battery mode selected",
         "g_zelle": "highest cell below {v} V",
         "g_ruht": "not charging for 10 minutes",
-        "g_zelle_weg": "highest cell voltage missing for 10 minutes",
+        "g_zelle_weg": "highest cell voltage missing for 15 minutes",
         "geloest": "released ({grund}) · highest cell {zelle} {umax} V · state of charge {soc} %",
         "geloest_ohne": "released ({grund}) · state of charge {soc} %",
         "bremst": "brakes",
@@ -191,14 +195,21 @@ class LadeBremse:
             return a
         return None
 
-    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
+        eingriff = w.zustand(self.r.eingriff) == "on"
+        yield from self._lauf(w, a)
+        # auch das Ende gleich sichern, sonst gälte der Eingriff nach einem Absturz als noch offen (B-251)
+        if eingriff and w.zustand(self.r.eingriff) != "on":
+            yield SICHERN
+
+    def _lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
         r, e, t = self.r, self.e, self.tl
         stufe = w.zustand(r.stufe)
         umax = zahl(w.zustand(r.zelle_max), 0)
-        # kein oder ein unmöglicher Wert ist kein niedriger: weder lösen noch bremsen, erst nach 10 min lösen (B-190)
+        # kein oder ein unmöglicher Wert ist kein niedriger: weder lösen noch bremsen, erst nach 15 min lösen (B-190, B-238)
         zelle_ok = ist_zahl(w.zustand(r.zelle_max)) and 2.5 < umax < 4.0
         zelle_s = _seit(w, r.zelle_max)
-        zelle_weg = not zelle_ok and (zelle_s is None or zelle_s >= RUHE_S)
+        zelle_weg = not zelle_ok and (zelle_s is None or zelle_s >= KURZ_S)
         start_v = zahl(w.zustand(r.start), 3.45)
         frei_v = zahl(w.zustand(r.frei), 3.37)
         minp = zahl(w.zustand(r.mindest), 1800)
@@ -210,11 +221,13 @@ class LadeBremse:
         soc = zahl(w.zustand(r.soc), 0)
         grenze = zahl(w.zustand(r.grenze), 0)
         eingriff = w.zustand(r.eingriff) == "on"
-        # auf „Aktiv“ zählt die gemerkte Grenze nur im Eingriff, sonst ist sie ein Rest (B-190)
-        grenze_an = grenze if eingriff or stufe != AKTIV else 0
         # Sekunden seit dem letzten Schritt: wartende Takte sollen nicht direkt hintereinander senken
         schritt_s = min([s for s in (_seit(w, r.grenze), _seit(w, r.eingriff)) if s is not None], default=999)
         wr = w.zustand(r.steuermodus)
+        # auf „Aktiv“ zählt die gemerkte Grenze nur im Eingriff, sonst ist sie ein Rest (B-190); steht der Wechselrichter schon
+        # niedriger, zählt das (B-251)
+        echt = zahl(w.zustand(r.pv_grenze), 0) if wr == e.opt_pv_grenze else 0
+        grenze_an = (min([grenze, echt]) if echt > 0 else grenze) if eingriff else grenze if stufe != AKTIV else 0
         # der Wechselrichter zeigt eine höhere Begrenzung als gewollt (der Befehl kam nicht an): noch einmal schreiben
         offen = (eingriff and wr == e.opt_pv_grenze and ist_zahl(w.zustand(r.pv_grenze))
                  and zahl(w.zustand(r.pv_grenze), 0) > grenze + 200)
@@ -279,11 +292,15 @@ class LadeBremse:
                 if wr != e.opt_pv_grenze:
                     yield Aufruf("select.select_option", r.steuermodus, {"option": e.opt_pv_grenze})
                     yield Aufruf("input_boolean.turn_on", r.eingriff)
-                    yield Pause(2)
                 # steht der Steuermodus schon auf PV-Ladebegrenzung (z. B. von der Lade-Grenze): Merker trotzdem setzen
                 # (ab 1.53.0)
                 if wr == e.opt_pv_grenze and not eingriff:
                     yield Aufruf("input_boolean.turn_on", r.eingriff)
+                # gleich sichern (B-251): Nach einem Absturz wüsste die Bremse sonst nichts mehr von ihrem Eingriff
+                if not eingriff:
+                    yield SICHERN
+                if wr != e.opt_pv_grenze:
+                    yield Pause(2)
                 yield Aufruf("number.set_value", r.pv_grenze, {"value": neu})
             was = t["bremst"] if stufe == AKTIV else t["wuerde"]
             yield Logbuch(t["log"], t["bremse"].format(was=was, kw=_runden1(neu / 1000), zelle=zelle, umax=f"{umax:.3f}",

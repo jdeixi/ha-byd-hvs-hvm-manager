@@ -55,6 +55,8 @@ class Welt(B.Welt):
         self.haengt = [(B.zeit(a), B.zeit(b)) for a, b in k.get("haengt", ())]
         self.spaet = [(B.zeit(a), B.zeit(b)) for a, b in k.get("spaet", ())]
         self.auto_aus = [(B.zeit(a), B.zeit(b)) for a, b in k.get("auto_aus", ())]
+        for e in k.get("ohne", ()):  # diese Helfer gibt es nicht
+            del self.st[e]
 
     def eingaben_vorgabe(self):
         return {"storage_mode_entity": STM}
@@ -361,7 +363,7 @@ def szenarien():
 
     def c42(s):
         return (anlaesse(s) == ["ende"] and ziel_auf(s) == [277] and len(nachgeholt(s)) == 1 and s.st[ZV] == "0.0" and merker(s) == [(232, "off")]
-                and ("danach wieder auf 80 %" in s.notes[0][2] or "at 80 % afterwards" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
+                and ("steht gleich wieder auf 80 %" in s.notes[0][2] or "about to go back to 80 %" in s.notes[0][2])), f"Ziel bei {ziel_auf(s)}, Meldungen {s.notes}"
     add("42 Laden endet, während das Lösen noch dauert: Ziel, sobald es eine Minute ruhig ist", 10, c42, **ENDE, haengt=[(200, 9999)],
         ereignisse=[(200, HOLD, "off", LH), (203, MODUS, "Laden aus Netz", (None, "vl")), (210, STM, BLOCK, (None, "fronius")),
                     (231, MODUS, "Automatik", (None, "vl"))])
@@ -475,8 +477,8 @@ def szenarien():
     add("71 im Takt beim Sperren nicht lesbar: keine Meldung, Merker bleibt", 10,
         erwarte([], [(300, BLOCK), (500, BLOCK)], [(300, "on")], "gesperrt", logs=1), halten="on", sperre="on", haengt=[(290, 330)],
         ereignisse=[(320, STM, "unknown", WR), (500, STM, "auto", WR)])
-    add("72 beim Sperren leerer Steuermodus: gilt als lesbar, Merker wieder aus", 4,
-        erwarte(["fehler"], [(25, BLOCK)], [(25, "on"), (85, "off")], None, (("ließ sich nicht",), ("could not be set",))),
+    add("72 beim Sperren leerer Steuermodus: gilt als nicht lesbar, Merker bleibt an", 4,
+        erwarte(["fehler"], [(25, BLOCK)], [(25, "on")], None, (("gerade nicht lesbar",), ("cannot be read right now",))),
         modbus_verloren=[(0, 30)], ereignisse=START + [(40, STM, "", WR)])
 
     # Steuermodus am Ende nicht lesbar: nicht gelöst, aber Schalter und Ziel sind schon zurück
@@ -499,7 +501,7 @@ def szenarien():
         ereignisse=[(60, HOLD, "off", U), (90, STM, "unknown", WR), (400, STM, "auto", WR)])
     add("77 beim Lösen kurz nicht lesbar: wartet auf „auto“", 6, zuerst(erwarte(["ende"], [(75, "auto")], [(100, "off")])), **ENDE,
         spaet=[(70, 100)], ereignisse=[(60, HOLD, "off", U), (80, STM, "unavailable", WR)])
-    add("78 am Ende leerer Steuermodus: wartet nicht", 4, erwarte(["ende"], [], [(75, "off")], None), **ENDE,
+    add("78 am Ende leerer Steuermodus: wartet, nicht gelöst", 4, erwarte(["fehler"], [], [], None, UNKLAR), **ENDE,
         ereignisse=[(60, HOLD, "off", U), (65, STM, "none", WR)])
     add("79 der Start kann nicht lösen: Meldung, danach still bis zum Ende", 12,
         erwarte(["fehler", "ende"], [(480, "auto"), (555, "auto"), (615, "auto")], [(616, "off")], worte=(("lädt NICHT",), ("is NOT charging",))),
@@ -521,7 +523,7 @@ def szenarien():
         haengt=[(70, 130)], ereignisse=[(60, HOLD, "off", U)] + NEU)
 
     # „auto“ am Ende nur hinterher, wenn der Steuermodus schon darauf steht und der Akku-Modus „Automatik“ ist
-    c_schalter = lambda s: ([x[2:4] for x in s.spur] == [("input_boolean.turn_off", FLAG)], f"Spur {s.spur}")  # noqa: E731
+    c_schalter = lambda s: ([x[2:4] for x in s.spur] == [("input_boolean.turn_off", FLAG), (B.SICHERN, None)], f"Spur {s.spur}")  # noqa: E731
     add("83 liegengebliebener Schalter, Akku-Modus „Entladen“: kein „auto“", 6, c_schalter, sperre="on", modus="Entladen")
     add("84 liegengebliebener Schalter, Steuermodus steht auf etwas anderem: kein „auto“", 6, c_schalter, sperre="on", wr="pv_charge_limit")
     add("85 Ende mit Merker, Steuermodus steht auf etwas anderem: kein „auto“", 4, erwarte(["ende"], [], [(75, "off")], None),
@@ -543,11 +545,12 @@ def szenarien():
     add("89 Ladesperre aus, beim Lösen kurz nicht lesbar: wartet auf „auto“", 6, c_aus(100, [(75, "auto")]), **GESPERRT, spaet=[(70, 100)],
         ereignisse=[(60, FLAG, "off", U), (80, STM, "unknown", WR)])
 
-    # Lücke in 1.x (gemeldet, nicht behoben): Kommt der Befehl in den 15 s zwischen dem Ausschalten und dem Lauf dazu an, ist der
-    # Merker schon aus und der Steuermodus nicht mehr „auto“ – die Sperre bleibt stehen
+    # Der Befehl kommt in den 15 s zwischen dem Ausschalten und dem Lauf dazu an: Der Merker ist schon aus, der Steuermodus nicht mehr
+    # „auto“. Beim Ende wird diese Sperre gelöst. Lücke in 1.x (gemeldet, nicht behoben): beim Ausschalten im Halten bleibt sie stehen
     def c_bleibt(s):
         return s.st[STM] == BLOCK and s.st[MARKER] == "off" and s.st[HOLD] == "off", f"Steuermodus {s.st[STM]}, Merker {merker(s)}"
-    add("90 Befehl kommt gleich nach dem Ende an: Die Sperre bleibt stehen (wie 1.x)", 12, c_bleibt, spaet=[(20, 205)],
+    add("90 Befehl kommt gleich nach dem Ende an: auch diese Sperre wird gelöst", 12, lambda s: (
+        s.st[STM] == "auto" and merker(s)[-2:] == [(215, "on"), (216, "off")] and befehle(s)[-1] == (215, "auto") and anlaesse(s)[-1] == "ende", f"{s.spur}"), spaet=[(20, 205)],
         ereignisse=START + [(200, HOLD, "off", U)])
     add("91 Befehl kommt gleich nach „Ladesperre aus“ an: Die Sperre bleibt stehen (wie 1.x)", 17, c_bleibt, spaet=[(20, 205)],
         ereignisse=START + [(200, FLAG, "off", U), (700, HOLD, "off", U)])
@@ -568,6 +571,56 @@ def szenarien():
     add("97 Ladesperre aus, „auto“ hinterher scheitert: kein Abbruch", 4,
         lambda s: (befehle(s) == [(75, "auto")] and len(s.fehlversuche) == 1 and not s.errors and not s.notes, f"Spur {s.spur}"),
         halten="on", sperre="on", modbus_verloren=[(60, 90)], ereignisse=[(60, FLAG, "off", U)])
+
+    # Sperre ohne Merker, Halten schon aus: Nur beim Ende und beim Start ist es sicher unsere
+    LIEGT = dict(sperre="on", wr=BLOCK, vorher=80)
+    add("98 Start: Sperre ohne Merker, Schalter noch an: gelöst", 4, erwarte(["ende"], [(100, "auto")], [(100, "on"), (101, "off")]), **LIEGT, neustart=[100])
+    add("98b … im Takt: nur der Schalter und das Ziel", 7, lambda s: (not befehle(s) and not merker(s) and not s.notes and s.st[STM] == BLOCK
+        and s.st[FLAG] == "off" and ziel_auf(s) == [300], f"{s.spur}"), **LIEGT)
+    add("98c … Start, Steuermodus auf etwas anderem: nicht unsere", 4, lambda s: (not befehle(s) and not merker(s) and not s.notes, f"{s.spur}"),
+        **dict(LIEGT, wr="block_discharging"), neustart=[100])
+    add("98d … der Schalter ist aus: nicht unsere", 4, lambda s: (not befehle(s) and not merker(s) and not s.notes, f"{s.spur}"),
+        **dict(LIEGT, sperre="off"), neustart=[100])
+    add("98e Start mitten im Halten, Sperre ohne Merker: nur der Merker", 4, erwarte(["sperre"], [], [(100, "on")], "gesperrt"), halten="on", sperre="on", wr=BLOCK, neustart=[100])
+
+    # Der Helfer für den Merker fehlt: nicht sperren, einmal melden
+    OHNE = dict(ohne=[MARKER])
+
+    def c_fehlt(*sek):
+        def c(s):
+            return (not befehle(s) and [int((x[0] - B.T0).total_seconds()) for x in s.notes] == list(sek) and all(a == "fehler" for a in anlaesse(s))
+                    and all(("„" + MARKER + "“ fehlt" in x[2]) or ("“" + MARKER + "” is missing" in x[2]) for x in s.notes)), f"{s.spur}"
+        return c
+    add("99 Helfer fehlt: eine Meldung beim Start von Laden & Halten, keine Sperre", 11, c_fehlt(40), **OHNE, ereignisse=START)
+    add("99b … Ladesperre erst im Halten an: eine Meldung", 11, c_fehlt(75), **OHNE, halten="on", ereignisse=[(60, FLAG, "on", U)])
+    add("99c … beides in derselben Sekunde", 4, c_fehlt(75, 90), **OHNE, ereignisse=[(60, FLAG, "on", U), (60, HOLD, "on", U)])
+    add("99d … beim Start von Home Assistant", 4, c_fehlt(100), **OHNE, halten="on", sperre="on", neustart=[100])
+    add("99e … ohne Ladesperre: nichts", 4, c_nichts, **OHNE, ereignisse=[(60, HOLD, "on", U)])
+    add("99f … Laden & Halten hält über die Entladesperre: nichts", 4, c_nichts, **OHNE, halten_merker="on", ereignisse=START[1:])
+    add("99g … Akku-Modus „Entladen“: nichts", 4, c_nichts, **OHNE, modus="Entladen", ereignisse=START[1:])
+    add("99h … Ladesperre wieder aus, ohne dass etwas geschah", 4, lambda s: (not s.notes, f"{s.spur}"), **OHNE, halten="on", sperre="on", ereignisse=[(60, FLAG, "off", U)])
+    add("99i Helfer nicht verfügbar: ebenso", 4, c_fehlt(40), merker="unavailable", ereignisse=START)
+
+    # „auto“ nicht hinterher, wenn Laden & Halten selbst über die Entladesperre hält
+    add("100 liegengebliebener Schalter, Entladesperre aktiv: kein „auto“", 6, c_schalter, sperre="on", halten_merker="on")
+    add("100b … sie beginnt erst, während der Steuermodus nicht lesbar ist", 5, lambda s: (not befehle(s) and merker(s) == [(100, "off")], f"{s.spur}"),
+        **dict(ENDE, wr="unavailable"), ereignisse=[(60, HOLD, "off", U), (90, HBM, "on", LH), (100, STM, "auto", WR)])
+    add("100c Ladesperre aus, bevor sie angekommen ist, Entladesperre aktiv: kein „auto“", 4, c_nichts, halten="on", sperre="on", halten_merker="on",
+        ereignisse=[(60, FLAG, "off", U)])
+
+    # Wann gleich gesichert wird (1.x B-251)
+    def c_sichern(*sek):
+        def c(s):
+            ist = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN]
+            return ist == list(sek), f"gesichert {ist}, Spur {s.spur}"
+        return c
+    add("101 der Wechselrichter nimmt die Sperre nie an: nur die Versuche beim Beginn werden gesichert", 16, c_sichern(25, 100), haengt=[(0, 9999)], ereignisse=START)
+    add("101b … im Takt gelingt sie: auch das", 11, c_sichern(25, 100, 301), haengt=[(0, 290)], ereignisse=START)
+    add("101c … im Takt ist er nach dem Befehl leer: auch das", 7, c_sichern(360), halten="on", sperre="on", haengt=[(290, 330)], ereignisse=[(320, STM, "none", WR)])
+    add("101d erneut sperren: nicht", 7, c_sichern(), **GESPERRT, ereignisse=[(100, STM, "auto", WR)])
+    add("101e Ende: Schalter und Ziel gleich, das misslungene Lösen im Takt nicht noch einmal", 12, c_sichern(135), **ENDE, haengt=[(50, 9999)], ereignisse=[(60, HOLD, "off", U)])
+    add("101f Ende ohne Schalter und Ziel: das Lösen", 4, c_sichern(76), **dict(GESPERRT, sperre="off"), ereignisse=[(60, HOLD, "off", U)])
+    add("101g nur das Ziel nachgeholt: auch das", 6, c_sichern(300), vorher=80)
     return R
 
 

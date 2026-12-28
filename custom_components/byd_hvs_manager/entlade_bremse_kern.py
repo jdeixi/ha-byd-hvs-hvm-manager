@@ -1,19 +1,24 @@
 """Entlade-Bremse (Schutz der schwächsten Zelle) ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
+(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Sinkt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang), hebt die Bremse die Notstromreserve auf den
 aufgerundeten Ladestand (mindestens 5 %) und merkt sich die alte Reserve in einem Text-Helfer (``{"v": vorher, "g":
-gesetzt, "t": Zeitpunkt}``). Sie gibt frei, wenn der Ladestand 3 Punkte über der gesetzten Reserve liegt, bei
+gesetzt, "a": davor, "t": Zeitpunkt}``). Sie gibt frei, wenn der Ladestand 3 Punkte über der gesetzten Reserve liegt, bei
 Stromausfall, in einem anderen Akku-Modus, wenn Laden & Halten startet oder die Stufe umgestellt wird – und stellt die
 alte Reserve zurück. Ausnahme alle N Tage: Ist die letzte Leer-Kalibrierung des BMS länger her, darf der Akku leer laufen.
+
+**Der Merker bleibt nach dem Lösen stehen** (1.x B-239), denn die angehobene Reserve kann noch einmal zurückkommen: Laden & Halten hat sie
+sich gemerkt, oder der Web-Zugang schreibt sie spät. Geleert wird er im Takt, wenn die Reserve seit 5 Minuten auf etwas anderem steht, das
+letzte Bremsen so lange her ist und Laden & Halten nichts mehr zurückstellt (``gemerkt``, höchstens 2 Stunden nach dessen Ausschalten).
+``a`` ist der eigene Wert, den die Bremse beim erneuten Bremsen vorfand. Merker, Beginn und Ende werden gleich gesichert (B-251).
 
 **Zwei Stufen:** Die Stufe der Entlade-Bremse ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``). Die Stufe der Integration sagt nur, wer ausführt (Blueprint oder 2.0) und ob 2.0 schreibt.
 
-**Wie Home Assistant (mode: queued, max: 5):** Die Variablen gelten ab dem Auslösen (Schnappschuss); ``states(…)`` in
+**Wie Home Assistant (mode: queued, max: 10):** Die Variablen gelten ab dem Auslösen (Schnappschuss); ``states(…)`` in
 den Schritten, das Warten und ``now()`` lesen den Stand von dann. Ein Fehler beim Lesen des Merkers (kein JSON) oder des
 Datums der Leer-Kalibrierung lässt den Lauf ausfallen, wie ein Fehler in den Variablen der Automation.
 """
@@ -28,6 +33,7 @@ import math
 from typing import Any, Callable
 
 from .ablauf import (
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -118,6 +124,7 @@ class EntladeBremseRollen:
     werte: str | None = None  # Feineinstellungen der Karte (JSON: u, s, l)
     backup: tuple[str, ...] = ()  # Notstrom aktiv (Binärsensoren)
     netzstatus: tuple[str, ...] = ()  # Netzstatus (Sensoren)
+    halten_vorher: str | None = None  # Reserve, die sich Laden & Halten gemerkt hat (ab 5: noch nicht zurückgestellt)
 
 
 @dataclass(frozen=True)
@@ -148,6 +155,9 @@ class Schnappschuss:
     merker: dict
     m_vorher: Any
     m_gesetzt: Any
+    eigene: bool  # die Reserve steht auf einem Wert der Bremse selbst
+    rest: bool  # Laden & Halten ist aus, stellt seine Reserve aber gleich noch zurück (höchstens 30 min)
+    gemerkt: int  # die Reserve, die es noch zurückstellen will (0 = keine)
     zelle: str
     leer_tage: int | None
     ausnahme: bool
@@ -196,7 +206,7 @@ def _grenze(v: Any, lo: float, hi: float, sonst: Any) -> Any:
 class EntladeBremse:
     """Auslöser, Schnappschuss und ein Ablauf je Auslöser."""
 
-    MODUS, MAX = "queued", 5
+    MODUS, MAX = "queued", 10
 
     def __init__(self, rollen: EntladeBremseRollen, einstellungen: EntladeBremseEinstellungen | None = None) -> None:
         self.r = rollen
@@ -223,7 +233,7 @@ class EntladeBremse:
     def beobachtet(self) -> list[str]:
         r = self.r
         ids = [r.zelle_min, r.leistung, r.soc, r.stufe, r.eingriff, r.merker, r.modus, r.halten, r.kalib, r.reserve,
-               r.zelle_nr, r.zellen_je_modul, r.leer, r.werte, *r.backup, *r.netzstatus]
+               r.zelle_nr, r.zellen_je_modul, r.leer, r.werte, r.halten_vorher, *r.backup, *r.netzstatus]
         return [e for e in ids if e]
 
     def _werte(self, w: Welt) -> dict:
@@ -282,6 +292,12 @@ class EntladeBremse:
                 raise _Fehler from err
         m_vorher = _vorlage(merker.get("v")) if isinstance(merker, dict) else None
         m_gesetzt = _vorlage(merker.get("g")) if isinstance(merker, dict) else None
+        m_davor = _vorlage(merker.get("a")) if isinstance(merker, dict) else None
+        reserve = zahl(w.zustand(r.reserve))
+        halten = w.zustand(r.halten) == "on"
+        vorher = zahl(w.zustand(r.halten_vorher) if r.halten_vorher else "unknown", 0)
+        halten_seit = w.geaendert(r.halten)  # None: den Schalter gibt es nicht
+        halten_s = (w.jetzt() - halten_seit).total_seconds() if halten_seit is not None else None
         nr = ganz(w.zustand(r.zelle_nr) if r.zelle_nr else "unknown", 0)
         zellen = ganz(w.zustand(r.zellen_je_modul) if r.zellen_je_modul else "unknown", 0)
         c = zellen if zellen > 0 else 32
@@ -298,9 +314,13 @@ class EntladeBremse:
         return Schnappschuss(
             schwelle=schwelle, max_soc=max_soc, stufe=w.zustand(r.stufe), umin=umin,
             umin_ok=umin is not None and 2.5 < umin < 3.6, leistung=watt(w, r.leistung), soc=soc,
-            reserve=zahl(w.zustand(r.reserve)), eingriff=w.zustand(r.eingriff) == "on", automatik=w.zustand(r.modus) == AUTOMATIK,
-            halten=w.zustand(r.halten) == "on", kalib=w.zustand(r.kalib) == "on", notstrom=self._notstrom(w),
-            merker=merker if isinstance(merker, dict) else {}, m_vorher=m_vorher, m_gesetzt=m_gesetzt, zelle=zelle,
+            reserve=reserve, eingriff=w.zustand(r.eingriff) == "on", automatik=w.zustand(r.modus) == AUTOMATIK,
+            halten=halten, kalib=w.zustand(r.kalib) == "on", notstrom=self._notstrom(w),
+            merker=merker if isinstance(merker, dict) else {}, m_vorher=m_vorher, m_gesetzt=m_gesetzt,
+            eigene=_nummer(reserve) and ganz(reserve) in (ganz(m_gesetzt, -1), ganz(m_davor, -1)),
+            # So lange nicht aufräumen und nicht bremsen: Die Bremse merkte sich sonst die Reserve von Laden & Halten (B-239)
+            rest=not halten and vorher >= 5 and halten_s is not None and halten_s < 1800,
+            gemerkt=ganz(vorher) if halten_s is not None and (halten or halten_s < 7200) else 0, zelle=zelle,
             leer_tage=leer_tage, ausnahme=bool(ausnahme))
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
@@ -312,11 +332,27 @@ class EntladeBremse:
     def _log(self, text: str) -> Logbuch:
         return Logbuch(self.tl["log"], text, self.r.stufe)
 
-    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
+    def _an(self, w: Welt, e: str) -> bool:
+        """Frisch gelesen: Ein Lauf, der hinter einem anderen gewartet hat, rechnet sonst mit alten Werten."""
+        return w.zustand(e) == "on"
+
+    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
+        yield from self._lauf(w, a)
+        if a.daten.eingriff != self._an(w, self.r.eingriff):  # der Eingriff steht oder endet: gleich sichern (B-251)
+            yield SICHERN
+
+    def _lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912 – folgt dem Blueprint
         r, t, s = self.r, self.tl, a.daten
         soc_num = _nummer(s.soc)
+        # ---------- Merker erledigt: leeren, erst wenn sicher nichts mehr nachkommt (und danach weiter, sonst bremste derselbe Takt nicht) ----------
+        if (not s.eingriff and not s.halten and not s.rest and a.id in ("takt", "start") and _nummer(s.m_vorher)
+                and _nummer(s.reserve) and not s.eigene and s.gemerkt < 5
+                and w.jetzt().timestamp() - zahl(s.merker.get("t", 0), 0) > 300
+                and (seit := w.geaendert(r.reserve)) is not None and (w.jetzt() - seit).total_seconds() > 300
+                and not self._an(w, r.eingriff) and not self._an(w, r.halten)):
+            yield Aufruf("input_text.set_value", r.merker, {"value": ""})
         # ---------- freigeben: Reserve zurückstellen (nie während Laden & Halten) ----------
-        if s.eingriff and (s.stufe != AKTIV or not s.automatik or s.halten or s.notstrom
+        if s.eingriff and self._an(w, r.eingriff) and (s.stufe != AKTIV or not s.automatik or s.halten or s.notstrom
                            or (soc_num and _nummer(s.m_gesetzt) and s.soc >= s.m_gesetzt + 3)
                            or (soc_num and s.soc > zahl(s.max_soc, 25) + 5)):
             if s.notstrom:
@@ -329,14 +365,13 @@ class EntladeBremse:
                 grund = t["g_stufe"].format(stufe=helferwert(s.stufe, logsprache(self.e.sprache)))
             else:
                 grund = t["g_soc"].format(soc=runden(s.soc))
-            if (not s.halten and _nummer(s.m_vorher) and _nummer(s.reserve)
-                    and ganz(s.reserve) == ganz(s.m_gesetzt, -1)):
+            if not s.halten and _nummer(s.m_vorher) and s.eigene:
                 vorher = ganz(s.m_vorher)
                 yield Aufruf("number.set_value", r.reserve, {"value": vorher}, weiter=True)
-                yield Warte(lambda: self._reserve_ist(w) == vorher, 60)
+                yield Warte(lambda: self._reserve_ist(w) == vorher, 120)
             zurueck = _nummer(s.m_vorher) and self._reserve_ist(w) == ganz(s.m_vorher)
             yield Aufruf("input_boolean.turn_off", r.eingriff)
-            if zurueck or not _nummer(s.m_vorher):
+            if not _nummer(s.m_vorher):  # einen brauchbaren Merker leert erst der Takt (oben)
                 yield Aufruf("input_text.set_value", r.merker, {"value": ""})
             zusatz = t["z_zurueck"].format(v=ganz(s.m_vorher)) if zurueck else (t["z_halten"] if s.halten else "")
             yield self._log(t["geloest"].format(grund=grund, zusatz=zusatz, zelle=s.zelle,
@@ -350,47 +385,52 @@ class EntladeBremse:
                                              soc=runden(s.soc) if soc_num else "–"))
             return
         # ---------- aufräumen: Laden & Halten hat die von der Bremse gesetzte Reserve als „vorher“ zurückgestellt ----------
-        if (not s.eingriff and not s.halten and a.id in ("takt", "start", "einstellung") and _nummer(s.m_vorher)
-                and _nummer(s.reserve) and ganz(s.reserve) == ganz(s.m_gesetzt, -1)):
+        if (not s.eingriff and not s.halten and not s.rest and a.id in ("takt", "start", "einstellung") and _nummer(s.m_vorher)
+                and s.eigene and self._reserve_ist(w) != ganz(s.m_vorher)
+                and not self._an(w, r.eingriff) and not self._an(w, r.halten)):
             vorher = ganz(s.m_vorher)
             yield Aufruf("number.set_value", r.reserve, {"value": vorher}, weiter=True)
-            yield Warte(lambda: self._reserve_ist(w) == vorher, 60)
+            yield Warte(lambda: self._reserve_ist(w) == vorher, 120)
             if self._reserve_ist(w) == vorher:
-                yield Aufruf("input_text.set_value", r.merker, {"value": ""})
                 yield self._log(t["aufgeraeumt"].format(v=vorher))
-            return
-        # ---------- Merker erledigt oder älter als 3 Tage: leeren ----------
-        if (not s.eingriff and not s.halten and a.id in ("takt", "start") and _nummer(s.m_vorher) and _nummer(s.reserve)
-                and ganz(s.reserve) != ganz(s.m_gesetzt, -1)
-                and (ganz(s.reserve) == ganz(s.m_vorher)
-                     or w.jetzt().timestamp() - zahl(s.merker.get("t", 0), 0) > 3 * 86400)):
-            yield Aufruf("input_text.set_value", r.merker, {"value": ""})
             return
         # ---------- bremsen ----------
         if (not s.eingriff and s.stufe in (AKTIV, BEOBACHTEN) and s.automatik and not s.halten and not s.notstrom
                 and not s.kalib and a.id in ("tief", "takt", "einstellung") and s.umin_ok
-                and s.umin < zahl(s.schwelle, 3.0) and s.leistung > 100 and soc_num and s.soc < zahl(s.max_soc, 25)):
+                and s.umin < zahl(s.schwelle, 3.0) and s.leistung > 100 and soc_num and s.soc < zahl(s.max_soc, 25)
+                and not self._an(w, r.eingriff) and not self._an(w, r.halten)):
             neu = max([5, int(math.ceil(s.soc))])
+            # Reserve und Merker frisch lesen: Hat dieser Lauf hinter einem anderen gewartet, sind die vom Auslösen veraltet
+            reserve = zahl(w.zustand(r.reserve))
+            m = w.zustand(r.merker)
+            m = json.loads(m) if m.startswith("{") else {}
+            # Was stünde ohne diesen Eingriff bald da? Was Laden & Halten noch zurückstellt, sonst die jetzige Reserve. Ist das ein Wert der
+            # Bremse selbst, gilt weiter dessen „vorher“ – sonst bliebe die angehobene Reserve nach dem Lösen für immer stehen (B-239)
+            basis = s.gemerkt if s.gemerkt >= 5 else ganz(reserve) if _nummer(reserve) else -1
+            offen = _nummer(m.get("v")) and basis in (ganz(m.get("g"), -1), ganz(m.get("a"), -1))
+            vorher = ganz(m.get("v")) if offen else basis
             umin = _v3(s.umin)
             if s.ausnahme:
                 if a.id == "tief":
                     yield self._log(t["leer"].format(tage=s.leer_tage, zelle=s.zelle, umin=umin, soc=runden(s.soc)))
             elif s.stufe == BEOBACHTEN:
                 if a.id == "tief":
-                    yield self._log(t["wuerde"].format(r=ganz(s.reserve) if _nummer(s.reserve) else "–", neu=neu, zelle=s.zelle,
+                    yield self._log(t["wuerde"].format(r=ganz(reserve) if _nummer(reserve) else "–", neu=neu, zelle=s.zelle,
                                                        umin=umin, kw=_kw(s.leistung), soc=runden(s.soc)))
-            elif _nummer(s.reserve) and neu <= ganz(s.reserve):
+            elif _nummer(reserve) and neu <= ganz(reserve):
                 if a.id == "tief":
-                    yield self._log(t["nichts"].format(r=ganz(s.reserve), zelle=s.zelle, umin=umin, soc=runden(s.soc)))
-            elif _nummer(s.reserve) and neu > ganz(s.reserve):
+                    yield self._log(t["nichts"].format(r=ganz(reserve), zelle=s.zelle, umin=umin, soc=runden(s.soc)))
+            elif _nummer(reserve) and neu > ganz(reserve) and not s.rest:  # stellt Laden & Halten noch zurück: im nächsten Takt
+                davor = f', "a": {basis}' if basis != vorher else ""
                 yield Aufruf("input_text.set_value", r.merker,
-                             {"value": '{"v": %d, "g": %d, "t": %d}' % (ganz(s.reserve), neu, int(w.jetzt().timestamp()))})
+                             {"value": f'{{"v": {vorher}, "g": {neu}{davor}, "t": {int(w.jetzt().timestamp())}}}'})
+                if s.m_vorher != vorher or s.m_gesetzt != neu:  # gleich sichern, nicht jeden neuen Versuch (B-251)
+                    yield SICHERN
                 yield Aufruf("number.set_value", r.reserve, {"value": neu}, weiter=True)
-                yield Warte(lambda: self._reserve_ist(w) == neu, 60)
+                yield Warte(lambda: self._reserve_ist(w) == neu, 120)
                 ok = self._reserve_ist(w) == neu
                 if ok:
                     yield Aufruf("input_boolean.turn_on", r.eingriff)
-                else:
-                    yield Aufruf("input_text.set_value", r.merker, {"value": ""})
-                kopf = t["bremst"].format(r=ganz(s.reserve), neu=neu) if ok else t["nicht"].format(neu=neu, ist=w.zustand(r.reserve))
+                # misslungen: Der Merker bleibt. Kommt die Reserve noch später an, räumt der Takt sie weg
+                kopf = t["bremst"].format(r=ganz(reserve), neu=neu) if ok else t["nicht"].format(neu=neu, ist=w.zustand(r.reserve))
                 yield self._log(kopf + t["rest"].format(zelle=s.zelle, umin=umin, kw=_kw(s.leistung), soc=runden(s.soc)))
