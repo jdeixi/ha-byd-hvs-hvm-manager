@@ -11,7 +11,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1 (28.12., vor der Veröffentlichung); aus dem Commit, nie aus dem Arbeitsbaum
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1; aus dem Commit, nie aus dem Arbeitsbaum
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350", NEU = "byd_hvs_manager";
 const [dir, bilder] = process.argv.slice(2);
