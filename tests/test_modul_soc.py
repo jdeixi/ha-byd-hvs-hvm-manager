@@ -100,6 +100,11 @@ class LaufTest(unittest.TestCase):
         self.assertEqual(M.ergebnis(z, JETZT), M.ergebnis(self.z, JETZT))
 
 
+def json_rund(z):
+    """So wie HA den Stand speichert und wieder liest."""
+    return json.loads(json.dumps(z))
+
+
 class RandTest(unittest.TestCase):
     def test_leerer_recorder(self):
         z = M.lauf(D.recorder(JETZT - 30 * TAG), "anderer", None, JETZT)  # kein Turm mit diesem Präfix
@@ -429,6 +434,77 @@ class UebergangTest(unittest.TestCase):
                              [m["ah"] for m in M.ergebnis(gut, JETZT)["tuerme"][0]["module"]])
             M._verlust(z["towers"]["1"])
             self.assertEqual(z["towers"]["1"]["verlust"], M._verlust_neu(D.MODULE))
+
+
+class MessregelTest(unittest.TestCase):
+    """Aus 1.x 1.6.0 (B-247): Eine Stufe zählt nur, wenn alle Module sie kreuzen und jedes davor VORLAUF_AH geladen hat."""
+
+    def laden(self, u0, steigung, einbruch_ah=0.0, je=32, module=3, versatz=(0.5, 0.0, 0.0), strom=1.3, n=1200):
+        """Abfragen alle 20 s beim Laden; ``einbruch_ah``: so lange klingt der Spannungseinbruch nach einem Entladen ab."""
+        rnd, out, q = random.Random(1), [], 0.0
+        for k in range(n):
+            q += strom * 20 / 3600 if k else 0
+            tief = 22 * max(0.0, 1 - q / einbruch_ah) if einbruch_ah else 0.0
+            out.append({"t": k * 20.0, "f": True, "i": -strom, "soc": 70, "bal": None,
+                        "c": [u0 + steigung * (q - versatz[m]) - tief + rnd.gauss(0, 0.4) for m in range(module) for _ in range(je)]})
+        return out
+
+    def messen(self, polls, je=32, module=3):
+        return M.messung(polls, [0.0] * (je * module), [je] * module)
+
+    def test_von_unten_zaehlt(self):
+        res, warum = self.messen(self.laden(3325, 4.0))
+        self.assertIsNone(warum)
+        self.assertAlmostEqual(res["ah"][0], 0.5, delta=0.05)
+
+    def test_nur_nach_dem_entladen_erholt_zaehlt_nicht(self):
+        """Der Akku liegt schon über den Stufen, ein kurzes Entladen drückt ihn darunter: Alle Zellen kommen fast zugleich zurück."""
+        self.assertEqual(self.messen(self.laden(3352, 0.8, einbruch_ah=0.05)), (None, "zellen"))
+
+    def test_ein_volleres_modul_verhindert_die_messung(self):
+        """Modul 1 liegt schon darüber und kreuzt deshalb nie: ohne es stünden die übrigen zu gut da."""
+        self.assertEqual(self.messen(self.laden(3325, 4.0, versatz=(-8.0, 0.0, 0.3))), (None, "zellen"))
+        # … auch nicht, wenn ein kurzes Entladen es darunter drückt und es gleich nach dem Beginn zurückkommt (der Median hätte Vorlauf)
+        self.assertEqual(self.messen(self.laden(3325, 4.0, einbruch_ah=0.05, versatz=(-8.0, 0.0, 0.3))), (None, "zellen"))
+
+    def test_vorlauf_im_massstab_der_zelle(self):
+        """Eine HVM-Zelle ist größer, der Vorlauf wächst mit."""
+        knapp = self.laden(3332, 4.0, je=16, versatz=(0.0, 0.1, 0.0), strom=2.0)
+        self.assertGreater(M.ZELL_AH[16], M.ZELL_AH[32])
+        self.assertIsNone(self.messen(knapp, je=16)[1])  # die oberen Stufen liegen weit genug weg
+        alt = M.VORLAUF_AH
+        try:
+            M.VORLAUF_AH = 4.5 * M.ZELL_AH[32] / M.ZELL_AH[16]
+            self.assertEqual(self.messen(knapp, je=16), (None, "zellen"))
+        finally:
+            M.VORLAUF_AH = alt
+
+    def test_alter_stand_trennt_den_dauerverlust_einmal(self):
+        """Übernommen aus 1.x bis 1.5.5 oder von 2.0 bis b21: kein Merker. Ein Stand mit Merker (1.6.0) bleibt, wie er ist."""
+        gut = json_rund(M.lauf(D.recorder(JETZT), "byd", None, JETZT))
+        self.assertEqual(gut["towers"]["1"]["regel"], M.MESSREGEL)
+        alt = copy.deepcopy(gut)
+        del alt["towers"]["1"]["regel"]
+        self.assertTrue(M.gueltig(alt))
+        seg = alt["towers"]["1"]["verlust"]["seg"]
+        eins = M.lauf(D.recorder(JETZT), "byd", copy.deepcopy(alt), JETZT + 60)
+        zwei = M.lauf(D.recorder(JETZT), "byd", json_rund(eins), JETZT + 120)
+        self.assertEqual([z["towers"]["1"]["verlust"]["seg"] for z in (eins, zwei)], [seg + 1, seg + 1])
+        mit = M.lauf(D.recorder(JETZT), "byd", copy.deepcopy(gut), JETZT + 60)
+        self.assertEqual(mit["towers"]["1"]["verlust"]["seg"], seg)
+        # Rückstand, Messungen und Widerstand bleiben, auch die Spur einer gerade offenen Ladung
+        for k in ("mods", "messungen", "lern", "mess"):
+            self.assertEqual(eins["towers"]["1"][k], mit["towers"]["1"][k], k)
+        self.assertEqual({k: v for k, v in eins["towers"]["1"]["verlust"].items() if k != "seg"},
+                         {k: v for k, v in mit["towers"]["1"]["verlust"].items() if k != "seg"})
+
+    def test_ohne_messung_nichts_zu_trennen(self):
+        tz = M.neuer_turm([32] * 3)
+        M._neue_regel(tz)
+        self.assertEqual(tz["regel"], M.MESSREGEL)
+        kaputt = {**M.neuer_turm([32] * 3), "messungen": [{"t": 1.0}], "verlust": "x"}
+        M._neue_regel(kaputt)
+        self.assertEqual((kaputt["regel"], kaputt["verlust"]), (M.MESSREGEL, "x"))
 
 
 if __name__ == "__main__":
