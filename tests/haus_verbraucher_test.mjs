@@ -214,7 +214,7 @@ const beschr = (html) => [...html.matchAll(/(?:aria-label="([^"]*)"|<title>([^<]
 }
 {
   warn && (console.warn = () => {});
-  const leer = "|Wohin geht der Strom?|In den Energie-Einstellungen stehen noch keine einzelnen Geräte.|Trage sie unter „Einstellungen → Dashboards → Energie“ bei „Einzelne Geräte“ ein (in neueren Fassungen „Einzelne elektrische Geräte“)";
+  const leer = "|Wohin geht der Strom?|In den Energie-Einstellungen stehen noch keine einzelnen Geräte.|Trage sie unter „Einstellungen → Dashboards → Energie → ⋮ → Bearbeiten“ bei „Einzelne Geräte“ ein (in neueren Fassungen „Einzelne elektrische Geräte“)";
   for (const [n, o] of [["leere Einstellungen", { prefs: { energy_sources: [], device_consumption: [] } }], ["Energie-Dashboard nie eingerichtet", { prefsFehler: "not_found" }], ["null", { prefs: null }]]) { const t = text((await karte({}, o))._html()); check(`Leerer Zustand: ${n}`, t.startsWith(leer), t); }
   check("Alle ausgeblendet", text((await karte({ hide: ["Boiler", "Fridge", "tv", "BOX", "sensor.test_pumpe"] }))._html()).includes("|Alle Geräte sind in dieser Karte ausgeblendet.|"));
   check("Noch keine Statistik", text((await karte({}, { daten: {} }))._html()).includes("|Für deine Geräte gibt es noch keine Statistik.|"));

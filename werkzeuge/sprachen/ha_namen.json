@@ -16,6 +16,21 @@
    "sk": "Automatizácie a scény",
    "nl": "Automatiseringen en scènes"
   },
+  "Bearbeiten": {
+   "quelle": "ui.panel.config.lovelace.dashboards.picker.edit",
+   "de": "Bearbeiten",
+   "en": "Edit",
+   "it": "Modifica",
+   "fr": "Modifier",
+   "es": "Editar",
+   "pt": "Editar",
+   "cs": "Upravit",
+   "pl": "Edytuj",
+   "sl": "Uredi",
+   "hr": "Edit",
+   "sk": "Upraviť",
+   "nl": "Wijzig"
+  },
   "Dashboards": {
    "quelle": "ui.panel.config.dashboard.dashboards.main",
    "de": "Dashboards",

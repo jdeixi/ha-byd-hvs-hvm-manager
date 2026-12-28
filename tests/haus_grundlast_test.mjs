@@ -239,14 +239,14 @@ const haus200 = st(HAUS, 180, "W", "Hausverbrauch");
   delete globalThis.FBM_FINDEN;
   // leere Zustände
   const leer = async (o, cfg = {}) => zeigt(await karte(cfg, hassMit(o)));
-  check("gar nichts eingerichtet: Hinweis mit Weg", /Der Hausverbrauch ist noch nicht bekannt\. Trage unter Einstellungen → Dashboards → Energie/.test(await leer({})), await leer({}));
+  check("gar nichts eingerichtet: Hinweis mit Weg", /Der Hausverbrauch ist noch nicht bekannt\. Trage unter Einstellungen → Dashboards → Energie → ⋮ → Bearbeiten/.test(await leer({})), await leer({}));
   check("noch keine ganze Nacht", (await leer({ prefs: PREFS_NEU, stat: { [IN]: reihe(1 / 6, "change", () => 0.1) } })).includes("Die Anzeige beginnt nach der ersten ganzen Nacht (01–05 Uhr), der Trend ab 10 Nächten."));
   check("eigener Sensor ohne Statistik", (await leer({ states: [haus200] }, { load: HAUS })).includes("Für Hausverbrauch gibt es keine Statistik."));
   check("wenige Nächte: Trend mit Hinweis", (await leer({ states: [haus200], stat: { [HAUS]: reihe(4, "mean", () => 100) } }, { load: HAUS })).includes("Ø 4 Nächte 100 W Trend – ab 10 Nächten"));
   check("eine Nacht", (await leer({ states: [haus200], stat: { [HAUS]: reihe(0.5, "mean", () => 100) } }, { load: HAUS })).includes("Ø 1 Nacht 100 W"));
   check("Statistik kaputt", (await leer({ states: [haus200], stat: { fehler: 1 } }, { load: HAUS })).includes("Statistik nicht abrufbar: weg"));
   check("letzte ganze Nacht ist älter: nicht „letzte Nacht“", (await leer({ states: [haus200], stat: { [HAUS]: reihe(9, "mean", () => 100).filter((r) => r.start < JETZT - 4 * TAG) } }, { load: HAUS })).includes("zuletzt · Mo 14.12."));
-  check("ohne Geräte: Weg zu „Einzelne Geräte“", (await leer({ prefs: PREFS_NEU, stat: z })).includes("Energie → Einzelne Geräte") && !(await leer({ prefs: PREFS_NEU, stat: z }, { show_consumers: false })).includes("Was läuft nachts"));
+  check("ohne Geräte: Weg zu „Einzelne Geräte“", (await leer({ prefs: PREFS_NEU, stat: z })).includes("Energie → ⋮ → Bearbeiten → Einzelne Geräte") && !(await leer({ prefs: PREFS_NEU, stat: z }, { show_consumers: false })).includes("Was läuft nachts"));
   // vor hass, und Einstellungen ändern sich beim Laden
   const k3 = new Karte(); k3.setConfig(null); k3.setConfig({ type: "x" }); k3.setConfig({ load: "" }); check("setConfig ohne hass", true);
   const h3 = hassMit({ states: [haus200], stat: { [HAUS]: reihe(20, "mean", () => 100), "sensor.test_b": reihe(20, "mean", () => 300) } }); k3.setConfig({ load: HAUS }); k3._hass = h3; const p = k3._load(); k3.setConfig({ load: "sensor.test_b" }); await p; await new Promise((r) => setTimeout(r, 5));
