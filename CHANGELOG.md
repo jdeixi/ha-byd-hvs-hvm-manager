@@ -12,7 +12,7 @@ Neu:
   Lauf, „Mit Reserve starten“ hält wie bisher. Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht
   getestet. Gefragt wird, wenn 2.0 selbst steuert (Laden & Halten auf „Aktiv“) oder noch eine alte Automation ab Paket 1.78.0. An
   einer echten Anlage ist das in 2.0 noch nicht gelaufen.
-- **Neo 3 (0.5.7), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
+- **Neo 3 (0.5.8), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
 - **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog,** unter „Helfer und Sensoren“ (aufklappen). Steht in deiner Akku-Steuerung
   der Ladestand des Wechselrichters, trag hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS; bisher konnte
@@ -87,6 +87,8 @@ Behoben:
 - **Karte „Akku-Steuerung“:** Der Prüfstand sagte „kein Eingriff nötig“, auch wenn die Funktion beim Beobachten eingegriffen hätte. Jetzt
   steht dort „schaltet nicht“ oder an wie vielen Tagen sie eingegriffen hätte. Änderst du bei Lastspitzen, Einspeisen oder Lade-Grenze zwei
   Werte schnell nacheinander, bleiben jetzt beide. Mit `hold: false` und eingeblendetem Zeitplan stürzt sie nicht mehr ab.
+- **Neo 3, Fenster „Paket“ in der Steuerung:** Es ließ sich weder scrollen noch mit ✕ schließen, nur mit Esc. Jetzt geht
+  beides.
 - **Fenster „Paket“ nach dem Umzug:** Standen Karten von 1.x noch einzeln unter Ressourcen, meldete es jede orange als „mehrfach
   geladen“. 2.0 bringt sie selbst mit, es läuft immer nur eine. Jetzt ist das ein grauer Hinweis, der die Einträge nennt, die weg können.
 - **Weg zu den Energie-Einstellungen:** Vier Karten (Grundlast, Verbraucher, Einstrahlung und Neo 3) nannten den Weg, den es in neuen
