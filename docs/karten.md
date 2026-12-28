@@ -244,6 +244,8 @@ Knopf **Bilanz** oben rechts. Sie rechnet mit dem Energie-Dashboard und hat drei
 
 - **Bilanz:** was der Akku in Euro bringt. Grün ist gesparter Netzbezug, orange die entgangene Einspeisung, rot die
   Ladung aus dem Netz. Der Punkt ist das Ergebnis. Stundenpreise und mehrere Netz-Zähler rechnet sie je Stunde.
+  **Preis-Sensoren** nimm am besten in €/kWh. ct/kWh und EUR/MWh rechnen die Karten um. Home Assistant selbst liest ct/kWh als
+  €/kWh und zeigt die Bezugskosten im Energie-Dashboard 100-mal zu hoch.
 - **Lebenslauf:** Zyklen, Wirkungsgrad, Kapazität und Zwangsnachladungen je Monat.
 - **Passt der Akku?** Wie oft er leer und voll war, und was ein größerer oder kleinerer Akku gebracht hätte. Das ist
   vereinfacht gerechnet. Die Unterschiede sagen mehr als die Zahlen selbst.

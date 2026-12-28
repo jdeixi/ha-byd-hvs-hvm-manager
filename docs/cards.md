@@ -246,6 +246,8 @@ adjusts it slowly. You do not see this anywhere else in Home Assistant.
 
 - **Balance:** what the battery earns in money. Green is saved grid import, orange the feed-in you missed, red the
   charging from the grid. The dot is the result. Hourly prices and several grid meters are calculated hour by hour.
+  **Price sensors** are best in €/kWh. The cards convert ct/kWh and EUR/MWh. Home Assistant itself reads ct/kWh as €/kWh and
+  shows the import cost in the energy dashboard 100 times too high.
 - **Lifetime:** cycles, efficiency, capacity and forced recharges per month.
 - **Right size?** How often it was empty and full, and what a larger or smaller battery would have brought. This is a
   simplified calculation. The differences say more than the figures themselves.

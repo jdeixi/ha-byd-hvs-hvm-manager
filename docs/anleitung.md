@@ -1143,6 +1143,7 @@ verschwinden von selbst, wenn es passt.
 |---|---|
 | „Kein Akku in den Energie-Einstellungen“ | Einstellungen → Dashboards, Zeile „Energie“ → ⋮ → Bearbeiten, Abschnitt „Heimspeicher“: je ein Zähler für Laden und Entladen. |
 | „Keine Strompreise“ | Im selben Dialog beim Netz die Preise für Bezug und Einspeisung eintragen. |
+| Das Energie-Dashboard zeigt 100-mal höhere Kosten als die Karten | Der Sensor für den Bezugspreis steht in ct/kWh, Home Assistant liest das als €/kWh. Nimm einen Sensor in €/kWh. Nach dem Wechsel bleiben die Tage davor zu hoch, auch in den Karten. |
 | Fahrplan: „Keine Prognose: Der Akku entlädt sich, aber …“ | Beim Heimspeicher fehlen Werte. Zähler nicht vertauschen und nicht zweimal denselben nehmen. Nach neuen Zählern dauert es gut eine Woche. |
 
 Fragen zur Steuerung: [Wenn die Steuerung nicht tut, was sie

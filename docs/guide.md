@@ -1140,6 +1140,7 @@ once it is right.
 |---|---|
 | "No battery in the energy settings" | Settings → Dashboards, "Energy" row → ⋮ → Edit, section "Home battery storage": one counter each for charging and discharging. |
 | "No electricity prices" | In the same dialog enter the prices for import and export at the grid. |
+| The energy dashboard shows costs 100 times higher than the cards | The sensor for the import price is in ct/kWh, Home Assistant reads that as €/kWh. Use a sensor in €/kWh. After the change the days before stay too high, in the cards as well. |
 | Timeline: "No forecast: the battery discharges, but …" | Values are missing for the home battery storage. Do not swap the counters and do not use the same one twice. After new counters it takes a good week. |
 
 Questions about the control part: [If the control does not do what it

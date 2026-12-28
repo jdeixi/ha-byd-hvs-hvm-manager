@@ -1,5 +1,25 @@
 # Änderungen
 
+## 2.0.0b23 (in Arbeit)
+
+Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der App
+Frontend-Cache zurücksetzen).
+
+Behoben:
+
+- **Strompreis-Sensoren in ct/kWh oder EUR/MWh** (Akku-Bilanz 0.6.6, PV-Statistik 0.8.4, MPPT-Heatmap 0.8.8, auch in der PV-Auswertung):
+  - **Einspeisung:** Die Karten nahmen den Preis eines Sensors als Betrag je kWh, egal in welcher Einheit. Aus 8 ct/kWh wurden 8 €.
+    Erlös und Ersparnis waren dadurch viel zu hoch.
+  - **Bezug:** Home Assistant liest ct/kWh als €/kWh und führt die Kosten 100-mal zu hoch. Die Karten haben das übernommen. Jetzt
+    stellen sie es richtig, auch für frühere Tage. Das Energie-Dashboard von Home Assistant zeigt weiter den falschen Betrag, am
+    besten ist darum ein Sensor in €/kWh.
+  - Sensoren in €/kWh und feste Preise ergeben dasselbe wie bisher.
+
+Anleitungen:
+
+- Stand der Proben beim Steuern von Kostal und SMA: Das Netzladen lief einmal kurz an einem echten SMA, alles andere nur an
+  nachgebauten Geräten.
+
 ## 2.0.0b22 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der App
