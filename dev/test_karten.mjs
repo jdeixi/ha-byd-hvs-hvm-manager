@@ -303,6 +303,26 @@ check("Z-007: Aufräum-Liste nennt das Karten-Paket von 1.x mit Fassung 1.50.0 u
 await ha.callWS({ type: "lovelace/resources/delete", resource_id: res.id });
 fs.rmSync(www, { recursive: true, force: true });
 
+// 3b) Z-202: Karten von 1.x einzeln unter Ressourcen (wie beim Umzug von Hand eingetragener Karten), ohne die Lade-Datei von 1.x: Fenster „Paket“ grau
+const EINZELN = ["akku-zellen", "akku-steuerung"], ids1 = [];
+for (const k of EINZELN) {
+  fs.mkdirSync(path.join(dir, "www", k), { recursive: true });
+  const alt = fs.readFileSync(path.join(FRONT, `${k}-card.js`), "utf8").replace(/const (AZ|AKS)_VERSION = "[^"]*"/, 'const $1_VERSION = "0.1.0"');
+  if (!alt.includes('_VERSION = "0.1.0"')) check(`${k}: Fassung für den Test ersetzt`, false);
+  fs.writeFileSync(path.join(dir, "www", k, `${k}-card.js`), alt);
+  ids1.push((await ha.callWS({ type: "lovelace/resources/create", res_type: "module", url: `/local/${k}/${k}-card.js?v=0.1.0` })).id);
+}
+await laden();
+await ev(`(() => { const c = document.createElement("akku-zellen-card"); c.setConfig({ type: "custom:akku-zellen-card" }); c.hass = document.querySelector("home-assistant").hass; document.body.append(c); globalThis.__pk = c; c._openPk(); })()`);
+const pkText = await bis(`(() => { const R = [__pk.shadowRoot, document]; for (const r of R) { const d = r && [...r.querySelectorAll(".pkd")].find((x) => x.querySelector(".pksum")); if (!d) continue;
+  const z = [...d.querySelectorAll("tr")].map((x) => [x.className, x.querySelector("b")?.textContent, x.querySelector(".pks")?.textContent]).filter((x) => x[2]);
+  const kopf = [...d.querySelectorAll(".pksum")].map((x) => [x.className, x.textContent]); if (kopf.some((x) => /Ressourcen|Resources/.test(x[1]))) return { kopf, z }; } return null; })()`, 40000);
+const doppelt = (pkText?.z || []).filter((x) => /zweimal geladen|loaded twice/.test(x[2]));
+check("Karten von 1.x einzeln eingetragen: Fenster „Paket“ grau statt orange, Hinweis nennt die zwei Dateien (Z-202)", doppelt.length === 2 && doppelt.every((x) => /info/.test(x[0]))
+  && pkText.kopf.some((x) => /pk1x/.test(x[0]) && EINZELN.every((k) => x[1].includes(`${k}-card.js`))) && !pkText.z.some((x) => /mehrfach geladen|more than once/.test(x[2])), J(pkText).slice(0, 900));
+for (const i of ids1) await ha.callWS({ type: "lovelace/resources/delete", resource_id: i });
+for (const k of EINZELN) fs.rmSync(path.join(dir, "www", k), { recursive: true, force: true });
+
 // 4) Entladen nimmt den Lader aus dem Frontend, Laden bringt ihn genau einmal zurück
 await ha.callWS({ type: "config_entries/disable", entry_id: eintrag.entry_id, disabled_by: "user" });
 await sleep(3000);

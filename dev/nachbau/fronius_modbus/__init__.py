@@ -37,11 +37,14 @@ Aktion ``fronius_modbus.nachbau_setzen`` (alles optional):
                    false = immer verfügbar, behält ihren Wert (wie bisher)
   alt: {"input_boolean.x": 7200} → „zuletzt geändert“ dieser Entitäten so viele Sekunden zurück (Zustand bleibt; für
                    Bedingungen wie „seit einer Stunde aus“, die ein Wegwerf-HA sonst erst nach dieser Zeit erfüllt)
+  merken: true  → Steuermodus, Zahlen und Ladestand stehen ab jetzt in ``nachbau_wr.json`` im Konfigurationsordner und gelten auch nach
+                   einem Neustart oder Absturz von HA, wie bei einem echten Wechselrichter (dev/test_absturz_ha.mjs)
 Beim Start von HA steht der Ladestand auf 50 %, außer in ``nachbau_soc.txt`` im Konfigurationsordner steht ein anderer.
 Jeder gelungene Schreibvorgang steht in ``sensor.nachbau_wr_schreiben`` (Zustand = Anzahl, Attribut ``liste``).
 """
 
 import asyncio
+import json
 from pathlib import Path
 
 from homeassistant.core import HomeAssistant, ServiceCall, callback
@@ -77,12 +80,27 @@ class Zustand:
         self.lesbar = False  # Ziel-Einspeisung lesbar (erst nach „manual“ und dem Nachlauf)
         self.liste: list = []
         self.entitaeten: list = []
+        self.datei = Path(hass.config.path("nachbau_wr.json"))
+        self.merken = False
+
+    def laden(self) -> None:
+        if self.datei.exists():
+            d = json.loads(self.datei.read_text(encoding="utf-8"))
+            self.modus, self.soc, self.merken = d["modus"], d["soc"], True
+            self.zahlen.update(d["zahlen"])
+
+    def sichern(self) -> None:
+        """Nach dem laufenden Schreibvorgang: Dann steht der neue Wert schon in ``zahlen`` oder ``modus``."""
+        if self.merken:
+            stand = lambda: json.dumps({"modus": self.modus, "soc": self.soc, "zahlen": self.zahlen})  # noqa: E731
+            self.hass.loop.call_soon(lambda: self.datei.write_text(stand(), encoding="utf-8"))
 
     def schreiben(self, was: str, wert) -> None:
         from homeassistant.exceptions import HomeAssistantError  # noqa: PLC0415
         if self.fehler or (self.zahl_fehler and was in ("netz_ladeleistung", "netz_entladeleistung")):
             raise HomeAssistantError("Writing to the inverter failed: ModbusConnectionError")
         self.liste.append([was, wert])
+        self.sichern()
         self.hass.states.async_set("sensor.nachbau_wr_schreiben", str(len(self.liste)), {"liste": list(self.liste)})
 
     def web_schreiben(self, was: str, wert) -> bool:
@@ -97,6 +115,7 @@ class Zustand:
 
     def eintragen(self, was: str, wert) -> None:
         self.liste.append([was, wert])
+        self.sichern()
         self.hass.states.async_set("sensor.nachbau_wr_schreiben", str(len(self.liste)), {"liste": list(self.liste)})
 
     def optimierung_setzen(self, option: str) -> None:
@@ -132,6 +151,7 @@ class Zustand:
 
 async def async_setup(hass: HomeAssistant, config) -> bool:
     z = hass.data[DOMAIN] = Zustand(hass)
+    await hass.async_add_executor_job(z.laden)
     start = Path(hass.config.path("nachbau_soc.txt"))
     z.soc = await hass.async_add_executor_job(lambda: float(start.read_text(encoding="utf-8")) if start.exists() else z.soc)
     hass.states.async_set("sensor.nachbau_wr_schreiben", "0", {"liste": []})
@@ -175,6 +195,9 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
             for eid, sek in dict(d["alt"]).items():
                 if (st := hass.states.get(eid)) is not None:  # gleicher Zustand, nur die Zeit zurück (force_update)
                     hass.states.async_set(eid, st.state, st.attributes, force_update=True, timestamp=time.time() - float(sek))
+        if "merken" in d:
+            z.merken = bool(d["merken"])
+        z.sichern()
         if d.get("liste_leeren"):
             z.liste.clear()
             hass.states.async_set("sensor.nachbau_wr_schreiben", "0", {"liste": []})
