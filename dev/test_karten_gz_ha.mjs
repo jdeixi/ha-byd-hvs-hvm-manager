@@ -6,6 +6,8 @@
 // 1) Nach dem Start liegt zu jeder Karte ab 1 KB eine .gz, die genau die .js enthält.
 // 2) Mit „Accept-Encoding: gzip“ kommt sie gepackt (Content-Encoding gzip, Typ JavaScript), ohne kommt die .js ungepackt.
 // 3) Chrome lädt alle Karten gepackt (übertragen < entpackt), alle Elemente sind definiert, keine Fehler in der Konsole.
+// 3b) Z-134: Der Pfad gehört zum Stand der Dateien und darf im Browser bleiben. Beim zweiten Aufruf holt Chrome nichts mehr vom Server.
+//     Den Eintrag neu laden ändert die Adresse nicht. Nach einem Update ist sie neu, auch nach dem Rückweg auf dieselben Inhalte.
 // 4) Update über den Ordner: eine alte .gz (andere Fassung), eine kaputte, eine verwaiste und eine Zwischendatei –
 //    nach dem Neustart ist keine alte Fassung mehr zu bekommen, die .gz sind neu und passend.
 import fs from "node:fs";
@@ -17,7 +19,7 @@ import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CPORT = process.env.CHROME_PORT || "9350";
 const CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
-const NEU = "byd_hvs_manager", BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
+const NEU = "byd_hvs_manager", ALT_BASIS = `/${NEU}/frontend`, LADER = "ha-byd-hvs-hvm-logger.js";
 const KARTEN = ["akku-zellen-card", "akku-steuerung-card", "akku-bilanz-card", "pv-statistik-card", "mppt-heatmap-card",
   "sonnen-vorschau-card", "reiter-card", "daten-import-card", "reiter-neo-card", "akku-neo-card", "pv-statistik-neo-card",
   "ll-strategy-dashboard-byd-akku", "pv-energiefluss-card", "haus-verbraucher-card",
@@ -47,6 +49,8 @@ const roh = (p, kopf = {}) => new Promise((res, rej) => {
   });
   q.on("timeout", () => q.destroy(new Error(`Zeitüberschreitung ${p}`))); q.on("error", rej);
 });
+let BASIS = ALT_BASIS; // nach jedem Start aus der Startseite gelesen
+const lader = async () => { const m = (await (await fetch(URL0 + "/")).text()).match(/\/byd_hvs_manager\/[^"' )]*ha-byd-hvs-hvm-logger\.js\?v=[0-9a-f]+/); return m ? m[0] : ""; };
 const jsListe = () => fs.readdirSync(FRONT).filter((n) => n.endsWith(".js") && fs.statSync(path.join(FRONT, n)).size >= 1024).sort();
 const gzListe = () => fs.readdirSync(FRONT).filter((n) => n.endsWith(".gz")).sort();
 const passt = (n) => { try { return Buffer.compare(zlib.gunzipSync(fs.readFileSync(path.join(FRONT, n + ".gz"))), fs.readFileSync(path.join(FRONT, n))) === 0; } catch { return false; } };
@@ -59,6 +63,8 @@ if (!check("2.0 läuft (sonst erst test_einrichten.mjs)", eintrag && eintrag.sta
 if (!check("Integration als beschreibbare Kopie (NEU_KOPIE=1)", fs.existsSync(path.join(FRONT, LADER)), FRONT)) process.exit(1);
 const stand = JSON.parse(fs.readFileSync(path.join(FRONT, "stand.json"), "utf8"));
 console.log(`HA ${ver}, Karten aus ${stand.tag || stand.commit.slice(0, 7)}`);
+const lader1 = await lader(); BASIS = lader1.split("/" + LADER)[0];
+check("Startseite lädt die Karten unter einem Pfad je Stand", /^\/byd_hvs_manager\/karten\/[0-9a-f]{12}$/.test(BASIS) && lader1.endsWith(`?v=${stand.stempel}`), lader1);
 
 // 1) .gz angelegt und passend
 check("zu jeder Karte ab 1 KB eine .gz", await warteGz(), `js ${jsListe().length}, gz ${gzListe().length}`);
@@ -83,6 +89,9 @@ check("mit „Accept-Encoding: gzip“: gepackt, Typ JavaScript, entpackt gleich
 check("ohne: ungepackt, byte-gleich", alle.every((x) => x.pOk), J(alle.filter((x) => !x.pOk).slice(0, 2)));
 const st = alle.find((x) => x.n === "akku-steuerung-card.js");
 console.log(`   akku-steuerung-card.js: gepackt ${J(st.g)}, ungepackt ${J(st.p)}`);
+const kopf = async (b) => String((await roh(`${b}/${LADER}`)).h["cache-control"] || "-");
+check("Pfad je Stand: der Browser darf sie behalten", /max-age=\d{6,}/.test(await kopf(BASIS)), await kopf(BASIS));
+check("der alte Pfad ist noch da, aber ohne Zwischenspeicher", (await roh(`${ALT_BASIS}/${LADER}`)).status === 200 && !/max-age/.test(await kopf(ALT_BASIS)), await kopf(ALT_BASIS));
 const klein = fs.readdirSync(FRONT).filter((n) => n.endsWith(".js") && fs.statSync(path.join(FRONT, n)).size < 1024);
 for (const n of klein) { const p = await roh(`${BASIS}/${n}`, { "Accept-Encoding": "gzip" }); check(`kleine Datei ${n} ungepackt`, p.status === 200 && !p.h["content-encoding"], J([p.status, p.h["content-encoding"]])); }
 
@@ -109,14 +118,14 @@ if (!(await ha.callWS({ type: "lovelace/dashboards/list" })).some((d) => d.url_p
 await ha.callWS({ type: "lovelace/config/save", url_path: "test-gz", config: { views: [{ title: "Test", cards: [{ type: "custom:akku-zellen-card" }, { type: "markdown", content: "Test" }] }] } });
 // (ohne Akku-Steuerung: die braucht mode_entity; HA 2024.11 schreibt den Einrichtungsfehler der Karte in die Konsole)
 const laden = async () => { konsole = []; await send("Page.navigate", { url: `${URL0}/test-gz/0` }); await bis(`document.readyState === "complete" && location.pathname.startsWith("/test-gz")`); await bis(`${definiert} === ${KARTEN.length}`); await sleep(4000); };
-const geholt = `performance.getEntriesByType("resource").filter((e) => e.name.includes("${BASIS}/") && /\\.js(\\?|$)/.test(e.name))
-  .map((e) => ({ n: e.name.split("${BASIS}/")[1].split("?")[0], ueber: e.encodedBodySize, ganz: e.decodedBodySize }))`;
+const geholt = () => `performance.getEntriesByType("resource").filter((e) => e.name.includes("${BASIS}/") && /\\.js(\\?|$)/.test(e.name))
+  .map((e) => ({ n: e.name.split("${BASIS}/")[1].split("?")[0], ueber: e.encodedBodySize, ganz: e.decodedBodySize, netz: e.transferSize }))`;
 const browser = async (wo) => {
   await laden();
   check(`${wo}: alle ${KARTEN.length} Elemente definiert`, (await ev(definiert)) === KARTEN.length, String(await ev(definiert)));
   const fehler = konsole.filter((z) => /^(Ausnahme|error)/.test(z) && !/websocket|favicon|Failed to load resource/i.test(z));
   check(`${wo}: keine Fehler in der Konsole`, !fehler.length, fehler.slice(0, 3).join(" | "));
-  const g = (await ev(geholt)).filter((x) => x.ganz >= 1024);
+  const g = (await ev(geholt())).filter((x) => x.ganz >= 1024);
   const ueber = g.reduce((s, x) => s + x.ueber, 0), ganz = g.reduce((s, x) => s + x.ganz, 0);
   check(`${wo}: Chrome holt die Karten gepackt (übertragen < 40 % von entpackt)`, g.length >= 10 && g.every((x) => x.ueber > 0 && x.ueber < x.ganz) && ueber < ganz * 0.4,
     `${g.length} Dateien, ${(ganz / 1e6).toFixed(2)} MB → ${(ueber / 1e6).toFixed(2)} MB`);
@@ -124,6 +133,24 @@ const browser = async (wo) => {
   return k;
 };
 await browser("Chrome");
+
+// 3b) Zwischenspeicher
+// Ohne Service Worker (der gibt aus seinem eigenen Speicher und verdeckt den Unterschied) – so läuft es im Heimnetz über http
+await send("Network.setCacheDisabled", { cacheDisabled: false }); await send("Network.setBypassServiceWorker", { bypass: true });
+const nachgefragt = async (basis) => { // dieselben Dateien zweimal laden, wie viele gehen beim zweiten Mal noch über das Netz?
+  const lad = `(async () => { performance.clearResourceTimings(); for (const n of ${J(jsListe())}) await (await fetch("${basis}/" + n + "?v=probe")).arrayBuffer();
+    return performance.getEntriesByType("resource").filter((e) => e.name.includes("${basis}/")).map((e) => e.transferSize); })()`;
+  await ev(lad); return (await ev(lad)).filter((n) => n > 0).length;
+};
+check("Gegenprobe: der alte Pfad fragt bei jeder Datei nach", (await nachgefragt(ALT_BASIS)) === jsListe().length, String(await nachgefragt(ALT_BASIS)));
+check("der Pfad je Stand bei keiner", (await nachgefragt(BASIS)) === 0, String(await nachgefragt(BASIS)));
+await laden(); await laden();
+const zweit = (await ev(geholt())).filter((x) => x.ganz >= 1024);
+check("zweiter Aufruf: Chrome fragt für keine Karte mehr nach", zweit.length >= 10 && zweit.every((x) => x.netz === 0), J(zweit.filter((x) => x.netz).slice(0, 3)) + ` ${zweit.length} Dateien`);
+await ha.api(`/api/config/config_entries/entry/${eintrag.entry_id}/reload`, {});
+for (let i = 0; i < 60; i++) { if ((await ha.callWS({ type: "config_entries/get", domain: NEU }))[0].state === "loaded") break; await sleep(1000); }
+check("Eintrag neu geladen: dieselbe Adresse", (await lader()) === lader1, await lader());
+await send("Network.setCacheDisabled", { cacheDisabled: true });
 
 // 4) Update über den Ordner mit alten Resten, dann Neustart. Geschrieben wird im Container: Schreibt der Mac in den
 // eingebundenen Ordner, sieht HA dort eine Zeit lang die alte Dateigröße (Docker Desktop) und die Antwort bleibt hängen.
@@ -133,13 +160,21 @@ execFileSync("docker", ["exec", CONTAINER, "python3", "-c", [
   `(f / "${A}.gz").write_bytes(gzip.compress(b"// alte Fassung\\nthrow new Error('ALTE FASSUNG');\\n" * 50))`,
   `(f / "${B}.gz").write_bytes(bytes([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3, 1, 2, 3]))`,
   `(f / "weg-card.js.gz").write_bytes(gzip.compress(b"alt"))`, `(f / ".packen-test.tmp").write_text("halb")`,
-  `(f / "${C}.gz").unlink()`].join("\n")]);
+  `(f / "${C}.gz").unlink()`,
+  `b = (f / "${C}").read_bytes(); (f / "${C}").unlink(); (f / "${C}").write_bytes(b)`].join("\n")]);
 const vorNeustart = await roh(`${BASIS}/${A}?v=1`, { "Accept-Encoding": "gzip" });
 const ent = (r) => { try { return (r.h["content-encoding"] === "gzip" ? zlib.gunzipSync(r.body) : r.body).toString(); } catch (e) { return "kaputt: " + e.message; } };
 check("vor dem Neustart: aiohttp nimmt die alte .gz ungeprüft (darum das Aufräumen)", /ALTE FASSUNG/.test(ent(vorNeustart)), J([vorNeustart.status, vorNeustart.h["content-encoding"] || "-", ent(vorNeustart).slice(0, 40)]));
 ha.close(); execFileSync("docker", ["restart", CONTAINER]); await verbinden();
 const e2 = (await ha.callWS({ type: "config_entries/get", domain: NEU }))[0];
 check("nach dem Neustart: 2.0 läuft", e2 && e2.state === "loaded", e2 && e2.state);
+const lader2 = await lader(); BASIS = lader2.split("/" + LADER)[0];
+check("Datei ersetzt, auch mit gleichem Inhalt: neuer Pfad", /\/karten\/[0-9a-f]{12}$/.test(BASIS) && lader2 !== lader1, lader2);
+const alt1 = await fetch(URL0 + lader1), alt1t = await alt1.text();
+check("die Adresse von vorher führt zur jetzigen Datei, ohne Zwischenspeicher", alt1.ok && alt1.url === `${URL0}${ALT_BASIS}/${LADER}` && alt1t === fs.readFileSync(path.join(FRONT, LADER), "utf8")
+  && !/max-age/.test(alt1.headers.get("cache-control") || ""), J([alt1.status, alt1.url, alt1.headers.get("cache-control")]));
+for (const p of [`${NEU}/karten/${"0".repeat(12)}/stand.json`, `${NEU}/karten/x/${LADER}`, `${NEU}/karten/${"0".repeat(12)}/..%2f..%2fmanifest.json`, `${NEU}/karten/${"0".repeat(12)}/gibt-es-nicht.js`])
+  check(`nichts anderes: ${p.slice(NEU.length)}`, (await fetch(`${URL0}/${p}`)).status === 404);
 const sofort = await roh(`${BASIS}/${A}?v=2`, { "Accept-Encoding": "gzip" });
 const sofortText = sofort.h["content-encoding"] === "gzip" ? zlib.gunzipSync(sofort.body) : sofort.body;
 check("gleich nach dem Neustart: keine alte Fassung mehr", Buffer.compare(sofortText, fs.readFileSync(path.join(FRONT, A))) === 0, J([sofort.status, sofort.h["content-encoding"] || "-"]));
@@ -148,6 +183,13 @@ check("alle .gz wieder da und passend (auch die fehlende)", (await warteGz()) &&
 const nach = await Promise.all([A, B, C].map((n) => pruefeDatei(n)));
 check("die drei Dateien gehen wieder richtig gepackt raus", nach.every((x) => x.gOk && x.pOk), J(nach.filter((x) => !(x.gOk && x.pOk))));
 await browser("Chrome nach dem Neustart");
+// Alte Startseite nach dem Update: leere Seite ohne die Karten, dann der Lader unter der Adresse von vorher
+await send("Page.navigate", { url: URL0 + "/manifest.json" }); await sleep(1500);
+check("leere Seite: noch keine Karte", (await ev(definiert)) === 0, String(await ev(definiert)));
+await ev(`import("${lader1}").then(() => true)`).catch(() => null);
+check(`alte Startseite: der Lader von vorher bringt alle ${KARTEN.length} Karten`, (await bis(`${definiert} === ${KARTEN.length}`)) === true, String(await ev(definiert)));
+ha.close(); execFileSync("docker", ["restart", CONTAINER]); await verbinden();
+check("Neustart ohne Änderung: derselbe Pfad, der Browser behält die Karten", (await lader()) === lader2, await lader());
 
 ws.close(); ha.close();
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);

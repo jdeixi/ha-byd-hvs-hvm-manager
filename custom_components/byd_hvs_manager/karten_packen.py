@@ -19,6 +19,7 @@ Klappt das Schreiben nicht (Ordner schreibgeschützt, Platte voll), bleibt alles
 from __future__ import annotations
 
 import gzip
+import hashlib
 import os
 import tempfile
 import zlib
@@ -28,6 +29,13 @@ ENDUNG = ".gz"
 ZWISCHEN = (".packen-", ".tmp")  # Vorsilbe und Endung der Zwischendateien (beginnen mit einem Punkt)
 KLEINST = 1024  # kleinere Dateien bleiben ungepackt
 STUFE = 9
+
+
+def kennung(ordner: Path) -> str:
+    """Kennung für genau diesen Stand der Dateien: Name, Größe, Änderungs- und Statuszeit jeder ``.js``. Die Statuszeit setzt
+    das Dateisystem auch dann neu, wenn beim Kopieren die Änderungszeit erhalten bleibt. OSError geht nach oben."""
+    teile = [(p.name, (s := p.stat()).st_size, s.st_mtime_ns, s.st_ctime_ns) for p in _js(ordner)]
+    return hashlib.sha256(repr(teile).encode()).hexdigest()[:12]
 
 
 def _js(ordner: Path) -> list[Path]:

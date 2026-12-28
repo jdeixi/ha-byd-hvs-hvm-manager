@@ -17,6 +17,45 @@ _spec.loader.exec_module(KP)
 GROSS = ("// Karte\n" + "console.log('Akku');\n" * 400).encode()
 
 
+class Kennung(unittest.TestCase):
+    """Z-134: gehört zu genau einem Stand der Dateien."""
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.o = Path(self._t.name)
+        (self.o / "a.js").write_bytes(GROSS)
+        (self.o / "b.js").write_bytes(b"//b")
+        self.vorher = KP.kennung(self.o)
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def test_bleibt_ohne_aenderung(self):
+        self.assertRegex(self.vorher, r"^[0-9a-f]{12}$")
+        self.assertEqual(KP.kennung(self.o), self.vorher)
+        KP.packen(self.o)  # die .gz zählen nicht mit
+        self.assertEqual(KP.kennung(self.o), self.vorher)
+        (self.o / "stand.json").write_text("{}")
+        self.assertEqual(KP.kennung(self.o), self.vorher)
+
+    def test_inhalt_neue_und_fehlende_datei(self):
+        (self.o / "a.js").write_bytes(GROSS + b"//2")
+        zwei = KP.kennung(self.o)
+        (self.o / "c.js").write_bytes(b"//c")
+        drei = KP.kennung(self.o)
+        (self.o / "b.js").unlink()
+        self.assertEqual(len({self.vorher, zwei, drei, KP.kennung(self.o)}), 4)
+
+    def test_gleicher_inhalt_zu_anderer_zeit(self):
+        """Weg auf die neue Version und zurück: derselbe Inhalt, aber unter dem Pfad könnte der Browser schon Neues haben."""
+        s = (self.o / "a.js").stat()
+        os.utime(self.o / "a.js", ns=(s.st_atime_ns, s.st_mtime_ns + 10**9))
+        self.assertNotEqual(KP.kennung(self.o), self.vorher)
+
+    def test_ordner_fehlt(self):
+        self.assertEqual(KP.kennung(self.o / "weg"), KP.kennung(self.o / "weg"))
+
+
 class Packen(unittest.TestCase):
     def setUp(self):
         self._t = tempfile.TemporaryDirectory()

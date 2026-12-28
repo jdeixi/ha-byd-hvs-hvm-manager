@@ -2,13 +2,22 @@
 
 Die Karten liegen im Ordner ``frontend/`` der Integration (geholt mit ``werkzeuge/karten_holen.py`` aus einem festen
 Commit des Karten-Pakets). Sie werden so geladen, wie es die Prüfer des Katalogs verlangen (#14721, R3):
-- ein statischer Pfad ``/byd_hvs_manager/frontend/…`` über ``hass.http.async_register_static_paths``,
+- ein statischer Pfad über ``hass.http.async_register_static_paths``,
 - der Lader ``ha-byd-hvs-hvm-logger.js`` über ``frontend.add_extra_js_url`` – nichts wird in die Ressourcen der
   Dashboards oder nach ``/config/www`` geschrieben (R4, R8).
 
-``?v=`` am Lader trägt den Stempel aus ``frontend/stand.json``: Er ändert sich mit jedem Inhalt, auch wenn die Version
-der Integration gleich bleibt. Die Karten selbst lädt der Lader mit ihrer eigenen Version. Ohne Zwischenspeicher-Kopf
-(``cache_headers=False``): Der Browser fragt nach, statt einen Monat eine alte Fassung zu behalten.
+Der Pfad gehört zu genau einem Stand der Dateien (Z-134): ``/byd_hvs_manager/karten/<Kennung>/…``. Darum darf der Browser
+sie behalten (``cache_headers=True``) und fragt nicht bei jedem Aufruf für jede Datei nach. Sonst kämen alte Kopien derselben
+Karten aus ``/local`` oder dem Paket von 1.x, die er behalten darf, manchmal vor unseren dran, und die zuerst geladene gilt.
+- Die Kennung kommt aus Größe und Zeiten der Dateien (``karten_packen.kennung``), nicht aus ihrem Inhalt: Nach einem Update liegen bis zum
+  Neustart neue Dateien unter dem alten Pfad, und wer dann eine Seite öffnet, behält sie dort. Ginge man später auf die alte
+  Version zurück, wäre ihr Inhalt wieder derselbe, der Pfad darf es aber nicht sein.
+- Pfad und Adresse gelten bis zum Neustart von Home Assistant, auch wenn der Eintrag neu geladen wird: Karten und Python
+  gehören zusammen.
+- ``/byd_hvs_manager/frontend/…`` bleibt ohne Zwischenspeicher da. Dorthin geht auch jede Kennung von früher (``AlterStand``):
+  Der Service Worker von Home Assistant zeigt nach einem Update manchmal noch einmal die alte Startseite. Fehlte der Lader
+  dann, liefe keine einzige Karte.
+``?v=`` am Lader trägt weiter den Stempel aus ``frontend/stand.json``, die Karten lädt er mit ihrer eigenen Version.
 
 Den statischen Pfad kann man nicht abmelden; den Lader schon. Wird der Eintrag entladen, kommt der Lader beim nächsten
 Neuladen der Seite nicht mehr mit.
@@ -22,10 +31,12 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 
+from aiohttp import web
 from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
-from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.core import HomeAssistant
 
 from . import karten_packen
@@ -33,9 +44,26 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 ORDNER = Path(__file__).parent / "frontend"
-URL_BASIS = f"/{DOMAIN}/frontend"
+URL_BASIS = f"/{DOMAIN}/frontend"  # ohne Zwischenspeicher
+URL_STAND = f"/{DOMAIN}/karten"  # darunter je Stand ein Pfad mit Zwischenspeicher
 LADER = "ha-byd-hvs-hvm-logger.js"
-_PFAD = f"{DOMAIN}_karten_pfad"
+_PFAD = f"{DOMAIN}_karten_pfad"  # hass.data: Adresse des Laders, sobald die Pfade angemeldet sind
+
+
+class AlterStand(HomeAssistantView):
+    """Adresse der Karten aus einem früheren Stand: weiter zur selben Datei ohne Zwischenspeicher.
+
+    Den Pfad des laufenden Stands bedient der statische Pfad, er ist der genauere. Ohne Anmeldung wie jeder statische Pfad;
+    weitergeleitet wird nur auf ``.js``-Namen im eigenen Ordner."""
+
+    url = f"{URL_STAND}/{{stand}}/{{datei}}"
+    name = f"{DOMAIN}:karten_alter_stand"
+    requires_auth = False
+
+    async def get(self, request: web.Request, stand: str, datei: str) -> web.Response:
+        if not re.fullmatch(r"[0-9a-f]{12}", stand) or not re.fullmatch(r"[a-z0-9-]+\.js", datei):
+            raise web.HTTPNotFound
+        raise web.HTTPFound(f"{URL_BASIS}/{datei}")
 
 
 def _stempel() -> str:
@@ -69,10 +97,17 @@ async def async_an(hass: HomeAssistant) -> str | None:
             return None
         if weg:
             _LOGGER.debug("Karten: %d gepackte Dateien passten nicht mehr und sind gelöscht: %s", len(weg), ", ".join(weg))
-        await hass.http.async_register_static_paths([StaticPathConfig(URL_BASIS, str(ORDNER), False)])
-        hass.data[_PFAD] = True
+        pfade, basis = [StaticPathConfig(URL_BASIS, str(ORDNER), False)], URL_BASIS
+        try:
+            basis = f"{URL_STAND}/{await hass.async_add_executor_job(karten_packen.kennung, ORDNER)}"
+            pfade.append(StaticPathConfig(basis, str(ORDNER), True))
+        except OSError as err:
+            _LOGGER.debug("Karten: Stand der Dateien nicht lesbar (%s), der Browser fragt bei jedem Aufruf nach", err)
+        await hass.http.async_register_static_paths(pfade)
+        hass.http.register_view(AlterStand())
+        hass.data[_PFAD] = f"{basis}/{LADER}?v={await hass.async_add_executor_job(_stempel)}"
         hass.async_create_background_task(_packen(hass), f"{DOMAIN}_karten_packen")
-    url = f"{URL_BASIS}/{LADER}?v={await hass.async_add_executor_job(_stempel)}"
+    url = hass.data[_PFAD]
     add_extra_js_url(hass, url)
     return url
 
