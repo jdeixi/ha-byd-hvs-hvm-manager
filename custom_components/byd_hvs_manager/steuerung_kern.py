@@ -184,6 +184,11 @@ class SteuerEinstellungen:
     sprache: str = "de"
 
 
+def _nur(schritt: Any) -> Lauf:
+    """Ein einzelner Schritt als Zweig von ``Zugleich``."""
+    yield schritt
+
+
 def _passt(g: float | None, soll: int) -> bool:
     """``g is number and ((g - soll) | abs <= 20 or [soll, 100] | min <= g <= [soll, 100] | max)`` (B-083)."""
     return g is not None and (abs(g - soll) <= 20 or min(soll, 100) <= g <= max(soll, 100))
@@ -457,21 +462,31 @@ class Grundsteuerung:
                 # ab 1.74.0 (B-184): vor jedem Versuch noch einmal lesen. War der Wechselrichter gerade nicht verfügbar, stand die
                 # Entladesperre von Laden & Halten vielleicht schon – dann nicht mit „auto“ aufheben.
                 sperre_da = lambda: soll == o.auto and w.zustand(r.steuermodus) == o.sperren and self._haelt(w)  # noqa: E731
+                # ab 1.79.1 (B-274): Festhalten, ob der Modus angekommen ist. Das Sichern dauert, und bis es fertig ist, kann die Lade-Bremse
+                # schon begrenzen – noch einmal „auto“ höbe ihre Begrenzung auf. Das Blueprint sieht vor dem Sichern nach und danach wieder;
+                # hier geht beides zugleich, so zählt auch ein „auto“, das der Wechselrichter erst währenddessen meldet.
+                gesetzt = False
+
+                def da() -> bool:
+                    nonlocal gesetzt
+                    gesetzt = gesetzt or w.zustand(r.steuermodus) == soll
+                    return gesetzt
+
+                stellen = Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
+                if not sperre_da():
+                    yield stellen
+                warten = Warte(lambda: da() or sperre_da(), 10)
+                yield Zugleich(zweige=(_nur(SICHERN), _nur(warten))) if sichern_danach else warten
                 i = 0
-                while True:
+                while not da() and not sperre_da() and i < 4:
                     i += 1
-                    if not sperre_da():
-                        yield Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
-                        if sichern_danach and i == 1:
-                            yield SICHERN
-                        yield Warte(lambda: w.zustand(r.steuermodus) == soll, 10)
-                        if w.zustand(r.steuermodus) != soll and i < 5:
-                            yield Pause(i * 10)
-                    if w.zustand(r.steuermodus) == soll or i >= 5 or sperre_da():
-                        break
+                    yield Warte(da, i * 10)  # die Pause endet, sobald der Modus doch noch ankommt
+                    if not da() and not sperre_da():
+                        yield stellen
+                        yield Warte(da, 10)
                 # Hier festhalten, ob es geklappt hat: Stellt eine andere Funktion den Steuermodus um, während unten die
                 # Zusatz-Aktionen oder die Meldung laufen, ist das kein Fehler dieses Laufs.
-                if w.zustand(r.steuermodus) == soll:
+                if da():
                     # die Leistung schreibt ab 1.44.6 der Block „Leistung“ unten (mit Kontrolle und Wiederholung)
                     yield Zugleich(zweige=((self._skript(w),) if modus == AUTOMATIK else ())
                                    + ((self._korrigiert(ist, modus, soll),) if korrektur else ()))

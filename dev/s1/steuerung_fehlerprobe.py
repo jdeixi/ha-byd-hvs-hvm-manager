@@ -288,8 +288,22 @@ M = [
  ('else "fehler_weg" if jetzt_auf in FEHLT else "fehler_sonst")', 'else "fehler_weg")'),
  ('x["l_fehler_hand" if hand else "l_fehler"]', 'x["l_fehler"]'),
  # B-184: vor jedem Versuch neu lesen
- ('                    if not sperre_da():\n', '                    if True:\n'),
- ('or i >= 5 or sperre_da():', 'or i >= 5:'),
+ ('                if not sperre_da():\n                    yield stellen\n                warten', '                if True:\n                    yield stellen\n                warten'),
+ ('warten = Warte(lambda: da() or sperre_da(), 10)', 'warten = Warte(da, 10)'),
+ ('while not da() and not sperre_da() and i < 4:', 'while not da() and i < 4:'),
+ ('                    if not da() and not sperre_da():\n', '                    if not da():\n'),
+ # B-274: der erste Versuch, dann bis zu vier weitere; die Pause endet, sobald der Modus ankommt
+ ('gesetzt = gesetzt or w.zustand(r.steuermodus) == soll', 'gesetzt = w.zustand(r.steuermodus) == soll'),
+ ('warten = Warte(lambda: da() or sperre_da(), 10)', 'warten = Warte(lambda: da() or sperre_da(), 5)'),
+ ('yield Zugleich(zweige=(_nur(SICHERN), _nur(warten))) if sichern_danach else warten', 'yield warten'),
+ ('yield Zugleich(zweige=(_nur(SICHERN), _nur(warten))) if sichern_danach else warten', 'yield Zugleich(zweige=(_nur(SICHERN), _nur(warten)))'),
+ ('while not da() and not sperre_da() and i < 4:', 'while not da() and not sperre_da() and i < 3:'),
+ ('while not da() and not sperre_da() and i < 4:', 'while not da() and not sperre_da() and i < 5:'),
+ ('yield Warte(da, i * 10)  # die Pause', 'yield Pause(i * 10)  # die Pause'),
+ ('yield Warte(da, i * 10)  # die Pause', 'yield Warte(da, 10)  # die Pause'),
+ ('                    if not da() and not sperre_da():\n', '                    if not sperre_da():\n'),
+ ('                        yield Warte(da, 10)\n', '                        yield Warte(da, 5)\n'),
+ ('                if da():\n', '                if w.zustand(r.steuermodus) == soll:\n'),
  ('                elif not sperre_da():\n', '                else:\n'),
  ('soll == o.auto and w.zustand(r.steuermodus) == o.sperren and self._haelt(w)  # noqa', 'soll == o.auto and w.zustand(r.steuermodus) == o.sperren  # noqa'),
  ('soll == o.auto and w.zustand(r.steuermodus) == o.sperren and self._haelt(w)  # noqa', 'w.zustand(r.steuermodus) == o.sperren and self._haelt(w)  # noqa'),
@@ -321,9 +335,6 @@ M = [
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:\n                yield SICHERN\n', 'if False:\n                yield SICHERN\n'),
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and a.neu == AUTOMATIK:'),
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and not sichern_danach:'),
- ('if sichern_danach and i == 1:', 'if sichern_danach:'),
- ('if sichern_danach and i == 1:', 'if i == 1:'),
- ('                        if sichern_danach and i == 1:\n                            yield SICHERN\n', ''),
 ]
 
 GLEICHWERTIG = {
@@ -350,8 +361,6 @@ GLEICHWERTIG = {
  ('a.id == "modus" and a.daten != NACHHOLEN and modus == AUTOMATIK and ist == o.auto and a.neu is not None',
   'a.daten != NACHHOLEN and modus == AUTOMATIK and ist == o.auto and a.neu is not None'),
  # B-184: „nicht schreiben“ und „Schluss“ prüfen im selben Augenblick dasselbe – eines genügt, wie im Blueprint stehen beide da
- ('                    if not sperre_da():\n', '                    if True:\n'),
- ('or i >= 5 or sperre_da():', 'or i >= 5:'),
  # B-176: „einstellung“ (Ziel, Höchstdauer) kommt beim Verbindungsabbruch nicht vor; ein Lauf ohne Sperre tut nichts
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
 }

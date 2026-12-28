@@ -348,6 +348,8 @@
     ", battery {soc} %": ", baterija {soc} %",
     "Ended ({grund}).": "Završeno ({grund}).",
     "Ended ({grund}), but the backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "Završeno ({grund}), ali rezerva za nestanak struje još je na {res} % umjesto {v} % – baterija se i dalje zadržava. Novi pokušaj svakih 15 minuta.",
+    "{warum} Backup reserve back to {v} %.": "{warum} Rezerva za nestanak struje opet {v} %.",
+    "{warum} The backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "{warum} Rezerva za nestanak struje još je na {res} % umjesto {v} % – baterija se i dalje zadržava. Novi pokušaj svakih 15 minuta.",
     "The backup reserve cannot be read ({res}). Is fronius_modbus set up with web access?": "Rezerva za nestanak struje ne može se očitati ({res}). Je li fronius_modbus postavljen s web pristupom?",
     "Charging from the grid to {ziel} %, then holding the battery until {bis}{bei}.{begrenzt} In a power outage the inverter releases the battery by itself.": "Puni iz mreže do {ziel} %, a zatim zadržava bateriju do {bis}{bei}.{begrenzt} Pri nestanku struje izmjenjivač sam otpušta bateriju.",
     " at {max} % (highest backup reserve)": " na {max} % (najviša rezerva za nestanak struje)",

@@ -152,6 +152,9 @@ TEXTE = {
         "r_ok_ohne": "Beendet ({grund}).",
         "r_nein": "Beendet ({grund}), aber die Notstromreserve steht noch auf {res} % statt {v} % – der Akku wird weiter "
                   "gehalten. Neuer Versuch alle 15 Minuten.",
+        "r_rest_ok": "{warum} Notstromreserve wieder {v} %.",
+        "r_rest_nein": "{warum} Die Notstromreserve steht noch auf {res} % statt {v} % – der Akku wird weiter gehalten. Neuer "
+                       "Versuch alle 15 Minuten.",
         "r_nicht_lesbar": "Die Notstromreserve ist nicht lesbar ({res}). Ist fronius_modbus mit Web-Zugang eingerichtet?",
         "r_start": "Lädt aus dem Netz bis {ziel} % und hält den Akku dann bis {bis}{bei}.{begrenzt} Bei Stromausfall gibt der "
                    "Wechselrichter den Akku selbst frei.",
@@ -245,6 +248,9 @@ TEXTE = {
         "r_ok_ohne": "Ended ({grund}).",
         "r_nein": "Ended ({grund}), but the backup reserve is still {res} % instead of {v} % – the battery is still being "
                   "held. Retrying every 15 minutes.",
+        "r_rest_ok": "{warum} Backup reserve back to {v} %.",
+        "r_rest_nein": "{warum} The backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying "
+                       "every 15 minutes.",
         "r_nicht_lesbar": "The backup reserve cannot be read ({res}). Is fronius_modbus set up with web access?",
         "r_start": "Charging from the grid to {ziel} %, then holding the battery until {bis}{bei}.{begrenzt} In a power outage "
                    "the inverter releases the battery by itself.",
@@ -372,6 +378,8 @@ class Schnappschuss:
     modus_start: str = ""  # Akku-Modus vor dem Warten
     laden_vorbei: bool = False  # „Laden aus Netz“ lief beim Einschalten und endete beim Warten
     schon_dabei: bool = False  # neues Ziel, während der Start noch wartete
+    fehlstart: str = ""  # Der Start scheitert („soc“ oder „bis“), und die Reserve vom Halten davor steht noch (B-271)
+    fehlwert: str = ""  # Ladestand in diesem Augenblick, für die Meldung
 
 
 def _schalter(v: Any, sonst: bool) -> bool:
@@ -611,8 +619,9 @@ class LadenHalten:
                 or (a.id == "ausfall" and s.an)
                 or (a.id == "geladen" and s.an and a.neu == ENTLADEN)
                 or (a.id == "start" and ((s.an and jetzt >= s.bis_ts) or (not s.an and s.vorher >= 5)))
-                or (a.id == "nachholen" and ((s.an and s.bis_ts > 0 and jetzt >= s.bis_ts + 60) or (not s.an and s.vorher >= 5)))):
-            yield from self._beenden(w, a, s)
+                or (a.id == "nachholen" and ((s.an and s.bis_ts > 0 and jetzt >= s.bis_ts + 60) or (not s.an and s.vorher >= 5)))
+                or s.fehlstart):
+            yield from self._beenden(w, a, s, nur_lauf)
             return
         if a.id == "an":
             yield from self._start(w, a, s)
@@ -692,6 +701,16 @@ class LadenHalten:
             yield Aufruf("input_boolean.turn_off", r.halten)
             yield self._melde("ende", "titel_nicht", lambda t: t["w_entladen"])
             return None
+        # B-271: Der Start scheitert, und es steht noch die Reserve vom Halten davor: Es wurde aus- und gleich wieder eingeschaltet, und der
+        # Lauf „aus“ hat an diesen Start übergeben. Dann stellt dieser Lauf sie selbst zurück (``_beenden``), mit einer Meldung. Hält oder
+        # räumt die Entladesperre auf (Merker an), kümmert sich ``_ueber_sperre``.
+        if a.id == "an" and an and vorher >= 5 and not self._an(w, r.merker):
+            fehlstart = ("soc" if noetig and s.soc < 0
+                         else "bis" if s.bis_ts <= w.jetzt().timestamp() + (60 if noetig else 300) else "")
+            if fehlstart:
+                s = replace(s, fehlstart=fehlstart, fehlwert=w.zustand(r.soc), vorher=vorher)
+                yield Aufruf("input_boolean.turn_off", r.halten)
+                return s
         if not (noetig and s.soc < 0):
             return s
         # Inzwischen ausgeschaltet, abgelaufen, Akku-Modus oder Ziel noch einmal geändert oder Stromausfall: Darum kümmert sich der nächste Lauf
@@ -968,12 +987,13 @@ class LadenHalten:
 
     # ---------- Beenden über die Notstromreserve; Zurückschreiben nachholen ----------
 
-    def _beenden(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss) -> Lauf:
-        r = self.r
+    def _beenden(self, w: HaltenWelt, a: Ausloeser, s: Schnappschuss, nur_lauf: bool = False) -> Lauf:
+        r, rest = self.r, s.fehlstart != ""  # rest: gescheiterter Start räumt auf (B-271)
         # Der Takt beendet, wenn die Uhrzeit verpasst wurde (Automation gerade aus oder neu geladen), frühestens 1 Minute danach (B-216)
         verpasst = a.id == "nachholen" and s.an and w.zustand(r.halten) == "on"
-        # Hat dieser Lauf gewartet: inzwischen schon alles beendet und zurückgestellt, oder „Halten bis“ verlängert?
-        if (((s.an or (a.id in ("nachholen", "start") and s.vorher >= 5)) and w.zustand(r.halten) != "on" and zahl(w.zustand(r.vorher), 0) < 5)
+        # Hat dieser Lauf gewartet: inzwischen schon alles beendet und zurückgestellt (auch von einem gescheiterten Start, B-271), oder
+        # „Halten bis“ verlängert?
+        if (((s.an or (a.id in ("aus", "nachholen", "start") and s.vorher >= 5)) and w.zustand(r.halten) != "on" and zahl(w.zustand(r.vorher), 0) < 5)
                 or (verpasst and w.jetzt().timestamp() < zahl(w.attribut(r.bis, "timestamp"), 0))):
             return
         if a.id == "aus":
@@ -994,7 +1014,7 @@ class LadenHalten:
             yield self._modus(w, AUTOMATIK)
         if a.id == "aus":  # wie bei der Entladesperre; „vorher“ steht noch, der Lauf „start“ stellt damit zurück (B-251)
             yield SICHERN
-        if s.vorher >= 5 and ((umgestellt and a.id != "ausfall") or a.id == "geladen"):
+        if s.vorher >= 5 and ((umgestellt and a.id != "ausfall") or a.id == "geladen" or (rest and self._seit_modus(w) < 20)):
             yield Warte(lambda: (r.steuermodus in ("", None)
                                  or (w.zustand(r.modus) == AUTOMATIK
                                      and w.zustand(r.steuermodus) not in ("charge_from_grid", "discharge_to_grid", *FEHLT))
@@ -1004,7 +1024,7 @@ class LadenHalten:
         # Während des Wartens wieder eingeschaltet → der neue Start übernimmt, „vorher“ bleibt gemerkt (ab 1.45.1, B-085; ab 1.74.0 auch
         # beim Nachholen, B-179). Steht die Reserve schon auf „vorher“ (beim Laden wird sie noch nicht angehoben), ist nichts zurückzustellen:
         # „vorher“ auf 0, damit der neue Start seinen Weg frei wählt (B-237)
-        if (a.id == "aus" or not s.an or (a.id == "nachholen" and not verpasst)) and w.zustand(r.halten) == "on":
+        if (a.id == "aus" or rest or not s.an or (a.id == "nachholen" and not verpasst)) and w.zustand(r.halten) == "on":
             vorher = zahl(w.zustand(r.vorher), 0)
             if vorher >= 5 and self._reserve_gleich(w, vorher):
                 yield Aufruf("input_number.set_value", r.vorher, {"value": 0})
@@ -1019,10 +1039,18 @@ class LadenHalten:
             yield Aufruf("input_number.set_value", r.vorher, {"value": 0})
         # vor der Meldung (ab 1.73.2, B-175); nur, wenn er beim Auslösen an war – sonst wartet schon ein neuer Start (B-179), ebenso, wenn
         # der Takt nur noch die Reserve nachholt
-        if a.id != "aus" and s.an and (a.id != "nachholen" or verpasst) and w.zustand(r.halten) == "on":
+        if a.id != "aus" and not rest and s.an and (a.id != "nachholen" or verpasst) and w.zustand(r.halten) == "on":
             yield Aufruf("input_boolean.turn_off", r.halten)
         if a.id != "nachholen" or ok or verpasst:
             yield SICHERN
+            if rest:
+                def warum(t: Any) -> str:
+                    if s.fehlstart == "soc":
+                        return t["w_start"].format(ist=s.fehlwert, sperre=t["w_sperre"] if nur_lauf else "")
+                    return t["h_zukunft"].format(bis=zeit_text(w, s.bis_ts, t["datum"]))
+                yield self._melde("fehler", "titel_nicht", lambda t: t["r_rest_ok" if ok else "r_rest_nein"].format(
+                    warum=warum(t), v=ganz(s.vorher), res=w.zustand(r.reserve)))
+                return
             if not ok:
                 text = "r_nein"
             elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an):

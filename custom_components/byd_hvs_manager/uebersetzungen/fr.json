@@ -346,6 +346,8 @@
     ", battery {soc} %": ", batterie à {soc} %",
     "Ended ({grund}).": "Terminé ({grund}).",
     "Ended ({grund}), but the backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "Terminé ({grund}), mais la réserve de secours est encore à {res} % au lieu de {v} % – la batterie reste maintenue. Nouvel essai toutes les 15 minutes.",
+    "{warum} Backup reserve back to {v} %.": "{warum} Réserve de secours de nouveau à {v} %.",
+    "{warum} The backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "{warum} La réserve de secours est encore à {res} % au lieu de {v} % – la batterie reste maintenue. Nouvel essai toutes les 15 minutes.",
     "The backup reserve cannot be read ({res}). Is fronius_modbus set up with web access?": "La réserve de secours est illisible ({res}). fronius_modbus est-il configuré avec l’accès web ?",
     "Charging from the grid to {ziel} %, then holding the battery until {bis}{bei}.{begrenzt} In a power outage the inverter releases the battery by itself.": "Charge depuis le réseau jusqu’à {ziel} %, puis maintient la batterie jusqu’à {bis}{bei}.{begrenzt} En cas de coupure de courant, l’onduleur libère lui-même la batterie.",
     " at {max} % (highest backup reserve)": " à {max} % (réserve de secours maximale)",

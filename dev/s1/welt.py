@@ -91,7 +91,7 @@ class Welt:
 
     def __init__(self, ausfuehrer, soc=10.0, fail=(), unavail=(), extern=(), user_events=(), drop_template=(), gone=(),
                  halten=None, optionen=OPTIONEN, st=None, changed=None, attrs=None, fail_zahl=(), stumm=(), rueck=None,
-                 rueckfall=(), verloren=(), meldung_s=0, antwort_s=0, spaet_s=0, skript_s=0, skript_fehler=()):
+                 rueckfall=(), verloren=(), meldung_s=0, antwort_s=0, spaet_s=0, skript_s=0, skript_fehler=(), sichern_s=0):
         self.now = T0
         self.soc = soc
         self.fail = [(_zeit(a), _zeit(b)) for a, b in fail]
@@ -109,6 +109,7 @@ class Welt:
         self.antwort_s = antwort_s  # so lange braucht der Wechselrichter, bis ein neuer Steuermodus gilt; der Lauf wartet darauf
         # ab 1.74.0: Der Dienst kommt gleich zurück, der neue Steuermodus steht aber erst nach spaet_s (die Integration liest später)
         self.spaet_s = spaet_s
+        self.sichern_s = sichern_s  # ab 1.79.1 (B-274): so lange dauert homeassistant.save_persistent_states (langsamer Datenträger)
         self.skript_s = skript_s  # so lange brauchen die Zusatz-Aktionen (B-178, B-180), der Zweig wartet darauf …
         self.skript_fehler = [(_zeit(a), _zeit(b)) for a, b in skript_fehler]  # … oder sie scheitern
         self.unavail = [(_zeit(a), _zeit(b)) for a, b in unavail]
@@ -376,6 +377,7 @@ class KernAusfuehrer:
                     raise
             elif isinstance(req, A.Aufruf):
                 for _ in range(self.welt.antwort_s if req.dienst == "select.select_option" else
+                               self.welt.sichern_s if req.dienst == "homeassistant.save_persistent_states" else
                                self.welt.skript_s if req.dienst.startswith("script.") else 0):
                     yield 1
                 try:
@@ -636,6 +638,7 @@ class BlueprintAusfuehrer:
                         yield 1
                 else:
                     for _ in range(self.welt.antwort_s if a == "select.select_option" else
+                                   self.welt.sichern_s if a == "homeassistant.save_persistent_states" else
                                    self.welt.skript_s if a.startswith("script.") else 0):
                         yield 1
                     try:

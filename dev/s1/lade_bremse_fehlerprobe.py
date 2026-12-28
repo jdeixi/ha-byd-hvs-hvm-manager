@@ -141,11 +141,22 @@ M = [
  ('                if not eingriff:\n                    yield SICHERN\n', ''),
  ('                if not eingriff:\n                    yield SICHERN\n                if wr != e.opt_pv_grenze:\n                    yield Pause(2)\n', '                if wr != e.opt_pv_grenze:\n                    yield Pause(2)\n                if not eingriff:\n                    yield SICHERN\n'),
  ('                if wr != e.opt_pv_grenze:\n                    yield Pause(2)\n', '                yield Pause(2)\n'),
+ # 1.x 1.79.1 (B-273): am Ende von „Laden aus Netz“ und „Entladen“ erst „auto“ der Akku-Steuerung
+ ('if self._stellt_um(w) and seit is not None and seit < UMSTELLEN_S:', 'if False:'),
+ ('if self._stellt_um(w) and seit is not None and seit < UMSTELLEN_S:', 'if self._stellt_um(w):'),
+ ('yield Warte(lambda: not self._stellt_um(w), max(UMSTELLEN_S - seit, 1))', 'yield Pause(max(UMSTELLEN_S - seit, 1))'),
+ ('max(UMSTELLEN_S - seit, 1))', 'UMSTELLEN_S)'),
+ ('UMSTELLEN_S = 10', 'UMSTELLEN_S = 5'),
+ ('UMSTELLEN_S = 10', 'UMSTELLEN_S = 15'),
+ ('return w.zustand(self.r.modus) == AUTOMATIK and w.zustand(self.r.steuermodus) in self.e.umgestellt', 'return w.zustand(self.r.steuermodus) in self.e.umgestellt'),
 ]
 
 # Bei Gleichstand liefert max() einmal 1800.0, einmal 1800 – in Helfer, Wechselrichter und Logbuch dasselbe.
 GLEICHWERTIG = {('neu = max([minp, runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100])',
-                 'neu = max([runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100, minp])')}
+                 'neu = max([runden(((grenze_an if grenze_an > 0 else laden) * 0.8) / 100) * 100, minp])'),
+                # Der Wechsel auf „Automatik“ löst immer selbst einen Lauf aus, der zuerst wartet; ein Takt mitten darin ist nur in
+                # tests/test_lade_bremse_umstellen.py geprüft.
+                ('max(UMSTELLEN_S - seit, 1))', 'UMSTELLEN_S)')}
 
 if __name__ == "__main__":
     sys.exit(0 if probe("lade_bremse_kern.py", "lade_bremse_s1.py", M, GLEICHWERTIG) else 1)

@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_steuerung.yaml",
  "blueprint_en": "fronius_akku_steuerung_en.yaml",
- "stand": "4248729883350c95",
+ "stand": "2a57c9bf938d2db9",
  "szenarien": [
   {
    "name": "1 normal",
@@ -23910,7 +23910,7 @@
       }
      ],
      [
-      80,
+      75,
       "dienst",
       "number.set_value",
       "number.netz_laden",
@@ -23974,10 +23974,10 @@
      "number.netz_entladen": "0",
      "number.netz_laden": "2500",
      "select.steuermodus": "auto",
-     "sensor.soc": "19.5"
+     "sensor.soc": "19.6"
     },
-    "spitze": 19.673,
-    "soc": 19.53
+    "spitze": 19.701,
+    "soc": 19.557
    },
    "en": {
     "spur": [
@@ -24007,7 +24007,7 @@
       }
      ],
      [
-      80,
+      75,
       "dienst",
       "number.set_value",
       "number.netz_laden",
@@ -24071,10 +24071,10 @@
      "number.netz_entladen": "0",
      "number.netz_laden": "2500",
      "select.steuermodus": "auto",
-     "sensor.soc": "19.5"
+     "sensor.soc": "19.6"
     },
-    "spitze": 19.673,
-    "soc": 19.53
+    "spitze": 19.701,
+    "soc": 19.557
    }
   },
   {
@@ -24132,7 +24132,7 @@
       }
      ],
      [
-      80,
+      76,
       "dienst",
       "number.set_value",
       "number.netz_laden",
@@ -24205,10 +24205,10 @@
      "number.netz_entladen": "0",
      "number.netz_laden": "2500",
      "select.steuermodus": "auto",
-     "sensor.soc": "19.5"
+     "sensor.soc": "19.6"
     },
-    "spitze": 19.678,
-    "soc": 19.536
+    "spitze": 19.7,
+    "soc": 19.557
    },
    "en": {
     "spur": [
@@ -24238,7 +24238,7 @@
       }
      ],
      [
-      80,
+      76,
       "dienst",
       "number.set_value",
       "number.netz_laden",
@@ -24311,10 +24311,10 @@
      "number.netz_entladen": "0",
      "number.netz_laden": "2500",
      "select.steuermodus": "auto",
-     "sensor.soc": "19.5"
+     "sensor.soc": "19.6"
     },
-    "spitze": 19.678,
-    "soc": 19.536
+    "spitze": 19.7,
+    "soc": 19.557
    }
   },
   {
@@ -37774,6 +37774,421 @@
    }
   },
   {
+   "name": "v5 Entladesperre von Laden & Halten kommt im Warten auf „auto“, gleich danach „Laden aus Netz“ gewählt",
+   "minuten": 8,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      310,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ],
+     [
+      316,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "unavail": [
+     [
+      305,
+      315
+     ]
+    ],
+    "extern": [
+     [
+      315,
+      "select.steuermodus",
+      "block_discharging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      310,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182516
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      316,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:35:16",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.221,
+    "soc": 12.221
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      310,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182516
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      316,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:35:16",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Laden aus Netz",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.soc": "12.2"
+    },
+    "spitze": 12.221,
+    "soc": 12.221
+   }
+  },
+  {
+   "name": "v6 Entladesperre von Laden & Halten kommt, während vor „auto“ gesichert wird",
+   "minuten": 8,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      310,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "sichern_s": 6,
+    "unavail": [
+     [
+      305,
+      312
+     ]
+    ],
+    "extern": [
+     [
+      312,
+      "select.steuermodus",
+      "block_discharging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      66,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      66,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      66,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "11.3"
+    },
+    "spitze": 11.277,
+    "soc": 11.277
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      66,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      66,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      66,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      316,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "11.3"
+    },
+    "spitze": 11.277,
+    "soc": 11.277
+   }
+  },
+  {
    "name": "x1 Akku-Modus nur ein Attribut geändert: nicht sichern",
    "minuten": 3,
    "welt": {},
@@ -38091,6 +38506,996 @@
     },
     "spitze": 10.0,
     "soc": 9.844
+   }
+  },
+  {
+   "name": "y1 von Hand beendet, das Sichern dauert 3 s, inzwischen pv_charge_limit",
+   "minuten": 24,
+   "welt": {
+    "sichern_s": 3,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1201,
+      "select.steuermodus",
+      "pv_charge_limit",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   }
+  },
+  {
+   "name": "y1 von einer Automation beendet, das Sichern dauert 3 s, inzwischen pv_charge_limit",
+   "minuten": 24,
+   "welt": {
+    "sichern_s": 3,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ],
+     [
+      1201,
+      "select.steuermodus",
+      "pv_charge_limit",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   }
+  },
+  {
+   "name": "y1 von Hand beendet, das Sichern dauert 3 s, inzwischen block_charging",
+   "minuten": 24,
+   "welt": {
+    "sichern_s": 3,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1201,
+      "select.steuermodus",
+      "block_charging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   }
+  },
+  {
+   "name": "y1 von einer Automation beendet, das Sichern dauert 3 s, inzwischen block_charging",
+   "minuten": 24,
+   "welt": {
+    "sichern_s": 3,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ],
+     [
+      1201,
+      "select.steuermodus",
+      "block_charging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.114,
+    "soc": 16.113
+   }
+  },
+  {
+   "name": "y2 „auto“ kommt erst in der Pause an, dann begrenzt die Lade-Bremse: kein zweites „auto“",
+   "minuten": 24,
+   "welt": {
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "fail": [
+     [
+      1198,
+      1205
+     ]
+    ],
+    "extern": [
+     [
+      1213,
+      "select.steuermodus",
+      "auto",
+      null
+     ],
+     [
+      1214,
+      "select.steuermodus",
+      "pv_charge_limit",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.2"
+    },
+    "spitze": 16.203,
+    "soc": 16.202
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.2"
+    },
+    "spitze": 16.203,
+    "soc": 16.202
+   }
+  },
+  {
+   "name": "y3 „auto“ kommt erst nach dem Sichern an, dann begrenzt die Lade-Bremse",
+   "minuten": 24,
+   "welt": {
+    "sichern_s": 3,
+    "spaet_s": 5,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Laden aus Netz",
+      "admin-id"
+     ],
+     [
+      1200,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1207,
+      "select.steuermodus",
+      "pv_charge_limit",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      68,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.11,
+    "soc": 16.108
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      63,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      63,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "charge_from_grid"
+      }
+     ],
+     [
+      68,
+      "dienst",
+      "number.set_value",
+      "number.netz_laden",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1200,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1203,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "2500",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "16.1"
+    },
+    "spitze": 16.11,
+    "soc": 16.108
    }
   }
  ]

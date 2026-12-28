@@ -667,8 +667,8 @@ def szenarien(P):
     add("n29 Notstromreserve: aus, wieder ein, das Zurückschreiben wirkt erst danach – „vorher“ frisch", 12, b085([50, 5, 50, 5]),
         soc=60, web_dauer=30,
         user_events=start_halten(minuten_bis=240) + [(at(4), HOLD, "off", U), (at(4, 10), HOLD, "on", U), (at(10), HOLD, "off", U)])
-    # Start aus der Warteschlange, Schalter schon wieder aus: beginnt nicht
-    add("n29 Notstromreserve: ein, aus, ein, aus in 20 s – der Start in der Warteschlange beginnt nicht", 6, b085([50, 5, 5]),
+    # Start aus der Warteschlange, Schalter schon wieder aus: beginnt nicht. Ab 1.79.1 (B-271) stellt auch der zweite Lauf „aus“ nichts mehr zurück
+    add("n29 Notstromreserve: ein, aus, ein, aus in 20 s – der Start in der Warteschlange beginnt nicht", 6, b085([50, 5]),
         soc=60, web_dauer=30,
         user_events=start_halten(minuten_bis=240) + [(at(1, 10), HOLD, "off", U), (at(1, 15), HOLD, "on", U),
                                                      (at(1, 20), HOLD, "off", U)])
@@ -778,6 +778,7 @@ def szenarien(P):
     _b238(add)
     _b238_rand(add)
     _b251(add)
+    _b271(add)
     for i in ENG:
         minuten, kw = zufall_eng(i)
         add(f"e{i} zufällige Abfolge um einen Ausfall", minuten, _mit_lage(lambda s: True), **kw)
@@ -850,9 +851,9 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
         user_events=start_halten() + [(at(1, 10), RES, "50", None), (at(5), MODUS, "Entladen", U), (at(5, 45), HOLD, "off", KNOPF)])
     add("k15 Reserve: Stromausfall seit 10 s, eine andere Automation schaltet aus, kein Lauf unterwegs – zählt", 8, k_ende(at(5, 10), 2), soc=60,
         eingaben={"backup_entities": [BACKUP]}, user_events=start_halten() + [(at(5), BACKUP, "on", None), (at(5, 10), HOLD, "off", KNOPF)])
-    # der Start lehnt ab und schaltet selbst wieder aus: Ein von Hand gewähltes Laden läuft weiter (alte Reserve noch gemerkt)
+    # der Start lehnt ab und schaltet selbst wieder aus: Ein von Hand gewähltes Laden läuft weiter, die alte Reserve steht wieder (B-271)
     add("k10 Reserve: Start abgelehnt („Halten bis“ zu nah), von Hand gewähltes Laden läuft weiter", 4,
-        bleibt(("off", "Laden aus Netz", "50", 5)), soc=40, ziel=90, reserve=50, vorher=5, modus="Laden aus Netz",
+        bleibt(("off", "Laden aus Netz", "5", 0)), soc=40, ziel=90, reserve=50, vorher=5, modus="Laden aus Netz",
         user_events=start_halten(minuten_bis=4))
 
     def k11(s):  # der Steuermodus steht danach auf „auto“ oder „Laden“, je nachdem, wer zuletzt schrieb: das richtet die Akku-Steuerung
@@ -1869,6 +1870,61 @@ def _b251(add):
         web_tot=[(at(16), at(20, 10))], user_events=start_halten(18) + [(at(16), RES, "unavailable", None), (at(20, 10), RES, "50", None)])
 
 
+def _b271(add):
+    """Es hält und lädt nach, wird aus- und gleich wieder eingeschaltet, und der neue Start scheitert (1.x 1.79.1): Der Lauf „aus“ hört auf, weil
+    der neue Start übernimmt (B-085). Startet der nicht, stellt er die alte Reserve selbst zurück. ``R…`` sind die Abläufe des Tests von 1.x."""
+    zukunft = ("liegt nicht in der Zukunft", "is not in the future")
+    wieder5 = ("Notstromreserve wieder 5 %", "Backup reserve back to 5 %")
+
+    def zurueck(grund, bis=(21, 0), n=1, modus="Automatik"):
+        def f(s):
+            neu = [m for t, _, m in s.notes if t > at(16)]
+            z = [t for t, v in s.web if t > at(16) and v == 5]
+            return (s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[MODUS] == modus and len(z) == 1 and z[0] <= at(*bis)
+                    and len(neu) == n and hat(neu[-1], grund) and hat(neu[-1], wieder5))
+        return _mit_lage(f)
+
+    def nach(t=16, s=10, bis=120):  # hält 60 %, Ziel auf 95 % angehoben, lädt nach; aus und nach ``s`` Sekunden wieder ein
+        return start_halten(bis) + [(at(5), ZIEL, "95.0", U), (at(t), HOLD, "off", U), (at(t, s), HOLD, "on", U)]
+
+    def x(name, check, ev, minuten=29, **kw):
+        add("R " + name, minuten, check, **{"soc": 62, "ziel": 60, "user_events": ev, **kw})
+    x("Ladestand bleibt weg", zurueck(UNLESBAR), nach(), soc_weg=(at(16, 5), at(40)))
+    x("Ladestand bleibt weg, erst nach 18 s wieder ein", zurueck(UNLESBAR), nach(s=18), soc_weg=(at(16, 5), at(40)))
+    x("„Halten bis“ zu nah, erst nach 18 s wieder ein", zurueck(zukunft, (17, 30)), nach(s=18) + [(at(16, 5), BIS, at(18), U)])
+    x("„Halten bis“ zu nah", zurueck(zukunft, (17, 30)), nach() + [(at(16, 5), BIS, at(18), U)])
+    x("„Halten bis“ vorbei", zurueck(zukunft, (17, 30)), nach() + [(at(16, 5), BIS, at(12), U)])
+    x("Ladestand bleibt weg, der 15-Minuten-Takt fällt in das Warten", zurueck(UNLESBAR, (33, 0)), nach(28), 44, soc_weg=(at(28, 5), at(44)))
+    x("Ladestand bleibt weg, langsamer Web-Zugang", zurueck(UNLESBAR), nach(), soc_weg=(at(16, 5), at(40)), web_dauer=20)
+    x("Laden aus Netz gewählt, während der Start wartet: das Laden bleibt", zurueck(UNLESBAR, modus="Laden aus Netz"),
+      nach() + [(at(18), MODUS, "Laden aus Netz", U)], soc_weg=(at(16, 5), at(40)))
+    startet = _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and s.st[MODUS] == "Laden aus Netz" and not any(
+        hat(m, ("nicht lesbar (6", "cannot be read (6")) for _, _, m in s.notes))
+    x("noch einmal eingeschaltet, sobald der Ladestand da ist: startet", startet, nach() + [(at(19, 50), HOLD, "on", U)], 24, soc_weg=(at(16, 5), at(19, 45)))
+    # bewusste Abweichung wie x2: Wartete der Start in der Schlange, hält der Blueprint sein eigenes Ausschalten für ein fremdes und räumt ein
+    # zweites Mal auf – hier sichert er nur noch einmal, im Fall danach kommt auch eine zweite Meldung („beendet“)
+    x("während des Zurückstellens noch einmal eingeschaltet", startet, nach() + [(at(20, 15), HOLD, "on", U)], 26, soc_weg=(at(16, 5), at(20, 10)), web_dauer=60, kern=startet)
+
+    def misslingt(meldungen):
+        def f(s):
+            neu = [m for t, _, m in s.notes if t > at(16)]
+            return (s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and len(neu) == meldungen and hat(neu[0], UNLESBAR)
+                    and hat(neu[0], ("steht noch auf 60 % statt 5 %", "is still 60 % instead of 5 %")))
+        return _mit_lage(f)
+    x("Reserve lässt sich nicht schreiben: Die Meldung sagt es, der Takt holt es nach", misslingt(3), nach(), 34, soc_weg=(at(16, 5), at(40)),
+      web_tot=[(at(17), at(28))], kern=misslingt(2))
+    # „nur dieses Mal“ mit Entladesperre gestartet: Die Meldung nennt auch die Sperre
+    x("mit Entladesperre „nur dieses Mal“, Ladestand bleibt weg", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and hat(s.notes[-1][2], SPERRE_WAEHLEN)
+                                                                       and hat(s.notes[-1][2], wieder5)),
+      nach(bis=120)[:-1] + [(at(16, 5), ZIEL, "100.0", U), (at(16, 8), WERTE, '{"e": "%s"}' % bis_txt(120), U), (at(16, 10), HOLD, "on", U)],
+      eingaben=dict(AUSFALL, **{k: v for k, v in MB.items() if k != "hold_block"}), soc_weg=(at(16, 6), at(40)))
+    # Endet der alte Lauf mit „Halten bis“ in derselben Minute oder fällt der Strom aus, bleibt es bei einem Ende
+    x("Stromausfall beim Warten: Der Lauf dazu beendet", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0), nach()
+      + [(at(18), BACKUP, "on", None)], eingaben=AUSFALL, soc_weg=(at(16, 5), at(40)))
+    x("Ladestand kommt zurück: der Start hält neu", _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and not _unlesbar(s)), nach(),
+      soc_weg=(at(16, 5), at(17)))
+
+
 # ---- Zufällige Abfolgen: Ausfälle des Ladestands, Umschalten, Neustarts und Abstürze durcheinander ----
 
 ZUFALL = (*range(60), 151)
@@ -2059,20 +2115,11 @@ def golden(de, en):
     print(f"\n{len(out['szenarien'])} Szenarien eingefroren, Erwartungen von 1.x mit dem Blueprint verfehlt: {fehlt}")
 
 
-MONATE = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-
-def _datum_en(x):
-    """Der englische Blueprint von 1.79.0 schreibt „Halten bis“ über die Notstromreserve im deutschen Format („02.12. 16:15“). Fehler dort,
-    an 1.x gemeldet; der Kern bleibt bei „02 Dec 16:15“. Nur Meldungen, nur im Englischen."""
-    return re.sub(r"(?<=until )(\d\d)\.(\d\d)\. (?=\d\d:\d\d)", lambda m: f"{m[1]} {MONATE[int(m[2]) - 1]} ", x) if isinstance(x, str) else x
-
-
 def pruefen(laut=False):
     g = json.loads(GOLDEN.read_text(encoding="utf-8"))
     P = _dekodieren(g["proben"])
     liste = {sz["name"]: sz for sz in szenarien(P)}
-    ok = gesamt = erwartung = anders = abweichungen = datum = 0
+    ok = gesamt = erwartung = anders = abweichungen = 0
     for eintrag in g["szenarien"]:
         sz = liste.get(eintrag["name"])
         if sz is None or _def(sz) != {k: eintrag[k] for k in ("name", "minuten", "welt")}:
@@ -2087,10 +2134,6 @@ def pruefen(laut=False):
             erwartung += not e_ok
             ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
             soll = eintrag[sprache]
-            if sprache == "en":
-                roh = soll["spur"]
-                soll = dict(soll, spur=[[_datum_en(x) for x in z] if z[1] == "meldung" else z for z in roh])
-                datum += soll["spur"] != roh
             if sz["kern"]:  # bewusste Abweichung: eigene Erwartung, und die Spur muss sich unterscheiden
                 gesamt -= 1
                 anders += e_ok and ist != soll
@@ -2123,8 +2166,7 @@ def pruefen(laut=False):
     print(f"{'ok ' if still else 'FEHLER'} ohne Merker: die vier Auslöser der Sperre starten keinen Lauf")
     print(f"\n{ok}/{gesamt} Spuren gleich ({len(g['szenarien'])} Szenarien, je Deutsch und Englisch), Erwartungen von 1.x verfehlt: {erwartung}, "
           f"bewusste Abweichungen belegt: {anders}/{abweichungen}")
-    print(f"deutsches Datum im englischen Blueprint: {datum} Spuren" if datum else "FEHLER kein deutsches Datum mehr im Blueprint: ``_datum_en`` entfernen")
-    return ok == gesamt and still and anders == abweichungen and datum > 0
+    return ok == gesamt and still and anders == abweichungen
 
 
 if __name__ == "__main__":

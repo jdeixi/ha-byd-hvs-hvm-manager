@@ -348,6 +348,8 @@
     ", battery {soc} %": ", bateria {soc} %",
     "Ended ({grund}).": "Zakończono ({grund}).",
     "Ended ({grund}), but the backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "Zakończono ({grund}), ale rezerwa awaryjna nadal wynosi {res} % zamiast {v} % – bateria jest dalej utrzymywana. Kolejna próba co 15 minut.",
+    "{warum} Backup reserve back to {v} %.": "{warum} Rezerwa awaryjna znów {v} %.",
+    "{warum} The backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "{warum} Rezerwa awaryjna nadal wynosi {res} % zamiast {v} % – bateria jest dalej utrzymywana. Kolejna próba co 15 minut.",
     "The backup reserve cannot be read ({res}). Is fronius_modbus set up with web access?": "Nie można odczytać rezerwy awaryjnej ({res}). Czy fronius_modbus jest skonfigurowany z dostępem przez WWW?",
     "Charging from the grid to {ziel} %, then holding the battery until {bis}{bei}.{begrenzt} In a power outage the inverter releases the battery by itself.": "Ładuje z sieci do {ziel} %, a potem utrzymuje baterię do {bis}{bei}.{begrenzt} Przy awarii zasilania falownik sam zwalnia baterię.",
     " at {max} % (highest backup reserve)": " na poziomie {max} % (najwyższa rezerwa awaryjna)",

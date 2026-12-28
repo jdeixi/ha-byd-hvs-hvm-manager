@@ -117,7 +117,8 @@ def fabrik(e, sprache):
     if e.get("release_actions"):
         skript = e["release_actions"][0]["action"]
     return LB.LadeBremse(r, LB.LadeBremseEinstellungen(freigabe=e.get("release_power", 12800), opt_auto=e.get("option_auto", "auto"),
-                                                       opt_pv_grenze=e.get("option_pv_limit", PVLIM), skript=skript, sprache=sprache))
+                                                       opt_pv_grenze=e.get("option_pv_limit", PVLIM), skript=skript, sprache=sprache,
+                                                       umgestellt=("charge_from_grid", "discharge_to_grid")))
 
 
 def logs(s, teil):
@@ -570,6 +571,31 @@ def szenarien():
         ereignisse=[(20, ZMAX, "3.46", None), (95, ZMAX, "3.40", None), (100, STM, "block_discharging", U)])
     add("82 „Nur beobachten“: sichert nicht", 5, c_sichern(), stufe="Nur beobachten", pv=4000,
         ereignisse=[(20, ZMAX, "3.47", None), (200, ZMAX, "3.30", None)])
+
+    # ---- ab 1.79.1 (B-273): „Laden aus Netz“ oder „Entladen“ endet bei hoher Zelle: erst „auto“ der Akku-Steuerung, höchstens 10 s warten ----
+    def wahl(s):
+        return [(x[0], x[4]["option"]) for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]
+
+    def c_ende(von, bis, zuletzt=PVLIM):
+        """Einmal „PV-Ladebegrenzung“ gewählt, zwischen ``von`` und ``bis`` Sekunden, und sie steht am Ende noch."""
+        return lambda s: (len(wahl(s)) == 1 and von <= wahl(s)[0][0] <= bis and s.st[STM] == zuletzt and s.st[EINGRIFF] == "on", f"{wahl(s)}, {s.st[STM]}")
+    netz = dict(HEISS, zelle=3.46, modus="Laden aus Netz", wr="charge_from_grid")
+    for nach in (1, 3, 8):
+        add(f"83 Netzladen endet, „auto“ kommt nach {nach} s: erst dann bremsen", 3, c_ende(95 + nach, 95 + nach + 1), **netz,
+            ereignisse=[(95, MODUS, "Automatik", None), (95 + nach, STM, "auto", None)])
+    add("84 „auto“ bleibt aus: nach 10 s trotzdem bremsen", 3, c_ende(105, 105), **netz, ereignisse=[(95, MODUS, "Automatik", None)])
+    add("85 „Entladen“ endet: ebenso", 3, c_ende(98, 99), **dict(netz, modus="Entladen", wr="discharge_to_grid"),
+        ereignisse=[(95, MODUS, "Automatik", None), (98, STM, "auto", None)])
+    add("86 beim Warten wieder „Laden aus Netz“ gewählt: bremst nicht", 3, lambda s: (not wahl(s) and s.st[EINGRIFF] == "off", f"{wahl(s)}"), **netz,
+        ereignisse=[(95, MODUS, "Automatik", None), (98, MODUS, "Laden aus Netz", None)])
+    add("87 Wechselrichter steht schon auf „auto“: gleich bremsen", 2, c_ende(95, 95), **dict(netz, wr="auto"), ereignisse=[(95, MODUS, "Automatik", None)])
+    add("88 Takt während des Wartens: nur ein Eingriff", 3, c_ende(115, 125), **netz, ereignisse=[(113, MODUS, "Automatik", None), (122, STM, "auto", None)])
+    add("89 kühle Zelle: wartet, tut nichts", 3, lambda s: (not wahl(s), f"{wahl(s)}"), **dict(netz, zelle=3.40),
+        ereignisse=[(95, MODUS, "Automatik", None), (98, STM, "auto", None)])
+    add("90 Steuermodus hängt, die Zelle ist erst später hoch: gleich bremsen", 4, c_ende(150, 150), **dict(netz, zelle=3.40),
+        ereignisse=[(95, MODUS, "Automatik", None), (140, ZMAX, "3.46", None)])
+    add("91 beim Bremsen „Laden aus Netz“ gewählt: gibt gleich frei, ohne zu warten", 4, lambda s: (s.st[EINGRIFF] == "off", s.st[EINGRIFF]), **HEISS,
+        ereignisse=[(20, ZMAX, "3.46", None), (100, STM, "charge_from_grid", None), (100, MODUS, "Laden aus Netz", None)])
     return R
 
 

@@ -1,6 +1,6 @@
 """Ende des Netzladens und Lade-Bremse zugleich (1.x B-269). Mit dem echten Kern von Home Assistant, ohne Anlage. Braucht das HA-Image:
 
-    docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint python ghcr.io/home-assistant/home-assistant:<tag> dev/test_ende_und_bremse.py
+    docker run --rm -v "$PWD:/w:ro" -w /w --entrypoint python ghcr.io/home-assistant/home-assistant:<tag> dev/test_ende_und_bremse.py [Sekunden]
 
 Endet „Laden aus Netz“, während die Zelle hoch steht und die PV weiterlädt, löst derselbe Wechsel auf „Automatik“ auch die Lade-Bremse aus.
 Kommt „auto“ der Akku-Steuerung erst nach deren Begrenzung an, ist sie wieder aufgehoben, bis der 30-s-Takt sie zurückholt. Hier laufen beide
@@ -22,8 +22,7 @@ from custom_components.byd_hvs_manager.const import CONF_LADE_BREMSE_STUFE, CONF
 from custom_components.byd_hvs_manager.treiber import Verbund  # noqa: E402
 
 fehler = gesamt = 0
-SICHERN_S = 0.1  # so lange braucht Home Assistant ungefähr zum Sichern
-WARTEN_S = float(sys.argv[1]) if len(sys.argv) > 1 else 14
+WARTEN_S = float(sys.argv[1]) if len(sys.argv) > 1 else 34  # die Steuerung schriebe ihr zweites „auto“ erst nach 20 s
 
 
 def check(name, ok, info=""):
@@ -33,7 +32,9 @@ def check(name, ok, info=""):
     print(("✓ " if ok else "✗ ") + name + (f"  ({info})" if info != "" else ""))
 
 
-async def fall(wie: str, dauer: float) -> None:
+async def fall(wie: str, dauer: float, sichern_s: float) -> None:
+    """``sichern_s``: so lange braucht Home Assistant zum Sichern. Dauert es länger als ein Befehl, hat die Bremse schon begrenzt, bis
+    die Akku-Steuerung nachsieht, ob ihr „auto“ ankam – dann darf sie es nicht noch einmal schreiben."""
     hass = HomeAssistant(tempfile.mkdtemp())
     hass.set_state(CoreState.running)
     hass.config_entries = SimpleNamespace(async_entries=lambda *_a, **_k: [])
@@ -66,7 +67,7 @@ async def fall(wie: str, dauer: float) -> None:
         setze(call.data["entity_id"], "gesetzt", {"timestamp": call.data["timestamp"]})
 
     async def sichern(_call):
-        await asyncio.sleep(SICHERN_S)
+        await asyncio.sleep(sichern_s)
 
     async def keine_meldung(_m):
         return None
@@ -99,7 +100,7 @@ async def fall(wie: str, dauer: float) -> None:
         t.async_start()
     await asyncio.sleep(0.1)
     setze(st.modus, "Laden aus Netz")
-    await asyncio.sleep(4 * dauer + 0.5)
+    await asyncio.sleep(4 * dauer + 2 * sichern_s + 0.5)  # das Laden hat wirklich begonnen: auch der Beginn sichert erst
     # gleich nach einem 30-s-Takt der Lade-Bremse: Sonst hülfe er ihr zufällig, und die Messung sagte nichts
     while not 1 <= time.time() % 30 <= 15:
         await asyncio.sleep(0.2)
@@ -118,7 +119,7 @@ async def fall(wie: str, dauer: float) -> None:
     await asyncio.sleep(WARTEN_S)
     ende = hass.states.get(st.steuermodus).state
     zuletzt = [b for b in befehle if b[1].startswith("steuermodus")]
-    check(f"{wie}, {dauer:g} s je Befehl: die Begrenzung der Lade-Bremse bleibt stehen",
+    check(f"{wie}, {dauer:g} s je Befehl, {sichern_s:g} s zum Sichern: die Begrenzung der Lade-Bremse bleibt stehen",
           vorher == "charge_from_grid" and ende == "pv_charge_limit", f"{ende}: " + ", ".join(f"{t:g} s {b}" for t, b in befehle))
     check("… gleich nach „auto“", [b[1].split("=")[1] for b in zuletzt] == ["auto", "pv_charge_limit"] and zuletzt[-1][0] <= 2 * dauer + 1,
           zuletzt[-1][0] if zuletzt else "–")
@@ -128,7 +129,8 @@ async def fall(wie: str, dauer: float) -> None:
 
 
 async def main():
-    await asyncio.gather(*(fall(wie, d) for wie in ("Ziel", "Höchstdauer", "Von Hand") for d in (0.01, 0.4, 0.7, 3)))
+    await asyncio.gather(*(fall(wie, d, s) for wie in ("Ziel", "Höchstdauer", "Von Hand") for d in (0.01, 0.4, 0.7, 3)
+                           for s in (0.1, 1.2)))
 
 
 asyncio.run(main())

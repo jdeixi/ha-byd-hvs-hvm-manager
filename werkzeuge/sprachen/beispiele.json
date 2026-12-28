@@ -133,6 +133,7 @@
   "warn": "Bei Stromausfall löst die Sperre nur Home Assistant.",
   "warn_links": "- [Akku Vollladen](/config/automation/edit/…)",
   "warte_s": "180",
+  "warum": "„Halten bis“ (14:30) liegt nicht in der Zukunft.",
   "was": "lädt der Akku aus dem Netz",
   "wer": "Alex",
   "wie": "die tiefste Zelle ist durch alle Kalibrierfenster gelaufen",

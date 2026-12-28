@@ -26,9 +26,10 @@ Bremse beim Lösen an sie zurück – nur die PV-Ladebegrenzung auf deren Grenze
 Steuermodus bleibt, kein Skript. Steht der Steuermodus beim Bremsen schon auf „PV-Ladebegrenzung“, setzt sie ihren
 Merker trotzdem (sonst gäbe sie beim Lösen nicht frei, und die Lade-Grenze sähe keinen Eingriff).
 
-**Am Ende von „Laden aus Netz“ oder „Entladen“ (nur 2.0, 1.x B-269):** Der Wechsel auf „Automatik“ löst die Lade-Bremse aus, bevor
+**Am Ende von „Laden aus Netz“ oder „Entladen“ (1.x B-269, B-273):** Der Wechsel auf „Automatik“ löst die Lade-Bremse aus, bevor
 „auto“ der Akku-Steuerung beim Wechselrichter ist. Schriebe sie gleich, höbe „auto“ ihre Begrenzung bis zum nächsten Takt wieder auf. Darum
-wartet sie, bis der Steuermodus den beendeten Modus verlassen hat (``umgestellt``), höchstens ``UMSTELLEN_S`` nach dem Wechsel.
+wartet sie, bis der Steuermodus den beendeten Modus verlassen hat (``umgestellt``), höchstens ``UMSTELLEN_S`` nach dem Wechsel. Das
+Blueprint wartet nur am Wechsel selbst und nur auf „Aktiv“; hier wartet auch ein Takt, der zugleich fällt, und auch beim Beobachten.
 
 **Zwei Stufen:** Die Stufe der Lade-Bremse ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt

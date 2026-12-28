@@ -79,7 +79,7 @@ async function bremsen(eingabe) {
   return J(f.data_schema);  // was der Dialog als gewählt zeigt
 }
 const wahl = async () => { const s = await bremsen(); return [vorher[TZ], NEUER_NAME].filter((x) => s.includes(`"${x}"`)).join(); };
-await umbenennen(vorher[TZ], NEUER_NAME);
+await umbenennen((await meine())[TZ], NEUER_NAME);
 await sleep(7000);
 const o1 = await bremsen({ lade_bremse: { lade_bremse_stufe: "aus" }, lade_grenze: { lade_grenze_stufe: "aus" },
   entlade_bremse: { entlade_bremse_stufe: "beobachten", eb_zelle_min: NEUER_NAME, eb_leistung: "sensor.test_leistung", eb_reserve: "number.test_reserve" } });

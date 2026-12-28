@@ -64,6 +64,10 @@ Behoben:
   Akku tiefer stand, und der Wechselrichter lud aus dem Netz nach. Jetzt wartet es bis zu 3 Minuten. Bleibt der Ladestand weg, startet
   es nicht und meldet das. Endet gerade das Laden oder hebst du das Ziel an, bleibt die Reserve, wie sie ist. Startet Home Assistant
   neu, während der Start wartet, meldet es „Der Start wurde unterbrochen“ und schaltet sich aus.
+- **Laden & Halten, alte Reserve nach einem gescheiterten Start:** Schaltest du es beim Nachladen aus und gleich wieder ein und der
+  neue Start klappt nicht (Ladestand nicht lesbar oder „Halten bis“ nicht in der Zukunft), blieb die Notstromreserve in seltenen
+  Fällen bis zu 15 Minuten oben, und der Akku entlud sich nicht. Jetzt steht sie gleich wieder auf dem alten Wert. Es kommt eine
+  Meldung statt zwei.
 - **Entlade-Bremse, angehobene Notstromreserve blieb stehen:** Manchmal vergaß die Bremse den Wert von vorher zu früh, etwa wenn du
   Laden & Halten währenddessen aus- oder kurz einschaltest oder die Reserve erst nach mehr als einer Minute am Wechselrichter ankam.
   Jetzt merkt sie ihn sich, bis die Reserve 5 Minuten lang richtig steht. So lange, meist 5 bis 15 Minuten nach dem Lösen, macht auch

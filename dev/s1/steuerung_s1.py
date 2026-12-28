@@ -394,10 +394,27 @@ def _ab_1_74(add, zd, E30, hand):
         unavail=[(at(5, 5), at(5, 15))], extern=[(at(5, 15), SM, "block_discharging", None)])
     add("v4 Laden aus Netz beginnt, während Laden & Halten hält: die Entladesperre weicht", 8, user_events=START, halten=HAELT,
         st={SM: "block_discharging"})
+    add("v5 Entladesperre von Laden & Halten kommt im Warten auf „auto“, gleich danach „Laden aus Netz“ gewählt", 8, halten=HAELT,
+        user_events=aus + [(at(5, 16), M, "Laden aus Netz", ADMIN)], unavail=[(at(5, 5), at(5, 15))],
+        extern=[(at(5, 15), SM, "block_discharging", None)])
+    add("v6 Entladesperre von Laden & Halten kommt, während vor „auto“ gesichert wird", 8, user_events=aus, halten=HAELT, sichern_s=6,
+        unavail=[(at(5, 5), at(5, 12))], extern=[(at(5, 12), SM, "block_discharging", None)])
     # ---- 1.x 1.79.0 (B-251): den Wechsel des Akku-Modus gleich sichern – nur einen echten ----
     for nr, was, von, nach in (("x1", "nur ein Attribut geändert", "Automatik", "Automatik"), ("x2", "gerade erst entstanden", None, "Automatik"),
                                ("x3", "gerade entfernt", "Automatik", None), ("x4", "nicht verfügbar", "Automatik", "unavailable")):
         add(f"{nr} Akku-Modus {was}: nicht sichern", 3, queue=[{"id": "modus", "entity_id": M, "from": von, "to": nach, "user": None}])
+    # ---- 1.x 1.79.1 (B-274): Das Sichern dauert, und eine andere Funktion stellt inzwischen schon um: kein zweites „auto“ ----
+    # 2.0 sichert, während es auf den Modus wartet; wo das etwas ändert, prüft es tests/test_steuerung_sichern.py
+    for modus in ("pv_charge_limit", "block_charging"):
+        for wer, kw in (("von Hand", {"user_events": START + [(at(20), M, "Automatik", ADMIN)], "extern": []}),
+                        ("von einer Automation", {"user_events": START, "extern": [(at(20), M, "Automatik", None)]})):
+            add(f"y1 {wer} beendet, das Sichern dauert 3 s, inzwischen {modus}", 24, sichern_s=3, user_events=kw["user_events"],
+                extern=kw["extern"] + [(at(20, 1), SM, modus, None)])
+    add("y2 „auto“ kommt erst in der Pause an, dann begrenzt die Lade-Bremse: kein zweites „auto“", 24,
+        user_events=START + [(at(20), M, "Automatik", ADMIN)], fail=[(at(19, 58), at(20, 5))],
+        extern=[(at(20, 13), SM, "auto", None), (at(20, 14), SM, "pv_charge_limit", None)])
+    add("y3 „auto“ kommt erst nach dem Sichern an, dann begrenzt die Lade-Bremse", 24, sichern_s=3, spaet_s=5,
+        user_events=START + [(at(20), M, "Automatik", ADMIN)], extern=[(at(20, 7), SM, "pv_charge_limit", None)])
 
 
 def spur(w):

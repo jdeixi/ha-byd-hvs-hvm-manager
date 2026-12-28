@@ -346,6 +346,8 @@
     ", battery {soc} %": ", batterij {soc} %",
     "Ended ({grund}).": "Beëindigd ({grund}).",
     "Ended ({grund}), but the backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "Beëindigd ({grund}), maar de noodstroomreserve staat nog op {res} % in plaats van {v} % – de batterij wordt nog steeds vastgehouden. Nieuwe poging elke 15 minuten.",
+    "{warum} Backup reserve back to {v} %.": "{warum} Noodstroomreserve weer {v} %.",
+    "{warum} The backup reserve is still {res} % instead of {v} % – the battery is still being held. Retrying every 15 minutes.": "{warum} De noodstroomreserve staat nog op {res} % in plaats van {v} % – de batterij wordt nog steeds vastgehouden. Nieuwe poging elke 15 minuten.",
     "The backup reserve cannot be read ({res}). Is fronius_modbus set up with web access?": "De noodstroomreserve is niet leesbaar ({res}). Is fronius_modbus met webtoegang ingesteld?",
     "Charging from the grid to {ziel} %, then holding the battery until {bis}{bei}.{begrenzt} In a power outage the inverter releases the battery by itself.": "Laadt uit het net tot {ziel} % en houdt de batterij daarna vast{bei} tot {bis}.{begrenzt} Bij een stroomstoring geeft de omvormer de batterij zelf vrij.",
     " at {max} % (highest backup reserve)": " op {max} % (hoogste noodstroomreserve)",

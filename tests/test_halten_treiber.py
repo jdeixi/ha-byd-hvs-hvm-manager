@@ -102,14 +102,19 @@ class EigenesAusschalten(unittest.IsolatedAsyncioTestCase):
             self.addCleanup(p.stop)
 
     async def test_eigenes_zaehlt_nicht(self):
-        """„Halten bis“ zu nah: Der Start schaltet selbst wieder aus, die gemerkte Reserve bleibt, wie sie ist (wie 1.x)."""
-        a = Anlage("aktiv")
-        a.aendern(a.r.halten, "on", Context(user_id="ich"))
-        await a.fertig()
-        aus, = [c for d, e, c in a.dienste if (d, e) == ("input_boolean.turn_off", a.r.halten)]
-        self.assertEqual((a.st[a.r.halten].state, aus.parent_id), ("off", "2.0"))
-        self.assertIn(aus.id, a.t.eigene)
-        self.assertFalse(a.reserve())
+        """„Halten bis“ zu nah: Der Start schaltet selbst wieder aus. Steht noch die Reserve vom Halten davor, stellt er sie selbst zurück
+        (1.x B-271) – einmal, das eigene Ausschalten zählt nicht als fremdes. Ohne gemerkten Wert bleibt sie, wie sie ist."""
+        sleep = asyncio.sleep
+        for vorher, zurueck in (("5", True), ("0", False)):
+            with self.subTest(vorher=vorher), mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):  # 20 s nach dem Moduswechsel
+                a = Anlage("aktiv")
+                a._setzen(a.r.vorher, vorher, Context())  # noqa: SLF001
+                a.aendern(a.r.halten, "on", Context(user_id="ich"))
+                await a.fertig()
+                aus, = [c for d, e, c in a.dienste if (d, e) == ("input_boolean.turn_off", a.r.halten)]
+                self.assertEqual((a.st[a.r.halten].state, aus.parent_id), ("off", "2.0"))
+                self.assertIn(aus.id, a.t.eigene)
+                self.assertEqual((a.reserve(), [e for _d, e, _c in a.dienste].count(a.r.reserve)), (zurueck, int(zurueck)))
 
     async def test_andere_funktion_zaehlt(self):
         """Derselbe ``parent_id``, aber nicht unser Lauf: Die Reserve geht gleich zurück."""
@@ -123,10 +128,14 @@ class EigenesAusschalten(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(a.reserve())
 
     async def test_im_schatten(self):
-        a = Anlage("beobachten")
-        a.aendern(a.r.halten, "on", Context(user_id="ich"))
-        await a.fertig()
-        self.assertEqual((a.verbund.schatten[a.r.halten].zustand, a.reserve(), a.dienste), ("off", False, []))
+        sleep = asyncio.sleep
+        for vorher, zurueck in (("5", True), ("0", False)):
+            with self.subTest(vorher=vorher), mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+                a = Anlage("beobachten")
+                a._setzen(a.r.vorher, vorher, Context())  # noqa: SLF001
+                a.aendern(a.r.halten, "on", Context(user_id="ich"))
+                await a.fertig()
+                self.assertEqual((a.verbund.schatten[a.r.halten].zustand, a.reserve(), a.dienste), ("off", zurueck, []))
         b = Anlage("beobachten")
         b._setzen(b.r.halten, "on", Context())  # noqa: SLF001
         b.verbund.schatten_zustand(object(), b.r.halten, "off")  # ein anderer beobachtender Ablauf
