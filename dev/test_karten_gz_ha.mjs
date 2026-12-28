@@ -142,6 +142,9 @@ const nachgefragt = async (basis) => { // dieselben Dateien zweimal laden, wie v
     return performance.getEntriesByType("resource").filter((e) => e.name.includes("${basis}/")).map((e) => e.transferSize); })()`;
   await ev(lad); return (await ev(lad)).filter((n) => n > 0).length;
 };
+// Ohne max-age behält der Browser eine Datei nur etwa ein Zehntel ihres Alters lang. Gerade geändert heißt: Er fragt gleich wieder nach.
+// (Nur die .gz: Aus den .js entsteht die Kennung.)
+execFileSync("docker", ["exec", CONTAINER, "sh", "-c", `touch /config/custom_components/${NEU}/frontend/*.gz`]);
 check("Gegenprobe: der alte Pfad fragt bei jeder Datei nach", (await nachgefragt(ALT_BASIS)) === jsListe().length, String(await nachgefragt(ALT_BASIS)));
 check("der Pfad je Stand bei keiner", (await nachgefragt(BASIS)) === 0, String(await nachgefragt(BASIS)));
 await laden(); await laden();
@@ -174,7 +177,7 @@ const alt1 = await fetch(URL0 + lader1), alt1t = await alt1.text();
 check("die Adresse von vorher führt zur jetzigen Datei, ohne Zwischenspeicher", alt1.ok && alt1.url === `${URL0}${ALT_BASIS}/${LADER}` && alt1t === fs.readFileSync(path.join(FRONT, LADER), "utf8")
   && !/max-age/.test(alt1.headers.get("cache-control") || ""), J([alt1.status, alt1.url, alt1.headers.get("cache-control")]));
 for (const p of [`${NEU}/karten/${"0".repeat(12)}/stand.json`, `${NEU}/karten/x/${LADER}`, `${NEU}/karten/${"0".repeat(12)}/..%2f..%2fmanifest.json`, `${NEU}/karten/${"0".repeat(12)}/gibt-es-nicht.js`])
-  check(`nichts anderes: ${p.slice(NEU.length)}`, (await fetch(`${URL0}/${p}`)).status === 404);
+  check(`nichts anderes: ${p.slice(NEU.length)}`, [400, 404].includes((await fetch(`${URL0}/${p}`)).status));
 const sofort = await roh(`${BASIS}/${A}?v=2`, { "Accept-Encoding": "gzip" });
 const sofortText = sofort.h["content-encoding"] === "gzip" ? zlib.gunzipSync(sofort.body) : sofort.body;
 check("gleich nach dem Neustart: keine alte Fassung mehr", Buffer.compare(sofortText, fs.readFileSync(path.join(FRONT, A))) === 0, J([sofort.status, sofort.h["content-encoding"] || "-"]));

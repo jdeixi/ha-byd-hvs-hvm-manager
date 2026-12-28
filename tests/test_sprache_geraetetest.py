@@ -67,7 +67,7 @@ class _Platzhalter(Exception, metaclass=_Beliebig):
 class _Finder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def find_spec(self, name: str, _pfad: Any = None, _ziel: Any = None) -> Any:
         return importlib.machinery.ModuleSpec(name, self, is_package=True) if name.partition(".")[0] in (
-            "homeassistant", "voluptuous") else None
+            "homeassistant", "voluptuous", "aiohttp") else None
 
     def create_module(self, _spec: Any) -> None:
         return None
